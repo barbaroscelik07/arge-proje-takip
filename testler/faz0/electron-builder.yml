@@ -1,4 +1,5 @@
 # F0-03: Program kurulum gerektirmeyen bir klasör olarak derlenir (win-unpacked).
+# F0-04: Aynı derlemede tek dosyalık portable EXE de üretilir.
 appId: com.arge.faz0test
 productName: ARGE Faz 0 Test
 directories:
@@ -7,4 +8,8 @@ files:
   - out/**/*
   - package.json
 win:
-  target: dir
+  target:
+    - dir
+    - portable
+portable:
+  artifactName: arge-faz0-test-${version}-portable.exe
