@@ -105,4 +105,4 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v${{ steps.istek.outputs.surum }}" "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip" "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}-portable.exe" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "v${{ steps.istek.outputs.surum }}" --notes "Faz 0 test programı: klasör sürümü (zip) ve portable EXE."
+        run: gh release create "v${{ steps.istek.outputs.surum }}" "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip" "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}-portable.exe" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "v${{ steps.istek.outputs.surum }}" --notes "Faz 0 test programı, klasör sürümü (zip) ve portable EXE."
