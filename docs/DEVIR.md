@@ -19,13 +19,12 @@
 ## Sıradaki adım
 
 1. F0-01 `[~]` yeniden başladı. Baş tasarımcı araçları onayladı (BT-003); A3 bulgusu kapandı.
-2. KOR-4: PR #1, F3 bulgusuyla KP'ye geri verildi (aynı dal, yeni PR yok).
+2. KOR-4: PR #1, F3 bulgusuyla KP'ye geri verildi. KP düzeltti (KP-2, 13.12.2026 23:57): kaynak Electron yazım denetimi, kapatıldı.
 3. KOR-5: BT-003'ün 2. ve 3. maddeleri talimat dosyalarına işlensin diye Mimar'a iletildi.
-4. KP düzeltmeyi bitirince Koordinatör PR #1'i yeniden Denetleme ajanına verir (yeni oturum).
+4. KOR-6: PR #1 yeniden Denetleme ajanına verildi (yeni oturum). ONAY gelirse birleştirilir, F0-02 KP'ye verilir.
 
 ## Açık noktalar
 
-- (Koordinatör) F0-01 F3 bulgusu: program ilk açılışta redirector.gvt1.com'a bağlanmaya çalıştı; kaynak doğrulanmadı. KP'de (KOR-4).
 - (Koordinatör) Mimar, BT-003 2. ve 3. maddeleri talimat dosyalarına işleyecek (KOR-5).
 
 
