@@ -6,7 +6,7 @@ Bu numaralar yalnızca ajanların birbirine yazdığı mesajlar içindir. Her ro
 | --- | --- | --- | --- |
 | Baş tasarımcı | BT | 4 | 14.12.2026 00:04 |
 | Mimar | MIM | 2 | 14.12.2026 00:37 |
-| Koordinatör | KOR | 9 | 14.12.2026 00:35 |
+| Koordinatör | KOR | 10 | 14.12.2026 00:39 |
 | Kullanıcı programı ajanı | KP | 4 | 14.12.2026 00:32 |
 | Yönetici programı ajanı | YP | 0 | — |
 | Arayüz ajanı | ARY | 0 | — |

@@ -21,8 +21,7 @@
 ## Sıradaki adım
 
 1. F0-02 `[x]`: Denetleme ONAY (DEN-3, RET yok), PR #2 birleşti.
-2. F0-03 `[~]` **durduruldu (sapma işareti, KP-4)**. `build.yml`, zip ve `surum.json` yazıldı; taslak PR #3, test.yml yeşil. Ajan oturumları etiket oluşturamıyor (git push tag bağlantı koptu, API 403), bu yüzden bitti koşulu karşılanamıyor. F0-21 ve F0-23 de aynı kısıta takılacak.
-3. KOR-9 ile Mimar'dan etiket/Release akışı için çözüm istendi. Mimar sürüm akışını yeniden tanımladı (MIM-2, 14.12.2026): etiketi ve Release'i Actions iş akışı oluşturur, iş akışını `docs/SURUM.md` başlatır. F0-03, F0-04, F0-21 ve F0-23 satırları güncellendi. F0-03, yeni bitti koşuluyla KP'ye yeniden verilebilir.
+2. F0-03 `[~]` yeniden başladı. Mimar sürüm akışını Actions'a taşıdı (MIM-2): etiket ve Release'i iş akışı oluşturur, Koordinatör `docs/SURUM.md` dosyasını yazar. F0-03 yeni bitti koşuluyla KOR-10 ile KP'ye verildi (taslak PR #3 devam).
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
