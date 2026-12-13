@@ -21,7 +21,8 @@
 ## Sıradaki adım
 
 1. F0-02 `[x]`: Denetleme ONAY (DEN-3, RET yok), PR #2 birleşti.
-2. Barbaros "KODLA" dedi (14.12.2026 00:24). F0-03 `[~]`, KOR-8 ile KP'ye verildi. Dal: `adim/f0-03-build-zip`.
+2. F0-03 `[~]` **durduruldu (sapma işareti, KP-4)**. `build.yml`, zip ve `surum.json` yazıldı; taslak PR #3, test.yml yeşil. Ajan oturumları etiket oluşturamıyor (git push tag bağlantı koptu, API 403), bu yüzden bitti koşulu karşılanamıyor. F0-21 ve F0-23 de aynı kısıta takılacak.
+3. KOR-9 ile Mimar'dan etiket/Release akışı için çözüm istendi. Yanıt gelene kadar KP'ye F0-03 için iş verilmez.
 
 ### Devir notları (KP)
 
@@ -30,6 +31,8 @@
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
 
 ## Açık noktalar
+
+- (Koordinatör, sapma işareti) Ajanlar git etiketi ve Release oluşturamıyor; F0-03 bitti koşulu, F0-21 ve F0-23 bu yüzden yapılamıyor. Mimar'a soruldu (KOR-9).
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Barbaros'un arayüz örneğindeki ek menü ekranları (Görevler, Raporlar, Kaynaklar, Patent, DMF/CEP, Analiz ve Stabilite) konusunda henüz karar verilmedi.
