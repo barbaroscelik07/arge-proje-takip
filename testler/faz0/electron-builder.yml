@@ -1,0 +1,10 @@
+# F0-03: Program kurulum gerektirmeyen bir klasör olarak derlenir (win-unpacked).
+appId: com.arge.faz0test
+productName: ARGE Faz 0 Test
+directories:
+  output: dist
+files:
+  - out/**/*
+  - package.json
+win:
+  target: dir

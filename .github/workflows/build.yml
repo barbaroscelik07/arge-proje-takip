@@ -1,0 +1,49 @@
+name: Derleme
+
+# F0-03: v* etiketi atılınca program klasör olarak derlenir, zip yapılır ve Release'e konur.
+# Zip'in kökünde sürüm numarasını taşıyan surum.json bulunur.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  faz0:
+    name: Faz 0 test programı (Windows klasör + zip)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: testler/faz0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testler/faz0/package-lock.json
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Testleri çalıştır
+        run: npm test
+
+      - name: Klasör olarak derle
+        run: npm run paketle
+
+      - name: surum.json yaz
+        run: node araclar/surumJsonOlustur.mjs dist/win-unpacked
+
+      - name: Zip yap
+        shell: pwsh
+        run: Compress-Archive -Path dist/win-unpacked/* -DestinationPath "dist/arge-faz0-test-${{ github.ref_name }}.zip"
+
+      - name: Release'e koy
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" "dist/arge-faz0-test-${{ github.ref_name }}.zip" --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --notes "Faz 0 test programı, klasör sürümü (zip)."
