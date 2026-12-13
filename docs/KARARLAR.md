@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 (Koordinatör, PR #1'den)
+
+- Electron'un yerleşik yazım denetimi programda kapalıdır; açıkken internetten sözlük indiriyor (internet kuralı, 13.12.2026). Kapatma her oturum oluşurken uygulanır. (KP önerisi, Denetleme ONAY, DEN-2.)
+
 ## 14.12.2026 (Mimar)
 
 - (BT-004) Kısaltılmış mesaj akışı altı talimat dosyasına işlendi. Kodlama ajanı PR'ı açınca mesajını Denetleme ajanına yazar. Denetleme ajanı ONAY'da Koordinatör'e, ilk RET'te kodlama ajanına, ikinci RET'te ya da sapma işareti gördüğünde Koordinatör'e yazar. Koordinatör ara durumları PR'dan ve yol haritasından izler, Denetleme ajanına normal akışta mesaj yazmaz.
