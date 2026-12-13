@@ -1,0 +1,30 @@
+name: Testler
+
+# F0-02: Her PR'da testler Windows ortamında çalışır.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  faz0:
+    name: Faz 0 test programı (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: testler/faz0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testler/faz0/package-lock.json
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Testleri çalıştır
+        run: npm test
