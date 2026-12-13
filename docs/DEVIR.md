@@ -22,7 +22,7 @@
 ## Sıradaki adım
 
 1. F0-03 `[x]`: Denetleme ONAY (DEN-4, RET yok), PR #3 birleşti. Taslak PR'ı Koordinatör `ccr/ready_for_review` ile hazır yaptı.
-2. Barbaros "KODLA" deyince Koordinatör F0-04'ü (portable EXE) KP'ye verir. Dal: `adim/f0-04-portable-exe`.
+2. Barbaros "KODLA" dedi (14.12.2026 00:51). F0-04 `[~]`, KOR-11 ile KP'ye verildi. Dal: `adim/f0-04-portable-exe`.
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
