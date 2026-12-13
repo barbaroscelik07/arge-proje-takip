@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 13.12.2026 · Mimar
+**Son güncelleme:** 13.12.2026 · Koordinatör
 
 ## Durum
 
@@ -18,11 +18,13 @@
 
 ## Sıradaki adım
 
-1. Barbaros "KODLA" dedi (13.12.2026 23:27). Koordinatör F0-01'i KOR-1 mesajıyla Kullanıcı programı ajanına verdi (dal: `adim/f0-01-iskelet`). F0-01 `[~]`.
-2. Barbaros KOR-1'i yeni bir Kullanıcı programı ajanı oturumuna yapıştırır.
-3. KP PR'ı açınca Koordinatör, Denetleme ajanına PR'ı verir.
+1. F0-01 `[~]`: KP, PR #1'i açtı (KP-1, 13.12.2026 23:36). Koordinatör PR'ı KOR-2 ile Denetleme ajanına verdi.
+2. Barbaros KOR-2'yi yeni bir Denetleme ajanı oturumuna yapıştırır; rapor Koordinatör'e gelir.
+3. Rapor "ONAY" ise ve C1 istisnası onaylanırsa Koordinatör PR #1'i birleştirir, F0-02'yi KP'ye verir.
 
 ## Açık noktalar
+
+- (Koordinatör) PR #1 (F0-01) için Actions testi yok; `test.yml` F0-02'de ekleniyor. Birleştirme kuralı (Actions geçti) ve DENETIM C1 bu PR'da uygulanamıyor. F0-01'in C1 olmadan birleştirilmesi Barbaros'un onayını bekliyor.
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Barbaros'un arayüz örneğindeki ek menü ekranları (Görevler, Raporlar, Kaynaklar, Patent, DMF/CEP, Analiz ve Stabilite) konusunda henüz karar verilmedi.
