@@ -16,13 +16,14 @@
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
   - (BT-003, BT-004, 14.12.2026) Kısaltılmış mesaj akışı, `[d]` (denetimde) işareti, geliştirme araçları kuralı ve internete bağlanmama kuralı talimat dosyalarına ve denetim listesine (A7, F5) işlendi.
 - F0-01 birleşti (PR #1, squash, 14.12.2026). `testler/faz0/` altında Electron + React + TypeScript iskeleti var.
+- F0-04 birleşti (PR #4, squash, 14.12.2026). `build.yml` zip'e ek olarak portable EXE de üretiyor; PR'da Actions çıktısı. Release'e konması (F0-21) ve Windows'ta açılması (F0-25) doğrulanmadı.
 - F0-03 birleşti (PR #3, squash, 14.12.2026). `build.yml` klasörü derleyip zip yapıyor (içinde exe ve `surum.json`); PR'da Actions çıktısı. Release kısmı doğrulanmadı (F0-21).
 - F0-02 birleşti (PR #2, squash, 14.12.2026). Her PR'da `testler/faz0/` testleri Windows'ta (Actions) çalışıyor; ilk çalışma yeşil, 3/3.
 
 ## Sıradaki adım
 
-1. F0-03 `[x]`: Denetleme ONAY (DEN-4, RET yok), PR #3 birleşti. Taslak PR'ı Koordinatör `ccr/ready_for_review` ile hazır yaptı.
-2. Barbaros "KODLA" dedi (14.12.2026 00:51). F0-04 `[~]`, KOR-11 ile KP'ye verildi. Dal: `adim/f0-04-portable-exe`.
+1. F0-04 `[x]`: Denetleme ONAY (DEN-5, RET yok), PR #4 birleşti.
+2. Barbaros "KODLA" deyince Koordinatör F0-05'i (sürüm numarası ve imza yazısı) KP'ye verir. Dal: `adim/f0-05-surum-imza`.
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
@@ -31,6 +32,7 @@
 - (F0-01) Komutlar `testler/faz0/` içinde: `npm ci`, `npm test`, `npm run build`, `npm start`. Yazım denetimini kapatan kod `session-created` ile her yeni oturumda uygulanır. İmza yazısı F0-05'in işi. Sürüm `package.json` içinde 0.0.1. `npm audit` 9 uyarı, incelenmedi.
 - (F0-02) `test.yml` yalnızca `testler/faz0/` testlerini çalıştırır; yeni test klasörü eklenince `test.yml`'e ayrı iş olarak eklenmeli. Araçlar: actions/checkout@v4, actions/setup-node@v4, Node 22, windows-latest.
 - (F0-03) Paketleme aracı electron-builder 25 (`testler/faz0/electron-builder.yml`, `npm run paketle`), actions/upload-artifact@v4. Zip adı `arge-faz0-test-<sürüm>.zip`. F0-04 portable EXE'yi aynı iş akışına ekler: PR'da çıktıya, sürüm akışında `gh release create` komutuna ikinci dosya olarak.
+- (F0-04) Portable EXE adı `arge-faz0-test-<sürüm>-portable.exe`. electron-builder portable hedefi için NSIS aracını derlemede indiriyor (geliştirme aracı, programa girmiyor). F0-21'de Release'te iki dosya beklenir.
 - Taslak PR hazır yapma: ajan oturumu `POST /repos/<repo>/pulls/<n>/ccr/ready_for_review` kullanmalı (GraphQL kapalı, REST `draft:false` işe yaramıyor).
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
 
