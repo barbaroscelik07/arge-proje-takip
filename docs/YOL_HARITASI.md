@@ -24,7 +24,7 @@ Test programı sade bir arayüzle yapılır, A4 teması kullanılmaz; ama "Desig
 **Hazırlık**
 
 - [x] **F0-01** · KP · `testler/faz0/` altında Electron + React + TypeScript iskeleti; boş bir pencere açılır. — *Bitti:* Program yerelde açılıyor ve tek bir örnek test geçiyor.
-- [d] **F0-02** · KP · `test.yml`: her PR'da testler Windows ortamında çalışır. — *Bitti:* Bu adımın PR'ında Actions testi yeşil.
+- [x] **F0-02** · KP · `test.yml`: her PR'da testler Windows ortamında çalışır. — *Bitti:* Bu adımın PR'ında Actions testi yeşil.
 - [ ] **F0-03** · KP · `build.yml`: `v*` etiketi atılınca program klasör olarak derlenir, zip yapılır ve Release'e konur. Zip'in içinde sürüm numarasını taşıyan `surum.json` bulunur. — *Bitti:* Deneme etiketiyle Release'te zip oluşuyor (deneme etiketi ve Release ardından silinir).
 - [ ] **F0-04** · KP · `build.yml` aynı etiketle portable EXE de üretir ve Release'e koyar. — *Bitti:* Release'te zip ve portable EXE birlikte var.
 - [ ] **F0-05** · KP · Program penceresinde sürüm numarası ve "Design by Barbaros ÇELİK" yazısı görünür. — *Bitti:* Testte sürüm numarası paket ayarlarındaki sürümle aynı; imza yazısı tek satırda ve büyük harfe çevrilmeden görünüyor.
