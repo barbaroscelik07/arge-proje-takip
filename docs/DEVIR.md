@@ -21,7 +21,7 @@
 ## Sıradaki adım
 
 1. F0-02 `[x]`: Denetleme ONAY (DEN-3, RET yok), PR #2 birleşti.
-2. Barbaros "KODLA" deyince Koordinatör F0-03'ü (`build.yml`, zip + Release) KP'ye verir. Dal: `adim/f0-03-build-zip`.
+2. Barbaros "KODLA" dedi (14.12.2026 00:24). F0-03 `[~]`, KOR-8 ile KP'ye verildi. Dal: `adim/f0-03-build-zip`.
 
 ### Devir notları (KP)
 
