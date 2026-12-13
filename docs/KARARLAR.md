@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 13.12.2026 (Barbaros, Koordinatör aracılığıyla)
+
+- F0-01 (PR #1), Actions testi olmadan birleştirilebilir; `test.yml` F0-02'de ekleneceği için bu PR'da C1 uygulanamaz. Diğer şartlar geçerlidir: Denetleme raporu "ONAY" olmalı. İstisna yalnızca F0-01 içindir; F0-02'den itibaren Actions testi şarttır.
+
 ## 13.12.2026 (Mimar)
 
 - (BT-002 üzerine) Altı ajan talimat dosyasında oturum başında `docs/HEDEF.md` okunur. Hepsine "Sapma işaretleri" bölümü eklendi: işaret görülürse ajan durur ve Koordinatör'e bildirir; Koordinatör adımı durdurur ve konuyu Baş tasarımcıya iletir.
