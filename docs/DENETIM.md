@@ -12,6 +12,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **A4** Dal adı `adim/<faz>-<no>-<kisa-ad>`, PR başlığı `F<faz>-<no> · <adım adı>` biçimindedir.
 - **A5** PR açıklaması şablona göre doldurulmuştur. Doğrulanmamış bir bilgi "doğrulanmadı" diye işaretlenmiştir.
 - **A6** İş, `docs/HEDEF.md` dosyasındaki "Kapsam dışı" listesine girmez ve "Değişmez kararlar"dan hiçbirini zorlamaz.
+- **A7** Programın içine giren her kütüphane tasarımda ya da `docs/KARARLAR.md` dosyasında yazılıdır. Yalnızca geliştirme sırasında kullanılan araçlar (derleme, test, paketleme) teknolojiyle uyumluysa bu maddeye girmez.
 
 ## B · Klasör sahipliği
 
@@ -53,6 +54,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **F2** Parola düz metin olarak saklanmaz; yalnızca özeti saklanır.
 - **F3** İnternete yalnızca `arge-durum` reposundaki durum dosyasını okumak için çıkılır. Dışarıya hiçbir veri gönderilmez.
 - **F4** İnternet erişimi yoksa program çalışmaya devam eder.
+- **F5** Yazı tipleri, ikonlar ve diğer bütün kaynaklar programın içine gömülüdür; program bunları internetten yüklemez.
 
 ## G · Arayüz
 

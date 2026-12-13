@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 13.12.2026 · Koordinatör
+**Son güncelleme:** 14.12.2026 · Mimar
 
 ## Durum
 
@@ -14,19 +14,18 @@
   - Faz 0, 31 adıma bölündü (`docs/YOL_HARITASI.md`): 23 kodlama ve sürüm adımı, 6 şirket denemesi (Barbaros), kapanış ve hedef kontrolü.
   - (BT-002) Talimat dosyalarına `docs/HEDEF.md`, sapma işaretleri, Koordinatör için faz sonu hedef kontrolü ve Denetleme için kapsam dışı reddi eklendi. F0-05 adımına imza yazısı eklendi.
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
+  - (BT-003, BT-004, 14.12.2026) Kısaltılmış mesaj akışı, `[d]` (denetimde) işareti, geliştirme araçları kuralı ve internete bağlanmama kuralı talimat dosyalarına ve denetim listesine (A7, F5) işlendi.
 - Henüz hiç kod birleştirilmedi.
 
 ## Sıradaki adım
 
 1. F0-01 `[~]` yeniden başladı. Baş tasarımcı araçları onayladı (BT-003); A3 bulgusu kapandı.
 2. KOR-4: PR #1, F3 bulgusuyla KP'ye geri verildi. KP düzeltti (KP-2, 13.12.2026 23:57): kaynak Electron yazım denetimi, kapatıldı.
-3. KOR-5: BT-003'ün 2. ve 3. maddeleri talimat dosyalarına işlensin diye Mimar'a iletildi.
+3. KOR-5: BT-003'ün 2. ve 3. maddeleri Mimar tarafından talimat dosyalarına işlendi (14.12.2026).
 4. KOR-6: PR #1 yeniden Denetleme ajanına verildi (yeni oturum). ONAY gelirse birleştirilir, F0-02 KP'ye verilir.
+5. F0-02'den itibaren yeni akış geçerli: KP PR'ı açınca mesajını doğrudan Denetleme ajanına yazar.
 
 ## Açık noktalar
-
-- (Koordinatör) Mimar, BT-003 2. ve 3. maddeleri talimat dosyalarına işleyecek (KOR-5).
-
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Barbaros'un arayüz örneğindeki ek menü ekranları (Görevler, Raporlar, Kaynaklar, Patent, DMF/CEP, Analiz ve Stabilite) konusunda henüz karar verilmedi.

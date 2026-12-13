@@ -1,6 +1,6 @@
 # Yol haritası
 
-Durum işaretleri şunlardır: `[ ]` bekliyor, `[~]` sürüyor, `[x]` tamamlandı.
+Durum işaretleri şunlardır: `[ ]` bekliyor, `[~]` sürüyor, `[d]` denetimde, `[x]` tamamlandı. Koordinatör adımı verince `[~]`, birleştirince `[x]` yapar. Kodlama ajanı PR'ı Denetleme ajanına gönderince `[d]`, RET alınca yeniden `[~]` yapar.
 Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adımları ilgili fazın altına yazar. Her fazın son adımı, Koordinatör'ün hedef kontrolü raporudur (`docs/HEDEF.md`).
 
 ## Faz 0 – Altyapı testi `[~]`

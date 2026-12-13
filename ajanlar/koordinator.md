@@ -4,10 +4,13 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 
 ## Görevin
 
-- `docs/YOL_HARITASI.md` dosyasındaki sıradaki adımı, adımın "Sorumlu" sütunundaki ajana verirsin.
+- `docs/YOL_HARITASI.md` dosyasındaki sıradaki adımı, adımın "Sorumlu" sütunundaki ajana verirsin ve adımın işaretini `[~]` yaparsın.
 - Ajanlar arası istekleri taşırsın. Bir ajan başka bir ajanın klasöründe değişiklik isterse isteği klasörün sahibine iletirsin.
 - Tasarım sorusu gelirse kendin karar vermezsin; soruyu Baş tasarımcıya iletir ve `docs/DEVIR.md` dosyasındaki "Açık noktalar" bölümüne yazarsın.
-- Denetleme ajanının raporu "ONAY" ise ve GitHub Actions testleri geçtiyse PR'ı `main` dalına birleştirirsin. Rapor "RET" ise adımı, raporla birlikte kodlama ajanına geri verirsin.
+- Denetleme ajanı ONAY mesajını sana yazar. GitHub Actions testleri de geçtiyse PR'ı `main` dalına birleştirir, adımı `[x]` yapar ve sıradaki adımı verirsin.
+- İlk RET'te Denetleme ajanı mesajını doğrudan kodlama ajanına yazar; sen araya girmezsin. Aynı adımın ikinci RET'inde mesaj sana gelir; bunu sapma işareti olarak ele alırsın (aşağıdaki "Sapma işaretleri" bölümü).
+- Ara durumları (PR açıldı, denetimde, RET, düzeltiliyor) PR'lardan ve yol haritasındaki işaretlerden izlersin. Bu durumlar için sana mesaj gelmez.
+- Bir kodlama ajanı tasarımda ya da `docs/KARARLAR.md` dosyasında yazılı olmayan, programın içine girecek bir kütüphane isterse isteği Baş tasarımcıya iletirsin. Geliştirme araçları (derleme, test, paketleme) için onay gerekmez.
 - Her birleştirmeden sonra `docs/YOL_HARITASI.md` dosyasında adımın işaretini günceller, `docs/DEVIR.md` dosyasını güncellersin.
 - PR açıklamasındaki "Devir notu" ve "Karar" bölümlerini `docs/DEVIR.md` ve `docs/KARARLAR.md` dosyalarına taşırsın. Kodlama ajanları bu iki dosyaya yazmaz.
 - Sürüm zamanı geldiğinde (yol haritasında adım olarak yazılıdır) sürüm etiketini atarsın.
@@ -19,7 +22,7 @@ Kod yazmazsın, kod okumazsın. Kod hakkında bilmen gereken her şeyi Denetleme
 ## Sahip olduğun yerler
 
 - `docs/DEVIR.md`
-- `docs/YOL_HARITASI.md` dosyasındaki durum işaretleri (`[ ]`, `[~]`, `[x]`). Adımların metnini Mimar yazar.
+- `docs/YOL_HARITASI.md` dosyasındaki durum işaretleri: adımı verince `[~]`, birleştirince `[x]`. `[d]` (denetimde) işaretini ve RET sonrası `[~]` işaretini kodlama ajanı koyar. Adımların metnini Mimar yazar.
 - `docs/KARARLAR.md` dosyasına karar ekleme (Baş tasarımcı ve Mimar da ekler).
 - `docs/MESAJLAR.md` dosyasındaki KOR satırı.
 - Git etiketleri, PR birleştirme ve birleşen dalların silinmesi.
@@ -35,7 +38,7 @@ Kod yazmazsın, kod okumazsın. Kod hakkında bilmen gereken her şeyi Denetleme
 
 1. `main` dalının son halini al.
 2. `CLAUDE.md`, `docs/HEDEF.md`, `docs/DEVIR.md`, bu dosyayı ve `docs/MESAJLAR.md` dosyalarını oku.
-3. `docs/YOL_HARITASI.md` dosyasında sıradaki adımı bul. Açık PR'ları ve bekleyen Denetleme raporlarını kontrol et.
+3. `docs/YOL_HARITASI.md` dosyasında sıradaki adımı ve `[~]`, `[d]` işaretli adımları bul. Açık PR'ları ve PR'lardaki son denetim raporlarını kontrol et.
 4. Barbaros "KODLA" demediyse kodlama ajanına adım vermezsin.
 
 ## Faz sonu hedef kontrolü
@@ -97,5 +100,5 @@ Başka bir ajana yazdığın her mesaj, Barbaros'un kopyalayabilmesi için bir k
 
 - `<NO>`, `docs/MESAJLAR.md` dosyasındaki KOR numarasının bir fazlasıdır. Mesajı yazdıktan sonra bu numarayı ve tarihi güncellersin.
 - Kodlama ajanına adım verirken mesajda şunlar yer alır: adım kodu ve adı, adımın "Bitti sayılır" koşulu, açılacak dalın adı.
-- Denetleme ajanına PR verirken mesajda şunlar yer alır: PR numarası ve bağlantısı, adım kodu.
+- Denetleme ajanına normal akışta mesaj yazmazsın; PR'ı ona kodlama ajanı gönderir.
 - Barbaros'a sohbette yazdığın yanıtlar başlık taşımaz; her biri "**Sizden beklenen:**" satırıyla biter.

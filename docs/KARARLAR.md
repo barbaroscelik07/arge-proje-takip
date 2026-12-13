@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 (Mimar)
+
+- (BT-004) Kısaltılmış mesaj akışı altı talimat dosyasına işlendi. Kodlama ajanı PR'ı açınca mesajını Denetleme ajanına yazar. Denetleme ajanı ONAY'da Koordinatör'e, ilk RET'te kodlama ajanına, ikinci RET'te ya da sapma işareti gördüğünde Koordinatör'e yazar. Koordinatör ara durumları PR'dan ve yol haritasından izler, Denetleme ajanına normal akışta mesaj yazmaz.
+- Yol haritasına `[d]` (denetimde) işareti eklendi. Koordinatör `[~]` ve `[x]` işaretlerini, kodlama ajanı `[d]` işaretini ve RET sonrası `[~]` işaretini koyar. Kodlama ajanı bu işareti ayrı bir commit ile doğrudan `main` dalına yazar; adımın metnine dokunmaz.
+- Denetleme ajanı bir adımın kaçıncı RET'i olduğunu PR'daki önceki denetim raporlarından sayar. Sapma işareti görülen PR'ı ilk RET'te bile Koordinatör'e bildirir.
+- (BT-003) Geliştirme araçları kuralı ve internete bağlanmama kuralı dört kodlama ajanı dosyasına "Teknik kurallar" bölümü olarak, Denetleme ve Koordinatör dosyalarına da işlendi. Denetim listesine A7 (programa giren kütüphane tasarımda ya da kararlarda yazılı olmalı) ve F5 (kaynaklar programa gömülü, internetten yüklenmez) maddeleri eklendi.
+
 ## 13.12.2026 (Barbaros, Koordinatör aracılığıyla)
 
 - F0-01 (PR #1), Actions testi olmadan birleştirilebilir; `test.yml` F0-02'de ekleneceği için bu PR'da C1 uygulanamaz. Diğer şartlar geçerlidir: Denetleme raporu "ONAY" olmalı. İstisna yalnızca F0-01 içindir; F0-02'den itibaren Actions testi şarttır.
