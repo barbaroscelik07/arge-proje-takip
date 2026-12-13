@@ -17,6 +17,10 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 
 ## 13.12.2026 (Barbaros ve Baş tasarımcı)
 
+- Hedeften sapmamak için `docs/HEDEF.md` dosyası eklendi. Bu dosya her oturumda okunur ve yalnızca Baş tasarımcı, Barbaros'un onayıyla değiştirebilir. Koordinatör her fazın sonunda hedef kontrolü raporu yazar.
+- Faz 0 test programı A4 temasını kullanmaz, sade bir arayüzle yapılır; ama "Design by Barbaros ÇELİK" yazısı programda bulunur.
+- `kurulum/dokumanlar` dalı ajanların yetkisiyle silinemiyor. İçeriği main'de olduğu için dal olduğu gibi kalır; Barbaros'tan GitHub'da işlem yapması istenmez.
+
 - Ajanların birbirine yazdığı mesajlar kod bloğu içinde verilir. Bu mesajlar mesaj numarası, gönderen, alıcı, tarih ve saat başlığıyla başlar. Barbaros'a sohbette yazılan yanıtlar başlık taşımaz, ama "Sizden beklenen" satırıyla biter. Mesaj numaraları `docs/MESAJLAR.md` dosyasında tutulur.
 
 - Sistem iki programdan oluşur: ARGE Proje Takip ve ARGE Kontrol Paneli. Kontrol Paneli'ni yalnızca Barbaros kullanır.

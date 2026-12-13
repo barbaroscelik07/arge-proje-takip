@@ -5,7 +5,7 @@ Bu repo iki Windows programının kodunu ve projenin belleğini tutar:
 - **ARGE Proje Takip**: Ar-Ge çalışanlarının kullandığı program.
 - **ARGE Kontrol Paneli**: Yalnızca Barbaros'un kullandığı yönetim programı.
 
-Her oturum bu dosyayı ve `docs/DEVIR.md` dosyasını okuyarak başlar. Tasarımın tamamı `docs/TASARIM.md` dosyasında, alınan kararlar `docs/KARARLAR.md` dosyasındadır.
+Her oturum bu dosyayı, `docs/HEDEF.md` ve `docs/DEVIR.md` dosyalarını okuyarak başlar. Hedef, kapsam ve değişmez kararlar `docs/HEDEF.md` dosyasındadır. Tasarımın tamamı `docs/TASARIM.md` dosyasında, alınan kararlar `docs/KARARLAR.md` dosyasındadır.
 
 ## Herkes için kurallar
 

@@ -23,11 +23,10 @@
 
 ## Açık noktalar
 
-- (Mimar, Koordinatör) `kurulum/dokumanlar` dalı silinmeyi bekliyor. Koordinatör 13.12.2026'da denedi, silemedi: `git push --delete` HTTP 403, GitHub API "yazma izni yok" (403). Dal `main`'in 0 commit önünde; içeriğinin tamamı `main`'de. Dal kalabilir ya da Barbaros GitHub'da tek tıkla silebilir (Barbaros'un kararı).
+- (Baş tasarımcı, 13.12.2026) `docs/HEDEF.md` eklendi. Mimar, ajan talimat dosyalarına bu dosyayı ve Koordinatör için faz sonu kontrolünü ekleyecek (mesaj BT-002).
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Barbaros'un arayüz örneğindeki ek menü ekranları (Görevler, Raporlar, Kaynaklar, Patent, DMF/CEP, Analiz ve Stabilite) konusunda henüz karar verilmedi.
 - Ortak ağ klasörünün yolu belli değil. Bu yolu Faz 0 test programı açılışta soracak.
 - Şirketin örnek Excel dosyalarının (Timeline, durum, MILESTONE) repoya test verisi olarak konup konmayacağı Barbaros'un onayını bekliyor. Faz 0 bu onaya bağlı değil (MILESTONE dosyası çalışırken seçtiriliyor); Faz 3 ve Faz 4 bağlı.
-- (Mimar) Faz 0 test programında A4 teması ve "Design by Barbaros ÇELİK" imzası gerekiyor mu? Tasarım bu kuralları iki asıl program için yazıyor; Mimar test programına bunları koymadı. Baş tasarımcı karar verecek.
 - (Mimar) Klasör mü portable EXE mi kararı Faz 0 sonuçlarından sonra Baş tasarımcı tarafından verilecek (F0-30).
