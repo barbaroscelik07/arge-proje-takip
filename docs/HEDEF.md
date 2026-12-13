@@ -46,13 +46,13 @@ Bu kararları hiçbir ajan kendi başına değiştiremez:
 
 ## Değişiklik kuralı
 
-- Yeni bir özellik, yeni bir ekran ya da kapsam değişikliği önerisi Koordinatör aracılığıyla Baş tasarımcıya iletilir.
+- Yeni bir özellik, yeni bir ekran ya da kapsam değişikliği önerisi Mimar aracılığıyla Baş tasarımcıya iletilir.
 - Baş tasarımcı öneriyi Barbaros'a sunar. Barbaros onaylarsa karar `docs/KARARLAR.md` dosyasına yazılır, `docs/TASARIM.md` dosyası güncellenir ve öneri ancak bundan sonra yol haritasına girer.
 - Onaylanmamış bir öneri koda girmez. Denetleme ajanı tasarımda karşılığı olmayan kodu reddeder.
 
 ## Faz sonu kontrolü
 
-Her faz bittiğinde Koordinatör, Barbaros'a ve Baş tasarımcıya kısa bir hedef kontrolü raporu yazar. Bu raporda şu sorular cevaplanır:
+Her faz bittiğinde Mimar, Barbaros'a ve Baş tasarımcıya kısa bir hedef kontrolü raporu yazar. Bu raporda şu sorular cevaplanır:
 
 1. Faz, yol haritasında yazan işi yaptı mı? Eksik kalan bir iş var mı?
 2. Tasarımda olmayan bir şey eklendi mi?
@@ -62,7 +62,7 @@ Her faz bittiğinde Koordinatör, Barbaros'a ve Baş tasarımcıya kısa bir hed
 
 ## Sapma işaretleri
 
-Aşağıdakilerden biri görüldüğünde ilgili ajan durur ve Koordinatör'e bildirir:
+Aşağıdakilerden biri görüldüğünde ilgili ajan durur ve Mimar'a bildirir:
 
 - Bir adım iki kez üst üste denetimden geri döndü.
 - Bir adım planlanandan çok daha uzun sürüyor ya da birden fazla adıma yayılıyor.

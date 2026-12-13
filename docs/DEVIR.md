@@ -38,6 +38,8 @@
 
 ## Açık noktalar
 
+- (Baş tasarımcı, 14.12.2026) Koordinatör rolü kaldırıldı (KARARLAR.md). Mimar, talimat dosyalarını ve yol haritasını buna göre güncelleyecek (mesaj BT-005). F0-05 sürüyor: KP, PR'ı açınca mesajını Denetleme'ye yazar; Denetleme onaylarsa birleştirir ve F0-06'yı sorumlu ajana verir.
+
 - (Mimar) Actions iş akışının etiket ve Release oluşturma yetkisi repo ayarına bağlı; bu repoda doğrulanmadı. İlk kez F0-21'de görülecek. Yetki yoksa çözüm Barbaros'un GitHub'da bir ayarı değiştirmesini gerektirebilir; bu durumda konu Baş tasarımcıya götürülür, çünkü "Barbaros GitHub'da işlem yapmaz" kuralına dokunur.
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.

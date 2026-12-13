@@ -13,7 +13,7 @@ Her oturum bu dosyayı, `docs/HEDEF.md` ve `docs/DEVIR.md` dosyalarını okuyara
 - Barbaros "KODLA" demeden kod yazılmaz.
 - İşler 2–5 dakikalık adımlara bölünür. Her adım `docs/YOL_HARITASI.md` dosyasında bir satırdır.
 - Doğrulanmamış bir bilgi gerçek gibi yazılmaz; "doğrulanmadı" diye işaretlenir.
-- Tasarımda olmayan özellik eklenmez. Tasarım değişikliği gerekiyorsa istek Koordinatör üzerinden Baş tasarımcıya iletilir.
+- Tasarımda olmayan özellik eklenmez. Tasarım değişikliği gerekiyorsa istek Mimar üzerinden Baş tasarımcıya iletilir.
 - Oturum sonunda `docs/DEVIR.md` güncellenir. Alınan her karar tarihiyle birlikte `docs/KARARLAR.md` dosyasına yazılır.
 - Barbaros GitHub'da işlem yapmaz. Commit, PR, birleştirme ve workflow çalıştırma ajanların işidir.
 - Gerçek proje verisi (şirketin Excel dosyaları) Barbaros'un açık onayı olmadan repoya konmaz.
@@ -24,7 +24,7 @@ Ajanlar birbirleriyle Barbaros aracılığıyla yazışır. Bir ajanın başka b
 
 `Mesaj: <KOD>-<NO> · Gönderen: <rol> · Alıcı: <rol> · Tarih: GG.AA.YYYY · Saat: SS:DD`
 
-Her rolün kodu şudur: BT (Baş tasarımcı), MIM (Mimar), KOR (Koordinatör), KP (Kullanıcı programı ajanı), YP (Yönetici programı ajanı), ARY (Arayüz ajanı), RAP (Raporlama ajanı), DEN (Denetleme ajanı).
+Her rolün kodu şudur: BT (Baş tasarımcı), MIM (Mimar), KP (Kullanıcı programı ajanı), YP (Yönetici programı ajanı), ARY (Arayüz ajanı), RAP (Raporlama ajanı), DEN (Denetleme ajanı). KOR (Koordinatör) kodu 14.12.2026'da rol kaldırıldığı için artık kullanılmaz.
 
 Her rolün kendi sıra numarası vardır. Ajan, son kullandığı numarayı `docs/MESAJLAR.md` dosyasından okur; mesajı yazdıktan sonra bu dosyadaki kendi numarasını günceller.
 
@@ -35,28 +35,29 @@ Barbaros'a sohbette doğrudan yazılan yanıtlar bu başlığı taşımaz. Ancak
 | Ajan | Görevi | Kod |
 | --- | --- | --- |
 | Baş tasarımcı | Barbaros ile birlikte tasarım ve kararlar; `TASARIM.md` ve `KARARLAR.md` | Yazmaz, okumaz |
-| Mimar | Ajanların talimat dosyalarını (`ajanlar/`) ve denetim listesini (`docs/DENETIM.md`) yazar; fazları 2–5 dakikalık adımlara böler | Yazmaz, okumaz |
-| Koordinatör | Adımları ilgili ajana verir, ajanlar arası istekleri taşır, `DEVIR.md` dosyasını tutar, onaylanan PR'ı birleştirir | Yazmaz, okumaz |
+| Mimar | Ajanların talimat dosyalarını (`ajanlar/`) ve denetim listesini (`docs/DENETIM.md`) yazar; fazları 2–5 dakikalık adımlara böler. Ajanlar arası istekleri, sapma durumlarını ve faz sonu hedef kontrolünü yürütür | Yazmaz, okumaz |
 | Kullanıcı programı ajanı | `kullanici_programi/`; `ortak/veri` klasörünün sahibi (veri katmanı ve hesaplar) | Yazar |
 | Yönetici programı ajanı | `kontrol_paneli/` | Yazar |
 | Arayüz ajanı | `ortak/arayuz` klasörünün sahibi (tema, ikonlar, logo, ortak bileşenler) | Yazar |
 | Raporlama ajanı | `ortak/raporlar` klasörünün sahibi (üç rapor ve Excel aktarımı) | Yazar |
-| Denetleme ajanı | Her PR'ı tasarıma, `docs/DENETIM.md` listesine ve test sonucuna göre inceler; sonucu sade Türkçe raporlar. Her PR için yeni oturum açılır | Okur, yazmaz |
+| Denetleme ajanı | Her PR'ı tasarıma, `docs/DENETIM.md` listesine ve test sonucuna göre inceler; sonucu sade Türkçe raporlar. Onay verdiği PR'ı birleştirir ve sıradaki adımı ilgili ajana verir. Her PR için yeni oturum açılır | Kod yazmaz |
 
-Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa isteğini Koordinatör üzerinden klasörün sahibine iletir.
+Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa isteğini Mimar üzerinden klasörün sahibine iletir.
 
 ## Bir adımın akışı
 
 1. Barbaros "KODLA" der.
-2. Koordinatör `YOL_HARITASI.md` dosyasındaki sıradaki adımı ilgili kodlama ajanına verir.
-3. Kodlama ajanı `adim/<faz>-<no>-<kisa-ad>` adında bir dal açar, kodu ve testini yazar ve PR açar. Yol haritasında adımı "denetimde" olarak işaretler ve mesajını doğrudan Denetleme ajanına yazar.
+2. Sıradaki adımın sorumlu ajanı, `YOL_HARITASI.md` dosyasında yazılıdır. Barbaros, kendisine iletilen adım mesajını o ajanın sohbetine yapıştırır.
+3. Kodlama ajanı `adim/<faz>-<no>-<kisa-ad>` adında bir dal açar, kodu ve testini yazar ve PR açar. Yol haritasında adımın satırına PR numarasını yazar, adımı "denetimde" olarak işaretler ve mesajını doğrudan Denetleme ajanına yazar.
 4. GitHub Actions testleri Windows ortamında çalıştırır.
 5. Denetleme ajanı yeni bir oturumda PR'ı inceler ve raporunu PR'a yazar. Sonra:
-   - Onay verirse mesajını Koordinatör'e yazar. Koordinatör PR'ı birleştirir ve sıradaki adımı verir.
-   - Adımı ilk kez reddederse mesajını doğrudan kodlama ajanına yazar. Kodlama ajanı düzeltir ve yeniden Denetleme ajanına gönderir.
-   - Aynı adımı ikinci kez reddederse mesajını Koordinatör'e yazar. Bu bir sapma işaretidir (`docs/HEDEF.md`).
-6. Koordinatör ara adımların durumunu PR'dan ve yol haritasından izler.
+   - Onay verirse, testler geçtiyse ve denetim listesinin tamamı karşılandıysa PR'ı birleştirir. Adımı yol haritasında tamamlandı olarak işaretler ve sıradaki adımın mesajını o adımın sorumlu ajanına yazar.
+   - Adımı ilk kez reddederse yol haritasındaki ret sayısını 1 yapar ve mesajını doğrudan kodlama ajanına yazar. Kodlama ajanı düzeltir ve yeniden Denetleme ajanına gönderir.
+   - Aynı adımı ikinci kez reddederse ret sayısını 2 yapar ve mesajını Mimar'a yazar. Bu bir sapma işaretidir (`docs/HEDEF.md`).
+6. Bir fazın son adımı birleştirildiğinde Denetleme ajanı mesajını Mimar'a yazar. Mimar faz sonu hedef kontrolünü yapar ve sonraki fazı adımlara böler.
 7. Sürüm zamanı geldiğinde etiket atılır. Actions programı derleyip Release olarak yayımlar, Barbaros da şirkette dener.
+
+Denetleme ajanı her PR için yeni bir oturumda açılır. Barbaros, Mimar'ın yazdığı sabit başlatma mesajını PR numarasıyla birlikte yeni sohbete yapıştırır. Oturumlar arasındaki süreklilik repoda tutulur: sıradaki adım, sorumlu ajan, PR numarası ve ret sayısı `YOL_HARITASI.md` dosyasındadır.
 
 ## Teknik sabitler
 
