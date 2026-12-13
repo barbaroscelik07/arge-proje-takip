@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 · Koordinatör
+**Son güncelleme:** 14.12.2026 · Mimar
 
 ## Durum
 
@@ -22,7 +22,9 @@
 
 1. F0-02 `[x]`: Denetleme ONAY (DEN-3, RET yok), PR #2 birleşti.
 2. F0-03 `[~]` **durduruldu (sapma işareti, KP-4)**. `build.yml`, zip ve `surum.json` yazıldı; taslak PR #3, test.yml yeşil. Ajan oturumları etiket oluşturamıyor (git push tag bağlantı koptu, API 403), bu yüzden bitti koşulu karşılanamıyor. F0-21 ve F0-23 de aynı kısıta takılacak.
-3. KOR-9 ile Mimar'dan etiket/Release akışı için çözüm istendi. Yanıt gelene kadar KP'ye F0-03 için iş verilmez.
+3. KOR-9 ile Mimar'dan etiket/Release akışı için çözüm istendi. Mimar sürüm akışını yeniden tanımladı (MIM-2, 14.12.2026): etiketi ve Release'i Actions iş akışı oluşturur, iş akışını `docs/SURUM.md` başlatır. F0-03, F0-04, F0-21 ve F0-23 satırları güncellendi. F0-03, yeni bitti koşuluyla KP'ye yeniden verilebilir.
+
+- Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
 
@@ -32,11 +34,10 @@
 
 ## Açık noktalar
 
-- (Koordinatör, sapma işareti) Ajanlar git etiketi ve Release oluşturamıyor; F0-03 bitti koşulu, F0-21 ve F0-23 bu yüzden yapılamıyor. Mimar'a soruldu (KOR-9).
+- (Mimar) Actions iş akışının etiket ve Release oluşturma yetkisi repo ayarına bağlı; bu repoda doğrulanmadı. İlk kez F0-21'de görülecek. Yetki yoksa çözüm Barbaros'un GitHub'da bir ayarı değiştirmesini gerektirebilir; bu durumda konu Baş tasarımcıya götürülür, çünkü "Barbaros GitHub'da işlem yapmaz" kuralına dokunur.
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Barbaros'un arayüz örneğindeki ek menü ekranları (Görevler, Raporlar, Kaynaklar, Patent, DMF/CEP, Analiz ve Stabilite) konusunda henüz karar verilmedi.
 - Ortak ağ klasörünün yolu belli değil. Bu yolu Faz 0 test programı açılışta soracak.
 - Şirketin örnek Excel dosyalarının (Timeline, durum, MILESTONE) repoya test verisi olarak konup konmayacağı Barbaros'un onayını bekliyor. Faz 0 bu onaya bağlı değil (MILESTONE dosyası çalışırken seçtiriliyor); Faz 3 ve Faz 4 bağlı.
-- (Koordinatör) Birleşen `adim/f0-01-iskelet` ve `adim/f0-02-test-yml` dalları silinemedi (dal silme yetkisi yok; `kurulum/dokumanlar` ile aynı durum). İçeriği main'de; 13.12.2026 kararına göre dal kalır.
 - (Mimar) Klasör mü portable EXE mi kararı Faz 0 sonuçlarından sonra Baş tasarımcı tarafından verilecek (F0-30).

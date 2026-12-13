@@ -2,6 +2,14 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 (Mimar, KOR-9 üzerine)
+
+- Ajan oturumları git etiketi ve Release oluşturamıyor, etiket ve dal silemiyor (KP-4). Etiketi ve Release'i artık GitHub Actions iş akışı kendi yetkisiyle oluşturur. İş akışını, Koordinatör'ün `docs/SURUM.md` dosyasına yazıp `main` dalına commit ettiği sürüm isteği başlatır. Kodlama ajanları ve Koordinatör etiket atmaz.
+- İş akışı, istenen sürüm paket ayarlarındaki sürümle aynı değilse ya da etiket zaten varsa durur; var olan etiketin ya da Release'in üzerine yazmaz.
+- Deneme etiketi ve deneme Release'i kullanılmaz. Derleme, PR'da Actions çıktısıyla (artifact) doğrulanır. F0-03 ve F0-04'ün bitti koşulları buna göre değişti; F0-21 ve F0-23 sürüm isteği dosyasıyla yapılır.
+- Birleşen dallar silinmez; Koordinatör talimatındaki dal silme kuralı kaldırıldı.
+- Denetim listesine I3 maddesi eklendi.
+
 ## 14.12.2026 (Koordinatör, PR #1'den)
 
 - Electron'un yerleşik yazım denetimi programda kapalıdır; açıkken internetten sözlük indiriyor (internet kuralı, 13.12.2026). Kapatma her oturum oluşurken uygulanır. (KP önerisi, Denetleme ONAY, DEN-2.)

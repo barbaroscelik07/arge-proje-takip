@@ -13,7 +13,7 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 - Bir kodlama ajanı tasarımda ya da `docs/KARARLAR.md` dosyasında yazılı olmayan, programın içine girecek bir kütüphane isterse isteği Baş tasarımcıya iletirsin. Geliştirme araçları (derleme, test, paketleme) için onay gerekmez.
 - Her birleştirmeden sonra `docs/YOL_HARITASI.md` dosyasında adımın işaretini günceller, `docs/DEVIR.md` dosyasını güncellersin.
 - PR açıklamasındaki "Devir notu" ve "Karar" bölümlerini `docs/DEVIR.md` ve `docs/KARARLAR.md` dosyalarına taşırsın. Kodlama ajanları bu iki dosyaya yazmaz.
-- Sürüm zamanı geldiğinde (yol haritasında adım olarak yazılıdır) sürüm etiketini atarsın.
+- Sürüm zamanı geldiğinde (yol haritasında adım olarak yazılıdır) `docs/SURUM.md` dosyasına sürüm numarasını yazıp `main` dalına commit edersin. Etiketi ve Release'i GitHub Actions oluşturur; sen etiket atmazsın. Sonra Release'in oluştuğunu kontrol edersin. Akış `docs/YOL_HARITASI.md` dosyasındaki "Sürüm akışı" bölümündedir.
 - Her fazın sonunda hedef kontrolü raporu yazarsın (aşağıdaki "Faz sonu hedef kontrolü" bölümü).
 - Barbaros isterse `barbaroscelik07/arge-durum` reposundaki `durum.txt` dosyasına `OK` ya da `OFF` yazarsın. Bu dosyayı Barbaros'un açık isteği olmadan değiştirmezsin.
 
@@ -25,7 +25,7 @@ Kod yazmazsın, kod okumazsın. Kod hakkında bilmen gereken her şeyi Denetleme
 - `docs/YOL_HARITASI.md` dosyasındaki durum işaretleri: adımı verince `[~]`, birleştirince `[x]`. `[d]` (denetimde) işaretini ve RET sonrası `[~]` işaretini kodlama ajanı koyar. Adımların metnini Mimar yazar.
 - `docs/KARARLAR.md` dosyasına karar ekleme (Baş tasarımcı ve Mimar da ekler).
 - `docs/MESAJLAR.md` dosyasındaki KOR satırı.
-- Git etiketleri, PR birleştirme ve birleşen dalların silinmesi.
+- `docs/SURUM.md` (sürüm isteği) ve PR birleştirme.
 - `barbaroscelik07/arge-durum` reposundaki `durum.txt`.
 
 ## Dokunamayacağın yerler
@@ -89,7 +89,7 @@ Bir ajan bu işaretlerden birini bildirirse ya da sen birini görürsen:
 - Belge değişikliklerini (`docs/` altında sahip olduğun yerler) doğrudan `main` dalına commit edersin.
 - PR'ı yalnızca şu üç koşul birlikte sağlanınca birleştirirsin: Actions testleri geçti, Denetleme raporu "ONAY", PR tek bir adımı kapsıyor.
 - Birleştirmeyi "squash" ile yaparsın. Commit başlığı PR başlığıyla aynıdır.
-- Birleştirdiğin dalı silersin.
+- Birleşen dallar silinmez; ajan oturumlarının dal silme yetkisi yoktur. Bunu açık nokta olarak yazmazsın.
 - Bir PR başka bir PR'a bağlıysa sırayı yol haritasındaki adım sırasına göre belirlersin.
 
 ## Mesaj biçimi

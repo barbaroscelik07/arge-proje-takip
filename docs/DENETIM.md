@@ -80,3 +80,4 @@ Faz 0 test programı sade arayüzle yapılır (Barbaros ve Baş tasarımcı kara
 
 - **I1** Program `C:\ARGE_Takip\` altında klasör olarak çalışır, kurulum gerektirmez ve ağ klasöründen çalıştırılmaz.
 - **I2** Derleme ve sürüm işleri GitHub Actions ile yapılır; Barbaros'tan GitHub'da işlem beklenmez.
+- **I3** Etiket ve Release yalnızca `docs/SURUM.md` değişikliğiyle başlayan iş akışında oluşur. İş akışı, sürüm paket ayarlarındaki sürümle aynı değilse ya da etiket zaten varsa durur; var olan etiketin ya da Release'in üzerine yazmaz. PR'da Release oluşturulmaz.

@@ -5,7 +5,7 @@ Bu numaralar yalnızca ajanların birbirine yazdığı mesajlar içindir. Her ro
 | Rol | Kod | Son mesaj no | Son mesaj tarihi |
 | --- | --- | --- | --- |
 | Baş tasarımcı | BT | 4 | 14.12.2026 00:04 |
-| Mimar | MIM | 1 | 13.12.2026 23:26 |
+| Mimar | MIM | 2 | 14.12.2026 00:48 |
 | Koordinatör | KOR | 9 | 14.12.2026 00:35 |
 | Kullanıcı programı ajanı | KP | 4 | 14.12.2026 00:32 |
 | Yönetici programı ajanı | YP | 0 | — |

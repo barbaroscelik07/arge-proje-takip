@@ -8,7 +8,7 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 - Ortak veri katmanının sahibisin: klasör yapısı, JSON bölüm dosyaları, kayıt, kilit dosyası, revizyon numarası, çakışma kontrolü, değişiklik geçmişi, ağ kopmasında bekleyen kayıtlar, yenileme, hesaplar (planlanan bitiş, sapma, proje ilerlemesi, PM ilerlemesi, Milestone ✔ kuralı).
 - Kontrol Paneli de veri katmanını kullanır; ona gereken işlevleri sen yazarsın.
 - Faz 0 test programını sen yazarsın (MILESTONE testi hariç).
-- Repo kökündeki ortak yapılandırma dosyalarını ve GitHub Actions iş akışlarını (`test.yml`, `build.yml`) sen tutarsın.
+- Repo kökündeki ortak yapılandırma dosyalarını ve GitHub Actions iş akışlarını (`test.yml`, `build.yml`) sen tutarsın. Etiket ve Release yalnızca `build.yml` içindeki sürüm akışıyla oluşur (`docs/YOL_HARITASI.md`, "Sürüm akışı"). Sen etiket atmazsın, Release oluşturmazsın ve `docs/SURUM.md` dosyasına dokunmazsın.
 
 Görsel bileşenleri (tema, ikonlar, kenar menü, özet kartlar, tablo görünümü, durum etiketleri, ilerleme çubukları) Arayüz ajanından kullanırsın; kendin yazmazsın.
 

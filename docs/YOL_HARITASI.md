@@ -21,12 +21,24 @@ Mimar 13.12.2026'da yazdı. Her satırda adım kodu, sorumlu ve "Bitti" koşulu 
 
 Test programı sade bir arayüzle yapılır, A4 teması kullanılmaz; ama "Design by Barbaros ÇELİK" yazısı programda görünür (KARARLAR.md, 13.12.2026). Test programının kodu `testler/faz0/` (KP), MILESTONE testi `testler/faz0_milestone/` (RAP) klasöründedir. Test programı ağ klasöründe yalnızca kendi açtığı `faz0_test` alt klasörüne yazar.
 
+**Sürüm akışı** (Mimar, 14.12.2026)
+
+Ajan oturumları git etiketi ve Release oluşturamıyor, etiket ve dal silemiyor (KP-4). Bu yüzden etiketi ve Release'i bir GitHub Actions iş akışı kendi yetkisiyle oluşturur:
+
+1. Koordinatör `docs/SURUM.md` dosyasındaki `surum:` satırına sürüm numarasını yazar ve `main` dalına commit eder.
+2. `main` dalına bu dosyada bir değişiklik gelince `build.yml` çalışır.
+3. İş akışı şu durumlarda durur ve Release oluşturmaz: dosyadaki sürüm, programın paket ayarlarındaki sürümle aynı değilse; aynı adlı etiket zaten varsa. Var olan etiketin ya da Release'in üzerine yazmaz.
+4. Derleme başarılıysa `v<sürüm>` etiketi ve Release aynı iş akışı çalışmasında oluşturulur; zip ve (F0-04'ten sonra) portable EXE Release'e konur. GitHub belgelerine göre iş akışının kendi yetkisiyle attığı bir etiket başka bir iş akışını başlatmaz; derleme ve Release bu yüzden tek iş akışındadır (bu repoda doğrulanmadı).
+5. İş akışı başarısız olursa Koordinatör Actions sonucunu Kullanıcı programı ajanına iletir. Düzeltme PR ile yapılır; ardından Koordinatör aynı sürümü yeniden dener, bunun için `docs/SURUM.md` dosyasındaki `not:` satırını değiştirir.
+
+Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktısıyla doğrulanır. Bu yüzden silinmesi gereken bir etiket ya da Release oluşmaz. Birleşen dallar silinemediği için kalır.
+
 **Hazırlık**
 
 - [x] **F0-01** · KP · `testler/faz0/` altında Electron + React + TypeScript iskeleti; boş bir pencere açılır. — *Bitti:* Program yerelde açılıyor ve tek bir örnek test geçiyor.
 - [x] **F0-02** · KP · `test.yml`: her PR'da testler Windows ortamında çalışır. — *Bitti:* Bu adımın PR'ında Actions testi yeşil.
-- [~] **F0-03** · KP · `build.yml`: `v*` etiketi atılınca program klasör olarak derlenir, zip yapılır ve Release'e konur. Zip'in içinde sürüm numarasını taşıyan `surum.json` bulunur. — *Bitti:* Deneme etiketiyle Release'te zip oluşuyor (deneme etiketi ve Release ardından silinir).
-- [ ] **F0-04** · KP · `build.yml` aynı etiketle portable EXE de üretir ve Release'e koyar. — *Bitti:* Release'te zip ve portable EXE birlikte var.
+- [~] **F0-03** · KP · `build.yml`: program klasör olarak derlenir ve zip yapılır; zip'in içinde sürüm numarasını taşıyan `surum.json` bulunur. PR'da zip, Actions çıktısı (artifact) olarak yüklenir; Release oluşturulmaz. `main` dalına `docs/SURUM.md` değişikliği gelince aynı iş akışı derler, `v<sürüm>` etiketini ve Release'i kendisi oluşturur (aşağıdaki "Sürüm akışı"). — *Bitti:* Bu adımın PR'ında build iş akışı yeşil ve Actions çıktısında, içinde doğru `surum.json` bulunan zip var. Release kısmı ilk kez F0-21'de çalışır; o zamana kadar doğrulanmadı.
+- [ ] **F0-04** · KP · `build.yml` portable EXE de üretir: PR'da Actions çıktısına, sürüm akışında Release'e konur. — *Bitti:* Bu adımın PR'ında Actions çıktısında zip ve portable EXE birlikte var.
 - [ ] **F0-05** · KP · Program penceresinde sürüm numarası ve "Design by Barbaros ÇELİK" yazısı görünür. — *Bitti:* Testte sürüm numarası paket ayarlarındaki sürümle aynı; imza yazısı tek satırda ve büyük harfe çevrilmeden görünüyor.
 - [ ] **F0-06** · KP · Açılışta ağ klasörünün yolunu soran seçim ekranı; seçilen klasörde `faz0_test` alt klasörü açılır. — *Bitti:* Yol seçilmeden testler başlamıyor; seçilince alt klasör oluşuyor (yerel klasörle test edildi).
 - [ ] **F0-07** · KP · Sonuç listesi: her test için ad, Geçti/Kaldı, süre (ms) ve hata metni ekranda tek bir seçilip kopyalanabilir metin olarak görünür. — *Bitti:* Testte uydurma iki sonuç listede doğru görünüyor.
@@ -55,9 +67,9 @@ Test programı sade bir arayüzle yapılır, A4 teması kullanılmaz; ama "Desig
 
 **Sürüm**
 
-- [ ] **F0-21** · KOR · `v0.0.1` etiketi atılır. — *Bitti:* Release'te v0.0.1 zip ve portable EXE var.
+- [ ] **F0-21** · KOR · `docs/SURUM.md` dosyasına `surum: 0.0.1` yazılır ve `main` dalına commit edilir; iş akışı `v0.0.1` etiketini ve Release'i oluşturur. — *Bitti:* Release'te v0.0.1 zip ve portable EXE var.
 - [ ] **F0-22** · KP · Sürüm numarası 0.0.2 yapılır. — *Bitti:* PR birleşti; testte sürüm 0.0.2.
-- [ ] **F0-23** · KOR · `v0.0.2` etiketi atılır. Barbaros'a indirme bağlantıları ve şirketteki deneme adımları (F0-24 – F0-29) iletilir. — *Bitti:* Release'te v0.0.2 var; mesaj Barbaros'a verildi.
+- [ ] **F0-23** · KOR · `docs/SURUM.md` dosyasına `surum: 0.0.2` yazılır ve `main` dalına commit edilir; iş akışı `v0.0.2` etiketini ve Release'i oluşturur. Barbaros'a indirme bağlantıları ve şirketteki deneme adımları (F0-24 – F0-29) iletilir. — *Bitti:* Release'te v0.0.2 var; mesaj Barbaros'a verildi.
 
 **Şirkette deneme (Barbaros)**
 
