@@ -24,6 +24,10 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 - Faz 0 test programı ağ klasöründe yalnızca kendi açtığı `faz0_test` alt klasörüne yazar.
 - Faz 0, 30 adıma bölündü (`docs/YOL_HARITASI.md`). (Sonradan F0-31 hedef kontrolü eklendi; toplam 31.)
 
+## 14.12.2026 (Barbaros ve Baş tasarımcı)
+
+- Mesaj akışı kısaltıldı. Kodlama ajanı PR'ı açınca mesajını doğrudan Denetleme ajanına yazar. Denetleme ajanı onay verirse Koordinatör'e, adımı ilk kez reddederse kodlama ajanına, ikinci kez reddederse Koordinatör'e yazar.
+
 ## 13.12.2026 (Barbaros ve Baş tasarımcı)
 
 - Derleme için electron-vite 2 ve vite 5 (React eklentisiyle birlikte), test için vitest 2 kullanılır (KOR-3, PR #1).

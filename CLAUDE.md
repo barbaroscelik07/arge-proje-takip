@@ -49,10 +49,13 @@ Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa
 
 1. Barbaros "KODLA" der.
 2. Koordinatör `YOL_HARITASI.md` dosyasındaki sıradaki adımı ilgili kodlama ajanına verir.
-3. Kodlama ajanı `adim/<faz>-<no>-<kisa-ad>` adında bir dal açar, kodu ve testini yazar, PR açar.
+3. Kodlama ajanı `adim/<faz>-<no>-<kisa-ad>` adında bir dal açar, kodu ve testini yazar ve PR açar. Yol haritasında adımı "denetimde" olarak işaretler ve mesajını doğrudan Denetleme ajanına yazar.
 4. GitHub Actions testleri Windows ortamında çalıştırır.
-5. Denetleme ajanı yeni bir oturumda PR'ı inceler ve raporunu PR'a yazar.
-6. PR onaylanırsa Koordinatör birleştirir, onaylanmazsa adım kodlama ajanına geri döner.
+5. Denetleme ajanı yeni bir oturumda PR'ı inceler ve raporunu PR'a yazar. Sonra:
+   - Onay verirse mesajını Koordinatör'e yazar. Koordinatör PR'ı birleştirir ve sıradaki adımı verir.
+   - Adımı ilk kez reddederse mesajını doğrudan kodlama ajanına yazar. Kodlama ajanı düzeltir ve yeniden Denetleme ajanına gönderir.
+   - Aynı adımı ikinci kez reddederse mesajını Koordinatör'e yazar. Bu bir sapma işaretidir (`docs/HEDEF.md`).
+6. Koordinatör ara adımların durumunu PR'dan ve yol haritasından izler.
 7. Sürüm zamanı geldiğinde etiket atılır. Actions programı derleyip Release olarak yayımlar, Barbaros da şirkette dener.
 
 ## Teknik sabitler
