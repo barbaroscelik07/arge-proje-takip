@@ -4,7 +4,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 
 ## 13.12.2026 (Barbaros ve Baş tasarımcı)
 
-- Her mesaj; mesaj numarası, gönderen, alıcı, tarih ve saat bilgilerini içeren bir başlıkla başlar ve "Sizden beklenen" satırıyla biter. Mesaj numaraları `docs/MESAJLAR.md` dosyasında tutulur.
+- Ajanların birbirine yazdığı mesajlar kod bloğu içinde verilir. Bu mesajlar mesaj numarası, gönderen, alıcı, tarih ve saat başlığıyla başlar. Barbaros'a sohbette yazılan yanıtlar başlık taşımaz, ama "Sizden beklenen" satırıyla biter. Mesaj numaraları `docs/MESAJLAR.md` dosyasında tutulur.
 
 - Sistem iki programdan oluşur: ARGE Proje Takip ve ARGE Kontrol Paneli. Kontrol Paneli'ni yalnızca Barbaros kullanır.
 - Sunucu yoktur. Veriler şirketin ortak ağ klasöründe tutulur. IT'nin `sistem\` klasörünü salt okunur yapmayacağı varsayılır; yönetici kuralını yalnızca program uygular ve bu risk kabul edilmiştir.
