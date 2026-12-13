@@ -1,0 +1,52 @@
+# ARGE Proje Takip — Ajan Kuralları
+
+Bu repo iki Windows programının kodunu ve projenin belleğini tutar:
+
+- **ARGE Proje Takip**: Ar-Ge çalışanlarının kullandığı program.
+- **ARGE Kontrol Paneli**: Yalnızca Barbaros'un kullandığı yönetim programı.
+
+Her oturum bu dosyayı ve `docs/DEVIR.md` dosyasını okuyarak başlar. Tasarımın tamamı `docs/TASARIM.md` dosyasında, alınan kararlar `docs/KARARLAR.md` dosyasındadır.
+
+## Herkes için kurallar
+
+- Barbaros ile Türkçe ve kısa yazışılır.
+- Barbaros "KODLA" demeden kod yazılmaz.
+- İşler 2–5 dakikalık adımlara bölünür. Her adım `docs/YOL_HARITASI.md` dosyasında bir satırdır.
+- Doğrulanmamış bir bilgi gerçek gibi yazılmaz; "doğrulanmadı" diye işaretlenir.
+- Tasarımda olmayan özellik eklenmez. Tasarım değişikliği gerekiyorsa istek Koordinatör üzerinden Baş tasarımcıya iletilir.
+- Oturum sonunda `docs/DEVIR.md` güncellenir. Alınan her karar tarihiyle birlikte `docs/KARARLAR.md` dosyasına yazılır.
+- Barbaros GitHub'da işlem yapmaz. Commit, PR, birleştirme ve workflow çalıştırma ajanların işidir.
+- Gerçek proje verisi (şirketin Excel dosyaları) Barbaros'un açık onayı olmadan repoya konmaz.
+
+## Roller
+
+| Ajan | Görevi | Kod |
+| --- | --- | --- |
+| Baş tasarımcı | Barbaros ile birlikte tasarım ve kararlar; `TASARIM.md` ve `KARARLAR.md` | Yazmaz, okumaz |
+| Mimar | Ajanların talimat dosyalarını (`ajanlar/`) ve denetim listesini (`docs/DENETIM.md`) yazar; fazları 2–5 dakikalık adımlara böler | Yazmaz, okumaz |
+| Koordinatör | Adımları ilgili ajana verir, ajanlar arası istekleri taşır, `DEVIR.md` dosyasını tutar, onaylanan PR'ı birleştirir | Yazmaz, okumaz |
+| Kullanıcı programı ajanı | `kullanici_programi/`; `ortak/veri` klasörünün sahibi (veri katmanı ve hesaplar) | Yazar |
+| Yönetici programı ajanı | `kontrol_paneli/` | Yazar |
+| Arayüz ajanı | `ortak/arayuz` klasörünün sahibi (tema, ikonlar, logo, ortak bileşenler) | Yazar |
+| Raporlama ajanı | `ortak/raporlar` klasörünün sahibi (üç rapor ve Excel aktarımı) | Yazar |
+| Denetleme ajanı | Her PR'ı tasarıma, `docs/DENETIM.md` listesine ve test sonucuna göre inceler; sonucu sade Türkçe raporlar. Her PR için yeni oturum açılır | Okur, yazmaz |
+
+Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa isteğini Koordinatör üzerinden klasörün sahibine iletir.
+
+## Bir adımın akışı
+
+1. Barbaros "KODLA" der.
+2. Koordinatör `YOL_HARITASI.md` dosyasındaki sıradaki adımı ilgili kodlama ajanına verir.
+3. Kodlama ajanı `adim/<faz>-<no>-<kisa-ad>` adında bir dal açar, kodu ve testini yazar, PR açar.
+4. GitHub Actions testleri Windows ortamında çalıştırır.
+5. Denetleme ajanı yeni bir oturumda PR'ı inceler ve raporunu PR'a yazar.
+6. PR onaylanırsa Koordinatör birleştirir, onaylanmazsa adım kodlama ajanına geri döner.
+7. Sürüm zamanı geldiğinde etiket atılır. Actions programı derleyip Release olarak yayımlar, Barbaros da şirkette dener.
+
+## Teknik sabitler
+
+- Programlar Electron, React ve TypeScript ile yazılır; dosya ve ağ işlemleri Node.js ile yapılır. Programlar `C:\ARGE_Takip\` altında klasör olarak dağıtılır, kurulum gerektirmez.
+- Veriler ortak ağ klasöründe, her bilgi bölümü ayrı bir JSON dosyası olarak tutulur. Kayıtta kilit dosyası ve revizyon numarası kullanılır. SQLite kullanılmaz.
+- Excel dosyaları exceljs ile üretilir. Milestone raporu MILESTONE.xlsx şablonunun hücreleri XML düzeyinde doldurularak hazırlanır, böylece şekiller korunur. PDF, Electron'un printToPDF özelliğiyle üretilir.
+- Arayüz A4 tasarımını izler: grafit (#1F2933), camgöbeği (#22B8CF) ve IBM Plex Sans yazı tipi. Sarı ve kırmızı hiçbir yerde yan yana gelmez. "Design by Barbaros ÇELİK" yazısı büyük harfe çevrilmeden görünür.
+- Logo dosyaları `ortak/arayuz/logo/` klasöründedir.

@@ -1,0 +1,414 @@
+# ARGE Proje Takip Programı — Tasarım
+
+> Kaynak: Claude Docs'taki "ARGE Proje Takip Programı — Tasarım" dokümanı (https://claude.ai/artifact/753Kej48hu7DKH8aB1w4ii). Bu dosya 13.12.2026 tarihli kopyasıdır; değişiklikler artık bu dosyada ve KARARLAR.md'de tutulur.
+
+
+Dec 13, 2026 · @Barbaros Çelik
+
+## Genel mimari
+
+Sistem iki Windows programı ile şirketin ortak ağ klasöründen oluşur. Sunucu, veritabanı sunucusu ya da kurulum gerekmez. "Önerim" diye işaretli maddeler benim kararlarımdır; itiraz edilen her madde değiştirilebilir.
+
+- **ARGE Proje Takip** (kullanıcı programı): Her bilgisayarda `C:\ARGE_Takip\` klasöründen çalışır.
+- **ARGE Kontrol Paneli**: Yalnızca Barbaros kullanır.
+- **Ortak ağ klasörü**: Projeler, şablonlar, ayarlar, duyurular, yedekler ve yayımlanan program sürümü burada tutulur.
+- **GitHub**: Kaynak kod ve EXE derlemesi (Actions) burada yapılır. Ayrıca yalnızca OK/OFF bilgisi içeren ayrı bir status reposu bulunur.
+
+Programlar birbirleriyle doğrudan haberleşmez. Her program ağ klasöründeki dosyaları okur ve yazar; bir kullanıcının yaptığı değişiklik dosya üzerinden diğerlerine ulaşır.
+
+![Sistem mimarisi](gorseller/mimari.png)
+
+Kullanıcı programları ve Kontrol Paneli yalnızca ağ klasörünü okuyup yazar. GitHub'dan sadece haftalık durum dosyası okunur; yeni sürümü ağ klasörüne Barbaros koyar.
+
+**Önerim:** Program, AeroSize'da olduğu gibi Electron ile yazılır. Arayüz HTML/CSS ile React + TypeScript kullanılarak hazırlanır; dosya ve ağ işlemlerini Node.js yapar. Her program kurulum gerektirmeden `C:\ARGE_Takip\` altında bir klasör olarak dağıtılır. Tek dosyalık portable EXE yerine klasör seçildi, çünkü portable EXE her açılışta kendini geçici bir klasöre açar. Bu hem açılışı yavaşlatır hem de İndirilenler'deki engele benzer bir engele takılabilir. Bu bilgi doğrulanmadı; iki seçenek de Faz 0'da denenecek.
+
+**Önerim:** Tek bir SQLite veritabanı yerine bölüm başına JSON dosyaları. SQLite'ın kendi dokümanı, ağ dosya sistemlerinde kilitlerin hatalı çalışabildiğini ve bunun veritabanı bozulmasına yol açtığını belirtiyor ([SQLite Over a Network](https://sqlite.org/useovernet.html), Introduction bölümü).
+
+## Veri ve senkronizasyon
+
+Her proje ağ klasöründe kendi klasöründe durur. Projenin her bilgi bölümü ayrı bir dosyadır; böylece iki kişi aynı projenin farklı bölümlerinde aynı anda çalışabilir.
+
+### Klasör yapısı (Önerim)
+
+```
+\\AĞ\ARGE_Takip_Veri\
+  sistem\
+    ayarlar.json          merkezi ayarlar
+    sablonlar\            sablon_v1.json, sablon_v2.json …
+    milestone.json        16 adım, 5 faz, görev bağlantıları
+    duyurular.json
+    bakim.json            bakım modu açık/kapalı
+    yonetici.json         parola ve kurtarma anahtarının özeti
+    surum\                surum.json, yayımlanan EXE, onceki\
+  projeler\
+    P-0001\
+      ozet.json           genel bakış için kısa özet
+      genel.json          genel bilgiler, sorumlular, durum, öncelik, açıklamalar
+      etkin_madde.json    etkin madde → menşei → lot → PSD
+      referans.json  patent.json  dmf_cep.json  grls.json
+      formulasyon.json
+      tedarik.json
+      gorevler.json
+      gecmis.jsonl        değişiklik geçmişi
+      dokumanlar\
+  cop_kutusu\
+  yedekler\
+  hata_kayitlari\
+  kilitler\
+```
+
+Projede kullanıcının eklediği başlık, alan ve tablolar, ait oldukları bölüm dosyasının içinde tutulur. Bu yüzden özelleştirme diğer projeleri etkilemez.
+
+### Kayıt kuralları (Önerim)
+
+1. Değişiklik yapıldıktan yaklaşık 2 saniye sonra otomatik kaydedilir; kaydet düğmesi yoktur.
+2. Program bölümün kilit dosyasını alır. Kilit en fazla birkaç saniye tutulur ve takılı kalan kilit süre aşımıyla düşer.
+3. Dosyanın revizyon numarasına bakılır. Dosya okunduğundan beri değişmemişse yazılır. Yazma önce geçici dosyaya yapılır, sonra adı değiştirilir; bu sayede yarım dosya kalmaz.
+4. Dosya bu arada değişmişse alan alan karşılaştırılır. Farklı alanlar değişmişse ikisi birleştirilir. Aynı alan değişmişse kullanıcıya "Sizin değeriniz / Diğer değer" seçimi sorulur; hiçbir veri sessizce ezilmez.
+5. Her kayıtta önceki değer, yeni değer ve tarih geçmişe yazılır. Kişi ya da bilgisayar kimliği yazılmaz.
+
+![Kayıt ve çakışma akışı](gorseller/kayit_akisi.png)
+
+Kullanıcıya ancak iki kişi aynı alanı aynı anda değiştirdiğinde soru sorulur; diğer bütün durumlarda kayıt kendiliğinden tamamlanır.
+
+### Yenileme ve bağlantı kopması (Önerim)
+
+- Program yaklaşık 15 saniyede bir projelerin özet dosyalarına ve açık projenin bölüm revizyonlarına bakar. Değişen dosyalar yeniden okunur. Süre ayarlardan değiştirilebilir.
+- Genel bakış ekranı yalnızca özet dosyalarını okur; yüzlerce projede açılış süresi Faz 0'da ölçülecek (doğrulanmadı).
+- Ağ koparsa kaydedilmemiş değişiklikler bellekte ve ayrıca `C:\ARGE_Takip\bekleyen\` klasöründe tutulur. Diske de yazılması, program kapansa bile verinin kaybolmamasını sağlar. Bağlantı geri gelince aynı çakışma kontrolüyle kaydedilir.
+- Bakım modu açıksa programlar salt okunur çalışır.
+
+### Güvenlik notu
+
+Ağ klasörüne herkes yazabildiği için "şablonu sadece yönetici değiştirir" kuralını dosya sistemi değil program uygular. Klasöre Windows Gezgini ile girip dosyayı elle değiştiren birini program engelleyemez. **Önerim:** IT'den `sistem\` klasörünü kullanıcılara salt okunur, yalnızca size yazılabilir yapmasını isteyin.
+
+Program, IT'nin bu izni vermeyeceği varsayılarak tasarlanır: kuralı yalnızca program uygular. Bu risk kabul edildi.
+
+## Kullanıcı programı (ARGE Proje Takip)
+
+Ana pencerenin solunda bir menü bulunur: Genel Bakış, Projeler, Tedarik, Arşiv, Bildirimler ve Kişisel Ayarlar. Bir proje açıldığında proje kartı sekmeler halinde gösterilir. Her iki programda "Design by Barbaros ÇELİK" ibaresi yer alır.
+
+### Arayüz
+
+Görsel tasarım Barbaros'un verdiği örneğe göre yapılır. Örneğin öğeleri:
+
+![Barbaros'un arayüz örneği](gorseller/arayuz_referans.png)
+
+- Koyu lacivert sol menü
+- Üstte arama kutusu ve filtre
+- Durum özet kartları: Toplam, Devam eden, Tamamlanan, Beklemede
+- Görünüm sekmeleri ve rapor düğmeleri
+- Renkli durum etiketleri ve ilerleme çubuklarıyla proje tablosu
+- Seçilen projenin detayının tablonun altında açılması
+
+Örnekteki proje adları, kişiler ve tarihler temsilidir.
+
+**Önerim:** Bu örnek yalnızca bir başlangıç noktasıdır; daha iyi tasarımlara açığız. Kod yazılmadan önce baş tasarımcı ana ekranlar için birkaç tasarım seçeneği hazırlar. Barbaros bunlardan birini seçer, Arayüz ajanı da seçilen tasarımı uygular.
+
+**Tasarım kuralları (Barbaros):**
+
+- Sarı ve kırmızı hiçbir yerde yan yana gelmez.
+- Sarı kullanılan yerlerde, mümkün olduğunca yanında lacivert bulunur. Bu kural programın sarı-lacivert ağırlıklı olacağı anlamına gelmez.
+- "Design by Barbaros ÇELİK" yazısı iki programda da güzel ve uygun bir yerde görünür.
+
+Bu kuralların sonucu olarak bir satırda yan yana duran durum etiketi ile öncelik işareti de bu kurala uyar. Örneğin sarı "Beklemede" etiketinin yanında kırmızı "Yüksek öncelik" oku kullanılmaz.
+
+**Seçilen tasarım:** A4 · Grafit ve camgöbeği. Grafit renkli kenar menü, camgöbeği vurgu ve IBM Plex Sans yazı tipi kullanılır. Tasarım seçenekleri [ARGE Proje Takip — Arayüz seçenekleri](https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB) sayfasındadır.
+
+**Logo:** Barbaros'un logosunun vektör olarak yeniden çizilmiş hali onaylandı. Logoda kapsül, DNA sarmalı, "ARGE" ve "Proje Takip Programı" yazıları ile mavi kavis yer alır; arka planı şeffaftır. Logonun iki dosyası (arge\_logo.svg ve arge\_logo\_1200.png) repoda `ortak/arayuz` klasörüne konacak. İmza alanında "Design by Barbaros ÇELİK" tek satırda yazılır; bu yazı büyük harfe çevrilmez.
+
+Açık sorular:
+
+- Sağ üstte kullanıcı adı yer alıyor. Programda giriş yok ve kimlik kaydedilmiyor. Bu ad, kişisel ayarlardan girilen ve yalnızca o bilgisayarda görünen bir etiket olabilir.
+- Örnekteki menüde Görevler, Raporlar, Kaynaklar, Patent / Fikri Mülkiyet, DMF / CEP, Analiz ve Stabilite ekranları var. Bunlar bütün projeleri kapsayan ayrı ekranlar olarak mı yapılacak?
+
+### Ekranlar
+
+| Ekran | Gösterdiği |
+| --- | --- |
+| Genel Bakış | Durumlara göre proje sayıları, öncelik grupları, genel ve PM ilerleme yüzdeleri, sorumlular, son açıklamalar, görev ve tedarik durumu |
+| Projeler | Tablo (Excel gibi hücre içi düzenleme), Kanban (duruma ya da önceliğe göre), Gantt ve Takvim görünümleri |
+| Proje kartı | Sekmeler: Bilgiler, Etkin Madde, Görevler, Milestone, Tedarik, Dokümanlar, Geçmiş |
+| Tedarik | Bütün projelerin malzeme ve sipariş satırları tek listede |
+| Arşiv | Arşivlenmiş projeler; rapor alınabilir, proje yeniden aktif edilebilir |
+| Bildirimler | Öncelik değişiklikleri, duyurular, yeni sürüm, ağ sorunları |
+
+### Proje kartı
+
+- **Bilgiler:** Şablondan gelen 12 bölüm. Kullanıcı başlık, alan, tablo, satır ve sütun ekleyebilir, silebilir, sıralayabilir. Alan türleri: kısa/uzun metin, sayı, sayı+birim, tarih, açılır liste, çoklu seçim, onay kutusu, tablo, dosya/bağlantı. Yalnızca proje adı zorunludur.
+- **Etkin Madde:** Ağaç yapısı: etkin madde → menşei → lot. Her lot için miktar, geliş tarihi, D10/D50/D90 (µm), SKT ve kalite notu girilir.
+- **Görevler:** 32 varsayılan görev, 9 grup altında. Her görevin sorumlusu, planlanan başlangıç/süre/bitiş, gerçekleşen başlangıç/bitiş, durumu, açıklaması ve dokümanı vardır.
+- **Milestone:** 16 adım, MILESTONE.xlsx'teki gibi 5 faz şeridinde gösterilir.
+
+### Hesaplar
+
+- Planlanan bitiş = başlangıç + süre − 1 gün. Gerçekleşen süre ve sapma da otomatik hesaplanır (Timeline'daki formüllerle aynı mantık).
+- **Önerim:** Her görevin isteğe bağlı bir "öncül görevi" olur ve planlanan başlangıç, öncülün bitişinden bir gün sonraya kendiliğinden ayarlanır. Timeline bugün görevleri bu şekilde zincirliyor. Elle girilen tarih bu hesabın önüne geçer.
+- Varsayılan görev süreleri boş gelir; isteyen kullanıcı girer. Yönetici şablonda varsayılan süre tanımlayabilir.
+- Proje ilerlemesi = tamamlanan görev / uygulanabilir görev. "Uygulanamaz" görevler hesaba girmez.
+- PM ilerlemesi = tamamlanan Milestone / uygulanabilir Milestone.
+- Proje durumu ile ilerleme yüzdesi birbirinden bağımsızdır.
+
+### Ana ve alt proje (Önerim)
+
+Ortak bilgiler (etkin madde, menşei, lot/PSD, DMF/CEP, patent, referans ürün) ana projede tutulur. Alt projeler bu bilgileri salt okunur gösterir; düzenleme ana projeden yapılır. Her alt projenin kendi formülasyonu, görevleri, durumu, önceliği ve ilerlemesi vardır.
+
+### Tedarik
+
+Tedarik satırları proje dosyasında tek kayıt olarak tutulur. Tedarik ekranı ile etkin madde kartı aynı kaydı iki farklı yerde gösterir; böylece bilgi iki kez girilmez. Timeline'daki iki ayrı malzeme listesi programda tek listede birleşir.
+
+### Excel aktarımı
+
+- Timeline.xlsx ve durum.xlsx tek tek ya da çift olarak aktarılır. Aktarımdan önce önizleme gösterilir; çelişkiler kullanıcıya sorulur, mükerrer kayıt ve eksik bilgi bildirilir. Orijinal dosyalara dokunulmaz.
+- **Önerim:** İlk etapta çok sayıda proje yükleneceği için toplu aktarım olsun. Kullanıcı bir klasör seçer, program dosyaları ürün adına göre eşleştirir ve tek bir önizleme listesi gösterir.
+- Timeline'daki tamamlanma yüzdesi şöyle aktarılır: %100 → Tamamlandı; %1–99 → Devam ediyor, yüzde de açıklamaya not olarak yazılır; %0 ve gerçekleşen başlangıç tarihi dolu → Devam ediyor; diğerleri → Başlamadı. 31 ve 32 numaralı görevler Başlamadı durumunda oluşturulur.
+
+### Diğer
+
+- Kişisel tercihler (tema, yazı boyutu, sütunlar, filtreler, varsayılan görünüm) yalnızca `C:\ARGE_Takip\` içinde saklanır.
+- Excel benzeri kullanım: çoklu hücre kopyala/yapıştır, satır çoğaltma, sürükle-bırak, Ctrl+Z, toplu öncelik/durum değiştirme, sorumlu adı önerme.
+- Doküman projeye kopyalanabilir ya da ağdaki dosyaya bağlantı olarak eklenebilir.
+
+## Görevler, gruplar ve Milestone eşleşmesi (Önerim)
+
+32 görevden 20'si Milestone'lara bağlıdır, 12'si yalnızca genel ilerlemeyi etkiler. Bir Milestone'a bağlı uygulanabilir görevlerin hepsi tamamlandığında o adıma ✔ konur ve en geç gerçekleşen bitiş tarihi yazılır. Bağlı görevlerden en az biri tamamlanmamışsa planlanan bitiş tarihi kırmızı gösterilir. Bağlı görevlerin hepsi "Uygulanamaz" ise adım "U.Y." olarak gösterilir ve PM ilerlemesine dahil edilmez.
+
+### 16 Milestone ve bağlı görevler
+
+| Faz | No | Milestone | Bağlı görevler |
+| --- | --- | --- | --- |
+| 1 · Hazırlık / Tedarik | 1 | Patent incelemesi / literatür taraması | 1 |
+| 1 · Hazırlık / Tedarik | 2 | DMF incelemesi ve etkin madde siparişi | 2 |
+| 1 · Hazırlık / Tedarik | 3 | Kolon-reaktif-standart-impürite siparişi | 3 |
+| 1 · Hazırlık / Tedarik | 4 | Referans ürün siparişi | 4 |
+| 2 · Geliştirme | 5 | Hammadde analizleri | 5 |
+| 2 · Geliştirme | 6 | Deneme üretimleri ve analizleri | 6 |
+| 2 · Geliştirme | 7 | Analitik metot geliştirme | 7 |
+| 3 · Scale-up ve validasyonlar | 8 | Analitik metot validasyonu | 10 |
+| 3 · Scale-up ve validasyonlar | 9 | Scale-up üretimi ve analizleri | 8, 9 |
+| 3 · Scale-up ve validasyonlar | 10 | PV üretimleri ve analizleri | 31 |
+| 3 · Scale-up ve validasyonlar | 11 | Stabilite takibi | 16, 20 |
+| 4 · Klinik çalışmalar | 12 | BE numunesi üretimi ve analizleri | 13, 14 |
+| 4 · Klinik çalışmalar | 13 | Test/referans ürün in vitro çalışmaları | 32 |
+| 4 · Klinik çalışmalar | 14 | BE/BY klinik çalışma süreci | 15, 17 |
+| 5 · Ruhsat | 15 | CTD hazırlanması ve ruhsata iletilmesi | 21 |
+| 5 · Ruhsat | 16 | Bakanlık başvurusu | 24 |
+
+Bağlanmayan görevler: 11, 12, 18, 19, 22, 23, 25, 26, 27, 28, 29, 30.
+
+Bağlantı kararlarının gerekçeleri:
+
+- **Milestone 11 (Stabilite):** Bu adımı "stabilite başlatıldı ve 6. ay analizleri bitti" olarak tanımladım (görev 16 ve 20). Görev 11 (3–12 ay takip) başvurudan sonra da sürebileceği için bağlamadım. Bu tanım sizin onayınıza bağlı.
+- **Görev 12 (Patent değerlendirmesi):** Timeline'da süreç zincirinin ortasında yer alıyor; erken yapılan patent incelemesinden (görev 1) ayrı bir değerlendirme gibi görünüyor. Bu yüzden Milestone 1'e bağlamadım.
+- **Görev 18–19 (Optimizasyon):** Her projede yapılmayabilir. Milestone 6'ya bağlansaydı, gerek olmadığı durumda da adımın tamamlanmasını engellerdi.
+- **Pilot BE (görev 15):** Milestone 14'e bağlı. Yapılmayacaksa "Uygulanamaz" işaretlenir ve adımı engellemez.
+
+### 9 görev grubu
+
+| Grup | Görevler |
+| --- | --- |
+| 1 · Patent ve kaynak araştırmaları | 1, 12 |
+| 2 · Hammadde ve malzeme tedariki | 2, 3, 4 |
+| 3 · Formülasyon geliştirme | 6, 18, 19 |
+| 4 · Analitik geliştirme | 5, 7, 10, 22 |
+| 5 · Scale-up ve validasyon | 8, 9, 31 |
+| 6 · Stabilite çalışmaları | 16, 20, 11 |
+| 7 · BE/BY ve klinik çalışmalar | 13, 14, 15, 17, 32 |
+| 8 · Ruhsatlandırma | 21, 24 |
+| 9 · Lansman hazırlıkları ve proje kapanışı | 23, 25, 26, 27, 28, 29, 30 |
+
+Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. Görev–Milestone bağlantılarını yönetici Kontrol Paneli'nden değiştirebilir; 16 adım ve 5 faz ise sabit kalır.
+
+## Raporlar
+
+Program üç rapor üretir: iki Excel ve bir PDF. Hiçbiri internet ya da yapay zekâ kullanmaz.
+
+| Rapor | Biçim | Kapsam |
+| --- | --- | --- |
+| Proje Raporu | Excel | Timeline ve durum dosyalarının tek bir düzende birleşimi, bir proje |
+| Milestone Raporu | Excel | MILESTONE.xlsx "PM Şablon" sayfasının birebir aynısı |
+| Durum Raporu | PDF | Bir proje, seçili projeler ya da bütün projeler |
+
+### Proje Raporu (Excel)
+
+**Önerim:** Rapor üç sayfadan oluşur ve tüm sayfalarda aynı tasarım dili kullanılır: durum.xlsx'teki lacivert başlık bandı ve açık mavi etiket hücreleri.
+
+1. **Proje Kartı:** Üst bantta ürün, proje kodu, doz/form, durum, öncelik, genel ve PM ilerlemesi yer alır. Altında sırayla genel bilgiler, sorumlular, etkin madde, menşei/lot/PSD tablosu, referans ürün, patent, DMF/CEP, GRLS, formülasyon, durum ve açıklamalar gelir.
+2. **Görevler:** 9 gruba ayrılmış 32 görev ve yanında aylık Gantt çubukları (Timeline'daki Süreç Takibi sayfası gibi). Planlanan ve gerçekleşen ayrı renklerde gösterilir.
+3. **Tedarik:** Malzeme ve siparişlerin tek tablosu.
+
+Kullanıcının eklediği alanlar ilgili bölümün sonuna eklenir, sildiği alanlar raporda görünmez. Hücrelere formül değil, raporun alındığı andaki değerler yazılır.
+
+### Milestone Raporu (Excel)
+
+**Önerim:** Program MILESTONE.xlsx'i şablon olarak taşır ve dosyada yalnızca değer hücrelerini değiştirir. Dosyadaki faz okları hücre değil, Excel çizim şekilleridir (homePlate ve chevron). Excel kütüphaneleri dosyayı baştan kaydederken bu şekilleri koruyamayabilir; bu doğrulanmadı, Faz 0'da denenecek. Bu yüzden dosya bir kütüphaneyle yeniden kaydedilmez. Bunun yerine xlsx dosyasının içindeki hücre verisi doğrudan değiştirilir; çizimler ve biçimler olduğu gibi kalır. Şablondaki B3 hücresinde yazan "ÜRÜN ADIı:" ifadesi "ÜRÜN ADI:" olarak düzeltilir.
+
+- ✔ işaretleri, faz başlıkları ("✔ TAMAMLANDI" ya da "%67 · 2 / 3") ve "GENEL İLERLEME" satırı program tarafından hesaplanıp sabit değer olarak yazılır. Gerekçe: Mevcut dosyadaki formüller tarihe bakıyor (`=IF(C9<TODAY(),"✔","")`). Formül kalırsa dosya açıldığı güne göre, görev tamamlanmamış olsa bile ✔ gösterir.
+- Tamamlanan adımda gerçekleşen tarih siyah yazılır. Tamamlanmayan adımda planlanan tarih kırmızı yazılır.
+- Ana projede her doz ayrı bir sayfa olur ve sayfa adı doz adıdır.
+
+### Durum Raporu (PDF)
+
+Tek proje seçildiğinde rapor bir sayfadır. İçeriği: başlık, genel ve PM ilerleme çubukları, 5 fazlı Milestone şeridi, geciken ve sıradaki görevler, bekleyen tedarikler, son açıklamalar.
+
+Özet metin hazır cümle kalıplarıyla verilerden oluşturulur. Örnek: "Proje %75 tamamlandı. 2 görev gecikmede, en uzun gecikme 14 gün. Sıradaki adım: Scale-up üretimi." Serbest yorum yazmaz.
+
+Birden fazla proje seçildiğinde ilk sayfa portföy özeti olur: durum dağılımı, öncelik grupları ve ilerleme tablosu. Arkasından her proje için bir sayfa gelir.
+
+**Önerim:** PDF, Electron'un HTML'den PDF'e yazdırma özelliğiyle üretilir; ek kütüphane ya da internet gerekmez. Grafikler SVG olarak çizilir. Proje Raporu ve Excel aktarımı için exceljs kütüphanesi kullanılır.
+
+## Kontrol Paneli
+
+Kontrol Paneli sistemi yönetmek için kullanılır, günlük proje takibi için değil. Yalnızca Barbaros kullanır ve parola ile açılır.
+
+| Bölüm | İşlev |
+| --- | --- |
+| Şablon | Bölümler, alanlar, tablo sütunları, seçenek listeleri, zorunlu alanlar, 32 görev, 9 grup, öncüller ve varsayılan süreler |
+| Milestone bağlantıları | Hangi görevin hangi adıma bağlı olduğu (16 adım ve 5 faz sabit) |
+| Merkezi ayarlar | Rapor varsayılanları, bildirim türleri, genel bakış alanları, yenileme süresi, yedekleme |
+| Sürüm | Yeni program sürümünü yayımlama ve geri alma |
+| Bakım modu | Kullanıcı programlarını geçici olarak salt okunur yapma |
+| Yedekleme | Yedek sıklığı, saklama süresi, 3 tür geri yükleme |
+| Çöp kutusu | Silinen projeleri geri yükleme ya da açık onayla kalıcı silme |
+| Sağlık kontrolü | Ağ erişimi, bozuk/eksik dosya, son yedek, yarım kalan kayıt, uyumluluk |
+| Duyurular | Tüm kullanıcılara gösterilecek mesajlar |
+| Hata kayıtları | Programların yazdığı anonim hata dosyaları |
+
+### Şablon kuralları (Önerim)
+
+- Şablonda yapılan her kayıt yeni bir sürüm oluşturur (sablon\_v1, v2 …). Yeni projeler her zaman son sürümü kullanır.
+- Mevcut projelere aktarım sadece **ekleme** yapar: yeni alan, yeni bölüm ya da yeni görev eklenir, önizlemeyle ve seçilen projelere. Silme ve yeniden adlandırma mevcut projelere uygulanmaz, çünkü kullanıcının girdiği veri kaybolabilir.
+- Eski bir sürüme dönmek, o sürümün yeni bir sürüm olarak yayımlanması demektir; geçmiş silinmez.
+- Milestone bağlantıları merkezi tutulur ve değişince bütün projelerin PM yüzdesi yeni bağlantılara göre hesaplanır. Gerekçe: Milestone raporları projeler arasında karşılaştırılabilir kalır.
+
+### Program güncelleme (Önerim)
+
+1. GitHub Actions programı derler ve zip dosyası olarak Release'te yayımlar.
+2. Siz zip dosyasını tarayıcıdan indirirsiniz. Kontrol Paneli'nde "Yayımla" adımında dosyayı seçer, sürüm numarasını, güncellemenin zorunlu mu isteğe bağlı mı olduğunu ve sürüm notunu girersiniz. Programa GitHub erişim anahtarı gömülmez.
+3. Kontrol Paneli yeni sürümü ağdaki `surum\` klasörüne açar, önceki sürümü `onceki\` klasörüne taşır.
+4. Kullanıcı programı açılışta yeni sürümü fark eder. Yeni sürümü `C:\ARGE_Takip\` altında ayrı bir sürüm klasörüne kopyalar, yeni sürümü başlatır ve kendisi kapanır. Eski sürüm daha sonra açılırsa yeni sürümün klasörünü görür ve onu başlatır. Bu yöntem doğrulanmadı; Faz 0'da test edilecek.
+5. Yeni sürüm sorun çıkarırsa Kontrol Paneli'nden önceki sürüm yeniden yayımlanır.
+
+### Yedekleme (Önerim)
+
+Sunucu olmadığı için günlük yedeği o gün ilk açılan kullanıcı programı alır. İki programdan aynı anda yedek alınmasını bir kilit dosyası engeller; yedek zip olarak kaydedilir.
+
+Geri yükleme sırası: önce mevcut verinin yedeği alınır, ardından yedek geçici bir klasöre açılıp doğrulanır, en son yerine konur. Bu sıralama sayesinde başarısız bir geri yükleme mevcut veriyi bozmaz.
+
+### Parola
+
+Parolanın kendisi saklanmaz, yalnızca özeti saklanır. Kurulumda bir kez kurtarma anahtarı gösterilir. Bu anahtarın süresi dolmaz ve tekrar kullanılabilir; yazdırıp saklamanız gerekir. Parola sıfırlamak proje verilerine dokunmaz.
+
+### Uzaktan çalışma durumu kontrolü (Önerim)
+
+- Public bir GitHub reposunda (örneğin `barbaroscelik07/arge-durum`) tek bir dosya bulunur ve içinde yalnızca `OK` ya da `OFF` yazar. Bu dosyayı sizin adınıza ajanlar değiştirir.
+- İki program haftada bir bu dosyayı okur. `OFF` görürse bekleyen kayıtları tamamlar ve kapanır. İnternet erişimi yoksa çalışmaya devam eder.
+- Bu kontrol sırasında dışarıya hiçbir veri gönderilmez, yalnızca okuma yapılır.
+
+## Ajan mimarisi ve GitHub (Önerim)
+
+Ajanların ortak belleği GitHub reposudur. Commit, PR ve workflow işlerini ajanlar yapar. Sizin yapacaklarınız üç şeydir: "KODLA" demek, EXE'yi iş bilgisayarında denemek ve sonucu bildirmek.
+
+### Repolar
+
+- `barbaroscelik07/arge-proje-takip` (private): iki programın kodu ve dokümanları tek repoda.
+- `barbaroscelik07/arge-durum` (public): yalnızca OK/OFF dosyası.
+
+Repo adları önerimdir; siz oluşturup yetki verdiğinizde kesinleşir.
+
+### Repo düzeni
+
+```
+arge-proje-takip/
+  CLAUDE.md               tüm ajanların ortak kuralları
+  ajanlar/                her ajanın talimat dosyası (Mimar yazar)
+  docs/
+    TASARIM.md            bu doküman
+    KARARLAR.md           tarihli karar günlüğü
+    YOL_HARITASI.md       fazlar ve 2–5 dakikalık adımlar
+    DEVIR.md              son durum ve sıradaki adım (Koordinatör)
+    DENETIM.md            denetim listesi
+    arayuz_referans.png   Barbaros'un arayüz örneği
+  ortak/
+    veri/                 veri katmanı ve hesaplar
+    arayuz/               tema, ikonlar, ortak bileşenler
+    raporlar/             raporlar ve Excel aktarımı
+  kullanici_programi/
+  kontrol_paneli/
+  sablonlar/              varsayılan şablon v1, MILESTONE şablon dosyası
+  testler/
+  .github/workflows/      test.yml, build.yml
+```
+
+### Roller
+
+Baş tasarımcı, Mimar ve Koordinatör kod yazmaz, kod da okumaz. Kod hakkında bilmeleri gereken her şeyi Denetleme ajanının sade Türkçe raporundan öğrenirler.
+
+| Ajan | Görevi | Kod |
+| --- | --- | --- |
+| Baş tasarımcı (bu sohbet) | Barbaros ile birlikte tasarım ve kararlar; TASARIM.md ve KARARLAR.md | Yazmaz, okumaz |
+| Mimar | Ajanları kurar: her ajanın talimat dosyası ve çalışma sınırları; yol haritasını 2–5 dakikalık adımlara böler | Yazmaz, okumaz |
+| Koordinatör | Adımları ilgili geliştiriciye verir, ajanlar arası istekleri taşır, DEVIR.md'yi tutar, onaylanan PR'ı birleştirir | Yazmaz, okumaz |
+| Kullanıcı programı ajanı | Kullanıcı programının ekran mantığı; ortak veri katmanı ve hesapların sahibi | Yazar |
+| Yönetici programı ajanı | Kontrol Paneli: şablon, ayar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyuru, hata kayıtları, parola | Yazar |
+| Arayüz ajanı | Tema, ikonlar ve iki programın ortak görsel bileşenleri: kenar menü, özet kartlar, tablo, durum etiketleri, ilerleme çubukları | Yazar |
+| Raporlama ajanı | Üç rapor ve Excel aktarımı | Yazar |
+| Denetleme ajanı | Her PR'ı tasarıma, denetim listesine ve test sonucuna göre inceler, sonucu sade Türkçe raporlar | Okur, yazmaz |
+| GitHub Actions | Testleri çalıştırır; sürümde EXE derler ve Release yayımlar | — |
+
+**Önerim — klasör sahipliği:** Her klasörün tek bir sahibi olur. `ortak/veri` kullanıcı programı ajanına, `ortak/arayuz` arayüz ajanına, `ortak/raporlar` raporlama ajanına aittir. Bir ajan başka bir ajanın klasörünü değiştirmez; değişiklik gerektiğinde isteğini Koordinatör üzerinden klasörün sahibine iletir. Gerekçe: Dört ajan aynı dosyaları değiştirirse çakışmalar ve birbirini bozan değişiklikler ortaya çıkar.
+
+**Önerim — Excel aktarımı:** Bu işi raporlama ajanına verdim, çünkü Excel okuma ve yazma aynı kütüphanelerle yapılıyor.
+
+**Önerim — tek denetleme rolü:** Her kodlama ajanı için ayrı bir denetleme ajanı kurulmaz; tek bir denetleme rolü olur. Ancak her PR için yeni bir oturum açılır ve bu oturum repodaki sabit `DENETIM.md` listesine göre çalışır. Gerekçeler:
+
+- Bütün kod aynı ölçütlerle denetlenir. Ayrı denetçiler, aynı veri katmanını kullanan kodları farklı ölçütlerle değerlendirebilir.
+- Hataların çoğu parçaların birleştiği yerlerde (veri katmanı, raporlar, arayüz) çıkar. Tek bir alana bakan denetçi bu noktaları göremez.
+- Bağımsızlık, ajan sayısıyla değil, kodu yazmamış yeni bir oturumla sağlanır.
+- Ajan sayısı az olursa Koordinatör'ün yükü de azalır.
+
+![Ajan iş akışı](gorseller/ajan_akisi.png)
+
+Akışta sizin olduğunuz yalnızca iki kutu var: işi başlatmak ve EXE'yi işte denemek. Geri kalan her adımı GitHub üzerinde ajanlar yürütür.
+
+### Bellek kuralı
+
+Her oturum başında `CLAUDE.md` ve `DEVIR.md` okunur, oturum sonunda `DEVIR.md` güncellenir. Alınan her karar `KARARLAR.md` dosyasına tarihle yazılır. Bu sayede yeni bir ajan önceki konuşmayı bilmeden kaldığı yerden devam edebilir.
+
+### Sınır
+
+GitHub Actions testleri şirketin gerçek ağ klasörünü taklit edemez. Ağ davranışı (kilit, ad değiştirme, iki bilgisayardan aynı anda yazma) yalnızca sizin şirkette yapacağınız denemelerle doğrulanabilir.
+
+## Geliştirme fazları (Önerim)
+
+İlk iş, şirket ağında işe yaramayabilecek her şeyi küçük bir test EXE'siyle denemek olacak. Bu adım geçilmeden asıl programa başlanmayacak. Excel aktarımı erken fazda yer alıyor, çünkü sonraki adımlar gerçek proje verinizle test edilecek.
+
+1. **Faz 0 – Altyapı testi:** Küçük bir Electron test programı hazırlanır. Program açılışta ağ klasörünün yolunu sorar ve şunları ölçer:
+   - Klasör olarak dağıtılan program ve portable EXE `C:\ARGE_Takip\` klasöründen açılıyor mu?
+   - Ağ klasöründe okuma, yazma, kilit dosyası ve ad değiştirme çalışıyor mu?
+   - İki bilgisayardan aynı anda yazma sorunsuz mu?
+   - Yan klasöre geçerek güncelleme çalışıyor mu?
+   - MILESTONE.xlsx şablonuna değer yazıldığında faz okları korunuyor mu?
+   - GitHub'daki durum dosyası okunabiliyor mu?
+   - 100 proje özetini okumak ne kadar sürüyor?
+2. **Faz 1 – Veri katmanı:** Klasör yapısı, kayıt/kilit/çakışma kuralları, geçmiş kaydı, varsayılan şablon v1.
+3. **Faz 2 – Kullanıcı programının çekirdeği:** Proje oluşturma, tablo görünümü, proje kartı, görevler, ilerleme ve Milestone hesabı.
+4. **Faz 3 – Excel aktarımı:** Tek dosya, çift dosya ve toplu aktarım.
+5. **Faz 4 – Raporlar:** Sırasıyla Milestone (birebir), Proje Raporu ve Durum PDF'i.
+6. **Faz 5 – Kontrol Paneli:** Şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları, parola.
+7. **Faz 6 – Görünümler:** Genel bakış, Kanban, Gantt, takvim, tedarik ekranı, ana ve alt proje.
+8. **Faz 7 – Tamamlama:** Bildirimler, durum kontrolü, kişiselleştirme ve son testler.
+
+Her faz 2–5 dakikalık adımlara bölünüp `YOL_HARITASI.md` dosyasına yazılacak.
+
+## Onaylanan noktalar
+
+Kod yazımına geçmeden önce aşağıdaki maddelerin onaylanması ya da değiştirilmesi gerekiyor. Dokümandaki öteki "Önerim" maddeleri itiraz gelmezse kabul edilmiş sayılır.
+
+- [x] Milestone 11 (Stabilite) tanımı: görev 16 ve 20'ye bağlı, görev 11 bağımsız.
+- [x] Milestone bağlantıları merkezi olsun ve değişince bütün projelerde yeniden hesaplansın.
+- [x] Milestone raporunda formül yerine sabit değer yazılsın.
+- [x] MILESTONE.xlsx B3 hücresindeki yazım "ÜRÜN ADI:" olarak düzeltilecek.
+- [x] Repo adları: `arge-proje-takip` (private) ve `arge-durum` (public).
+- [x] IT `sistem\` klasörünü salt okunur yapamayabilir. Bu durumda kuralı yalnızca program uygular; risk kabul edildi.
+- [x] Ağ klasörü yolu şimdilik gerekmiyor; Faz 0 test programı açılışta bu yolu soracak.
