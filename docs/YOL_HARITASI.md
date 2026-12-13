@@ -3,7 +3,7 @@
 Durum işaretleri şunlardır: `[ ]` bekliyor, `[~]` sürüyor, `[x]` tamamlandı.
 Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adımları ilgili fazın altına yazar.
 
-## Faz 0 – Altyapı testi `[ ]`
+## Faz 0 – Altyapı testi `[~]`
 
 Bu fazda küçük bir Electron test programı hazırlanır. Program açılışta ortak ağ klasörünün yolunu sorar ve aşağıdaki sorulara cevap arar:
 
@@ -23,7 +23,7 @@ Test programının kodu `testler/faz0/` (KP), MILESTONE testi `testler/faz0_mile
 
 **Hazırlık**
 
-- [ ] **F0-01** · KP · `testler/faz0/` altında Electron + React + TypeScript iskeleti; boş bir pencere açılır. — *Bitti:* Program yerelde açılıyor ve tek bir örnek test geçiyor.
+- [~] **F0-01** · KP · `testler/faz0/` altında Electron + React + TypeScript iskeleti; boş bir pencere açılır. — *Bitti:* Program yerelde açılıyor ve tek bir örnek test geçiyor.
 - [ ] **F0-02** · KP · `test.yml`: her PR'da testler Windows ortamında çalışır. — *Bitti:* Bu adımın PR'ında Actions testi yeşil.
 - [ ] **F0-03** · KP · `build.yml`: `v*` etiketi atılınca program klasör olarak derlenir, zip yapılır ve Release'e konur. Zip'in içinde sürüm numarasını taşıyan `surum.json` bulunur. — *Bitti:* Deneme etiketiyle Release'te zip oluşuyor (deneme etiketi ve Release ardından silinir).
 - [ ] **F0-04** · KP · `build.yml` aynı etiketle portable EXE de üretir ve Release'e koyar. — *Bitti:* Release'te zip ve portable EXE birlikte var.

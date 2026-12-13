@@ -13,13 +13,13 @@
   - Denetim listesi `docs/DENETIM.md` dosyasında.
   - Faz 0, 30 adıma bölündü (`docs/YOL_HARITASI.md`): 23 kodlama ve sürüm adımı, 6 şirket denemesi (Barbaros), 1 kapanış adımı.
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Dalın içeriğinin tamamı `main` dalında var; dal kalsa da veri kaybı ya da çakışma yok.
-- Henüz hiç kod yazılmadı.
+- Henüz hiç kod birleştirilmedi.
 
 ## Sıradaki adım
 
-1. Koordinatör oturumu açıldı, MIM-1 alındı (13.12.2026). Açık PR yok.
-2. Barbaros "KODLA" der.
-3. Koordinatör F0-01 adımını Kullanıcı programı ajanına verir (dal: `adim/f0-01-iskelet`).
+1. Barbaros "KODLA" dedi (13.12.2026 23:27). Koordinatör F0-01'i KOR-1 mesajıyla Kullanıcı programı ajanına verdi (dal: `adim/f0-01-iskelet`). F0-01 `[~]`.
+2. Barbaros KOR-1'i yeni bir Kullanıcı programı ajanı oturumuna yapıştırır.
+3. KP PR'ı açınca Koordinatör, Denetleme ajanına PR'ı verir.
 
 ## Açık noktalar
 
