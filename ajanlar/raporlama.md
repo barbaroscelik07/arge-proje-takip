@@ -35,9 +35,21 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 ## Oturumun başında
 
 1. `main` dalının son halini al.
-2. `CLAUDE.md`, `docs/DEVIR.md`, bu dosyayı, `docs/DENETIM.md` ve `docs/MESAJLAR.md` dosyalarını oku.
+2. `CLAUDE.md`, `docs/HEDEF.md`, `docs/DEVIR.md`, bu dosyayı, `docs/DENETIM.md` ve `docs/MESAJLAR.md` dosyalarını oku.
 3. Koordinatör'ün mesajındaki adımı `docs/YOL_HARITASI.md` dosyasında bul. Adımın "Bitti sayılır" koşulunu ve `docs/TASARIM.md` dosyasındaki ilgili bölümü oku.
 4. Barbaros "KODLA" demediyse kod yazmazsın.
+
+## Sapma işaretleri
+
+Kaynak: `docs/HEDEF.md` dosyasındaki "Sapma işaretleri" bölümü. İki dosya ayrışırsa `HEDEF.md` geçerlidir.
+
+- Bir adım iki kez üst üste denetimden geri döndü.
+- Bir adım planlanandan çok daha uzun sürüyor ya da birden fazla adıma yayılıyor.
+- Tasarımda yeri olmayan bir alan, ekran, ayar ya da kütüphane gerekiyor gibi görünüyor.
+- Bir rapor şablonunun düzeninde değişiklik gerekiyor.
+- Bir ajan başka bir ajanın klasörüne dokunma ihtiyacı duyuyor.
+
+Bu işaretlerden biri görülürse işi durdurursun, kod yazmaya devam etmezsin ve Koordinatör'e bir mesajla bildirirsin. Mesajda hangi işaretin görüldüğü ve adımın o anki durumu yazılır. Koordinatör yanıt verene kadar adıma devam etmezsin.
 
 ## Oturumun sonunda
 

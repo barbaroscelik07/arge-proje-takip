@@ -4,6 +4,11 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 
 ## 13.12.2026 (Mimar)
 
+- (BT-002 üzerine) Altı ajan talimat dosyasında oturum başında `docs/HEDEF.md` okunur. Hepsine "Sapma işaretleri" bölümü eklendi: işaret görülürse ajan durur ve Koordinatör'e bildirir; Koordinatör adımı durdurur ve konuyu Baş tasarımcıya iletir.
+- Koordinatör her fazın sonunda, sonraki fazın ilk adımını vermeden önce `HEDEF.md`'deki beş soruyla hedef kontrolü raporu yazar; raporu Baş tasarımcıya mesajla, Barbaros'a özet olarak gönderir. Her fazın son adımı bu rapordur (Faz 0'da F0-31).
+- Denetleme ajanı tasarımda karşılığı olmayan kodu ve `HEDEF.md`'deki kapsam dışı işleri reddeder (DENETIM.md A6 maddesi eklendi). Rapor biçimine "Sapma işareti" satırı eklendi.
+- Faz 0 test programı için denetim listesinin arayüz bölümünden yalnızca G2 ve G4 uygulanır. İmza yazısı F0-05 adımına eklendi.
+
 - Klasör sahipliği tamamlandı. Kullanıcı programı ajanı: `sablonlar/` (`sablonlar/milestone/` hariç), `.github/workflows/`, kök yapılandırma dosyaları, `testler/veri/`, `testler/kullanici_programi/`, `testler/faz0/`. Raporlama ajanı: `sablonlar/milestone/`, `testler/raporlar/`, `testler/faz0_milestone/`. Yönetici programı ajanı: `testler/kontrol_paneli/`. Arayüz ajanı: `testler/arayuz/`. Her ajanın testi `testler/<alan>/` altında durur.
 - Faz 0 test programı `testler/faz0/` klasöründe Kullanıcı programı ajanı tarafından yazılır; MILESTONE testi Raporlama ajanınındır.
 - Belge rolleri (Baş tasarımcı, Mimar, Koordinatör) belgelerini doğrudan `main` dalına yazar. Kodlama ajanları ve Denetleme ajanı `DEVIR.md` ve `KARARLAR.md` dosyalarına yazmaz; devir notunu ve karar önerisini PR açıklamasına yazar, Koordinatör taşır.
@@ -13,7 +18,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 - `arge-durum` reposundaki `durum.txt` dosyasını Koordinatör, yalnızca Barbaros'un açık isteğiyle değiştirir.
 - Faz 0'da MILESTONE.xlsx repoya konmaz. Test programı dosyayı kullanıcıya seçtirir; çıktıyı `C:\ARGE_Takip\faz0_cikti\` klasörüne yazar, seçilen dosyaya dokunmaz.
 - Faz 0 test programı ağ klasöründe yalnızca kendi açtığı `faz0_test` alt klasörüne yazar.
-- Faz 0, 30 adıma bölündü (`docs/YOL_HARITASI.md`).
+- Faz 0, 30 adıma bölündü (`docs/YOL_HARITASI.md`). (Sonradan F0-31 hedef kontrolü eklendi; toplam 31.)
 
 ## 13.12.2026 (Barbaros ve Baş tasarımcı)
 

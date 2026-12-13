@@ -11,6 +11,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **A3** Tasarımda olmayan özellik, ekran, alan ya da ayar eklenmemiştir.
 - **A4** Dal adı `adim/<faz>-<no>-<kisa-ad>`, PR başlığı `F<faz>-<no> · <adım adı>` biçimindedir.
 - **A5** PR açıklaması şablona göre doldurulmuştur. Doğrulanmamış bir bilgi "doğrulanmadı" diye işaretlenmiştir.
+- **A6** İş, `docs/HEDEF.md` dosyasındaki "Kapsam dışı" listesine girmez ve "Değişmez kararlar"dan hiçbirini zorlamaz.
 
 ## B · Klasör sahipliği
 
@@ -54,6 +55,8 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **F4** İnternet erişimi yoksa program çalışmaya devam eder.
 
 ## G · Arayüz
+
+Faz 0 test programı sade arayüzle yapılır (Barbaros ve Baş tasarımcı kararı, 13.12.2026). Bu program için yalnızca G2 ve G4 uygulanır.
 
 - **G1** Renkler A4 tasarımına uyar: grafit (#1F2933), camgöbeği (#22B8CF). Yazı tipi IBM Plex Sans'tır.
 - **G2** Sarı ve kırmızı hiçbir yerde yan yana gelmez (durum etiketi ile öncelik işareti dahil).

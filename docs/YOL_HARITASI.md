@@ -1,7 +1,7 @@
 # Yol haritası
 
 Durum işaretleri şunlardır: `[ ]` bekliyor, `[~]` sürüyor, `[x]` tamamlandı.
-Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adımları ilgili fazın altına yazar.
+Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adımları ilgili fazın altına yazar. Her fazın son adımı, Koordinatör'ün hedef kontrolü raporudur (`docs/HEDEF.md`).
 
 ## Faz 0 – Altyapı testi `[~]`
 
@@ -19,7 +19,7 @@ Bu fazda küçük bir Electron test programı hazırlanır. Program açılışta
 
 Mimar 13.12.2026'da yazdı. Her satırda adım kodu, sorumlu ve "Bitti" koşulu yer alır. Sorumlu kodları `CLAUDE.md` dosyasındadır; "Barbaros" yazan adımlar şirkette yapılacak denemelerdir.
 
-Test programının kodu `testler/faz0/` (KP), MILESTONE testi `testler/faz0_milestone/` (RAP) klasöründedir. Test programı ağ klasöründe yalnızca kendi açtığı `faz0_test` alt klasörüne yazar.
+Test programı sade bir arayüzle yapılır, A4 teması kullanılmaz; ama "Design by Barbaros ÇELİK" yazısı programda görünür (KARARLAR.md, 13.12.2026). Test programının kodu `testler/faz0/` (KP), MILESTONE testi `testler/faz0_milestone/` (RAP) klasöründedir. Test programı ağ klasöründe yalnızca kendi açtığı `faz0_test` alt klasörüne yazar.
 
 **Hazırlık**
 
@@ -27,7 +27,7 @@ Test programının kodu `testler/faz0/` (KP), MILESTONE testi `testler/faz0_mile
 - [ ] **F0-02** · KP · `test.yml`: her PR'da testler Windows ortamında çalışır. — *Bitti:* Bu adımın PR'ında Actions testi yeşil.
 - [ ] **F0-03** · KP · `build.yml`: `v*` etiketi atılınca program klasör olarak derlenir, zip yapılır ve Release'e konur. Zip'in içinde sürüm numarasını taşıyan `surum.json` bulunur. — *Bitti:* Deneme etiketiyle Release'te zip oluşuyor (deneme etiketi ve Release ardından silinir).
 - [ ] **F0-04** · KP · `build.yml` aynı etiketle portable EXE de üretir ve Release'e koyar. — *Bitti:* Release'te zip ve portable EXE birlikte var.
-- [ ] **F0-05** · KP · Program penceresinde sürüm numarası görünür. — *Bitti:* Testte sürüm numarası, paket ayarlarındaki sürümle aynı.
+- [ ] **F0-05** · KP · Program penceresinde sürüm numarası ve "Design by Barbaros ÇELİK" yazısı görünür. — *Bitti:* Testte sürüm numarası paket ayarlarındaki sürümle aynı; imza yazısı tek satırda ve büyük harfe çevrilmeden görünüyor.
 - [ ] **F0-06** · KP · Açılışta ağ klasörünün yolunu soran seçim ekranı; seçilen klasörde `faz0_test` alt klasörü açılır. — *Bitti:* Yol seçilmeden testler başlamıyor; seçilince alt klasör oluşuyor (yerel klasörle test edildi).
 - [ ] **F0-07** · KP · Sonuç listesi: her test için ad, Geçti/Kaldı, süre (ms) ve hata metni ekranda tek bir seçilip kopyalanabilir metin olarak görünür. — *Bitti:* Testte uydurma iki sonuç listede doğru görünüyor.
 
@@ -71,6 +71,7 @@ Test programının kodu `testler/faz0/` (KP), MILESTONE testi `testler/faz0_mile
 **Kapanış**
 
 - [ ] **F0-30** · KOR · Şirket sonuçları Faz 0'ın yedi sorusunun karşısına işlenir, `DEVIR.md` ve `KARARLAR.md` güncellenir. Klasör mü portable EXE mi kararı için sonuçlar Baş tasarımcıya iletilir. — *Bitti:* Yedi sorunun her birinin karşısında sonuç yazılı.
+- [ ] **F0-31** · KOR · Faz 0 hedef kontrolü raporu: `HEDEF.md`'deki beş soru cevaplanır, rapor Baş tasarımcıya ve Barbaros'a gönderilir. — *Bitti:* Rapor gönderildi; `DEVIR.md`'de "Faz 0 hedef kontrolü gönderildi" satırı var.
 
 ## Faz 1 – Veri katmanı `[ ]`
 Bu fazda klasör yapısı, kayıt, kilit ve çakışma kuralları, değişiklik geçmişi ve varsayılan şablon v1 kurulur.

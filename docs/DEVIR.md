@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 13.12.2026 · Koordinatör
+**Son güncelleme:** 13.12.2026 · Mimar
 
 ## Durum
 
@@ -11,8 +11,9 @@
 - Mimar oturumu tamamlandı:
   - `ajanlar/` klasöründe altı talimat dosyası var: Koordinatör, Kullanıcı programı, Yönetici programı, Arayüz, Raporlama, Denetleme.
   - Denetim listesi `docs/DENETIM.md` dosyasında.
-  - Faz 0, 30 adıma bölündü (`docs/YOL_HARITASI.md`): 23 kodlama ve sürüm adımı, 6 şirket denemesi (Barbaros), 1 kapanış adımı.
-  - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Dalın içeriğinin tamamı `main` dalında var; dal kalsa da veri kaybı ya da çakışma yok.
+  - Faz 0, 31 adıma bölündü (`docs/YOL_HARITASI.md`): 23 kodlama ve sürüm adımı, 6 şirket denemesi (Barbaros), kapanış ve hedef kontrolü.
+  - (BT-002) Talimat dosyalarına `docs/HEDEF.md`, sapma işaretleri, Koordinatör için faz sonu hedef kontrolü ve Denetleme için kapsam dışı reddi eklendi. F0-05 adımına imza yazısı eklendi.
+  - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
 - Henüz hiç kod birleştirilmedi.
 
 ## Sıradaki adım
@@ -22,8 +23,6 @@
 3. KP PR'ı açınca Koordinatör, Denetleme ajanına PR'ı verir.
 
 ## Açık noktalar
-
-- (Baş tasarımcı, 13.12.2026) `docs/HEDEF.md` eklendi. Mimar, ajan talimat dosyalarına bu dosyayı ve Koordinatör için faz sonu kontrolünü ekleyecek (mesaj BT-002).
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Barbaros'un arayüz örneğindeki ek menü ekranları (Görevler, Raporlar, Kaynaklar, Patent, DMF/CEP, Analiz ve Stabilite) konusunda henüz karar verilmedi.
