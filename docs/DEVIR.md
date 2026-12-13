@@ -23,7 +23,7 @@
 ## Sıradaki adım
 
 1. F0-04 `[x]`: Denetleme ONAY (DEN-5, RET yok), PR #4 birleşti.
-2. Barbaros "KODLA" deyince Koordinatör F0-05'i (sürüm numarası ve imza yazısı) KP'ye verir. Dal: `adim/f0-05-surum-imza`.
+2. Barbaros "KODLA" dedi (14.12.2026 01:40). F0-05 `[~]`, KOR-12 ile KP'ye verildi. Dal: `adim/f0-05-surum-imza`.
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
