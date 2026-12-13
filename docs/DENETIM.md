@@ -1,0 +1,77 @@
+# Denetim listesi
+
+Bu listeyi Mimar yazar. Denetleme ajanı her PR'ı bu listeye, `docs/TASARIM.md` dosyasına ve GitHub Actions test sonucuna göre inceler. Kodlama ajanları da PR açmadan önce bu listeye bakar.
+
+Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. Bir madde PR'ın konusuyla ilgili değilse atlanır.
+
+## A · Kapsam
+
+- **A1** PR tek bir adımı kapsar ve bu adım `docs/YOL_HARITASI.md` dosyasında yazılıdır.
+- **A2** Adımın "Bitti sayılır" koşulu sağlanmıştır.
+- **A3** Tasarımda olmayan özellik, ekran, alan ya da ayar eklenmemiştir.
+- **A4** Dal adı `adim/<faz>-<no>-<kisa-ad>`, PR başlığı `F<faz>-<no> · <adım adı>` biçimindedir.
+- **A5** PR açıklaması şablona göre doldurulmuştur. Doğrulanmamış bir bilgi "doğrulanmadı" diye işaretlenmiştir.
+
+## B · Klasör sahipliği
+
+- **B1** Değişen bütün dosyalar, PR'ı açan ajanın sahip olduğu klasörlerdedir (`ajanlar/` altındaki talimat dosyaları).
+- **B2** `docs/` ve `ajanlar/` klasörlerinde değişiklik yoktur.
+- **B3** Başka bir ajanın kodu kopyalanıp kendi klasörüne konmamıştır; ortak işlevler sahibinin klasöründen kullanılır.
+
+## C · Testler
+
+- **C1** GitHub Actions testleri Windows ortamında çalışmış ve geçmiştir.
+- **C2** Yeni ya da değişen davranış için test eklenmiştir.
+- **C3** Testler şirketin gerçek verisini kullanmaz; uydurma veriyle çalışır.
+- **C4** Testlerin gerçek ağ klasörünü taklit edemediği durumlar (kilit, ad değiştirme, iki bilgisayardan aynı anda yazma) PR açıklamasında "doğrulanmadı" diye belirtilmiştir.
+
+## D · Veri ve kayıt
+
+- **D1** Veriler bölüm başına JSON dosyası olarak tutulur. SQLite ya da başka bir veritabanı kullanılmaz.
+- **D2** Dosyaya yazma önce geçici dosyaya yapılır, sonra adı değiştirilir. Yarım dosya kalamaz.
+- **D3** Yazmadan önce kilit dosyası alınır. Kilit birkaç saniyeden uzun tutulmaz ve takılı kalan kilit süre aşımıyla düşer.
+- **D4** Yazmadan önce revizyon numarası kontrol edilir. Aynı alan iki kişi tarafından değiştirildiyse kullanıcıya sorulur; hiçbir veri sessizce ezilmez.
+- **D5** Değişiklik geçmişine önceki değer, yeni değer ve tarih yazılır. Kişi ya da bilgisayar kimliği yazılmaz.
+- **D6** Ağ koptuğunda kaydedilmemiş değişiklikler `C:\ARGE_Takip\bekleyen\` klasörüne de yazılır.
+- **D7** Kişisel tercihler yalnızca `C:\ARGE_Takip\` içinde saklanır, ağ klasörüne yazılmaz.
+- **D8** Bakım modu açıkken program salt okunur çalışır.
+- **D9** Şablon değişiklikleri mevcut projelere yalnızca ekleme olarak aktarılır; silme ve yeniden adlandırma aktarılmaz.
+
+## E · Hesaplar
+
+- **E1** Planlanan bitiş = başlangıç + süre − 1 gün.
+- **E2** Proje ilerlemesi = tamamlanan görev / uygulanabilir görev. "Uygulanamaz" görevler hesaba girmez.
+- **E3** PM ilerlemesi = tamamlanan Milestone / uygulanabilir Milestone. Bağlı görevlerin hepsi "Uygulanamaz" ise adım "U.Y." olur ve hesaba girmez.
+- **E4** Milestone ✔, bağlı uygulanabilir görevlerin hepsi tamamlanınca konur; gösterilen tarih en geç gerçekleşen bitiştir.
+- **E5** Görev–Milestone bağlantıları merkezi dosyadan okunur; 16 adım ve 5 faz sabittir.
+- **E6** Hesaplar yalnızca `ortak/veri/` katmanında yapılır; başka klasörde aynı hesabın ikinci bir kopyası yoktur.
+
+## F · Güvenlik ve ağ
+
+- **F1** Kodda GitHub erişim anahtarı, parola ya da başka bir gizli bilgi yoktur.
+- **F2** Parola düz metin olarak saklanmaz; yalnızca özeti saklanır.
+- **F3** İnternete yalnızca `arge-durum` reposundaki durum dosyasını okumak için çıkılır. Dışarıya hiçbir veri gönderilmez.
+- **F4** İnternet erişimi yoksa program çalışmaya devam eder.
+
+## G · Arayüz
+
+- **G1** Renkler A4 tasarımına uyar: grafit (#1F2933), camgöbeği (#22B8CF). Yazı tipi IBM Plex Sans'tır.
+- **G2** Sarı ve kırmızı hiçbir yerde yan yana gelmez (durum etiketi ile öncelik işareti dahil).
+- **G3** Sarı kullanılan yerde mümkünse yanında lacivert bulunur.
+- **G4** "Design by Barbaros ÇELİK" yazısı görünür, tek satırdadır ve büyük harfe çevrilmemiştir.
+- **G5** Logo `ortak/arayuz/logo/` klasöründeki onaylı dosyalardan kullanılır.
+- **G6** Görsel bileşenler `ortak/arayuz/` klasöründen kullanılır; programlarda ayrı bir tema ya da bileşen kopyası yoktur.
+
+## H · Raporlar ve Excel
+
+- **H1** Excel dosyaları exceljs ile üretilir.
+- **H2** Milestone raporunda şablon bir kütüphaneyle baştan kaydedilmez; hücreler XML düzeyinde doldurulur, çizimler ve biçimler korunur.
+- **H3** Milestone raporuna formül değil sabit değer yazılır. B3 hücresi "ÜRÜN ADI:" olur.
+- **H4** PDF, Electron'un printToPDF özelliğiyle üretilir.
+- **H5** Raporlar internet ya da yapay zekâ kullanmaz; Durum Raporu metni hazır cümle kalıplarından oluşur.
+- **H6** Kaynak Excel dosyalarına yazılmaz.
+
+## I · Dağıtım
+
+- **I1** Program `C:\ARGE_Takip\` altında klasör olarak çalışır, kurulum gerektirmez ve ağ klasöründen çalıştırılmaz.
+- **I2** Derleme ve sürüm işleri GitHub Actions ile yapılır; Barbaros'tan GitHub'da işlem beklenmez.

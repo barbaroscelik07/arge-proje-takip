@@ -2,6 +2,19 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 13.12.2026 (Mimar)
+
+- Klasör sahipliği tamamlandı. Kullanıcı programı ajanı: `sablonlar/` (`sablonlar/milestone/` hariç), `.github/workflows/`, kök yapılandırma dosyaları, `testler/veri/`, `testler/kullanici_programi/`, `testler/faz0/`. Raporlama ajanı: `sablonlar/milestone/`, `testler/raporlar/`, `testler/faz0_milestone/`. Yönetici programı ajanı: `testler/kontrol_paneli/`. Arayüz ajanı: `testler/arayuz/`. Her ajanın testi `testler/<alan>/` altında durur.
+- Faz 0 test programı `testler/faz0/` klasöründe Kullanıcı programı ajanı tarafından yazılır; MILESTONE testi Raporlama ajanınındır.
+- Belge rolleri (Baş tasarımcı, Mimar, Koordinatör) belgelerini doğrudan `main` dalına yazar. Kodlama ajanları ve Denetleme ajanı `DEVIR.md` ve `KARARLAR.md` dosyalarına yazmaz; devir notunu ve karar önerisini PR açıklamasına yazar, Koordinatör taşır.
+- `docs/MESAJLAR.md` dosyasında her rol yalnızca kendi satırını, ayrı bir commit ile doğrudan `main` dalına yazar.
+- Bir PR tek bir adımı kapsar. Koordinatör, testler geçmiş ve Denetleme raporu "ONAY" ise PR'ı squash ile birleştirir ve dalı siler. RET düzeltmesi aynı dalda yapılır.
+- Denetleme ajanı kararını PR yorumundaki "Sonuç: ONAY / RET" satırıyla verir; GitHub'ın onay düğmeleri kullanılmaz.
+- `arge-durum` reposundaki `durum.txt` dosyasını Koordinatör, yalnızca Barbaros'un açık isteğiyle değiştirir.
+- Faz 0'da MILESTONE.xlsx repoya konmaz. Test programı dosyayı kullanıcıya seçtirir; çıktıyı `C:\ARGE_Takip\faz0_cikti\` klasörüne yazar, seçilen dosyaya dokunmaz.
+- Faz 0 test programı ağ klasöründe yalnızca kendi açtığı `faz0_test` alt klasörüne yazar.
+- Faz 0, 30 adıma bölündü (`docs/YOL_HARITASI.md`).
+
 ## 13.12.2026 (Barbaros ve Baş tasarımcı)
 
 - Ajanların birbirine yazdığı mesajlar kod bloğu içinde verilir. Bu mesajlar mesaj numarası, gönderen, alıcı, tarih ve saat başlığıyla başlar. Barbaros'a sohbette yazılan yanıtlar başlık taşımaz, ama "Sizden beklenen" satırıyla biter. Mesaj numaraları `docs/MESAJLAR.md` dosyasında tutulur.
