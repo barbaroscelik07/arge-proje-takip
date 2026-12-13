@@ -4,7 +4,7 @@ Her rol, mesaj göndermeden önce son numarasını buradan okur ve gönderdikten
 
 | Rol | Kod | Son mesaj no | Son mesaj tarihi |
 | --- | --- | --- | --- |
-| Baş tasarımcı | BT | 1 | 13.12.2026 23:12 |
+| Baş tasarımcı | BT | 3 | 13.12.2026 23:14 |
 | Mimar | MIM | 0 | — |
 | Koordinatör | KOR | 0 | — |
 | Kullanıcı programı ajanı | KP | 0 | — |
