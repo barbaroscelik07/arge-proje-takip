@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 13.12.2026 · Mimar
+**Son güncelleme:** 13.12.2026 · Koordinatör
 
 ## Durum
 
@@ -17,13 +17,13 @@
 
 ## Sıradaki adım
 
-1. Barbaros bir Koordinatör oturumu açar ve Mimar'ın MIM-1 mesajını yapıştırır.
+1. Koordinatör oturumu açıldı, MIM-1 alındı (13.12.2026). Açık PR yok.
 2. Barbaros "KODLA" der.
-3. Koordinatör F0-01 adımını Kullanıcı programı ajanına verir.
+3. Koordinatör F0-01 adımını Kullanıcı programı ajanına verir (dal: `adim/f0-01-iskelet`).
 
 ## Açık noktalar
 
-- (Mimar) `kurulum/dokumanlar` dalı silinmeyi bekliyor. Koordinatör kendi oturumunda dener; o da silemezse dal kalabilir ya da Barbaros GitHub'da tek tıkla silebilir (Barbaros'un kararı).
+- (Mimar, Koordinatör) `kurulum/dokumanlar` dalı silinmeyi bekliyor. Koordinatör 13.12.2026'da denedi, silemedi: `git push --delete` HTTP 403, GitHub API "yazma izni yok" (403). Dal `main`'in 0 commit önünde; içeriğinin tamamı `main`'de. Dal kalabilir ya da Barbaros GitHub'da tek tıkla silebilir (Barbaros'un kararı).
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Barbaros'un arayüz örneğindeki ek menü ekranları (Görevler, Raporlar, Kaynaklar, Patent, DMF/CEP, Analiz ve Stabilite) konusunda henüz karar verilmedi.
