@@ -1,0 +1,97 @@
+name: Derleme
+
+# F0-03: Program klasör olarak derlenir ve zip yapılır; zip'in kökünde surum.json bulunur.
+# - PR'da: zip Actions çıktısı (artifact) olarak yüklenir; Release oluşturulmaz.
+# - main'e docs/SURUM.md değişikliği gelince: v<sürüm> etiketi ve Release bu iş akışında oluşturulur.
+#   Sürüm paket ayarlarındakiyle aynı değilse ya da etiket zaten varsa iş akışı durur ("Sürüm akışı", YOL_HARITASI.md).
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    paths:
+      - docs/SURUM.md
+
+permissions:
+  contents: write
+
+jobs:
+  faz0:
+    name: Faz 0 test programı (Windows klasör + zip)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: testler/faz0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testler/faz0/package-lock.json
+
+      - name: Sürüm isteğini kontrol et
+        id: istek
+        run: node araclar/surumIstegiKontrol.mjs ${{ github.event_name }}
+
+      - name: Etiket zaten var mı
+        if: steps.istek.outputs.yayimla == 'true'
+        shell: pwsh
+        run: |
+          git ls-remote --exit-code --tags origin "refs/tags/v${{ steps.istek.outputs.surum }}"
+          if ($LASTEXITCODE -eq 0) { Write-Error "v${{ steps.istek.outputs.surum }} etiketi zaten var; üzerine yazılmaz."; exit 1 }
+          if ($LASTEXITCODE -ne 2) { Write-Error "Etiket kontrolü yapılamadı."; exit 1 }
+          exit 0
+
+      - name: Bağımlılıkları kur
+        if: steps.istek.outputs.devam == 'true'
+        run: npm ci
+
+      - name: Testleri çalıştır
+        if: steps.istek.outputs.devam == 'true'
+        run: npm test
+
+      - name: Klasör olarak derle
+        if: steps.istek.outputs.devam == 'true'
+        run: npm run paketle
+
+      - name: surum.json yaz
+        if: steps.istek.outputs.devam == 'true'
+        run: node araclar/surumJsonOlustur.mjs dist/win-unpacked
+
+      - name: Zip yap
+        if: steps.istek.outputs.devam == 'true'
+        shell: pwsh
+        run: Compress-Archive -Path dist/win-unpacked/* -DestinationPath "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip"
+
+      - name: Zip'teki surum.json'u doğrula
+        if: steps.istek.outputs.devam == 'true'
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead("$PWD/dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip")
+          try {
+            $girdi = $zip.Entries | Where-Object { $_.FullName -eq 'surum.json' }
+            if (-not $girdi) { Write-Error "Zip'in kökünde surum.json yok."; exit 1 }
+            $okuyucu = New-Object System.IO.StreamReader($girdi.Open())
+            $icerik = $okuyucu.ReadToEnd(); $okuyucu.Close()
+          } finally { $zip.Dispose() }
+          Write-Output "surum.json: $icerik"
+          $surum = ($icerik | ConvertFrom-Json).surum
+          if ($surum -ne '${{ steps.istek.outputs.paket }}') { Write-Error "surum.json sürümü ($surum) paket sürümüyle aynı değil."; exit 1 }
+
+      - name: Zip'i Actions çıktısı olarak yükle (PR)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: arge-faz0-test-${{ steps.istek.outputs.paket }}
+          path: testler/faz0/dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip
+          if-no-files-found: error
+
+      - name: Etiketi ve Release'i oluştur
+        if: steps.istek.outputs.yayimla == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ steps.istek.outputs.surum }}" "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "v${{ steps.istek.outputs.surum }}" --notes "Faz 0 test programı, klasör sürümü (zip)."
