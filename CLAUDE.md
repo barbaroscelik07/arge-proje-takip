@@ -62,3 +62,5 @@ Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa
 - Excel dosyaları exceljs ile üretilir. Milestone raporu MILESTONE.xlsx şablonunun hücreleri XML düzeyinde doldurularak hazırlanır, böylece şekiller korunur. PDF, Electron'un printToPDF özelliğiyle üretilir.
 - Arayüz A4 tasarımını izler: grafit (#1F2933), camgöbeği (#22B8CF) ve IBM Plex Sans yazı tipi. Sarı ve kırmızı hiçbir yerde yan yana gelmez. "Design by Barbaros ÇELİK" yazısı büyük harfe çevrilmeden görünür.
 - Logo dosyaları `ortak/arayuz/logo/` klasöründedir.
+- Geliştirme araçları (derleme, test, paketleme) teknolojiyle uyumluysa onaysız kullanılır. Programın içine giren kütüphaneler tasarımda yazılı değilse önce Baş tasarımcıya sorulur.
+- Program, haftalık durum kontrolü dışında internete bağlanmaz. Yazı tipleri ve diğer kaynaklar programın içine gömülür.

@@ -26,6 +26,10 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 
 ## 13.12.2026 (Barbaros ve Baş tasarımcı)
 
+- Derleme için electron-vite 2 ve vite 5 (React eklentisiyle birlikte), test için vitest 2 kullanılır (KOR-3, PR #1).
+- Geliştirme araçları kuralı: Derleme, test ve paketleme gibi geliştirme sırasında kullanılan araçlar, Electron, React, TypeScript ve Node.js ile uyumlu oldukları sürece onaysız kullanılabilir. Programın içine giren ve kullanıcının bilgisayarında çalışan kütüphaneler ise tasarımda yazılı değilse Koordinatör üzerinden Baş tasarımcıya sorulur.
+- Program çalışırken internete bağlanmaz. Tek istisna haftalık durum kontrolüdür. Yazı tipleri (IBM Plex Sans) ve diğer bütün kaynaklar programın içine gömülür.
+
 - Hedeften sapmamak için `docs/HEDEF.md` dosyası eklendi. Bu dosya her oturumda okunur ve yalnızca Baş tasarımcı, Barbaros'un onayıyla değiştirebilir. Koordinatör her fazın sonunda hedef kontrolü raporu yazar.
 - Faz 0 test programı A4 temasını kullanmaz, sade bir arayüzle yapılır; ama "Design by Barbaros ÇELİK" yazısı programda bulunur.
 - `kurulum/dokumanlar` dalı ajanların yetkisiyle silinemiyor. İçeriği main'de olduğu için dal olduğu gibi kalır; Barbaros'tan GitHub'da işlem yapması istenmez.
