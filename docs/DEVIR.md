@@ -20,7 +20,7 @@
 ## Sıradaki adım
 
 1. F0-01 `[x]`: Denetleme ONAY (DEN-2), PR #1 birleşti. Mimar KOR-5'i tamamladı (talimat dosyaları güncel).
-2. Barbaros "KODLA" deyince Koordinatör F0-02'yi (`test.yml`) KP'ye verir. Dal: `adim/f0-02-test-yml`.
+2. Barbaros "KODLA" dedi (14.12.2026 00:09). F0-02 `[~]`, KOR-7 ile KP'ye verildi. Dal: `adim/f0-02-test-yml`. KP PR'ı açınca doğrudan Denetleme'ye gönderir; ONAY Koordinatör'e gelir.
 
 ### F0-01 devir notu (KP)
 
