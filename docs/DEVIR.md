@@ -18,11 +18,14 @@
 
 ## Sıradaki adım
 
-1. F0-01 `[~]`: KP, PR #1'i açtı (KP-1, 13.12.2026 23:36). Koordinatör PR'ı KOR-2 ile Denetleme ajanına verdi.
-2. Barbaros KOR-2'yi yeni bir Denetleme ajanı oturumuna yapıştırır; rapor Koordinatör'e gelir.
-3. Rapor "ONAY" ise Koordinatör (Actions istisnası Barbaros onayıyla, bkz. KARARLAR.md) PR #1'i birleştirir, F0-02'yi KP'ye verir.
+1. F0-01 `[~]` **durduruldu (sapma işareti)**. Denetleme PR #1'e RET verdi (DEN-1, 13.12.2026 23:44): A3 (onaysız araçlar) ve F3 (doğrulanmamış Google bağlantısı).
+2. Koordinatör araç kararını KOR-3 ile Baş tasarımcıya iletti. Yanıt gelene kadar KP'ye F0-01 için iş verilmez.
+3. Yanıt gelince: karar KARARLAR.md'ye yazılır; PR #1, F3 bulgusuyla (ve araçlar reddedildiyse değişiklik isteğiyle) KP'ye geri verilir; düzeltmeden sonra yeniden Denetleme.
 
 ## Açık noktalar
+
+- (Koordinatör, sapma işareti) F0-01: electron-vite, vite, React eklentisi ve vitest tasarımda yok; Baş tasarımcı ve Barbaros onayı bekleniyor (KOR-3).
+- (Koordinatör) F0-01 F3 bulgusu: program ilk açılışta redirector.gvt1.com'a bağlanmaya çalıştı; kaynak doğrulanmadı. Araç kararından sonra KP'ye verilecek.
 
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
