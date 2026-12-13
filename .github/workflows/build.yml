@@ -65,6 +65,22 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path dist/win-unpacked/* -DestinationPath "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip"
 
+      - name: Zip'teki surum.json'u doğrula
+        if: steps.istek.outputs.devam == 'true'
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead("$PWD/dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip")
+          try {
+            $girdi = $zip.Entries | Where-Object { $_.FullName -eq 'surum.json' }
+            if (-not $girdi) { Write-Error "Zip'in kökünde surum.json yok."; exit 1 }
+            $okuyucu = New-Object System.IO.StreamReader($girdi.Open())
+            $icerik = $okuyucu.ReadToEnd(); $okuyucu.Close()
+          } finally { $zip.Dispose() }
+          Write-Output "surum.json: $icerik"
+          $surum = ($icerik | ConvertFrom-Json).surum
+          if ($surum -ne '${{ steps.istek.outputs.paket }}') { Write-Error "surum.json sürümü ($surum) paket sürümüyle aynı değil."; exit 1 }
+
       - name: Zip'i Actions çıktısı olarak yükle (PR)
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
