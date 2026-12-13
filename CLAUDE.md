@@ -18,6 +18,18 @@ Her oturum bu dosyayı ve `docs/DEVIR.md` dosyasını okuyarak başlar. Tasarım
 - Barbaros GitHub'da işlem yapmaz. Commit, PR, birleştirme ve workflow çalıştırma ajanların işidir.
 - Gerçek proje verisi (şirketin Excel dosyaları) Barbaros'un açık onayı olmadan repoya konmaz.
 
+## Mesaj biçimi
+
+Her ajanın Barbaros'a ya da başka bir ajana yazdığı her mesaj bu başlıkla başlar:
+
+`Mesaj: <KOD>-<NO> · Gönderen: <rol> · Alıcı: <rol> · Tarih: GG.AA.YYYY · Saat: SS:DD`
+
+Her rolün kodu şudur: BT (Baş tasarımcı), MIM (Mimar), KOR (Koordinatör), KP (Kullanıcı programı ajanı), YP (Yönetici programı ajanı), ARY (Arayüz ajanı), RAP (Raporlama ajanı), DEN (Denetleme ajanı).
+
+Her rolün kendi sıra numarası vardır. Ajan, son kullandığı numarayı `docs/MESAJLAR.md` dosyasından okur; mesajı gönderdikten sonra bu dosyadaki kendi numarasını günceller.
+
+Her mesaj, "**Sizden beklenen:**" başlıklı bir satırla biter. Bu satırda Barbaros'un yapması gereken iş açıkça yazılır; yapacağı bir şey yoksa "Bir şey yapmanız gerekmiyor." yazılır.
+
 ## Roller
 
 | Ajan | Görevi | Kod |
