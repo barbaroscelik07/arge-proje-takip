@@ -59,6 +59,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 
 ## 14.12.2026 (Barbaros ve Baş tasarımcı)
 
+- KODLA faz başına bir kez söylenir. Barbaros fazın planını onaylayıp KODLA dediğinde o fazın yol haritasındaki bütün adımları ayrı onay beklemeden yürür. Yol haritasında olmayan ya da içeriği değişen bir adım için yeniden onay gerekir. Faz 0 için KODLA 13.12.2026 23:27'de verildi.
 - Koordinatör rolü kaldırıldı. Denetleme ajanı onay verdiği PR'ı birleştirir ve sıradaki adımı yol haritasındaki sorumlu ajana verir. Ajanlar arası istekler, sapma durumları ve faz sonu hedef kontrolü Mimar'a geçti. Denetleme ajanı her PR için yeni oturumda açılır; süreklilik için yol haritasında her adımın PR numarası ve ret sayısı tutulur. Birleştirme ancak testler geçtiyse ve denetim listesinin tamamı karşılandıysa yapılır.
 - Mesaj akışı kısaltıldı. Kodlama ajanı PR'ı açınca mesajını doğrudan Denetleme ajanına yazar. Denetleme ajanı onay verirse Koordinatör'e, adımı ilk kez reddederse kodlama ajanına, ikinci kez reddederse Koordinatör'e yazar.
 

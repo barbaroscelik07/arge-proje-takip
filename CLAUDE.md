@@ -10,7 +10,7 @@ Her oturum bu dosyayı, `docs/HEDEF.md` ve `docs/DEVIR.md` dosyalarını okuyara
 ## Herkes için kurallar
 
 - Barbaros ile Türkçe ve kısa yazışılır.
-- Barbaros "KODLA" demeden kod yazılmaz.
+- Barbaros "KODLA" demeden kod yazılmaz. KODLA faz başına bir kez söylenir: Mimar fazı adımlara bölüp Barbaros'a gösterir, Barbaros KODLA deyince o fazın yol haritasındaki bütün adımları ayrı onay beklemeden yürür. Yol haritasında olmayan yeni bir adım ya da içeriği değişen bir adım için yeniden Barbaros'un onayı gerekir.
 - İşler 2–5 dakikalık adımlara bölünür. Her adım `docs/YOL_HARITASI.md` dosyasında bir satırdır.
 - Doğrulanmamış bir bilgi gerçek gibi yazılmaz; "doğrulanmadı" diye işaretlenir.
 - Tasarımda olmayan özellik eklenmez. Tasarım değişikliği gerekiyorsa istek Mimar üzerinden Baş tasarımcıya iletilir.
@@ -46,7 +46,7 @@ Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa
 
 ## Bir adımın akışı
 
-1. Barbaros "KODLA" der.
+1. Barbaros fazın başında bir kez "KODLA" der.
 2. Sıradaki adımın sorumlu ajanı, `YOL_HARITASI.md` dosyasında yazılıdır. Barbaros, kendisine iletilen adım mesajını o ajanın sohbetine yapıştırır.
 3. Kodlama ajanı `adim/<faz>-<no>-<kisa-ad>` adında bir dal açar, kodu ve testini yazar ve PR açar. Yol haritasında adımın satırına PR numarasını yazar, adımı "denetimde" olarak işaretler ve mesajını doğrudan Denetleme ajanına yazar.
 4. GitHub Actions testleri Windows ortamında çalıştırır.
