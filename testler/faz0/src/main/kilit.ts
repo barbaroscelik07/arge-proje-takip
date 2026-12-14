@@ -1,22 +1,28 @@
 import { randomBytes } from 'node:crypto'
-import { open, readFile, unlink } from 'node:fs/promises'
+import { open, readFile, rename, stat, unlink } from 'node:fs/promises'
 
 // F0-10: Kilit dosyası. Dosya "wx" kipiyle (yalnızca yoksa oluştur) açılır; dosya zaten varsa
 // işletim sistemi oluşturmayı reddeder ve kilit alınamaz. Kişi ya da bilgisayar kimliği yazılmaz.
-// Süre aşımı F0-11'de eklenecek.
+// F0-11: Takılı kalan kilit, alınma zamanından bu yana süre aşımı geçince düşer.
 export interface Kilit {
   yol: string
   belirtec: string
 }
 
-// Kilidi almayı dener. Kilit başkasındaysa null döner; başka bir hata olursa hatayı fırlatır.
-export async function kilitAl(yol: string): Promise<Kilit | null> {
+// Kilit en fazla birkaç saniye tutulur (TASARIM, kayıt akışı); süre aşımı bunun çok üstünde tutuldu.
+export const KILIT_SURE_ASIMI_MS = 30_000
+
+function hataKodu(e: unknown): string | undefined {
+  return (e as NodeJS.ErrnoException).code
+}
+
+async function olusturmayiDene(yol: string): Promise<Kilit | null> {
   const belirtec = randomBytes(8).toString('hex')
   let dosya
   try {
     dosya = await open(yol, 'wx')
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === 'EEXIST') return null
+    if (hataKodu(e) === 'EEXIST') return null
     throw e
   }
   try {
@@ -25,6 +31,54 @@ export async function kilitAl(yol: string): Promise<Kilit | null> {
     await dosya.close()
   }
   return { yol, belirtec }
+}
+
+// Kilidin alınma zamanı: dosyadaki "alinma" alanı; okunamıyorsa dosyanın değişme zamanı.
+async function alinmaZamani(yol: string, icerik: string): Promise<number> {
+  try {
+    const zaman = Date.parse((JSON.parse(icerik) as { alinma?: string }).alinma ?? '')
+    if (!Number.isNaN(zaman)) return zaman
+  } catch {
+    // İçerik yarım ya da bozuksa dosya zamanına bakılır.
+  }
+  return (await stat(yol)).mtimeMs
+}
+
+// Süresi geçmiş kilidi düşürür. Kilit yeniden denenebilir hale geldiyse true döner.
+// Kilit önce benzersiz bir ada taşınır ve içeriği okunan eski kilitle karşılaştırılır; böylece
+// bu arada başka bir programın yeni aldığı kilit silinmez.
+async function suresiGectiyseDusur(yol: string, sureAsimiMs: number, simdi: number): Promise<boolean> {
+  let icerik: string
+  try {
+    icerik = await readFile(yol, 'utf8')
+    if (simdi - (await alinmaZamani(yol, icerik)) <= sureAsimiMs) return false
+  } catch (e) {
+    if (hataKodu(e) === 'ENOENT') return true
+    throw e
+  }
+
+  const kenara = `${yol}.dusen_${randomBytes(6).toString('hex')}`
+  try {
+    await rename(yol, kenara)
+  } catch (e) {
+    if (hataKodu(e) === 'ENOENT') return true
+    throw e
+  }
+  if ((await readFile(kenara, 'utf8')) === icerik) {
+    await unlink(kenara)
+    return true
+  }
+  // Taşınan dosya eski kilit değil; başka bir program bu arada kilidi almış. Yerine geri konur.
+  await rename(kenara, yol)
+  return false
+}
+
+// Kilidi almayı dener. Kilit başkasındaysa ve süresi geçmemişse null döner; başka bir hata olursa hatayı fırlatır.
+export async function kilitAl(yol: string, sureAsimiMs: number = KILIT_SURE_ASIMI_MS): Promise<Kilit | null> {
+  const kilit = await olusturmayiDene(yol)
+  if (kilit !== null) return kilit
+  if (!(await suresiGectiyseDusur(yol, sureAsimiMs, Date.now()))) return null
+  return olusturmayiDene(yol)
 }
 
 // Kilidi bırakır. Dosya bu kilide ait değilse (belirteç farklıysa) silinmez ve hata fırlatılır.
