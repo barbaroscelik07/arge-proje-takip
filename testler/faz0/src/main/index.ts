@@ -10,6 +10,7 @@ import {
   OKUMA_YAZMA_KANALI,
   OZET_OKUMA_KANALI,
   OZET_URETIMI_KANALI,
+  SURUM_KONTROLU_KANALI,
   type KlasorSecimSonucu,
   type TestSonucu
 } from '../kopru'
@@ -18,6 +19,7 @@ import { eszamanliYazmaTesti } from './eszamanliYazmaTesti'
 import { durumDosyasiTesti } from './durumDosyasi'
 import { OZET_OKUMA_TEST_ADI, ozetOkuma } from './ozetOkuma'
 import { OZET_URETIMI_TEST_ADI, ozetUretimi } from './ozetUretimi'
+import { SURUM_KONTROLU_TEST_ADI, surumKontrolu } from './surumKontrolu'
 import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
 import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
 import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
@@ -100,6 +102,14 @@ ipcMain.handle(OZET_OKUMA_KANALI, async (): Promise<TestSonucu> => {
 
 // F0-15: Durum dosyası testi. Ağ klasörüne bağlı değildir; hata fırlatmaz.
 ipcMain.handle(DURUM_DOSYASI_KANALI, async (): Promise<TestSonucu> => durumDosyasiTesti())
+
+// F0-16: Sürüm kontrolü. Çalışan sürüm package.json sürümüdür (app.getVersion).
+ipcMain.handle(SURUM_KONTROLU_KANALI, async (): Promise<TestSonucu> => {
+  if (seciliTestKlasoru === null) {
+    return { ad: SURUM_KONTROLU_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
+  }
+  return surumKontrolu(seciliTestKlasoru, app.getVersion())
+})
 
 function pencereAc(): void {
   const pencere = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js')))
