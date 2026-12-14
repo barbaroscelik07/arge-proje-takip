@@ -8,6 +8,9 @@ import {
   taniIcerigi,
   taniOkuyupKarsilastirma,
   taniPlani,
+  taniRevizyon,
+  taniRevizyonIcerigi,
+  taniRevizyonYolu,
   taniSilme,
   taniTesti,
   taniTmpAdDegistirme,
@@ -90,14 +93,14 @@ describe('tanı testi · yeni dosya yazma (yerel klasörle)', () => {
   it('tani klasörü açılamazsa bütün satırlar kalır; hata fırlatılmaz', async () => {
     writeFileSync(join(testKlasoru, 'tani'), 'klasör değil')
     const satirlar = await taniTesti(testKlasoru, KIMLIK)
-    expect(satirlar).toHaveLength(72)
+    expect(satirlar).toHaveLength(78)
     expect(satirlar.slice(0, 12).every((s) => !s.gecti && s.hata?.startsWith('tani klasörü açılamadı'))).toBe(true)
     expect(satirlar.slice(12).every((s) => !s.gecti && s.hata)).toBe(true) // sonraki işlemlerin satırları da kalır
   })
 
   it('F0-33: okuyup karşılaştırma 12 satır; yazmadan sonra gelir ve geçer', async () => {
     const satirlar = await taniTesti(testKlasoru, KIMLIK)
-    expect(satirlar).toHaveLength(72)
+    expect(satirlar).toHaveLength(78)
     expect(satirlar.slice(12, 24).map((s) => s.ad)).toEqual(adlar('okuyup karşılaştırma'))
     expect(satirlar.every((s) => s.gecti)).toBe(true)
     expect(sonucMetni([satirlar[12]])).toMatch(/^Tanı · kök · \.json · okuyup karşılaştırma \| Geçti \| \d+ ms$/)
@@ -150,7 +153,7 @@ describe('tanı testi · yeni dosya yazma (yerel klasörle)', () => {
 
   it('F0-35: ad değiştirme 12 + .tmp\'den ad değiştirme 12 satır; üzerine yazmadan sonra gelir ve geçer', async () => {
     const satirlar = await taniTesti(testKlasoru, KIMLIK)
-    expect(satirlar).toHaveLength(72)
+    expect(satirlar).toHaveLength(78)
     expect(satirlar.slice(36, 48).map((s) => s.ad)).toEqual(adlar('ad değiştirme'))
     expect(satirlar.slice(48, 60).map((s) => s.ad)).toEqual(adlar(".tmp'den ad değiştirme"))
     expect(satirlar.slice(36, 60).every((s) => s.gecti && s.hata === undefined)).toBe(true)
@@ -193,10 +196,10 @@ describe('tanı testi · yeni dosya yazma (yerel klasörle)', () => {
 
   it('F0-36: silme 12 satır; en sonda gelir ve geçer; tani klasöründe tanı dosyası kalmaz', async () => {
     const satirlar = await taniTesti(testKlasoru, KIMLIK)
-    expect(satirlar).toHaveLength(72)
-    expect(satirlar.slice(60).map((s) => s.ad)).toEqual(adlar('silme'))
+    expect(satirlar).toHaveLength(78)
+    expect(satirlar.slice(66).map((s) => s.ad)).toEqual(adlar('silme'))
     expect(satirlar.every((s) => s.gecti && s.hata === undefined)).toBe(true)
-    expect(sonucMetni([satirlar[71]])).toMatch(/^Tanı · yeni alt klasör · uzantısız · silme \| Geçti \| \d+ ms$/)
+    expect(sonucMetni([satirlar[77]])).toMatch(/^Tanı · yeni alt klasör · uzantısız · silme \| Geçti \| \d+ ms$/)
     expect(kalanDosyalar(join(testKlasoru, 'tani'))).toEqual([])
   })
 
@@ -227,6 +230,40 @@ describe('tanı testi · yeni dosya yazma (yerel klasörle)', () => {
     const satirlar = await taniSilme(calisma)
     expect(satirlar.filter((s) => !s.gecti).map((s) => s.ad)).toEqual(['Tanı · kök · .dat · silme'])
     expect(satirlar[1].hata).toMatch(/^E[A-Z]+/) // Linux EISDIR, Windows'ta farklı olabilir (doğrulanmadı)
+  })
+
+  it('F0-37: revizyon 6 satır (yeni alt klasör, her uzantı); .tmp satırlarından sonra, silmeden önce gelir ve geçer', async () => {
+    const satirlar = await taniTesti(testKlasoru, KIMLIK)
+    expect(satirlar.slice(60, 66).map((s) => s.ad)).toEqual(adlar('revizyon numaralı dosya').slice(6))
+    expect(satirlar.slice(60, 66).every((s) => s.gecti && s.hata === undefined)).toBe(true)
+    expect(sonucMetni([satirlar[60]])).toMatch(/^Tanı · yeni alt klasör · \.json · revizyon numaralı dosya \| Geçti \| \d+ ms$/)
+  })
+
+  it('F0-37: sonunda her uzantı için yalnızca r3 kalır ve içeriği r3', async () => {
+    const calisma = taniPlani(testKlasoru, KIMLIK)
+    await taniYeniDosyaYazma(calisma) // alt klasörü açar
+    const satirlar = await taniRevizyon(calisma)
+    expect(satirlar.every((s) => s.gecti)).toBe(true)
+    const revler = readdirSync(calisma.altKlasor).filter((a) => a.includes('_rev_')).sort()
+    expect(revler).toEqual(['.bin', '.dat', '.json', '.lock', '.txt', ''].map((u) => `tani_${KIMLIK}_rev_r3${u}`).sort())
+    for (const u of ['.json', '.dat', '.txt', '.bin', '.lock', ''] as const) {
+      expect(readFileSync(taniRevizyonYolu(calisma, u, 3), 'utf8')).toBe(taniRevizyonIcerigi(u, KIMLIK, 3))
+    }
+  })
+
+  it('F0-37: klasörde daha yüksek numaralı bir dosya varsa satır kalır; diğerleri geçer', async () => {
+    const calisma = taniPlani(testKlasoru, KIMLIK)
+    await taniYeniDosyaYazma(calisma)
+    writeFileSync(taniRevizyonYolu(calisma, '.txt', 12), 'başka bir kayıt')
+    const satirlar = await taniRevizyon(calisma)
+    expect(satirlar.filter((s) => !s.gecti).map((s) => s.ad)).toEqual(['Tanı · yeni alt klasör · .txt · revizyon numaralı dosya'])
+    expect(satirlar[2].hata).toBe('En yüksek numara r12 bulundu, r3 bekleniyordu.')
+  })
+
+  it('F0-37: alt klasör yoksa satırlar r1 yazma hatasıyla kalır', async () => {
+    const satirlar = await taniRevizyon(taniPlani(testKlasoru, KIMLIK))
+    expect(satirlar).toHaveLength(6)
+    expect(satirlar.every((s) => !s.gecti && s.hata?.startsWith('r1 yazılamadı: ENOENT'))).toBe(true)
   })
 
   it('test ekranında "Tanı testi" düğmesi var; çalışırken kapalı', () => {
