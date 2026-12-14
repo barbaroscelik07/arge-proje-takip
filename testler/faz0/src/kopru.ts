@@ -18,6 +18,8 @@ export const OZET_OKUMA_KANALI = 'faz0:ozet-okuma'
 export const DURUM_DOSYASI_KANALI = 'faz0:durum-dosyasi'
 // F0-16: Sürüm kontrolü.
 export const SURUM_KONTROLU_KANALI = 'faz0:surum-kontrolu'
+// F0-17: Yeni sürüm kopyalama.
+export const SURUM_KOPYALAMA_KANALI = 'faz0:surum-kopyalama'
 
 // Kullanıcı vazgeçerse "iptal", klasör açılamazsa "hata", başarılıysa açılan faz0_test klasörünün yolu.
 export type KlasorSecimSonucu =
@@ -36,6 +38,7 @@ export interface Faz0Kopru {
   ozetOkuma: () => Promise<TestSonucu>
   durumDosyasiTesti: () => Promise<TestSonucu>
   surumKontrolu: () => Promise<TestSonucu>
+  yeniSurumuKopyala: () => Promise<TestSonucu>
 }
 
 // F0-07: Bir testin sonucu. Testler (F0-08'den itibaren) ana süreçte çalışır ve bu biçimde döner.
