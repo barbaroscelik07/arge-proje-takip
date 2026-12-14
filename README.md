@@ -1,6 +1,6 @@
 # ARGE Proje Takip
 
-Bu repo, ilaç Ar-Ge projelerinin takibi için geliştirilen iki Windows programını barındırır: **ARGE Proje Takip** ve **ARGE Kontrol Paneli**.
+Bu repo, ilaç Ar-Ge projelerinin takibi için geliştirilen iki Windows programını barındırır: **ARGE Proje Takip Programı** ve **ARGE Proje Takip Programı Kontrol Paneli**.
 
 Ajanlar işe başlamadan önce önce `CLAUDE.md`, ardından `docs/DEVIR.md` dosyasını okur.
 

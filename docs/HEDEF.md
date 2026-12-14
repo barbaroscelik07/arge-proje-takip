@@ -12,7 +12,7 @@ Bir işin bu hedefe hizmet edip etmediği şu soruyla ölçülür: **Bu iş, Ar-
 
 `docs/TASARIM.md` dosyasında anlatılan her şey kapsam içidir:
 
-- İki program: ARGE Proje Takip ve ARGE Kontrol Paneli.
+- İki program: ARGE Proje Takip Programı ve ARGE Proje Takip Programı Kontrol Paneli.
 - Proje kartı ve dinamik alanlar, 32 görev, 16 Milestone, etkin madde, menşei ve lot takibi, tedarik, dokümanlar, ana ve alt proje.
 - Tablo, Kanban, Gantt ve takvim görünümleri.
 - Excel aktarımı: tek dosya, çift dosya ve toplu aktarım.

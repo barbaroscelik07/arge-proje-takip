@@ -2,8 +2,8 @@
 
 Bu repo iki Windows programının kodunu ve projenin belleğini tutar:
 
-- **ARGE Proje Takip**: Ar-Ge çalışanlarının kullandığı program.
-- **ARGE Kontrol Paneli**: Yalnızca Barbaros'un kullandığı yönetim programı.
+- **ARGE Proje Takip Programı**: Ar-Ge çalışanlarının kullandığı program.
+- **ARGE Proje Takip Programı Kontrol Paneli**: Yalnızca Barbaros'un kullandığı yönetim programı.
 
 Her oturum bu dosyayı ve kendi `ajanlar/` dosyasında yazan okuma listesini okuyarak başlar. Okuma listeleri gereksiz token harcanmasın diye kısadır: bir ajan yalnızca işine yarayan dosyaları ve bölümleri okur. Hedef, kapsam ve değişmez kararlar `docs/HEDEF.md` dosyasındadır. Tasarımın tamamı `docs/TASARIM.md` dosyasında, alınan kararlar `docs/KARARLAR.md` dosyasındadır.
 

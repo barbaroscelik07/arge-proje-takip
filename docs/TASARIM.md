@@ -9,8 +9,8 @@ Dec 13, 2026 · @Barbaros Çelik
 
 Sistem iki Windows programı ile şirketin ortak ağ klasöründen oluşur. Sunucu, veritabanı sunucusu ya da kurulum gerekmez. "Önerim" diye işaretli maddeler benim kararlarımdır; itiraz edilen her madde değiştirilebilir.
 
-- **ARGE Proje Takip** (kullanıcı programı): Her bilgisayarda `C:\ARGE_Takip\` klasöründen çalışır.
-- **ARGE Kontrol Paneli**: Yalnızca Barbaros kullanır.
+- **ARGE Proje Takip Programı** (kullanıcı programı): Her bilgisayarda `C:\ARGE_Takip\` klasöründen çalışır.
+- **ARGE Proje Takip Programı Kontrol Paneli**: Yalnızca Barbaros kullanır.
 - **Ortak ağ klasörü**: Projeler, şablonlar, ayarlar, duyurular, yedekler ve yayımlanan program sürümü burada tutulur.
 - **GitHub**: Kaynak kod ve EXE derlemesi (Actions) burada yapılır. Ayrıca yalnızca OK/OFF bilgisi içeren ayrı bir status reposu bulunur.
 
@@ -86,7 +86,7 @@ Program, IT'nin bu izni vermeyeceği varsayılarak tasarlanır: kuralı yalnızc
 
 ## Kullanıcı programı (ARGE Proje Takip)
 
-Ana pencerenin solunda bir menü bulunur: Genel Bakış, Projeler, Tedarik, Arşiv, Bildirimler ve Kişisel Ayarlar. Bir proje açıldığında proje kartı sekmeler halinde gösterilir. Her iki programda "Design by Barbaros ÇELİK" ibaresi yer alır.
+Ana pencerenin solunda bir menü bulunur: Genel Bakış, Projeler, Görevler, Takvim, Dokümanlar, Raporlar, Tedarik, Arşiv, Bildirimler ve Kişisel Ayarlar. Görevler, Takvim, Dokümanlar ve Raporlar bütün projeleri kapsayan modüllerdir (14.12.2026). Menü açılıp kapanabilir. Bir proje açıldığında proje kartı sekmeler halinde gösterilir. Her iki programda "Design by Barbaros ÇELİK" ibaresi yer alır.
 
 ### Arayüz
 
@@ -400,6 +400,31 @@ GitHub Actions testleri şirketin gerçek ağ klasörünü taklit edemez. Ağ da
 8. **Faz 7 – Tamamlama:** Bildirimler, durum kontrolü, kişiselleştirme ve son testler.
 
 Her faz 2–5 dakikalık adımlara bölünüp `YOL_HARITASI.md` dosyasına yazılacak.
+
+## Ek kararlar (14.12.2026, eski karar kaydı incelemesi)
+
+Eski projenin karar kaydı (K04–K73) incelendi. Bizim tasarımla örtüşmeyen ya da bizde eksik olan noktalar aşağıdaki gibi karara bağlandı. Çelişki olduğunda bu bölüm geçerlidir.
+
+### Değişmeyen kararlarımız
+- Görev–Milestone eşleştirmesi merkezidir; yalnızca yönetici değiştirir. Kullanıcı proje özelinde değiştiremez.
+- Milestone 11 (Stabilite) görev 16 ve 20'ye bağlıdır; toplam 20 görev eşlidir.
+- Arşivlenen projeler başka klasöre taşınmaz. Proje yerinde kalır, yalnızca durumu ve arşiv işareti değişir.
+
+### Eklenenler
+- **Program adları:** "ARGE Proje Takip Programı" ve "ARGE Proje Takip Programı Kontrol Paneli".
+- **Menü modülleri:** Görevler, Takvim, Dokümanlar ve Raporlar, bütün projeleri kapsayan ayrı modüllerdir. Kaynaklar, Patent ve DMF/CEP ayrı modül değildir; bu bilgiler proje kartındadır.
+- **Veri sürümü:** Her veri dosyası bir şema sürümü taşır. Program, şemayı dönüştürmeden önce yedek alır. Dönüşüm başarısız olursa eski veri olduğu gibi kalır. Eski sürüm bir program, kendisinden yeni şemalı veriye yazamaz; kullanıcıya güncelleme yapması gerektiğini söyler.
+- **Ağ yolunun dağıtılması:** Ortak ağ klasörünün yolunu yönetici Kontrol Paneli'nde belirler. Yol, yayımlanan sürümle birlikte bir bağlantı ayarı dosyası olarak dağıtılır. Kullanıcı programı yolu sormaz, ağ taraması yapmaz; klasöre ulaşamazsa uyarır. (Faz 0 test programı yolu sormaya devam eder.)
+- **Milestone ara durumları:** Programda her Milestone adımı şu durumlardan birinde gösterilir: Başlamadı, Devam ediyor, Tamamlandı, Uygulanamaz, Eşleştirilmemiş. Uygulanamaz adımlar PM ilerlemesinin paydasından çıkarılır. Excel çıktısı MILESTONE.xlsx ile birebir aynı kalır.
+- **İlerlemede kenar durumlar:** Uygulanabilir görevi olmayan bir projede ilerleme %100 değil "—" gösterilir. Milestone'a bağlı bir görev silinirken uyarı çıkar. Grup başlıkları ilerlemede görev sayılmaz.
+- **Durum açıklaması geçmişi:** Proje durum açıklamasının önceki halleri tarihleriyle saklanır. Raporda güncel açıklama yer alır.
+- **Geri alma:** Ctrl+Z yalnızca kullanıcının kendi değişikliğini geri alır, başkasının değişikliğini ezmez.
+- **Hata yalıtımı:** Tek bir projenin bozuk dosyası diğer projelerin açılmasını ve çalışmasını engellemez. Bozuk verinin üzerine otomatik yazılmaz.
+- **Yedek güvenliği:** Son geçerli yedek otomatik olarak hiçbir zaman silinmez. Yedek konumu ağ klasöründen farklı bir yer olarak seçilebilir; aynı depodaki yedek, deponun tamamen kaybına karşı koruma sağlamaz.
+- **Toplu işlem onayı:** Birden fazla projenin durumu ya da önceliği toplu değiştirilirken önce onay istenir.
+- **Ana ve alt proje arşivi:** Alt projeler tek tek arşivlenebilir. Aktif alt projesi olan bir ana proje arşivlenirken uyarı çıkar.
+- **Hata kayıtları:** Kayıtlarda kullanıcı adı, cihaz kimliği, proje içeriği ve dosya yolları bulunmaz.
+- **Projeler arası bilgi kopyalama (isteğe bağlı, Faz 7):** Seçilen alanlar (örneğin API, patent, DMF, referans ürün) bir projeden diğerine önizleme ve onayla kopyalanabilir. Dolu alanlar onaysız ezilmez.
 
 ## Onaylanan noktalar
 
