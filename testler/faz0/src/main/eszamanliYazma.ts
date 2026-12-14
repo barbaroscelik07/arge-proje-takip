@@ -23,6 +23,22 @@ export interface EszamanliYazmaSonucu {
   hata?: string
 }
 
+// Windows'ta hedef dosya o an başka bir işlemde (ya da virüs tarayıcısında; doğrulanmadı) açıksa
+// ad değiştirme EPERM/EBUSY/EACCES verebilir. Bu durumda kısa aralıklarla birkaç kez yeniden denenir.
+const GECICI_HATALAR = new Set(['EPERM', 'EBUSY', 'EACCES'])
+
+export async function yenidenDeneyerekAdDegistir(kaynak: string, hedef: string, denemeSayisi = 10): Promise<void> {
+  for (let deneme = 1; ; deneme++) {
+    try {
+      await rename(kaynak, hedef)
+      return
+    } catch (e) {
+      if (deneme >= denemeSayisi || !GECICI_HATALAR.has((e as NodeJS.ErrnoException).code ?? '')) throw e
+      await bekle(10 * deneme)
+    }
+  }
+}
+
 async function sayacOku(yol: string): Promise<Sayac> {
   try {
     return JSON.parse(await readFile(yol, 'utf8')) as Sayac
@@ -30,6 +46,23 @@ async function sayacOku(yol: string): Promise<Sayac> {
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') return { revizyon: 0, toplam: 0 }
     throw e
   }
+}
+
+async function kilitAltindaToplamOku(kilitYolu: string, sayacYolu: string, beklemeMs = 10_000): Promise<number> {
+  const bitis = performance.now() + beklemeMs
+  while (performance.now() < bitis) {
+    const kilit = await kilitAl(kilitYolu)
+    if (kilit === null) {
+      await bekle(1 + Math.floor(Math.random() * 5))
+      continue
+    }
+    try {
+      return (await sayacOku(sayacYolu)).toplam
+    } finally {
+      await kilitBirak(kilit)
+    }
+  }
+  throw new Error('Son toplamı okumak için kilit alınamadı.')
 }
 
 export async function eszamanliYazma(testKlasoru: string, sureMs: number = ESZAMANLI_YAZMA_SURESI_MS): Promise<EszamanliYazmaSonucu> {
@@ -58,14 +91,15 @@ export async function eszamanliYazma(testKlasoru: string, sureMs: number = ESZAM
           sonuc.catisma++
           await rm(gecici, { force: true })
         } else {
-          await rename(gecici, sayacYolu)
+          await yenidenDeneyerekAdDegistir(gecici, sayacYolu)
           sonuc.artis++
         }
       } finally {
         await kilitBirak(kilit)
       }
     }
-    sonuc.toplam = (await sayacOku(sayacYolu)).toplam
+    // Son toplam da kilit altında okunur; başka bir işlem o sırada yazıyor olabilir.
+    sonuc.toplam = await kilitAltindaToplamOku(kilitYolu, sayacYolu)
   } catch (e) {
     sonuc.hata = e instanceof Error ? e.message : String(e)
   }
