@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import {
   AD_DEGISTIRME_KANALI,
+  DURUM_DOSYASI_KANALI,
   ESZAMANLI_YAZMA_KANALI,
   KILIT_KANALI,
   KILIT_SURE_ASIMI_KANALI,
@@ -14,6 +15,7 @@ import {
 } from '../kopru'
 import { KILIT_SURE_ASIMI_TEST_ADI, kilitSureAsimiTesti } from './kilitSureAsimiTesti'
 import { eszamanliYazmaTesti } from './eszamanliYazmaTesti'
+import { durumDosyasiTesti } from './durumDosyasi'
 import { OZET_OKUMA_TEST_ADI, ozetOkuma } from './ozetOkuma'
 import { OZET_URETIMI_TEST_ADI, ozetUretimi } from './ozetUretimi'
 import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
@@ -95,6 +97,9 @@ ipcMain.handle(OZET_OKUMA_KANALI, async (): Promise<TestSonucu> => {
   }
   return ozetOkuma(seciliTestKlasoru)
 })
+
+// F0-15: Durum dosyası testi. Ağ klasörüne bağlı değildir; hata fırlatmaz.
+ipcMain.handle(DURUM_DOSYASI_KANALI, async (): Promise<TestSonucu> => durumDosyasiTesti())
 
 function pencereAc(): void {
   const pencere = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js')))
