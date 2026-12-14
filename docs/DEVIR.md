@@ -17,6 +17,7 @@
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
   - (BT-003, BT-004, 14.12.2026) Kısaltılmış mesaj akışı, `[d]` (denetimde) işareti, geliştirme araçları kuralı ve internete bağlanmama kuralı talimat dosyalarına ve denetim listesine (A7, F5) işlendi.
 - F0-01 birleşti (PR #1, squash, 14.12.2026). `testler/faz0/` altında Electron + React + TypeScript iskeleti var.
+- F0-07 birleşti (PR #7, squash, 14.12.2026). Test ekranında sonuç listesi var: tek, salt okunur, seçilip kopyalanabilir metin kutusu; her test bir satır (ad | Geçti/Kaldı | süre ms | hata metni varsa). Sonuç yokken "Henüz sonuç yok." yazıyor. Windows testleri 19/19 geçti. Doğrulanmadı: kutunun Windows ekranında görünmesi ve metnin kopyalanması (F0-24/F0-26).
 - F0-06 birleşti (PR #6, squash, 14.12.2026). Açılışta ağ klasörü seçim ekranı var; seçilen klasörde `faz0_test` alt klasörü açılıyor, yol seçilmeden test ekranı açılmıyor. Windows testleri 16/16 geçti. Doğrulanmadı: gerçek ağ klasörü (UNC yolu) ve Windows'taki klasör seçme penceresi (şirket denemesi, F0-26).
 - F0-05 birleşti (PR #5, squash, 14.12.2026). Pencerenin alt satırında solda "Sürüm 0.0.1", sağda "Design by Barbaros ÇELİK" var; sürüm `testler/faz0/package.json` dosyasından okunuyor. Windows testleri 10/10 geçti. Windows'taki görünüm doğrulanmadı (F0-24).
 - F0-04 birleşti (PR #4, squash, 14.12.2026). `build.yml` zip'e ek olarak portable EXE de üretiyor; PR'da Actions çıktısı. Release'e konması (F0-21) ve Windows'ta açılması (F0-25) doğrulanmadı.
@@ -27,7 +28,7 @@
 
 - (Mimar, 07:24) Sohbet senkronu: Kodlama ajanının Denetleme'ye yazdığı mesaj artık başlatma mesajını içerir; Barbaros her PR için yalnızca onu yeni bir sohbete yapıştırır. PR #6 için Denetleme mesajı MIM-4 ile verildi; KP'ye kural MIM-5 ile bildirildi.
 
-- F0-07 (KP): Sonuç listesi. Denetleme, DEN-7 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP'nin mevcut sohbetine yapıştırıp "KODLA" yazar.
+- F0-08 (KP): Okuma/yazma testi. Denetleme, DEN-8 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP'nin mevcut sohbetine yapıştırıp "KODLA" yazar.
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
@@ -38,6 +39,7 @@
 - (F0-03) Paketleme aracı electron-builder 25 (`testler/faz0/electron-builder.yml`, `npm run paketle`), actions/upload-artifact@v4. Zip adı `arge-faz0-test-<sürüm>.zip`. F0-04 portable EXE'yi aynı iş akışına ekler: PR'da çıktıya, sürüm akışında `gh release create` komutuna ikinci dosya olarak.
 - (F0-05) Sürüm tek yerden geliyor: `testler/faz0/package.json`. F0-22'de yalnızca bu dosyadaki sürüm 0.0.2 yapılacak. Arayüz öğelerinin kimlikleri `faz0-surum` ve `faz0-imza`.
 - (F0-06) Seçilen yol hatırlanmıyor; her açılışta yeniden soruluyor. F0-07 ve sonraki testler `TestEkrani` bileşenine ve `testKlasoru` yoluna bağlanmalı. Ana süreç tarafı: `src/main/testKlasoru.ts`. Köprü türleri: `src/kopru.ts` (testler/faz0 içinde; repodaki `ortak/` klasörüyle ilgisi yok).
+- (F0-07) F0-08 ve sonraki testler sonuçlarını `TestSonucu` biçiminde (ad, geçti, süre, hata; `src/kopru.ts`) döndürmeli; `Uygulama` içindeki `sonuclar` durumuna eklenecek (şimdilik değiştirici kullanılmıyor). Satır biçimi `src/renderer/src/sonucListesi.ts` dosyasında.
 - (F0-04) Portable EXE adı `arge-faz0-test-<sürüm>-portable.exe`. electron-builder portable hedefi için NSIS aracını derlemede indiriyor (geliştirme aracı, programa girmiyor). F0-21'de Release'te iki dosya beklenir.
 - Taslak PR hazır yapma: ajan oturumu `POST /repos/<repo>/pulls/<n>/ccr/ready_for_review` kullanmalı (GraphQL kapalı, REST `draft:false` işe yaramıyor).
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
