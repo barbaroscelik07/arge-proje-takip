@@ -81,6 +81,8 @@
 
 - (Denetleme, 19:58) F0-39 birleşti (PR #30). Sıradaki adım F0-40 (KP, sürüm 0.0.3); DEN-32 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 21:20) F0-40 birleşti (PR #31). Sıradaki adım F0-41 (DEN, sürüm 0.0.3); Denetleme bu oturumda yapıyor.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -125,6 +127,7 @@
 - Doğrulanmadı (F0-38): WebDAV'daki süreler ve sonuçlar (F0-42). Yerel süreler ağ klasörü için bir şey söylemez.
 - (F0-39) Klasör seçildikten sonraki otomatik test sırası: …, Durum dosyası (Node.js), Durum dosyası · Electron ağ işlevi, Sürüm kontrolü, … Okuma işlevi ağ işlevini dışarıdan alıyor (`AgIslevi`, `src/main/durumDosyasi.ts`); zaman aşımı ayrıca sayılıyor. F0-40 yalnızca sürüm numarası.
 - Doğrulanmadı (F0-39): Electron ağ işlevinin şirkette Windows ara sunucu ayarını gerçekten kullanıp kullanmadığı ve durum dosyasını okuyup okuyamadığı (F0-42); ara sunucunun kimlik doğrulama istemesi durumu.
+- (F0-40) F0-41 (DEN): `docs/SURUM.md` → `surum: 0.0.3`. Bu sürüm F0-32 – F0-39'u içeriyor: tanı testi (81 satır, "Tanı testi" düğmesi) ve Electron ağ işleviyle durum dosyası satırı.
 
 ### Devir notları (RAP)
 
