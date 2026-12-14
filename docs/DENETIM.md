@@ -72,7 +72,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 ## D · Veri ve kayıt
 
 - **D1** Veriler bölüm başına JSON dosyası olarak tutulur. SQLite ya da başka bir veritabanı kullanılmaz.
-- **D2** Dosyaya yazma önce geçici dosyaya yapılır, sonra adı değiştirilir. Yarım dosya kalamaz.
+- **D2** Kayıt yarım dosya bırakmaz ve dosya adı değiştirmeye dayanmaz (TASARIM.md "WebDAV kararları"). Uzantı ve kayıt yöntemi Faz 0 tanı testinin sonucuna göre `KARARLAR.md` dosyasında belirlenir; o karar gelene kadar bu madde "kayıt yöntemi kararıyla uyumlu" diye okunur.
 - **D3** Yazmadan önce kilit dosyası alınır. Kilit birkaç saniyeden uzun tutulmaz ve takılı kalan kilit süre aşımıyla düşer.
 - **D4** Yazmadan önce revizyon numarası kontrol edilir. Aynı alan iki kişi tarafından değiştirildiyse kullanıcıya sorulur; hiçbir veri sessizce ezilmez.
 - **D5** Değişiklik geçmişine önceki değer, yeni değer ve tarih yazılır. Kişi ya da bilgisayar kimliği yazılmaz.
@@ -128,3 +128,4 @@ Faz 0 test programı sade arayüzle yapılır (Barbaros ve Baş tasarımcı kara
 - **I1** Program `C:\ARGE_Takip\` altında klasör olarak çalışır, kurulum gerektirmez ve ağ klasöründen çalıştırılmaz.
 - **I2** Derleme ve sürüm işleri GitHub Actions ile yapılır; Barbaros'tan GitHub'da işlem beklenmez.
 - **I3** Etiket ve Release yalnızca `docs/SURUM.md` değişikliğiyle başlayan iş akışında oluşur. İş akışı, sürüm paket ayarlarındaki sürümle aynı değilse ya da etiket zaten varsa durur; var olan etiketin ya da Release'in üzerine yazmaz. PR'da Release oluşturulmaz.
+- **I4** Program kendini otomatik güncellemez. Güncelleme yarı otomatiktir: bildirim, "İndir" düğmesi, kullanıcı zip'i `C:\ARGE_Takip\` klasörüne açar. Portable EXE dağıtılmaz.

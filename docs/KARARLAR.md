@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 17:30 (Mimar, BT-009 üzerine)
+
+- Faz 0'a tanı testi adımları eklendi: F0-32 – F0-43 (KP: F0-32 – F0-40; DEN: F0-41 sürüm 0.0.3; Barbaros: F0-42; Mimar: F0-43). Uzantılar: .json, .dat, .txt, .bin, .lock ve uzantısız; konumlar: kök ve yeni alt klasör. F0-31 (hedef kontrolü) tanı sonuçlarından sonraya taşındı. Bu yeni adımlar Barbaros'un KODLA onayını bekliyor.
+- F0-28 iptal edildi (yarı otomatik güncelleme kararı). Yol haritasına `[-]` (iptal) işareti eklendi.
+- Faz 5 dikkat notlarına yarı otomatik güncelleme eklendi.
+- Denetim listesi: D2 ad değiştirmeye dayanmayan kayda göre değişti; I4 (kendini otomatik güncellememe, portable EXE yok) eklendi.
+
 ## 14.12.2026 13:38 (Denetleme, PR #20'den)
 
 - Milestone raporunda metin değerleri paylaşılan metin tablosuna (sharedStrings.xml) eklenmez, hücreye satır içi metin (inlineStr) olarak yazılır; böylece biçimler ve paylaşılan tablo değişmeden kalır. Formül silindiğinde `calcChain.xml` kaldırılır. (RAP önerisi, Denetleme ONAY.)

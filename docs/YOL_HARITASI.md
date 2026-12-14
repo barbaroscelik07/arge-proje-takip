@@ -1,6 +1,6 @@
 # Yol haritası
 
-Durum işaretleri şunlardır: `[ ]` bekliyor, `[~]` sürüyor, `[d]` denetimde, `[x]` tamamlandı.
+Durum işaretleri şunlardır: `[ ]` bekliyor, `[~]` sürüyor, `[d]` denetimde, `[x]` tamamlandı, `[-]` iptal edildi.
 
 Her adım satırında şu alanlar bulunur: durum işareti, adım kodu, sorumlu, `PR #<no>` (PR yoksa `PR —`), `Ret <sayı>`, adımın metni ve "Bitti" koşulu. Bu alanları şu roller değiştirir:
 
@@ -103,13 +103,30 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 - [x] **F0-25** · Barbaros · PR — · Ret 0 · v0.0.1 portable EXE'yi `C:\ARGE_Takip\` klasörüne koyup çalıştırır. — *Bitti:* Açılıp açılmadığı ve açılış süresinin kabaca hızlı mı yavaş mı olduğu bildirildi.
 - [x] **F0-26** · Barbaros · PR — · Ret 0 · Klasör sürümünde ortak ağ klasörünü seçer, testleri çalıştırır, sonuç listesini gönderir. Durum dosyası sonucu da bu listededir. — *Bitti:* Sonuç listesi (kopya ya da ekran görüntüsü) iletildi.
 - [x] **F0-27** · Barbaros · PR — · Ret 0 · İki bilgisayarda aynı ağ klasörünü seçip "Eşzamanlı yazma" testini aynı anda başlatır. — *Bitti:* İki bilgisayarın sonuçları iletildi.
-- [~] **F0-28** · Barbaros · PR — · Ret 0 · v0.0.2 zip'ini ağdaki `faz0_test\surum\` klasörüne açar, v0.0.1'i başlatır; ardından v0.0.1'i yeniden açar. — *Bitti:* Programın v0.0.2'ye geçip geçmediği iki açılışta da bildirildi.
+- [-] **F0-28** · Barbaros · PR — · Ret 0 · v0.0.2 zip'ini ağdaki `faz0_test\surum\` klasörüne açar, v0.0.1'i başlatır; ardından v0.0.1'i yeniden açar. — *Bitti:* Programın v0.0.2'ye geçip geçmediği iki açılışta da bildirildi. İptal edildi (14.12.2026, BT-009): Ağa .dll ve .json kopyalanamadığı için denenemedi; güncelleme yöntemi yarı otomatik oldu.
 - [x] **F0-29** · Barbaros · PR — · Ret 0 · "MILESTONE testi" ile kendi MILESTONE.xlsx dosyasını seçer; çıktı dosyasını Excel'de açar. — *Bitti:* Faz oklarının durup durmadığı ve B3 yazısı bildirildi.
 
 **Kapanış**
 
 - [x] **F0-30** · MIM · PR — · Ret 0 · Şirket sonuçları Faz 0'ın yedi sorusunun karşısına işlenir, `DEVIR.md` ve `KARARLAR.md` güncellenir. Klasör mü portable EXE mi kararı için sonuçlar Baş tasarımcıya iletilir. — *Bitti:* Yedi sorunun her birinin karşısında sonuç yazılı.
-- [ ] **F0-31** · MIM · PR — · Ret 0 · Faz 0 hedef kontrolü raporu: `HEDEF.md`'deki beş soru cevaplanır, rapor Baş tasarımcıya ve Barbaros'a gönderilir. — *Bitti:* Rapor gönderildi; `DEVIR.md`'de "Faz 0 hedef kontrolü gönderildi" satırı var.
+
+**Tanı testi** (Mimar, 14.12.2026; BT-009, TASARIM.md "WebDAV kararları")
+
+Tanı testi yalnızca "Tanı testi" düğmesiyle çalışır ve ağ klasöründe `faz0_test\tani\` alt klasörüne yazar. Her deneme sonuç listesinde tek satırdır: `Tanı · <konum> · <uzantı> · <işlem> | Geçti/Kaldı | süre | hata`. Denenen uzantılar: `.json`, `.dat`, `.txt`, `.bin`, `.lock` (Faz 0'da çalıştığı görülen kıyas uzantısı) ve uzantısız dosya. Denenen konumlar: `tani` klasörünün kendisi ("kök") ve her çalıştırmada yeni açılan bir alt klasör ("yeni alt klasör"); Faz 0'da yeni alt klasöre yazma başarısız olduğu için ikisi ayrı denenir. Bir işlem başarısız olursa test durmaz, sonraki satıra geçer.
+
+- [ ] **F0-32** · KP · PR — · Ret 0 · "Tanı testi" düğmesi ve ilk işlem: her uzantı ve her konum için yeni dosya yazma. — *Bitti:* Yerel klasörde 12 satır (6 uzantı × 2 konum) listede görünüyor ve geçiyor.
+- [ ] **F0-33** · KP · PR — · Ret 0 · Okuyup karşılaştırma: F0-32'de yazılan her dosya geri okunur, içerik yazılanla karşılaştırılır. — *Bitti:* Yerel klasörde 12 satır geçiyor; içerik farklıysa satır "Kaldı" oluyor (testte doğrulandı).
+- [ ] **F0-34** · KP · PR — · Ret 0 · Üzerine yazma: aynı dosyaya farklı içerik yazılır, geri okunup karşılaştırılır. — *Bitti:* Yerel klasörde 12 satır geçiyor.
+- [ ] **F0-35** · KP · PR — · Ret 0 · Ad değiştirme: dosyanın adı aynı uzantıyla yeni bir ada çevrilir; ayrıca `.tmp` uzantılı bir dosyanın adı hedef uzantıya çevrilir. Her biri ayrı satırdır. — *Bitti:* Yerel klasörde 24 satır geçiyor.
+- [ ] **F0-36** · KP · PR — · Ret 0 · Silme: tanı dosyaları silinir ve silindiği kontrol edilir. — *Bitti:* Yerel klasörde 12 satır geçiyor; test sonunda `tani` klasöründe tanı dosyası kalmıyor.
+- [ ] **F0-37** · KP · PR — · Ret 0 · Revizyon numaralı dosya yöntemi: her uzantı için aynı kayıt art arda `r1`, `r2`, `r3` numaralı ayrı dosyalar olarak yazılır; en yüksek numaralı dosya bulunup okunur ve içeriği r3 ile karşılaştırılır; r1 ve r2 silinir. Konum: yeni alt klasör. — *Bitti:* Yerel klasörde her uzantı için bir satır (6 satır) geçiyor; sonunda yalnızca r3 kalıyor.
+- [ ] **F0-38** · KP · PR — · Ret 0 · 100 küçük dosya okuma süresi: `.json`, `.dat` ve `.txt` için ayrı ayrı 100 küçük dosya yazılır, sonra hepsi okunur; okuma süresi ms olarak yazılır. Yazma başarısız olursa satırda kaç dosyanın yazılabildiği görünür. — *Bitti:* Yerel klasörde 3 satır ve süreleri görünüyor.
+- [ ] **F0-39** · KP · PR — · Ret 0 · Durum dosyası, Electron'un ağ işleviyle (Windows ara sunucu ayarını kullanan) okunur; içerik ve süre ayrı bir satıra yazılır. Mevcut Node.js ile okuma satırı da kıyas için kalır. — *Bitti:* Erişilebilir ve erişilemez iki durum testte doğrulanıyor.
+- [ ] **F0-40** · KP · PR — · Ret 0 · Sürüm numarası 0.0.3 yapılır. — *Bitti:* PR birleşti; testte sürüm 0.0.3.
+- [ ] **F0-41** · DEN · PR — · Ret 0 · `docs/SURUM.md` dosyasına `surum: 0.0.3` yazılır ve `main` dalına commit edilir; iş akışı `v0.0.3` etiketini ve Release'i oluşturur. Barbaros'a indirme bağlantısı ve F0-42 talimatı verilir. — *Bitti:* Release'te v0.0.3 zip var; mesaj Barbaros'a verildi.
+- [ ] **F0-42** · Barbaros · PR — · Ret 0 · v0.0.3 zip'ini `C:\ARGE_Takip\v0.0.3\` klasörüne açar, programı çalıştırır, aynı ağ klasörünü seçer, ilk testler bitince "Tanı testi" düğmesine basar ve sonuç listesinin tamamını Mimar'a gönderir. — *Bitti:* Liste iletildi.
+- [ ] **F0-43** · MIM · PR — · Ret 0 · Tanı sonuçları işlenir: hangi uzantı, konum ve yöntemin çalıştığı yol haritasına yazılır ve uzantı ve kayıt yöntemi kararı için Baş tasarımcıya iletilir. — *Bitti:* Sonuçlar yazıldı; mesaj Baş tasarımcıya verildi.
+- [ ] **F0-31** · MIM · PR — · Ret 0 · Faz 0 hedef kontrolü raporu (tanı sonuçlarından sonra; BT-009): `HEDEF.md`'deki beş soru cevaplanır, rapor Baş tasarımcıya ve Barbaros'a gönderilir. — *Bitti:* Rapor gönderildi; `DEVIR.md`'de "Faz 0 hedef kontrolü gönderildi" satırı var.
 
 ## Faz 1 – Veri katmanı `[ ]`
 Bu fazda klasör yapısı, kayıt, kilit ve çakışma kuralları, değişiklik geçmişi ve varsayılan şablon v1 kurulur.
@@ -142,6 +159,7 @@ Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontro
 Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
 
 - Ağ yolunun sürümle dağıtılması: yol Kontrol Paneli'nde belirlenir, sürümle bağlantı ayarı dosyası olarak dağıtılır; kullanıcı programı yolu sormaz, ağ taraması yapmaz, ulaşamazsa uyarır.
+- Yarı otomatik güncelleme (TASARIM.md "WebDAV kararları", 14.12.2026): Kontrol Paneli yeni sürümü ağa bir zip dosyası ve bir sürüm dosyası olarak yükler. Kullanıcı programı açılışta sürüm dosyasını okur ve "Yeni sürüm var" bildirimi gösterir; "İndir" düğmesi zip'i tarayıcıda açar, kullanıcı zip'i `C:\ARGE_Takip\` klasörüne açar. Program kendini otomatik güncellemez; çalışan EXE'nin yerini değiştirme yöntemi kullanılmaz. Eski sürüm yeni şemalı veriye yazmaz ve güncelleme ister.
 - Son geçerli yedek otomatik olarak hiçbir zaman silinmez.
 - Yedek konumu ağ klasöründen ayrı bir yer olarak seçilebilir.
 

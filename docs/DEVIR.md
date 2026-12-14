@@ -63,6 +63,8 @@
 
 - (Mimar, 15:47) F0-29 ve F0-30 tamamlandı; yedi sorunun sonuçları `YOL_HARITASI.md` dosyasında. F0-28 yapılamadı. Faz 0'ın dört sorusu açık kaldı (ağ klasörü, eşzamanlı yazma, güncelleme, 100 özet). Yön kararı için Baş tasarımcıya MIM-10 gönderildi. F0-31 (hedef kontrolü) ve Faz 1, bu karar gelene kadar bekliyor.
 
+- (Mimar, 17:30) BT-009: Tanı adımları F0-32 – F0-43 yol haritasına yazıldı; F0-28 iptal; F0-31 tanıdan sonra. Barbaros'un KODLA onayı bekleniyor; onay gelince Mimar KARARLAR.md'ye yazar ve F0-32'yi KP'ye verir.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -96,18 +98,12 @@
 
 ## Açık noktalar
 
-- (Baş tasarımcı, 14.12.2026) MIM-10'daki 5 karar verildi (TASARIM.md, "WebDAV kararları"). Mimar tanı adımlarını yazıp Barbaros'a gösterecek (mesaj BT-009).
-
-- (Mimar, sapma, 14.12.2026) Şirket ağ klasörü WebDAV üzerinden erişiliyor (`\\passiflora\DavWWWRoot\…`). Bu klasörde ad değiştirme, yeni alt klasöre yazma ve olmayan dosyayı okuma "EIO" hatası veriyor; .exe dosyası kopyalanamıyor. Tasarımdaki iki temel varsayım bu klasörde tutmuyor: kilit + geçici dosya + ad değiştirme ile kayıt, ve ağ klasöründen yan klasöre güncelleme. Sebep (WebDAV mı, programın dosya işlemleri mi) doğrulanmadı. Baş tasarımcıya MIM-9 ile iletildi; Barbaros'tan Dosya Gezgini yolu, `faz0_test` içeriği, tarayıcıdan durum dosyası ve IT'de SMB yolu olup olmadığı soruldu.
-
-- (F0-15, açık soru, DEN-17 ile Mimar'a iletildi) Şirket internete ara sunucuyla (proxy) çıkıyorsa Node.js `fetch` "erişilemedi" verebilir. Seçenekler: Electron'un `net.fetch` işlevi (işletim sisteminin ara sunucu ayarını kullanır; "ağ işlemleri Node.js ile" teknik sabitinden ayrılır, karar Baş tasarımcının) ya da ara sunucu adresinin ayardan verilmesi. Önce şirket denemesinin sonucu görülecek.
+- (Mimar, 14.12.2026) WebDAV: Baş tasarımcı kararları verdi (TASARIM.md "WebDAV kararları"). Uzantı ve kayıt yöntemi tanı testinin sonucuna göre belirlenecek (F0-32 – F0-43). Tanı güvenilir bir yöntem bulamazsa IT'den SMB yolu istenecek.
 
 
 
 
-- (Mimar) Actions iş akışının etiket ve Release oluşturma yetkisi repo ayarına bağlı; bu repoda doğrulanmadı. İlk kez F0-21'de görülecek. Yetki yoksa çözüm Barbaros'un GitHub'da bir ayarı değiştirmesini gerektirebilir; bu durumda konu Baş tasarımcıya götürülür, çünkü "Barbaros GitHub'da işlem yapmaz" kuralına dokunur.
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - Şirketin örnek Excel dosyalarının (Timeline, durum, MILESTONE) repoya test verisi olarak konup konmayacağı Barbaros'un onayını bekliyor. Faz 0 bu onaya bağlı değil (MILESTONE dosyası çalışırken seçtiriliyor); Faz 3 ve Faz 4 bağlı.
-- (Mimar) Klasör mü portable EXE mi kararı Faz 0 sonuçlarından sonra Baş tasarımcı tarafından verilecek (F0-30).
