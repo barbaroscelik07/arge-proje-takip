@@ -69,6 +69,8 @@
 
 - (Denetleme, 17:44) F0-33 birleşti (PR #24). Sıradaki adım F0-34 (KP); DEN-26 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 17:53) F0-34 birleşti (PR #25). Sıradaki adım F0-35 (KP); DEN-27 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -100,6 +102,8 @@
 - Doğrulanmadı (F0-32): Tanı testinin WebDAV'daki sonucu; şirkette F0-42'de çalıştırılacak.
 - (F0-33) F0-34 (üzerine yazma) `taniTesti` içinde okuma satırlarından sonra eklenmeli. Aynı dosyalara farklı içerik yazılırsa F0-35/F0-36 da o içerikle çalışır; içerik için `taniIcerigi` benzeri bir işlev eklenebilir. Sıra: yazma (12), okuyup karşılaştırma (12).
 - Doğrulanmadı (F0-33): Okuyup karşılaştırmanın WebDAV'daki sonucu; F0-42'de.
+- (F0-34) Üzerine yazmadan sonra dosyalarda `taniUzerineYazmaIcerigi` içeriği var. F0-35 (ad değiştirme) bu içerikle karşılaştırma yapacaksa bu işlevi kullanmalı. Sıra: yazma (12), okuyup karşılaştırma (12), üzerine yazma (12).
+- Doğrulanmadı (F0-34): Üzerine yazmanın WebDAV'daki sonucu; F0-42'de. Faz 0'da `.json` yazma şirkette çalışmamıştı; yeni dosya yazma kalırsa üzerine yazma satırları da büyük olasılıkla kalır, ama ayrı ayrı görülecek.
 
 ### Devir notları (RAP)
 
