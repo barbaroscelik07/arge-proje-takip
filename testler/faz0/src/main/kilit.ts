@@ -16,13 +16,17 @@ function hataKodu(e: unknown): string | undefined {
   return (e as NodeJS.ErrnoException).code
 }
 
+// F0-12: Windows'ta silinmekte olan bir kilit dosyası kısa bir an EPERM/EBUSY verebilir (doğrulanmadı); bu durum
+// "kilit başkasında" sayılır ve kilit alınamaz (çağıran yeniden dener).
+const MESGUL_KODLARI = new Set(['EEXIST', 'EPERM', 'EBUSY'])
+
 async function olusturmayiDene(yol: string): Promise<Kilit | null> {
   const belirtec = randomBytes(8).toString('hex')
   let dosya
   try {
     dosya = await open(yol, 'wx')
   } catch (e) {
-    if (hataKodu(e) === 'EEXIST') return null
+    if (MESGUL_KODLARI.has(hataKodu(e) ?? '')) return null
     throw e
   }
   try {
@@ -54,6 +58,7 @@ async function suresiGectiyseDusur(yol: string, sureAsimiMs: number, simdi: numb
     if (simdi - (await alinmaZamani(yol, icerik)) <= sureAsimiMs) return false
   } catch (e) {
     if (hataKodu(e) === 'ENOENT') return true
+    if (MESGUL_KODLARI.has(hataKodu(e) ?? '')) return false
     throw e
   }
 

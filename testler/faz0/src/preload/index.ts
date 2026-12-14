@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import {
   AD_DEGISTIRME_KANALI,
+  ESZAMANLI_YAZMA_KANALI,
   KILIT_KANALI,
   KILIT_SURE_ASIMI_KANALI,
   KLASOR_SEC_KANALI,
@@ -15,7 +16,8 @@ const kopru: Faz0Kopru = {
   okumaYazmaTesti: () => ipcRenderer.invoke(OKUMA_YAZMA_KANALI),
   adDegistirmeTesti: () => ipcRenderer.invoke(AD_DEGISTIRME_KANALI),
   kilitTesti: () => ipcRenderer.invoke(KILIT_KANALI),
-  kilitSureAsimiTesti: () => ipcRenderer.invoke(KILIT_SURE_ASIMI_KANALI)
+  kilitSureAsimiTesti: () => ipcRenderer.invoke(KILIT_SURE_ASIMI_KANALI),
+  eszamanliYazmaTesti: () => ipcRenderer.invoke(ESZAMANLI_YAZMA_KANALI)
 }
 
 contextBridge.exposeInMainWorld('faz0', kopru)
