@@ -79,7 +79,7 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 
 - [x] **F0-21** · DEN · PR — · Ret 0 · `docs/SURUM.md` dosyasına `surum: 0.0.1` yazılır ve `main` dalına commit edilir; iş akışı `v0.0.1` etiketini ve Release'i oluşturur. — *Bitti:* Release'te v0.0.1 zip ve portable EXE var.
 - [x] **F0-22** · KP · PR #22 · Ret 0 · Sürüm numarası 0.0.2 yapılır. — *Bitti:* PR birleşti; testte sürüm 0.0.2.
-- [ ] **F0-23** · DEN · PR — · Ret 0 · `docs/SURUM.md` dosyasına `surum: 0.0.2` yazılır ve `main` dalına commit edilir; iş akışı `v0.0.2` etiketini ve Release'i oluşturur. Barbaros'a indirme bağlantıları ve şirketteki deneme adımları (F0-24 – F0-29) iletilir; denemelerin sonuçlarını Mimar oturumuna göndermesi istenir. Ardından Mimar'a "Faz 0'ın kodlama ve sürüm adımları bitti" mesajı yazılır. — *Bitti:* Release'te v0.0.2 var; mesaj Barbaros'a verildi.
+- [~] **F0-23** · DEN · PR — · Ret 0 · `docs/SURUM.md` dosyasına `surum: 0.0.2` yazılır ve `main` dalına commit edilir; iş akışı `v0.0.2` etiketini ve Release'i oluşturur. Barbaros'a indirme bağlantıları ve şirketteki deneme adımları (F0-24 – F0-29) iletilir; denemelerin sonuçlarını Mimar oturumuna göndermesi istenir. Ardından Mimar'a "Faz 0'ın kodlama ve sürüm adımları bitti" mesajı yazılır. — *Bitti:* Release'te v0.0.2 var; mesaj Barbaros'a verildi.
 
 **Şirkette deneme (Barbaros)**
 
