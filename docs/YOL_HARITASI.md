@@ -60,7 +60,7 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 - [x] **F0-11** · KP · PR #11 · Ret 0 · Kilit süre aşımı: takılı kalan kilit, belirlenen süre geçince düşer. — *Bitti:* Testte eski tarihli kilit dosyası süre aşımıyla alınabiliyor.
 - [x] **F0-12** · KP · PR #12 · Ret 0 · Eşzamanlı yazma testi: "Eşzamanlı yazma" düğmesi, 60 saniye boyunca ortak bir sayaç dosyasını kilit ve revizyon numarasıyla artırır; sonunda bu bilgisayarın yaptığı artış sayısı ile dosyadaki toplam gösterilir. — *Bitti:* Testte iki ayrı işlem aynı anda çalışınca toplam, iki işlemin artışlarının toplamına eşit.
 - [x] **F0-13** · KP · PR #13 · Ret 0 · 100 özet üretimi: `faz0_test` içine uydurma verili 100 proje klasörü ve `ozet.json` yazılır. — *Bitti:* Testte 100 dosya oluşuyor.
-- [d] **F0-14** · KP · PR #14 · Ret 0 · 100 özet okuma süresi: 100 `ozet.json` okunur, toplam süre ms olarak sonuç listesine yazılır. — *Bitti:* Testte süre ölçülüp listede görünüyor.
+- [x] **F0-14** · KP · PR #14 · Ret 0 · 100 özet okuma süresi: 100 `ozet.json` okunur, toplam süre ms olarak sonuç listesine yazılır. — *Bitti:* Testte süre ölçülüp listede görünüyor.
 
 **İnternet ve güncelleme testleri**
 
