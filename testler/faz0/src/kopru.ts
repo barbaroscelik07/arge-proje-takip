@@ -10,3 +10,11 @@ export type KlasorSecimSonucu =
 export interface Faz0Kopru {
   klasorSec: () => Promise<KlasorSecimSonucu>
 }
+
+// F0-07: Bir testin sonucu. Testler (F0-08'den itibaren) ana süreçte çalışır ve bu biçimde döner.
+export interface TestSonucu {
+  ad: string
+  gecti: boolean
+  sureMs: number
+  hata?: string
+}

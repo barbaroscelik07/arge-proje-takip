@@ -16,7 +16,7 @@ describe('Uygulama', () => {
   })
 
   it('yol seçilince test ekranı açılan faz0_test klasörünü gösterir', () => {
-    const ekran = renderToStaticMarkup(<TestEkrani testKlasoru={'C:\\Ag\\faz0_test'} />)
+    const ekran = renderToStaticMarkup(<TestEkrani testKlasoru={'C:\\Ag\\faz0_test'} sonuclar={[]} />)
     expect(ekran).toContain('id="faz0-test-ekrani"')
     expect(ekran).toContain('C:\\Ag\\faz0_test')
   })
