@@ -29,9 +29,12 @@ Bu fazda küçük bir Electron test programı hazırlanır. Program açılışta
 - Açılış: Klasör sürümü açıldı; sürüm ve imza yazısı görünüyor. Portable EXE açıldı ama yaklaşık 30 saniyede. Portable EXE şirket tarayıcısında SmartScreen uyarısına takıldı.
 - Ağ klasörü: Okuma/yazma, kilit ve kilit süre aşımı üç denemede de geçti. Ad değiştirme, yeni açılan alt klasöre dosya yazma (`projeler\P-0001\ozet.json`, `eszamanli\sayac.json`) ve olmayan bir dosyayı okuma (`surum\surum.json`) her seferinde "EIO: i/o error" verdi. Sebep doğrulanmadı.
 - İki bilgisayardan aynı anda yazma: Yapılamadı; sayaç dosyası aynı "EIO" hatasıyla açılamadı (iki bilgisayarda da 0 artış).
-- Güncelleme: Denenemedi. Ağ klasörüne .exe dosyası kopyalanamıyor.
-- MILESTONE: Çıktı üretildi ve Excel'de hatasız açıldı; seçilen dosya değişmedi. Faz okları ve B3 yazısı henüz bildirilmedi.
-- Durum dosyası: Üç denemede de "erişilemedi" (10 saniye içinde yanıt yok). Program çalışmaya devam etti. Tarayıcıdan erişim henüz denenmedi.
+- Güncelleme: Denenemedi. Barbaros v0.0.2 klasörünü Dosya Gezgini'yle ağa kopyalarken bazı dosyalar kopyalanmadı. `ARGE Faz 0 Test.exe` ve `elevate.exe` kopyalandı. Ağdaki listede hiçbir .dll ve .json dosyası yok, `surum.json` da yok. Kopyalanmayanların tam listesi doğrulanmadı.
+- Klasöre Dosya Gezgini'nde "Ağ > passiflora > DavWWWRoot > …" yoluyla giriliyor; sürücü harfi yok. IT, `\\sunucu\paylaşım` biçiminde (WebDAV olmayan) bir yol vermiyor.
+- `faz0_test\projeler\P-0001` klasörü oluştu, ama içine `ozet.json` yazılamadı. `ad_degistirme` ile başlayan dosya kalmamış.
+- Mimar'ın gözlemi (doğrulanmadı): Hata veren her işlemde bir .json dosyası var; geçen işlemlerde yok (kilit dosyası `.lock`). Ağa kopyalanamayan dosyalar da .json ve .dll gibi görünüyor. Sunucu .json ve .dll uzantılı dosyaları kabul etmiyor ya da sunmuyor olabilir. Barbaros'a doğrulama için elle deneme önerildi.
+- MILESTONE: Çıktı üretildi ve Excel'de hatasız açıldı; seçilen dosya değişmedi. Faz okları ve şekiller duruyor, B3'te "ÜRÜN ADI:" yazıyor.
+- Durum dosyası: Üç denemede de "erişilemedi" (10 saniye içinde yanıt yok). Program çalışmaya devam etti. Aynı adres şirket tarayıcısında açılıyor ve "OK" görünüyor; yani internet var, program ulaşamıyor (ara sunucu ihtimali, F0-15 açık sorusu; doğrulanmadı).
 - 100 özet: Ölçülemedi; özet dosyaları yazılamadı.
 
 ### Faz 0 adımları
@@ -98,7 +101,7 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 - [x] **F0-26** · Barbaros · PR — · Ret 0 · Klasör sürümünde ortak ağ klasörünü seçer, testleri çalıştırır, sonuç listesini gönderir. Durum dosyası sonucu da bu listededir. — *Bitti:* Sonuç listesi (kopya ya da ekran görüntüsü) iletildi.
 - [x] **F0-27** · Barbaros · PR — · Ret 0 · İki bilgisayarda aynı ağ klasörünü seçip "Eşzamanlı yazma" testini aynı anda başlatır. — *Bitti:* İki bilgisayarın sonuçları iletildi.
 - [~] **F0-28** · Barbaros · PR — · Ret 0 · v0.0.2 zip'ini ağdaki `faz0_test\surum\` klasörüne açar, v0.0.1'i başlatır; ardından v0.0.1'i yeniden açar. — *Bitti:* Programın v0.0.2'ye geçip geçmediği iki açılışta da bildirildi.
-- [~] **F0-29** · Barbaros · PR — · Ret 0 · "MILESTONE testi" ile kendi MILESTONE.xlsx dosyasını seçer; çıktı dosyasını Excel'de açar. — *Bitti:* Faz oklarının durup durmadığı ve B3 yazısı bildirildi.
+- [x] **F0-29** · Barbaros · PR — · Ret 0 · "MILESTONE testi" ile kendi MILESTONE.xlsx dosyasını seçer; çıktı dosyasını Excel'de açar. — *Bitti:* Faz oklarının durup durmadığı ve B3 yazısı bildirildi.
 
 **Kapanış**
 
