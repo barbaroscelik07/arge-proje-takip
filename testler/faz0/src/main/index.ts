@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import { KLASOR_SEC_KANALI, OKUMA_YAZMA_KANALI, type KlasorSecimSonucu, type TestSonucu } from '../kopru'
+import { AD_DEGISTIRME_KANALI, KLASOR_SEC_KANALI, OKUMA_YAZMA_KANALI, type KlasorSecimSonucu, type TestSonucu } from '../kopru'
+import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
 import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
 import { pencereAyarlari } from './pencereAyarlari'
 import { testKlasorunuHazirla } from './testKlasoru'
@@ -34,6 +35,14 @@ ipcMain.handle(OKUMA_YAZMA_KANALI, async (): Promise<TestSonucu> => {
     return { ad: OKUMA_YAZMA_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
   }
   return okumaYazmaTesti(seciliTestKlasoru)
+})
+
+// F0-09: Ad değiştirme testi.
+ipcMain.handle(AD_DEGISTIRME_KANALI, async (): Promise<TestSonucu> => {
+  if (seciliTestKlasoru === null) {
+    return { ad: AD_DEGISTIRME_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
+  }
+  return adDegistirmeTesti(seciliTestKlasoru)
 })
 
 function pencereAc(): void {
