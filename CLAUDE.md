@@ -5,7 +5,7 @@ Bu repo iki Windows programının kodunu ve projenin belleğini tutar:
 - **ARGE Proje Takip**: Ar-Ge çalışanlarının kullandığı program.
 - **ARGE Kontrol Paneli**: Yalnızca Barbaros'un kullandığı yönetim programı.
 
-Her oturum bu dosyayı, `docs/HEDEF.md` ve `docs/DEVIR.md` dosyalarını okuyarak başlar. Hedef, kapsam ve değişmez kararlar `docs/HEDEF.md` dosyasındadır. Tasarımın tamamı `docs/TASARIM.md` dosyasında, alınan kararlar `docs/KARARLAR.md` dosyasındadır.
+Her oturum bu dosyayı ve kendi `ajanlar/` dosyasında yazan okuma listesini okuyarak başlar. Okuma listeleri gereksiz token harcanmasın diye kısadır: bir ajan yalnızca işine yarayan dosyaları ve bölümleri okur. Hedef, kapsam ve değişmez kararlar `docs/HEDEF.md` dosyasındadır. Tasarımın tamamı `docs/TASARIM.md` dosyasında, alınan kararlar `docs/KARARLAR.md` dosyasındadır.
 
 ## Herkes için kurallar
 
@@ -14,7 +14,7 @@ Her oturum bu dosyayı, `docs/HEDEF.md` ve `docs/DEVIR.md` dosyalarını okuyara
 - İşler 2–5 dakikalık adımlara bölünür. Her adım `docs/YOL_HARITASI.md` dosyasında bir satırdır.
 - Doğrulanmamış bir bilgi gerçek gibi yazılmaz; "doğrulanmadı" diye işaretlenir.
 - Tasarımda olmayan özellik eklenmez. Tasarım değişikliği gerekiyorsa istek Mimar üzerinden Baş tasarımcıya iletilir.
-- Oturum sonunda `docs/DEVIR.md` güncellenir. Alınan her karar tarihiyle birlikte `docs/KARARLAR.md` dosyasına yazılır.
+- Oturum sonunda `docs/DEVIR.md` güncellenir. `YOL_HARITASI.md` ve `DEVIR.md` yalnızca güncel fazı içerir; biten fazların adımları ve eski devir notları `docs/arsiv/` klasörüne taşınır. Alınan her karar tarihiyle birlikte `docs/KARARLAR.md` dosyasına yazılır.
 - Barbaros GitHub'da işlem yapmaz. Commit, PR, birleştirme ve workflow çalıştırma ajanların işidir.
 - Gerçek proje verisi (şirketin Excel dosyaları) Barbaros'un açık onayı olmadan repoya konmaz.
 
