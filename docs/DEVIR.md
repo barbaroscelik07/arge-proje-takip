@@ -24,6 +24,8 @@
 
 ## Sıradaki adım
 
+- (Mimar, 07:24) Sohbet senkronu: Kodlama ajanının Denetleme'ye yazdığı mesaj artık başlatma mesajını içerir; Barbaros her PR için yalnızca onu yeni bir sohbete yapıştırır. PR #6 için Denetleme mesajı MIM-4 ile verildi; KP'ye kural MIM-5 ile bildirildi.
+
 - F0-06 (KP): Açılışta ağ klasörünün yolunu soran seçim ekranı. Denetleme, DEN-6 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP sohbetine yapıştırıp "KODLA" yazar.
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
