@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 (Denetleme, PR #11'den)
+
+- Kilit süre aşımı 30 saniyedir (kilit en fazla birkaç saniye tutulur; yavaş ağda kilidin yanlışlıkla düşürülmemesi için süre bunun çok üstünde tutuldu). Faz 0 denemesinde gerekirse değiştirilir. (KP önerisi, Denetleme ONAY.)
+
 ## 14.12.2026 (Mimar, BT-007 üzerine)
 
 - Altı ajan dosyasına kısa okuma listeleri yazıldı. Hiçbir ajan oturum başında `docs/HEDEF.md` dosyasını okumaz (Mimar yalnızca faz sonu kontrolünde, kapsam sorusunda ya da sapma listesi değişince okur). `TASARIM.md` dosyasından yalnızca adımla ilgili bölüm, `KARARLAR.md` dosyasından yalnızca arayarak bulunan ilgili kararlar okunur.

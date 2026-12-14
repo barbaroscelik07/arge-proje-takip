@@ -17,6 +17,7 @@
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
   - (BT-003, BT-004, 14.12.2026) Kısaltılmış mesaj akışı, `[d]` (denetimde) işareti, geliştirme araçları kuralı ve internete bağlanmama kuralı talimat dosyalarına ve denetim listesine (A7, F5) işlendi.
 - F0-01 birleşti (PR #1, squash, 14.12.2026). `testler/faz0/` altında Electron + React + TypeScript iskeleti var.
+- F0-11 birleşti (PR #11, squash, 14.12.2026). Klasör seçilince kilit testinden sonra kilit süre aşımı testi de çalışıyor: süreden eski tarihli bir kilit dosyası yazılıyor, kilit süre aşımıyla düşürülüp alınıyor ve bırakılıyor; dosyalar sonunda siliniyor. Sonuç listede "Kilit süre aşımı" satırı. Süre aşımı 30 saniye. Windows testleri 37/37 geçti. Doğrulanmadı: 30 saniyenin uygunluğu; iki programın aynı anda takılı kilidi düşürmesi (testte oluşturulmadı); gerçek ağ klasöründe (SMB) dosya taşıma ve dosya zamanı; bilgisayar saatleri 30 saniyeden fazla farklıysa kilidin erken ya da geç düşmesi.
 - F0-10 birleşti (PR #10, squash, 14.12.2026). Klasör seçilince okuma/yazma ve ad değiştirme testlerinden sonra kilit testi de çalışıyor: kilit dosyası alınıyor, kilit varken ikinci deneme reddediliyor, bırakılınca yeniden alınabiliyor; dosya sonunda siliniyor. Sonuç listede "Kilit" satırı. Windows testleri 31/31 geçti. Doğrulanmadı: gerçek ağ klasöründe (SMB/UNC) iki bilgisayar arasında kilidin çalışması (F0-12 ve şirket denemesi).
 - F0-09 birleşti (PR #9, squash, 14.12.2026). Klasör seçilince okuma/yazma testinden sonra ad değiştirme testi de çalışıyor: içerik geçici dosyaya yazılıp asıl ada çevriliyor, sonra var olan dosyanın üstüne ad değiştirme deneniyor; dosyalar sonunda siliniyor. Sonuç listede "Ad değiştirme" satırı. Windows testleri 25/25 geçti. Doğrulanmadı: gerçek ağ klasöründe (UNC) üstüne ad değiştirme ve süresi (F0-26).
 - F0-08 birleşti (PR #8, squash, 14.12.2026). Klasör seçilince okuma/yazma testi kendiliğinden çalışıyor: `faz0_test` içine dosya yazılır, geri okunur, karşılaştırılır, silinir; sonuç listede "Okuma/yazma" satırı. Windows testleri 22/22 geçti. Doğrulanmadı: gerçek ağ klasöründe (UNC) sonuç ve süre (F0-26); okunan içeriğin farklı çıktığı durum testte oluşturulmadı.
@@ -31,7 +32,7 @@
 
 - (Mimar, 07:24) Sohbet senkronu: Kodlama ajanının Denetleme'ye yazdığı mesaj artık başlatma mesajını içerir; Barbaros her PR için yalnızca onu yeni bir sohbete yapıştırır. PR #6 için Denetleme mesajı MIM-4 ile verildi; KP'ye kural MIM-5 ile bildirildi.
 
-- F0-11 (KP): Kilit süre aşımı. Denetleme, DEN-11 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP'nin mevcut sohbetine yapıştırır (Faz 0 KODLA onayı var; ayrıca "KODLA" gerekmez).
+- F0-12 (KP): Eşzamanlı yazma testi. Denetleme, DEN-12 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP'nin mevcut sohbetine yapıştırır (Faz 0 KODLA onayı var; ayrıca "KODLA" gerekmez).
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
@@ -46,6 +47,7 @@
 - (F0-08) Yeni testler aynı yolu izlemeli: `src/main/` altında `TestSonucu` döndüren bir işlev, `src/kopru.ts` dosyasında bir kanal, preload'da bir işlev ve `Uygulama` içindeki `klasorSecildi` işlevinde sırayla çağrı. Ana süreçteki `seciliTestKlasoru` değişkeni testlerin tek klasörüdür.
 - (F0-09) Testler `Uygulama` içindeki `klasorSecildi` işlevinde bir dizi olarak sırayla çağrılıyor; yeni test bu diziye eklenir. Geçici dosya + ad değiştirme kalıbı `adDegistirmeTesti.ts` içindeki `geciciUzerindenYaz` işlevinde. Dosya adları `ad_degistirme_<kimlik>.tmp1/.tmp2/.json`.
 - (F0-10) F0-11 süre aşımını `src/main/kilit.ts` içine eklemeli; kilit dosyasında alınma zamanı (`alinma`, ISO) zaten yazılı. F0-12 aynı `kilitAl`/`kilitBirak` işlevlerini kullanabilir. Kilit dosyası adı testte `kilit_<kimlik>.lock`.
+- (F0-11) Süre aşımı tek bir sabit: `KILIT_SURE_ASIMI_MS` (`src/main/kilit.ts`). `kilitAl` ikinci parametre olarak farklı bir süre alabiliyor. F0-12 `kilitAl`/`kilitBirak` işlevlerini olduğu gibi kullanabilir. Düşürülen kilit geçici olarak `<kilit>.dusen_<kimlik>` adını alıyor.
 - (F0-04) Portable EXE adı `arge-faz0-test-<sürüm>-portable.exe`. electron-builder portable hedefi için NSIS aracını derlemede indiriyor (geliştirme aracı, programa girmiyor). F0-21'de Release'te iki dosya beklenir.
 - Taslak PR hazır yapma: ajan oturumu `POST /repos/<repo>/pulls/<n>/ccr/ready_for_review` kullanmalı (GraphQL kapalı, REST `draft:false` işe yaramıyor).
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
