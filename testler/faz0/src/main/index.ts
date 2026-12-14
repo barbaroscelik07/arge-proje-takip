@@ -7,11 +7,13 @@ import {
   KILIT_SURE_ASIMI_KANALI,
   KLASOR_SEC_KANALI,
   OKUMA_YAZMA_KANALI,
+  OZET_URETIMI_KANALI,
   type KlasorSecimSonucu,
   type TestSonucu
 } from '../kopru'
 import { KILIT_SURE_ASIMI_TEST_ADI, kilitSureAsimiTesti } from './kilitSureAsimiTesti'
 import { eszamanliYazmaTesti } from './eszamanliYazmaTesti'
+import { OZET_URETIMI_TEST_ADI, ozetUretimi } from './ozetUretimi'
 import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
 import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
 import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
@@ -75,6 +77,14 @@ ipcMain.handle(KILIT_SURE_ASIMI_KANALI, async (): Promise<TestSonucu> => {
 
 // F0-12: Eşzamanlı yazma testi (60 saniye).
 ipcMain.handle(ESZAMANLI_YAZMA_KANALI, async (): Promise<TestSonucu> => eszamanliYazmaTesti(seciliTestKlasoru))
+
+// F0-13: 100 özet üretimi.
+ipcMain.handle(OZET_URETIMI_KANALI, async (): Promise<TestSonucu> => {
+  if (seciliTestKlasoru === null) {
+    return { ad: OZET_URETIMI_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
+  }
+  return ozetUretimi(seciliTestKlasoru)
+})
 
 function pencereAc(): void {
   const pencere = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js')))
