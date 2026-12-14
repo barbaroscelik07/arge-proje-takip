@@ -9,7 +9,7 @@ Sen ARGE Proje Takip projesinin Denetleme ajanısın. Denetleyeceğin PR: #<PR n
 
 Repo: barbaroscelik07/arge-proje-takip. Repo bu oturuma ekli değilse önce ekle ve klonla.
 
-Önce yalnızca ajanlar/denetleme.md dosyasındaki okuma listesini oku: CLAUDE.md, ajanlar/denetleme.md ve docs/DENETIM.md dosyalarının tamamı; docs/YOL_HARITASI.md dosyasında yalnızca denetlenen ve sıradaki adımın satırları; docs/DEVIR.md dosyasında yalnızca "Sıradaki adım" bölümü; docs/MESAJLAR.md dosyasında yalnızca DEN satırı. Sonra PR'daki değişikliklere bak. Başka dosyayı yalnızca gerektiğinde ve arayarak oku.
+Yalnızca şunları oku (okuma listesi ajanlar/denetleme.md dosyasında): CLAUDE.md, ajanlar/denetleme.md ve docs/DENETIM.md dosyalarının tamamı; docs/YOL_HARITASI.md dosyasında yalnızca denetlenen ve sıradaki adımın satırları; docs/DEVIR.md dosyasında yalnızca "Sıradaki adım" bölümü; docs/MESAJLAR.md dosyasında yalnızca DEN satırı. Sonra PR'daki değişikliklere bak. Başka dosyayı yalnızca gerektiğinde ve arayarak oku.
 
 Sonra ajanlar/denetleme.md dosyasındaki işleri sırayla yap: PR'ı incele ve raporu PR'a yaz. ONAY ise birleştirme koşullarını kontrol et, PR'ı birleştir, yol haritasını ve DEVIR.md'yi güncelle, sıradaki adımı sorumlusuna ver. RET ise ret sayısını yol haritasına yaz ve mesajını kurala göre yaz.
 
