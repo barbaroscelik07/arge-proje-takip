@@ -24,6 +24,16 @@ Bu fazda küçük bir Electron test programı hazırlanır. Program açılışta
 - [ ] GitHub'daki durum dosyası okunabiliyor mu?
 - [ ] 100 projenin özetini okumak ne kadar sürüyor?
 
+**Şirket denemesi ara sonuçları (14.12.2026, Barbaros; Mimar işledi).** Seçilen ağ klasörünün yolu `\\passiflora\DavWWWRoot\firma\…` biçiminde. "DavWWWRoot", klasöre WebDAV üzerinden bağlanıldığını gösteriyor; klasörün SharePoint olup olmadığı doğrulanmadı.
+
+- Açılış: Klasör sürümü açıldı; sürüm ve imza yazısı görünüyor. Portable EXE açıldı ama yaklaşık 30 saniyede. Portable EXE şirket tarayıcısında SmartScreen uyarısına takıldı.
+- Ağ klasörü: Okuma/yazma, kilit ve kilit süre aşımı üç denemede de geçti. Ad değiştirme, yeni açılan alt klasöre dosya yazma (`projeler\P-0001\ozet.json`, `eszamanli\sayac.json`) ve olmayan bir dosyayı okuma (`surum\surum.json`) her seferinde "EIO: i/o error" verdi. Sebep doğrulanmadı.
+- İki bilgisayardan aynı anda yazma: Yapılamadı; sayaç dosyası aynı "EIO" hatasıyla açılamadı (iki bilgisayarda da 0 artış).
+- Güncelleme: Denenemedi. Ağ klasörüne .exe dosyası kopyalanamıyor.
+- MILESTONE: Çıktı üretildi ve Excel'de hatasız açıldı; seçilen dosya değişmedi. Faz okları ve B3 yazısı henüz bildirilmedi.
+- Durum dosyası: Üç denemede de "erişilemedi" (10 saniye içinde yanıt yok). Program çalışmaya devam etti. Tarayıcıdan erişim henüz denenmedi.
+- 100 özet: Ölçülemedi; özet dosyaları yazılamadı.
+
 ### Faz 0 adımları
 
 Mimar 13.12.2026'da yazdı. Her satırda adım kodu, sorumlu, PR numarası, ret sayısı ve "Bitti" koşulu yer alır. Sorumlu kodları `CLAUDE.md` dosyasındadır; "Barbaros" yazan adımlar şirkette yapılacak denemelerdir.
@@ -83,16 +93,16 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 
 **Şirkette deneme (Barbaros)**
 
-- [ ] **F0-24** · Barbaros · PR — · Ret 0 · v0.0.1 zip'ini `C:\ARGE_Takip\v0.0.1\` klasörüne açıp programı çalıştırır. — *Bitti:* Programın açılıp açılmadığı bildirildi.
-- [ ] **F0-25** · Barbaros · PR — · Ret 0 · v0.0.1 portable EXE'yi `C:\ARGE_Takip\` klasörüne koyup çalıştırır. — *Bitti:* Açılıp açılmadığı ve açılış süresinin kabaca hızlı mı yavaş mı olduğu bildirildi.
-- [ ] **F0-26** · Barbaros · PR — · Ret 0 · Klasör sürümünde ortak ağ klasörünü seçer, testleri çalıştırır, sonuç listesini gönderir. Durum dosyası sonucu da bu listededir. — *Bitti:* Sonuç listesi (kopya ya da ekran görüntüsü) iletildi.
-- [ ] **F0-27** · Barbaros · PR — · Ret 0 · İki bilgisayarda aynı ağ klasörünü seçip "Eşzamanlı yazma" testini aynı anda başlatır. — *Bitti:* İki bilgisayarın sonuçları iletildi.
-- [ ] **F0-28** · Barbaros · PR — · Ret 0 · v0.0.2 zip'ini ağdaki `faz0_test\surum\` klasörüne açar, v0.0.1'i başlatır; ardından v0.0.1'i yeniden açar. — *Bitti:* Programın v0.0.2'ye geçip geçmediği iki açılışta da bildirildi.
-- [ ] **F0-29** · Barbaros · PR — · Ret 0 · "MILESTONE testi" ile kendi MILESTONE.xlsx dosyasını seçer; çıktı dosyasını Excel'de açar. — *Bitti:* Faz oklarının durup durmadığı ve B3 yazısı bildirildi.
+- [x] **F0-24** · Barbaros · PR — · Ret 0 · v0.0.1 zip'ini `C:\ARGE_Takip\v0.0.1\` klasörüne açıp programı çalıştırır. — *Bitti:* Programın açılıp açılmadığı bildirildi.
+- [x] **F0-25** · Barbaros · PR — · Ret 0 · v0.0.1 portable EXE'yi `C:\ARGE_Takip\` klasörüne koyup çalıştırır. — *Bitti:* Açılıp açılmadığı ve açılış süresinin kabaca hızlı mı yavaş mı olduğu bildirildi.
+- [x] **F0-26** · Barbaros · PR — · Ret 0 · Klasör sürümünde ortak ağ klasörünü seçer, testleri çalıştırır, sonuç listesini gönderir. Durum dosyası sonucu da bu listededir. — *Bitti:* Sonuç listesi (kopya ya da ekran görüntüsü) iletildi.
+- [x] **F0-27** · Barbaros · PR — · Ret 0 · İki bilgisayarda aynı ağ klasörünü seçip "Eşzamanlı yazma" testini aynı anda başlatır. — *Bitti:* İki bilgisayarın sonuçları iletildi.
+- [~] **F0-28** · Barbaros · PR — · Ret 0 · v0.0.2 zip'ini ağdaki `faz0_test\surum\` klasörüne açar, v0.0.1'i başlatır; ardından v0.0.1'i yeniden açar. — *Bitti:* Programın v0.0.2'ye geçip geçmediği iki açılışta da bildirildi.
+- [~] **F0-29** · Barbaros · PR — · Ret 0 · "MILESTONE testi" ile kendi MILESTONE.xlsx dosyasını seçer; çıktı dosyasını Excel'de açar. — *Bitti:* Faz oklarının durup durmadığı ve B3 yazısı bildirildi.
 
 **Kapanış**
 
-- [ ] **F0-30** · MIM · PR — · Ret 0 · Şirket sonuçları Faz 0'ın yedi sorusunun karşısına işlenir, `DEVIR.md` ve `KARARLAR.md` güncellenir. Klasör mü portable EXE mi kararı için sonuçlar Baş tasarımcıya iletilir. — *Bitti:* Yedi sorunun her birinin karşısında sonuç yazılı.
+- [~] **F0-30** · MIM · PR — · Ret 0 · Şirket sonuçları Faz 0'ın yedi sorusunun karşısına işlenir, `DEVIR.md` ve `KARARLAR.md` güncellenir. Klasör mü portable EXE mi kararı için sonuçlar Baş tasarımcıya iletilir. — *Bitti:* Yedi sorunun her birinin karşısında sonuç yazılı.
 - [ ] **F0-31** · MIM · PR — · Ret 0 · Faz 0 hedef kontrolü raporu: `HEDEF.md`'deki beş soru cevaplanır, rapor Baş tasarımcıya ve Barbaros'a gönderilir. — *Bitti:* Rapor gönderildi; `DEVIR.md`'de "Faz 0 hedef kontrolü gönderildi" satırı var.
 
 ## Faz 1 – Veri katmanı `[ ]`

@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 14:19 · Denetleme
+**Son güncelleme:** 14.12.2026 · Mimar
 
 ## Durum
 
@@ -59,6 +59,8 @@
 
 - (Denetleme, 14:19) F0-23 tamamlandı; v0.0.2 Release'i oluştu. Barbaros'a indirme bağlantıları ve şirket denemeleri (F0-24 – F0-29) verildi; sonuçları Mimar oturumuna gönderecek. Mimar'a DEN-24 ile "Faz 0'ın kodlama ve sürüm adımları bitti" yazıldı. Sıradaki adımlar: F0-24 – F0-29 (Barbaros), ardından F0-30 (Mimar).
 
+- (Mimar, 15:35) Şirket denemeleri F0-24 – F0-27 yapıldı, ara sonuçlar `YOL_HARITASI.md` dosyasında Faz 0 sorularının altında. F0-28 yapılamadı (ağ klasörüne .exe kopyalanamıyor), F0-29'da faz okları ve B3 bekleniyor. Ağ klasöründe "EIO" hataları var; konu sapma olarak Baş tasarımcıya iletildi (MIM-9). Barbaros'tan tanı için ek bilgiler istendi. F0-30 bu bilgiler gelene kadar `[~]`.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -91,6 +93,8 @@
 - (F0-19 → F0-20, KP) İşlev `testler/faz0_milestone/src/xlsxHucreYazma.ts` içinde: `xlsxHucreYaz(kaynakYolu, hedefYolu, sayfaAdi, yazimlar)` (Promise) ve bellekte çalışan `xlsxHucreYazVeri(buffer, sayfaAdi, yazimlar)`. Yalnızca `node:fs`, `node:path`, `node:zlib` kullanıyor; dış bağımlılığı yok, göreli yolla içe aktarılabilir (kopyalanmaz; DENETIM B3). Sayfa adı MILESTONE'da "PM Şablon". Hata durumunda işlev Error fırlatıyor, hedef dosya yazılmıyor. Formüllü bir hücreye deneme değeri yazılırsa `calcChain.xml` kaldırılır; bu beklenen davranıştır.
 
 ## Açık noktalar
+
+- (Mimar, sapma, 14.12.2026) Şirket ağ klasörü WebDAV üzerinden erişiliyor (`\\passiflora\DavWWWRoot\…`). Bu klasörde ad değiştirme, yeni alt klasöre yazma ve olmayan dosyayı okuma "EIO" hatası veriyor; .exe dosyası kopyalanamıyor. Tasarımdaki iki temel varsayım bu klasörde tutmuyor: kilit + geçici dosya + ad değiştirme ile kayıt, ve ağ klasöründen yan klasöre güncelleme. Sebep (WebDAV mı, programın dosya işlemleri mi) doğrulanmadı. Baş tasarımcıya MIM-9 ile iletildi; Barbaros'tan Dosya Gezgini yolu, `faz0_test` içeriği, tarayıcıdan durum dosyası ve IT'de SMB yolu olup olmadığı soruldu.
 
 - (F0-15, açık soru, DEN-17 ile Mimar'a iletildi) Şirket internete ara sunucuyla (proxy) çıkıyorsa Node.js `fetch` "erişilemedi" verebilir. Seçenekler: Electron'un `net.fetch` işlevi (işletim sisteminin ara sunucu ayarını kullanır; "ağ işlemleri Node.js ile" teknik sabitinden ayrılır, karar Baş tasarımcının) ya da ara sunucu adresinin ayardan verilmesi. Önce şirket denemesinin sonucu görülecek.
 
