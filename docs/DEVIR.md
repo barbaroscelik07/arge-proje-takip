@@ -79,6 +79,8 @@
 
 - (Denetleme, 19:45) F0-38 birleşti (PR #29). Sıradaki adım F0-39 (KP); DEN-31 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 19:58) F0-39 birleşti (PR #30). Sıradaki adım F0-40 (KP, sürüm 0.0.3); DEN-32 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -121,6 +123,8 @@
 - Doğrulanmadı (F0-37): Revizyon yönteminin WebDAV'daki sonucu ve WebDAV'da klasör listesinin yeni yazılan dosyaları hemen gösterip göstermediği (F0-42).
 - (F0-38) Tanı testinin sırası: yazma, okuyup karşılaştırma, üzerine yazma, ad değiştirme, .tmp'den ad değiştirme (her biri 12), revizyon (6), 100 küçük dosya okuma (3; .json, .dat, .txt, yeni alt klasör), silme (12); toplam 81 satır. Okuma süresi satırın bilgi alanında (`okuma N ms (100/100 dosya)`); süre sütunu yazma + okuma toplamı. 100 küçük dosya yeni alt klasörün aynı uzantılı silme satırında siliniyor. Silme en sonda. Yerel denemede okuma süresi .json 21 ms, .dat 21 ms, .txt 20 ms.
 - Doğrulanmadı (F0-38): WebDAV'daki süreler ve sonuçlar (F0-42). Yerel süreler ağ klasörü için bir şey söylemez.
+- (F0-39) Klasör seçildikten sonraki otomatik test sırası: …, Durum dosyası (Node.js), Durum dosyası · Electron ağ işlevi, Sürüm kontrolü, … Okuma işlevi ağ işlevini dışarıdan alıyor (`AgIslevi`, `src/main/durumDosyasi.ts`); zaman aşımı ayrıca sayılıyor. F0-40 yalnızca sürüm numarası.
+- Doğrulanmadı (F0-39): Electron ağ işlevinin şirkette Windows ara sunucu ayarını gerçekten kullanıp kullanmadığı ve durum dosyasını okuyup okuyamadığı (F0-42); ara sunucunun kimlik doğrulama istemesi durumu.
 
 ### Devir notları (RAP)
 
