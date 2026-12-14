@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 13:38 (Denetleme, PR #20'den)
+
+- Milestone raporunda metin değerleri paylaşılan metin tablosuna (sharedStrings.xml) eklenmez, hücreye satır içi metin (inlineStr) olarak yazılır; böylece biçimler ve paylaşılan tablo değişmeden kalır. Formül silindiğinde `calcChain.xml` kaldırılır. (RAP önerisi, Denetleme ONAY.)
+
 ## 14.12.2026 13:16 (Mimar, RAP-1 sapması; Barbaros onayladı)
 
 - Sorun: `test.yml` yalnızca `testler/faz0/` testlerini çalıştırıyor; F0-19'un testi `testler/faz0_milestone/` klasöründe olacak ve `test.yml` Kullanıcı programı ajanının.
