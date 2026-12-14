@@ -1,0 +1,115 @@
+import { randomBytes } from 'node:crypto'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { performance } from 'node:perf_hooks'
+import type { TestSonucu } from '../kopru'
+
+// F0-32: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
+// ağ klasöründe faz0_test\tani\ alt klasörüne yazar. Her deneme sonuç listesinde tek satırdır:
+// "Tanı · <konum> · <uzantı> · <işlem> | Geçti/Kaldı | süre | hata". Bir deneme başarısız olsa da
+// test sonraki satıra geçer. Şirkette ad değiştirme çalışmadığı için dosyalar doğrudan yazılır
+// (geçici dosya + ad değiştirme kullanılmaz); F0-08'deki gibi düz writeFile kullanılır, dosya adları
+// her çalıştırmada benzersizdir. Dosyalar silinmez; F0-33 – F0-36 aynı dosyaları kullanır.
+export const TANI_KLASOR_ADI = 'tani'
+export const TANI_UZANTILARI = ['.json', '.dat', '.txt', '.bin', '.lock', ''] as const
+export const TANI_KONUMLARI = ['kök', 'yeni alt klasör'] as const
+
+export type TaniUzantisi = (typeof TANI_UZANTILARI)[number]
+export type TaniKonumu = (typeof TANI_KONUMLARI)[number]
+
+export interface TaniDosyasi {
+  konum: TaniKonumu
+  uzanti: TaniUzantisi
+  yol: string
+}
+
+export function uzantiEtiketi(uzanti: TaniUzantisi): string {
+  return uzanti === '' ? 'uzantısız' : uzanti
+}
+
+export function taniSatirAdi(konum: TaniKonumu, uzanti: TaniUzantisi, islem: string): string {
+  return `Tanı · ${konum} · ${uzantiEtiketi(uzanti)} · ${islem}`
+}
+
+// Her çalıştırmanın kendi kimliği vardır; yeni alt klasör ve dosya adları bu kimlikle kurulur.
+export function yeniKimlik(zaman: Date = new Date()): string {
+  const iki = (n: number): string => String(n).padStart(2, '0')
+  const damga = `${zaman.getFullYear()}${iki(zaman.getMonth() + 1)}${iki(zaman.getDate())}_${iki(zaman.getHours())}${iki(zaman.getMinutes())}${iki(zaman.getSeconds())}`
+  return `${damga}_${randomBytes(3).toString('hex')}`
+}
+
+export interface TaniCalismasi {
+  kimlik: string
+  taniKlasoru: string
+  altKlasor: string
+  dosyalar: TaniDosyasi[] // önce kök, sonra yeni alt klasör; her konumda uzantı sırasıyla
+}
+
+export function taniPlani(testKlasoru: string, kimlik: string): TaniCalismasi {
+  const taniKlasoru = join(testKlasoru, TANI_KLASOR_ADI)
+  const altKlasor = join(taniKlasoru, `alt_${kimlik}`)
+  const dosyalar: TaniDosyasi[] = []
+  for (const konum of TANI_KONUMLARI) {
+    const klasor = konum === 'kök' ? taniKlasoru : altKlasor
+    for (const uzanti of TANI_UZANTILARI) {
+      dosyalar.push({ konum, uzanti, yol: join(klasor, `tani_${kimlik}${uzanti}`) })
+    }
+  }
+  return { kimlik, taniKlasoru, altKlasor, dosyalar }
+}
+
+// Dosyaya yazılan içerik; F0-33 geri okuyup bununla karşılaştırır.
+export function taniIcerigi(dosya: TaniDosyasi, kimlik: string): string {
+  return JSON.stringify({ tani: 'yeni dosya yazma', kimlik, konum: dosya.konum, uzanti: uzantiEtiketi(dosya.uzanti), not: 'ğüşiöç' }) + '\n'
+}
+
+function hataMetni(e: unknown): string {
+  const kod = (e as NodeJS.ErrnoException).code
+  const mesaj = e instanceof Error ? e.message : String(e)
+  return kod && !mesaj.startsWith(kod) ? `${kod}: ${mesaj}` : mesaj
+}
+
+async function dene(ad: string, islem: () => Promise<void>): Promise<TestSonucu> {
+  const baslangic = performance.now()
+  try {
+    await islem()
+    return { ad, gecti: true, sureMs: performance.now() - baslangic }
+  } catch (e) {
+    return { ad, gecti: false, sureMs: performance.now() - baslangic, hata: hataMetni(e) }
+  }
+}
+
+// İşlem 1: her uzantı ve her konum için yeni dosya yazma. 12 satır döner.
+export async function taniYeniDosyaYazma(calisma: TaniCalismasi): Promise<TestSonucu[]> {
+  const satirlar: TestSonucu[] = []
+  let klasorHatasi: string | undefined
+  try {
+    await mkdir(calisma.taniKlasoru, { recursive: true })
+  } catch (e) {
+    klasorHatasi = `tani klasörü açılamadı: ${hataMetni(e)}`
+  }
+  let altKlasorHatasi: string | undefined = klasorHatasi
+  if (altKlasorHatasi === undefined) {
+    try {
+      await mkdir(calisma.altKlasor)
+    } catch (e) {
+      altKlasorHatasi = `Yeni alt klasör açılamadı: ${hataMetni(e)}`
+    }
+  }
+
+  for (const dosya of calisma.dosyalar) {
+    const ad = taniSatirAdi(dosya.konum, dosya.uzanti, 'yeni dosya yazma')
+    const onHata = dosya.konum === 'kök' ? klasorHatasi : altKlasorHatasi
+    if (onHata !== undefined) {
+      satirlar.push({ ad, gecti: false, sureMs: 0, hata: onHata })
+      continue
+    }
+    satirlar.push(await dene(ad, () => writeFile(dosya.yol, taniIcerigi(dosya, calisma.kimlik), 'utf8')))
+  }
+  return satirlar
+}
+
+export async function taniTesti(testKlasoru: string, kimlik: string = yeniKimlik()): Promise<TestSonucu[]> {
+  const calisma = taniPlani(testKlasoru, kimlik)
+  return taniYeniDosyaYazma(calisma)
+}

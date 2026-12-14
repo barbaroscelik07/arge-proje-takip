@@ -24,6 +24,8 @@ export const SURUM_KOPYALAMA_KANALI = 'faz0:surum-kopyalama'
 export const SURUME_GECIS_KANALI = 'faz0:surume-gecis'
 // F0-20: MILESTONE testi (düğmeyle başlar; kullanıcı xlsx dosyasını seçer).
 export const MILESTONE_TESTI_KANALI = 'faz0:milestone-testi'
+// F0-32: Tanı testi (düğmeyle başlar; her deneme ayrı satır).
+export const TANI_TESTI_KANALI = 'faz0:tani-testi'
 
 // Kullanıcı vazgeçerse "iptal", klasör açılamazsa "hata", başarılıysa açılan faz0_test klasörünün yolu.
 export type KlasorSecimSonucu =
@@ -46,6 +48,7 @@ export interface Faz0Kopru {
   surumeGecis: () => Promise<TestSonucu>
   // Kullanıcı dosya seçmekten vazgeçerse null.
   milestoneTesti: () => Promise<TestSonucu | null>
+  taniTesti: () => Promise<TestSonucu[]>
 }
 
 // F0-07: Bir testin sonucu. Testler (F0-08'den itibaren) ana süreçte çalışır ve bu biçimde döner.

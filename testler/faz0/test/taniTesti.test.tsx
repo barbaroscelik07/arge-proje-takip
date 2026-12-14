@@ -1,0 +1,85 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { taniIcerigi, taniPlani, taniTesti } from '../src/main/taniTesti'
+import { testKlasorunuHazirla } from '../src/main/testKlasoru'
+import { sonucMetni } from '../src/renderer/src/sonucListesi'
+import { TestEkrani } from '../src/renderer/src/Uygulama'
+
+const KIMLIK = '20261214_173000_abc123'
+const BEKLENEN_ADLAR = ['kök', 'yeni alt klasör'].flatMap((konum) =>
+  ['.json', '.dat', '.txt', '.bin', '.lock', 'uzantısız'].map((u) => `Tanı · ${konum} · ${u} · yeni dosya yazma`)
+)
+
+describe('tanı testi · yeni dosya yazma (yerel klasörle)', () => {
+  let secilen: string
+  let testKlasoru: string
+
+  beforeEach(async () => {
+    secilen = mkdtempSync(join(tmpdir(), 'faz0-ag-'))
+    testKlasoru = await testKlasorunuHazirla(secilen)
+  })
+
+  afterEach(() => {
+    rmSync(secilen, { recursive: true, force: true })
+  })
+
+  it('12 satır (6 uzantı × 2 konum) listede görünür ve geçer', async () => {
+    const satirlar = await taniTesti(testKlasoru, KIMLIK)
+    expect(satirlar.map((s) => s.ad)).toEqual(BEKLENEN_ADLAR)
+    expect(satirlar.every((s) => s.gecti && s.hata === undefined)).toBe(true)
+
+    const metin = sonucMetni(satirlar).split('\n')
+    expect(metin).toHaveLength(12)
+    expect(metin[0]).toMatch(/^Tanı · kök · \.json · yeni dosya yazma \| Geçti \| \d+ ms$/)
+    expect(metin[11]).toMatch(/^Tanı · yeni alt klasör · uzantısız · yeni dosya yazma \| Geçti \| \d+ ms$/)
+  })
+
+  it('dosyalar faz0_test\\tani\\ ve her çalıştırmada yeni açılan alt klasöre yazılır; içerik doğru', async () => {
+    await taniTesti(testKlasoru, KIMLIK)
+    const plan = taniPlani(testKlasoru, KIMLIK)
+    expect(plan.taniKlasoru).toBe(join(testKlasoru, 'tani'))
+    expect(readdirSync(plan.altKlasor)).toHaveLength(6)
+    for (const dosya of plan.dosyalar) {
+      expect(readFileSync(dosya.yol, 'utf8')).toBe(taniIcerigi(dosya, KIMLIK))
+    }
+    expect(existsSync(join(plan.taniKlasoru, `tani_${KIMLIK}`))).toBe(true) // uzantısız dosya
+
+    // İkinci çalıştırma kendi yeni alt klasörünü açar.
+    await taniTesti(testKlasoru, '20261214_173100_def456')
+    expect(readdirSync(plan.taniKlasoru).filter((a) => a.startsWith('alt_'))).toHaveLength(2)
+  })
+
+  it('bir deneme başarısız olsa da test sonraki satıra geçer', async () => {
+    // .dat dosyasının yerinde bir klasör var: yalnızca o satır kalır.
+    mkdirSync(join(testKlasoru, 'tani', `tani_${KIMLIK}.dat`), { recursive: true })
+    const satirlar = await taniTesti(testKlasoru, KIMLIK)
+    expect(satirlar).toHaveLength(12)
+    expect(satirlar.filter((s) => !s.gecti).map((s) => s.ad)).toEqual(['Tanı · kök · .dat · yeni dosya yazma'])
+    expect(sonucMetni([satirlar[1]])).toMatch(/^Tanı · kök · \.dat · yeni dosya yazma \| Kaldı \| \d+ ms \| .+/)
+  })
+
+  it('yeni alt klasör açılamazsa o konumun 6 satırı kalır, kök satırları geçer', async () => {
+    mkdirSync(join(testKlasoru, 'tani'))
+    writeFileSync(join(testKlasoru, 'tani', `alt_${KIMLIK}`), 'klasör değil')
+    const satirlar = await taniTesti(testKlasoru, KIMLIK)
+    expect(satirlar.slice(0, 6).every((s) => s.gecti)).toBe(true)
+    expect(satirlar.slice(6).every((s) => !s.gecti && s.hata?.startsWith('Yeni alt klasör açılamadı: EEXIST'))).toBe(true)
+  })
+
+  it('tani klasörü açılamazsa 12 satır da kalır; hata fırlatılmaz', async () => {
+    writeFileSync(join(testKlasoru, 'tani'), 'klasör değil')
+    const satirlar = await taniTesti(testKlasoru, KIMLIK)
+    expect(satirlar).toHaveLength(12)
+    expect(satirlar.every((s) => !s.gecti && s.hata?.startsWith('tani klasörü açılamadı'))).toBe(true)
+  })
+
+  it('test ekranında "Tanı testi" düğmesi var; çalışırken kapalı', () => {
+    const kapali = renderToStaticMarkup(<TestEkrani testKlasoru="x" sonuclar={[]} taniCalisiyor={true} />)
+    expect(kapali).toMatch(/<button[^>]*id="faz0-tani-testi"[^>]*disabled=""[^>]*>Tanı testi<\/button>/)
+    const acik = renderToStaticMarkup(<TestEkrani testKlasoru="x" sonuclar={[]} />)
+    expect(acik).toMatch(/<button[^>]*id="faz0-tani-testi"[^>]*>Tanı testi<\/button>/)
+  })
+})

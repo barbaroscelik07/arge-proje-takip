@@ -41,12 +41,15 @@ export function KlasorSecimEkrani(props: { onSecildi: (testKlasoru: string) => v
 // F0-07: Sonuç listesi tek bir seçilip kopyalanabilir metindir (salt okunur metin kutusu).
 // F0-12: "Eşzamanlı yazma" düğmesi; test 60 saniye sürer, bu sırada düğme kapalıdır.
 // F0-20: "MILESTONE testi" düğmesi; kullanıcı MILESTONE.xlsx dosyasını seçer.
+// F0-32: "Tanı testi" düğmesi; her deneme listeye ayrı satır olarak eklenir.
 export function TestEkrani(props: {
   testKlasoru: string
   sonuclar: TestSonucu[]
   eszamanliCalisiyor?: boolean
   onEszamanliYazma?: () => void
   onMilestoneTesti?: () => void
+  taniCalisiyor?: boolean
+  onTaniTesti?: () => void
 }): JSX.Element {
   return (
     <section id="faz0-test-ekrani" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -60,7 +63,11 @@ export function TestEkrani(props: {
         {props.eszamanliCalisiyor === true && <span> Çalışıyor (60 saniye)…</span>}{' '}
         <button type="button" id="faz0-milestone-testi" onClick={props.onMilestoneTesti}>
           MILESTONE testi
+        </button>{' '}
+        <button type="button" id="faz0-tani-testi" onClick={props.onTaniTesti} disabled={props.taniCalisiyor === true}>
+          Tanı testi
         </button>
+        {props.taniCalisiyor === true && <span> Tanı testi çalışıyor…</span>}
       </p>
       <label htmlFor="faz0-sonuc-listesi">Sonuçlar (ad | Geçti/Kaldı | süre | bilgi | hata)</label>
       <textarea
@@ -79,6 +86,7 @@ export function Uygulama(): JSX.Element {
   const [testKlasoru, setTestKlasoru] = useState<string | null>(null)
   const [sonuclar, setSonuclar] = useState<TestSonucu[]>([])
   const [eszamanliCalisiyor, setEszamanliCalisiyor] = useState(false)
+  const [taniCalisiyor, setTaniCalisiyor] = useState(false)
 
   async function klasorSecildi(yol: string): Promise<void> {
     setTestKlasoru(yol)
@@ -96,6 +104,16 @@ export function Uygulama(): JSX.Element {
     ]) {
       const sonuc = await test()
       setSonuclar((onceki) => [...onceki, sonuc])
+    }
+  }
+
+  async function taniTesti(): Promise<void> {
+    setTaniCalisiyor(true)
+    try {
+      const satirlar = await window.faz0.taniTesti()
+      setSonuclar((onceki) => [...onceki, ...satirlar])
+    } finally {
+      setTaniCalisiyor(false)
     }
   }
 
@@ -124,6 +142,8 @@ export function Uygulama(): JSX.Element {
             eszamanliCalisiyor={eszamanliCalisiyor}
             onEszamanliYazma={eszamanliYazma}
             onMilestoneTesti={milestoneTesti}
+            taniCalisiyor={taniCalisiyor}
+            onTaniTesti={taniTesti}
           />
         )}
       </main>

@@ -16,6 +16,7 @@ import {
   SURUM_KONTROLU_KANALI,
   SURUM_KOPYALAMA_KANALI,
   SURUME_GECIS_KANALI,
+  TANI_TESTI_KANALI,
   type KlasorSecimSonucu,
   type TestSonucu
 } from '../kopru'
@@ -28,6 +29,7 @@ import { SURUM_KONTROLU_TEST_ADI, surumKontrolu } from './surumKontrolu'
 import { KURULUM_KOKU_WINDOWS, SURUM_KOPYALAMA_TEST_ADI, yeniSurumuKopyala } from './surumKopyalama'
 import { acilistaYeniSurumeGec, surumeGecisTesti, type GecisIslemleri } from './surumeGecis'
 import { milestoneTesti } from './milestoneTesti'
+import { taniTesti } from './taniTesti'
 import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
 import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
 import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
@@ -170,6 +172,14 @@ ipcMain.handle(MILESTONE_TESTI_KANALI, async (olay): Promise<TestSonucu | null> 
   const secim = pencere ? await dialog.showOpenDialog(pencere, secenekler) : await dialog.showOpenDialog(secenekler)
   if (secim.canceled || secim.filePaths.length === 0) return null
   return milestoneTesti(secim.filePaths[0], kurulumKoku)
+})
+
+// F0-32: Tanı testi. Ağ klasöründe faz0_test\tani\ alt klasörüne yazar; her deneme ayrı satır.
+ipcMain.handle(TANI_TESTI_KANALI, async (): Promise<TestSonucu[]> => {
+  if (seciliTestKlasoru === null) {
+    return [{ ad: 'Tanı', gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }]
+  }
+  return taniTesti(seciliTestKlasoru)
 })
 
 app.whenReady().then(async () => {
