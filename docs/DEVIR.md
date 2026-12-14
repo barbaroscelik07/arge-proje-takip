@@ -67,6 +67,8 @@
 
 - (Denetleme, 17:36) F0-32 birleşti (PR #23). Sıradaki adım F0-33 (KP); DEN-25 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 17:44) F0-33 birleşti (PR #24). Sıradaki adım F0-34 (KP); DEN-26 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -96,6 +98,8 @@
 
 - (F0-32) F0-33 – F0-36 aynı çalıştırmada, `taniTesti` içinde `taniYeniDosyaYazma` çağrısından sonra eklenmeli. `calisma.dosyalar` 12 dosyanın konumunu, uzantısını ve yolunu, `taniIcerigi` yazılan içeriği veriyor. Satır adı `taniSatirAdi(konum, uzanti, işlem)` ile kuruluyor. Yazılamayan bir dosya sonraki işlemlerde de kalır; F0-33 bunu "dosya yok" olarak görür. Kod: `testler/faz0/src/main/taniTesti.ts`.
 - Doğrulanmadı (F0-32): Tanı testinin WebDAV'daki sonucu; şirkette F0-42'de çalıştırılacak.
+- (F0-33) F0-34 (üzerine yazma) `taniTesti` içinde okuma satırlarından sonra eklenmeli. Aynı dosyalara farklı içerik yazılırsa F0-35/F0-36 da o içerikle çalışır; içerik için `taniIcerigi` benzeri bir işlev eklenebilir. Sıra: yazma (12), okuyup karşılaştırma (12).
+- Doğrulanmadı (F0-33): Okuyup karşılaştırmanın WebDAV'daki sonucu; F0-42'de.
 
 ### Devir notları (RAP)
 
