@@ -33,6 +33,7 @@ Bu fazda küçük bir Electron test programı hazırlanır. Program açılışta
 - Klasöre Dosya Gezgini'nde "Ağ > passiflora > DavWWWRoot > …" yoluyla giriliyor; sürücü harfi yok. IT, `\\sunucu\paylaşım` biçiminde (WebDAV olmayan) bir yol vermiyor.
 - `faz0_test\projeler\P-0001` klasörü oluştu, ama içine `ozet.json` yazılamadı. `ad_degistirme` ile başlayan dosya kalmamış.
 - Kopyalanmayanlar kesinleşti: v0.0.2 zip'inin ana dizinindeki bütün .dll dosyaları, `vk_swiftshader_icd.json` ve `surum.json`. Alt klasörlerdeki her şey kopyalandı.
+- Zip dosyasının kendisi (`arge-faz0-test-0.0.2.zip`) Dosya Gezgini'yle ağdaki `faz0_test` klasörüne kopyalandı (Barbaros, 14.12.2026 17:20).
 - Elle deneme: Dosya Gezgini'nde `deneme.txt` oluşturulup kopyasının adı `deneme.json` yapıldı. Ad değişti, dosya Not Defteri'yle açıldı, hata çıkmadı.
 - Mimar'ın gözlemi (doğrulanmadı): Doğrudan kopyalanan ya da programın yazdığı .json ve .dll dosyaları başarısız oluyor; başka uzantıyla oluşturulup adı .json yapılan dosya ise çalışıyor. Sebep sunucunun bir ayarı ya da WebDAV'ın davranışı olabilir. Kesin sebep ancak bir tanı denemesiyle bulunabilir.
 - MILESTONE: Çıktı üretildi ve Excel'de hatasız açıldı; seçilen dosya değişmedi. Faz okları ve şekiller duruyor, B3'te "ÜRÜN ADI:" yazıyor.
