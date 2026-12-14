@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Uygulama } from '../src/renderer/src/Uygulama'
+import { TestEkrani, Uygulama } from '../src/renderer/src/Uygulama'
 import paket from '../package.json'
 
 describe('Uygulama', () => {
@@ -8,6 +8,17 @@ describe('Uygulama', () => {
 
   it('pencerenin kök öğesini çizer', () => {
     expect(html).toContain('id="faz0-uygulama"')
+  })
+
+  it('açılışta klasör seçim ekranını gösterir; yol seçilmeden test ekranı açılmaz', () => {
+    expect(html).toContain('id="faz0-klasor-secimi"')
+    expect(html).not.toContain('id="faz0-test-ekrani"')
+  })
+
+  it('yol seçilince test ekranı açılan faz0_test klasörünü gösterir', () => {
+    const ekran = renderToStaticMarkup(<TestEkrani testKlasoru={'C:\\Ag\\faz0_test'} />)
+    expect(ekran).toContain('id="faz0-test-ekrani"')
+    expect(ekran).toContain('C:\\Ag\\faz0_test')
   })
 
   it('sürüm numarası paket ayarlarındaki sürümle aynı', () => {
