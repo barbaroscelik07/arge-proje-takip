@@ -16,6 +16,8 @@ export const OZET_URETIMI_KANALI = 'faz0:ozet-uretimi'
 export const OZET_OKUMA_KANALI = 'faz0:ozet-okuma'
 // F0-15: Durum dosyası testi (internete bağlanılan tek istisna).
 export const DURUM_DOSYASI_KANALI = 'faz0:durum-dosyasi'
+// F0-16: Sürüm kontrolü.
+export const SURUM_KONTROLU_KANALI = 'faz0:surum-kontrolu'
 
 // Kullanıcı vazgeçerse "iptal", klasör açılamazsa "hata", başarılıysa açılan faz0_test klasörünün yolu.
 export type KlasorSecimSonucu =
@@ -33,6 +35,7 @@ export interface Faz0Kopru {
   ozetUretimi: () => Promise<TestSonucu>
   ozetOkuma: () => Promise<TestSonucu>
   durumDosyasiTesti: () => Promise<TestSonucu>
+  surumKontrolu: () => Promise<TestSonucu>
 }
 
 // F0-07: Bir testin sonucu. Testler (F0-08'den itibaren) ana süreçte çalışır ve bu biçimde döner.

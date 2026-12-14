@@ -9,6 +9,7 @@ import {
   OKUMA_YAZMA_KANALI,
   OZET_OKUMA_KANALI,
   OZET_URETIMI_KANALI,
+  SURUM_KONTROLU_KANALI,
   type Faz0Kopru
 } from '../kopru'
 
@@ -23,7 +24,8 @@ const kopru: Faz0Kopru = {
   eszamanliYazmaTesti: () => ipcRenderer.invoke(ESZAMANLI_YAZMA_KANALI),
   ozetUretimi: () => ipcRenderer.invoke(OZET_URETIMI_KANALI),
   ozetOkuma: () => ipcRenderer.invoke(OZET_OKUMA_KANALI),
-  durumDosyasiTesti: () => ipcRenderer.invoke(DURUM_DOSYASI_KANALI)
+  durumDosyasiTesti: () => ipcRenderer.invoke(DURUM_DOSYASI_KANALI),
+  surumKontrolu: () => ipcRenderer.invoke(SURUM_KONTROLU_KANALI)
 }
 
 contextBridge.exposeInMainWorld('faz0', kopru)
