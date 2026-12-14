@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 · Denetleme
+**Son güncelleme:** 14.12.2026 · Mimar
 
 ## Durum
 
@@ -39,7 +39,7 @@
 
 - (Mimar, 07:24) Sohbet senkronu: Kodlama ajanının Denetleme'ye yazdığı mesaj artık başlatma mesajını içerir; Barbaros her PR için yalnızca onu yeni bir sohbete yapıştırır. PR #6 için Denetleme mesajı MIM-4 ile verildi; KP'ye kural MIM-5 ile bildirildi.
 
-- F0-19 (RAP): xlsx hücrelerine XML düzeyinde değer yazan işlev. Denetleme, DEN-20 mesajıyla adımı RAP'a verdi. Raporlama ajanının bu fazda ilk adımı; sohbeti yoksa Barbaros yeni bir sohbet açıp mesajı yapıştırır (Faz 0 KODLA onayı var; ayrıca "KODLA" gerekmez).
+- (Mimar, 13:16) RAP-1 sapması çözüldü: yeni adım F0-18a (KP, `test.yml`'e `testler/faz0_milestone/` işi) eklendi; F0-19 ve F0-20 güncellendi; Barbaros onayladı (KARARLAR.md). Sıra: F0-18a (MIM-7 ile KP'ye verildi) → F0-19 (RAP; MIM-8 ile bekletiliyor, F0-18a birleşince Denetleme RAP'a verir) → F0-20.
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 

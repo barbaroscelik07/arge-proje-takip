@@ -2,6 +2,14 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 13:16 (Mimar, RAP-1 sapması; Barbaros onayladı)
+
+- Sorun: `test.yml` yalnızca `testler/faz0/` testlerini çalıştırıyor; F0-19'un testi `testler/faz0_milestone/` klasöründe olacak ve `test.yml` Kullanıcı programı ajanının.
+- Yeni adım F0-18a (KP): `test.yml`'e `testler/faz0_milestone/` için ayrı Windows işi; klasörde `package.json` yoksa atlanır. F0-19'dan önce yapılır. Numaralar kaymasın diye "18a" kullanıldı.
+- F0-19 değişti: işlev, testi ve `package.json` `testler/faz0_milestone/` klasöründedir (13.12.2026 kararı korunur; Faz 0 kodu `ortak/raporlar/` klasörüne girmez). Bitti koşuluna, PR'da bu Actions işinin çalışıp geçmesi eklendi. C1 için istisna verilmedi.
+- F0-20 değişti: KP işlevi `testler/faz0_milestone/` klasöründen kullanır (kopyalamaz; DENETIM B3).
+- RAP'ın planındaki diğer noktalar (yerleşik zlib, değişmeyen dosyaların olduğu gibi kopyalanması, formüllü hücrede formülün silinmesi ve calcChain.xml'in kaldırılması, paylaşılan formülün ana hücresinde açık hata, test içinde üretilen uydurma xlsx, geliştirme aracı olarak vitest) adımın kapsamındadır; ayrıca onay gerekmez.
+
 ## 14.12.2026 (Mimar, BT-008 üzerine)
 
 - TASARIM.md "Ek kararlar" denetim listesine işlendi: D10 (şema sürümü ve dönüşüm), D11 (hata yalıtımı), D12 (Ctrl+Z başkasının değişikliğini ezmez), E7 (uygulanabilir görev yoksa ilerleme "—"), F6 (hata kayıtlarında kullanıcı adı, cihaz kimliği, proje içeriği ve dosya yolu yok).
