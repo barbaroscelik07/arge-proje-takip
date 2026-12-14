@@ -7,12 +7,14 @@ import {
   KILIT_SURE_ASIMI_KANALI,
   KLASOR_SEC_KANALI,
   OKUMA_YAZMA_KANALI,
+  OZET_OKUMA_KANALI,
   OZET_URETIMI_KANALI,
   type KlasorSecimSonucu,
   type TestSonucu
 } from '../kopru'
 import { KILIT_SURE_ASIMI_TEST_ADI, kilitSureAsimiTesti } from './kilitSureAsimiTesti'
 import { eszamanliYazmaTesti } from './eszamanliYazmaTesti'
+import { OZET_OKUMA_TEST_ADI, ozetOkuma } from './ozetOkuma'
 import { OZET_URETIMI_TEST_ADI, ozetUretimi } from './ozetUretimi'
 import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
 import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
@@ -84,6 +86,14 @@ ipcMain.handle(OZET_URETIMI_KANALI, async (): Promise<TestSonucu> => {
     return { ad: OZET_URETIMI_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
   }
   return ozetUretimi(seciliTestKlasoru)
+})
+
+// F0-14: 100 özet okuma süresi.
+ipcMain.handle(OZET_OKUMA_KANALI, async (): Promise<TestSonucu> => {
+  if (seciliTestKlasoru === null) {
+    return { ad: OZET_OKUMA_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
+  }
+  return ozetOkuma(seciliTestKlasoru)
 })
 
 function pencereAc(): void {
