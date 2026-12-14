@@ -2,6 +2,8 @@
 export const KLASOR_SEC_KANALI = 'faz0:klasor-sec'
 // F0-08: Okuma/yazma testi seçilen faz0_test klasöründe çalışır.
 export const OKUMA_YAZMA_KANALI = 'faz0:okuma-yazma'
+// F0-09: Ad değiştirme testi.
+export const AD_DEGISTIRME_KANALI = 'faz0:ad-degistirme'
 
 // Kullanıcı vazgeçerse "iptal", klasör açılamazsa "hata", başarılıysa açılan faz0_test klasörünün yolu.
 export type KlasorSecimSonucu =
@@ -12,6 +14,7 @@ export type KlasorSecimSonucu =
 export interface Faz0Kopru {
   klasorSec: () => Promise<KlasorSecimSonucu>
   okumaYazmaTesti: () => Promise<TestSonucu>
+  adDegistirmeTesti: () => Promise<TestSonucu>
 }
 
 // F0-07: Bir testin sonucu. Testler (F0-08'den itibaren) ana süreçte çalışır ve bu biçimde döner.
