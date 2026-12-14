@@ -96,6 +96,8 @@
 
 ## Açık noktalar
 
+- (Baş tasarımcı, 14.12.2026) MIM-10'daki 5 karar verildi (TASARIM.md, "WebDAV kararları"). Mimar tanı adımlarını yazıp Barbaros'a gösterecek (mesaj BT-009).
+
 - (Mimar, sapma, 14.12.2026) Şirket ağ klasörü WebDAV üzerinden erişiliyor (`\\passiflora\DavWWWRoot\…`). Bu klasörde ad değiştirme, yeni alt klasöre yazma ve olmayan dosyayı okuma "EIO" hatası veriyor; .exe dosyası kopyalanamıyor. Tasarımdaki iki temel varsayım bu klasörde tutmuyor: kilit + geçici dosya + ad değiştirme ile kayıt, ve ağ klasöründen yan klasöre güncelleme. Sebep (WebDAV mı, programın dosya işlemleri mi) doğrulanmadı. Baş tasarımcıya MIM-9 ile iletildi; Barbaros'tan Dosya Gezgini yolu, `faz0_test` içeriği, tarayıcıdan durum dosyası ve IT'de SMB yolu olup olmadığı soruldu.
 
 - (F0-15, açık soru, DEN-17 ile Mimar'a iletildi) Şirket internete ara sunucuyla (proxy) çıkıyorsa Node.js `fetch` "erişilemedi" verebilir. Seçenekler: Electron'un `net.fetch` işlevi (işletim sisteminin ara sunucu ayarını kullanır; "ağ işlemleri Node.js ile" teknik sabitinden ayrılır, karar Baş tasarımcının) ya da ara sunucu adresinin ayardan verilmesi. Önce şirket denemesinin sonucu görülecek.

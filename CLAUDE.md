@@ -61,7 +61,8 @@ Denetleme ajanı her PR için yeni bir oturumda açılır. Barbaros, Mimar'ın y
 
 ## Teknik sabitler
 
-- Programlar Electron, React ve TypeScript ile yazılır; dosya ve ağ işlemleri Node.js ile yapılır. Programlar `C:\ARGE_Takip\` altında klasör olarak dağıtılır, kurulum gerektirmez.
+- Programlar Electron, React ve TypeScript ile yazılır; dosya işlemleri Node.js ile yapılır. Haftalık durum kontrolü, Windows ara sunucu ayarını kullanabilmesi için Electron'un ağ işleviyle yapılır. Programlar `C:\ARGE_Takip\` altında klasör olarak dağıtılır (portable EXE kullanılmaz), kurulum gerektirmez.
+- Ortak klasöre WebDAV ile erişilir. Veri dosyalarının içeriği JSON'dur; uzantısı ve kayıt yöntemi WebDAV tanı testinin sonucuna göre belirlenir. Kayıt, dosya adı değiştirmeye dayanmaz.
 - Veriler ortak ağ klasöründe, her bilgi bölümü ayrı bir JSON dosyası olarak tutulur. Kayıtta kilit dosyası ve revizyon numarası kullanılır. SQLite kullanılmaz.
 - Excel dosyaları exceljs ile üretilir. Milestone raporu MILESTONE.xlsx şablonunun hücreleri XML düzeyinde doldurularak hazırlanır, böylece şekiller korunur. PDF, Electron'un printToPDF özelliğiyle üretilir.
 - Arayüz A4 tasarımını izler: grafit (#1F2933), camgöbeği (#22B8CF) ve IBM Plex Sans yazı tipi. Sarı ve kırmızı hiçbir yerde yan yana gelmez. "Design by Barbaros ÇELİK" yazısı büyük harfe çevrilmeden görünür.

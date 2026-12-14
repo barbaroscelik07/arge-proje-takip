@@ -401,6 +401,18 @@ GitHub Actions testleri şirketin gerçek ağ klasörünü taklit edemez. Ağ da
 
 Her faz 2–5 dakikalık adımlara bölünüp `YOL_HARITASI.md` dosyasına yazılacak.
 
+## WebDAV kararları (14.12.2026, Faz 0 sonuçları)
+
+Faz 0'da ortak klasöre yalnızca WebDAV ile erişilebildiği görüldü (`\\passiflora\DavWWWRoot\...`). Okuma, yazma, kilit dosyası ve MILESTONE şablonu çalışıyor. Programın `.json` dosyası yazması ve dosya adı değiştirme çalışmıyor; Gezgin ile kopyalamada `.dll` ve `.json` dosyaları gitmiyor. Sebebi doğrulanmadı. Bu bölüm, önceki bölümlerle çeliştiği yerde geçerlidir.
+
+1. **Önce tanı testi:** Test programına bir tanı testi eklenir. Bu test farklı uzantıları (`.json`, `.dat`, `.txt` vb.) ve farklı yazma yollarını (üzerine yazma, yeni adla yazma, ad değiştirme, silme) dener. Revizyon numaralı dosya yöntemini dener. 100 dosyayı okuma süresini ölçer ve Electron'un ağ işleviyle durum dosyasının okunup okunamadığını dener. Bu test yeni bir test sürümüyle şirkette çalıştırılır.
+2. **Veri dosyaları:** İçerik JSON kalır. Uzantı, tanı testinde çalışan uzantıya göre seçilir. Kayıt ad değiştirmeye dayanmaz. Önerilen yöntem şöyledir: Her kayıtta adında revizyon numarası olan yeni bir dosya yazılır, okuyan program en yüksek numaralıyı alır, eski revizyonlar düzenli olarak silinir. Kilit dosyası yöntemi aynen kalır. Kesin yöntem tanı sonucuna göre belirlenir.
+3. **Yarı otomatik güncelleme:** Kontrol Paneli yeni sürümü ağa bir zip dosyası ve bir sürüm dosyası olarak yükler. Kullanıcı programı açılışta sürüm dosyasını okur ve "Yeni sürüm var" bildirimi gösterir. Bildirimdeki "İndir" düğmesi zip dosyasını tarayıcıda açar; kullanıcı zip'i indirip `C:\ARGE_Takip\` klasörüne açar. Kısa talimat bildirimde yazar. Program kendini otomatik güncellemez. Eski sürüm, yeni şemalı veriye yazamaz ve güncelleme yapılmasını ister. Önceki bölümdeki "çalışan EXE'nin yerini değiştirme" yöntemi kullanılmaz.
+4. **Durum dosyası:** Haftalık durum kontrolü Electron'un ağ işleviyle yapılır, böylece Windows ara sunucu ayarı kendiliğinden kullanılır (doğrulanmadı, tanı testinde denenir). Bu işe yaramazsa ikinci seçenek olarak ayarlardan bir ara sunucu adresi girilir.
+5. **Dağıtım biçimi:** Klasör sürümü kesinleşti. Portable EXE kullanılmaz; açılışı yaklaşık 30 saniye sürüyor ve indirirken SmartScreen'e takılıyor.
+
+Risk: Tanı testi WebDAV'da güvenilir bir kayıt yöntemi bulamazsa, IT'den normal ağ yolu (SMB) istenir.
+
 ## Ek kararlar (14.12.2026, eski karar kaydı incelemesi)
 
 Eski projenin karar kaydı (K04–K73) incelendi. Bizim tasarımla örtüşmeyen ya da bizde eksik olan noktalar aşağıdaki gibi karara bağlandı. Çelişki olduğunda bu bölüm geçerlidir.
