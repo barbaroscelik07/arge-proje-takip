@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 · Mimar
+**Son güncelleme:** 14.12.2026 · Denetleme
 
 ## Durum
 
@@ -17,13 +17,14 @@
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
   - (BT-003, BT-004, 14.12.2026) Kısaltılmış mesaj akışı, `[d]` (denetimde) işareti, geliştirme araçları kuralı ve internete bağlanmama kuralı talimat dosyalarına ve denetim listesine (A7, F5) işlendi.
 - F0-01 birleşti (PR #1, squash, 14.12.2026). `testler/faz0/` altında Electron + React + TypeScript iskeleti var.
+- F0-05 birleşti (PR #5, squash, 14.12.2026). Pencerenin alt satırında solda "Sürüm 0.0.1", sağda "Design by Barbaros ÇELİK" var; sürüm `testler/faz0/package.json` dosyasından okunuyor. Windows testleri 10/10 geçti. Windows'taki görünüm doğrulanmadı (F0-24).
 - F0-04 birleşti (PR #4, squash, 14.12.2026). `build.yml` zip'e ek olarak portable EXE de üretiyor; PR'da Actions çıktısı. Release'e konması (F0-21) ve Windows'ta açılması (F0-25) doğrulanmadı.
 - F0-03 birleşti (PR #3, squash, 14.12.2026). `build.yml` klasörü derleyip zip yapıyor (içinde exe ve `surum.json`); PR'da Actions çıktısı. Release kısmı doğrulanmadı (F0-21).
 - F0-02 birleşti (PR #2, squash, 14.12.2026). Her PR'da `testler/faz0/` testleri Windows'ta (Actions) çalışıyor; ilk çalışma yeşil, 3/3.
 
 ## Sıradaki adım
 
-- F0-05 `[d]`, PR #5 denetimde. Barbaros, `docs/DENETIM.md` başındaki başlatma mesajını `#5` ile yeni bir Denetleme sohbetine yapıştırır. Denetleme ONAY verirse PR'ı birleştirir ve F0-06'yı KP'ye verir.
+- F0-06 (KP): Açılışta ağ klasörünün yolunu soran seçim ekranı. Denetleme, DEN-6 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP sohbetine yapıştırıp "KODLA" yazar.
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
@@ -32,6 +33,7 @@
 - (F0-01) Komutlar `testler/faz0/` içinde: `npm ci`, `npm test`, `npm run build`, `npm start`. Yazım denetimini kapatan kod `session-created` ile her yeni oturumda uygulanır. İmza yazısı F0-05'in işi. Sürüm `package.json` içinde 0.0.1. `npm audit` 9 uyarı, incelenmedi.
 - (F0-02) `test.yml` yalnızca `testler/faz0/` testlerini çalıştırır; yeni test klasörü eklenince `test.yml`'e ayrı iş olarak eklenmeli. Araçlar: actions/checkout@v4, actions/setup-node@v4, Node 22, windows-latest.
 - (F0-03) Paketleme aracı electron-builder 25 (`testler/faz0/electron-builder.yml`, `npm run paketle`), actions/upload-artifact@v4. Zip adı `arge-faz0-test-<sürüm>.zip`. F0-04 portable EXE'yi aynı iş akışına ekler: PR'da çıktıya, sürüm akışında `gh release create` komutuna ikinci dosya olarak.
+- (F0-05) Sürüm tek yerden geliyor: `testler/faz0/package.json`. F0-22'de yalnızca bu dosyadaki sürüm 0.0.2 yapılacak. Arayüz öğelerinin kimlikleri `faz0-surum` ve `faz0-imza`.
 - (F0-04) Portable EXE adı `arge-faz0-test-<sürüm>-portable.exe`. electron-builder portable hedefi için NSIS aracını derlemede indiriyor (geliştirme aracı, programa girmiyor). F0-21'de Release'te iki dosya beklenir.
 - Taslak PR hazır yapma: ajan oturumu `POST /repos/<repo>/pulls/<n>/ccr/ready_for_review` kullanmalı (GraphQL kapalı, REST `draft:false` işe yaramıyor).
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
