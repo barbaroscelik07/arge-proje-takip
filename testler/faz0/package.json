@@ -1,7 +1,7 @@
 {
   "name": "arge-faz0-test",
   "productName": "ARGE Faz 0 Test",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "ARGE Proje Takip - Faz 0 altyapı test programı",
   "main": "out/main/index.js",
