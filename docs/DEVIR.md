@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 · Denetleme
+**Son güncelleme:** 14.12.2026 · Mimar
 
 ## Durum
 
@@ -28,7 +28,7 @@
 
 - (Mimar, 07:24) Sohbet senkronu: Kodlama ajanının Denetleme'ye yazdığı mesaj artık başlatma mesajını içerir; Barbaros her PR için yalnızca onu yeni bir sohbete yapıştırır. PR #6 için Denetleme mesajı MIM-4 ile verildi; KP'ye kural MIM-5 ile bildirildi.
 
-- F0-08 (KP): Okuma/yazma testi. Denetleme, DEN-8 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP'nin mevcut sohbetine yapıştırıp "KODLA" yazar.
+- F0-08 (KP): Okuma/yazma testi. Denetleme, DEN-8 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP'nin mevcut sohbetine yapıştırır (Faz 0 KODLA onayı var; ayrıca "KODLA" gerekmez).
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
@@ -46,7 +46,6 @@
 
 ## Açık noktalar
 
-- (Baş tasarımcı, 14.12.2026) KODLA artık faz başına bir kez söyleniyor (KARARLAR.md). Mimar talimat dosyalarına işleyecek (mesaj BT-006).
 
 - (Mimar) Actions iş akışının etiket ve Release oluşturma yetkisi repo ayarına bağlı; bu repoda doğrulanmadı. İlk kez F0-21'de görülecek. Yetki yoksa çözüm Barbaros'un GitHub'da bir ayarı değiştirmesini gerektirebilir; bu durumda konu Baş tasarımcıya götürülür, çünkü "Barbaros GitHub'da işlem yapmaz" kuralına dokunur.
 

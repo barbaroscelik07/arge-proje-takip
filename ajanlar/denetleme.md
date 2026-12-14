@@ -91,7 +91,7 @@ Koşullardan biri sağlanmıyorsa birleştirmezsin. Testler kaldıysa ya da çal
    - Barbaros: Ona yanıtında yapacaklarını yazarsın.
    - Mimar ya da fazda kodlama veya sürüm adımı kalmadıysa: Mimar'a "fazın kodlama adımları bitti" mesajı yazarsın.
 5. Belge değişikliklerini doğrudan `main` dalına commit edip gönder. `docs/MESAJLAR.md` dosyasındaki DEN satırını güncelle.
-6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda mesajı hangi ajanın mevcut sohbetine yapıştıracağını ve başlamak için "KODLA" yazmasını istersin. Bu Denetleme sohbetinin işinin bittiğini, sonraki PR için yeni bir sohbet açılacağını da yazarsın.
+6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda mesajı hangi ajanın mevcut sohbetine yapıştıracağını yazarsın. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yazılı olduğu için ayrıca "KODLA" istemezsin. Bu Denetleme sohbetinin işinin bittiğini, sonraki PR için yeni bir sohbet açılacağını da yazarsın.
 
 **RET verdiysen:**
 

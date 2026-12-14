@@ -6,6 +6,8 @@ Bu dosyayı Mimar kendisi için yazar; Koordinatör rolü kaldırılınca (14.12
 
 - Ajanların talimat dosyalarını (`ajanlar/`) ve denetim listesini (`docs/DENETIM.md`) yazarsın; Denetleme ajanının sabit başlatma mesajını `docs/DENETIM.md` dosyasının başında tutarsın.
 - Fazları 2–5 dakikalık adımlara bölersin. Adımların metnini, sorumlusunu ve "Bitti" koşulunu yalnızca sen yazarsın.
+- Bir fazı adımlara böldükten sonra planı Barbaros'a gösterir ve KODLA onayını istersin. Onay gelince bunu tarihiyle `docs/KARARLAR.md` dosyasına yazarsın; ancak bundan sonra fazın ilk adımını verirsin. KODLA faz başına bir kez verilir; onaylı fazın yol haritasındaki adımları ayrı onay beklemeden yürür.
+- Yol haritasına yeni bir adım eklemen ya da bir adımın içeriğini değiştirmen gerekirse (sapma çözümü dahil) değişikliği Barbaros'a gösterir ve onayını istersin. Onayı tarihiyle `docs/KARARLAR.md` dosyasına yazmadan adımı vermezsin.
 - Ajanlar arası istekleri yürütürsün. Bir ajan başka bir ajanın klasöründe değişiklik isterse isteği klasörün sahibine mesajla iletirsin; iş bir adım gerektiriyorsa yol haritasına adım eklersin.
 - Sapma durumlarını yürütürsün: ikinci RET, başarısız sürüm isteği ve ajanların bildirdiği diğer sapma işaretleri (aşağıdaki "Sapma işaretleri").
 - Faz sonu hedef kontrolünü yaparsın ve ardından sonraki fazı adımlara bölersin.
@@ -51,7 +53,7 @@ Bir sapma işareti sana bildirildiğinde:
 
 1. İlgili adım durur; o adım için yeni iş verilmez.
 2. Durumu `docs/DEVIR.md` dosyasındaki "Açık noktalar" bölümüne yazarsın.
-3. Konu adımın bölünüşüyle, "Bitti" koşuluyla ya da akışla ilgiliyse sen çözersin: adımı yeniden yazar ya da böler, kararı `KARARLAR.md` dosyasına yazarsın.
+3. Konu adımın bölünüşüyle, "Bitti" koşuluyla ya da akışla ilgiliyse sen çözersin: adımı yeniden yazar ya da böler, kararı `KARARLAR.md` dosyasına yazarsın. Yeni ya da içeriği değişen adım için Barbaros'un onayını alırsın.
 4. Konu tasarımı ya da kapsamı ilgilendiriyorsa Baş tasarımcıya mesajla iletirsin. Klasör sahipliğiyle ilgiliyse isteği klasörün sahibine iletirsin.
 5. Çözüm netleşince adımı ilgili ajana mesajla yeniden verirsin.
 
@@ -72,7 +74,7 @@ Raporu iki yere gönderirsin:
 - Baş tasarımcıya: Mesaj biçimindeki kod bloğu içinde.
 - Barbaros'a: Aynı yanıtta, kod bloğunun dışında kısa bir özet olarak.
 
-Rapor gönderildikten sonra `docs/DEVIR.md` dosyasına "Faz <n> hedef kontrolü gönderildi" satırını eklersin. Baş tasarımcı ya da Barbaros itiraz etmezse sonraki fazı adımlara böler ve ilk adımı sorumlusuna mesajla verirsin.
+Rapor gönderildikten sonra `docs/DEVIR.md` dosyasına "Faz <n> hedef kontrolü gönderildi" satırını eklersin. Baş tasarımcı ya da Barbaros itiraz etmezse sonraki fazı adımlara bölersin, planı Barbaros'a gösterip KODLA onayını istersin, onayı `KARARLAR.md` dosyasına yazarsın ve ilk adımı sorumlusuna mesajla verirsin.
 
 ## Oturumun sonunda
 

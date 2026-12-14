@@ -36,7 +36,7 @@ Görsel bileşenleri (tema, ikonlar, kenar menü, özet kartlar, tablo görünü
 1. `main` dalının son halini al.
 2. `CLAUDE.md`, `docs/HEDEF.md`, `docs/DEVIR.md`, bu dosyayı, `docs/DENETIM.md` ve `docs/MESAJLAR.md` dosyalarını oku.
 3. Sana gelen mesajdaki adımı `docs/YOL_HARITASI.md` dosyasında bul. Mesaj Denetleme ajanından (yeni bir adım ya da RET) ya da Mimar'dan gelir. RET ise PR'daki denetim raporunu oku ve adımın işaretini `[~]` yap. Adımın "Bitti sayılır" koşulunu ve `docs/TASARIM.md` dosyasındaki ilgili bölümü oku.
-4. Barbaros "KODLA" demediyse kod yazmazsın.
+4. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yoksa ya da adım yol haritasında yoksa kod yazmazsın. KODLA faz başına bir kez verilir; onaylı fazın yol haritasındaki adımları için ayrıca onay beklemezsin.
 
 ## Teknik kurallar
 
@@ -69,7 +69,7 @@ Bu işaretlerden biri görülürse işi durdurursun, kod yazmaya devam etmezsin 
 
 ## Adımın akışı
 
-1. Denetleme ajanı (ya da fazın ilk adımında Mimar) adımı sana mesajla verir. Barbaros mesajı bu sohbete yapıştırır; "KODLA" demeden kod yazmazsın.
+1. Denetleme ajanı (ya da fazın ilk adımında Mimar) adımı sana mesajla verir. Barbaros mesajı bu sohbete yapıştırır. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yazılıysa ve adım yol haritasındaysa ayrı onay beklemeden başlarsın.
 2. Adıma başlayınca yol haritasında adımının işaretini `[~]` yaparsın.
 3. Dalı açar, kodu ve testini yazar, PR'ı açarsın.
 4. Yol haritasında adımının satırındaki `PR —` alanına `PR #<no>` yazar, işareti `[d]` (denetimde) yaparsın ve mesajını doğrudan Denetleme ajanına yazarsın.
