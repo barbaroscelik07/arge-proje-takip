@@ -2,9 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 17:26 (Barbaros, KODLA)
+
+- Barbaros, Faz 0 tanı testi adımlarını (F0-32 – F0-43) onayladı: KODLA. Bu adımlar ayrı onay beklemeden yürür. F0-32, MIM-11 ile Kullanıcı programı ajanına verildi.
+
 ## 14.12.2026 17:30 (Mimar, BT-009 üzerine)
 
-- Faz 0'a tanı testi adımları eklendi: F0-32 – F0-43 (KP: F0-32 – F0-40; DEN: F0-41 sürüm 0.0.3; Barbaros: F0-42; Mimar: F0-43). Uzantılar: .json, .dat, .txt, .bin, .lock ve uzantısız; konumlar: kök ve yeni alt klasör. F0-31 (hedef kontrolü) tanı sonuçlarından sonraya taşındı. Bu yeni adımlar Barbaros'un KODLA onayını bekliyor.
+- Faz 0'a tanı testi adımları eklendi: F0-32 – F0-43 (KP: F0-32 – F0-40; DEN: F0-41 sürüm 0.0.3; Barbaros: F0-42; Mimar: F0-43). Uzantılar: .json, .dat, .txt, .bin, .lock ve uzantısız; konumlar: kök ve yeni alt klasör. F0-31 (hedef kontrolü) tanı sonuçlarından sonraya taşındı. KODLA onayı 14.12.2026 17:26'da verildi (yukarıda).
 - F0-28 iptal edildi (yarı otomatik güncelleme kararı). Yol haritasına `[-]` (iptal) işareti eklendi.
 - Faz 5 dikkat notlarına yarı otomatik güncelleme eklendi.
 - Denetim listesi: D2 ad değiştirmeye dayanmayan kayda göre değişti; I4 (kendini otomatik güncellememe, portable EXE yok) eklendi.

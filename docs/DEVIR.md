@@ -63,7 +63,7 @@
 
 - (Mimar, 15:47) F0-29 ve F0-30 tamamlandı; yedi sorunun sonuçları `YOL_HARITASI.md` dosyasında. F0-28 yapılamadı. Faz 0'ın dört sorusu açık kaldı (ağ klasörü, eşzamanlı yazma, güncelleme, 100 özet). Yön kararı için Baş tasarımcıya MIM-10 gönderildi. F0-31 (hedef kontrolü) ve Faz 1, bu karar gelene kadar bekliyor.
 
-- (Mimar, 17:30) BT-009: Tanı adımları F0-32 – F0-43 yol haritasına yazıldı; F0-28 iptal; F0-31 tanıdan sonra. Barbaros'un KODLA onayı bekleniyor; onay gelince Mimar KARARLAR.md'ye yazar ve F0-32'yi KP'ye verir.
+- (Mimar, 17:30) BT-009: Tanı adımları F0-32 – F0-43 yol haritasına yazıldı; F0-28 iptal; F0-31 tanıdan sonra. Barbaros KODLA dedi (17:26). F0-32 MIM-11 ile Kullanıcı programı ajanına verildi; sonraki adımları Denetleme ajanı verir.
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
