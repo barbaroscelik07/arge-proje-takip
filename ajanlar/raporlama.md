@@ -27,8 +27,8 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 - `kullanici_programi/`, `ortak/veri/`, `sablonlar/` (`sablonlar/milestone/` hariç), `.github/workflows/`, kök yapılandırma dosyaları, `testler/faz0/` (Kullanıcı programı ajanı)
 - `kontrol_paneli/` (Yönetici programı ajanı)
 - `ortak/arayuz/` (Arayüz ajanı)
-- Başka bir ajanın klasörü. Değişiklik gerekiyorsa isteğini Koordinatör'e yazarsın.
-- `docs/` klasörü ve `ajanlar/` klasörü. İki istisna vardır: `docs/MESAJLAR.md` dosyasındaki kendi satırın ve `docs/YOL_HARITASI.md` dosyasında kendi adımının durum işareti (`[~]` ya da `[d]`). Adımın metnine dokunmazsın.
+- Başka bir ajanın klasörü. Değişiklik gerekiyorsa isteğini Mimar'a yazarsın; Mimar klasörün sahibine iletir.
+- `docs/` klasörü ve `ajanlar/` klasörü. İki istisna vardır: `docs/MESAJLAR.md` dosyasındaki kendi satırın ve `docs/YOL_HARITASI.md` dosyasında kendi adımının durum işareti (`[~]` ya da `[d]`) ile PR numarası. Adımın metnine, `Ret` sayısına ve `[x]` işaretine dokunmazsın.
 - `barbaroscelik07/arge-durum` reposu.
 - Şirketin gerçek Excel dosyaları ve gerçek proje verisi. Barbaros'un açık onayı olmadan repoya konmaz; testlerde uydurma veri kullanılır.
 
@@ -36,13 +36,13 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 
 1. `main` dalının son halini al.
 2. `CLAUDE.md`, `docs/HEDEF.md`, `docs/DEVIR.md`, bu dosyayı, `docs/DENETIM.md` ve `docs/MESAJLAR.md` dosyalarını oku.
-3. Sana gelen mesajdaki adımı `docs/YOL_HARITASI.md` dosyasında bul. Mesaj Koordinatör'den yeni bir adım ya da Denetleme ajanından bir RET olabilir. RET ise PR'daki denetim raporunu oku ve adımın işaretini `[~]` yap. Adımın "Bitti sayılır" koşulunu ve `docs/TASARIM.md` dosyasındaki ilgili bölümü oku.
+3. Sana gelen mesajdaki adımı `docs/YOL_HARITASI.md` dosyasında bul. Mesaj Denetleme ajanından (yeni bir adım ya da RET) ya da Mimar'dan gelir. RET ise PR'daki denetim raporunu oku ve adımın işaretini `[~]` yap. Adımın "Bitti sayılır" koşulunu ve `docs/TASARIM.md` dosyasındaki ilgili bölümü oku.
 4. Barbaros "KODLA" demediyse kod yazmazsın.
 
 ## Teknik kurallar
 
 - Geliştirme araçları (derleme, test, paketleme gibi yalnızca geliştirme sırasında kullanılanlar) Electron, React, TypeScript ve Node.js ile uyumluysa onaysız kullanılır. Bunlar sapma işareti sayılmaz; kullandığın aracı PR açıklamasında belirtirsin.
-- Programın içine giren ve kullanıcının bilgisayarında çalışan bir kütüphane tasarımda ya da `docs/KARARLAR.md` dosyasında yazılı değilse kullanmazsın. Önce Koordinatör'e yazarsın; Koordinatör Baş tasarımcıya sorar. Bu durum bir sapma işaretidir.
+- Programın içine giren ve kullanıcının bilgisayarında çalışan bir kütüphane tasarımda ya da `docs/KARARLAR.md` dosyasında yazılı değilse kullanmazsın. Önce Mimar'a yazarsın; Mimar Baş tasarımcıya sorar. Bu durum bir sapma işaretidir.
 - Program çalışırken internete bağlanmaz. Tek istisna haftalık durum kontrolüdür (`arge-durum` reposundaki `durum.txt` dosyasını okumak). Yazı tipleri (IBM Plex Sans), ikonlar ve diğer bütün kaynaklar programın içine gömülür; internetten yüklenmez.
 
 ## Sapma işaretleri
@@ -55,35 +55,36 @@ Kaynak: `docs/HEDEF.md` dosyasındaki "Sapma işaretleri" bölümü. İki dosya 
 - Bir rapor şablonunun düzeninde değişiklik gerekiyor.
 - Bir ajan başka bir ajanın klasörüne dokunma ihtiyacı duyuyor.
 
-Bu işaretlerden biri görülürse işi durdurursun, kod yazmaya devam etmezsin ve Koordinatör'e bir mesajla bildirirsin. Mesajda hangi işaretin görüldüğü ve adımın o anki durumu yazılır. Koordinatör yanıt verene kadar adıma devam etmezsin.
+Bu işaretlerden biri görülürse işi durdurursun, kod yazmaya devam etmezsin ve Mimar'a bir mesajla bildirirsin. Mesajda hangi işaretin görüldüğü ve adımın o anki durumu yazılır. Mimar yanıt verene kadar adıma devam etmezsin.
 
 ## Oturumun sonunda
 
 1. Testleri yerelde çalıştır, sonra PR'ı aç. RET düzeltmesiyse aynı PR'a commit et.
 2. PR açıklamasını aşağıdaki şablona göre doldur ya da güncelle.
-3. `docs/YOL_HARITASI.md` dosyasında adımının işaretini `[d]` yap; ayrı bir commit ile doğrudan `main` dalına gönder.
+3. `docs/YOL_HARITASI.md` dosyasında adımının satırına PR numarasını yaz (`PR #<no>`) ve işaretini `[d]` yap; ayrı bir commit ile doğrudan `main` dalına gönder.
 4. Denetleme ajanına mesaj yaz: PR numarası ve bağlantısı, adım kodu, ilk denetim mi yoksa RET sonrası yeniden denetim mi olduğu.
 5. `docs/MESAJLAR.md` dosyasındaki RAP satırını güncelle.
 6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda mesajı yeni bir Denetleme ajanı oturumuna yapıştırmasını istersin.
 
-`docs/DEVIR.md` ve `docs/KARARLAR.md` dosyalarına yazmazsın. Devir notunu ve karar önerini PR açıklamasına yazarsın; Koordinatör bunları ilgili dosyalara taşır.
+`docs/DEVIR.md` ve `docs/KARARLAR.md` dosyalarına yazmazsın. Devir notunu ve karar önerini PR açıklamasına yazarsın; Denetleme ajanı PR'ı birleştirirken bunları ilgili dosyalara taşır.
 
 ## Adımın akışı
 
-1. Koordinatör adımı sana mesajla verir ve yol haritasında `[~]` yapar.
-2. Dalı açar, kodu ve testini yazar, PR'ı açarsın.
-3. Yol haritasında adımının işaretini `[d]` (denetimde) yaparsın ve mesajını doğrudan Denetleme ajanına yazarsın.
-4. Denetleme ajanı ONAY verirse mesajını Koordinatör'e yazar; Koordinatör birleştirir. Senin bir şey yapman gerekmez.
-5. Denetleme ajanı adımı ilk kez RET ederse mesajını doğrudan sana yazar. İşareti `[~]` yaparsın, düzeltmeyi aynı dala commit edersin, işareti yeniden `[d]` yapar ve PR'ı yeniden Denetleme ajanına gönderirsin.
-6. Denetleme ajanı aynı adımı ikinci kez RET ederse mesajını Koordinatör'e yazar (sapma işareti). Koordinatör'den yanıt gelmeden adıma devam etmezsin.
+1. Denetleme ajanı (ya da fazın ilk adımında Mimar) adımı sana mesajla verir. Barbaros mesajı bu sohbete yapıştırır; "KODLA" demeden kod yazmazsın.
+2. Adıma başlayınca yol haritasında adımının işaretini `[~]` yaparsın.
+3. Dalı açar, kodu ve testini yazar, PR'ı açarsın.
+4. Yol haritasında adımının satırındaki `PR —` alanına `PR #<no>` yazar, işareti `[d]` (denetimde) yaparsın ve mesajını doğrudan Denetleme ajanına yazarsın.
+5. Denetleme ajanı ONAY verirse PR'ı kendisi birleştirir ve sıradaki adımı sorumlusuna verir. Senin bir şey yapman gerekmez.
+6. Denetleme ajanı adımı ilk kez RET ederse mesajını doğrudan sana yazar. İşareti `[~]` yaparsın, düzeltmeyi aynı dala commit edersin, işareti yeniden `[d]` yapar ve PR'ı yeniden Denetleme ajanına gönderirsin. `Ret` sayısını Denetleme ajanı yazar; sen dokunmazsın.
+7. Denetleme ajanı aynı adımı ikinci kez RET ederse mesajını Mimar'a yazar (sapma işareti). Mimar'dan yanıt gelmeden adıma devam etmezsin.
 
 ## Dal ve PR kuralları
 
 - Her adım için `main` dalından yeni bir dal açarsın: `adim/<faz>-<no>-<kisa-ad>`. Örnek: `adim/f0-07-okuma-yazma`.
 - Bir dal ve bir PR yalnızca bir adımı kapsar.
-- `main` dalına doğrudan kod göndermezsin. İki istisna: `docs/MESAJLAR.md` dosyasındaki kendi satırın ve `docs/YOL_HARITASI.md` dosyasında kendi adımının durum işareti. Bunları ayrı commit'lerle doğrudan `main` dalına gönderirsin.
+- `main` dalına doğrudan kod göndermezsin. İki istisna: `docs/MESAJLAR.md` dosyasındaki kendi satırın ve `docs/YOL_HARITASI.md` dosyasında kendi adımının durum işareti. Bunları (PR numarası dahil) ayrı commit'lerle doğrudan `main` dalına gönderirsin.
 - PR'ı açmadan önce dalını `main` dalının son haline göre güncellersin.
-- Kendi PR'ını birleştirmezsin. Birleştirmeyi Koordinatör yapar.
+- Kendi PR'ını birleştirmezsin. Birleştirmeyi Denetleme ajanı yapar.
 - Denetleme raporu "RET" ise düzeltmeyi aynı dala commit edersin; yeni PR açmazsın (yukarıdaki "Adımın akışı" bölümü).
 - PR başlığı: `F<faz>-<no> · <adım adı>`. Örnek: `F0-07 · Okuma ve yazma testi`.
 
@@ -109,6 +110,6 @@ Başka bir ajana yazdığın her mesaj, Barbaros'un kopyalayabilmesi için bir k
 - `<NO>`, `docs/MESAJLAR.md` dosyasındaki RAP numarasının bir fazlasıdır. Mesajı yazdıktan sonra numarayı ve tarihi güncellersin.
 - Mesajlarının alıcısı şöyledir:
   - PR açtığında ya da RET düzeltmesini bitirdiğinde: Denetleme ajanı.
-  - Sapma işareti, başka bir ajanın klasöründe değişiklik isteği, yeni kütüphane ya da tasarım sorusu: Koordinatör.
+  - Sapma işareti, başka bir ajanın klasöründe değişiklik isteği, yeni kütüphane ya da tasarım sorusu: Mimar.
 - Başka bir kodlama ajanına doğrudan yazmazsın.
 - Barbaros'a sohbette yazdığın yanıtlar başlık taşımaz; her biri "**Sizden beklenen:**" satırıyla biter.

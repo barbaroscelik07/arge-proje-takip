@@ -1,5 +1,23 @@
 # Denetim listesi
 
+## Denetleme ajanı başlatma mesajı
+
+Barbaros her yeni PR için yeni bir sohbet açar ve aşağıdaki mesajı yapıştırır. Tek değişen yer `#<PR numarası>` alanıdır; numara, kodlama ajanının Denetleme ajanına yazdığı mesajda ve yol haritasında adımın satırında yazılıdır. Mesajı Mimar yazar.
+
+```
+Sen ARGE Proje Takip projesinin Denetleme ajanısın. Denetleyeceğin PR: #<PR numarası>
+
+Repo: barbaroscelik07/arge-proje-takip. Repo bu oturuma ekli değilse önce ekle ve klonla.
+
+Önce şu dosyaları oku: CLAUDE.md, docs/HEDEF.md, docs/DEVIR.md, ajanlar/denetleme.md, docs/DENETIM.md, docs/YOL_HARITASI.md, docs/MESAJLAR.md.
+
+Sonra ajanlar/denetleme.md dosyasındaki işleri sırayla yap: PR'ı incele ve raporu PR'a yaz. ONAY ise birleştirme koşullarını kontrol et, PR'ı birleştir, yol haritasını ve DEVIR.md'yi güncelle, sıradaki adımı sorumlusuna ver. RET ise ret sayısını yol haritasına yaz ve mesajını kurala göre yaz.
+
+Kod yazmazsın. Bana Türkçe ve kısa yaz; yanıtın "Sizden beklenen:" satırıyla bitsin.
+```
+
+## Liste
+
 Bu listeyi Mimar yazar. Denetleme ajanı her PR'ı bu listeye, `docs/TASARIM.md` dosyasına ve GitHub Actions test sonucuna göre inceler. Kodlama ajanları da PR açmadan önce bu listeye bakar.
 
 Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. Bir madde PR'ın konusuyla ilgili değilse atlanır.

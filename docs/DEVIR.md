@@ -9,7 +9,8 @@
 - Repo kuruldu. Logo `ortak/arayuz/logo/` klasöründe, diyagramlar ve arayüz örneği `docs/gorseller/` klasöründe.
 - `arge-durum` reposunda `durum.txt` dosyası var ve içinde `OK` yazıyor.
 - Mimar oturumu tamamlandı:
-  - `ajanlar/` klasöründe altı talimat dosyası var: Koordinatör, Kullanıcı programı, Yönetici programı, Arayüz, Raporlama, Denetleme.
+  - `ajanlar/` klasöründe altı talimat dosyası var: Mimar, Kullanıcı programı, Yönetici programı, Arayüz, Raporlama, Denetleme. Koordinatör dosyası 14.12.2026'da kaldırıldı (BT-005); işleri Denetleme ajanına ve Mimar'a dağıtıldı.
+  - Denetleme ajanının sabit başlatma mesajı `docs/DENETIM.md` dosyasının başında. Yol haritasında her adımın PR numarası ve ret sayısı yazılı.
   - Denetim listesi `docs/DENETIM.md` dosyasında.
   - Faz 0, 31 adıma bölündü (`docs/YOL_HARITASI.md`): 23 kodlama ve sürüm adımı, 6 şirket denemesi (Barbaros), kapanış ve hedef kontrolü.
   - (BT-002) Talimat dosyalarına `docs/HEDEF.md`, sapma işaretleri, Koordinatör için faz sonu hedef kontrolü ve Denetleme için kapsam dışı reddi eklendi. F0-05 adımına imza yazısı eklendi.
@@ -22,8 +23,7 @@
 
 ## Sıradaki adım
 
-1. F0-04 `[x]`: Denetleme ONAY (DEN-5, RET yok), PR #4 birleşti.
-2. Barbaros "KODLA" dedi (14.12.2026 01:40). F0-05 `[~]`, KOR-12 ile KP'ye verildi. Dal: `adim/f0-05-surum-imza`.
+- F0-05 `[d]`, PR #5 denetimde. Barbaros, `docs/DENETIM.md` başındaki başlatma mesajını `#5` ile yeni bir Denetleme sohbetine yapıştırır. Denetleme ONAY verirse PR'ı birleştirir ve F0-06'yı KP'ye verir.
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
@@ -37,8 +37,6 @@
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
 
 ## Açık noktalar
-
-- (Baş tasarımcı, 14.12.2026) Koordinatör rolü kaldırıldı (KARARLAR.md). Mimar, talimat dosyalarını ve yol haritasını buna göre güncelleyecek (mesaj BT-005). F0-05 sürüyor: KP, PR'ı açınca mesajını Denetleme'ye yazar; Denetleme onaylarsa birleştirir ve F0-06'yı sorumlu ajana verir.
 
 - (Mimar) Actions iş akışının etiket ve Release oluşturma yetkisi repo ayarına bağlı; bu repoda doğrulanmadı. İlk kez F0-21'de görülecek. Yetki yoksa çözüm Barbaros'un GitHub'da bir ayarı değiştirmesini gerektirebilir; bu durumda konu Baş tasarımcıya götürülür, çünkü "Barbaros GitHub'da işlem yapmaz" kuralına dokunur.
 

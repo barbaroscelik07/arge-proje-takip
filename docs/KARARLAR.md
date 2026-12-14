@@ -2,6 +2,16 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 (Mimar, BT-005 üzerine)
+
+- `ajanlar/koordinator.md` kaldırıldı. Koordinatör'ün işleri şöyle dağıtıldı:
+  - Denetleme ajanı: PR birleştirme, adımı `[x]` yapma, `Ret` sayısı, birleştirilen PR'ın devir notunu `DEVIR.md`'ye ve karar önerisini `KARARLAR.md`'ye taşıma, sıradaki adımı sorumlusuna verme, sürüm isteği (`docs/SURUM.md`; F0-21 ve F0-23 artık DEN'in adımı).
+  - Mimar: ajanlar arası istekler, sapma durumları (ikinci RET ve başarısız sürüm isteği dahil), faz sonu hedef kontrolü (F0-30 ve F0-31 artık MIM'in adımı), `arge-durum` reposundaki `durum.txt` (yalnızca Barbaros'un isteğiyle). Bu işler yeni `ajanlar/mimar.md` dosyasında yazılı.
+- Yol haritasında her adım satırına `PR #<no>` ve `Ret <sayı>` alanları eklendi. Kodlama ajanı `[~]`, `[d]` ve PR numarasını; Denetleme ajanı `Ret` sayısını ve `[x]` işaretini; Mimar adımın metnini ve kendi ve Barbaros'un adımlarının işaretlerini yazar. Geçmiş adımlar: F0-01 PR #1 Ret 1; F0-02 – F0-04 PR #2 – #4 Ret 0; F0-05 PR #5.
+- Denetleme ajanının birleştirme koşulları: ONAY, Actions testleri geçti, raporda "Bulgular: Yok", sapma işareti yok, PR tek adım ve çakışmasız. Birleştirme squash ile yapılır, dal silinmez.
+- Actions'ın doğrulayamadığı ve PR açıklamasında "doğrulanmadı" diye belirtilmiş durumlar (DENETIM.md C4) tek başına RET sebebi değildir.
+- Denetleme ajanının sabit başlatma mesajı `docs/DENETIM.md` dosyasının başına yazıldı.
+
 ## 14.12.2026 (Mimar, KOR-9 üzerine)
 
 - Ajan oturumları git etiketi ve Release oluşturamıyor, etiket ve dal silemiyor (KP-4). Etiketi ve Release'i artık GitHub Actions iş akışı kendi yetkisiyle oluşturur. İş akışını, Koordinatör'ün `docs/SURUM.md` dosyasına yazıp `main` dalına commit ettiği sürüm isteği başlatır. Kodlama ajanları ve Koordinatör etiket atmaz.
