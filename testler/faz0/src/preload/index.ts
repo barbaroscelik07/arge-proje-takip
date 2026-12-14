@@ -13,6 +13,7 @@ import {
   SURUM_KONTROLU_KANALI,
   SURUM_KOPYALAMA_KANALI,
   SURUME_GECIS_KANALI,
+  TANI_TESTI_KANALI,
   type Faz0Kopru
 } from '../kopru'
 
@@ -31,7 +32,8 @@ const kopru: Faz0Kopru = {
   surumKontrolu: () => ipcRenderer.invoke(SURUM_KONTROLU_KANALI),
   yeniSurumuKopyala: () => ipcRenderer.invoke(SURUM_KOPYALAMA_KANALI),
   surumeGecis: () => ipcRenderer.invoke(SURUME_GECIS_KANALI),
-  milestoneTesti: () => ipcRenderer.invoke(MILESTONE_TESTI_KANALI)
+  milestoneTesti: () => ipcRenderer.invoke(MILESTONE_TESTI_KANALI),
+  taniTesti: () => ipcRenderer.invoke(TANI_TESTI_KANALI)
 }
 
 contextBridge.exposeInMainWorld('faz0', kopru)
