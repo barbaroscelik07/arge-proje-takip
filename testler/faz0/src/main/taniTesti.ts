@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import type { TestSonucu } from '../kopru'
 
-// F0-32: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
+// F0-32, F0-33: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
 // ağ klasöründe faz0_test\tani\ alt klasörüne yazar. Her deneme sonuç listesinde tek satırdır:
 // "Tanı · <konum> · <uzantı> · <işlem> | Geçti/Kaldı | süre | hata". Bir deneme başarısız olsa da
 // test sonraki satıra geçer. Şirkette ad değiştirme çalışmadığı için dosyalar doğrudan yazılır
@@ -109,7 +109,26 @@ export async function taniYeniDosyaYazma(calisma: TaniCalismasi): Promise<TestSo
   return satirlar
 }
 
+// İşlem 2 (F0-33): F0-32'de yazılan her dosya geri okunur ve içerik yazılanla karşılaştırılır. 12 satır döner.
+// Dosya yazılamamışsa okuma hatası (örneğin ENOENT) satıra yazılır.
+export async function taniOkuyupKarsilastirma(calisma: TaniCalismasi): Promise<TestSonucu[]> {
+  const satirlar: TestSonucu[] = []
+  for (const dosya of calisma.dosyalar) {
+    const ad = taniSatirAdi(dosya.konum, dosya.uzanti, 'okuyup karşılaştırma')
+    satirlar.push(
+      await dene(ad, async () => {
+        const beklenen = taniIcerigi(dosya, calisma.kimlik)
+        const okunan = await readFile(dosya.yol, 'utf8')
+        if (okunan !== beklenen) {
+          throw new Error(`İçerik farklı (yazılan ${Buffer.byteLength(beklenen)} bayt, okunan ${Buffer.byteLength(okunan)} bayt).`)
+        }
+      })
+    )
+  }
+  return satirlar
+}
+
 export async function taniTesti(testKlasoru: string, kimlik: string = yeniKimlik()): Promise<TestSonucu[]> {
   const calisma = taniPlani(testKlasoru, kimlik)
-  return taniYeniDosyaYazma(calisma)
+  return [...(await taniYeniDosyaYazma(calisma)), ...(await taniOkuyupKarsilastirma(calisma))]
 }
