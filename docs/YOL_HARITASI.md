@@ -54,7 +54,7 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 
 **Ağ klasörü testleri**
 
-- [ ] **F0-08** · KP · PR — · Ret 0 · Okuma/yazma testi: dosya yazılır, geri okunur, içerik karşılaştırılır, silinir. — *Bitti:* Yerel klasörde test geçiyor; sonuç listede görünüyor.
+- [~] **F0-08** · KP · PR — · Ret 0 · Okuma/yazma testi: dosya yazılır, geri okunur, içerik karşılaştırılır, silinir. — *Bitti:* Yerel klasörde test geçiyor; sonuç listede görünüyor.
 - [ ] **F0-09** · KP · PR — · Ret 0 · Ad değiştirme testi: önce geçici dosyaya yazılır, sonra asıl adına çevrilir; eski dosyanın üstüne yazma da denenir. — *Bitti:* Yerel klasörde test geçiyor.
 - [ ] **F0-10** · KP · PR — · Ret 0 · Kilit testi: kilit dosyası alınır; ikinci alma denemesi reddedilir; bırakılınca yeniden alınabilir. — *Bitti:* Üç durum da testte doğrulanıyor.
 - [ ] **F0-11** · KP · PR — · Ret 0 · Kilit süre aşımı: takılı kalan kilit, belirlenen süre geçince düşer. — *Bitti:* Testte eski tarihli kilit dosyası süre aşımıyla alınabiliyor.
