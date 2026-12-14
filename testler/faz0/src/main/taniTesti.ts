@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import type { TestSonucu } from '../kopru'
 
-// F0-32 – F0-34: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
+// F0-32 – F0-35: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
 // ağ klasöründe faz0_test\tani\ alt klasörüne yazar. Her deneme sonuç listesinde tek satırdır:
 // "Tanı · <konum> · <uzantı> · <işlem> | Geçti/Kaldı | süre | hata". Bir deneme başarısız olsa da
 // test sonraki satıra geçer. Şirkette ad değiştirme çalışmadığı için dosyalar doğrudan yazılır
@@ -21,6 +21,9 @@ export interface TaniDosyasi {
   konum: TaniKonumu
   uzanti: TaniUzantisi
   yol: string
+  yeniAdYol: string // F0-35: aynı uzantıyla yeni ad
+  tmpYol: string // F0-35: önce bu .tmp dosyası yazılır...
+  hedefYol: string // ...sonra adı hedef uzantıya çevrilir
 }
 
 export function uzantiEtiketi(uzanti: TaniUzantisi): string {
@@ -52,7 +55,14 @@ export function taniPlani(testKlasoru: string, kimlik: string): TaniCalismasi {
   for (const konum of TANI_KONUMLARI) {
     const klasor = konum === 'kök' ? taniKlasoru : altKlasor
     for (const uzanti of TANI_UZANTILARI) {
-      dosyalar.push({ konum, uzanti, yol: join(klasor, `tani_${kimlik}${uzanti}`) })
+      dosyalar.push({
+        konum,
+        uzanti,
+        yol: join(klasor, `tani_${kimlik}${uzanti}`),
+        yeniAdYol: join(klasor, `tani_${kimlik}_yeniad${uzanti}`),
+        tmpYol: join(klasor, `tani_${kimlik}_hedef${uzanti}.tmp`),
+        hedefYol: join(klasor, `tani_${kimlik}_hedef${uzanti}`)
+      })
     }
   }
   return { kimlik, taniKlasoru, altKlasor, dosyalar }
@@ -69,6 +79,11 @@ export function taniUzerineYazmaIcerigi(dosya: TaniDosyasi, kimlik: string): str
   return (
     JSON.stringify({ tani: 'üzerine yazma', kimlik, konum: dosya.konum, uzanti: uzantiEtiketi(dosya.uzanti), dolgu: 'ÇĞİÖŞÜ'.repeat(4) + 'x'.repeat(40) }) + '\n'
   )
+}
+
+// F0-35: .tmp dosyasına yazılan içerik; ad değiştirmeden sonra hedef dosyada aranır.
+export function taniTmpIcerigi(dosya: TaniDosyasi, kimlik: string): string {
+  return JSON.stringify({ tani: '.tmp ad değiştirme', kimlik, konum: dosya.konum, uzanti: uzantiEtiketi(dosya.uzanti), not: 'ğüşiöç' }) + '\n'
 }
 
 function hataMetni(e: unknown): string {
@@ -156,12 +171,72 @@ export async function taniUzerineYazma(calisma: TaniCalismasi): Promise<TestSonu
   return satirlar
 }
 
-// Sıra: yazma (12), okuyup karşılaştırma (12), üzerine yazma (12).
+async function icerigiDogrula(yol: string, beklenen: string): Promise<void> {
+  const okunan = await readFile(yol, 'utf8')
+  if (okunan !== beklenen) {
+    throw new Error(`İçerik farklı (beklenen ${Buffer.byteLength(beklenen)} bayt, okunan ${Buffer.byteLength(okunan)} bayt).`)
+  }
+}
+
+// Eski adın gerçekten gittiğini kontrol eder.
+async function eskiAdYok(yol: string): Promise<void> {
+  try {
+    await access(yol)
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return
+    throw e
+  }
+  throw new Error('Eski ad hâlâ duruyor.')
+}
+
+// İşlem 4a (F0-35): dosyanın adı aynı uzantıyla yeni bir ada çevrilir; yeni adla okunup üzerine yazılan
+// içerikle karşılaştırılır, eski adın kalmadığı kontrol edilir. 12 satır döner.
+export async function taniAdDegistirme(calisma: TaniCalismasi): Promise<TestSonucu[]> {
+  const satirlar: TestSonucu[] = []
+  for (const dosya of calisma.dosyalar) {
+    const ad = taniSatirAdi(dosya.konum, dosya.uzanti, 'ad değiştirme')
+    satirlar.push(
+      await dene(ad, async () => {
+        await rename(dosya.yol, dosya.yeniAdYol)
+        await icerigiDogrula(dosya.yeniAdYol, taniUzerineYazmaIcerigi(dosya, calisma.kimlik))
+        await eskiAdYok(dosya.yol)
+      })
+    )
+  }
+  return satirlar
+}
+
+// İşlem 4b (F0-35): .tmp uzantılı bir dosya yazılır, adı hedef uzantıya çevrilir; hedef okunup
+// karşılaştırılır, .tmp dosyasının kalmadığı kontrol edilir. 12 satır döner.
+export async function taniTmpAdDegistirme(calisma: TaniCalismasi): Promise<TestSonucu[]> {
+  const satirlar: TestSonucu[] = []
+  for (const dosya of calisma.dosyalar) {
+    const ad = taniSatirAdi(dosya.konum, dosya.uzanti, ".tmp'den ad değiştirme")
+    satirlar.push(
+      await dene(ad, async () => {
+        const icerik = taniTmpIcerigi(dosya, calisma.kimlik)
+        try {
+          await writeFile(dosya.tmpYol, icerik, 'utf8')
+        } catch (e) {
+          throw new Error(`.tmp dosyası yazılamadı: ${hataMetni(e)}`)
+        }
+        await rename(dosya.tmpYol, dosya.hedefYol)
+        await icerigiDogrula(dosya.hedefYol, icerik)
+        await eskiAdYok(dosya.tmpYol)
+      })
+    )
+  }
+  return satirlar
+}
+
+// Sıra: yazma (12), okuyup karşılaştırma (12), üzerine yazma (12), ad değiştirme (12), .tmp'den ad değiştirme (12).
 export async function taniTesti(testKlasoru: string, kimlik: string = yeniKimlik()): Promise<TestSonucu[]> {
   const calisma = taniPlani(testKlasoru, kimlik)
   return [
     ...(await taniYeniDosyaYazma(calisma)),
     ...(await taniOkuyupKarsilastirma(calisma)),
-    ...(await taniUzerineYazma(calisma))
+    ...(await taniUzerineYazma(calisma)),
+    ...(await taniAdDegistirme(calisma)),
+    ...(await taniTmpAdDegistirme(calisma))
   ]
 }
