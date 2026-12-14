@@ -1,9 +1,10 @@
 import { spawn } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, net } from 'electron'
 import {
   AD_DEGISTIRME_KANALI,
+  DURUM_DOSYASI_ELECTRON_KANALI,
   DURUM_DOSYASI_KANALI,
   ESZAMANLI_YAZMA_KANALI,
   KILIT_KANALI,
@@ -22,7 +23,7 @@ import {
 } from '../kopru'
 import { KILIT_SURE_ASIMI_TEST_ADI, kilitSureAsimiTesti } from './kilitSureAsimiTesti'
 import { eszamanliYazmaTesti } from './eszamanliYazmaTesti'
-import { durumDosyasiTesti } from './durumDosyasi'
+import { DURUM_ADRESI, DURUM_DOSYASI_ELECTRON_TEST_ADI, DURUM_ZAMAN_ASIMI_MS, durumDosyasiTesti } from './durumDosyasi'
 import { OZET_OKUMA_TEST_ADI, ozetOkuma } from './ozetOkuma'
 import { OZET_URETIMI_TEST_ADI, ozetUretimi } from './ozetUretimi'
 import { SURUM_KONTROLU_TEST_ADI, surumKontrolu } from './surumKontrolu'
@@ -112,6 +113,11 @@ ipcMain.handle(OZET_OKUMA_KANALI, async (): Promise<TestSonucu> => {
 
 // F0-15: Durum dosyası testi. Ağ klasörüne bağlı değildir; hata fırlatmaz.
 ipcMain.handle(DURUM_DOSYASI_KANALI, async (): Promise<TestSonucu> => durumDosyasiTesti())
+
+// F0-39: Aynı okuma Electron'un ağ işleviyle (net.fetch); Windows ara sunucu ayarı kullanılır.
+ipcMain.handle(DURUM_DOSYASI_ELECTRON_KANALI, async (): Promise<TestSonucu> =>
+  durumDosyasiTesti(DURUM_ADRESI, DURUM_ZAMAN_ASIMI_MS, (adres, ayar) => net.fetch(adres, ayar), DURUM_DOSYASI_ELECTRON_TEST_ADI)
+)
 
 // F0-16: Sürüm kontrolü. Çalışan sürüm package.json sürümüdür (app.getVersion).
 ipcMain.handle(SURUM_KONTROLU_KANALI, async (): Promise<TestSonucu> => {

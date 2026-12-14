@@ -16,6 +16,8 @@ export const OZET_URETIMI_KANALI = 'faz0:ozet-uretimi'
 export const OZET_OKUMA_KANALI = 'faz0:ozet-okuma'
 // F0-15: Durum dosyası testi (internete bağlanılan tek istisna).
 export const DURUM_DOSYASI_KANALI = 'faz0:durum-dosyasi'
+// F0-39: Durum dosyası Electron'un ağ işleviyle (Windows ara sunucu ayarını kullanır).
+export const DURUM_DOSYASI_ELECTRON_KANALI = 'faz0:durum-dosyasi-electron'
 // F0-16: Sürüm kontrolü.
 export const SURUM_KONTROLU_KANALI = 'faz0:surum-kontrolu'
 // F0-17: Yeni sürüm kopyalama.
@@ -43,6 +45,7 @@ export interface Faz0Kopru {
   ozetUretimi: () => Promise<TestSonucu>
   ozetOkuma: () => Promise<TestSonucu>
   durumDosyasiTesti: () => Promise<TestSonucu>
+  durumDosyasiElectronTesti: () => Promise<TestSonucu>
   surumKontrolu: () => Promise<TestSonucu>
   yeniSurumuKopyala: () => Promise<TestSonucu>
   surumeGecis: () => Promise<TestSonucu>
