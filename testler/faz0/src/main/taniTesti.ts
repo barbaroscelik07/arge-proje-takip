@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import type { TestSonucu } from '../kopru'
 
-// F0-32, F0-33: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
+// F0-32 – F0-34: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
 // ağ klasöründe faz0_test\tani\ alt klasörüne yazar. Her deneme sonuç listesinde tek satırdır:
 // "Tanı · <konum> · <uzantı> · <işlem> | Geçti/Kaldı | süre | hata". Bir deneme başarısız olsa da
 // test sonraki satıra geçer. Şirkette ad değiştirme çalışmadığı için dosyalar doğrudan yazılır
@@ -61,6 +61,14 @@ export function taniPlani(testKlasoru: string, kimlik: string): TaniCalismasi {
 // Dosyaya yazılan içerik; F0-33 geri okuyup bununla karşılaştırır.
 export function taniIcerigi(dosya: TaniDosyasi, kimlik: string): string {
   return JSON.stringify({ tani: 'yeni dosya yazma', kimlik, konum: dosya.konum, uzanti: uzantiEtiketi(dosya.uzanti), not: 'ğüşiöç' }) + '\n'
+}
+
+// F0-34: Üzerine yazılan içerik. Bilerek farklı ve daha uzundur; eski içeriğin bir kısmı dosyada
+// kalırsa da karşılaştırma bunu yakalar.
+export function taniUzerineYazmaIcerigi(dosya: TaniDosyasi, kimlik: string): string {
+  return (
+    JSON.stringify({ tani: 'üzerine yazma', kimlik, konum: dosya.konum, uzanti: uzantiEtiketi(dosya.uzanti), dolgu: 'ÇĞİÖŞÜ'.repeat(4) + 'x'.repeat(40) }) + '\n'
+  )
 }
 
 function hataMetni(e: unknown): string {
@@ -128,7 +136,32 @@ export async function taniOkuyupKarsilastirma(calisma: TaniCalismasi): Promise<T
   return satirlar
 }
 
+// İşlem 3 (F0-34): aynı dosyaya farklı içerik yazılır (dosya açılıp kısaltılarak yeniden yazılır),
+// geri okunup yeni içerikle karşılaştırılır. 12 satır döner.
+export async function taniUzerineYazma(calisma: TaniCalismasi): Promise<TestSonucu[]> {
+  const satirlar: TestSonucu[] = []
+  for (const dosya of calisma.dosyalar) {
+    const ad = taniSatirAdi(dosya.konum, dosya.uzanti, 'üzerine yazma')
+    satirlar.push(
+      await dene(ad, async () => {
+        const yeni = taniUzerineYazmaIcerigi(dosya, calisma.kimlik)
+        await writeFile(dosya.yol, yeni, 'utf8')
+        const okunan = await readFile(dosya.yol, 'utf8')
+        if (okunan !== yeni) {
+          throw new Error(`İçerik farklı (yazılan ${Buffer.byteLength(yeni)} bayt, okunan ${Buffer.byteLength(okunan)} bayt).`)
+        }
+      })
+    )
+  }
+  return satirlar
+}
+
+// Sıra: yazma (12), okuyup karşılaştırma (12), üzerine yazma (12).
 export async function taniTesti(testKlasoru: string, kimlik: string = yeniKimlik()): Promise<TestSonucu[]> {
   const calisma = taniPlani(testKlasoru, kimlik)
-  return [...(await taniYeniDosyaYazma(calisma)), ...(await taniOkuyupKarsilastirma(calisma))]
+  return [
+    ...(await taniYeniDosyaYazma(calisma)),
+    ...(await taniOkuyupKarsilastirma(calisma)),
+    ...(await taniUzerineYazma(calisma))
+  ]
 }
