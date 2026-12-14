@@ -9,6 +9,7 @@ import {
   KILIT_KANALI,
   KILIT_SURE_ASIMI_KANALI,
   KLASOR_SEC_KANALI,
+  MILESTONE_TESTI_KANALI,
   OKUMA_YAZMA_KANALI,
   OZET_OKUMA_KANALI,
   OZET_URETIMI_KANALI,
@@ -26,6 +27,7 @@ import { OZET_URETIMI_TEST_ADI, ozetUretimi } from './ozetUretimi'
 import { SURUM_KONTROLU_TEST_ADI, surumKontrolu } from './surumKontrolu'
 import { KURULUM_KOKU_WINDOWS, SURUM_KOPYALAMA_TEST_ADI, yeniSurumuKopyala } from './surumKopyalama'
 import { acilistaYeniSurumeGec, surumeGecisTesti, type GecisIslemleri } from './surumeGecis'
+import { milestoneTesti } from './milestoneTesti'
 import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
 import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
 import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
@@ -156,6 +158,19 @@ const gecisIslemleri: GecisIslemleri = {
 
 // Yol 1: kopyalamadan sonra test sırasında.
 ipcMain.handle(SURUME_GECIS_KANALI, async (): Promise<TestSonucu> => surumeGecisTesti(kurulumKoku, app.getVersion(), exeAdi, gecisIslemleri))
+
+// F0-20: MILESTONE testi. Kullanıcı xlsx dosyasını seçer; çıktı C:\ARGE_Takip\faz0_cikti\ klasörüne yazılır.
+ipcMain.handle(MILESTONE_TESTI_KANALI, async (olay): Promise<TestSonucu | null> => {
+  const pencere = BrowserWindow.fromWebContents(olay.sender)
+  const secenekler = {
+    title: 'MILESTONE.xlsx dosyasını seçin',
+    properties: ['openFile' as const],
+    filters: [{ name: 'Excel dosyası', extensions: ['xlsx'] }]
+  }
+  const secim = pencere ? await dialog.showOpenDialog(pencere, secenekler) : await dialog.showOpenDialog(secenekler)
+  if (secim.canceled || secim.filePaths.length === 0) return null
+  return milestoneTesti(secim.filePaths[0], kurulumKoku)
+})
 
 app.whenReady().then(async () => {
   // Yol 2: eski sürüm açıldıysa pencere açılmadan yeni sürüme geçilir. Kontrol hata verirse program normal açılır.
