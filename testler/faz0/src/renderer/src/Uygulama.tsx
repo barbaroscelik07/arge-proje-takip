@@ -2,7 +2,7 @@
 // F0-05: Sürüm numarası paket ayarlarından okunur; imza tek satırda ve büyük harfe çevrilmeden görünür.
 // F0-06: Açılışta ağ klasörünün yolu sorulur; yol seçilmeden test ekranı açılmaz.
 // F0-07: Test ekranında sonuç listesi var.
-// F0-08 – F0-10: Klasör seçilince testler sırayla çalışır; her sonuç listeye eklenir.
+// F0-08 – F0-11: Klasör seçilince testler sırayla çalışır; her sonuç listeye eklenir.
 import { useState } from 'react'
 import { version } from '../../../package.json'
 import type { TestSonucu } from '../../kopru'
@@ -63,7 +63,12 @@ export function Uygulama(): JSX.Element {
 
   async function klasorSecildi(yol: string): Promise<void> {
     setTestKlasoru(yol)
-    for (const test of [window.faz0.okumaYazmaTesti, window.faz0.adDegistirmeTesti, window.faz0.kilitTesti]) {
+    for (const test of [
+      window.faz0.okumaYazmaTesti,
+      window.faz0.adDegistirmeTesti,
+      window.faz0.kilitTesti,
+      window.faz0.kilitSureAsimiTesti
+    ]) {
       const sonuc = await test()
       setSonuclar((onceki) => [...onceki, sonuc])
     }

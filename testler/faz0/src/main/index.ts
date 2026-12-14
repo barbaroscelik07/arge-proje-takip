@@ -1,6 +1,15 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import { AD_DEGISTIRME_KANALI, KILIT_KANALI, KLASOR_SEC_KANALI, OKUMA_YAZMA_KANALI, type KlasorSecimSonucu, type TestSonucu } from '../kopru'
+import {
+  AD_DEGISTIRME_KANALI,
+  KILIT_KANALI,
+  KILIT_SURE_ASIMI_KANALI,
+  KLASOR_SEC_KANALI,
+  OKUMA_YAZMA_KANALI,
+  type KlasorSecimSonucu,
+  type TestSonucu
+} from '../kopru'
+import { KILIT_SURE_ASIMI_TEST_ADI, kilitSureAsimiTesti } from './kilitSureAsimiTesti'
 import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
 import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
 import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
@@ -52,6 +61,14 @@ ipcMain.handle(KILIT_KANALI, async (): Promise<TestSonucu> => {
     return { ad: KILIT_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
   }
   return kilitTesti(seciliTestKlasoru)
+})
+
+// F0-11: Kilit süre aşımı testi.
+ipcMain.handle(KILIT_SURE_ASIMI_KANALI, async (): Promise<TestSonucu> => {
+  if (seciliTestKlasoru === null) {
+    return { ad: KILIT_SURE_ASIMI_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
+  }
+  return kilitSureAsimiTesti(seciliTestKlasoru)
 })
 
 function pencereAc(): void {
