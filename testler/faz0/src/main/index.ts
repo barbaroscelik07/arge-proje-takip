@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
@@ -13,6 +14,7 @@ import {
   OZET_URETIMI_KANALI,
   SURUM_KONTROLU_KANALI,
   SURUM_KOPYALAMA_KANALI,
+  SURUME_GECIS_KANALI,
   type KlasorSecimSonucu,
   type TestSonucu
 } from '../kopru'
@@ -23,6 +25,7 @@ import { OZET_OKUMA_TEST_ADI, ozetOkuma } from './ozetOkuma'
 import { OZET_URETIMI_TEST_ADI, ozetUretimi } from './ozetUretimi'
 import { SURUM_KONTROLU_TEST_ADI, surumKontrolu } from './surumKontrolu'
 import { KURULUM_KOKU_WINDOWS, SURUM_KOPYALAMA_TEST_ADI, yeniSurumuKopyala } from './surumKopyalama'
+import { acilistaYeniSurumeGec, surumeGecisTesti, type GecisIslemleri } from './surumeGecis'
 import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
 import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
 import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
@@ -143,7 +146,24 @@ function pencereAc(): void {
   }
 }
 
-app.whenReady().then(() => {
+// F0-18: Sürüme geçiş. Yeni sürüm ayrı bir işlem olarak başlatılır (bu programdan bağımsız kalır),
+// sonra bu program kapanır. Program adı electron-builder productName'dir; Linux adı yalnızca geliştirme için.
+const exeAdi = process.platform === 'win32' ? 'ARGE Faz 0 Test.exe' : 'arge-faz0-test'
+const gecisIslemleri: GecisIslemleri = {
+  baslat: (exe, klasor) => spawn(exe, [], { cwd: klasor, detached: true, stdio: 'ignore' }).unref(),
+  kapat: () => app.quit()
+}
+
+// Yol 1: kopyalamadan sonra test sırasında.
+ipcMain.handle(SURUME_GECIS_KANALI, async (): Promise<TestSonucu> => surumeGecisTesti(kurulumKoku, app.getVersion(), exeAdi, gecisIslemleri))
+
+app.whenReady().then(async () => {
+  // Yol 2: eski sürüm açıldıysa pencere açılmadan yeni sürüme geçilir. Kontrol hata verirse program normal açılır.
+  try {
+    if (await acilistaYeniSurumeGec(kurulumKoku, app.getVersion(), exeAdi, gecisIslemleri)) return
+  } catch {
+    // Yeni sürüm aranamadıysa bu sürümle devam edilir.
+  }
   pencereAc()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) pencereAc()
