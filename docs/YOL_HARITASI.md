@@ -71,7 +71,7 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 
 **MILESTONE testi**
 
-- [d] **F0-18a** · KP · PR #19 · Ret 0 · `test.yml`'e `testler/faz0_milestone/` için ayrı bir Windows işi eklenir: Node 22 ile `npm ci` ve `npm test`. Klasörde `package.json` yoksa iş atlanır. — *Bitti:* Bu adımın PR'ında Actions yeşil; yeni iş, klasörde `package.json` olmadığı için atlanmış görünüyor. (14.12.2026 eklendi, RAP-1 sapması; Barbaros onayı.)
+- [x] **F0-18a** · KP · PR #19 · Ret 0 · `test.yml`'e `testler/faz0_milestone/` için ayrı bir Windows işi eklenir: Node 22 ile `npm ci` ve `npm test`. Klasörde `package.json` yoksa iş atlanır. — *Bitti:* Bu adımın PR'ında Actions yeşil; yeni iş, klasörde `package.json` olmadığı için atlanmış görünüyor. (14.12.2026 eklendi, RAP-1 sapması; Barbaros onayı.)
 - [ ] **F0-19** · RAP · PR — · Ret 0 · xlsx dosyasında bir sayfanın belirli hücrelerine XML düzeyinde değer yazan ve sonucu yeni bir dosyaya kaydeden işlev. Dosya bir kütüphaneyle baştan kaydedilmez. İşlev, testi ve `package.json` dosyası `testler/faz0_milestone/` klasöründedir; `ortak/raporlar/` kullanılmaz. — *Bitti:* Testte, içinde çizim şekli bulunan uydurma bir xlsx ile hücre değerleri değişiyor, çizim dosyaları bayt bayt aynı kalıyor. Bu adımın PR'ında Actions'taki `testler/faz0_milestone/` işi çalışmış (atlanmamış) ve geçmiş.
 - [ ] **F0-20** · KP · PR — · Ret 0 · Test programına "MILESTONE testi" düğmesi: kullanıcı MILESTONE.xlsx dosyasını seçer; `testler/faz0_milestone/` klasöründeki F0-19 işlevi B3 hücresine "ÜRÜN ADI:" ve birkaç değer hücresine deneme değeri yazar; çıktı `C:\ARGE_Takip\faz0_cikti\` klasörüne kaydedilir, seçilen dosyaya dokunulmaz. — *Bitti:* Uydurma xlsx ile düğme çıktı dosyasını doğru yere üretiyor.
 

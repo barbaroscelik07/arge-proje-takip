@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 · Mimar
+**Son güncelleme:** 14.12.2026 13:24 · Denetleme
 
 ## Durum
 
@@ -17,6 +17,7 @@
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
   - (BT-003, BT-004, 14.12.2026) Kısaltılmış mesaj akışı, `[d]` (denetimde) işareti, geliştirme araçları kuralı ve internete bağlanmama kuralı talimat dosyalarına ve denetim listesine (A7, F5) işlendi.
 - F0-01 birleşti (PR #1, squash, 14.12.2026). `testler/faz0/` altında Electron + React + TypeScript iskeleti var.
+- F0-18a birleşti (PR #19, squash, 14.12.2026). `test.yml`'de iki yeni iş var: "Faz 0 milestone klasörü var mı" (Ubuntu'da `testler/faz0_milestone/package.json` var mı diye bakar) ve "Faz 0 milestone işlevi (Windows)" (Node 22, `npm ci`, `npm test`; dosya yoksa atlanır). Bu PR'da yeni iş atlandı, diğer işler yeşil (78/78). Doğrulanmadı: `package.json` varken işin çalışması (ilk kez F0-19'un PR'ında).
 - F0-18 birleşti (PR #18, squash, 14.12.2026). Sürüme geçiş iki yoldan çalışıyor. Yol 1: klasör seçilince kopyalamadan sonra "Sürüme geçiş" testi `C:\ARGE_Takip\` altındaki en yeni tamamlanmış `v<sürüm>` klasörünü buluyor; listede "v0.0.2 başlatılıyor; bu program 3 saniye içinde kapanacak" yazıyor, 3 saniye sonra yeni sürüm ayrı işlem olarak başlatılıyor ve program kapanıyor. Yol 2: eski sürüm açılınca pencere açılmadan aynı arama yapılıyor ve yeni sürüme geçiliyor; arama hata verirse program normal açılıyor. Yarım kopyalar (`.kopyalaniyor_`), exe'siz klasörler ve sürüm adı taşımayan klasörler atlanıyor; yeni sürüm kendinden yenisini bulmadığı için döngü yok. Windows testleri 78/78 geçti. Doğrulanmadı: Windows'ta gerçek geçiş (yeni exe'nin başlatılması, eskisinin kapanması, Windows Defender ya da kurumsal kısıtlamalar; F0-28); yeni sürüm başlatılamazsa eski program bunu bildirmeden kapanır, ikinci açılışta aynısı tekrar eder; portable EXE ile geçiş denenmedi (F0-25).
 - F0-17 birleşti (PR #17, squash, 14.12.2026). Klasör seçilince test sırasının sonunda, ağdaki sürüm çalışan sürümden yeniyse `faz0_test\surum\` klasörü `C:\ARGE_Takip\v<sürüm>\` klasörüne kopyalanıyor. Kopya önce `v<sürüm>.kopyalaniyor_<kimlik>` adına yapılıp bitince asıl ada çevriliyor; sonra kaynakla dosya listesi, boyut ve SHA-256 özeti karşılaştırılıyor. Klasör zaten varsa yeniden kopyalanmıyor, yalnızca aynı olduğu kontrol ediliyor. Kopyalama süresince `.asar` desteği geçici olarak kapatılıyor. Windows testleri 72/72 geçti. Doğrulanmadı: Windows'ta `C:\ARGE_Takip\` altına yazma izni ve gerçek ağ klasöründen kopyalama süresi; paketlenmiş Windows programında kopyalama; `.asar` desteği kapalıyken aynı anda çalışan başka bir testin etkilenmesi.
 - F0-16 birleşti (PR #16, squash, 14.12.2026). Klasör seçilince test sırasının sonunda `faz0_test\surum\surum.json` okunuyor ve çalışan sürümle karşılaştırılıyor; listede "çalışan: x, ağdaki: y" ve durum (ağdaki sürüm eski / sürüm aynı / yeni sürüm var) görünüyor. Dosya yoksa test "ağda sürüm yok" ile kalıyor. Windows testleri 66/66 geçti. Doğrulanmadı: paketlenmiş Windows programında çalışan sürümün `package.json` sürümüne eşit okunması (F0-24); gerçek ağ klasöründe okuma.
@@ -41,6 +42,8 @@
 
 - (Mimar, 13:16) RAP-1 sapması çözüldü: yeni adım F0-18a (KP, `test.yml`'e `testler/faz0_milestone/` işi) eklendi; F0-19 ve F0-20 güncellendi; Barbaros onayladı (KARARLAR.md). Sıra: F0-18a (MIM-7 ile KP'ye verildi) → F0-19 (RAP; MIM-8 ile bekletiliyor, F0-18a birleşince Denetleme RAP'a verir) → F0-20.
 
+- (Denetleme, 13:24) F0-18a birleşti (PR #19). Sıradaki adım F0-19 (RAP); DEN-21 ile Raporlama ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -62,6 +65,7 @@
 - (F0-16) F0-17 için `surumKontroluYap(testKlasoru, app.getVersion())` işlevi `{ durum, agdaki, calisan }` döndürüyor; `durum === 'yeni'` ise kopyalama yapılır. Kaynak klasör: `faz0_test\surum\`. Şirket denemesinde bu testin geçmesi için ağ klasörüne `faz0_test\surum\` altında açılmış bir sürüm konmalı; yoksa test "ağda sürüm yok" ile kalır.
 - (F0-17) F0-18 sürüm klasörlerini `C:\ARGE_Takip\v<sürüm>\` adlarıyla bulabilir. `.kopyalaniyor_` ile biten klasörler yarım kopyadır, başlatılmamalıdır. Exe adı derlemede `ARGE Faz 0 Test.exe` (electron-builder `productName`). Sürüm klasörü ve `.asar` notu `src/main/index.ts` dosyasında.
 - (F0-18) F0-28 için akış: v0.0.2 zip'i ağdaki `faz0_test\surum\` klasörüne açılır, v0.0.1 başlatılır ve klasör seçilir. Kopyalama ve geçiş listede görünür, 3 saniye sonra v0.0.2 açılır. v0.0.1 yeniden açılınca pencere görünmeden v0.0.2 açılmalıdır. Geçiş beklemesi `GECIS_BEKLEMESI_MS` (3 sn, `src/main/surumeGecis.ts`), exe adı `src/main/index.ts` dosyasında.
+- (F0-18a) F0-19 (RAP): `testler/faz0_milestone/` klasörüne `package.json`, `package-lock.json` ve bir `test` betiği konunca "Faz 0 milestone işlevi (Windows)" işi kendiliğinden çalışır; `package-lock.json` yoksa iş hata verir (npm önbelleği onu arıyor). İş, `faz0` işinden bağımsızdır.
 - (F0-04) Portable EXE adı `arge-faz0-test-<sürüm>-portable.exe`. electron-builder portable hedefi için NSIS aracını derlemede indiriyor (geliştirme aracı, programa girmiyor). F0-21'de Release'te iki dosya beklenir.
 - Taslak PR hazır yapma: ajan oturumu `POST /repos/<repo>/pulls/<n>/ccr/ready_for_review` kullanmalı (GraphQL kapalı, REST `draft:false` işe yaramıyor).
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
