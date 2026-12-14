@@ -61,9 +61,9 @@ Bu işaretlerden biri görülürse işi durdurursun, kod yazmaya devam etmezsin 
 1. Testleri yerelde çalıştır, sonra PR'ı aç. RET düzeltmesiyse aynı PR'a commit et.
 2. PR açıklamasını aşağıdaki şablona göre doldur ya da güncelle.
 3. `docs/YOL_HARITASI.md` dosyasında adımının satırına PR numarasını yaz (`PR #<no>`) ve işaretini `[d]` yap; ayrı bir commit ile doğrudan `main` dalına gönder.
-4. Denetleme ajanına mesaj yaz: PR numarası ve bağlantısı, adım kodu, ilk denetim mi yoksa RET sonrası yeniden denetim mi olduğu.
+4. Denetleme ajanına mesaj yaz. Mesajın gövdesi, `docs/DENETIM.md` dosyasının başındaki sabit başlatma mesajıdır; `#<PR numarası>` alanını doldurursun ve altına adım kodunu ve ilk denetim mi yoksa RET sonrası yeniden denetim mi olduğunu eklersin. Barbaros yalnızca bu mesajı yeni bir sohbete yapıştırır; ayrıca başlatma mesajı yapıştırmaz.
 5. `docs/MESAJLAR.md` dosyasındaki KP satırını güncelle.
-6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda mesajı yeni bir Denetleme ajanı oturumuna yapıştırmasını istersin.
+6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda şunu yazarsın: "Bu mesajı yeni bir sohbete yapıştırın; bu sohbet PR #<no> için Denetleme ajanı olur. Önceki Denetleme sohbetlerini kullanmayın."
 
 `docs/DEVIR.md` ve `docs/KARARLAR.md` dosyalarına yazmazsın. Devir notunu ve karar önerini PR açıklamasına yazarsın; Denetleme ajanı PR'ı birleştirirken bunları ilgili dosyalara taşır.
 

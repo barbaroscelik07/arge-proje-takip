@@ -91,7 +91,7 @@ Koşullardan biri sağlanmıyorsa birleştirmezsin. Testler kaldıysa ya da çal
    - Barbaros: Ona yanıtında yapacaklarını yazarsın.
    - Mimar ya da fazda kodlama veya sürüm adımı kalmadıysa: Mimar'a "fazın kodlama adımları bitti" mesajı yazarsın.
 5. Belge değişikliklerini doğrudan `main` dalına commit edip gönder. `docs/MESAJLAR.md` dosyasındaki DEN satırını güncelle.
-6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda mesajı hangi ajanın sohbetine yapıştıracağını ve başlamak için "KODLA" yazmasını istersin.
+6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda mesajı hangi ajanın mevcut sohbetine yapıştıracağını ve başlamak için "KODLA" yazmasını istersin. Bu Denetleme sohbetinin işinin bittiğini, sonraki PR için yeni bir sohbet açılacağını da yazarsın.
 
 **RET verdiysen:**
 
@@ -143,5 +143,6 @@ Başka bir ajana yazdığın her mesaj, Barbaros'un kopyalayabilmesi için bir k
 - `<NO>`, `docs/MESAJLAR.md` dosyasındaki DEN numarasının bir fazlasıdır. Mesajı yazdıktan sonra numarayı ve tarihi güncellersin.
 - Alıcı: ONAY sonrası sıradaki adımın sorumlusu (ya da Mimar); ilk RET'te kodlama ajanı; ikinci RET'te, sapma işaretinde ve başarısız sürüm isteğinde Mimar.
 - Sıradaki adımı verirken mesajda adım kodu ve adı, "Bitti" koşulu ve açılacak dalın adı bulunur.
+- Kodlama ajanının sohbeti adımlar boyunca aynı kalır; adım ve RET mesajlarını Barbaros o ajanın mevcut sohbetine yapıştırır.
 - RET mesajında PR numarası ve bağlantısı, adım kodu, kaçıncı RET olduğu ve en fazla üç cümlelik gerekçe bulunur.
 - Barbaros'a sohbette yazdığın yanıtlar başlık taşımaz; her biri "**Sizden beklenen:**" satırıyla biter.

@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 (Mimar, Barbaros'un isteğiyle)
+
+- Denetleme sohbetlerinin karışmaması için: Kodlama ajanının Denetleme ajanına yazdığı mesajın gövdesi, `docs/DENETIM.md` başındaki sabit başlatma mesajıdır (PR numarası doldurulmuş). Barbaros her PR için yalnızca bu mesajı yeni bir sohbete yapıştırır; ayrıca şablon yapıştırmaz. Bir PR için tek Denetleme sohbeti açılır; bir Denetleme sohbeti ikinci PR için kullanılmaz. Kodlama ajanlarının sohbetleri adımlar boyunca aynı kalır.
+
 ## 14.12.2026 (Mimar, BT-005 üzerine)
 
 - `ajanlar/koordinator.md` kaldırıldı. Koordinatör'ün işleri şöyle dağıtıldı:
