@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto'
-import { access, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import type { TestSonucu } from '../kopru'
 
-// F0-32 – F0-36: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
+// F0-32 – F0-37: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
 // ağ klasöründe faz0_test\tani\ alt klasörüne yazar. Her deneme sonuç listesinde tek satırdır:
 // "Tanı · <konum> · <uzantı> · <işlem> | Geçti/Kaldı | süre | hata". Bir deneme başarısız olsa da
 // test sonraki satıra geçer. Şirkette ad değiştirme çalışmadığı için dosyalar doğrudan yazılır
@@ -229,9 +229,69 @@ export async function taniTmpAdDegistirme(calisma: TaniCalismasi): Promise<TestS
   return satirlar
 }
 
-// İşlem 5 (F0-36): her dosyanın dört olası yolu (eski ad, yeni ad, .tmp, hedef) silinir; sonra hiçbirinin
+// F0-37: revizyon numaralı dosya yöntemi (TASARIM "WebDAV kararları" 2). Yalnızca yeni alt klasörde,
+// her uzantı için bir satır. Dosya adı: tani_<kimlik>_rev_r<no><uzantı>.
+export const TANI_REVIZYON_SAYISI = 3
+
+export function taniRevizyonYolu(calisma: TaniCalismasi, uzanti: TaniUzantisi, no: number): string {
+  return join(calisma.altKlasor, `tani_${calisma.kimlik}_rev_r${no}${uzanti}`)
+}
+
+export function taniRevizyonIcerigi(uzanti: TaniUzantisi, kimlik: string, no: number): string {
+  return JSON.stringify({ tani: 'revizyon numaralı dosya', kimlik, uzanti: uzantiEtiketi(uzanti), revizyon: no, not: 'ğüşiöç' }) + '\n'
+}
+
+// Klasördeki bu uzantıya ait revizyon dosyalarını numaralarıyla döndürür (küçükten büyüğe).
+async function revizyonDosyalari(calisma: TaniCalismasi, uzanti: TaniUzantisi): Promise<{ no: number; ad: string }[]> {
+  const kalip = new RegExp(`^tani_${calisma.kimlik}_rev_r(\\d+)${uzanti.replace(/\./g, '\\.')}$`)
+  const bulunan: { no: number; ad: string }[] = []
+  for (const ad of await readdir(calisma.altKlasor)) {
+    const eslesme = kalip.exec(ad)
+    if (eslesme) bulunan.push({ no: Number(eslesme[1]), ad })
+  }
+  return bulunan.sort((a, b) => a.no - b.no)
+}
+
+// İşlem 5 (F0-37): her uzantı için aynı kayıt r1, r2, r3 olarak ayrı dosyalara yazılır; klasörde en yüksek
+// numaralı dosya bulunup okunur ve r3 içeriğiyle karşılaştırılır; daha düşük numaralılar (r1, r2) silinir ve
+// yalnızca r3'ün kaldığı kontrol edilir. r3 silmede (F0-36) silinir. 6 satır döner.
+export async function taniRevizyon(calisma: TaniCalismasi): Promise<TestSonucu[]> {
+  const satirlar: TestSonucu[] = []
+  for (const uzanti of TANI_UZANTILARI) {
+    const ad = taniSatirAdi('yeni alt klasör', uzanti, 'revizyon numaralı dosya')
+    satirlar.push(
+      await dene(ad, async () => {
+        for (let no = 1; no <= TANI_REVIZYON_SAYISI; no++) {
+          try {
+            await writeFile(taniRevizyonYolu(calisma, uzanti, no), taniRevizyonIcerigi(uzanti, calisma.kimlik, no), 'utf8')
+          } catch (e) {
+            throw new Error(`r${no} yazılamadı: ${hataMetni(e)}`)
+          }
+        }
+        const dosyalar = await revizyonDosyalari(calisma, uzanti)
+        const enYuksek = dosyalar[dosyalar.length - 1]
+        if (!enYuksek) throw new Error('Revizyon dosyası bulunamadı.')
+        if (enYuksek.no !== TANI_REVIZYON_SAYISI) throw new Error(`En yüksek numara r${enYuksek.no} bulundu, r${TANI_REVIZYON_SAYISI} bekleniyordu.`)
+        await icerigiDogrula(join(calisma.altKlasor, enYuksek.ad), taniRevizyonIcerigi(uzanti, calisma.kimlik, TANI_REVIZYON_SAYISI))
+        for (const eski of dosyalar.slice(0, -1)) {
+          try {
+            await unlink(join(calisma.altKlasor, eski.ad))
+          } catch (e) {
+            throw new Error(`r${eski.no} silinemedi: ${hataMetni(e)}`)
+          }
+        }
+        const kalan = (await revizyonDosyalari(calisma, uzanti)).map((d) => d.ad)
+        if (kalan.length !== 1 || kalan[0] !== enYuksek.ad) throw new Error(`Kalan revizyon dosyaları: ${kalan.join(', ') || 'yok'}`)
+      })
+    )
+  }
+  return satirlar
+}
+
+// İşlem 6 (F0-36): her dosyanın dört olası yolu (eski ad, yeni ad, .tmp, hedef) silinir; sonra hiçbirinin
 // kalmadığı kontrol edilir. Önceki işlemler başarılıysa yeni ad ve hedef silinir; ad değiştirme
-// başarısız olduysa eski ad ya da .tmp de silinir. Hiç dosya bulunamazsa satır kalır. 12 satır döner.
+// başarısız olduysa eski ad ya da .tmp de silinir. Yeni alt klasör satırları aynı uzantının revizyon
+// dosyalarını (F0-37: r1–r3) da siler. Hiç dosya bulunamazsa satır kalır. 12 satır döner.
 export async function taniSilme(calisma: TaniCalismasi): Promise<TestSonucu[]> {
   const satirlar: TestSonucu[] = []
   for (const dosya of calisma.dosyalar) {
@@ -239,6 +299,9 @@ export async function taniSilme(calisma: TaniCalismasi): Promise<TestSonucu[]> {
     satirlar.push(
       await dene(ad, async () => {
         const yollar = [dosya.yol, dosya.yeniAdYol, dosya.tmpYol, dosya.hedefYol]
+        if (dosya.konum === 'yeni alt klasör') {
+          for (let no = 1; no <= TANI_REVIZYON_SAYISI; no++) yollar.push(taniRevizyonYolu(calisma, dosya.uzanti, no))
+        }
         const hatalar: string[] = []
         let silinen = 0
         for (const yol of yollar) {
@@ -266,7 +329,8 @@ export async function taniSilme(calisma: TaniCalismasi): Promise<TestSonucu[]> {
   return satirlar
 }
 
-// Sıra: yazma (12), okuyup karşılaştırma (12), üzerine yazma (12), ad değiştirme (12), .tmp'den ad değiştirme (12), silme (12).
+// Sıra: yazma (12), okuyup karşılaştırma (12), üzerine yazma (12), ad değiştirme (12), .tmp'den ad değiştirme (12),
+// revizyon numaralı dosya (6), silme (12). Silme en sonda kalır.
 export async function taniTesti(testKlasoru: string, kimlik: string = yeniKimlik()): Promise<TestSonucu[]> {
   const calisma = taniPlani(testKlasoru, kimlik)
   return [
@@ -275,6 +339,7 @@ export async function taniTesti(testKlasoru: string, kimlik: string = yeniKimlik
     ...(await taniUzerineYazma(calisma)),
     ...(await taniAdDegistirme(calisma)),
     ...(await taniTmpAdDegistirme(calisma)),
+    ...(await taniRevizyon(calisma)),
     ...(await taniSilme(calisma))
   ]
 }
