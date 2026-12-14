@@ -4,7 +4,7 @@ import { basename, join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import type { TestSonucu } from '../kopru'
 
-// F0-32 – F0-37: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
+// F0-32 – F0-38: Tanı testi (BT-009; TASARIM "WebDAV kararları"). Yalnızca "Tanı testi" düğmesiyle çalışır ve
 // ağ klasöründe faz0_test\tani\ alt klasörüne yazar. Her deneme sonuç listesinde tek satırdır:
 // "Tanı · <konum> · <uzantı> · <işlem> | Geçti/Kaldı | süre | hata". Bir deneme başarısız olsa da
 // test sonraki satıra geçer. Şirkette ad değiştirme çalışmadığı için dosyalar doğrudan yazılır
@@ -288,10 +288,75 @@ export async function taniRevizyon(calisma: TaniCalismasi): Promise<TestSonucu[]
   return satirlar
 }
 
-// İşlem 6 (F0-36): her dosyanın dört olası yolu (eski ad, yeni ad, .tmp, hedef) silinir; sonra hiçbirinin
+// F0-38: 100 küçük dosya okuma süresi. .json, .dat ve .txt için ayrı ayrı, yeni alt klasörde.
+// Dosya adı: tani_<kimlik>_kucuk_<001–100><uzantı>.
+export const TANI_KUCUK_DOSYA_SAYISI = 100
+export const TANI_KUCUK_UZANTILARI = ['.json', '.dat', '.txt'] as const
+
+export function taniKucukDosyaYolu(calisma: TaniCalismasi, uzanti: TaniUzantisi, no: number): string {
+  return join(calisma.altKlasor, `tani_${calisma.kimlik}_kucuk_${String(no).padStart(3, '0')}${uzanti}`)
+}
+
+export function taniKucukDosyaIcerigi(uzanti: TaniUzantisi, kimlik: string, no: number): string {
+  return JSON.stringify({ tani: '100 küçük dosya', kimlik, uzanti: uzantiEtiketi(uzanti), no }) + '\n'
+}
+
+// İşlem 6 (F0-38): her uzantı için 100 küçük dosya yazılır, sonra yazılabilenlerin hepsi okunup içerikleri
+// karşılaştırılır. Okuma süresi "bilgi" alanına yazılır. Yazma başarısız olursa hata metninde kaç dosyanın
+// yazılabildiği görünür; yazılabilenler yine okunur. Dosyalar silmede (F0-36) silinir. 3 satır döner.
+export async function taniKucukDosyaOkuma(calisma: TaniCalismasi): Promise<TestSonucu[]> {
+  const satirlar: TestSonucu[] = []
+  for (const uzanti of TANI_KUCUK_UZANTILARI) {
+    const ad = taniSatirAdi('yeni alt klasör', uzanti, `${TANI_KUCUK_DOSYA_SAYISI} küçük dosya okuma`)
+    const baslangic = performance.now()
+    const yazilan: number[] = []
+    let ilkYazmaHatasi: string | undefined
+    for (let no = 1; no <= TANI_KUCUK_DOSYA_SAYISI; no++) {
+      try {
+        await writeFile(taniKucukDosyaYolu(calisma, uzanti, no), taniKucukDosyaIcerigi(uzanti, calisma.kimlik, no), 'utf8')
+        yazilan.push(no)
+      } catch (e) {
+        ilkYazmaHatasi ??= hataMetni(e)
+      }
+    }
+
+    let okunamayan = 0
+    let ilkOkumaHatasi: string | undefined
+    const okumaBaslangic = performance.now()
+    for (const no of yazilan) {
+      try {
+        const okunan = await readFile(taniKucukDosyaYolu(calisma, uzanti, no), 'utf8')
+        if (okunan !== taniKucukDosyaIcerigi(uzanti, calisma.kimlik, no)) throw new Error(`İçerik farklı (dosya ${no}).`)
+      } catch (e) {
+        okunamayan++
+        ilkOkumaHatasi ??= hataMetni(e)
+      }
+    }
+    const okumaMs = performance.now() - okumaBaslangic
+
+    const hatalar: string[] = []
+    if (ilkYazmaHatasi !== undefined) {
+      hatalar.push(`Yazılabilen dosya: ${yazilan.length}/${TANI_KUCUK_DOSYA_SAYISI}. İlk hata: ${ilkYazmaHatasi}`)
+    }
+    if (ilkOkumaHatasi !== undefined) {
+      hatalar.push(`Okunamayan dosya: ${okunamayan}/${yazilan.length}. İlk hata: ${ilkOkumaHatasi}`)
+    }
+    satirlar.push({
+      ad,
+      gecti: hatalar.length === 0,
+      sureMs: performance.now() - baslangic,
+      bilgi: yazilan.length > 0 ? `okuma ${Math.round(okumaMs)} ms (${yazilan.length - okunamayan}/${TANI_KUCUK_DOSYA_SAYISI} dosya)` : undefined,
+      hata: hatalar.length > 0 ? hatalar.join(' ') : undefined
+    })
+  }
+  return satirlar
+}
+
+// İşlem 7 (F0-36): her dosyanın dört olası yolu (eski ad, yeni ad, .tmp, hedef) silinir; sonra hiçbirinin
 // kalmadığı kontrol edilir. Önceki işlemler başarılıysa yeni ad ve hedef silinir; ad değiştirme
 // başarısız olduysa eski ad ya da .tmp de silinir. Yeni alt klasör satırları aynı uzantının revizyon
-// dosyalarını (F0-37: r1–r3) da siler. Hiç dosya bulunamazsa satır kalır. 12 satır döner.
+// dosyalarını (F0-37: r1–r3) ve .json, .dat, .txt için 100 küçük dosyayı (F0-38) da siler. Hiç dosya
+// bulunamazsa satır kalır. 12 satır döner.
 export async function taniSilme(calisma: TaniCalismasi): Promise<TestSonucu[]> {
   const satirlar: TestSonucu[] = []
   for (const dosya of calisma.dosyalar) {
@@ -301,6 +366,9 @@ export async function taniSilme(calisma: TaniCalismasi): Promise<TestSonucu[]> {
         const yollar = [dosya.yol, dosya.yeniAdYol, dosya.tmpYol, dosya.hedefYol]
         if (dosya.konum === 'yeni alt klasör') {
           for (let no = 1; no <= TANI_REVIZYON_SAYISI; no++) yollar.push(taniRevizyonYolu(calisma, dosya.uzanti, no))
+          if ((TANI_KUCUK_UZANTILARI as readonly TaniUzantisi[]).includes(dosya.uzanti)) {
+            for (let no = 1; no <= TANI_KUCUK_DOSYA_SAYISI; no++) yollar.push(taniKucukDosyaYolu(calisma, dosya.uzanti, no))
+          }
         }
         const hatalar: string[] = []
         let silinen = 0
@@ -330,7 +398,7 @@ export async function taniSilme(calisma: TaniCalismasi): Promise<TestSonucu[]> {
 }
 
 // Sıra: yazma (12), okuyup karşılaştırma (12), üzerine yazma (12), ad değiştirme (12), .tmp'den ad değiştirme (12),
-// revizyon numaralı dosya (6), silme (12). Silme en sonda kalır.
+// revizyon numaralı dosya (6), 100 küçük dosya okuma (3), silme (12). Silme en sonda kalır.
 export async function taniTesti(testKlasoru: string, kimlik: string = yeniKimlik()): Promise<TestSonucu[]> {
   const calisma = taniPlani(testKlasoru, kimlik)
   return [
@@ -340,6 +408,7 @@ export async function taniTesti(testKlasoru: string, kimlik: string = yeniKimlik
     ...(await taniAdDegistirme(calisma)),
     ...(await taniTmpAdDegistirme(calisma)),
     ...(await taniRevizyon(calisma)),
+    ...(await taniKucukDosyaOkuma(calisma)),
     ...(await taniSilme(calisma))
   ]
 }
