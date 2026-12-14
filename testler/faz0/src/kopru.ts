@@ -12,6 +12,8 @@ export const KILIT_SURE_ASIMI_KANALI = 'faz0:kilit-sure-asimi'
 export const ESZAMANLI_YAZMA_KANALI = 'faz0:eszamanli-yazma'
 // F0-13: 100 özet üretimi.
 export const OZET_URETIMI_KANALI = 'faz0:ozet-uretimi'
+// F0-14: 100 özet okuma süresi.
+export const OZET_OKUMA_KANALI = 'faz0:ozet-okuma'
 
 // Kullanıcı vazgeçerse "iptal", klasör açılamazsa "hata", başarılıysa açılan faz0_test klasörünün yolu.
 export type KlasorSecimSonucu =
@@ -27,6 +29,7 @@ export interface Faz0Kopru {
   kilitSureAsimiTesti: () => Promise<TestSonucu>
   eszamanliYazmaTesti: () => Promise<TestSonucu>
   ozetUretimi: () => Promise<TestSonucu>
+  ozetOkuma: () => Promise<TestSonucu>
 }
 
 // F0-07: Bir testin sonucu. Testler (F0-08'den itibaren) ana süreçte çalışır ve bu biçimde döner.

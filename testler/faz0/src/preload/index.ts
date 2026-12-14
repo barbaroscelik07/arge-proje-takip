@@ -6,6 +6,7 @@ import {
   KILIT_SURE_ASIMI_KANALI,
   KLASOR_SEC_KANALI,
   OKUMA_YAZMA_KANALI,
+  OZET_OKUMA_KANALI,
   OZET_URETIMI_KANALI,
   type Faz0Kopru
 } from '../kopru'
@@ -19,7 +20,8 @@ const kopru: Faz0Kopru = {
   kilitTesti: () => ipcRenderer.invoke(KILIT_KANALI),
   kilitSureAsimiTesti: () => ipcRenderer.invoke(KILIT_SURE_ASIMI_KANALI),
   eszamanliYazmaTesti: () => ipcRenderer.invoke(ESZAMANLI_YAZMA_KANALI),
-  ozetUretimi: () => ipcRenderer.invoke(OZET_URETIMI_KANALI)
+  ozetUretimi: () => ipcRenderer.invoke(OZET_URETIMI_KANALI),
+  ozetOkuma: () => ipcRenderer.invoke(OZET_OKUMA_KANALI)
 }
 
 contextBridge.exposeInMainWorld('faz0', kopru)
