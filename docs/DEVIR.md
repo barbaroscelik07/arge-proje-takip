@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 14:20 · Denetleme
+**Son güncelleme:** 14.12.2026 14:19 · Denetleme
 
 ## Durum
 
@@ -17,6 +17,7 @@
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
   - (BT-003, BT-004, 14.12.2026) Kısaltılmış mesaj akışı, `[d]` (denetimde) işareti, geliştirme araçları kuralı ve internete bağlanmama kuralı talimat dosyalarına ve denetim listesine (A7, F5) işlendi.
 - F0-01 birleşti (PR #1, squash, 14.12.2026). `testler/faz0/` altında Electron + React + TypeScript iskeleti var.
+- F0-23 tamamlandı (14.12.2026). `docs/SURUM.md` dosyasına `surum: 0.0.2` yazıldı; "Derleme" iş akışı (run 49273342267) yeşil; `v0.0.2` etiketi ve Release oluştu: https://github.com/barbaroscelik07/arge-proje-takip/releases/tag/v0.0.2 . Release'te `arge-faz0-test-0.0.2.zip` ve `arge-faz0-test-0.0.2-portable.exe` var.
 - F0-22 birleşti (PR #22, squash, 14.12.2026). `testler/faz0/package.json` ve `package-lock.json` dosyalarında sürüm 0.0.2; yeni test pencerede "Sürüm 0.0.2" yazısını ve zip'e giren `surum.json` dosyasının 0.0.2 olduğunu doğruluyor. Actions: test programı 85/85, milestone işlevi 7/7, derleme yeşil (portable EXE `arge-faz0-test-0.0.2-portable.exe`). Devir notu (KP): `build.yml` sürüm isteğini paket sürümüyle karşılaştırıyor, ikisi F0-23 için eşleşiyor; F0-28'de v0.0.1 programı ağdaki `faz0_test\surum\` klasöründe bu sürümün zip'ini bulunca 0.0.2'ye geçecek. Doğrulanmadı: v0.0.2 Release'i (F0-23).
 - F0-21 tamamlandı (14.12.2026). `docs/SURUM.md` dosyasına `surum: 0.0.1` yazıldı; "Derleme" iş akışı (run 49269170666) yeşil; `v0.0.1` etiketi ve Release oluştu: https://github.com/barbaroscelik07/arge-proje-takip/releases/tag/v0.0.1 . Release'te `arge-faz0-test-0.0.1.zip` ve `arge-faz0-test-0.0.1-portable.exe` var. F0-03'teki "Release kısmı doğrulanmadı" maddesi böylece doğrulandı.
 - F0-20 birleşti (PR #21, squash, 14.12.2026). Test programında "MILESTONE testi" düğmesi var: kullanıcı xlsx dosyasını seçer; F0-19 işlevi (kopyalanmadan) "PM Şablon" sayfasına B3 = "ÜRÜN ADI:", C9 ve C10 = deneme metni yazar; çıktı `C:\ARGE_Takip\faz0_cikti\<seçilen ad>_faz0_<tarih>_<saat>.xlsx` dosyasına kaydedilir; seçilen dosyanın özeti önce ve sonra karşılaştırılır. Actions: test programı 82/82, milestone işlevi 7/7, derleme yeşil. Doğrulanmadı: gerçek MILESTONE.xlsx'te C9 ve C10'un uygun hücreler olduğu; gerçek dosyada faz oklarının korunması ve çıktının Excel'de açılması (F0-29); Windows'ta `C:\ARGE_Takip\faz0_cikti\` klasörüne yazma izni. Squash commit başlığına GitHub'ın eki "(#21)" girdi; önceki birleştirmelerde bu ek yoktu.
@@ -54,7 +55,9 @@
 
 - (Denetleme, 13:54) F0-21 tamamlandı; v0.0.1 Release'i oluştu. Sıradaki adım F0-22 (KP, sürüm 0.0.2); DEN-23 ile Kullanıcı programı ajanına verildi.
 
-- (Denetleme, 14:20) F0-22 birleşti (PR #22). Sıradaki adım F0-23 (DEN, sürüm 0.0.2); Denetleme bu oturumda yapıyor.
+- (Denetleme, 14:18) F0-22 birleşti (PR #22). Sıradaki adım F0-23 (DEN, sürüm 0.0.2); Denetleme bu oturumda yapıyor.
+
+- (Denetleme, 14:19) F0-23 tamamlandı; v0.0.2 Release'i oluştu. Barbaros'a indirme bağlantıları ve şirket denemeleri (F0-24 – F0-29) verildi; sonuçları Mimar oturumuna gönderecek. Mimar'a DEN-24 ile "Faz 0'ın kodlama ve sürüm adımları bitti" yazıldı. Sıradaki adımlar: F0-24 – F0-29 (Barbaros), ardından F0-30 (Mimar).
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
