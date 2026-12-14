@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import {
   AD_DEGISTIRME_KANALI,
+  DURUM_DOSYASI_ELECTRON_KANALI,
   DURUM_DOSYASI_KANALI,
   ESZAMANLI_YAZMA_KANALI,
   KILIT_KANALI,
@@ -29,6 +30,7 @@ const kopru: Faz0Kopru = {
   ozetUretimi: () => ipcRenderer.invoke(OZET_URETIMI_KANALI),
   ozetOkuma: () => ipcRenderer.invoke(OZET_OKUMA_KANALI),
   durumDosyasiTesti: () => ipcRenderer.invoke(DURUM_DOSYASI_KANALI),
+  durumDosyasiElectronTesti: () => ipcRenderer.invoke(DURUM_DOSYASI_ELECTRON_KANALI),
   surumKontrolu: () => ipcRenderer.invoke(SURUM_KONTROLU_KANALI),
   yeniSurumuKopyala: () => ipcRenderer.invoke(SURUM_KOPYALAMA_KANALI),
   surumeGecis: () => ipcRenderer.invoke(SURUME_GECIS_KANALI),

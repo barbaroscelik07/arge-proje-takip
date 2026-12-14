@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { DURUM_ADRESI, durumDosyasiTesti } from '../src/main/durumDosyasi'
+import { DURUM_ADRESI, DURUM_DOSYASI_ELECTRON_TEST_ADI, DURUM_ZAMAN_ASIMI_MS, durumDosyasiTesti, type AgIslevi } from '../src/main/durumDosyasi'
 import { sonucMetni } from '../src/renderer/src/sonucListesi'
 
 // İnternete bağlanmadan denemek için bilgisayarın içinde küçük bir sunucu açılır.
@@ -62,6 +62,42 @@ describe('durum dosyası (yerel sunucuyla)', () => {
 
   it('içerik OK ya da OFF değilse kalır', async () => {
     expect(await durumDosyasiTesti(`${kok}/garip`)).toMatchObject({ gecti: false, bilgi: 'içerik tanınmadı' })
+  })
+
+  // F0-39: Electron satırı. Testte Electron yoktur; net.fetch yerine verilen ağ işlevinin kullanıldığı ve
+  // satırın ayrı adla yazıldığı denenir.
+  describe('F0-39 · Electron ağ işleviyle okuma (ayrı satır)', () => {
+    const cagrilar: string[] = []
+    const electronGibi: AgIslevi = (adres, ayar) => {
+      cagrilar.push(adres)
+      return fetch(adres, ayar)
+    }
+
+    it('erişilebilir: verilen ağ işleviyle OK okunur; içerik ve süre ayrı satırda görünür', async () => {
+      cagrilar.length = 0
+      const sonuc = await durumDosyasiTesti(`${kok}/ok`, DURUM_ZAMAN_ASIMI_MS, electronGibi, DURUM_DOSYASI_ELECTRON_TEST_ADI)
+      expect(cagrilar).toEqual([`${kok}/ok`])
+      expect(sonuc).toMatchObject({ ad: 'Durum dosyası · Electron ağ işlevi', gecti: true, bilgi: 'içerik: OK' })
+      expect(sonucMetni([sonuc])).toMatch(/^Durum dosyası · Electron ağ işlevi \| Geçti \| \d+ ms \| içerik: OK$/)
+    })
+
+    it('erişilemez (ağ hatası): "erişilemedi" ve hata metni yazılır, hata fırlatılmaz', async () => {
+      const hatali: AgIslevi = () => Promise.reject(new Error('net::ERR_PROXY_CONNECTION_FAILED'))
+      const sonuc = await durumDosyasiTesti(`${kok}/ok`, DURUM_ZAMAN_ASIMI_MS, hatali, DURUM_DOSYASI_ELECTRON_TEST_ADI)
+      expect(sonuc).toMatchObject({ ad: DURUM_DOSYASI_ELECTRON_TEST_ADI, gecti: false, bilgi: 'erişilemedi', hata: 'net::ERR_PROXY_CONNECTION_FAILED' })
+      expect(sonucMetni([sonuc])).toMatch(/^Durum dosyası · Electron ağ işlevi \| Kaldı \| \d+ ms \| erişilemedi \| net::ERR_PROXY_CONNECTION_FAILED$/)
+    })
+
+    it('erişilemez (ağ işlevi iptal sinyaline uymuyor, yanıt hiç gelmiyor): zaman aşımı yine çalışır', async () => {
+      const hicBitmeyen: AgIslevi = () => new Promise<Response>(() => undefined)
+      const sonuc = await durumDosyasiTesti(`${kok}/ok`, 300, hicBitmeyen, DURUM_DOSYASI_ELECTRON_TEST_ADI)
+      expect(sonuc).toMatchObject({ gecti: false, bilgi: 'erişilemedi', hata: '300 ms içinde yanıt gelmedi' })
+      expect(sonuc.sureMs).toBeLessThan(5000)
+    })
+
+    it('Node.js satırı kıyas için aynı adla kalır', async () => {
+      expect((await durumDosyasiTesti(`${kok}/ok`)).ad).toBe('Durum dosyası')
+    })
   })
 
   it('programdaki adres arge-durum reposunun durum.txt dosyası', () => {

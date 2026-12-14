@@ -98,6 +98,7 @@ export function Uygulama(): JSX.Element {
       window.faz0.ozetUretimi,
       window.faz0.ozetOkuma,
       window.faz0.durumDosyasiTesti,
+      window.faz0.durumDosyasiElectronTesti,
       window.faz0.surumKontrolu,
       window.faz0.yeniSurumuKopyala,
       window.faz0.surumeGecis
