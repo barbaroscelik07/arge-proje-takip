@@ -1,5 +1,7 @@
 // F0-06: Ana süreç ile arayüz arasındaki köprünün kanal adı ve türleri.
 export const KLASOR_SEC_KANALI = 'faz0:klasor-sec'
+// F0-08: Okuma/yazma testi seçilen faz0_test klasöründe çalışır.
+export const OKUMA_YAZMA_KANALI = 'faz0:okuma-yazma'
 
 // Kullanıcı vazgeçerse "iptal", klasör açılamazsa "hata", başarılıysa açılan faz0_test klasörünün yolu.
 export type KlasorSecimSonucu =
@@ -9,6 +11,7 @@ export type KlasorSecimSonucu =
 
 export interface Faz0Kopru {
   klasorSec: () => Promise<KlasorSecimSonucu>
+  okumaYazmaTesti: () => Promise<TestSonucu>
 }
 
 // F0-07: Bir testin sonucu. Testler (F0-08'den itibaren) ana süreçte çalışır ve bu biçimde döner.

@@ -1,7 +1,8 @@
 // Faz 0 test programı sade arayüzle yapılır (KARARLAR 13.12.2026); yalnızca G2 ve G4 uygulanır.
 // F0-05: Sürüm numarası paket ayarlarından okunur; imza tek satırda ve büyük harfe çevrilmeden görünür.
 // F0-06: Açılışta ağ klasörünün yolu sorulur; yol seçilmeden test ekranı açılmaz.
-// F0-07: Test ekranında sonuç listesi var; testler F0-08'den itibaren eklenecek.
+// F0-07: Test ekranında sonuç listesi var.
+// F0-08: Klasör seçilince okuma/yazma testi çalışır; sonucu listeye eklenir.
 import { useState } from 'react'
 import { version } from '../../../package.json'
 import type { TestSonucu } from '../../kopru'
@@ -58,12 +59,18 @@ export function TestEkrani(props: { testKlasoru: string; sonuclar: TestSonucu[] 
 
 export function Uygulama(): JSX.Element {
   const [testKlasoru, setTestKlasoru] = useState<string | null>(null)
-  const [sonuclar] = useState<TestSonucu[]>([])
+  const [sonuclar, setSonuclar] = useState<TestSonucu[]>([])
+
+  async function klasorSecildi(yol: string): Promise<void> {
+    setTestKlasoru(yol)
+    const sonuc = await window.faz0.okumaYazmaTesti()
+    setSonuclar((onceki) => [...onceki, sonuc])
+  }
 
   return (
     <div id="faz0-uygulama" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'sans-serif' }}>
       <main style={{ flex: 1 }}>
-        {testKlasoru === null ? <KlasorSecimEkrani onSecildi={setTestKlasoru} /> : <TestEkrani testKlasoru={testKlasoru} sonuclar={sonuclar} />}
+        {testKlasoru === null ? <KlasorSecimEkrani onSecildi={klasorSecildi} /> : <TestEkrani testKlasoru={testKlasoru} sonuclar={sonuclar} />}
       </main>
       <footer style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', fontSize: 12 }}>
         <span id="faz0-surum">Sürüm {version}</span>

@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import { KLASOR_SEC_KANALI, type KlasorSecimSonucu } from '../kopru'
+import { KLASOR_SEC_KANALI, OKUMA_YAZMA_KANALI, type KlasorSecimSonucu, type TestSonucu } from '../kopru'
+import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
 import { pencereAyarlari } from './pencereAyarlari'
 import { testKlasorunuHazirla } from './testKlasoru'
 import { yazimDenetiminiKapat } from './yazimDenetimi'
@@ -9,6 +10,9 @@ import { yazimDenetiminiKapat } from './yazimDenetimi'
 app.on('session-created', yazimDenetiminiKapat)
 
 // F0-06: Ağ klasörünün yolu sorulur; seçilen klasörde faz0_test alt klasörü açılır.
+// Testler yalnızca burada kaydedilen faz0_test klasöründe çalışır.
+let seciliTestKlasoru: string | null = null
+
 ipcMain.handle(KLASOR_SEC_KANALI, async (olay): Promise<KlasorSecimSonucu> => {
   const pencere = BrowserWindow.fromWebContents(olay.sender)
   const secenekler = { title: 'Ağ klasörünü seçin', properties: ['openDirectory' as const] }
@@ -17,10 +21,19 @@ ipcMain.handle(KLASOR_SEC_KANALI, async (olay): Promise<KlasorSecimSonucu> => {
     return { durum: 'iptal' }
   }
   try {
-    return { durum: 'tamam', testKlasoru: await testKlasorunuHazirla(secim.filePaths[0]) }
+    seciliTestKlasoru = await testKlasorunuHazirla(secim.filePaths[0])
+    return { durum: 'tamam', testKlasoru: seciliTestKlasoru }
   } catch (hata) {
     return { durum: 'hata', mesaj: hata instanceof Error ? hata.message : String(hata) }
   }
+})
+
+// F0-08: Okuma/yazma testi.
+ipcMain.handle(OKUMA_YAZMA_KANALI, async (): Promise<TestSonucu> => {
+  if (seciliTestKlasoru === null) {
+    return { ad: OKUMA_YAZMA_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
+  }
+  return okumaYazmaTesti(seciliTestKlasoru)
 })
 
 function pencereAc(): void {
