@@ -73,6 +73,8 @@
 
 - (Denetleme, 18:21) F0-35 birleşti (PR #26). Sıradaki adım F0-36 (KP); DEN-28 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 18:31) F0-36 birleşti (PR #27). Sıradaki adım F0-37 (KP); DEN-29 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -108,6 +110,9 @@
 - Doğrulanmadı (F0-34): Üzerine yazmanın WebDAV'daki sonucu; F0-42'de. Faz 0'da `.json` yazma şirkette çalışmamıştı; yeni dosya yazma kalırsa üzerine yazma satırları da büyük olasılıkla kalır, ama ayrı ayrı görülecek.
 - (F0-35) F0-35'ten sonra dosyalar şu adlarla duruyor: `yeniAdYol` (`tani_<kimlik>_yeniad<uzantı>`, içerik `taniUzerineYazmaIcerigi`) ve `hedefYol` (`tani_<kimlik>_hedef<uzantı>`, içerik `taniTmpIcerigi`). Ad değiştirme başarısız olduysa eski `yol` ya da `tmpYol` da kalmış olabilir. F0-36 (silme) bu dört yolu da hesaba katmalı. Sıra: yazma, okuyup karşılaştırma, üzerine yazma, ad değiştirme, .tmp'den ad değiştirme; her biri 12 satır.
 - Doğrulanmadı (F0-35): Ad değiştirmenin WebDAV'daki sonucu; F0-42'de. Şirkette ad değiştirmenin çalışmadığı biliniyor; satırların orada hangi hata koduyla kaldığı ayrı ayrı görülecek.
+- (F0-36) Tanı testinin sırası: yazma, okuyup karşılaştırma, üzerine yazma, ad değiştirme, .tmp'den ad değiştirme, silme; her biri 12 satır, toplam 72. Silme en sonda kalmalı. F0-37'de eklenecek satırlar silmeden önce gelecekse kendi dosyalarını kendileri temizlemeli ya da silme onları da kapsamalı. Boş `alt_<kimlik>` klasörleri silinmiyor; adım bunu istemiyor.
+- Doğrulanmadı (F0-36): Silmenin WebDAV'daki sonucu (F0-42). Windows'ta klasör yolunu silmeye çalışınca dönen hata kodu; test yalnızca bir kod döndüğünü kontrol ediyor.
+- Denetleme notu (F0-36, F0-42 için): Silmeden sonraki varlık kontrolü "dosya yok" dışındaki her hatayı (ör. EIO) "Silindikten sonra hâlâ duruyor" diye yazar; şirkette bu metin görülürse dosyanın gerçekten durduğu kesin değildir.
 
 ### Devir notları (RAP)
 
