@@ -17,6 +17,7 @@
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
   - (BT-003, BT-004, 14.12.2026) Kısaltılmış mesaj akışı, `[d]` (denetimde) işareti, geliştirme araçları kuralı ve internete bağlanmama kuralı talimat dosyalarına ve denetim listesine (A7, F5) işlendi.
 - F0-01 birleşti (PR #1, squash, 14.12.2026). `testler/faz0/` altında Electron + React + TypeScript iskeleti var.
+- F0-20 birleşti (PR #21, squash, 14.12.2026). Test programında "MILESTONE testi" düğmesi var: kullanıcı xlsx dosyasını seçer; F0-19 işlevi (kopyalanmadan) "PM Şablon" sayfasına B3 = "ÜRÜN ADI:", C9 ve C10 = deneme metni yazar; çıktı `C:\ARGE_Takip\faz0_cikti\<seçilen ad>_faz0_<tarih>_<saat>.xlsx` dosyasına kaydedilir; seçilen dosyanın özeti önce ve sonra karşılaştırılır. Actions: test programı 82/82, milestone işlevi 7/7, derleme yeşil. Doğrulanmadı: gerçek MILESTONE.xlsx'te C9 ve C10'un uygun hücreler olduğu; gerçek dosyada faz oklarının korunması ve çıktının Excel'de açılması (F0-29); Windows'ta `C:\ARGE_Takip\faz0_cikti\` klasörüne yazma izni. Squash commit başlığına GitHub'ın eki "(#21)" girdi; önceki birleştirmelerde bu ek yoktu.
 - F0-19 birleşti (PR #20, squash, 14.12.2026). `testler/faz0_milestone/` klasöründe xlsx dosyasının seçilen sayfasındaki hücrelere XML düzeyinde değer yazan ve sonucu yeni bir dosyaya kaydeden işlev var. Yalnızca Node.js'in yerleşik modüllerini kullanıyor; değişmeyen parçalar (çizimler, biçimler) bayt bayt kopyalanıyor; metin satır içi metin olarak yazılıyor, hücre biçimi korunuyor; formüllü hücreye yazınca formül siliniyor ve `calcChain.xml` kaldırılıyor; paylaşılan formülün ana hücresine yazmak açık hata veriyor; kaynak dosyaya yazılmıyor. Actions'taki "Faz 0 milestone işlevi (Windows)" işi ilk kez çalıştı ve 7/7 geçti (F0-18a'daki "doğrulanmadı" maddesi böylece doğrulandı). Doğrulanmadı: çıktının Microsoft Excel'de onarım uyarısı vermeden açılması; gerçek MILESTONE.xlsx'te paylaşılan formül, sayfa XML'inde önek ya da ZIP64 olup olmadığı (ZIP64 açık hatayla reddediliyor). F0-20 ve şirket denemesinde görülecek.
 - F0-18a birleşti (PR #19, squash, 14.12.2026). `test.yml`'de iki yeni iş var: "Faz 0 milestone klasörü var mı" (Ubuntu'da `testler/faz0_milestone/package.json` var mı diye bakar) ve "Faz 0 milestone işlevi (Windows)" (Node 22, `npm ci`, `npm test`; dosya yoksa atlanır). Bu PR'da yeni iş atlandı, diğer işler yeşil (78/78). Doğrulanmadı: `package.json` varken işin çalışması (ilk kez F0-19'un PR'ında).
 - F0-18 birleşti (PR #18, squash, 14.12.2026). Sürüme geçiş iki yoldan çalışıyor. Yol 1: klasör seçilince kopyalamadan sonra "Sürüme geçiş" testi `C:\ARGE_Takip\` altındaki en yeni tamamlanmış `v<sürüm>` klasörünü buluyor; listede "v0.0.2 başlatılıyor; bu program 3 saniye içinde kapanacak" yazıyor, 3 saniye sonra yeni sürüm ayrı işlem olarak başlatılıyor ve program kapanıyor. Yol 2: eski sürüm açılınca pencere açılmadan aynı arama yapılıyor ve yeni sürüme geçiliyor; arama hata verirse program normal açılıyor. Yarım kopyalar (`.kopyalaniyor_`), exe'siz klasörler ve sürüm adı taşımayan klasörler atlanıyor; yeni sürüm kendinden yenisini bulmadığı için döngü yok. Windows testleri 78/78 geçti. Doğrulanmadı: Windows'ta gerçek geçiş (yeni exe'nin başlatılması, eskisinin kapanması, Windows Defender ya da kurumsal kısıtlamalar; F0-28); yeni sürüm başlatılamazsa eski program bunu bildirmeden kapanır, ikinci açılışta aynısı tekrar eder; portable EXE ile geçiş denenmedi (F0-25).
@@ -47,6 +48,8 @@
 
 - (Denetleme, 13:38) F0-19 birleşti (PR #20). Sıradaki adım F0-20 (KP); DEN-22 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 13:55) F0-20 birleşti (PR #21). Sıradaki adım F0-21 (DEN, sürüm 0.0.1); Denetleme bu oturumda yapıyor.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -72,6 +75,7 @@
 - (F0-04) Portable EXE adı `arge-faz0-test-<sürüm>-portable.exe`. electron-builder portable hedefi için NSIS aracını derlemede indiriyor (geliştirme aracı, programa girmiyor). F0-21'de Release'te iki dosya beklenir.
 - Taslak PR hazır yapma: ajan oturumu `POST /repos/<repo>/pulls/<n>/ccr/ready_for_review` kullanmalı (GraphQL kapalı, REST `draft:false` işe yaramıyor).
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
+- (F0-20) F0-29 için: düğme test ekranında, "Eşzamanlı yazma" düğmesinin yanında; önce ağ klasörü seçilmeli. Çıktı `C:\ARGE_Takip\faz0_cikti\` klasöründe, adı seçilen dosyanın adıyla başlıyor. Yazılan hücreler `MILESTONE_YAZIMLARI` sabitinde (`src/main/milestoneTesti.ts`).
 
 ### Devir notları (RAP)
 
