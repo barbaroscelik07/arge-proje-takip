@@ -14,6 +14,8 @@ export const ESZAMANLI_YAZMA_KANALI = 'faz0:eszamanli-yazma'
 export const OZET_URETIMI_KANALI = 'faz0:ozet-uretimi'
 // F0-14: 100 özet okuma süresi.
 export const OZET_OKUMA_KANALI = 'faz0:ozet-okuma'
+// F0-15: Durum dosyası testi (internete bağlanılan tek istisna).
+export const DURUM_DOSYASI_KANALI = 'faz0:durum-dosyasi'
 
 // Kullanıcı vazgeçerse "iptal", klasör açılamazsa "hata", başarılıysa açılan faz0_test klasörünün yolu.
 export type KlasorSecimSonucu =
@@ -30,6 +32,7 @@ export interface Faz0Kopru {
   eszamanliYazmaTesti: () => Promise<TestSonucu>
   ozetUretimi: () => Promise<TestSonucu>
   ozetOkuma: () => Promise<TestSonucu>
+  durumDosyasiTesti: () => Promise<TestSonucu>
 }
 
 // F0-07: Bir testin sonucu. Testler (F0-08'den itibaren) ana süreçte çalışır ve bu biçimde döner.
