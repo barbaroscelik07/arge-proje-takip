@@ -1,6 +1,7 @@
 name: Testler
 
 # F0-02: Her PR'da testler Windows ortamında çalışır.
+# F0-18a: testler/faz0_milestone/ için ayrı iş (package.json yoksa atlanır).
 on:
   pull_request:
 
@@ -22,6 +23,46 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: testler/faz0/package-lock.json
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Testleri çalıştır
+        run: npm test
+
+  # F0-18a: testler/faz0_milestone/ (Raporlama ajanının klasörü, F0-19). Klasörde package.json
+  # yoksa milestone işi atlanır; bunu iş koşulunda bilmek için önce bu küçük iş dosyaya bakar.
+  milestone_kontrol:
+    name: Faz 0 milestone klasörü var mı
+    runs-on: ubuntu-latest
+    outputs:
+      var: ${{ steps.bak.outputs.var }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: testler/faz0_milestone
+
+      - name: package.json var mı
+        id: bak
+        run: |
+          if [ -f testler/faz0_milestone/package.json ]; then echo "var=true" >> "$GITHUB_OUTPUT"; else echo "var=false" >> "$GITHUB_OUTPUT"; fi
+
+  faz0_milestone:
+    name: Faz 0 milestone işlevi (Windows)
+    needs: milestone_kontrol
+    if: needs.milestone_kontrol.outputs.var == 'true'
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: testler/faz0_milestone
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testler/faz0_milestone/package-lock.json
 
       - name: Bağımlılıkları kur
         run: npm ci
