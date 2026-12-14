@@ -50,7 +50,7 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 - [x] **F0-04** · KP · PR #4 · Ret 0 · `build.yml` portable EXE de üretir: PR'da Actions çıktısına, sürüm akışında Release'e konur. — *Bitti:* Bu adımın PR'ında Actions çıktısında zip ve portable EXE birlikte var.
 - [x] **F0-05** · KP · PR #5 · Ret 0 · Program penceresinde sürüm numarası ve "Design by Barbaros ÇELİK" yazısı görünür. — *Bitti:* Testte sürüm numarası paket ayarlarındaki sürümle aynı; imza yazısı tek satırda ve büyük harfe çevrilmeden görünüyor.
 - [x] **F0-06** · KP · PR #6 · Ret 0 · Açılışta ağ klasörünün yolunu soran seçim ekranı; seçilen klasörde `faz0_test` alt klasörü açılır. — *Bitti:* Yol seçilmeden testler başlamıyor; seçilince alt klasör oluşuyor (yerel klasörle test edildi).
-- [ ] **F0-07** · KP · PR — · Ret 0 · Sonuç listesi: her test için ad, Geçti/Kaldı, süre (ms) ve hata metni ekranda tek bir seçilip kopyalanabilir metin olarak görünür. — *Bitti:* Testte uydurma iki sonuç listede doğru görünüyor.
+- [~] **F0-07** · KP · PR — · Ret 0 · Sonuç listesi: her test için ad, Geçti/Kaldı, süre (ms) ve hata metni ekranda tek bir seçilip kopyalanabilir metin olarak görünür. — *Bitti:* Testte uydurma iki sonuç listede doğru görünüyor.
 
 **Ağ klasörü testleri**
 
