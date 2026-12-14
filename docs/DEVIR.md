@@ -17,6 +17,7 @@
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
   - (BT-003, BT-004, 14.12.2026) Kısaltılmış mesaj akışı, `[d]` (denetimde) işareti, geliştirme araçları kuralı ve internete bağlanmama kuralı talimat dosyalarına ve denetim listesine (A7, F5) işlendi.
 - F0-01 birleşti (PR #1, squash, 14.12.2026). `testler/faz0/` altında Electron + React + TypeScript iskeleti var.
+- F0-16 birleşti (PR #16, squash, 14.12.2026). Klasör seçilince test sırasının sonunda `faz0_test\surum\surum.json` okunuyor ve çalışan sürümle karşılaştırılıyor; listede "çalışan: x, ağdaki: y" ve durum (ağdaki sürüm eski / sürüm aynı / yeni sürüm var) görünüyor. Dosya yoksa test "ağda sürüm yok" ile kalıyor. Windows testleri 66/66 geçti. Doğrulanmadı: paketlenmiş Windows programında çalışan sürümün `package.json` sürümüne eşit okunması (F0-24); gerçek ağ klasöründe okuma.
 - F0-15 birleşti (PR #15, squash, 14.12.2026). Klasör seçilince test sırasının sonunda `arge-durum` reposundaki `durum.txt` Node.js ile okunuyor (10 sn zaman aşımı); listede içerik (OK/OFF) ve süre görünüyor. Ulaşılamazsa "erişilemedi" yazılıyor, nedeni hata sütununda görünüyor ve program çalışmaya devam ediyor. OFF görülünce kapanma yok (Faz 7). Windows testleri 60/60 geçti. Doğrulanmadı: şirket ağından erişim (ara sunucu/proxy varsa "erişilemedi" olabilir); ulaşılamayan durum pencereli programda denenmedi.
 - F0-14 birleşti (PR #14, squash, 14.12.2026). Klasör seçilince 100 özet üretiminden sonra `faz0_test/projeler/*/ozet.json` dosyaları sırayla okunup çözülüyor; listeleme, okuma ve çözme süresinin toplamı ms olarak ölçülüyor. Sonuç listede "100 özet okuma" satırı (Linux denemesinde 30 ms). 100 değil ya da bozuk özet varsa test kalıyor. Windows testleri 53/53 geçti. Doğrulanmadı: gerçek ağ klasöründeki okuma süresi (asıl değer şirket denemesinde çıkacak); dosyalar aynı anda okunursa sürenin kısalması denenmedi.
 - F0-13 birleşti (PR #13, squash, 14.12.2026). Klasör seçilince diğer testlerden sonra `faz0_test/projeler/` altına uydurma verili 100 proje klasörü (`P-0001` … `P-0100`) ve her birine `ozet.json` yazılıyor; dosyalar silinmiyor, her çalışmada üstüne yazılıyor. Sonuç listede "100 özet üretimi" satırı. Windows testleri 49/49 geçti. Doğrulanmadı: gerçek ağ klasöründe 100 dosyanın yazılma süresi; `ozet.json` alanları gerçek programın özet biçimi değil (tasarımda tanımlı değil, Faz 1'de belirlenecek), yalnızca F0-14 için uydurma veri.
@@ -36,7 +37,7 @@
 
 - (Mimar, 07:24) Sohbet senkronu: Kodlama ajanının Denetleme'ye yazdığı mesaj artık başlatma mesajını içerir; Barbaros her PR için yalnızca onu yeni bir sohbete yapıştırır. PR #6 için Denetleme mesajı MIM-4 ile verildi; KP'ye kural MIM-5 ile bildirildi.
 
-- F0-16 (KP): Sürüm kontrolü. Denetleme, DEN-16 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP'nin mevcut sohbetine yapıştırır (Faz 0 KODLA onayı var; ayrıca "KODLA" gerekmez).
+- F0-17 (KP): Yeni sürüm kopyalama. Denetleme, DEN-18 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP'nin mevcut sohbetine yapıştırır (Faz 0 KODLA onayı var; ayrıca "KODLA" gerekmez).
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
@@ -56,6 +57,7 @@
 - (F0-13) F0-14 `faz0_test/projeler/*/ozet.json` dosyalarını okuyacak; `PROJE_SAYISI` ve `PROJELER_KLASOR_ADI` sabitleri `src/main/ozetUretimi.ts` dosyasında. Klasör seçilince testlerin sırası: okuma/yazma, ad değiştirme, kilit, kilit süre aşımı, 100 özet üretimi. F0-14'ün okuması bu sıranın sonuna eklenirse dosyalar hazır olur.
 - (F0-14) Klasör seçilince çalışan test sırası şimdi: okuma/yazma, ad değiştirme, kilit, kilit süre aşımı, 100 özet üretimi, 100 özet okuma. Eşzamanlı yazma düğmeyle ayrıca çalışıyor.
 - (F0-15) Adres ve zaman aşımı sabitleri `src/main/durumDosyasi.ts` dosyasında (`DURUM_ADRESI`, `DURUM_ZAMAN_ASIMI_MS`). Test sırası şimdi: okuma/yazma, ad değiştirme, kilit, kilit süre aşımı, 100 özet üretimi, 100 özet okuma, durum dosyası.
+- (F0-16) F0-17 için `surumKontroluYap(testKlasoru, app.getVersion())` işlevi `{ durum, agdaki, calisan }` döndürüyor; `durum === 'yeni'` ise kopyalama yapılır. Kaynak klasör: `faz0_test\surum\`. Şirket denemesinde bu testin geçmesi için ağ klasörüne `faz0_test\surum\` altında açılmış bir sürüm konmalı; yoksa test "ağda sürüm yok" ile kalır.
 - (F0-04) Portable EXE adı `arge-faz0-test-<sürüm>-portable.exe`. electron-builder portable hedefi için NSIS aracını derlemede indiriyor (geliştirme aracı, programa girmiyor). F0-21'de Release'te iki dosya beklenir.
 - Taslak PR hazır yapma: ajan oturumu `POST /repos/<repo>/pulls/<n>/ccr/ready_for_review` kullanmalı (GraphQL kapalı, REST `draft:false` işe yaramıyor).
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
