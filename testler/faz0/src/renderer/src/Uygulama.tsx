@@ -3,6 +3,7 @@
 // F0-06: Açılışta ağ klasörünün yolu sorulur; yol seçilmeden test ekranı açılmaz.
 // F0-07: Test ekranında sonuç listesi var.
 // F0-08 – F0-11: Klasör seçilince testler sırayla çalışır; her sonuç listeye eklenir.
+// F0-12: Eşzamanlı yazma testi düğmeyle başlar; sonucu da listeye eklenir.
 import { useState } from 'react'
 import { version } from '../../../package.json'
 import type { TestSonucu } from '../../kopru'
@@ -38,13 +39,25 @@ export function KlasorSecimEkrani(props: { onSecildi: (testKlasoru: string) => v
 }
 
 // F0-07: Sonuç listesi tek bir seçilip kopyalanabilir metindir (salt okunur metin kutusu).
-export function TestEkrani(props: { testKlasoru: string; sonuclar: TestSonucu[] }): JSX.Element {
+// F0-12: "Eşzamanlı yazma" düğmesi; test 60 saniye sürer, bu sırada düğme kapalıdır.
+export function TestEkrani(props: {
+  testKlasoru: string
+  sonuclar: TestSonucu[]
+  eszamanliCalisiyor?: boolean
+  onEszamanliYazma?: () => void
+}): JSX.Element {
   return (
     <section id="faz0-test-ekrani" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <p style={{ margin: 0 }}>
         Test klasörü: <span id="faz0-test-klasoru">{props.testKlasoru}</span>
       </p>
-      <label htmlFor="faz0-sonuc-listesi">Sonuçlar (ad | Geçti/Kaldı | süre | hata)</label>
+      <p style={{ margin: 0 }}>
+        <button type="button" id="faz0-eszamanli-yazma" onClick={props.onEszamanliYazma} disabled={props.eszamanliCalisiyor === true}>
+          Eşzamanlı yazma
+        </button>
+        {props.eszamanliCalisiyor === true && <span> Çalışıyor (60 saniye)…</span>}
+      </p>
+      <label htmlFor="faz0-sonuc-listesi">Sonuçlar (ad | Geçti/Kaldı | süre | bilgi | hata)</label>
       <textarea
         id="faz0-sonuc-listesi"
         readOnly
@@ -60,6 +73,7 @@ export function TestEkrani(props: { testKlasoru: string; sonuclar: TestSonucu[] 
 export function Uygulama(): JSX.Element {
   const [testKlasoru, setTestKlasoru] = useState<string | null>(null)
   const [sonuclar, setSonuclar] = useState<TestSonucu[]>([])
+  const [eszamanliCalisiyor, setEszamanliCalisiyor] = useState(false)
 
   async function klasorSecildi(yol: string): Promise<void> {
     setTestKlasoru(yol)
@@ -74,10 +88,27 @@ export function Uygulama(): JSX.Element {
     }
   }
 
+  async function eszamanliYazma(): Promise<void> {
+    setEszamanliCalisiyor(true)
+    try {
+      const sonuc = await window.faz0.eszamanliYazmaTesti()
+      setSonuclar((onceki) => [...onceki, sonuc])
+    } finally {
+      setEszamanliCalisiyor(false)
+    }
+  }
+
   return (
     <div id="faz0-uygulama" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'sans-serif' }}>
       <main style={{ flex: 1 }}>
-        {testKlasoru === null ? <KlasorSecimEkrani onSecildi={klasorSecildi} /> : <TestEkrani testKlasoru={testKlasoru} sonuclar={sonuclar} />}
+        {testKlasoru === null ? <KlasorSecimEkrani onSecildi={klasorSecildi} /> : (
+          <TestEkrani
+            testKlasoru={testKlasoru}
+            sonuclar={sonuclar}
+            eszamanliCalisiyor={eszamanliCalisiyor}
+            onEszamanliYazma={eszamanliYazma}
+          />
+        )}
       </main>
       <footer style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', fontSize: 12 }}>
         <span id="faz0-surum">Sürüm {version}</span>

@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import {
   AD_DEGISTIRME_KANALI,
+  ESZAMANLI_YAZMA_KANALI,
   KILIT_KANALI,
   KILIT_SURE_ASIMI_KANALI,
   KLASOR_SEC_KANALI,
@@ -10,6 +11,7 @@ import {
   type TestSonucu
 } from '../kopru'
 import { KILIT_SURE_ASIMI_TEST_ADI, kilitSureAsimiTesti } from './kilitSureAsimiTesti'
+import { eszamanliYazmaTesti } from './eszamanliYazmaTesti'
 import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
 import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
 import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
@@ -70,6 +72,9 @@ ipcMain.handle(KILIT_SURE_ASIMI_KANALI, async (): Promise<TestSonucu> => {
   }
   return kilitSureAsimiTesti(seciliTestKlasoru)
 })
+
+// F0-12: Eşzamanlı yazma testi (60 saniye).
+ipcMain.handle(ESZAMANLI_YAZMA_KANALI, async (): Promise<TestSonucu> => eszamanliYazmaTesti(seciliTestKlasoru))
 
 function pencereAc(): void {
   const pencere = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js')))
