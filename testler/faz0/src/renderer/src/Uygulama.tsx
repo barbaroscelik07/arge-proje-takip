@@ -40,11 +40,13 @@ export function KlasorSecimEkrani(props: { onSecildi: (testKlasoru: string) => v
 
 // F0-07: Sonuç listesi tek bir seçilip kopyalanabilir metindir (salt okunur metin kutusu).
 // F0-12: "Eşzamanlı yazma" düğmesi; test 60 saniye sürer, bu sırada düğme kapalıdır.
+// F0-20: "MILESTONE testi" düğmesi; kullanıcı MILESTONE.xlsx dosyasını seçer.
 export function TestEkrani(props: {
   testKlasoru: string
   sonuclar: TestSonucu[]
   eszamanliCalisiyor?: boolean
   onEszamanliYazma?: () => void
+  onMilestoneTesti?: () => void
 }): JSX.Element {
   return (
     <section id="faz0-test-ekrani" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -55,7 +57,10 @@ export function TestEkrani(props: {
         <button type="button" id="faz0-eszamanli-yazma" onClick={props.onEszamanliYazma} disabled={props.eszamanliCalisiyor === true}>
           Eşzamanlı yazma
         </button>
-        {props.eszamanliCalisiyor === true && <span> Çalışıyor (60 saniye)…</span>}
+        {props.eszamanliCalisiyor === true && <span> Çalışıyor (60 saniye)…</span>}{' '}
+        <button type="button" id="faz0-milestone-testi" onClick={props.onMilestoneTesti}>
+          MILESTONE testi
+        </button>
       </p>
       <label htmlFor="faz0-sonuc-listesi">Sonuçlar (ad | Geçti/Kaldı | süre | bilgi | hata)</label>
       <textarea
@@ -94,6 +99,11 @@ export function Uygulama(): JSX.Element {
     }
   }
 
+  async function milestoneTesti(): Promise<void> {
+    const sonuc = await window.faz0.milestoneTesti()
+    if (sonuc !== null) setSonuclar((onceki) => [...onceki, sonuc])
+  }
+
   async function eszamanliYazma(): Promise<void> {
     setEszamanliCalisiyor(true)
     try {
@@ -113,6 +123,7 @@ export function Uygulama(): JSX.Element {
             sonuclar={sonuclar}
             eszamanliCalisiyor={eszamanliCalisiyor}
             onEszamanliYazma={eszamanliYazma}
+            onMilestoneTesti={milestoneTesti}
           />
         )}
       </main>
