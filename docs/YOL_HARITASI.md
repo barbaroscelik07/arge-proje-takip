@@ -65,7 +65,7 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 **İnternet ve güncelleme testleri**
 
 - [x] **F0-15** · KP · PR #15 · Ret 0 · Durum dosyası testi: `barbaroscelik07/arge-durum` reposundaki `durum.txt` okunur; içerik (OK/OFF) ve süre listeye yazılır. İnternet yoksa "erişilemedi" yazılır ve program çalışmaya devam eder. — *Bitti:* Erişilebilir ve erişilemez iki durum testte doğrulanıyor.
-- [ ] **F0-16** · KP · PR — · Ret 0 · Sürüm kontrolü: ağ klasöründeki `faz0_test\surum\` klasörüne açılmış zip'in `surum.json` dosyası okunur, çalışan sürümle karşılaştırılır, sonuç listeye yazılır. — *Bitti:* Eski, aynı ve yeni sürüm durumları testte doğrulanıyor.
+- [~] **F0-16** · KP · PR — · Ret 0 · Sürüm kontrolü: ağ klasöründeki `faz0_test\surum\` klasörüne açılmış zip'in `surum.json` dosyası okunur, çalışan sürümle karşılaştırılır, sonuç listeye yazılır. — *Bitti:* Eski, aynı ve yeni sürüm durumları testte doğrulanıyor.
 - [ ] **F0-17** · KP · PR — · Ret 0 · Yeni sürüm kopyalama: yeni sürüm varsa `C:\ARGE_Takip\` altında sürüm numaralı ayrı bir klasöre kopyalanır. — *Bitti:* Testte kopya, kaynakla aynı dosyaları içeriyor.
 - [ ] **F0-18** · KP · PR — · Ret 0 · Sürüme geçiş: program yeni sürüm klasöründeki programı başlatır ve kendisi kapanır; eski sürüm sonradan açılırsa yeni sürümün klasörünü bulup onu başlatır. — *Bitti:* İki geçiş yolu testte doğrulanıyor.
 
