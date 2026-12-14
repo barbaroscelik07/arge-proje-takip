@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import { AD_DEGISTIRME_KANALI, KLASOR_SEC_KANALI, OKUMA_YAZMA_KANALI, type KlasorSecimSonucu, type TestSonucu } from '../kopru'
+import { AD_DEGISTIRME_KANALI, KILIT_KANALI, KLASOR_SEC_KANALI, OKUMA_YAZMA_KANALI, type KlasorSecimSonucu, type TestSonucu } from '../kopru'
+import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
 import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
 import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
 import { pencereAyarlari } from './pencereAyarlari'
@@ -43,6 +44,14 @@ ipcMain.handle(AD_DEGISTIRME_KANALI, async (): Promise<TestSonucu> => {
     return { ad: AD_DEGISTIRME_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
   }
   return adDegistirmeTesti(seciliTestKlasoru)
+})
+
+// F0-10: Kilit testi.
+ipcMain.handle(KILIT_KANALI, async (): Promise<TestSonucu> => {
+  if (seciliTestKlasoru === null) {
+    return { ad: KILIT_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
+  }
+  return kilitTesti(seciliTestKlasoru)
 })
 
 function pencereAc(): void {
