@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 · Mimar
+**Son güncelleme:** 14.12.2026 · Denetleme
 
 ## Durum
 
@@ -65,6 +65,8 @@
 
 - (Mimar, 17:30) BT-009: Tanı adımları F0-32 – F0-43 yol haritasına yazıldı; F0-28 iptal; F0-31 tanıdan sonra. Barbaros KODLA dedi (17:26). F0-32 MIM-11 ile Kullanıcı programı ajanına verildi; sonraki adımları Denetleme ajanı verir.
 
+- (Denetleme, 17:36) F0-32 birleşti (PR #23). Sıradaki adım F0-33 (KP); DEN-25 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -91,6 +93,9 @@
 - Taslak PR hazır yapma: ajan oturumu `POST /repos/<repo>/pulls/<n>/ccr/ready_for_review` kullanmalı (GraphQL kapalı, REST `draft:false` işe yaramıyor).
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
 - (F0-20) F0-29 için: düğme test ekranında, "Eşzamanlı yazma" düğmesinin yanında; önce ağ klasörü seçilmeli. Çıktı `C:\ARGE_Takip\faz0_cikti\` klasöründe, adı seçilen dosyanın adıyla başlıyor. Yazılan hücreler `MILESTONE_YAZIMLARI` sabitinde (`src/main/milestoneTesti.ts`).
+
+- (F0-32) F0-33 – F0-36 aynı çalıştırmada, `taniTesti` içinde `taniYeniDosyaYazma` çağrısından sonra eklenmeli. `calisma.dosyalar` 12 dosyanın konumunu, uzantısını ve yolunu, `taniIcerigi` yazılan içeriği veriyor. Satır adı `taniSatirAdi(konum, uzanti, işlem)` ile kuruluyor. Yazılamayan bir dosya sonraki işlemlerde de kalır; F0-33 bunu "dosya yok" olarak görür. Kod: `testler/faz0/src/main/taniTesti.ts`.
+- Doğrulanmadı (F0-32): Tanı testinin WebDAV'daki sonucu; şirkette F0-42'de çalıştırılacak.
 
 ### Devir notları (RAP)
 
