@@ -75,6 +75,8 @@
 
 - (Denetleme, 18:31) F0-36 birleşti (PR #27). Sıradaki adım F0-37 (KP); DEN-29 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 19:37) F0-37 birleşti (PR #28). Sıradaki adım F0-38 (KP); DEN-30 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -113,6 +115,8 @@
 - (F0-36) Tanı testinin sırası: yazma, okuyup karşılaştırma, üzerine yazma, ad değiştirme, .tmp'den ad değiştirme, silme; her biri 12 satır, toplam 72. Silme en sonda kalmalı. F0-37'de eklenecek satırlar silmeden önce gelecekse kendi dosyalarını kendileri temizlemeli ya da silme onları da kapsamalı. Boş `alt_<kimlik>` klasörleri silinmiyor; adım bunu istemiyor.
 - Doğrulanmadı (F0-36): Silmenin WebDAV'daki sonucu (F0-42). Windows'ta klasör yolunu silmeye çalışınca dönen hata kodu; test yalnızca bir kod döndüğünü kontrol ediyor.
 - Denetleme notu (F0-36, F0-42 için): Silmeden sonraki varlık kontrolü "dosya yok" dışındaki her hatayı (ör. EIO) "Silindikten sonra hâlâ duruyor" diye yazar; şirkette bu metin görülürse dosyanın gerçekten durduğu kesin değildir.
+- (F0-37) Tanı testinin sırası: yazma, okuyup karşılaştırma, üzerine yazma, ad değiştirme, .tmp'den ad değiştirme (her biri 12), revizyon numaralı dosya (6, yalnızca yeni alt klasör), silme (12); toplam 78 satır. Revizyon dosyaları `tani_<kimlik>_rev_r<no><uzantı>`; r1 ve r2 revizyon satırında, r3 yeni alt klasörün silme satırında siliniyor. F0-38'deki 100 küçük dosyalık satırlar silmeden önce gelecekse kendi dosyalarını kendileri silmeli ya da silme kapsamı genişletilmeli. Boş `alt_<kimlik>` klasörleri yine kalıyor.
+- Doğrulanmadı (F0-37): Revizyon yönteminin WebDAV'daki sonucu ve WebDAV'da klasör listesinin yeni yazılan dosyaları hemen gösterip göstermediği (F0-42).
 
 ### Devir notları (RAP)
 
