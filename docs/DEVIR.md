@@ -83,6 +83,8 @@
 
 - (Denetleme, 21:20) F0-40 birleşti (PR #31). Sıradaki adım F0-41 (DEN, sürüm 0.0.3); Denetleme bu oturumda yapıyor.
 
+- (Denetleme, 21:21) F0-41 tamamlandı; v0.0.3 Release'i oluştu (zip ve portable EXE). Barbaros'a indirme bağlantısı ve F0-42 talimatı verildi; sonuç listesini Mimar'a gönderecek. Mimar'a DEN-33 ile "Faz 0 tanı adımlarının kodlama ve sürüm adımları bitti" yazıldı. Sıradaki adımlar: F0-42 (Barbaros), ardından F0-43 ve F0-31 (Mimar).
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
