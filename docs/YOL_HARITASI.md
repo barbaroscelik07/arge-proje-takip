@@ -57,7 +57,7 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 - [x] **F0-08** · KP · PR #8 · Ret 0 · Okuma/yazma testi: dosya yazılır, geri okunur, içerik karşılaştırılır, silinir. — *Bitti:* Yerel klasörde test geçiyor; sonuç listede görünüyor.
 - [x] **F0-09** · KP · PR #9 · Ret 0 · Ad değiştirme testi: önce geçici dosyaya yazılır, sonra asıl adına çevrilir; eski dosyanın üstüne yazma da denenir. — *Bitti:* Yerel klasörde test geçiyor.
 - [x] **F0-10** · KP · PR #10 · Ret 0 · Kilit testi: kilit dosyası alınır; ikinci alma denemesi reddedilir; bırakılınca yeniden alınabilir. — *Bitti:* Üç durum da testte doğrulanıyor.
-- [ ] **F0-11** · KP · PR — · Ret 0 · Kilit süre aşımı: takılı kalan kilit, belirlenen süre geçince düşer. — *Bitti:* Testte eski tarihli kilit dosyası süre aşımıyla alınabiliyor.
+- [~] **F0-11** · KP · PR — · Ret 0 · Kilit süre aşımı: takılı kalan kilit, belirlenen süre geçince düşer. — *Bitti:* Testte eski tarihli kilit dosyası süre aşımıyla alınabiliyor.
 - [ ] **F0-12** · KP · PR — · Ret 0 · Eşzamanlı yazma testi: "Eşzamanlı yazma" düğmesi, 60 saniye boyunca ortak bir sayaç dosyasını kilit ve revizyon numarasıyla artırır; sonunda bu bilgisayarın yaptığı artış sayısı ile dosyadaki toplam gösterilir. — *Bitti:* Testte iki ayrı işlem aynı anda çalışınca toplam, iki işlemin artışlarının toplamına eşit.
 - [ ] **F0-13** · KP · PR — · Ret 0 · 100 özet üretimi: `faz0_test` içine uydurma verili 100 proje klasörü ve `ozet.json` yazılır. — *Bitti:* Testte 100 dosya oluşuyor.
 - [ ] **F0-14** · KP · PR — · Ret 0 · 100 özet okuma süresi: 100 `ozet.json` okunur, toplam süre ms olarak sonuç listesine yazılır. — *Bitti:* Testte süre ölçülüp listede görünüyor.
