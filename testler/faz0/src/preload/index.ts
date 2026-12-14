@@ -1,12 +1,13 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { AD_DEGISTIRME_KANALI, KLASOR_SEC_KANALI, OKUMA_YAZMA_KANALI, type Faz0Kopru } from '../kopru'
+import { AD_DEGISTIRME_KANALI, KILIT_KANALI, KLASOR_SEC_KANALI, OKUMA_YAZMA_KANALI, type Faz0Kopru } from '../kopru'
 
 // F0-06: Yol seçimi ve klasör açma ana süreçte yapılır; arayüz yol göndermez.
 // F0-08: Testler ana süreçte, seçilen faz0_test klasöründe çalışır.
 const kopru: Faz0Kopru = {
   klasorSec: () => ipcRenderer.invoke(KLASOR_SEC_KANALI),
   okumaYazmaTesti: () => ipcRenderer.invoke(OKUMA_YAZMA_KANALI),
-  adDegistirmeTesti: () => ipcRenderer.invoke(AD_DEGISTIRME_KANALI)
+  adDegistirmeTesti: () => ipcRenderer.invoke(AD_DEGISTIRME_KANALI),
+  kilitTesti: () => ipcRenderer.invoke(KILIT_KANALI)
 }
 
 contextBridge.exposeInMainWorld('faz0', kopru)
