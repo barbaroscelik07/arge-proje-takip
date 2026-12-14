@@ -97,8 +97,21 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 ## Faz 1 – Veri katmanı `[ ]`
 Bu fazda klasör yapısı, kayıt, kilit ve çakışma kuralları, değişiklik geçmişi ve varsayılan şablon v1 kurulur.
 
+Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
+
+- Şema sürümü ve sürüm dönüşümü (dönüşümden önce yedek; başarısızlıkta eski veri kalır; eski program yeni şemaya yazmaz).
+- Hata yalıtımı (bozuk proje diğerlerini engellemez; bozuk verinin üzerine otomatik yazılmaz).
+- Durum açıklaması geçmişi (önceki haller tarihleriyle saklanır).
+
 ## Faz 2 – Kullanıcı programının çekirdeği `[ ]`
 Bu fazda proje oluşturma, tablo görünümü, proje kartı, görevler, ilerleme ve Milestone hesabı yapılır.
+
+Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
+
+- Milestone ara durumları: Başlamadı, Devam ediyor, Tamamlandı, Uygulanamaz, Eşleştirilmemiş (Excel çıktısı MILESTONE.xlsx ile aynı kalır).
+- İlerlemede kenar durumlar: uygulanabilir görev yoksa "—"; Milestone'a bağlı görev silinirken uyarı; grup başlıkları sayılmaz.
+- Geri alma kuralı: Ctrl+Z yalnızca kullanıcının kendi değişikliğini geri alır.
+- Toplu işlem onayı: birden fazla projenin durumu ya da önceliği toplu değişirken önce onay.
 
 ## Faz 3 – Excel aktarımı `[ ]`
 Bu fazda tek dosya, çift dosya ve toplu aktarım yapılır.
@@ -109,8 +122,23 @@ Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve D
 ## Faz 5 – Kontrol Paneli `[ ]`
 Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları ve parola yapılır.
 
+Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
+
+- Ağ yolunun sürümle dağıtılması: yol Kontrol Paneli'nde belirlenir, sürümle bağlantı ayarı dosyası olarak dağıtılır; kullanıcı programı yolu sormaz, ağ taraması yapmaz, ulaşamazsa uyarır.
+- Son geçerli yedek otomatik olarak hiçbir zaman silinmez.
+- Yedek konumu ağ klasöründen ayrı bir yer olarak seçilebilir.
+
 ## Faz 6 – Görünümler `[ ]`
 Bu fazda genel bakış, Kanban, Gantt, takvim, tedarik ekranı ile ana ve alt proje yapılır.
 
+Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
+
+- Görevler, Takvim, Dokümanlar ve Raporlar: bütün projeleri kapsayan ayrı menü modülleri. Kaynaklar, Patent ve DMF/CEP ayrı modül değildir, proje kartındadır.
+- Ana ve alt proje arşivi: alt projeler tek tek arşivlenebilir; aktif alt projesi olan ana proje arşivlenirken uyarı çıkar; arşivlenen proje taşınmaz.
+
 ## Faz 7 – Tamamlama `[ ]`
 Bu fazda bildirimler, durum kontrolü, kişiselleştirme ve son testler yapılır.
+
+Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
+
+- İsteğe bağlı projeler arası bilgi kopyalama: seçilen alanlar önizleme ve onayla kopyalanır; dolu alanlar onaysız ezilmez.

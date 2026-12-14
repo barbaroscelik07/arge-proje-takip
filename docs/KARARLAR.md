@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 (Mimar, BT-008 üzerine)
+
+- TASARIM.md "Ek kararlar" denetim listesine işlendi: D10 (şema sürümü ve dönüşüm), D11 (hata yalıtımı), D12 (Ctrl+Z başkasının değişikliğini ezmez), E7 (uygulanabilir görev yoksa ilerleme "—"), F6 (hata kayıtlarında kullanıcı adı, cihaz kimliği, proje içeriği ve dosya yolu yok).
+- Ajan dosyalarında program adları "ARGE Proje Takip Programı" ve "ARGE Proje Takip Programı Kontrol Paneli" olarak düzeltildi.
+- Yol haritasında Faz 1, 2, 5, 6 ve 7'ye "Dikkat" notları eklendi; adımlara bölme sırasında kullanılacak. Faz 0'ın adımları değişmedi; test programı ağ yolunu sormaya devam eder.
+
 ## 14.12.2026 (Denetleme, PR #11'den)
 
 - Kilit süre aşımı 30 saniyedir (kilit en fazla birkaç saniye tutulur; yavaş ağda kilidin yanlışlıkla düşürülmemesi için süre bunun çok üstünde tutuldu). Faz 0 denemesinde gerekirse değiştirilir. (KP önerisi, Denetleme ONAY.)

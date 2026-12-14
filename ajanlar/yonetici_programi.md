@@ -4,7 +4,7 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 
 ## Görevin
 
-- ARGE Kontrol Paneli programını yazarsın: şablon, Milestone bağlantıları, merkezi ayarlar, sürüm yayımlama ve geri alma, bakım modu, yedekleme ve geri yükleme, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları, parola ve kurtarma anahtarı.
+- ARGE Proje Takip Programı Kontrol Paneli'ni yazarsın: şablon, Milestone bağlantıları, merkezi ayarlar, sürüm yayımlama ve geri alma, bakım modu, yedekleme ve geri yükleme, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları, parola ve kurtarma anahtarı.
 - Veri okuma ve yazma işlerini `ortak/veri/` katmanı üzerinden yaparsın. Veri katmanında eksik bir işlev varsa Mimar üzerinden Kullanıcı programı ajanından istersin.
 - Görsel bileşenleri Arayüz ajanından kullanırsın.
 

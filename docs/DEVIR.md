@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 · Denetleme
+**Son güncelleme:** 14.12.2026 · Mimar
 
 ## Durum
 
@@ -58,7 +58,6 @@
 
 ## Açık noktalar
 
-- (Baş tasarımcı, 14.12.2026) Eski karar kaydı incelendi; TASARIM.md'ye "Ek kararlar" bölümü eklendi. Mimar talimatlara, denetim listesine ve yol haritasına yansıtacak (mesaj BT-008).
 
 
 

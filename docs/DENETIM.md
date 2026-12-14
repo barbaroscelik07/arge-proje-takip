@@ -80,6 +80,9 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **D7** Kişisel tercihler yalnızca `C:\ARGE_Takip\` içinde saklanır, ağ klasörüne yazılmaz.
 - **D8** Bakım modu açıkken program salt okunur çalışır.
 - **D9** Şablon değişiklikleri mevcut projelere yalnızca ekleme olarak aktarılır; silme ve yeniden adlandırma aktarılmaz.
+- **D10** Her veri dosyası bir şema sürümü taşır. Şema dönüştürülmeden önce yedek alınır; dönüşüm başarısız olursa eski veri olduğu gibi kalır. Eski sürüm bir program kendisinden yeni şemalı veriye yazmaz, kullanıcıya güncelleme gerektiğini söyler.
+- **D11** Bir projenin bozuk dosyası diğer projelerin açılmasını ve çalışmasını engellemez. Bozuk verinin üzerine otomatik yazılmaz.
+- **D12** Geri alma (Ctrl+Z) yalnızca kullanıcının kendi değişikliğini geri alır; başkasının değişikliğini ezmez.
 
 ## E · Hesaplar
 
@@ -89,6 +92,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **E4** Milestone ✔, bağlı uygulanabilir görevlerin hepsi tamamlanınca konur; gösterilen tarih en geç gerçekleşen bitiştir.
 - **E5** Görev–Milestone bağlantıları merkezi dosyadan okunur; 16 adım ve 5 faz sabittir.
 - **E6** Hesaplar yalnızca `ortak/veri/` katmanında yapılır; başka klasörde aynı hesabın ikinci bir kopyası yoktur.
+- **E7** Uygulanabilir görevi olmayan bir projede ilerleme %100 gösterilmez, "—" gösterilir. Grup başlıkları ilerlemede görev sayılmaz.
 
 ## F · Güvenlik ve ağ
 
@@ -97,6 +101,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **F3** İnternete yalnızca `arge-durum` reposundaki durum dosyasını okumak için çıkılır. Dışarıya hiçbir veri gönderilmez.
 - **F4** İnternet erişimi yoksa program çalışmaya devam eder.
 - **F5** Yazı tipleri, ikonlar ve diğer bütün kaynaklar programın içine gömülüdür; program bunları internetten yüklemez.
+- **F6** Hata kayıtlarında kullanıcı adı, cihaz kimliği, proje içeriği ve dosya yolu bulunmaz.
 
 ## G · Arayüz
 
