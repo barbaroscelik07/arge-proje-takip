@@ -1,3 +1,4 @@
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import {
@@ -11,6 +12,7 @@ import {
   OZET_OKUMA_KANALI,
   OZET_URETIMI_KANALI,
   SURUM_KONTROLU_KANALI,
+  SURUM_KOPYALAMA_KANALI,
   type KlasorSecimSonucu,
   type TestSonucu
 } from '../kopru'
@@ -20,6 +22,7 @@ import { durumDosyasiTesti } from './durumDosyasi'
 import { OZET_OKUMA_TEST_ADI, ozetOkuma } from './ozetOkuma'
 import { OZET_URETIMI_TEST_ADI, ozetUretimi } from './ozetUretimi'
 import { SURUM_KONTROLU_TEST_ADI, surumKontrolu } from './surumKontrolu'
+import { KURULUM_KOKU_WINDOWS, SURUM_KOPYALAMA_TEST_ADI, yeniSurumuKopyala } from './surumKopyalama'
 import { KILIT_TEST_ADI, kilitTesti } from './kilitTesti'
 import { AD_DEGISTIRME_TEST_ADI, adDegistirmeTesti } from './adDegistirmeTesti'
 import { OKUMA_YAZMA_TEST_ADI, okumaYazmaTesti } from './okumaYazmaTesti'
@@ -109,6 +112,25 @@ ipcMain.handle(SURUM_KONTROLU_KANALI, async (): Promise<TestSonucu> => {
     return { ad: SURUM_KONTROLU_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
   }
   return surumKontrolu(seciliTestKlasoru, app.getVersion())
+})
+
+// F0-17: Yeni sürüm kopyalama. Program yalnızca Windows içindir; başka sistemde (geliştirme sırasında)
+// C:\ARGE_Takip yerine ev klasöründeki ARGE_Takip kullanılır.
+const kurulumKoku = process.platform === 'win32' ? KURULUM_KOKU_WINDOWS : join(homedir(), 'ARGE_Takip')
+ipcMain.handle(SURUM_KOPYALAMA_KANALI, async (): Promise<TestSonucu> => {
+  if (seciliTestKlasoru === null) {
+    return { ad: SURUM_KOPYALAMA_TEST_ADI, gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }
+  }
+  // Electron ana süreçte .asar dosyalarını klasör gibi gösterir; program klasöründeki resources\app.asar
+  // bu yüzden olduğu gibi kopyalanamaz ("Invalid package"). Kopyalama ve karşılaştırma süresince
+  // .asar desteği kapatılır (process.noAsar), sonra eski haline getirilir.
+  const oncekiNoAsar = process.noAsar
+  process.noAsar = true
+  try {
+    return await yeniSurumuKopyala(seciliTestKlasoru, app.getVersion(), kurulumKoku)
+  } finally {
+    process.noAsar = oncekiNoAsar
+  }
 })
 
 function pencereAc(): void {

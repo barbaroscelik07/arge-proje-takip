@@ -2,7 +2,7 @@
 // F0-05: Sürüm numarası paket ayarlarından okunur; imza tek satırda ve büyük harfe çevrilmeden görünür.
 // F0-06: Açılışta ağ klasörünün yolu sorulur; yol seçilmeden test ekranı açılmaz.
 // F0-07: Test ekranında sonuç listesi var.
-// F0-08 – F0-11, F0-13 – F0-16: Klasör seçilince testler sırayla çalışır; her sonuç listeye eklenir.
+// F0-08 – F0-11, F0-13 – F0-17: Klasör seçilince testler sırayla çalışır; her sonuç listeye eklenir.
 // F0-12: Eşzamanlı yazma testi düğmeyle başlar; sonucu da listeye eklenir.
 import { useState } from 'react'
 import { version } from '../../../package.json'
@@ -85,7 +85,8 @@ export function Uygulama(): JSX.Element {
       window.faz0.ozetUretimi,
       window.faz0.ozetOkuma,
       window.faz0.durumDosyasiTesti,
-      window.faz0.surumKontrolu
+      window.faz0.surumKontrolu,
+      window.faz0.yeniSurumuKopyala
     ]) {
       const sonuc = await test()
       setSonuclar((onceki) => [...onceki, sonuc])
