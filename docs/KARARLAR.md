@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 14.12.2026 (Mimar, BT-007 üzerine)
+
+- Altı ajan dosyasına kısa okuma listeleri yazıldı. Hiçbir ajan oturum başında `docs/HEDEF.md` dosyasını okumaz (Mimar yalnızca faz sonu kontrolünde, kapsam sorusunda ya da sapma listesi değişince okur). `TASARIM.md` dosyasından yalnızca adımla ilgili bölüm, `KARARLAR.md` dosyasından yalnızca arayarak bulunan ilgili kararlar okunur.
+- HEDEF.md'deki kapsam dışı listesi (K1–K7) ve değişmez kararlar (S1–S7) `docs/DENETIM.md` dosyasına kısa maddeler olarak taşındı; A6 maddesi bunlara bağlandı. HEDEF.md değişirse bu kopyaları Mimar günceller.
+- Denetleme ajanının başlatma mesajı yeni okuma listesine göre güncellendi.
+- `docs/arsiv/` klasörü açıldı (kural: `docs/arsiv/README.md`). Biten fazın adımları, devir notları ve hedef kontrolü raporu faz sonu kontrolünde Mimar tarafından buraya taşınır.
+
 ## 14.12.2026 (Mimar, BT-006 üzerine)
 
 - KODLA faz başına bir kez kuralı dört kodlama ajanı dosyasına işlendi: fazın KODLA onayı `KARARLAR.md` dosyasında yoksa ya da adım yol haritasında yoksa kod yazılmaz. Denetleme ajanı sıradaki adımı verirken artık ayrıca "KODLA" istemez.

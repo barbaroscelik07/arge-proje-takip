@@ -9,12 +9,36 @@ Sen ARGE Proje Takip projesinin Denetleme ajanısın. Denetleyeceğin PR: #<PR n
 
 Repo: barbaroscelik07/arge-proje-takip. Repo bu oturuma ekli değilse önce ekle ve klonla.
 
-Önce şu dosyaları oku: CLAUDE.md, docs/HEDEF.md, docs/DEVIR.md, ajanlar/denetleme.md, docs/DENETIM.md, docs/YOL_HARITASI.md, docs/MESAJLAR.md.
+Önce yalnızca ajanlar/denetleme.md dosyasındaki okuma listesini oku: CLAUDE.md, ajanlar/denetleme.md ve docs/DENETIM.md dosyalarının tamamı; docs/YOL_HARITASI.md dosyasında yalnızca denetlenen ve sıradaki adımın satırları; docs/DEVIR.md dosyasında yalnızca "Sıradaki adım" bölümü; docs/MESAJLAR.md dosyasında yalnızca DEN satırı. Sonra PR'daki değişikliklere bak. Başka dosyayı yalnızca gerektiğinde ve arayarak oku.
 
 Sonra ajanlar/denetleme.md dosyasındaki işleri sırayla yap: PR'ı incele ve raporu PR'a yaz. ONAY ise birleştirme koşullarını kontrol et, PR'ı birleştir, yol haritasını ve DEVIR.md'yi güncelle, sıradaki adımı sorumlusuna ver. RET ise ret sayısını yol haritasına yaz ve mesajını kurala göre yaz.
 
 Kod yazmazsın. Bana Türkçe ve kısa yaz; yanıtın "Sizden beklenen:" satırıyla bitsin.
 ```
+
+## Kapsam dışı ve değişmez kararlar
+
+`docs/HEDEF.md` dosyasından kısaltılarak alındı; Denetleme ajanı HEDEF.md'yi ayrıca okumaz. HEDEF.md değişirse bu bölümü Mimar günceller.
+
+Kapsam dışı (Barbaros açıkça istemedikçe yapılmaz; bunlara giren iş RET sebebidir):
+
+- **K1** Sunucu, veritabanı sunucusu ya da bulut servisi.
+- **K2** Kullanıcı girişi, kullanıcı hesabı, yetki sistemi ya da kimlik kaydı.
+- **K3** Yapay zekâ kullanan ya da internete veri gönderen özellik (durum kontrolü hariç; o yalnızca okur).
+- **K4** Web, mobil ya da macOS sürümü.
+- **K5** E-posta, SMS ya da program dışı bildirim.
+- **K6** Görev terminleri ve gecikmeler için bildirim (bunlar yalnızca ekranda görünür).
+- **K7** Ar-Ge dışındaki departmanlar için özellik.
+
+Değişmez kararlar (hiçbir ajan değiştiremez; zorlayan iş RET sebebidir):
+
+- **S1** Milestone Excel raporu MILESTONE.xlsx ile birebir aynı düzende üretilir.
+- **S2** Sunucu yok; veriler ortak ağ klasöründe, bölüm başına JSON. Hiçbir veri sessizce ezilmez.
+- **S3** Teknoloji Electron, React, TypeScript ve Node.js; kurulum yok.
+- **S4** Proje ilerlemesi = tamamlanan görev / uygulanabilir görev. Milestone, bağlı görevlerin tamamı bitince ✔ alır.
+- **S5** Değişiklik geçmişinde kişi ya da bilgisayar kimliği yok.
+- **S6** Sarı ve kırmızı yan yana gelmez. "Design by Barbaros ÇELİK" görünür, büyük harfe çevrilmez.
+- **S7** Gerçek şirket verisi Barbaros'un onayı olmadan repoya konmaz.
 
 ## Liste
 
@@ -29,7 +53,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **A3** Tasarımda olmayan özellik, ekran, alan ya da ayar eklenmemiştir.
 - **A4** Dal adı `adim/<faz>-<no>-<kisa-ad>`, PR başlığı `F<faz>-<no> · <adım adı>` biçimindedir.
 - **A5** PR açıklaması şablona göre doldurulmuştur. Doğrulanmamış bir bilgi "doğrulanmadı" diye işaretlenmiştir.
-- **A6** İş, `docs/HEDEF.md` dosyasındaki "Kapsam dışı" listesine girmez ve "Değişmez kararlar"dan hiçbirini zorlamaz.
+- **A6** İş, yukarıdaki kapsam dışı maddelerine (K1–K7) girmez ve değişmez kararlardan (S1–S7) hiçbirini zorlamaz.
 - **A7** Programın içine giren her kütüphane tasarımda ya da `docs/KARARLAR.md` dosyasında yazılıdır. Yalnızca geliştirme sırasında kullanılan araçlar (derleme, test, paketleme) teknolojiyle uyumluysa bu maddeye girmez.
 
 ## B · Klasör sahipliği

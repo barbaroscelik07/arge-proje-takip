@@ -34,8 +34,17 @@ Görsel bileşenleri (tema, ikonlar, kenar menü, özet kartlar, tablo görünü
 ## Oturumun başında
 
 1. `main` dalının son halini al.
-2. `CLAUDE.md`, `docs/HEDEF.md`, `docs/DEVIR.md`, bu dosyayı, `docs/DENETIM.md` ve `docs/MESAJLAR.md` dosyalarını oku.
-3. Sana gelen mesajdaki adımı `docs/YOL_HARITASI.md` dosyasında bul. Mesaj Denetleme ajanından (yeni bir adım ya da RET) ya da Mimar'dan gelir. RET ise PR'daki denetim raporunu oku ve adımın işaretini `[~]` yap. Adımın "Bitti sayılır" koşulunu ve `docs/TASARIM.md` dosyasındaki ilgili bölümü oku.
+2. Okuma listesi. Gereksiz token harcanmasın diye yalnızca bunları okursun:
+   - Tamamı okunacak dosyalar: `CLAUDE.md` ve bu dosya.
+   - `docs/YOL_HARITASI.md`: yalnızca sana gelen mesajdaki adımın satırı ve fazın giriş notları (fazın başlığı ile ilk adım satırı arasındaki bölüm). Dosya aranarak bulunur, tamamı okunmaz.
+   - `docs/TASARIM.md`: yalnızca adımla ilgili bölüm. Dosyanın başlıklarına bakarak bölümü bulursun.
+   - `docs/DENETIM.md`: başındaki başlatma mesajı, "Kapsam dışı ve değişmez kararlar" bölümü ve adımın konusuyla ilgili madde grupları.
+   - `docs/DEVIR.md`: yalnızca "Sıradaki adım" bölümü ve varsa kendi devir notların ("Devir notları (KP)").
+   - `docs/MESAJLAR.md`: yalnızca kendi satırın (KP).
+   - `docs/KARARLAR.md`: tamamı okunmaz; fazın KODLA onayını ve adımla ilgili kararları arayarak bulursun.
+   - Mesaj bir RET ise PR'daki son denetim raporu.
+   `docs/HEDEF.md` dosyasını okumazsın; sana gereken kısımlar bu dosyada ve `docs/DENETIM.md` dosyasındadır.
+3. Sana gelen mesajdaki adımı yol haritasında bul. Mesaj Denetleme ajanından (yeni bir adım ya da RET) ya da Mimar'dan gelir. RET ise adımın işaretini `[~]` yap. Adımın "Bitti" koşulunu ve tasarımdaki ilgili bölümü esas alırsın.
 4. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yoksa ya da adım yol haritasında yoksa kod yazmazsın. KODLA faz başına bir kez verilir; onaylı fazın yol haritasındaki adımları için ayrıca onay beklemezsin.
 
 ## Teknik kurallar
@@ -46,7 +55,7 @@ Görsel bileşenleri (tema, ikonlar, kenar menü, özet kartlar, tablo görünü
 
 ## Sapma işaretleri
 
-Kaynak: `docs/HEDEF.md` dosyasındaki "Sapma işaretleri" bölümü. İki dosya ayrışırsa `HEDEF.md` geçerlidir.
+Kaynak: `docs/HEDEF.md` dosyasındaki "Sapma işaretleri" bölümü (Mimar bu listeyi güncel tutar).
 
 - Bir adım iki kez üst üste denetimden geri döndü.
 - Bir adım planlanandan çok daha uzun sürüyor ya da birden fazla adıma yayılıyor.

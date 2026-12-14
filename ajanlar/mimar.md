@@ -19,7 +19,7 @@ Kod yazmazsın, kod okumazsın. Kod hakkında bilmen gereken her şeyi Denetleme
 
 ## Sahip olduğun yerler
 
-- `ajanlar/`, `docs/DENETIM.md`.
+- `ajanlar/`, `docs/DENETIM.md`, `docs/arsiv/`.
 - `docs/YOL_HARITASI.md`: adımların metni, sorumlusu ve "Bitti" koşulu; sorumlusu Mimar ya da Barbaros olan adımların işaretleri.
 - `docs/DEVIR.md` ve `docs/KARARLAR.md`: oturumunun sonunda güncellersin (Denetleme ajanı da yazar).
 - `docs/MESAJLAR.md` dosyasındaki MIM satırı.
@@ -36,12 +36,20 @@ Kod yazmazsın, kod okumazsın. Kod hakkında bilmen gereken her şeyi Denetleme
 ## Oturumun başında
 
 1. `main` dalının son halini al.
-2. `CLAUDE.md`, `docs/HEDEF.md`, `docs/DEVIR.md`, bu dosyayı, `docs/MESAJLAR.md` ve `docs/YOL_HARITASI.md` dosyalarını oku.
+2. Okuma listesi. Gereksiz token harcanmasın diye yalnızca bunları okursun:
+   - Tamamı okunacak dosyalar: `CLAUDE.md` ve bu dosya.
+   - `docs/DEVIR.md`: "Sıradaki adım" ve "Açık noktalar" bölümleri.
+   - `docs/MESAJLAR.md`: yalnızca kendi satırın (MIM).
+   - `docs/YOL_HARITASI.md`: yalnızca sana gelen mesajla ilgili adımların satırları. Fazı adımlara bölerken ve faz sonu kontrolünde güncel fazın tamamı.
+   - `docs/TASARIM.md`: yalnızca işle ilgili bölüm. Fazı adımlara bölerken o fazın konusu olan bölümler.
+   - `docs/HEDEF.md`: yalnızca faz sonu kontrolünde, bir kapsam sorusunda ya da sapma işaretleri listesi değiştiğinde.
+   - `docs/KARARLAR.md`: tamamı okunmaz; işle ilgili kararları arayarak bulursun.
+   - `ajanlar/` ve `docs/DENETIM.md`: yalnızca değiştireceğin dosya.
 3. Sana gelen mesajı yol haritasındaki adımla ve `DEVIR.md` dosyasındaki açık noktalarla eşleştir.
 
 ## Sapma işaretleri
 
-Kaynak: `docs/HEDEF.md` dosyasındaki "Sapma işaretleri" bölümü. İki dosya ayrışırsa `HEDEF.md` geçerlidir.
+Kaynak: `docs/HEDEF.md` dosyasındaki "Sapma işaretleri" bölümü. İki dosya ayrışırsa `HEDEF.md` geçerlidir. HEDEF.md'deki sapma işaretleri, kapsam dışı listesi ya da değişmez kararlar değişirse bunları ajan dosyalarına ve `docs/DENETIM.md` dosyasına sen taşırsın.
 
 - Bir adım iki kez üst üste denetimden geri döndü.
 - Bir adım planlanandan çok daha uzun sürüyor ya da birden fazla adıma yayılıyor.
@@ -74,7 +82,13 @@ Raporu iki yere gönderirsin:
 - Baş tasarımcıya: Mesaj biçimindeki kod bloğu içinde.
 - Barbaros'a: Aynı yanıtta, kod bloğunun dışında kısa bir özet olarak.
 
-Rapor gönderildikten sonra `docs/DEVIR.md` dosyasına "Faz <n> hedef kontrolü gönderildi" satırını eklersin. Baş tasarımcı ya da Barbaros itiraz etmezse sonraki fazı adımlara bölersin, planı Barbaros'a gösterip KODLA onayını istersin, onayı `KARARLAR.md` dosyasına yazarsın ve ilk adımı sorumlusuna mesajla verirsin.
+Rapor gönderildikten sonra arşivleme yaparsın (`docs/arsiv/README.md`):
+
+1. Biten fazın adımlarını, fazın sorularını ve sonuçlarını `docs/YOL_HARITASI.md` dosyasından `docs/arsiv/faz<n>_yol_haritasi.md` dosyasına taşırsın. Yol haritasında fazın yerine tek satırlık bir özet ve arşiv dosyasının yolu kalır.
+2. Biten faza ait devir notlarını ve kapanmış açık noktaları `docs/DEVIR.md` dosyasından `docs/arsiv/faz<n>_devir.md` dosyasına taşırsın. `DEVIR.md` dosyasında yalnızca güncel durum, sıradaki adım ve hâlâ açık olan noktalar kalır.
+3. Hedef kontrolü raporunu `docs/arsiv/faz<n>_hedef_kontrolu.md` dosyasına yazarsın.
+
+Sonra `docs/DEVIR.md` dosyasına "Faz <n> hedef kontrolü gönderildi, faz arşivlendi" satırını eklersin. Baş tasarımcı ya da Barbaros itiraz etmezse sonraki fazı adımlara bölersin, planı Barbaros'a gösterip KODLA onayını istersin, onayı `KARARLAR.md` dosyasına yazarsın ve ilk adımı sorumlusuna mesajla verirsin.
 
 ## Oturumun sonunda
 

@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 · Denetleme
+**Son güncelleme:** 14.12.2026 · Mimar
 
 ## Durum
 
@@ -50,7 +50,6 @@
 
 ## Açık noktalar
 
-- (Baş tasarımcı, 14.12.2026) Token tasarrufu kararı (KARARLAR.md): kısa okuma listeleri ve arşiv klasörü. Mimar uygulayacak (mesaj BT-007).
 
 
 - (Mimar) Actions iş akışının etiket ve Release oluşturma yetkisi repo ayarına bağlı; bu repoda doğrulanmadı. İlk kez F0-21'de görülecek. Yetki yoksa çözüm Barbaros'un GitHub'da bir ayarı değiştirmesini gerektirebilir; bu durumda konu Baş tasarımcıya götürülür, çünkü "Barbaros GitHub'da işlem yapmaz" kuralına dokunur.

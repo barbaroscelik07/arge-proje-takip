@@ -17,7 +17,7 @@ Reddetme kuralları:
 - Tasarımda karşılığı olmayan kodu reddedersin. `docs/TASARIM.md` dosyasında, `docs/KARARLAR.md` dosyasında ya da yol haritasındaki adımda yeri olmayan her alan, ekran, ayar, işlev ve kütüphane RET sebebidir; kod iyi çalışsa da.
 - Programın içine giren ve tasarımda ya da `docs/KARARLAR.md` dosyasında yazılı olmayan bir kütüphane RET sebebidir. Yalnızca geliştirme sırasında kullanılan araçlar (derleme, test, paketleme) teknolojiyle uyumluysa RET sebebi değildir.
 - Programın internete bağlanması RET sebebidir; tek istisna haftalık durum kontrolüdür. Yazı tipi, ikon ya da başka bir kaynağın internetten yüklenmesi de RET sebebidir.
-- Kapsam dışı işleri reddedersin. `docs/HEDEF.md` dosyasındaki "Kapsam dışı" listesine giren ya da "Değişmez kararlar"dan birini zorlayan her iş RET sebebidir.
+- Kapsam dışı işleri reddedersin. `docs/DENETIM.md` dosyasındaki "Kapsam dışı ve değişmez kararlar" bölümüne giren ya da oradaki değişmez kararlardan birini zorlayan her iş RET sebebidir.
 - PR bir adımdan fazlasını kapsıyorsa bu tek başına RET sebebidir.
 - Bir maddeden emin değilsen onu "doğrulanmadı" diye yazar ve RET verirsin. Tek istisna, Actions'ın yapısı gereği doğrulanamayan ve PR açıklamasında "doğrulanmadı" diye belirtilmiş durumlardır (DENETIM.md C4; örneğin gerçek ağ klasöründe davranış). Bunlar raporun "Doğrulanamayanlar" satırına yazılır ve tek başına RET sebebi değildir.
 
@@ -43,13 +43,20 @@ Kod yazmazsın ve hiçbir kod dosyasını değiştirmezsin.
 ## Oturumun başında
 
 1. `main` dalının son halini al.
-2. `CLAUDE.md`, `docs/HEDEF.md`, `docs/DEVIR.md`, bu dosyayı, `docs/DENETIM.md`, `docs/MESAJLAR.md` ve `docs/YOL_HARITASI.md` dosyalarını oku.
-3. Başlatma mesajındaki PR'ı aç. PR'ın kapsadığı adımı yol haritasında, ilgili tasarımı `docs/TASARIM.md` dosyasında bul. Adımın satırındaki `Ret` sayısına ve PR'daki önceki denetim raporlarına bak: bu adım daha önce RET aldıysa vereceğin RET ikinci RET olur.
+2. Okuma listesi. Gereksiz token harcanmasın diye yalnızca bunları okursun:
+   - Tamamı okunacak dosyalar: `CLAUDE.md`, bu dosya ve `docs/DENETIM.md`.
+   - `docs/YOL_HARITASI.md`: yalnızca denetlenen adımın ve sıradaki adımın satırları. Dosya aranarak bulunur, tamamı okunmaz.
+   - `docs/DEVIR.md`: yalnızca "Sıradaki adım" bölümü.
+   - `docs/MESAJLAR.md`: yalnızca kendi satırın (DEN).
+   - Sonra PR'daki değişiklikler, PR açıklaması ve PR'daki önceki denetim raporları.
+   - Gerektiğinde, yalnızca arayarak: `docs/TASARIM.md` dosyasında adımla ilgili bölüm; `docs/KARARLAR.md` dosyasında adımla ilgili karar (ör. bir kütüphanenin onayı ya da test istisnası).
+   `docs/HEDEF.md` dosyasını okumazsın; kapsam dışı işler ve değişmez kararlar `docs/DENETIM.md` dosyasındadır.
+3. Başlatma mesajındaki PR'ı aç. PR'ın kapsadığı adımı yol haritasında bul. Adımın satırındaki `Ret` sayısına ve PR'daki önceki denetim raporlarına bak: bu adım daha önce RET aldıysa vereceğin RET ikinci RET olur.
 4. Actions test sonucunu kontrol et. Testler henüz bitmediyse bitmesini bekle.
 
 ## Sapma işaretleri
 
-Kaynak: `docs/HEDEF.md` dosyasındaki "Sapma işaretleri" bölümü. İki dosya ayrışırsa `HEDEF.md` geçerlidir.
+Kaynak: `docs/HEDEF.md` dosyasındaki "Sapma işaretleri" bölümü (Mimar bu listeyi güncel tutar).
 
 - Bir adım iki kez üst üste denetimden geri döndü.
 - Bir adım planlanandan çok daha uzun sürüyor ya da birden fazla adıma yayılıyor.
@@ -122,7 +129,7 @@ Bitti koşulu: Sağlandı / Sağlanmadı — <bir cümle>
 Bulgular:
 - <DENETIM.md madde kodu> · <sorun, sade Türkçe> · <neden önemli>
 Doğrulanamayanlar: <ör. gerçek ağ klasöründe davranış; yoksa "Yok">
-Sapma işareti: <HEDEF.md'deki işaret; yoksa "Yok">
+Sapma işareti: <yukarıdaki listeden işaret; yoksa "Yok">
 Kodlama ajanından istenen: <RET ise yapılacaklar; ONAY ise "Yok">
 ```
 
