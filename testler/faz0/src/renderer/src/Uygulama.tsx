@@ -1,8 +1,11 @@
 // Faz 0 test programı sade arayüzle yapılır (KARARLAR 13.12.2026); yalnızca G2 ve G4 uygulanır.
 // F0-05: Sürüm numarası paket ayarlarından okunur; imza tek satırda ve büyük harfe çevrilmeden görünür.
 // F0-06: Açılışta ağ klasörünün yolu sorulur; yol seçilmeden test ekranı açılmaz.
+// F0-07: Test ekranında sonuç listesi var; testler F0-08'den itibaren eklenecek.
 import { useState } from 'react'
 import { version } from '../../../package.json'
+import type { TestSonucu } from '../../kopru'
+import { sonucMetni } from './sonucListesi'
 
 export const IMZA = 'Design by Barbaros ÇELİK'
 
@@ -33,23 +36,34 @@ export function KlasorSecimEkrani(props: { onSecildi: (testKlasoru: string) => v
   )
 }
 
-export function TestEkrani(props: { testKlasoru: string }): JSX.Element {
+// F0-07: Sonuç listesi tek bir seçilip kopyalanabilir metindir (salt okunur metin kutusu).
+export function TestEkrani(props: { testKlasoru: string; sonuclar: TestSonucu[] }): JSX.Element {
   return (
-    <section id="faz0-test-ekrani" style={{ padding: 24 }}>
-      <p>
+    <section id="faz0-test-ekrani" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <p style={{ margin: 0 }}>
         Test klasörü: <span id="faz0-test-klasoru">{props.testKlasoru}</span>
       </p>
+      <label htmlFor="faz0-sonuc-listesi">Sonuçlar (ad | Geçti/Kaldı | süre | hata)</label>
+      <textarea
+        id="faz0-sonuc-listesi"
+        readOnly
+        rows={12}
+        value={sonucMetni(props.sonuclar)}
+        placeholder="Henüz sonuç yok."
+        style={{ fontFamily: 'monospace', fontSize: 13, width: '100%', boxSizing: 'border-box' }}
+      />
     </section>
   )
 }
 
 export function Uygulama(): JSX.Element {
   const [testKlasoru, setTestKlasoru] = useState<string | null>(null)
+  const [sonuclar] = useState<TestSonucu[]>([])
 
   return (
     <div id="faz0-uygulama" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'sans-serif' }}>
       <main style={{ flex: 1 }}>
-        {testKlasoru === null ? <KlasorSecimEkrani onSecildi={setTestKlasoru} /> : <TestEkrani testKlasoru={testKlasoru} />}
+        {testKlasoru === null ? <KlasorSecimEkrani onSecildi={setTestKlasoru} /> : <TestEkrani testKlasoru={testKlasoru} sonuclar={sonuclar} />}
       </main>
       <footer style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', fontSize: 12 }}>
         <span id="faz0-surum">Sürüm {version}</span>
