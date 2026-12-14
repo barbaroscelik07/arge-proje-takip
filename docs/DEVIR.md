@@ -77,6 +77,8 @@
 
 - (Denetleme, 19:37) F0-37 birleşti (PR #28). Sıradaki adım F0-38 (KP); DEN-30 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 19:45) F0-38 birleşti (PR #29). Sıradaki adım F0-39 (KP); DEN-31 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -117,6 +119,8 @@
 - Denetleme notu (F0-36, F0-42 için): Silmeden sonraki varlık kontrolü "dosya yok" dışındaki her hatayı (ör. EIO) "Silindikten sonra hâlâ duruyor" diye yazar; şirkette bu metin görülürse dosyanın gerçekten durduğu kesin değildir.
 - (F0-37) Tanı testinin sırası: yazma, okuyup karşılaştırma, üzerine yazma, ad değiştirme, .tmp'den ad değiştirme (her biri 12), revizyon numaralı dosya (6, yalnızca yeni alt klasör), silme (12); toplam 78 satır. Revizyon dosyaları `tani_<kimlik>_rev_r<no><uzantı>`; r1 ve r2 revizyon satırında, r3 yeni alt klasörün silme satırında siliniyor. F0-38'deki 100 küçük dosyalık satırlar silmeden önce gelecekse kendi dosyalarını kendileri silmeli ya da silme kapsamı genişletilmeli. Boş `alt_<kimlik>` klasörleri yine kalıyor.
 - Doğrulanmadı (F0-37): Revizyon yönteminin WebDAV'daki sonucu ve WebDAV'da klasör listesinin yeni yazılan dosyaları hemen gösterip göstermediği (F0-42).
+- (F0-38) Tanı testinin sırası: yazma, okuyup karşılaştırma, üzerine yazma, ad değiştirme, .tmp'den ad değiştirme (her biri 12), revizyon (6), 100 küçük dosya okuma (3; .json, .dat, .txt, yeni alt klasör), silme (12); toplam 81 satır. Okuma süresi satırın bilgi alanında (`okuma N ms (100/100 dosya)`); süre sütunu yazma + okuma toplamı. 100 küçük dosya yeni alt klasörün aynı uzantılı silme satırında siliniyor. Silme en sonda. Yerel denemede okuma süresi .json 21 ms, .dat 21 ms, .txt 20 ms.
+- Doğrulanmadı (F0-38): WebDAV'daki süreler ve sonuçlar (F0-42). Yerel süreler ağ klasörü için bir şey söylemez.
 
 ### Devir notları (RAP)
 
