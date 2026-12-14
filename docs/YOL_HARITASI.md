@@ -16,13 +16,13 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 Bu fazda küçük bir Electron test programı hazırlanır. Program açılışta ortak ağ klasörünün yolunu sorar ve aşağıdaki sorulara cevap arar:
 
-- [ ] Klasör olarak dağıtılan program ve portable EXE, `C:\ARGE_Takip\` klasöründen açılıyor mu?
-- [ ] Ağ klasöründe okuma, yazma, kilit dosyası ve ad değiştirme çalışıyor mu?
-- [ ] İki bilgisayardan aynı anda yazıldığında sorun çıkıyor mu?
-- [ ] Program, yan klasöre geçerek güncellenebiliyor mu?
-- [ ] MILESTONE.xlsx şablonuna değer yazıldığında faz okları korunuyor mu?
-- [ ] GitHub'daki durum dosyası okunabiliyor mu?
-- [ ] 100 projenin özetini okumak ne kadar sürüyor?
+- [x] Klasör olarak dağıtılan program ve portable EXE, `C:\ARGE_Takip\` klasöründen açılıyor mu? — **Evet.** Portable EXE yaklaşık 30 saniyede açılıyor ve tarayıcıdan indirilirken SmartScreen uyarısına takılıyor.
+- [~] Ağ klasöründe okuma, yazma, kilit dosyası ve ad değiştirme çalışıyor mu? — **Kısmen.** Okuma/yazma ve kilit çalışıyor; ad değiştirme ve .json dosyası yazma "EIO" veriyor.
+- [ ] İki bilgisayardan aynı anda yazıldığında sorun çıkıyor mu? — **Ölçülemedi** (sayaç .json dosyası yazılamadı).
+- [ ] Program, yan klasöre geçerek güncellenebiliyor mu? — **Denenemedi.** Ağ klasörüne .dll ve .json dosyaları kopyalanamıyor.
+- [x] MILESTONE.xlsx şablonuna değer yazıldığında faz okları korunuyor mu? — **Evet.** B3 de doğru.
+- [~] GitHub'daki durum dosyası okunabiliyor mu? — **Program okuyamıyor, tarayıcı okuyor.** Ara sunucu ihtimali var; doğrulanmadı.
+- [ ] 100 projenin özetini okumak ne kadar sürüyor? — **Ölçülemedi** (özet .json dosyaları yazılamadı).
 
 **Şirket denemesi ara sonuçları (14.12.2026, Barbaros; Mimar işledi).** Seçilen ağ klasörünün yolu `\\passiflora\DavWWWRoot\firma\…` biçiminde. "DavWWWRoot", klasöre WebDAV üzerinden bağlanıldığını gösteriyor; klasörün SharePoint olup olmadığı doğrulanmadı.
 
@@ -32,7 +32,9 @@ Bu fazda küçük bir Electron test programı hazırlanır. Program açılışta
 - Güncelleme: Denenemedi. Barbaros v0.0.2 klasörünü Dosya Gezgini'yle ağa kopyalarken bazı dosyalar kopyalanmadı. `ARGE Faz 0 Test.exe` ve `elevate.exe` kopyalandı. Ağdaki listede hiçbir .dll ve .json dosyası yok, `surum.json` da yok. Kopyalanmayanların tam listesi doğrulanmadı.
 - Klasöre Dosya Gezgini'nde "Ağ > passiflora > DavWWWRoot > …" yoluyla giriliyor; sürücü harfi yok. IT, `\\sunucu\paylaşım` biçiminde (WebDAV olmayan) bir yol vermiyor.
 - `faz0_test\projeler\P-0001` klasörü oluştu, ama içine `ozet.json` yazılamadı. `ad_degistirme` ile başlayan dosya kalmamış.
-- Mimar'ın gözlemi (doğrulanmadı): Hata veren her işlemde bir .json dosyası var; geçen işlemlerde yok (kilit dosyası `.lock`). Ağa kopyalanamayan dosyalar da .json ve .dll gibi görünüyor. Sunucu .json ve .dll uzantılı dosyaları kabul etmiyor ya da sunmuyor olabilir. Barbaros'a doğrulama için elle deneme önerildi.
+- Kopyalanmayanlar kesinleşti: v0.0.2 zip'inin ana dizinindeki bütün .dll dosyaları, `vk_swiftshader_icd.json` ve `surum.json`. Alt klasörlerdeki her şey kopyalandı.
+- Elle deneme: Dosya Gezgini'nde `deneme.txt` oluşturulup kopyasının adı `deneme.json` yapıldı. Ad değişti, dosya Not Defteri'yle açıldı, hata çıkmadı.
+- Mimar'ın gözlemi (doğrulanmadı): Doğrudan kopyalanan ya da programın yazdığı .json ve .dll dosyaları başarısız oluyor; başka uzantıyla oluşturulup adı .json yapılan dosya ise çalışıyor. Sebep sunucunun bir ayarı ya da WebDAV'ın davranışı olabilir. Kesin sebep ancak bir tanı denemesiyle bulunabilir.
 - MILESTONE: Çıktı üretildi ve Excel'de hatasız açıldı; seçilen dosya değişmedi. Faz okları ve şekiller duruyor, B3'te "ÜRÜN ADI:" yazıyor.
 - Durum dosyası: Üç denemede de "erişilemedi" (10 saniye içinde yanıt yok). Program çalışmaya devam etti. Aynı adres şirket tarayıcısında açılıyor ve "OK" görünüyor; yani internet var, program ulaşamıyor (ara sunucu ihtimali, F0-15 açık sorusu; doğrulanmadı).
 - 100 özet: Ölçülemedi; özet dosyaları yazılamadı.
@@ -105,7 +107,7 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 
 **Kapanış**
 
-- [~] **F0-30** · MIM · PR — · Ret 0 · Şirket sonuçları Faz 0'ın yedi sorusunun karşısına işlenir, `DEVIR.md` ve `KARARLAR.md` güncellenir. Klasör mü portable EXE mi kararı için sonuçlar Baş tasarımcıya iletilir. — *Bitti:* Yedi sorunun her birinin karşısında sonuç yazılı.
+- [x] **F0-30** · MIM · PR — · Ret 0 · Şirket sonuçları Faz 0'ın yedi sorusunun karşısına işlenir, `DEVIR.md` ve `KARARLAR.md` güncellenir. Klasör mü portable EXE mi kararı için sonuçlar Baş tasarımcıya iletilir. — *Bitti:* Yedi sorunun her birinin karşısında sonuç yazılı.
 - [ ] **F0-31** · MIM · PR — · Ret 0 · Faz 0 hedef kontrolü raporu: `HEDEF.md`'deki beş soru cevaplanır, rapor Baş tasarımcıya ve Barbaros'a gönderilir. — *Bitti:* Rapor gönderildi; `DEVIR.md`'de "Faz 0 hedef kontrolü gönderildi" satırı var.
 
 ## Faz 1 – Veri katmanı `[ ]`

@@ -61,6 +61,8 @@
 
 - (Mimar, 15:35) Şirket denemeleri F0-24 – F0-27 yapıldı, ara sonuçlar `YOL_HARITASI.md` dosyasında Faz 0 sorularının altında. F0-28 yapılamadı (ağ klasörüne .exe kopyalanamıyor), F0-29'da faz okları ve B3 bekleniyor. Ağ klasöründe "EIO" hataları var; konu sapma olarak Baş tasarımcıya iletildi (MIM-9). Barbaros'tan tanı için ek bilgiler istendi. F0-30 bu bilgiler gelene kadar `[~]`.
 
+- (Mimar, 15:47) F0-29 ve F0-30 tamamlandı; yedi sorunun sonuçları `YOL_HARITASI.md` dosyasında. F0-28 yapılamadı. Faz 0'ın dört sorusu açık kaldı (ağ klasörü, eşzamanlı yazma, güncelleme, 100 özet). Yön kararı için Baş tasarımcıya MIM-10 gönderildi. F0-31 (hedef kontrolü) ve Faz 1, bu karar gelene kadar bekliyor.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -104,6 +106,6 @@
 - (Mimar) Actions iş akışının etiket ve Release oluşturma yetkisi repo ayarına bağlı; bu repoda doğrulanmadı. İlk kez F0-21'de görülecek. Yetki yoksa çözüm Barbaros'un GitHub'da bir ayarı değiştirmesini gerektirebilir; bu durumda konu Baş tasarımcıya götürülür, çünkü "Barbaros GitHub'da işlem yapmaz" kuralına dokunur.
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
-- Ortak ağ klasörünün yolu belli değil. Bu yolu Faz 0 test programı açılışta soracak.
+- Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - Şirketin örnek Excel dosyalarının (Timeline, durum, MILESTONE) repoya test verisi olarak konup konmayacağı Barbaros'un onayını bekliyor. Faz 0 bu onaya bağlı değil (MILESTONE dosyası çalışırken seçtiriliyor); Faz 3 ve Faz 4 bağlı.
 - (Mimar) Klasör mü portable EXE mi kararı Faz 0 sonuçlarından sonra Baş tasarımcı tarafından verilecek (F0-30).
