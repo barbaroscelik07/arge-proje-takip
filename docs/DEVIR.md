@@ -17,6 +17,7 @@
   - Birleşmiş olan `kurulum/dokumanlar` dalı silinemedi: Mimar oturumunun GitHub bağlantısı dal silmeye izin vermedi (git push reddedildi, GitHub API yazma yetkisi yok). Karar (13.12.2026): dal olduğu gibi kalır.
   - (BT-003, BT-004, 14.12.2026) Kısaltılmış mesaj akışı, `[d]` (denetimde) işareti, geliştirme araçları kuralı ve internete bağlanmama kuralı talimat dosyalarına ve denetim listesine (A7, F5) işlendi.
 - F0-01 birleşti (PR #1, squash, 14.12.2026). `testler/faz0/` altında Electron + React + TypeScript iskeleti var.
+- F0-15 birleşti (PR #15, squash, 14.12.2026). Klasör seçilince test sırasının sonunda `arge-durum` reposundaki `durum.txt` Node.js ile okunuyor (10 sn zaman aşımı); listede içerik (OK/OFF) ve süre görünüyor. Ulaşılamazsa "erişilemedi" yazılıyor, nedeni hata sütununda görünüyor ve program çalışmaya devam ediyor. OFF görülünce kapanma yok (Faz 7). Windows testleri 60/60 geçti. Doğrulanmadı: şirket ağından erişim (ara sunucu/proxy varsa "erişilemedi" olabilir); ulaşılamayan durum pencereli programda denenmedi.
 - F0-14 birleşti (PR #14, squash, 14.12.2026). Klasör seçilince 100 özet üretiminden sonra `faz0_test/projeler/*/ozet.json` dosyaları sırayla okunup çözülüyor; listeleme, okuma ve çözme süresinin toplamı ms olarak ölçülüyor. Sonuç listede "100 özet okuma" satırı (Linux denemesinde 30 ms). 100 değil ya da bozuk özet varsa test kalıyor. Windows testleri 53/53 geçti. Doğrulanmadı: gerçek ağ klasöründeki okuma süresi (asıl değer şirket denemesinde çıkacak); dosyalar aynı anda okunursa sürenin kısalması denenmedi.
 - F0-13 birleşti (PR #13, squash, 14.12.2026). Klasör seçilince diğer testlerden sonra `faz0_test/projeler/` altına uydurma verili 100 proje klasörü (`P-0001` … `P-0100`) ve her birine `ozet.json` yazılıyor; dosyalar silinmiyor, her çalışmada üstüne yazılıyor. Sonuç listede "100 özet üretimi" satırı. Windows testleri 49/49 geçti. Doğrulanmadı: gerçek ağ klasöründe 100 dosyanın yazılma süresi; `ozet.json` alanları gerçek programın özet biçimi değil (tasarımda tanımlı değil, Faz 1'de belirlenecek), yalnızca F0-14 için uydurma veri.
 - F0-12 birleşti (PR #12, squash, 14.12.2026). Test ekranında "Eşzamanlı yazma" düğmesi var: 60 saniye boyunca `faz0_test/eszamanli/sayac.json` sayacı kilit, revizyon numarası ve geçici dosya + ad değiştirme ile artırılıyor; sonunda listede "bu bilgisayar: N artış, dosyadaki toplam: M" satırı görünüyor. İki ayrı işlemle testte toplam, artışların toplamına eşit; çakışma 0. Windows testleri 45/45 geçti (denetimde ikinci kez çalıştırıldı, yine geçti). Doğrulanmadı: iki ayrı bilgisayardan gerçek ağ klasöründe (SMB) eşzamanlı yazma (F0-27); Windows'taki ilk hatanın kesin sebebi; Windows'ta silinmekte olan kilit dosyasının `EPERM` vermesi ve virüs tarayıcısının ad değiştirmeyi engellemesi.
@@ -35,7 +36,7 @@
 
 - (Mimar, 07:24) Sohbet senkronu: Kodlama ajanının Denetleme'ye yazdığı mesaj artık başlatma mesajını içerir; Barbaros her PR için yalnızca onu yeni bir sohbete yapıştırır. PR #6 için Denetleme mesajı MIM-4 ile verildi; KP'ye kural MIM-5 ile bildirildi.
 
-- F0-15 (KP): Durum dosyası testi. Denetleme, DEN-15 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP'nin mevcut sohbetine yapıştırır (Faz 0 KODLA onayı var; ayrıca "KODLA" gerekmez).
+- F0-16 (KP): Sürüm kontrolü. Denetleme, DEN-16 mesajıyla adımı KP'ye verdi. Barbaros mesajı KP'nin mevcut sohbetine yapıştırır (Faz 0 KODLA onayı var; ayrıca "KODLA" gerekmez).
 
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
@@ -54,11 +55,14 @@
 - (F0-12) Sayaç `faz0_test/eszamanli/sayac.json` dosyasında; testten sonra silinmiyor, çünkü öteki bilgisayarlar onu kullanıyor olabilir. Yeni denemelerde toplam önceki denemelerin üstüne eklenir. Şirkette iki bilgisayarla denerken: ikisi de aynı klasörü seçer, düğmeye yaklaşık aynı anda basar; ikisi bitince son bitendeki toplam, iki bilgisayarın artışlarının toplamı (artı önceki denemelerden kalan toplam) olmalıdır. Temiz deneme için önce `eszamanli` klasörü silinebilir. Satır biçimine `bilgi` alanı eklendi (`src/renderer/src/sonucListesi.ts`).
 - (F0-13) F0-14 `faz0_test/projeler/*/ozet.json` dosyalarını okuyacak; `PROJE_SAYISI` ve `PROJELER_KLASOR_ADI` sabitleri `src/main/ozetUretimi.ts` dosyasında. Klasör seçilince testlerin sırası: okuma/yazma, ad değiştirme, kilit, kilit süre aşımı, 100 özet üretimi. F0-14'ün okuması bu sıranın sonuna eklenirse dosyalar hazır olur.
 - (F0-14) Klasör seçilince çalışan test sırası şimdi: okuma/yazma, ad değiştirme, kilit, kilit süre aşımı, 100 özet üretimi, 100 özet okuma. Eşzamanlı yazma düğmeyle ayrıca çalışıyor.
+- (F0-15) Adres ve zaman aşımı sabitleri `src/main/durumDosyasi.ts` dosyasında (`DURUM_ADRESI`, `DURUM_ZAMAN_ASIMI_MS`). Test sırası şimdi: okuma/yazma, ad değiştirme, kilit, kilit süre aşımı, 100 özet üretimi, 100 özet okuma, durum dosyası.
 - (F0-04) Portable EXE adı `arge-faz0-test-<sürüm>-portable.exe`. electron-builder portable hedefi için NSIS aracını derlemede indiriyor (geliştirme aracı, programa girmiyor). F0-21'de Release'te iki dosya beklenir.
 - Taslak PR hazır yapma: ajan oturumu `POST /repos/<repo>/pulls/<n>/ccr/ready_for_review` kullanmalı (GraphQL kapalı, REST `draft:false` işe yaramıyor).
 - Doğrulanmadı: Programın Windows'ta pencereyle açılması ve Windows'ta dış bağlantı olmaması (Actions yalnızca testleri çalıştırıyor; F0-24'te görülecek).
 
 ## Açık noktalar
+
+- (F0-15, açık soru, DEN-17 ile Mimar'a iletildi) Şirket internete ara sunucuyla (proxy) çıkıyorsa Node.js `fetch` "erişilemedi" verebilir. Seçenekler: Electron'un `net.fetch` işlevi (işletim sisteminin ara sunucu ayarını kullanır; "ağ işlemleri Node.js ile" teknik sabitinden ayrılır, karar Baş tasarımcının) ya da ara sunucu adresinin ayardan verilmesi. Önce şirket denemesinin sonucu görülecek.
 
 
 
