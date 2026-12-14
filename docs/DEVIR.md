@@ -49,7 +49,7 @@
 
 - (Denetleme, 13:38) F0-19 birleşti (PR #20). Sıradaki adım F0-20 (KP); DEN-22 ile Kullanıcı programı ajanına verildi.
 
-- (Denetleme, 13:55) F0-20 birleşti (PR #21). Sıradaki adım F0-21 (DEN, sürüm 0.0.1); Denetleme bu oturumda yapıyor.
+- (Denetleme, 13:49) F0-20 birleşti (PR #21). Sıradaki adım F0-21 (DEN, sürüm 0.0.1); Denetleme bu oturumda yapıyor.
 
 - (Denetleme, 13:54) F0-21 tamamlandı; v0.0.1 Release'i oluştu. Sıradaki adım F0-22 (KP, sürüm 0.0.2); DEN-23 ile Kullanıcı programı ajanına verildi.
 
