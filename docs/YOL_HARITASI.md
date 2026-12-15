@@ -55,7 +55,7 @@ Giriş notu:
 **Altyapı**
 
 - [x] **F1-01** · KP · PR #37 · Ret 0 · `ortak/veri/` için TypeScript paketi ve `testler/veri/` test iskeleti (vitest); örnek bir test. — *Bitti:* Yerelde `npm test` geçiyor.
-- [~] **F1-02** · KP · PR — · Ret 0 · `test.yml`'e `testler/veri/` için Windows işi (Node 22, `npm ci`, `npm test`). — *Bitti:* Bu adımın PR'ında yeni iş çalışmış ve geçmiş.
+- [d] **F1-02** · KP · PR #38 · Ret 0 · `test.yml`'e `testler/veri/` için Windows işi (Node 22, `npm ci`, `npm test`). — *Bitti:* Bu adımın PR'ında yeni iş çalışmış ve geçmiş.
 
 **Kayıt dosyası ve okuma**
 
