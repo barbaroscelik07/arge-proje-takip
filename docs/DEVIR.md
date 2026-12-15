@@ -14,10 +14,10 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- F1-05 birleşti (PR #41, 15.12.2026). `ortak/veri/src/bolumOkuma.ts`: `bolumuOku(klasor, bolum)` bölümün kayıt dosyalarını listeler (yalnızca `kayitAdiCoz` ile bu bölüme ait adlar), okur, ağacı kurar ve en yüksek n'li geçerli kaydı esas alır. Okunamayan ya da biçimi geçersiz dosya bozuk sayılıp atlanır; en üstteki bozuksa bir önceki geçerli kayıt esas olur (D2). Aynı en yüksek n'de birden çok kayıt varsa esas ada göre ilk olandır (her okumada aynı sonuç; bu durum çakışmadır). Sonuç: `{ bolum, esas, kayitlar, cocuklar, kokler, eksikDayanaklar, bozuklar }`. `atalar(sonuc, ad)` bir kaydın dayanak zinciriyle ulaşılan bütün atalarını n'e göre büyükten küçüğe verir (birleştirme kaydında iki dal da dahil; klasörde olmayan dayanakta durur). Klasör yoksa hata olduğu gibi verilir. Yalnızca okuma; yeni kütüphane yok.
-  - Devir notu: F1-06 için esas kayıt `sonuc.esas`. Esasa bağlı olanlar: esasın kendisi ve `atalar(sonuc, esas.ad)`; bunların dışında kalan her geçerli kayıt D4'e göre çakışma adayıdır. Eksik dayanaklar (`eksikDayanaklar`) zinciri kesebilir; temizlik adımı birleştirilmemiş dalın dayanağını silmemeli.
-  - Doğrulanmayanlar: WebDAV'da klasör listesi ve okuma süresi (bölümde çok kayıt dosyası olunca); yeni dosyanın listede ne kadar sürede göründüğü (Faz 2 sürümüyle gözlenecek).
-- F1-06 (KP), DEN-44 ile Kullanıcı programı ajanına verildi.
+- F1-06 birleşti (PR #42, 15.12.2026). `ortak/veri/src/cakismaBulma.ts`: `cakismalariBul(sonuc)` (girdi `bolumuOku` sonucu) şunları verir: `bagli` (esas ve `atalar`), `cakisanlar` (bu kümenin dışında kalan her geçerli kayıt; yalnızca aynı n'ye bakılmıyor, D4), `dalUclari` (çakışan kayıtlardan üzerine kayıt yapılmamış olanlar, her dalın en son kaydı), `kopukDayanaklar` (esasın zincirinde anılan ama klasörde geçerli olarak bulunmayan adlar). Listeler n'e göre büyükten küçüğe, eşit n'de ada göre. Bozuk dosya çakışma sayılmaz. Birleştirme kaydı iki dalı bağlar; birleştirmeden sonra açılan dal yine çakışmadır. Esasın zincirinin ortasında görünmeyen kayıt varsa altında kalanlar çakışma sayılır ve kopuk bildirilir (güvenli taraf); en alttaki kopukluk (temizlik) çakışma üretmez. Dosyaya yazma yok; yeni kütüphane yok.
+  - Devir notu: F1-07 için çakışan iki kayıt genelde esas (`bagli[0]`) ile her `dalUclari` öğesidir. Ortak dayanak, iki tarafın `atalar` kümelerinin kesişimindeki en yüksek n'li kayıttır; birleştirme kaydında iki dayanak da ata sayılır. Kopuk zincirde ortak dayanak bulunamayabilir; o durumda otomatik birleştirme yapılmamalı, kullanıcıya sorulmalı (F1-07/F1-09 tanımına göre).
+  - Doğrulanmayanlar: WebDAV'da yeni dosyanın listede geç görünmesinin çakışma sonucuna etkisi (testte dosyayı listeden çıkararak taklit edildi; Faz 2 sürümüyle gözlenecek).
+- F1-07 (KP), DEN-45 ile Kullanıcı programı ajanına verildi.
 
 ## Açık noktalar
 
