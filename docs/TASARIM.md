@@ -42,20 +42,21 @@ Her proje ağ klasöründe kendi klasöründe durur. Projenin her bilgi bölüm�
     surum\                surum.json, yayımlanan EXE, onceki\
   projeler\
     P-0001\
-      ozet.json           genel bakış için kısa özet
       genel.json          genel bilgiler, sorumlular, durum, öncelik, açıklamalar
       etkin_madde.json    etkin madde → menşei → lot → PSD
       referans.json  patent.json  dmf_cep.json  grls.json
       formulasyon.json
       tedarik.json
       gorevler.json
-      gecmis.jsonl        değişiklik geçmişi
+      gecmis_<yıl>        değişiklik geçmişi (yıl başına bir bölüm)
       dokumanlar\
+  ozetler\               bütün projelerin kısa özetleri (proje başına bir bölüm)
   cop_kutusu\
   yedekler\
   hata_kayitlari\
-  kilitler\
 ```
+
+Not (15.12.2026): Yukarıdaki adlar bölüm adlarıdır. Her bölüm `.dat` uzantılı revizyon dosyaları olarak yazılır; ayrıntı "Kilitsiz kayıt yöntemi" bölümündedir. Kilit klasörü yoktur.
 
 Projede kullanıcının eklediği başlık, alan ve tablolar, ait oldukları bölüm dosyasının içinde tutulur. Bu yüzden özelleştirme diğer projeleri etkilemez.
 
@@ -202,6 +203,31 @@ Bağlantı kararlarının gerekçeleri:
 - **Görev 12 (Patent değerlendirmesi):** Timeline'da süreç zincirinin ortasında yer alıyor; erken yapılan patent incelemesinden (görev 1) ayrı bir değerlendirme gibi görünüyor. Bu yüzden Milestone 1'e bağlamadım.
 - **Görev 18–19 (Optimizasyon):** Her projede yapılmayabilir. Milestone 6'ya bağlansaydı, gerek olmadığı durumda da adımın tamamlanmasını engellerdi.
 - **Pilot BE (görev 15):** Milestone 14'e bağlı. Yapılmayacaksa "Uygulanamaz" işaretlenir ve adımı engellemez.
+
+### 32 varsayılan görev (şablon v1)
+
+1–30 numaralı görevlerin adları Timeline.xlsx "Süreç Takibi" sayfasından alınmıştır. 31 ve 32 sonradan eklenmiştir.
+
+| No | Görev | No | Görev |
+| --- | --- | --- | --- |
+| 1 | Etkin madde patent incelemesi | 17 | Pivotal BE çalışması |
+| 2 | DMF incelemesi ve Etkin madde siparişi | 18 | Optimizasyon deneme üretimleri |
+| 3 | Kolon-reaktif-standart-impürite siparişi | 19 | Optimizasyon deneme analizleri |
+| 4 | Referans ürün siparişi | 20 | Stabilite 6. ay analizleri |
+| 5 | Hammadde analizleri | 21 | İlgili dokümanlarının hazırlanması ve Ruhsat departmanına iletilmesi |
+| 6 | Deneme üretimleri ve analizleri | 22 | Analitik metot transfer çalışmaları (KKL'ye) |
+| 7 | Analitik metot geliştirme çalışmaları | 23 | İlgili dosyaların üretim, KG ve KKL'ye iletilmesi |
+| 8 | Scale-up üretimi | 24 | Bakanlık başvurusu |
+| 9 | Scale-up üretimi analizleri | 25 | Zımba/Blister/Dolum kalıp mevcut durumu ve sipariş durumunun takibi |
+| 10 | Analitik metot validasyon çalışmaları | 26 | Hammadde mevcut stok durumu ve sipariş durumunun takibi |
+| 11 | Stabilite takibi (3-12 ay) | 27 | Ambalaj malzemesi mevcut durumu ve sipariş durumunun takibi |
+| 12 | Patent değerlendirmesi | 28 | Lansman üretimlerine eşlik edilmesi |
+| 13 | Pilot BE numunesi üretimi | 29 | Yönetim onayı / Go-No Go değerlendirmesi |
+| 14 | Pilot BE numunesi analizleri & MB analizi | 30 | Proje kapanışı ve son değerlendirme raporu |
+| 15 | Pilot BE çalışması | 31 | PV üretimleri ve analizleri |
+| 16 | Stabilite takibi başlatılması | 32 | Test/referans ürün in vitro çalışmaları |
+
+Görevlerin şablondaki sırası grup sırasını izler (aşağıdaki tablo); numaralar sabittir. 31 ve 32 numaralı görevlerin adları Milestone 10 ve 13'ün adlarından alınmıştır.
 
 ### 9 görev grubu
 
@@ -434,6 +460,14 @@ v0.0.4 testinde kilit dosyası WebDAV'da işe yaramadı: bir bilgisayar 94 saniy
 5. **Çakışmada birleştirme:** Program iki kaydı ortak dayanaklarıyla karşılaştırır. Farklı alanlar değiştiyse değişiklikleri kendisi birleştirip yeni bir kayıt yazar. Aynı alan iki kişi tarafından değiştiyse kullanıcıya iki sürümü gösterip sorar. Hiçbir kayıt sessizce kaybolmaz.
 6. **Eski kayıtların silinmesi:** Eski kayıtlar, en son kayıttan belirli sayıda geride kalınca silinir. Birleştirilmemiş bir dal ve onun dayanağı, birleştirme yapılmadan silinmez.
 7. **Değişiklikleri bulma:** Program değişme tarihine bakmaz; listede yeni bir dosya adı görülmesine bakar. Açılışta yerel kopya hemen gösterilir, klasör listesi alınır ve yalnızca yeni adlı dosyalar okunur. Liste belirli aralıklarla yenilenir. Yeni bir dosyanın listede ne kadar sürede göründüğü doğrulanmadı; Faz 1'de normal kullanımda görülecek, Barbaros'tan ayrı test istenmez.
+
+### Faz 1 öncesi kararlar (15.12.2026, MIM-15)
+
+1. **Değişiklik geçmişi:** Tek bir `gecmis.jsonl` dosyası kullanılmaz; ekleme de dosyanın tamamını yeniden yazdığı için "üzerine yazılmaz" kuralıyla çelişir. Geçmiş, diğer bölümlerle aynı yöntemle yazılan ayrı bir bölümdür. Dosya zamanla büyümesin diye her proje için yıl başına bir geçmiş bölümü tutulur (`gecmis_2026` gibi). Çakışmada iki listenin birleşimi alınır, kullanıcıya soru sorulmaz. Her kayıtta arkada iki dosya yazılır.
+2. **Özetlerin yeri:** Bütün projelerin özetleri tek bir `ozetler\` klasöründe, proje başına bir bölüm olarak tutulur. Böylece değişiklikleri bulmak için tek klasör listesi yeter. Özet proje verisinden üretildiği için çakışmada soru sorulmaz; özet proje verisinden yeniden üretilir.
+3. **Eski kayıt sayısı:** En son kayıttan 10 revizyon geride kalan kayıtlar silinir. Birleştirilmemiş dallar bu kurala bağlı değildir.
+4. **Dönüşüm yedeği:** Şema dönüşümünden önceki son kayıt yedek sayılır ve temizlikte silinmez. Ayrı bir yedek dosyası yazılmaz.
+5. **Birleştirme kaydı:** Otomatik ya da kullanıcı kararıyla yapılan birleştirmenin kaydı iki dayanak taşır; zincir iki dalı böyle bağlar.
 
 ## Ek kararlar (14.12.2026, eski karar kaydı incelemesi)
 
