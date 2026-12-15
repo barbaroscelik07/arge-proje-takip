@@ -28,6 +28,8 @@ export const SURUME_GECIS_KANALI = 'faz0:surume-gecis'
 export const MILESTONE_TESTI_KANALI = 'faz0:milestone-testi'
 // F0-32: Tanı testi (düğmeyle başlar; her deneme ayrı satır).
 export const TANI_TESTI_KANALI = 'faz0:tani-testi'
+// F0-46: Liste ölçümü (düğmeyle başlar; her ölçüm ayrı satır).
+export const LISTE_OLCUMU_KANALI = 'faz0:liste-olcumu'
 
 // Kullanıcı vazgeçerse "iptal", klasör açılamazsa "hata", başarılıysa açılan faz0_test klasörünün yolu.
 export type KlasorSecimSonucu =
@@ -52,6 +54,7 @@ export interface Faz0Kopru {
   // Kullanıcı dosya seçmekten vazgeçerse null.
   milestoneTesti: () => Promise<TestSonucu | null>
   taniTesti: () => Promise<TestSonucu[]>
+  listeOlcumu: () => Promise<TestSonucu[]>
 }
 
 // F0-07: Bir testin sonucu. Testler (F0-08'den itibaren) ana süreçte çalışır ve bu biçimde döner.

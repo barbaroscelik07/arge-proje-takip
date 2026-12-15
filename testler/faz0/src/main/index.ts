@@ -10,6 +10,7 @@ import {
   KILIT_KANALI,
   KILIT_SURE_ASIMI_KANALI,
   KLASOR_SEC_KANALI,
+  LISTE_OLCUMU_KANALI,
   MILESTONE_TESTI_KANALI,
   OKUMA_YAZMA_KANALI,
   OZET_OKUMA_KANALI,
@@ -23,6 +24,7 @@ import {
 } from '../kopru'
 import { KILIT_SURE_ASIMI_TEST_ADI, kilitSureAsimiTesti } from './kilitSureAsimiTesti'
 import { eszamanliYazmaTesti } from './eszamanliYazmaTesti'
+import { listeOlcumu } from './listeOlcumu'
 import { DURUM_ADRESI, DURUM_DOSYASI_ELECTRON_TEST_ADI, DURUM_ZAMAN_ASIMI_MS, durumDosyasiTesti } from './durumDosyasi'
 import { OZET_OKUMA_TEST_ADI, ozetOkuma } from './ozetOkuma'
 import { OZET_URETIMI_TEST_ADI, ozetUretimi } from './ozetUretimi'
@@ -186,6 +188,14 @@ ipcMain.handle(TANI_TESTI_KANALI, async (): Promise<TestSonucu[]> => {
     return [{ ad: 'Tanı', gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }]
   }
   return taniTesti(seciliTestKlasoru)
+})
+
+// F0-46: Liste ölçümü. faz0_test\liste\ klasöründe 100 .dat dosyası; liste 3 kez alınır, her ölçüm ayrı satır.
+ipcMain.handle(LISTE_OLCUMU_KANALI, async (): Promise<TestSonucu[]> => {
+  if (seciliTestKlasoru === null) {
+    return [{ ad: 'Liste ölçümü', gecti: false, sureMs: 0, hata: 'Önce ağ klasörü seçilmeli.' }]
+  }
+  return listeOlcumu(seciliTestKlasoru)
 })
 
 app.whenReady().then(async () => {
