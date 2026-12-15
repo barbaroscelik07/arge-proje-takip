@@ -3,3 +3,4 @@
 // ve "Faz 1 öncesi kararlar". Testleri testler/veri/ klasöründedir.
 export { VERI_UZANTISI } from './sabitler'
 export * from './kayitDosyasi'
+export * from './kayitYazma'
