@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 14.12.2026 · Denetleme
+**Son güncelleme:** 15.12.2026 · Mimar
 
 ## Durum
 
@@ -85,6 +85,8 @@
 
 - (Denetleme, 21:21) F0-41 tamamlandı; v0.0.3 Release'i oluştu (zip ve portable EXE). Barbaros'a indirme bağlantısı ve F0-42 talimatı verildi; sonuç listesini Mimar'a gönderecek. Mimar'a DEN-33 ile "Faz 0 tanı adımlarının kodlama ve sürüm adımları bitti" yazıldı. Sıradaki adımlar: F0-42 (Barbaros), ardından F0-43 ve F0-31 (Mimar).
 
+- (Mimar, 15.12.2026 08:30) F0-42 ve F0-43 tamamlandı. Tanı sonucu: `.json` dışındaki uzantılarda bütün işlemler çalışıyor; durum dosyası Electron ağ işleviyle okunuyor; 100 dosya okuma 7–8 sn. Uzantı, kayıt yöntemi, eşzamanlı yazma testi ve okuma süresi için Baş tasarımcıya MIM-12 gönderildi. F0-31 (hedef kontrolü) Baş tasarımcının yanıtından sonra.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -137,7 +139,7 @@
 
 ## Açık noktalar
 
-- (Mimar, 14.12.2026) WebDAV: Baş tasarımcı kararları verdi (TASARIM.md "WebDAV kararları"). Uzantı ve kayıt yöntemi tanı testinin sonucuna göre belirlenecek (F0-32 – F0-43). Tanı güvenilir bir yöntem bulamazsa IT'den SMB yolu istenecek.
+- (Mimar, 15.12.2026) WebDAV tanı sonucu Baş tasarımcıya iletildi (MIM-12): uzantı ve kayıt yöntemi kararı, iki bilgisayardan eşzamanlı yazmanın hâlâ ölçülmemiş olması ve 100 özetin 7–8 sn'de okunması.
 
 
 

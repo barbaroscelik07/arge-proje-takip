@@ -17,12 +17,12 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 Bu fazda küçük bir Electron test programı hazırlanır. Program açılışta ortak ağ klasörünün yolunu sorar ve aşağıdaki sorulara cevap arar:
 
 - [x] Klasör olarak dağıtılan program ve portable EXE, `C:\ARGE_Takip\` klasöründen açılıyor mu? — **Evet.** Portable EXE yaklaşık 30 saniyede açılıyor ve tarayıcıdan indirilirken SmartScreen uyarısına takılıyor.
-- [~] Ağ klasöründe okuma, yazma, kilit dosyası ve ad değiştirme çalışıyor mu? — **Kısmen.** Okuma/yazma ve kilit çalışıyor; ad değiştirme ve .json dosyası yazma "EIO" veriyor.
-- [ ] İki bilgisayardan aynı anda yazıldığında sorun çıkıyor mu? — **Ölçülemedi** (sayaç .json dosyası yazılamadı).
-- [ ] Program, yan klasöre geçerek güncellenebiliyor mu? — **Denenemedi.** Ağ klasörüne .dll ve .json dosyaları kopyalanamıyor.
+- [x] Ağ klasöründe okuma, yazma, kilit dosyası ve ad değiştirme çalışıyor mu? — **.json dışındaki uzantılarda evet** (tanı testi, 15.12.2026). .json dosyalarında programın her işlemi "EIO" veriyor.
+- [ ] İki bilgisayardan aynı anda yazıldığında sorun çıkıyor mu? — **Ölçülemedi.** Eşzamanlı yazma testi .json sayaç dosyası kullandığı için çalışmadı; tanı testinde denenmedi.
+- [-] Program, yan klasöre geçerek güncellenebiliyor mu? — **Yöntem değişti** (BT-009): yarı otomatik güncelleme. Zip dosyası ağa kopyalanabiliyor.
 - [x] MILESTONE.xlsx şablonuna değer yazıldığında faz okları korunuyor mu? — **Evet.** B3 de doğru.
-- [~] GitHub'daki durum dosyası okunabiliyor mu? — **Program okuyamıyor, tarayıcı okuyor.** Ara sunucu ihtimali var; doğrulanmadı.
-- [ ] 100 projenin özetini okumak ne kadar sürüyor? — **Ölçülemedi** (özet .json dosyaları yazılamadı).
+- [x] GitHub'daki durum dosyası okunabiliyor mu? — **Electron'un ağ işleviyle evet** (518 ms, "OK"). Node.js ile okuma 10 sn'de "erişilemedi".
+- [x] 100 projenin özetini okumak ne kadar sürüyor? — **Yaklaşık 7–8 saniye** (100 küçük dosya, yeni alt klasör: .dat 8,3 sn, .txt 6,7 sn). Aynı 100 dosyayı yazmak yaklaşık 2,5–3 dakika sürdü (dosya başına 1,5 sn civarı).
 
 **Şirket denemesi ara sonuçları (14.12.2026, Barbaros; Mimar işledi).** Seçilen ağ klasörünün yolu `\\passiflora\DavWWWRoot\firma\…` biçiminde. "DavWWWRoot", klasöre WebDAV üzerinden bağlanıldığını gösteriyor; klasörün SharePoint olup olmadığı doğrulanmadı.
 
@@ -39,6 +39,15 @@ Bu fazda küçük bir Electron test programı hazırlanır. Program açılışta
 - MILESTONE: Çıktı üretildi ve Excel'de hatasız açıldı; seçilen dosya değişmedi. Faz okları ve şekiller duruyor, B3'te "ÜRÜN ADI:" yazıyor.
 - Durum dosyası: Üç denemede de "erişilemedi" (10 saniye içinde yanıt yok). Program çalışmaya devam etti. Aynı adres şirket tarayıcısında açılıyor ve "OK" görünüyor; yani internet var, program ulaşamıyor (ara sunucu ihtimali, F0-15 açık sorusu; doğrulanmadı).
 - 100 özet: Ölçülemedi; özet dosyaları yazılamadı.
+
+**Tanı testi sonuçları (15.12.2026, Barbaros; v0.0.3; Mimar işledi).** Tek bilgisayar, aynı ağ klasörü.
+
+- `.json`: Programın her işlemi iki konumda da "EIO" veriyor: yeni dosya yazma, okuma, üzerine yazma, ad değiştirme, silme, revizyon yöntemi ve 100 dosya. `.tmp` dosyasının adı `.json`'a çevrilebiliyor (dosya ağda oluşuyor), ama sonra program onu açamıyor ve silemiyor. Ağda bu yüzden iki `…_hedef.json` dosyası kaldı.
+- `.dat`, `.txt`, `.bin`, `.lock` ve uzantısız: Her iki konumda bütün işlemler geçti; yazma, okuyup karşılaştırma, üzerine yazma, ad değiştirme, `.tmp`'den ad değiştirme ve silme.
+- Revizyon numaralı dosya yöntemi (r1, r2, r3; en yüksek okunur, eskiler silinir): `.json` dışında hepsinde geçti, her biri yaklaşık 3,5–5 sn.
+- Süreler (bu klasör, bu deneme): Yazma ve üzerine yazma dosya başına yaklaşık 0,6–2,5 sn; okuma dosya başına yaklaşık 30–80 ms; 100 küçük dosya okuma 6,7–8,3 sn.
+- Durum dosyası: Electron'un ağ işleviyle okundu ("OK", 518 ms); Node.js ile okunamadı.
+- Mimar'ın gözlemi (doğrulanmadı): Sunucu, uzantısı `.json` olan dosyalara programın erişimini engelliyor ya da bozuyor; sebep sunucu ayarı olabilir. Diğer uzantılarda ad değiştirme de çalışıyor.
 
 ### Faz 0 adımları
 
@@ -124,8 +133,8 @@ Tanı testi yalnızca "Tanı testi" düğmesiyle çalışır ve ağ klasöründe
 - [x] **F0-39** · KP · PR #30 · Ret 0 · Durum dosyası, Electron'un ağ işleviyle (Windows ara sunucu ayarını kullanan) okunur; içerik ve süre ayrı bir satıra yazılır. Mevcut Node.js ile okuma satırı da kıyas için kalır. — *Bitti:* Erişilebilir ve erişilemez iki durum testte doğrulanıyor.
 - [x] **F0-40** · KP · PR #31 · Ret 0 · Sürüm numarası 0.0.3 yapılır. — *Bitti:* PR birleşti; testte sürüm 0.0.3.
 - [x] **F0-41** · DEN · PR — · Ret 0 · `docs/SURUM.md` dosyasına `surum: 0.0.3` yazılır ve `main` dalına commit edilir; iş akışı `v0.0.3` etiketini ve Release'i oluşturur. Barbaros'a indirme bağlantısı ve F0-42 talimatı verilir. — *Bitti:* Release'te v0.0.3 zip var; mesaj Barbaros'a verildi.
-- [ ] **F0-42** · Barbaros · PR — · Ret 0 · v0.0.3 zip'ini `C:\ARGE_Takip\v0.0.3\` klasörüne açar, programı çalıştırır, aynı ağ klasörünü seçer, ilk testler bitince "Tanı testi" düğmesine basar ve sonuç listesinin tamamını Mimar'a gönderir. — *Bitti:* Liste iletildi.
-- [ ] **F0-43** · MIM · PR — · Ret 0 · Tanı sonuçları işlenir: hangi uzantı, konum ve yöntemin çalıştığı yol haritasına yazılır ve uzantı ve kayıt yöntemi kararı için Baş tasarımcıya iletilir. — *Bitti:* Sonuçlar yazıldı; mesaj Baş tasarımcıya verildi.
+- [x] **F0-42** · Barbaros · PR — · Ret 0 · v0.0.3 zip'ini `C:\ARGE_Takip\v0.0.3\` klasörüne açar, programı çalıştırır, aynı ağ klasörünü seçer, ilk testler bitince "Tanı testi" düğmesine basar ve sonuç listesinin tamamını Mimar'a gönderir. — *Bitti:* Liste iletildi.
+- [x] **F0-43** · MIM · PR — · Ret 0 · Tanı sonuçları işlenir: hangi uzantı, konum ve yöntemin çalıştığı yol haritasına yazılır ve uzantı ve kayıt yöntemi kararı için Baş tasarımcıya iletilir. — *Bitti:* Sonuçlar yazıldı; mesaj Baş tasarımcıya verildi.
 - [ ] **F0-31** · MIM · PR — · Ret 0 · Faz 0 hedef kontrolü raporu (tanı sonuçlarından sonra; BT-009): `HEDEF.md`'deki beş soru cevaplanır, rapor Baş tasarımcıya ve Barbaros'a gönderilir. — *Bitti:* Rapor gönderildi; `DEVIR.md`'de "Faz 0 hedef kontrolü gönderildi" satırı var.
 
 ## Faz 1 – Veri katmanı `[ ]`
