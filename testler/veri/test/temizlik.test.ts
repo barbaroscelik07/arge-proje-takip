@@ -131,6 +131,35 @@ describe('eski kayıt temizliği (F1-10; yerel geçici klasör)', () => {
     expect(adlar).toHaveLength(25)
   })
 
+  it('Bitti: çapraz birleştirmede iki en yakın ortak dayanağı olan dal varsa iki aday da durur; daha eskiler silinir', async () => {
+    const [r1, r2, r3] = await zincir(3)
+    const a4 = await yaz(4, [r3], { i: 4, a: 1 })
+    const b4 = await yaz(4, [r3], { i: 3, b: 1 })
+    const m5a = await yaz(5, [a4, b4], { i: 4, a: 1, b: 1 }) // ana zincir bu birleştirmeyle sürer
+    const m5b = await yaz(5, [b4, a4], { i: 4, a: 1, b: 1 }) // başka bir bilgisayarın aynı iki dalı birleştirmesi
+    const y6 = await yaz(6, [m5b], { i: 4, a: 1, b: 1, y: 1 }) // birleştirilmemiş dal ucu
+    const ana: string[] = [] // r6–r25
+    for (let n = 6; n <= 25; n++) ana.push(await yaz(n, [ana.length === 0 ? m5a : ana[ana.length - 1]], { i: 4, a: 1, b: 1, n }))
+
+    let s = await oku()
+    const once = ortakDayanak(s, s.esas!.ad, y6)
+    expect(once.ortak).toBeNull()
+    expect(new Set(once.adaylar)).toEqual(new Set([a4, b4]))
+
+    const t = await eskiKayitlariTemizle(klasor, s)
+    expect(t.atlandi).toBeUndefined()
+    expect(t.silinenler).toEqual([r1, r2, r3]) // en alttaki adayın (r4) altındakiler
+    // Yaşı yüzünden silinecekken korunanlar: iki aday, iki birleştirme, dal ucu ve ana zincirin r6–r14'ü.
+    expect(new Set(t.korunanlar)).toEqual(new Set([a4, b4, m5a, m5b, y6, ...ana.slice(0, 9)]))
+    const kalan = readdirSync(klasor)
+    for (const ad of [a4, b4, m5a, m5b, y6]) expect(kalan).toContain(ad)
+
+    s = await oku()
+    const sonra = ortakDayanak(s, s.esas!.ad, y6)
+    expect(sonra.ortak).toBeNull()
+    expect(new Set(sonra.adaylar)).toEqual(new Set([a4, b4])) // aynı adaylar bulunuyor
+  })
+
   it('silinecek dosyayı başka bir bilgisayar önce silmişse hata sayılmaz', async () => {
     const adlar = await zincir(15)
     const s = await oku()

@@ -7,9 +7,10 @@ import { ortakDayanak } from './ortakDayanak'
 // F1-10: Eski kayıt temizliği (TASARIM.md "Kilitsiz kayıt yöntemi" 6, "Faz 1 öncesi kararlar" 3, 4 ve 6; DENETIM D4).
 // Esas kayıttan (en yüksek n'li geçerli kayıt) 10 revizyondan fazla geride kalan geçerli kayıtlar silinir: esas r25 ise
 // r1–r14 silinir, r15–r25 kalır. Şunlar silinmez:
-// - Birleştirilmemiş dalların (F1-06 çakışanlar) bütün kayıtları ve dalın çıktığı ortak dayanak (F1-07). Ortak dayanağa
-//   esastan ulaşılabilsin diye esasın zincirinde o ortak dayanağın n'inden aşağı inilmez.
-// - Bir dalın ortak dayanağı bulunamıyorsa (zincir kopuk, iki ayrı başlangıç ya da belirsiz) hiçbir şey silinmez.
+// - Birleştirilmemiş dalların (F1-06 çakışanlar) bütün kayıtları ve dalın çıktığı ortak dayanak (F1-07). Birden fazla en
+//   yakın ortak dayanak varsa (çapraz birleştirme) adayların hepsi korunur. Ortak dayanaklara esastan ulaşılabilsin diye
+//   esasın zincirinde en alttaki adayın n'inden aşağı inilmez; bunun altındaki eski kayıtlar silinir.
+// - Bir dalın hiç ortak dayanak adayı yoksa (iki ayrı başlangıç ya da kopuk zincir) o turda hiçbir şey silinmez.
 // - Dışarıdan verilen korunacak kayıtlar (F1-15: şema dönüşümünden önceki son kayıt).
 // - Bozuk (okunamayan ya da biçimi geçersiz) dosyalar: bozuk kayıt otomatik olarak silinmez ("Faz 1 öncesi kararlar" 6).
 // Silme yalnızca unlink'tir; hiçbir dosyanın üzerine yazılmaz, adı değiştirilmez. Başka bir bilgisayar aynı dosyayı
