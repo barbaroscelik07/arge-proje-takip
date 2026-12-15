@@ -6,8 +6,8 @@ import { promisify } from 'node:util'
 import { build } from 'esbuild'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { eszamanliYazma, sayacRevizyonlari, sonSayaciOku, type EszamanliYazmaSonucu, type Sayac } from '../src/main/eszamanliYazma'
-import { eszamanliYazmaTesti } from '../src/main/eszamanliYazmaTesti'
+import { eszamanliYazma, kayipVeCiftSay, sayacRevizyonlari, sonSayaciOku, type EszamanliYazmaSonucu, type Sayac } from '../src/main/eszamanliYazma'
+import { eszamanliSonucSatiri, eszamanliYazmaTesti } from '../src/main/eszamanliYazmaTesti'
 import { testKlasorunuHazirla } from '../src/main/testKlasoru'
 import { sonucMetni } from '../src/renderer/src/sonucListesi'
 import { TestEkrani } from '../src/renderer/src/Uygulama'
@@ -45,7 +45,7 @@ describe('eşzamanlı yazma (F0-44: .dat, kilit ve revizyon numaralı dosya; yer
 
   it('tek işlem: her artış bir sonraki revizyonu yazar; sonunda yalnızca son revizyon kalır, kilit bırakılmıştır', async () => {
     const s = await eszamanliYazma(testKlasoru, 5, 'aaaaaaaaaaaa')
-    expect(s).toEqual({ kimlik: 'aaaaaaaaaaaa', artis: 5, toplam: 5, catisma: 0 })
+    expect(s).toMatchObject({ kimlik: 'aaaaaaaaaaaa', hedefArtis: 5, artis: 5, toplam: 5, catisma: 0, kayip: 0, cift: 0, hataSayisi: 0 })
     expect(dosyalar()).toEqual(['sayac_r5.dat']) // kilit.dat yok: bırakıldı
     expect(sonSayac()).toEqual({ revizyon: 5, kayitlar: [1, 2, 3, 4, 5].map((sira) => ({ kimlik: 'aaaaaaaaaaaa', sira })) })
   })
@@ -104,6 +104,7 @@ describe('eşzamanlı yazma (F0-44: .dat, kilit ve revizyon numaralı dosya; yer
       expect(s.hata).toBeUndefined()
       expect(s.catisma).toBe(0)
       expect(s.artis).toBe(30)
+      expect(s).toMatchObject({ kayip: 0, cift: 0, hataSayisi: 0, dusurulenKilit: 0 })
     }
     expect(a.kimlik).not.toBe(b.kimlik)
     const sayac = sonSayac()
@@ -115,10 +116,73 @@ describe('eşzamanlı yazma (F0-44: .dat, kilit ve revizyon numaralı dosya; yer
     expect(dosyalar()).toEqual(['sayac_r60.dat'])
   }, 60_000)
 
-  it('sonuç listede bu bilgisayarın artışı ve dosyadaki kayıt sayısıyla görünür', async () => {
+  it('F0-45: sonuç satırı bütün alanlarla listede görünür', async () => {
     const sonuc = await eszamanliYazmaTesti(testKlasoru, 4)
     expect(sonuc.gecti).toBe(true)
-    expect(sonucMetni([sonuc])).toMatch(/^Eşzamanlı yazma \| Geçti \| \d+ ms \| bu bilgisayar: 4\/4 artış, dosyadaki kayıt: 4$/)
+    expect(sonucMetni([sonuc])).toMatch(
+      /^Eşzamanlı yazma \| Geçti \| \d+ ms \| artış 4\/4, kilit bekleme 0, düşürülen kilit 0, hata 0, kilit tutma ort\. \d+ ms, en uzun \d+ ms, kilit süre aşımı 30000 ms, kayıp 0, çift 0, dosyadaki kayıt 4$/
+    )
+  })
+
+  it('F0-45 · Bitti: uydurma bir kayıp ve bir çift kayıt doğru sayılır; satır "Kaldı" olur ve listede görünür', () => {
+    const uydurma: Sayac = {
+      revizyon: 9,
+      kayitlar: [
+        { kimlik: 'benim', sira: 1 },
+        { kimlik: 'baskasi', sira: 1 },
+        { kimlik: 'benim', sira: 2 },
+        { kimlik: 'benim', sira: 2 }, // çift
+        // sıra 3 yok: kayıp
+        { kimlik: 'benim', sira: 4 },
+        { kimlik: 'baskasi', sira: 2 },
+        { kimlik: 'baskasi', sira: 3 }
+      ]
+    }
+    expect(kayipVeCiftSay(uydurma, 'benim', 4)).toEqual({ kayip: 1, cift: 1 })
+    expect(kayipVeCiftSay(uydurma, 'baskasi', 3)).toEqual({ kayip: 0, cift: 0 })
+    expect(kayipVeCiftSay(uydurma, 'yok', 2)).toEqual({ kayip: 2, cift: 0 })
+
+    const satir = eszamanliSonucSatiri(
+      {
+        kimlik: 'benim',
+        hedefArtis: 4,
+        artis: 4,
+        kilitBekleme: 7,
+        dusurulenKilit: 1,
+        hataSayisi: 2,
+        ilkHata: 'EIO: i/o error, write',
+        kilitTutmaOrtalamaMs: 812.4,
+        kilitTutmaEnUzunMs: 2504.6,
+        kilitSureAsimiMs: 30000,
+        catisma: 0,
+        ...kayipVeCiftSay(uydurma, 'benim', 4),
+        toplam: uydurma.kayitlar.length
+      },
+      4321
+    )
+    expect(satir.gecti).toBe(false)
+    expect(sonucMetni([satir])).toBe(
+      'Eşzamanlı yazma | Kaldı | 4321 ms | artış 4/4, kilit bekleme 7, düşürülen kilit 1, hata 2, kilit tutma ort. 812 ms, en uzun 2505 ms, ' +
+        'kilit süre aşımı 30000 ms, kayıp 1, çift 1, dosyadaki kayıt 7, ilk hata: EIO: i/o error, write'
+    )
+  })
+
+  it('F0-45: kilit doluyken bekleme sayılır; süresi geçmiş kilit düşürülür ve sayılır; kilit tutma süreleri ölçülür', async () => {
+    mkdirSync(klasor, { recursive: true })
+    const kilitYolu = join(klasor, 'kilit.dat')
+    // Süresi geçmiş (2 sn önce alınmış) kilit; süre aşımı 1 sn verilir.
+    writeFileSync(kilitYolu, JSON.stringify({ alinma: new Date(Date.now() - 2000).toISOString(), belirtec: 'eski' }))
+    const s = await eszamanliYazma(testKlasoru, 3, 'eeeeeeeeeeee', 1000)
+    expect(s).toMatchObject({ artis: 3, dusurulenKilit: 1, kilitSureAsimiMs: 1000, hataSayisi: 0, kayip: 0, cift: 0 })
+    expect(s.kilitTutmaEnUzunMs).toBeGreaterThanOrEqual(s.kilitTutmaOrtalamaMs)
+    expect(s.kilitTutmaOrtalamaMs).toBeGreaterThan(0)
+
+    // Süresi geçmemiş kilit: beklenir ve sayılır.
+    writeFileSync(kilitYolu, JSON.stringify({ alinma: new Date().toISOString(), belirtec: 'baskasi' }))
+    setTimeout(() => rmSync(kilitYolu), 300)
+    const b = await eszamanliYazma(testKlasoru, 1, 'ffffffffffff')
+    expect(b.kilitBekleme).toBeGreaterThan(0)
+    expect(b).toMatchObject({ artis: 1, dusurulenKilit: 0, kayip: 0, cift: 0, toplam: 4 })
   })
 
   it('en üstteki revizyon bozuksa bir alttaki geçerli revizyon okunur; bozuk dosyaya dokunulmaz, yeni numara ondan büyüktür', async () => {
@@ -134,7 +198,8 @@ describe('eşzamanlı yazma (F0-44: .dat, kilit ve revizyon numaralı dosya; yer
     })
 
     const sonuc = await eszamanliYazmaTesti(testKlasoru, 2)
-    expect(sonuc).toMatchObject({ gecti: true, bilgi: 'bu bilgisayar: 2/2 artış, dosyadaki kayıt: 4' })
+    expect(sonuc.gecti).toBe(true)
+    expect(sonuc.bilgi).toMatch(/^artış 2\/2, .*kayıp 0, çift 0, dosyadaki kayıt 4$/)
     expect(dosyalar()).toEqual(['sayac_r3.dat', 'sayac_r5.dat']) // r1, r2, r4 silindi; bozuk r3 olduğu gibi duruyor
     // Bozuk dosya bir geçerli revizyonun altında kalınca da silinmez.
     expect((await sonSayaciOku(klasor)).silinecekler).toEqual([5])
@@ -158,8 +223,9 @@ describe('eşzamanlı yazma (F0-44: .dat, kilit ve revizyon numaralı dosya; yer
   it('bir hata olursa test kalır ve hata yazılır', async () => {
     writeFileSync(klasor, 'klasör değil') // eszamanli_dat klasörü açılamaz
     const sonuc = await eszamanliYazmaTesti(testKlasoru, 2)
-    expect(sonuc).toMatchObject({ gecti: false, bilgi: 'bu bilgisayar: 0/2 artış, dosyadaki kayıt: 0' })
-    expect(sonuc.hata).toBeTruthy()
+    expect(sonuc.gecti).toBe(false)
+    expect(sonuc.hata).toMatch(/^Klasör açılamadı: E[A-Z]+/)
+    expect(sonuc.bilgi).toMatch(/^artış 0\/2, kilit bekleme 0, düşürülen kilit 0, hata 1, .*kayıp okunamadı, çift okunamadı, dosyadaki kayıt okunamadı, ilk hata: /)
   })
 
   it('klasör seçilmeden test kalır', async () => {

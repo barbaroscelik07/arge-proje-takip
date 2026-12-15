@@ -48,17 +48,18 @@ async function alinmaZamani(yol: string, icerik: string): Promise<number> {
   return (await stat(yol)).mtimeMs
 }
 
-// Süresi geçmiş kilidi düşürür. Kilit yeniden denenebilir hale geldiyse true döner.
+// Süresi geçmiş kilidi düşürür. "gecmedi": kilit başkasında ve süresi geçmemiş; "yok": kilit bu arada kalkmış;
+// "dusuruldu": süresi geçen kilit bu çağrıda düşürüldü (F0-45: sayılır).
 // Kilit önce benzersiz bir ada taşınır ve içeriği okunan eski kilitle karşılaştırılır; böylece
 // bu arada başka bir programın yeni aldığı kilit silinmez.
-async function suresiGectiyseDusur(yol: string, sureAsimiMs: number, simdi: number): Promise<boolean> {
+async function suresiGectiyseDusur(yol: string, sureAsimiMs: number, simdi: number): Promise<'gecmedi' | 'yok' | 'dusuruldu'> {
   let icerik: string
   try {
     icerik = await readFile(yol, 'utf8')
-    if (simdi - (await alinmaZamani(yol, icerik)) <= sureAsimiMs) return false
+    if (simdi - (await alinmaZamani(yol, icerik)) <= sureAsimiMs) return 'gecmedi'
   } catch (e) {
-    if (hataKodu(e) === 'ENOENT') return true
-    if (MESGUL_KODLARI.has(hataKodu(e) ?? '')) return false
+    if (hataKodu(e) === 'ENOENT') return 'yok'
+    if (MESGUL_KODLARI.has(hataKodu(e) ?? '')) return 'gecmedi'
     throw e
   }
 
@@ -66,23 +67,26 @@ async function suresiGectiyseDusur(yol: string, sureAsimiMs: number, simdi: numb
   try {
     await rename(yol, kenara)
   } catch (e) {
-    if (hataKodu(e) === 'ENOENT') return true
+    if (hataKodu(e) === 'ENOENT') return 'yok'
     throw e
   }
   if ((await readFile(kenara, 'utf8')) === icerik) {
     await unlink(kenara)
-    return true
+    return 'dusuruldu'
   }
   // Taşınan dosya eski kilit değil; başka bir program bu arada kilidi almış. Yerine geri konur.
   await rename(kenara, yol)
-  return false
+  return 'gecmedi'
 }
 
 // Kilidi almayı dener. Kilit başkasındaysa ve süresi geçmemişse null döner; başka bir hata olursa hatayı fırlatır.
-export async function kilitAl(yol: string, sureAsimiMs: number = KILIT_SURE_ASIMI_MS): Promise<Kilit | null> {
+// F0-45: Süresi geçen kilit düşürülürse "dusurulunce" çağrılır (eşzamanlı yazma testi sayar).
+export async function kilitAl(yol: string, sureAsimiMs: number = KILIT_SURE_ASIMI_MS, dusurulunce?: () => void): Promise<Kilit | null> {
   const kilit = await olusturmayiDene(yol)
   if (kilit !== null) return kilit
-  if (!(await suresiGectiyseDusur(yol, sureAsimiMs, Date.now()))) return null
+  const durum = await suresiGectiyseDusur(yol, sureAsimiMs, Date.now())
+  if (durum === 'gecmedi') return null
+  if (durum === 'dusuruldu') dusurulunce?.()
   return olusturmayiDene(yol)
 }
 
