@@ -93,6 +93,8 @@
 
 - (Denetleme, 15.12.2026 09:00) F0-44 birleşti (PR #32, 2. denetim, Ret 1). Sıradaki adım F0-45 (KP); DEN-35 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 15.12.2026 09:31) F0-45 birleşti (PR #33, 1. denetim, Ret 0). Sıradaki adım F0-46 (KP); DEN-36 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -141,6 +143,8 @@
 
 - (F0-44) Eşzamanlı yazma `faz0_test\eszamanli_dat\` klasöründe: sayaç `sayac_r<n>.dat` (içerik `{ revizyon, kayitlar: [{ kimlik, sira }] }`), kilit `kilit.dat`. Her bilgisayar sabit 30 artış yapar (`ESZAMANLI_ARTIS_SAYISI`). En yüksek numaralı geçerli revizyon okunur (`sonSayaciOku`); bozuk revizyon atlanır, silinmez, yeni numara ondan büyüktür. Yeni revizyon `wx` ile yazılır; dosya zaten varsa "çakışma" sayılır ve artış yeniden denenir. Sonuç satırı şimdilik `bu bilgisayar: 30/30 artış, dosyadaki kayıt: N`. F0-45 için: atlanan revizyonlar şu an sayılmıyor (hata sayısına katılması F0-45 tanımına göre); `EszamanliYazmaSonucu` içinde yalnızca `kimlik`, `artis`, `toplam`, `catisma` var; kilit bekleme, düşürülen kilit, hata sayısı ve kilit tutma süreleri sayılmıyor; düşürülen kilidi `kilitAl` bildirmiyor (`kilit.ts` değişikliği F0-45 kapsamında). Kayıp/çift kayıt sayımı son revizyondaki bu kimliğin `sira` değerleri 1–30 ile karşılaştırılarak yapılabilir. Kullanılmayan `yenidenDeneyerekAdDegistir` kendi testiyle dosyada duruyor; silinmesi ayrı karar.
 - Doğrulanmadı (F0-44): WebDAV'da iki bilgisayarla sonuç ve `wx` ile oluşturmanın WebDAV'da çalışması (F0-50); şirkette 30 artışın süresi (yazma 0,6–2,5 sn; kilit süre aşımı hâlâ 30 sn, F0-51'e kadar). Denetleme notu: ağda bir an okunamayan ama sağlam olan en üst revizyon da atlanır; o durumda kayıp kayıt oluşabilir, F0-45'teki kayıp sayımında görünür.
+- (F0-45) Eşzamanlı yazma satırının biçimi `eszamanliSonucSatiri` içinde (`eszamanliYazmaTesti.ts`). F0-46'dan sonraki adımlar bu satırı kullanmıyorsa dokunmaya gerek yok. Kilit süre aşımı değeri `KILIT_SURE_ASIMI_MS` (`kilit.ts`); F0-51 önerisinden sonra değişebilir. Hata olursa artış yeniden deneniyor; bir çalıştırmada 10 hatada test duruyor (`ESZAMANLI_HATA_SINIRI`). `kilitAl` düşürülen kilidi isteğe bağlı üçüncü parametreyle bildiriyor.
+- Doğrulanmadı (F0-45): WebDAV'da iki bilgisayarla sonuçlar (F0-50); ağ klasöründe "hata verip yine de yazma" durumunun gerçekten olup olmadığı; 10 hata sınırının şirketteki hata sıklığı için yeterli olup olmadığı.
 
 ### Devir notları (RAP)
 
