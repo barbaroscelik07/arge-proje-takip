@@ -11,7 +11,8 @@ const degisiklik = (yazar: string, i: number): Record<string, unknown> => ({ [`$
 const butunDegisiklikler = (...yazarlar: string[]): Record<string, number> =>
   Object.fromEntries(yazarlar.flatMap((y) => Array.from({ length: DUZINE }, (_, k) => [`${y}${k + 1}`, k + 1])))
 
-describe('eşzamanlılık senaryoları (F1-11; yerel geçici klasörler)', () => {
+// Her senaryo birçok dosya kopyası ve okuma yapar; Windows'ta yavaş olabildiği için süre sınırı 30 sn.
+describe('eşzamanlılık senaryoları (F1-11; yerel geçici klasörler)', { timeout: 30_000 }, () => {
   let ortam: Ortam
 
   beforeEach(() => {
