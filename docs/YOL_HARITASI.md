@@ -30,7 +30,7 @@ Ajan oturumları git etiketi ve Release oluşturamıyor, etiket ve dal silemiyor
 
 Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktısıyla doğrulanır. Bu yüzden silinmesi gereken bir etiket ya da Release oluşmaz. Birleşen dallar silinemediği için kalır.
 
-## Faz 1 – Veri katmanı `[ ]`
+## Faz 1 – Veri katmanı `[~]`
 Bu fazda klasör yapısı, kilitsiz kayıt ve çakışma kuralları, değişiklik geçmişi ve varsayılan şablon v1 kurulur.
 
 Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
@@ -42,7 +42,7 @@ Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken
 
 ### Faz 1 adımları
 
-Mimar 15.12.2026'da yazdı (TASARIM.md "Kilitsiz kayıt yöntemi" ve "Faz 1 öncesi kararlar"; BT-011, BT-012). KODLA onayı bekleniyor.
+Mimar 15.12.2026'da yazdı (TASARIM.md "Kilitsiz kayıt yöntemi" ve "Faz 1 öncesi kararlar"; BT-011, BT-012). KODLA onayı 15.12.2026 10:58'de verildi.
 
 Giriş notu:
 
