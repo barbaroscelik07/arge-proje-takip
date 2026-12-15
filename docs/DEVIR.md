@@ -14,8 +14,8 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- (Denetleme, 15:53) F1-09a · Ortak değeri bilinmeyen alanlar birleşti (PR #47, 1. denetimde ONAY, Ret 0). Devir notu: F1-08'deki "ortak dayanak yok" sonucu kaldırıldı; kopuk zincir, iki ayrı başlangıç ve çapraz birleştirme artık ortak değeri bilinmeyen alanlar kuralıyla birleşiyor. Kopuk zincirde bozuk kaydın altındaki eski kayıtlar (ör. r2) da dal ucu olarak görünür ve ayrıca birleştirilmesi gerekir; F1-11 senaryo testleri şu döngüyü kullanabilir: dal ucu kalmayana kadar esas ile ilk dal ucunu birleştir, soru çıkarsa dur. F1-10 temizliği artık birleştirilmiş eski dalları normal kurala göre silebilir. "Geçmiş bölümünde birleşim" F1-12'de, "özetlerde yeniden üretme" F1-19'da uygulanacak. Doğrulanmayanlar: Yok.
-- Sıradaki: **F1-11** · Eşzamanlılık senaryo testleri · KP (DEN-52 ile verildi; dal `adim/f1-11-eszamanlilik-senaryo-testleri`).
+- (Denetleme, 16:06) F1-11 · Eşzamanlılık senaryo testleri birleşti (PR #48, 1. denetimde ONAY, Ret 0). Yalnızca test eklendi: sırayla, iç içe, gecikmeli liste, A r6–r7 / B r6 ve aynı alan senaryoları (her yazar 12 kayıt). Devir notu: Testteki çözüm döngüsü (esas ile dal uçlarını sırayla otomatik birleştir, soru çıkan dal ucunu atla, soruları listele) Faz 2'deki program akışı için örnek olabilir. Soru ekranı Faz 2'de. Doğrulanmayanlar: WebDAV'da yeni dosyanın listede görünme süresi, iki bilgisayardan gerçek eşzamanlı yazma ve yazma süresi (testlerde taklit edildi); Faz 2 sürümüyle normal kullanımda gözlenecek.
+- Sıradaki: **F1-12** · Değişiklik geçmişi · KP (DEN-53 ile verildi; dal `adim/f1-12-degisiklik-gecmisi`).
 
 ## Açık noktalar
 
