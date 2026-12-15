@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 15.12.2026 · Mimar
+**Son güncelleme:** 15.12.2026 · Denetleme
 
 ## Durum
 
@@ -95,6 +95,8 @@
 
 - (Denetleme, 15.12.2026 09:31) F0-45 birleşti (PR #33, 1. denetim, Ret 0). Sıradaki adım F0-46 (KP); DEN-36 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 15.12.2026 09:42) F0-46 birleşti (PR #34, 1. denetim, Ret 0). Sıradaki adım F0-47 (KP); DEN-37 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -145,6 +147,8 @@
 - Doğrulanmadı (F0-44): WebDAV'da iki bilgisayarla sonuç ve `wx` ile oluşturmanın WebDAV'da çalışması (F0-50); şirkette 30 artışın süresi (yazma 0,6–2,5 sn; kilit süre aşımı hâlâ 30 sn, F0-51'e kadar). Denetleme notu: ağda bir an okunamayan ama sağlam olan en üst revizyon da atlanır; o durumda kayıp kayıt oluşabilir, F0-45'teki kayıp sayımında görünür.
 - (F0-45) Eşzamanlı yazma satırının biçimi `eszamanliSonucSatiri` içinde (`eszamanliYazmaTesti.ts`). F0-46'dan sonraki adımlar bu satırı kullanmıyorsa dokunmaya gerek yok. Kilit süre aşımı değeri `KILIT_SURE_ASIMI_MS` (`kilit.ts`); F0-51 önerisinden sonra değişebilir. Hata olursa artış yeniden deneniyor; bir çalıştırmada 10 hatada test duruyor (`ESZAMANLI_HATA_SINIRI`). `kilitAl` düşürülen kilidi isteğe bağlı üçüncü parametreyle bildiriyor.
 - Doğrulanmadı (F0-45): WebDAV'da iki bilgisayarla sonuçlar (F0-50); ağ klasöründe "hata verip yine de yazma" durumunun gerçekten olup olmadığı; 10 hata sınırının şirketteki hata sıklığı için yeterli olup olmadığı.
+- (F0-46) "Liste ölçümü" düğmesi `faz0_test\liste\` klasöründe `liste_001.dat` … `liste_100.dat` dosyalarını yoksa yazıyor, varsa dokunmuyor; sonra listeyi değişme tarihleriyle 3 kez alıyor (`Liste ölçümü · 1/3` … `3/3`; ilk satırda hazırlık özeti). Kod: `testler/faz0/src/main/listeOlcumu.ts`. F0-47 için: değişiklik satırı aynı ölçümün sonuna eklenebilir; `listeyiAl(klasor)` değişme tarihlerini veriyor; üzerine yazılacak dosya için `listeDosyaAdi(no)` ve `listeDosyaIcerigi(no)` var. F0-47'nin üzerine yazdığı dosya sonraki ölçümlerde yeniden kullanılır. Şirkette ilk çalıştırmada 100 dosya yazılacağı için birkaç dakika sürebilir.
+- Doğrulanmadı (F0-46): WebDAV'daki liste süreleri (F0-50); değişme tarihlerinin WebDAV'da doğru gelip gelmediği (F0-47'deki ölçümle görülecek).
 
 ### Devir notları (RAP)
 
