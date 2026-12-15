@@ -97,6 +97,8 @@
 
 - (Denetleme, 15.12.2026 09:42) F0-46 birleşti (PR #34, 1. denetim, Ret 0). Sıradaki adım F0-47 (KP); DEN-37 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 15.12.2026 09:53) F0-47 birleşti (PR #35, 1. denetim, Ret 0). Sıradaki adım F0-48 (KP, sürüm 0.0.4); DEN-38 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -149,6 +151,8 @@
 - Doğrulanmadı (F0-45): WebDAV'da iki bilgisayarla sonuçlar (F0-50); ağ klasöründe "hata verip yine de yazma" durumunun gerçekten olup olmadığı; 10 hata sınırının şirketteki hata sıklığı için yeterli olup olmadığı.
 - (F0-46) "Liste ölçümü" düğmesi `faz0_test\liste\` klasöründe `liste_001.dat` … `liste_100.dat` dosyalarını yoksa yazıyor, varsa dokunmuyor; sonra listeyi değişme tarihleriyle 3 kez alıyor (`Liste ölçümü · 1/3` … `3/3`; ilk satırda hazırlık özeti). Kod: `testler/faz0/src/main/listeOlcumu.ts`. F0-47 için: değişiklik satırı aynı ölçümün sonuna eklenebilir; `listeyiAl(klasor)` değişme tarihlerini veriyor; üzerine yazılacak dosya için `listeDosyaAdi(no)` ve `listeDosyaIcerigi(no)` var. F0-47'nin üzerine yazdığı dosya sonraki ölçümlerde yeniden kullanılır. Şirkette ilk çalıştırmada 100 dosya yazılacağı için birkaç dakika sürebilir.
 - Doğrulanmadı (F0-46): WebDAV'daki liste süreleri (F0-50); değişme tarihlerinin WebDAV'da doğru gelip gelmediği (F0-47'deki ölçümle görülecek).
+- (F0-47) "Liste ölçümü" 4 satır veriyor: 3 liste ölçümü ve `Liste ölçümü · değişikliğin görünmesi`. Dördüncü satırda `liste_001.dat` üzerine yazılıyor, liste en fazla 10 sn boyunca 200 ms aralıkla yeniden alınıyor ve değişikliğin kaç ms sonra göründüğü yazılıyor (`listeDegisiklikOlcumu`, `listeOlcumu.ts`). F0-48 yalnızca sürüm numarası. F0-51 için ölçülen değerler: liste süresi (3 satır) ve değişikliğin görünme süresi (4. satır).
+- Doğrulanmadı (F0-47): WebDAV'da değişikliğin listede ne kadar sürede göründüğü (F0-50); WebDAV'ın değişme tarihini hangi incelikte verdiği (saniye düzeyinde olabilir; dosya önceki değişiklikle aynı saniyede yeniden yazılırsa değişiklik tarihten anlaşılamayabilir).
 
 ### Devir notları (RAP)
 
