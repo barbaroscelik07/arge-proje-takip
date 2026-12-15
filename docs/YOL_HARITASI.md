@@ -65,7 +65,7 @@ Giriş notu:
 
 **Çakışma ve birleştirme**
 
-- [~] **F1-06** · KP · PR — · Ret 0 · Çakışma bulma: En son kayda dayanak zinciriyle bağlanmayan her dosya çakışmadır. — *Bitti:* Üç senaryo testte çakışma olarak bulunuyor: aynı n'li iki dosya; A r6 ve r7'yi yazarken B'nin r6'yı görmeden yazdığı kendi r6'sı (en yüksek n A'nın r7'si olsa da); daha düşük n'li birleştirilmemiş bir dal.
+- [d] **F1-06** · KP · PR #42 · Ret 0 · Çakışma bulma: En son kayda dayanak zinciriyle bağlanmayan her dosya çakışmadır. — *Bitti:* Üç senaryo testte çakışma olarak bulunuyor: aynı n'li iki dosya; A r6 ve r7'yi yazarken B'nin r6'yı görmeden yazdığı kendi r6'sı (en yüksek n A'nın r7'si olsa da); daha düşük n'li birleştirilmemiş bir dal.
 - [ ] **F1-07** · KP · PR — · Ret 0 · Ortak dayanak: Çakışan iki kaydın en yakın ortak dayanağı bulunur. — *Bitti:* Testte dallanan zincirlerde doğru ortak dayanak bulunuyor; birleştirme kaydından sonraki dallanma da dahil.
 - [ ] **F1-08** · KP · PR — · Ret 0 · Otomatik birleştirme: Ortak dayanağa göre iki tarafta farklı alanlar değiştiyse, ikisini içeren ve iki dayanak taşıyan yeni bir kayıt yazılır. — *Bitti:* Testte A'nın ve B'nin farklı alan değişiklikleri birleşik kayıtta birlikte var; çakışma kalmıyor.
 - [ ] **F1-09** · KP · PR — · Ret 0 · Aynı alan çakışması: Aynı alan iki tarafta farklı değiştiyse işlev "soru gerekiyor" sonucunu iki değerle döndürür ve kayıt yazmaz. Seçim verilince birleşik kayıt yazılır. — *Bitti:* Testte soru sonucu iki değeri doğru taşıyor; seçimden sonra çakışma kalmıyor ve seçilmeyen değer geçmişte duruyor.
