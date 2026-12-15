@@ -92,7 +92,7 @@ ipcMain.handle(KILIT_SURE_ASIMI_KANALI, async (): Promise<TestSonucu> => {
   return kilitSureAsimiTesti(seciliTestKlasoru)
 })
 
-// F0-12: Eşzamanlı yazma testi (60 saniye).
+// F0-12, F0-44: Eşzamanlı yazma testi (30 artış; .dat, kilit ve revizyon numaralı dosya).
 ipcMain.handle(ESZAMANLI_YAZMA_KANALI, async (): Promise<TestSonucu> => eszamanliYazmaTesti(seciliTestKlasoru))
 
 // F0-13: 100 özet üretimi.

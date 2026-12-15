@@ -39,7 +39,7 @@ export function KlasorSecimEkrani(props: { onSecildi: (testKlasoru: string) => v
 }
 
 // F0-07: Sonuç listesi tek bir seçilip kopyalanabilir metindir (salt okunur metin kutusu).
-// F0-12: "Eşzamanlı yazma" düğmesi; test 60 saniye sürer, bu sırada düğme kapalıdır.
+// F0-12, F0-44: "Eşzamanlı yazma" düğmesi; test 30 artış sürer, bu sırada düğme kapalıdır.
 // F0-20: "MILESTONE testi" düğmesi; kullanıcı MILESTONE.xlsx dosyasını seçer.
 // F0-32: "Tanı testi" düğmesi; her deneme listeye ayrı satır olarak eklenir.
 export function TestEkrani(props: {
@@ -60,7 +60,7 @@ export function TestEkrani(props: {
         <button type="button" id="faz0-eszamanli-yazma" onClick={props.onEszamanliYazma} disabled={props.eszamanliCalisiyor === true}>
           Eşzamanlı yazma
         </button>
-        {props.eszamanliCalisiyor === true && <span> Çalışıyor (60 saniye)…</span>}{' '}
+        {props.eszamanliCalisiyor === true && <span> Çalışıyor (30 artış)…</span>}{' '}
         <button type="button" id="faz0-milestone-testi" onClick={props.onMilestoneTesti}>
           MILESTONE testi
         </button>{' '}
