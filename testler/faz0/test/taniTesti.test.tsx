@@ -37,7 +37,9 @@ const adlar = (islem: string): string[] =>
   ['kök', 'yeni alt klasör'].flatMap((konum) => ['.json', '.dat', '.txt', '.bin', '.lock', 'uzantısız'].map((u) => `Tanı · ${konum} · ${u} · ${islem}`))
 const BEKLENEN_ADLAR = adlar('yeni dosya yazma')
 
-describe('tanı testi · yeni dosya yazma (yerel klasörle)', () => {
+// Tam tanı testi 81 satır ve 300 küçük dosya içerir; Windows'ta 5 sn'lik varsayılan sınıra yaklaştığı için
+// (F0-45 derlemesinde bir kez aştı) bu dosyadaki testlerin süre sınırı 30 sn.
+describe('tanı testi · yeni dosya yazma (yerel klasörle)', { timeout: 30_000 }, () => {
   let secilen: string
   let testKlasoru: string
 
