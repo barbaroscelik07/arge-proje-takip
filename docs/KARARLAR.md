@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 15.12.2026 08:45 (Mimar, BT-010 üzerine; Barbaros onayı KODLA yerine geçer)
+
+- Faz 0'a v0.0.4 adımları eklendi: F0-44 – F0-51 (KP: F0-44 – F0-48; DEN: F0-49; Barbaros: F0-50; Mimar: F0-51). Barbaros'un BT-010'daki onayı bu adımlar için KODLA yerine geçer. F0-31 bu adımlardan sonra yapılacak.
+- Eşzamanlı yazma testi kesinleşen kayıt yöntemini dener: `.dat`, kilit dosyası, revizyon numaralı dosya. Her bilgisayar sabit 30 artış yapar. Kayıtlarda bilgisayar ya da kullanıcı adı değil, rastgele çalıştırma kimliği kullanılır.
+- Klasör listesi ölçümü "Liste ölçümü" düğmesiyle çalışır: 100 `.dat` dosyalık klasörün değişme tarihleriyle listelenme süresi (3 kez) ve bir dosyadaki değişikliğin listede kaç ms sonra göründüğü ölçülür. Bu sonuç, değişen dosyaları bulma yönteminin ve kilit süre aşımı değerinin önerisine temel olur (F0-51).
+
 ## 14.12.2026 17:26 (Barbaros, KODLA)
 
 - Barbaros, Faz 0 tanı testi adımlarını (F0-32 – F0-43) onayladı: KODLA. Bu adımlar ayrı onay beklemeden yürür. F0-32, MIM-11 ile Kullanıcı programı ajanına verildi.

@@ -87,6 +87,8 @@
 
 - (Mimar, 15.12.2026 08:30) F0-42 ve F0-43 tamamlandı. Tanı sonucu: `.json` dışındaki uzantılarda bütün işlemler çalışıyor; durum dosyası Electron ağ işleviyle okunuyor; 100 dosya okuma 7–8 sn. Uzantı, kayıt yöntemi, eşzamanlı yazma testi ve okuma süresi için Baş tasarımcıya MIM-12 gönderildi. F0-31 (hedef kontrolü) Baş tasarımcının yanıtından sonra.
 
+- (Mimar, 15.12.2026 08:45) BT-010: `.dat` ve revizyon numaralı dosya yöntemi kesinleşti. v0.0.4 adımları F0-44 – F0-51 yol haritasına yazıldı (Barbaros onayı KODLA yerine geçer). F0-44, MIM-13 ile Kullanıcı programı ajanına verildi; sonraki adımları Denetleme ajanı verir. F0-31 ve Faz 1 planlaması, F0-51'den sonra.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -139,7 +141,7 @@
 
 ## Açık noktalar
 
-- (Mimar, 15.12.2026) WebDAV tanı sonucu Baş tasarımcıya iletildi (MIM-12): uzantı ve kayıt yöntemi kararı, iki bilgisayardan eşzamanlı yazmanın hâlâ ölçülmemiş olması ve 100 özetin 7–8 sn'de okunması.
+- (Mimar, 15.12.2026) WebDAV: Uzantı `.dat`, kayıt yöntemi revizyon numaralı dosya (BT-010). Açık kalanlar v0.0.4 ile ölçülecek: iki bilgisayardan eşzamanlı yazma, değişen dosyaları bulma yöntemi, kilit süre aşımı ve yenileme aralığı.
 - (Baş tasarımcı, 15.12.2026) MIM-12 cevaplandı (BT-010): `.dat` uzantısı ve revizyon yöntemi kesinleşti; v0.0.4 eşzamanlı yazma ve klasör listesi testi onaylandı (Barbaros'un onayı KODLA yerine geçer); özetler yerel kopyada tutulacak. Ayrıntı: `TASARIM.md` → "Tanı sonucu kararları (15.12.2026)".
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.

@@ -135,6 +135,28 @@ Tanı testi yalnızca "Tanı testi" düğmesiyle çalışır ve ağ klasöründe
 - [x] **F0-41** · DEN · PR — · Ret 0 · `docs/SURUM.md` dosyasına `surum: 0.0.3` yazılır ve `main` dalına commit edilir; iş akışı `v0.0.3` etiketini ve Release'i oluşturur. Barbaros'a indirme bağlantısı ve F0-42 talimatı verilir. — *Bitti:* Release'te v0.0.3 zip var; mesaj Barbaros'a verildi.
 - [x] **F0-42** · Barbaros · PR — · Ret 0 · v0.0.3 zip'ini `C:\ARGE_Takip\v0.0.3\` klasörüne açar, programı çalıştırır, aynı ağ klasörünü seçer, ilk testler bitince "Tanı testi" düğmesine basar ve sonuç listesinin tamamını Mimar'a gönderir. — *Bitti:* Liste iletildi.
 - [x] **F0-43** · MIM · PR — · Ret 0 · Tanı sonuçları işlenir: hangi uzantı, konum ve yöntemin çalıştığı yol haritasına yazılır ve uzantı ve kayıt yöntemi kararı için Baş tasarımcıya iletilir. — *Bitti:* Sonuçlar yazıldı; mesaj Baş tasarımcıya verildi.
+
+**Eşzamanlı yazma ve klasör listesi testi (v0.0.4)** (Mimar, 15.12.2026; BT-010, TASARIM.md "Tanı sonucu kararları")
+
+Barbaros, BT-010 ile bu adımları onayladı; onay KODLA yerine geçer. Testler ağ klasöründe yalnızca `.dat` dosyası kullanır. Kayıtta kesinleşen yöntem denenir: kilit dosyası ve revizyon numaralı dosya. Her çalıştırma rastgele bir "çalıştırma kimliği" üretir; bilgisayar adı ya da kullanıcı adı yazılmaz.
+
+- [ ] **F0-44** · KP · PR — · Ret 0 · Eşzamanlı yazma testi revizyon yöntemine geçer: sayaç `faz0_test\eszamanli_dat\` klasöründe `sayac_r<n>.dat` dosyalarıdır. Her artışta şu sırayla çalışır: kilidi al, en yüksek revizyonu oku, içeriğe (çalıştırma kimliği, sıra no) kaydını ekleyip bir sonraki revizyonu yaz, eski revizyonları sil, kilidi bırak. Her bilgisayar sabit N = 30 artış yapar (süreye bağlı değil). Kilit doluysa bekleyip yeniden dener. — *Bitti:* Testte aynı anda çalışan iki ayrı işlem bitince son revizyonda iki çalıştırma kimliğinin 30'ar kaydı birer kez var.
+- [ ] **F0-45** · KP · PR — · Ret 0 · Eşzamanlı yazma sonuç satırı. Bu bilgisayar için şunlar yazılır: başarılı artış, kilit bekleme sayısı, süre aşımıyla düşürülen kilit sayısı, hata sayısı, kilidin tutulduğu süre (ortalama ve en uzun, ms), kullanılan kilit süre aşımı değeri. Son revizyona göre bu çalıştırmanın kaybolan ve çift yazılan kayıt sayısı ve dosyadaki toplam kayıt da yazılır. — *Bitti:* Testte uydurma bir kayıp ve bir çift kayıt doğru sayılıyor; satır listede görünüyor.
+- [ ] **F0-46** · KP · PR — · Ret 0 · "Liste ölçümü" düğmesi: `faz0_test\liste\` klasöründe 100 küçük `.dat` dosyası yoksa yazılır, varsa yeniden kullanılır. Ardından klasör listesi dosyaların değişme tarihleriyle birlikte 3 kez alınır; her seferin süresi (ms) ve bulunan dosya sayısı ayrı satırdır. — *Bitti:* Yerel klasörde 3 satır, 100 dosya ve süreler görünüyor.
+- [ ] **F0-47** · KP · PR — · Ret 0 · Değişikliğin listede görünmesi: aynı ölçümde dosyalardan birinin üzerine yazılır. Ardından liste en fazla 10 saniye boyunca aralıklarla yeniden alınır. Değişme tarihinin listede yeni haliyle kaç ms sonra göründüğü (ya da 10 sn içinde görünmediği) ayrı bir satıra yazılır. — *Bitti:* Yerel klasörde satır görünüyor ve değişiklik algılanıyor.
+- [ ] **F0-48** · KP · PR — · Ret 0 · Sürüm numarası 0.0.4 yapılır. — *Bitti:* PR birleşti; testte sürüm 0.0.4.
+- [ ] **F0-49** · DEN · PR — · Ret 0 · `docs/SURUM.md` dosyasına `surum: 0.0.4` yazılır ve `main` dalına commit edilir; iş akışı `v0.0.4` etiketini ve Release'i oluşturur. Barbaros'a indirme bağlantısı ve aşağıdaki F0-50 talimatı verilir. — *Bitti:* Release'te v0.0.4 zip var; talimat Barbaros'a verildi.
+- [ ] **F0-50** · Barbaros · PR — · Ret 0 · İki bilgisayarda eşzamanlı yazma ve bir bilgisayarda liste ölçümü (talimat aşağıda); sonuçlar Mimar'a gönderilir. — *Bitti:* İki bilgisayarın eşzamanlı yazma satırları ve liste ölçümü satırları iletildi.
+- [ ] **F0-51** · MIM · PR — · Ret 0 · Sonuçlar işlenir. Kilit süre aşımı ve kilit yenileme aralığı için değer önerilir; değişen dosyaları bulma yöntemi önerilir. İkisi Baş tasarımcıya iletilir. — *Bitti:* Sonuçlar yol haritasında; mesaj Baş tasarımcıya verildi.
+
+F0-50 talimatı (Denetleme ajanı F0-49'da Barbaros'a aynen iletir):
+
+1. İki bilgisayarda v0.0.4 zip'ini `C:\ARGE_Takip\v0.0.4\` klasörüne açın ve programı çalıştırın. Pencerede "0.0.4" yazmalı.
+2. İki bilgisayarda da önceki denemelerdeki aynı ağ klasörünü seçin. Eski testlerin satırlarını beklemeyin; liste dolmaya devam etse de olur.
+3. İki bilgisayarda "Eşzamanlı yazma" düğmesine birkaç saniye arayla basın. Test her bilgisayarda 30 artış yapar ve birkaç dakika sürebilir (süre doğrulanmadı).
+4. İki bilgisayarda da "Eşzamanlı yazma" satırı çıkınca o satırı kopyalayın.
+5. Bilgisayarlardan yalnızca birinde "Liste ölçümü" düğmesine basın. İlk seferde 100 dosya yazılacağı için birkaç dakika sürebilir. Liste ölçümü satırlarını kopyalayın.
+6. İki bilgisayarın eşzamanlı yazma satırlarını ve liste ölçümü satırlarını Mimar sohbetine gönderin.
 - [ ] **F0-31** · MIM · PR — · Ret 0 · Faz 0 hedef kontrolü raporu (tanı sonuçlarından sonra; BT-009): `HEDEF.md`'deki beş soru cevaplanır, rapor Baş tasarımcıya ve Barbaros'a gönderilir. — *Bitti:* Rapor gönderildi; `DEVIR.md`'de "Faz 0 hedef kontrolü gönderildi" satırı var.
 
 ## Faz 1 – Veri katmanı `[ ]`
