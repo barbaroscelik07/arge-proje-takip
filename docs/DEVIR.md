@@ -14,10 +14,10 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- F1-04 birleşti (PR #40, 15.12.2026). `ortak/veri/src/kayitYazma.ts`: `kayitYaz(klasor, kayit)` kaydı yeni adla yazar ve adı döndürür. Dosya "yalnızca yoksa oluştur" kipiyle (`wx`) açılır; aynı ad varsa yeni rastgele ekle yeniden denenir (en fazla 10 deneme, `KAYIT_YAZMA_DENEME_SAYISI`), hepsi doluysa hata verir ve hiçbir şey yazmaz. Biçim geçersizse yazmadan hata verir. Ad değiştirme ve kilit yok. Klasörü çağıran verir ve var olmalıdır.
-  - Devir notu: F1-05 için bölümün dosyaları `kayitAdiCoz` ile süzülebilir; okunamayan dosyalar ve `kayitIceriginiCoz` sonucu `null` olanlar bozuk sayılıp atlanmalı; aynı n'de birden çok dosya olabilir (iki yazar).
-  - Doğrulanmayanlar: `wx` kipinin WebDAV'da da var olan dosyayı reddettiği; WebDAV'da yarıda kesilen yazmada yarım dosya kalması (okumada bozuk sayılıp atlanır); iki bilgisayardan gerçek eşzamanlı yazma ve yazma süresi.
-- F1-05 (KP), DEN-43 ile Kullanıcı programı ajanına verildi.
+- F1-05 birleşti (PR #41, 15.12.2026). `ortak/veri/src/bolumOkuma.ts`: `bolumuOku(klasor, bolum)` bölümün kayıt dosyalarını listeler (yalnızca `kayitAdiCoz` ile bu bölüme ait adlar), okur, ağacı kurar ve en yüksek n'li geçerli kaydı esas alır. Okunamayan ya da biçimi geçersiz dosya bozuk sayılıp atlanır; en üstteki bozuksa bir önceki geçerli kayıt esas olur (D2). Aynı en yüksek n'de birden çok kayıt varsa esas ada göre ilk olandır (her okumada aynı sonuç; bu durum çakışmadır). Sonuç: `{ bolum, esas, kayitlar, cocuklar, kokler, eksikDayanaklar, bozuklar }`. `atalar(sonuc, ad)` bir kaydın dayanak zinciriyle ulaşılan bütün atalarını n'e göre büyükten küçüğe verir (birleştirme kaydında iki dal da dahil; klasörde olmayan dayanakta durur). Klasör yoksa hata olduğu gibi verilir. Yalnızca okuma; yeni kütüphane yok.
+  - Devir notu: F1-06 için esas kayıt `sonuc.esas`. Esasa bağlı olanlar: esasın kendisi ve `atalar(sonuc, esas.ad)`; bunların dışında kalan her geçerli kayıt D4'e göre çakışma adayıdır. Eksik dayanaklar (`eksikDayanaklar`) zinciri kesebilir; temizlik adımı birleştirilmemiş dalın dayanağını silmemeli.
+  - Doğrulanmayanlar: WebDAV'da klasör listesi ve okuma süresi (bölümde çok kayıt dosyası olunca); yeni dosyanın listede ne kadar sürede göründüğü (Faz 2 sürümüyle gözlenecek).
+- F1-06 (KP), DEN-44 ile Kullanıcı programı ajanına verildi.
 
 ## Açık noktalar
 
