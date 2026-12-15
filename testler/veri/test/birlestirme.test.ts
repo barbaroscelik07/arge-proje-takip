@@ -132,7 +132,7 @@ describe('otomatik birleştirme (F1-08; yerel geçici klasör)', () => {
     expect(readdirSync(klasor).sort()).toEqual(once)
   })
 
-  it('ortak dayanak yoksa (zincir kopuk) kayıt yazılmaz', async () => {
+  it('ortak dayanak yoksa (zincir kopuk) iki tarafta farklı olan alanlar soru olur; ortak değer bilinmiyor diye işaretlenir (F1-09a)', async () => {
     const r1 = await yaz(1, [], TEMEL)
     const r2 = await yaz(2, [r1], TEMEL)
     const a3 = await yaz(3, [r2], { ...TEMEL, durum: 'Devam ediyor' })
@@ -141,7 +141,13 @@ describe('otomatik birleştirme (F1-08; yerel geçici klasör)', () => {
     rmSync(join(klasor, r1))
     const s = await oku()
     const once = readdirSync(klasor).sort()
-    expect(await otomatikBirlestir(klasor, s, a3, b3)).toEqual({ durum: 'ortak dayanak yok', adaylar: [] })
+    expect(await otomatikBirlestir(klasor, s, a3, b3)).toEqual({
+      durum: 'soru gerekiyor',
+      cakismalar: [
+        { alan: 'durum', yol: ['durum'], ortakDeger: undefined, esasDeger: 'Devam ediyor', dalDeger: 'Başlamadı', ortakBilinmiyor: true },
+        { alan: 'oncelik', yol: ['oncelik'], ortakDeger: undefined, esasDeger: 'Orta', dalDeger: 'Yüksek', ortakBilinmiyor: true }
+      ]
+    })
     expect(readdirSync(klasor).sort()).toEqual(once)
   })
 

@@ -139,14 +139,16 @@ describe('aynı alan çakışması (F1-09; yerel geçici klasör)', () => {
     expect(sonuc).toMatchObject({ durum: 'birleştirildi', kayit: { veri: { ...TEMEL, durum: 'Devam ediyor', oncelik: 'Düşük' } } })
   })
 
-  it('ortak dayanak yoksa seçimle birleştirme de yapılmaz', async () => {
+  it('ortak dayanak yoksa (zincir kopuk) seçimle birleştirme yapılır; sorulan alanlarda ortak değer bilinmiyor (F1-09a)', async () => {
     const { a3, b3 } = await senaryo()
     for (const ad of readdirSync(klasor).filter((x) => /_r[12]_/.test(x))) rmSync(join(klasor, ad))
-    const once = readdirSync(klasor).sort()
-    expect(await secimleBirlestir(klasor, await oku(), a3, b3, { durum: 'dal', 'sorumlu.ad': 'dal', lotlar: 'dal' })).toEqual({
-      durum: 'ortak dayanak yok',
-      adaylar: []
-    })
-    expect(readdirSync(klasor).sort()).toEqual(once)
+    const s = await oku()
+    const soru = await otomatikBirlestir(klasor, s, a3, b3)
+    if (soru.durum !== 'soru gerekiyor') throw new Error(soru.durum)
+    expect(soru.cakismalar.map((c) => c.alan)).toEqual(['ad', 'durum', 'oncelik', 'sorumlu.ad', 'lotlar'])
+    expect(soru.cakismalar.every((c) => c.ortakBilinmiyor === true && c.ortakDeger === undefined)).toBe(true)
+    const sonuc = await secimleBirlestir(klasor, s, a3, b3, { ad: 'dal', durum: 'esas', oncelik: 'esas', 'sorumlu.ad': 'dal', lotlar: 'esas' })
+    expect(sonuc).toMatchObject({ durum: 'birleştirildi', kayit: { dayanak: [a3, b3], veri: { ad: 'Proje A (yeni ad)', durum: 'Devam ediyor', oncelik: 'Yüksek', sorumlu: { ad: 'Z' }, lotlar: ['L1', 'L2'] } } })
+    expect(cakismalariBul(await oku()).cakisanlar).toEqual([])
   })
 })
