@@ -4,3 +4,4 @@
 export { VERI_UZANTISI } from './sabitler'
 export * from './kayitDosyasi'
 export * from './kayitYazma'
+export * from './bolumOkuma'
