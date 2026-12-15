@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 15.12.2026 14:40 (Mimar, DEN-48 sapması; Barbaros onayladı)
+
+- F1-09'un "Bitti" koşulundan "seçilmeyen değer geçmişte duruyor" şartı çıkarıldı. Yeni koşul: Seçimden sonra çakışma kalmıyor ve birleşik kayıt seçilen değeri taşıyor. Şart F1-12'ye taşındı: Kullanıcı seçimiyle yapılan birleştirmede seçilmeyen değer de geçmişe yazılır. PR #45 yeni bir Denetleme sohbetinde yeniden denetlenecek (MIM-18).
+- Ortak dayanağı bulunamayan iki dalın (iki ayrı başlangıç kaydı, kopuk zincir, çapraz birleştirme) nasıl birleştirileceği tasarımda yok. Baş tasarımcıya MIM-17 ile soruldu; cevaba göre yeni bir adım (F1-09a) eklenecek ve Barbaros'un onayına sunulacak.
+
 ## 15.12.2026 10:58 (Barbaros, KODLA)
 
 - Barbaros Faz 1'i onayladı: KODLA. Faz 1'in yol haritasındaki adımları (F1-01 – F1-26) ayrı onay beklemeden yürür. F1-01, MIM-16 ile Kullanıcı programı ajanına verildi.
