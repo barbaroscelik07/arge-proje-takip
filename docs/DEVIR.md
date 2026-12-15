@@ -14,8 +14,8 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- (Denetleme, 15:10) F1-10 · Eski kayıt temizliği birleşti (PR #46, 2. denetimde ONAY, Ret 1). Devir notu: F1-15 için dönüşüm öncesi son kaydın adı `korunacaklar` ile verilir. Temizliğin ne zaman çağrılacağı (her kayıttan sonra mı, aralıklarla mı) bu adımda yok. Ortak dayanağı hiç bulunamayan birleştirilmemiş dal varken temizlik hiçbir şey silmiyor; F1-09a bu dalları birleştirince temizlik yeniden çalışabilir. Birden fazla ortak dayanak adayında adayların hepsi korunuyor, temizlik sürüyor. Doğrulanmayanlar: WebDAV'da başka bilgisayarın yeni yazdığı dal kaydı listede henüz görünmüyorsa, o yazar en az 10 revizyon geriden yazıyorsa dalın dayanağı silinebilir; gerçek liste gecikmesi Faz 2 sürümüyle gözlenecek.
-- Sıradaki: **F1-09a** · Ortak değeri bilinmeyen alanlar · KP (DEN-51 ile verildi; dal `adim/f1-09a-ortak-degeri-bilinmeyen-alanlar`). Ardından F1-11.
+- (Denetleme, 15:53) F1-09a · Ortak değeri bilinmeyen alanlar birleşti (PR #47, 1. denetimde ONAY, Ret 0). Devir notu: F1-08'deki "ortak dayanak yok" sonucu kaldırıldı; kopuk zincir, iki ayrı başlangıç ve çapraz birleştirme artık ortak değeri bilinmeyen alanlar kuralıyla birleşiyor. Kopuk zincirde bozuk kaydın altındaki eski kayıtlar (ör. r2) da dal ucu olarak görünür ve ayrıca birleştirilmesi gerekir; F1-11 senaryo testleri şu döngüyü kullanabilir: dal ucu kalmayana kadar esas ile ilk dal ucunu birleştir, soru çıkarsa dur. F1-10 temizliği artık birleştirilmiş eski dalları normal kurala göre silebilir. "Geçmiş bölümünde birleşim" F1-12'de, "özetlerde yeniden üretme" F1-19'da uygulanacak. Doğrulanmayanlar: Yok.
+- Sıradaki: **F1-11** · Eşzamanlılık senaryo testleri · KP (DEN-52 ile verildi; dal `adim/f1-11-eszamanlilik-senaryo-testleri`).
 
 ## Açık noktalar
 
