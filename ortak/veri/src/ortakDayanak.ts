@@ -5,9 +5,10 @@ import { atalar, type BolumOkumaSonucu } from './bolumOkuma'
 // Her kaydın kendisi ve ataları kümelenir, kesişim alınır. Kesişimde, başka bir ortak kaydın atası olmayan kayıtlar
 // "en yakın" adaylardır:
 // - Tek aday varsa ortak dayanak odur. Kayıtlardan biri diğerinin atasıysa ortak dayanak o kaydın kendisidir.
-// - Aday yoksa (zincir kopuk; ortak kayıt klasörde görünmüyor) ortak dayanak yoktur: otomatik birleştirme yapılmaz.
+// - Aday yoksa (zincir kopuk; ortak kayıt klasörde görünmüyor) ortak dayanak yoktur.
 // - Birden çok aday varsa (çapraz birleştirme) hangisinin esas alınacağı belli değildir; ortak dayanak "yok" döner,
-//   adaylar bildirilir. Tahminle birleştirme yapılmaz; hiçbir veri sessizce ezilmez.
+//   adaylar bildirilir. Tahminle tek aday seçilmez.
+// Bu iki durumda birleştirme, ortak değeri bilinmeyen alanlar kuralıyla yapılır (F1-09a, birlestirme.ts).
 
 export interface OrtakDayanakSonucu {
   ortak: string | null // en yakın ortak dayanak; yoksa ya da belirsizse null
