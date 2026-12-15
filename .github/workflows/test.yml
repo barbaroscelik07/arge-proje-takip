@@ -2,6 +2,7 @@ name: Testler
 
 # F0-02: Her PR'da testler Windows ortamında çalışır.
 # F0-18a: testler/faz0_milestone/ için ayrı iş (package.json yoksa atlanır).
+# F1-02: testler/veri/ için ayrı iş (ortak/veri/ veri katmanının testleri).
 on:
   pull_request:
 
@@ -66,6 +67,32 @@ jobs:
 
       - name: Bağımlılıkları kur
         run: npm ci
+
+      - name: Testleri çalıştır
+        run: npm test
+
+  # F1-02: ortak/veri/ veri katmanının testleri (testler/veri/). Yalnızca Node.js; ağ olmadan yerel geçici
+  # klasörlerde çalışır. Tip kontrolü ortak/veri/src klasörünü de kapsar.
+  veri:
+    name: Veri katmanı (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: testler/veri
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testler/veri/package-lock.json
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Tip kontrolü
+        run: npm run typecheck
 
       - name: Testleri çalıştır
         run: npm test
