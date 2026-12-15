@@ -14,10 +14,10 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- F1-02 birleşti (PR #38, 15.12.2026). `test.yml` dosyasına "Veri katmanı (Windows)" işi eklendi: `testler/veri/` klasöründe Node 22, `npm ci`, `npm run typecheck`, `npm test`. Her PR'da çalışıyor.
-  - Devir notu: Faz 1'deki veri katmanı testleri `testler/veri/test/*.test.ts` dosyalarına eklendikçe bu işte kendiliğinden çalışır.
+- F1-03 birleşti (PR #39, 15.12.2026). `ortak/veri/src/kayitDosyasi.ts`: kayıt adı üretme ve çözme (`<bölüm>_r<n>_<rastgele>.dat`, ek 8 küçük harfli onaltılık karakter), kayıt içeriği (şema sürümü, bölüm, n, dayanak, tarih, veri, değişen alanlar) ve biçim denetimi. İlk kayıt (r1) dayanaksız; birleştirme kaydı iki dayanak taşır. `VERI_UZANTISI` `sabitler.ts` dosyasına taşındı.
+  - Devir notu: F1-04'te ad `kayitAdiUret`, içerik `kayitMetni` ile üretilir; aynı ad varsa yeni ek `yeniRastgeleEk()` ile alınır. F1-05'te bölümün dosyaları `kayitAdiCoz` ile süzülür; `kayitIceriginiCoz` boş sonuç verirse dosya bozuk sayılıp atlanır. Windows'ta dosya adları büyük/küçük harfe duyarsızdır; yalnızca harf büyüklüğüyle ayrılan iki bölüm adı (ör. `P-0001` ve `p-0001`) için kontrol henüz yok.
   - Doğrulanmayanlar: Yok.
-- F1-03 (KP), DEN-41 ile Kullanıcı programı ajanına verildi.
+- F1-04 (KP), DEN-42 ile Kullanıcı programı ajanına verildi.
 
 ## Açık noktalar
 
