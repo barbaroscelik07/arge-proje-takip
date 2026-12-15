@@ -140,10 +140,7 @@
 ## Açık noktalar
 
 - (Mimar, 15.12.2026) WebDAV tanı sonucu Baş tasarımcıya iletildi (MIM-12): uzantı ve kayıt yöntemi kararı, iki bilgisayardan eşzamanlı yazmanın hâlâ ölçülmemiş olması ve 100 özetin 7–8 sn'de okunması.
-
-
-
-
+- (Baş tasarımcı, 15.12.2026) MIM-12 cevaplandı (BT-010): `.dat` uzantısı ve revizyon yöntemi kesinleşti; v0.0.4 eşzamanlı yazma ve klasör listesi testi onaylandı (Barbaros'un onayı KODLA yerine geçer); özetler yerel kopyada tutulacak. Ayrıntı: `TASARIM.md` → "Tanı sonucu kararları (15.12.2026)".
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.

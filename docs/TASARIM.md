@@ -413,6 +413,16 @@ Faz 0'da ortak klasöre yalnızca WebDAV ile erişilebildiği görüldü (`\\pas
 
 Risk: Tanı testi WebDAV'da güvenilir bir kayıt yöntemi bulamazsa, IT'den normal ağ yolu (SMB) istenir.
 
+### Tanı sonucu kararları (15.12.2026)
+
+Tanı testinde yalnızca `.json` uzantısı çalışmadı (EIO hatası). `.dat`, `.txt`, `.bin`, `.lock` ve uzantısız dosyalarda okuma, yazma, ad değiştirme ve silme çalıştı. Revizyon yöntemi de çalıştı. Durum dosyası Electron'un ağ işleviyle okundu, Node.js ile okunamadı. Yazma dosya başına 0,6–2,5 sn, okuma 30–80 ms, 100 dosyayı okuma 6,7–8,3 sn sürdü. Bu bölüm yukarıdaki maddeleri kesinleştirir.
+
+1. **Uzantı:** Veri dosyaları `.dat` uzantılıdır, içerik JSON'dur.
+2. **Kayıt yöntemi:** Revizyon numaralı dosya yöntemi kesinleşti. Her kayıt adında revizyon numarası olan yeni bir dosya yazar, okuyan program en yüksek numaralı geçerli dosyayı alır, eski revizyonlar düzenli olarak silinir. Ad değiştirme `.dat` dosyalarında çalışsa da tasarım ona dayanmaz.
+3. **Eşzamanlı yazma testi (v0.0.4):** İki bilgisayarın aynı anda kilit dosyası almaya ve aynı `.dat` dosyasına yazmaya çalıştığı bir test yapılır. Test, kaybolan ya da çift yazılan kayıt olup olmadığını gösterir. Aynı sürümde, dosyaların değişme tarihleriyle birlikte klasör listesinin ne kadar sürede alındığı da ölçülür. Barbaros testi iki bilgisayarda aynı anda çalıştırır.
+4. **Açılış ve yenileme:** Proje özetleri tek bir dosyada toplanmaz; herkesin aynı dosyaya yazması kuyruk ve çakışma yaratır. Program özetlerin bir kopyasını kendi bilgisayarında tutar. Açılışta liste yerel kopyadan hemen gösterilir; ağdan yalnızca değişen dosyalar okunur ve liste arkadan güncellenir. Değişen dosyaların nasıl bulunacağı v0.0.4'teki klasör listesi ölçümüne göre belirlenir (doğrulanmadı). Yerel kopya yalnızca hız içindir; asıl veri her zaman ağdaki dosyalardır.
+5. **Kilit süre aşımı:** Yazma birkaç saniye sürebildiği için kilit süre aşımı ve kilit yenileme aralığı bu süreye göre ayarlanır. Değerler v0.0.4 ölçümüne göre Mimar tarafından önerilir. Kayıt arkada yapılır, kullanıcı beklemez.
+
 ## Ek kararlar (14.12.2026, eski karar kaydı incelemesi)
 
 Eski projenin karar kaydı (K04–K73) incelendi. Bizim tasarımla örtüşmeyen ya da bizde eksik olan noktalar aşağıdaki gibi karara bağlandı. Çelişki olduğunda bu bölüm geçerlidir.

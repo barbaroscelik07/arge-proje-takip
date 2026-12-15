@@ -144,3 +144,11 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 - Tasarım kuralları: Sarı ve kırmızı hiçbir yerde yan yana gelmez. Sarı kullanılan yerde mümkünse yanında lacivert olur. "Design by Barbaros ÇELİK" yazısı görünür.
 - Seçilen arayüz A4'tür (grafit, camgöbeği, IBM Plex Sans). Proje kartının Görevler ve Milestone ekranları bu stille çizilmiştir.
 - Logonun vektör olarak yeniden çizilmiş hali onaylanmıştır.
+
+## 15.12.2026
+
+- WebDAV tanı sonucu (MIM-12) üzerine Barbaros'un onayıyla: Veri dosyalarının uzantısı `.dat`, içeriği JSON'dur. `.json` uzantısı WebDAV'da yazılamıyor.
+- Kayıt yöntemi revizyon numaralı dosyadır. Tasarım, dosya adı değiştirmeye dayanmaz.
+- İki bilgisayardan eşzamanlı kilit ve yazma testi ile klasör listesi süre ölçümü için v0.0.4 test sürümü çıkarılır. Barbaros'un bu onayı, bu yeni adımlar için KODLA yerine geçer.
+- Proje özetleri tek dosyada toplanmaz. Program özetlerin yerel bir kopyasını tutar, ağdan yalnızca değişen dosyaları okur.
+- Kilit süre aşımı, ölçülen yazma süresine (0,6–2,5 sn) göre ayarlanır.
