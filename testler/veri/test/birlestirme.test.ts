@@ -38,13 +38,13 @@ describe('üç yönlü birleştirme (F1-08; dosya işlemi yok)', () => {
 
   it('dizi (tablo) tek alan sayılır; iki taraf aynı alanı farklı değiştirdiyse çakışma bildirilir', () => {
     const s = ucYonluBirlestir(TEMEL, { ...TEMEL, etiketler: ['a', 'b'], durum: 'Bitti' }, { ...TEMEL, etiketler: ['a', 'c'] })
-    expect(s.cakismalar).toEqual([{ alan: 'etiketler', ortakDeger: ['a'], esasDeger: ['a', 'b'], dalDeger: ['a', 'c'] }])
+    expect(s.cakismalar).toEqual([{ alan: 'etiketler', yol: ['etiketler'], ortakDeger: ['a'], esasDeger: ['a', 'b'], dalDeger: ['a', 'c'] }])
   })
 
   it('bir taraf alanı silip diğeri değiştirdiyse çakışmadır', () => {
     const { durum: _d, ...esas } = TEMEL
     const s = ucYonluBirlestir(TEMEL, esas, { ...TEMEL, durum: 'Bitti' })
-    expect(s.cakismalar).toEqual([{ alan: 'durum', ortakDeger: 'Başlamadı', esasDeger: undefined, dalDeger: 'Bitti' }])
+    expect(s.cakismalar).toEqual([{ alan: 'durum', yol: ['durum'], ortakDeger: 'Başlamadı', esasDeger: undefined, dalDeger: 'Bitti' }])
   })
 
   it('farklı alanlar listesi iç içe yolları verir', () => {
@@ -125,7 +125,10 @@ describe('otomatik birleştirme (F1-08; yerel geçici klasör)', () => {
     const b2 = await yaz(2, [r1], { ...TEMEL, durum: 'Beklemede' })
     const s = await oku()
     const once = readdirSync(klasor).sort()
-    expect(await otomatikBirlestir(klasor, s, a2, b2)).toEqual({ durum: 'soru gerekiyor', alanlar: ['durum'] })
+    expect(await otomatikBirlestir(klasor, s, a2, b2)).toEqual({
+      durum: 'soru gerekiyor',
+      cakismalar: [{ alan: 'durum', yol: ['durum'], ortakDeger: 'Başlamadı', esasDeger: 'Devam ediyor', dalDeger: 'Beklemede' }]
+    })
     expect(readdirSync(klasor).sort()).toEqual(once)
   })
 
