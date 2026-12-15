@@ -149,6 +149,17 @@ Barbaros, BT-010 ile bu adımları onayladı; onay KODLA yerine geçer. Testler 
 - [ ] **F0-50** · Barbaros · PR — · Ret 0 · İki bilgisayarda eşzamanlı yazma ve bir bilgisayarda liste ölçümü (talimat aşağıda); sonuçlar Mimar'a gönderilir. — *Bitti:* İki bilgisayarın eşzamanlı yazma satırları ve liste ölçümü satırları iletildi.
 - [ ] **F0-51** · MIM · PR — · Ret 0 · Sonuçlar işlenir. Kilit süre aşımı ve kilit yenileme aralığı için değer önerilir; değişen dosyaları bulma yöntemi önerilir. İkisi Baş tasarımcıya iletilir. — *Bitti:* Sonuçlar yol haritasında; mesaj Baş tasarımcıya verildi.
 
+**v0.0.4 ara sonuçları (15.12.2026 10:33, Barbaros; Mimar işledi).** İki bilgisayar, aynı ağ klasörü.
+
+- Bilgisayar 2: 30/30 artış. Kilit bekleme 0, düşürülen kilit 0, hata 0. Kilit tutma süresi ortalama 1514 ms, en uzun 5047 ms. Kayıp 0, çift 0, dosyada 30 kayıt. Toplam 81 sn.
+- Bilgisayar 1: 0/30 artış. 94 sn'de 1174 kilit bekleme, 10 hata; test durdu. İlk hata: kilidi süre aşımıyla düşürmek için yapılan ad değiştirmede (`kilit.dat` → `kilit.dat.dusen_…`) "EIO". Kullanılan kilit süre aşımı 30 sn.
+- Mimar'ın gözlemi (doğrulanmadı):
+  - Veri kaybı ya da çift kayıt görülmedi.
+  - Bilgisayar 2 kilidi bırakır bırakmaz yeniden aldığı için Bilgisayar 1 hiç sıra bulamamış olabilir (sıra alamama).
+  - Bilgisayar 1'in kilidi neden "süresi dolmuş" saydığı bilinmiyor. En uzun tutma 5 sn, süre aşımı 30 sn; iki bilgisayarın saat farkı bir ihtimal.
+  - Kilit düşürme, ad değiştirmeye dayandığı için başarısız oldu; Faz 1'de kayıt gibi kilit düşürme de ad değiştirmeye dayanmamalı.
+- Liste ölçümü: Gönderilen listede "Liste ölçümü" satırı yok; yeniden istendi.
+
 F0-50 talimatı (Denetleme ajanı F0-49'da Barbaros'a aynen iletir):
 
 1. İki bilgisayarda v0.0.4 zip'ini `C:\ARGE_Takip\v0.0.4\` klasörüne açın ve programı çalıştırın. Pencerede "0.0.4" yazmalı.
