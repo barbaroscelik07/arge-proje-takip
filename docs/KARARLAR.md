@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 15.12.2026 11:05 (Mimar, BT-011 üzerine)
+
+- Denetim listesi kilitsiz kayıt yöntemine göre güncellendi: D1 (`.dat`), D2 (bozuk kayıt atlanır), D3 (kilit yok; yeni adla yazma; dayanak), D4 (dayanak zinciriyle çakışma; alan düzeyinde birleştirme; birleştirilmemiş dal silinmez), C4 (eşzamanlılık ağsız iki yazar ve gecikmeli liste senaryolarıyla test edilir).
+- F0-31 yapıldı (`docs/arsiv/faz0_hedef_kontrolu.md`). Faz 0 arşivlendi: `docs/arsiv/faz0_yol_haritasi.md`, `docs/arsiv/faz0_devir.md`. "Sürüm akışı" genel bölüm olarak yol haritasında kaldı.
+- Faz 1, 26 adıma bölündü (F1-01 – F1-26; 25'i KP, 1'i Mimar). Şirket denemesi yok. Mimar'ın önerileri (Baş tasarımcının MIM-15 cevabına bağlı): Değişiklik geçmişi aynı yöntemle yazılan ayrı bir bölüm olur ve birleştirmesi "iki listenin birleşimi" olur. Özetler `ozetler\` klasöründe tutulur. En son kayıttan 10 geride kalan kayıtlar silinir. Dönüşümden önceki son kayıt yedek sayılır.
+
 ## 15.12.2026 08:45 (Mimar, BT-010 üzerine; Barbaros onayı KODLA yerine geçer)
 
 - Faz 0'a v0.0.4 adımları eklendi: F0-44 – F0-51 (KP: F0-44 – F0-48; DEN: F0-49; Barbaros: F0-50; Mimar: F0-51). Barbaros'un BT-010'daki onayı bu adımlar için KODLA yerine geçer. F0-31 bu adımlardan sonra yapılacak.

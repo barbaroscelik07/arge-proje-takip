@@ -67,14 +67,14 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **C1** GitHub Actions testleri Windows ortamında çalışmış ve geçmiştir.
 - **C2** Yeni ya da değişen davranış için test eklenmiştir.
 - **C3** Testler şirketin gerçek verisini kullanmaz; uydurma veriyle çalışır.
-- **C4** Testlerin gerçek ağ klasörünü taklit edemediği durumlar (kilit, ad değiştirme, iki bilgisayardan aynı anda yazma) PR açıklamasında "doğrulanmadı" diye belirtilmiştir.
+- **C4** Eşzamanlı kayıt, ağ olmadan iki yazarın aynı klasöre aynı anda yazdığı ve birinin diğerinin dosyalarını geç gördüğü senaryolarla test edilmiştir. Testlerin taklit edemediği WebDAV davranışları (yeni dosyanın listede görünme süresi, iki bilgisayardan gerçek eşzamanlı yazma, yazma süresi) PR açıklamasında "doğrulanmadı" diye belirtilmiştir.
 
 ## D · Veri ve kayıt
 
-- **D1** Veriler bölüm başına JSON dosyası olarak tutulur. SQLite ya da başka bir veritabanı kullanılmaz.
-- **D2** Kayıt yarım dosya bırakmaz ve dosya adı değiştirmeye dayanmaz (TASARIM.md "WebDAV kararları"). Uzantı ve kayıt yöntemi Faz 0 tanı testinin sonucuna göre `KARARLAR.md` dosyasında belirlenir; o karar gelene kadar bu madde "kayıt yöntemi kararıyla uyumlu" diye okunur.
-- **D3** Yazmadan önce kilit dosyası alınır. Kilit birkaç saniyeden uzun tutulmaz ve takılı kalan kilit süre aşımıyla düşer.
-- **D4** Yazmadan önce revizyon numarası kontrol edilir. Aynı alan iki kişi tarafından değiştirildiyse kullanıcıya sorulur; hiçbir veri sessizce ezilmez.
+- **D1** Veriler bölüm başına tutulur; içerik JSON, uzantı `.dat`'tır. `.json` uzantılı veri dosyası yazılmaz. SQLite ya da başka bir veritabanı kullanılmaz.
+- **D2** Kayıt dosya adı değiştirmeye dayanmaz. Yarım ya da okunamayan bir kayıt dosyası bozuk sayılır ve atlanır; program bir önceki geçerli kaydı kullanır (D11).
+- **D3** Kilit dosyası kullanılmaz (TASARIM.md "Kilitsiz kayıt yöntemi"). Her kayıt `<bölüm>_r<n>_<rastgele>.dat` adlı yeni bir dosya yazar. Var olan hiçbir dosyanın üzerine yazılmaz ve hiçbir dosyanın adı değiştirilmez. Her kayıt, dayanağını (üzerine yapıldığı kaydın adını) içinde taşır; birleştirme kaydı iki dayanak taşır.
+- **D4** En son kayda dayanak zinciriyle bağlanmayan her dosya çakışmadır; yalnızca aynı n'ye bakmak yetmez (ör. A r6 ve r7'yi yazarken B kendi r6'sını yazdıysa B'nin r6'sı çakışmadır). Çakışmada iki kayıt ortak dayanaklarıyla karşılaştırılır: farklı alanlar değiştiyse program kendisi birleştirip yeni kayıt yazar; aynı alan değiştiyse kullanıcıya iki sürüm gösterilip sorulur. Birleştirilmemiş bir dal ve onun dayanağı silinmez. Hiçbir veri sessizce ezilmez.
 - **D5** Değişiklik geçmişine önceki değer, yeni değer ve tarih yazılır. Kişi ya da bilgisayar kimliği yazılmaz.
 - **D6** Ağ koptuğunda kaydedilmemiş değişiklikler `C:\ARGE_Takip\bekleyen\` klasörüne de yazılır.
 - **D7** Kişisel tercihler yalnızca `C:\ARGE_Takip\` içinde saklanır, ağ klasörüne yazılmaz.
