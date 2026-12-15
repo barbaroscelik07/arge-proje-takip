@@ -468,6 +468,11 @@ v0.0.4 testinde kilit dosyası WebDAV'da işe yaramadı: bir bilgisayar 94 saniy
 3. **Eski kayıt sayısı:** En son kayıttan 10 revizyon geride kalan kayıtlar silinir. Birleştirilmemiş dallar bu kurala bağlı değildir.
 4. **Dönüşüm yedeği:** Şema dönüşümünden önceki son kayıt yedek sayılır ve temizlikte silinmez. Ayrı bir yedek dosyası yazılmaz.
 5. **Birleştirme kaydı:** Otomatik ya da kullanıcı kararıyla yapılan birleştirmenin kaydı iki dayanak taşır; zincir iki dalı böyle bağlar.
+6. **Ortak değeri bilinmeyen alanlar (15.12.2026, MIM-17):** Birleştirmede her alanın ortak dayanaktaki değerine bakılır. Bu değer şu durumlarda bilinmez:
+   - İki dalın ortak dayanağı yoktur. Örneğin iki bilgisayar bir bölümün ilk kaydını aynı anda yazmıştır ya da zincirde bozuk veya okunamayan bir kayıt vardır.
+   - Birden fazla en yakın ortak dayanak vardır (çapraz birleştirme) ve bunlar o alanda farklı değer taşır. Hepsi aynı değeri taşıyorsa o değer ortak değer sayılır.
+
+   Ortak değeri bilinmeyen bir alanda iki taraf aynıysa o değer alınır. Alan yalnızca bir tarafta doluysa dolu olan alınır. İki taraf farklıysa kullanıcıya sorulur. Geçmiş bölümünde birleşim, özetlerde yeniden üretme kuralı aynen geçerlidir. Bunun bilinen bir bedeli var: Bir tarafta silinmiş bir satır ya da alan geri gelebilir. Veri kaybından daha güvenli olduğu için bu kabul edilmiştir. Bozuk kayıt otomatik olarak silinmez ve üzerine yazılmaz.
 
 ## Ek kararlar (14.12.2026, eski karar kaydı incelemesi)
 
