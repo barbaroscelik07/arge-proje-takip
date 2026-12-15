@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 15.12.2026 · Denetleme
+**Son güncelleme:** 15.12.2026 · Mimar
 
 ## Durum
 
@@ -103,6 +103,8 @@
 
 - (Denetleme, 15.12.2026 10:08) F0-49 tamamlandı; v0.0.4 Release'i oluştu (zip ve portable EXE). Barbaros'a indirme bağlantısı ve F0-50 talimatı verildi; sonuçları Mimar'a gönderecek. Mimar'a DEN-39 ile "v0.0.4'ün kodlama ve sürüm adımları bitti" yazıldı. Sıradaki adımlar: F0-50 (Barbaros), ardından F0-51 ve F0-31 (Mimar).
 
+- (Mimar, 15.12.2026 10:40) F0-50 ve F0-51 tamamlandı. Eşzamanlı yazmada veri kaybı yok, ama bir bilgisayar hiç kilit alamadı ve kilit düşürme ad değiştirmede hata verdi. Bir dosyadaki değişiklik 10 sn içinde listede görünmedi. Barbaros iki bilgisayarlı test istemiyor. Mimar, kilitsiz ve test gerektirmeyen bir kayıt yöntemini Baş tasarımcıya önerdi (MIM-14). F0-31 ve Faz 1 planı, Baş tasarımcının yanıtından sonra.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -165,6 +167,8 @@
 - (F0-19 → F0-20, KP) İşlev `testler/faz0_milestone/src/xlsxHucreYazma.ts` içinde: `xlsxHucreYaz(kaynakYolu, hedefYolu, sayfaAdi, yazimlar)` (Promise) ve bellekte çalışan `xlsxHucreYazVeri(buffer, sayfaAdi, yazimlar)`. Yalnızca `node:fs`, `node:path`, `node:zlib` kullanıyor; dış bağımlılığı yok, göreli yolla içe aktarılabilir (kopyalanmaz; DENETIM B3). Sayfa adı MILESTONE'da "PM Şablon". Hata durumunda işlev Error fırlatıyor, hedef dosya yazılmıyor. Formüllü bir hücreye deneme değeri yazılırsa `calcChain.xml` kaldırılır; bu beklenen davranıştır.
 
 ## Açık noktalar
+
+- (Mimar, 15.12.2026) Kayıt yöntemi kararı bekleniyor (MIM-14): kilit dosyası kalacak mı, yoksa her kayıt benzersiz adlı revizyon dosyası yazıp çakışmayı okurken mi bulacak? Faz 1 bu karara bağlı.
 
 - (Mimar, 15.12.2026) WebDAV: Uzantı `.dat`, kayıt yöntemi revizyon numaralı dosya (BT-010). Açık kalanlar v0.0.4 ile ölçülecek: iki bilgisayardan eşzamanlı yazma, değişen dosyaları bulma yöntemi, kilit süre aşımı ve yenileme aralığı.
 - (Baş tasarımcı, 15.12.2026) MIM-12 cevaplandı (BT-010): `.dat` uzantısı ve revizyon yöntemi kesinleşti; v0.0.4 eşzamanlı yazma ve klasör listesi testi onaylandı (Barbaros'un onayı KODLA yerine geçer); özetler yerel kopyada tutulacak. Ayrıntı: `TASARIM.md` → "Tanı sonucu kararları (15.12.2026)".

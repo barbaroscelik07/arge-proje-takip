@@ -146,8 +146,8 @@ Barbaros, BT-010 ile bu adımları onayladı; onay KODLA yerine geçer. Testler 
 - [x] **F0-47** · KP · PR #35 · Ret 0 · Değişikliğin listede görünmesi: aynı ölçümde dosyalardan birinin üzerine yazılır. Ardından liste en fazla 10 saniye boyunca aralıklarla yeniden alınır. Değişme tarihinin listede yeni haliyle kaç ms sonra göründüğü (ya da 10 sn içinde görünmediği) ayrı bir satıra yazılır. — *Bitti:* Yerel klasörde satır görünüyor ve değişiklik algılanıyor.
 - [x] **F0-48** · KP · PR #36 · Ret 0 · Sürüm numarası 0.0.4 yapılır. — *Bitti:* PR birleşti; testte sürüm 0.0.4.
 - [x] **F0-49** · DEN · PR — · Ret 0 · `docs/SURUM.md` dosyasına `surum: 0.0.4` yazılır ve `main` dalına commit edilir; iş akışı `v0.0.4` etiketini ve Release'i oluşturur. Barbaros'a indirme bağlantısı ve aşağıdaki F0-50 talimatı verilir. — *Bitti:* Release'te v0.0.4 zip var; talimat Barbaros'a verildi.
-- [ ] **F0-50** · Barbaros · PR — · Ret 0 · İki bilgisayarda eşzamanlı yazma ve bir bilgisayarda liste ölçümü (talimat aşağıda); sonuçlar Mimar'a gönderilir. — *Bitti:* İki bilgisayarın eşzamanlı yazma satırları ve liste ölçümü satırları iletildi.
-- [ ] **F0-51** · MIM · PR — · Ret 0 · Sonuçlar işlenir. Kilit süre aşımı ve kilit yenileme aralığı için değer önerilir; değişen dosyaları bulma yöntemi önerilir. İkisi Baş tasarımcıya iletilir. — *Bitti:* Sonuçlar yol haritasında; mesaj Baş tasarımcıya verildi.
+- [x] **F0-50** · Barbaros · PR — · Ret 0 · İki bilgisayarda eşzamanlı yazma ve bir bilgisayarda liste ölçümü (talimat aşağıda); sonuçlar Mimar'a gönderilir. — *Bitti:* İki bilgisayarın eşzamanlı yazma satırları ve liste ölçümü satırları iletildi.
+- [x] **F0-51** · MIM · PR — · Ret 0 · Sonuçlar işlenir. Kilit süre aşımı ve kilit yenileme aralığı için değer önerilir; değişen dosyaları bulma yöntemi önerilir. İkisi Baş tasarımcıya iletilir. — *Bitti:* Sonuçlar yol haritasında; mesaj Baş tasarımcıya verildi.
 
 **v0.0.4 ara sonuçları (15.12.2026 10:33, Barbaros; Mimar işledi).** İki bilgisayar, aynı ağ klasörü.
 
@@ -158,7 +158,8 @@ Barbaros, BT-010 ile bu adımları onayladı; onay KODLA yerine geçer. Testler 
   - Bilgisayar 2 kilidi bırakır bırakmaz yeniden aldığı için Bilgisayar 1 hiç sıra bulamamış olabilir (sıra alamama).
   - Bilgisayar 1'in kilidi neden "süresi dolmuş" saydığı bilinmiyor. En uzun tutma 5 sn, süre aşımı 30 sn; iki bilgisayarın saat farkı bir ihtimal.
   - Kilit düşürme, ad değiştirmeye dayandığı için başarısız oldu; Faz 1'de kayıt gibi kilit düşürme de ad değiştirmeye dayanmamalı.
-- Liste ölçümü: Gönderilen listede "Liste ölçümü" satırı yok; yeniden istendi.
+- Liste ölçümü (10:36): 100 dosyalık klasörün değişme tarihleriyle listelenmesi 537, 302 ve 231 ms sürdü. Var olan bir dosyanın üzerine yazılınca yeni değişme tarihi 10 sn içinde, 34 listede de görünmedi. Mimar'ın gözlemi (doğrulanmadı): Windows'un WebDAV istemcisi klasör bilgisini önbellekte tutuyor olabilir. Adı yeni olan bir dosyanın listede ne kadar sürede göründüğü ölçülmedi.
+- Barbaros iki bilgisayarda düğmeye aynı anda bastı. İki bilgisayarlı denemenin kendisi için çok zahmetli olduğunu ve bu konuda daha fazla test yapmak istemediğini bildirdi. Faz 0'da başka iki bilgisayarlı deneme yapılmayacak.
 
 F0-50 talimatı (Denetleme ajanı F0-49'da Barbaros'a aynen iletir):
 
