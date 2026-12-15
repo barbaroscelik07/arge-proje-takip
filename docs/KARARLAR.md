@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 15.12.2026 14:50 (Mimar, BT-013 üzerine; Barbaros onayladı)
+
+- Yeni adım F1-09a (KP) F1-09'dan sonra eklendi: ortak değeri bilinmeyen alanların birleştirilmesi (TASARIM.md "Faz 1 öncesi kararlar", 6. madde). Dört test: iki ayrı başlangıç, bozuk ara kayıt, kullanıcı seçimini koruyan çapraz birleştirme (soru çıkar), en yakın dayanakları aynı olan çapraz birleştirme (soru çıkmaz). F1-10 Denetleme ajanı tarafından zaten verildiği için F1-09a, F1-10'dan sonra yapılır (Denetleme fazdaki ilk `[ ]` adımı verir).
+
 ## 15.12.2026 14:40 (Mimar, DEN-48 sapması; Barbaros onayladı)
 
 - F1-09'un "Bitti" koşulundan "seçilmeyen değer geçmişte duruyor" şartı çıkarıldı. Yeni koşul: Seçimden sonra çakışma kalmıyor ve birleşik kayıt seçilen değeri taşıyor. Şart F1-12'ye taşındı: Kullanıcı seçimiyle yapılan birleştirmede seçilmeyen değer de geçmişe yazılır. PR #45 yeni bir Denetleme sohbetinde yeniden denetlenecek (MIM-18).
