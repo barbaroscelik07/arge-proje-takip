@@ -158,3 +158,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 - İki bilgisayardan eşzamanlı kilit ve yazma testi ile klasör listesi süre ölçümü için v0.0.4 test sürümü çıkarılır. Barbaros'un bu onayı, bu yeni adımlar için KODLA yerine geçer.
 - Proje özetleri tek dosyada toplanmaz. Program özetlerin yerel bir kopyasını tutar, ağdan yalnızca değişen dosyaları okur.
 - Kilit süre aşımı, ölçülen yazma süresine (0,6–2,5 sn) göre ayarlanır.
+- v0.0.4 sonucu (MIM-14) üzerine Barbaros'un onayıyla: Kilit dosyası kaldırıldı. Her kayıt yeni bir revizyon dosyası (`<bölüm>_r<n>_<rastgele>.dat`) olarak yazılır; üzerine yazma ve ad değiştirme yoktur. Önceki "kilit süre aşımı" kararı geçersizdir.
+- Her kayıt, dayandığı kaydın adını taşır. En son kayda bağlanmayan her dal çakışma sayılır ve birleştirilmeden silinmez.
+- Çakışmada farklı alanlar otomatik birleştirilir; aynı alan değiştiyse kullanıcıya sorulur.
+- Değişiklikler yeni dosya adlarından bulunur. Yeni dosyanın listede görünme süresi Faz 1'de normal kullanımda gözlenecek; Barbaros'tan iki bilgisayarlı test istenmeyecek.

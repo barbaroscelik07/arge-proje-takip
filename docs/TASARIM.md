@@ -423,6 +423,18 @@ Tanı testinde yalnızca `.json` uzantısı çalışmadı (EIO hatası). `.dat`,
 4. **Açılış ve yenileme:** Proje özetleri tek bir dosyada toplanmaz; herkesin aynı dosyaya yazması kuyruk ve çakışma yaratır. Program özetlerin bir kopyasını kendi bilgisayarında tutar. Açılışta liste yerel kopyadan hemen gösterilir; ağdan yalnızca değişen dosyalar okunur ve liste arkadan güncellenir. Değişen dosyaların nasıl bulunacağı v0.0.4'teki klasör listesi ölçümüne göre belirlenir (doğrulanmadı). Yerel kopya yalnızca hız içindir; asıl veri her zaman ağdaki dosyalardır.
 5. **Kilit süre aşımı:** Yazma birkaç saniye sürebildiği için kilit süre aşımı ve kilit yenileme aralığı bu süreye göre ayarlanır. Değerler v0.0.4 ölçümüne göre Mimar tarafından önerilir. Kayıt arkada yapılır, kullanıcı beklemez.
 
+### Kilitsiz kayıt yöntemi (15.12.2026, v0.0.4 sonucu)
+
+v0.0.4 testinde kilit dosyası WebDAV'da işe yaramadı: bir bilgisayar 94 saniyede hiç sıra bulamadı, takılan kilit de ad değiştirme hatası (EIO) yüzünden düşürülemedi. Veri kaybı görülmedi. 100 dosyalık klasörün listesi değişme tarihleriyle 0,2–0,5 sn'de alındı; ancak üzerine yazılan bir dosyanın yeni tarihi 10 sn içinde listede görünmedi (sebebi doğrulanmadı). Bu bölüm, tasarımdaki kilit dosyasıyla ilgili bütün maddelerin ve yukarıdaki 5. maddenin yerine geçer.
+
+1. **Kilit yok:** Kilit dosyası kullanılmaz. Kilit süre aşımı ve yenileme ayarı da yoktur.
+2. **Her kayıt yeni dosya:** Her kayıt yeni bir dosya yazar: `<bölüm>_r<n>_<rastgele>.dat`. Hiçbir dosyanın üzerine yazılmaz, hiçbir dosyanın adı değiştirilmez.
+3. **Kaydın dayanağı:** Her kayıt dosyası, hangi kaydın üzerine yapıldığını (dayanak dosyanın adını) içinde taşır.
+4. **Okuma:** Program en yüksek n'li dosyayı esas alır. En son kayda dayanak zinciriyle bağlanmayan bir dosya varsa (aynı n'li iki dosya ya da daha düşük n'li ama birleştirilmemiş bir kayıt) bu bir çakışmadır.
+5. **Çakışmada birleştirme:** Program iki kaydı ortak dayanaklarıyla karşılaştırır. Farklı alanlar değiştiyse değişiklikleri kendisi birleştirip yeni bir kayıt yazar. Aynı alan iki kişi tarafından değiştiyse kullanıcıya iki sürümü gösterip sorar. Hiçbir kayıt sessizce kaybolmaz.
+6. **Eski kayıtların silinmesi:** Eski kayıtlar, en son kayıttan belirli sayıda geride kalınca silinir. Birleştirilmemiş bir dal ve onun dayanağı, birleştirme yapılmadan silinmez.
+7. **Değişiklikleri bulma:** Program değişme tarihine bakmaz; listede yeni bir dosya adı görülmesine bakar. Açılışta yerel kopya hemen gösterilir, klasör listesi alınır ve yalnızca yeni adlı dosyalar okunur. Liste belirli aralıklarla yenilenir. Yeni bir dosyanın listede ne kadar sürede göründüğü doğrulanmadı; Faz 1'de normal kullanımda görülecek, Barbaros'tan ayrı test istenmez.
+
 ## Ek kararlar (14.12.2026, eski karar kaydı incelemesi)
 
 Eski projenin karar kaydı (K04–K73) incelendi. Bizim tasarımla örtüşmeyen ya da bizde eksik olan noktalar aşağıdaki gibi karara bağlandı. Çelişki olduğunda bu bölüm geçerlidir.

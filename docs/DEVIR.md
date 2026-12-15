@@ -172,6 +172,7 @@
 
 - (Mimar, 15.12.2026) WebDAV: Uzantı `.dat`, kayıt yöntemi revizyon numaralı dosya (BT-010). Açık kalanlar v0.0.4 ile ölçülecek: iki bilgisayardan eşzamanlı yazma, değişen dosyaları bulma yöntemi, kilit süre aşımı ve yenileme aralığı.
 - (Baş tasarımcı, 15.12.2026) MIM-12 cevaplandı (BT-010): `.dat` uzantısı ve revizyon yöntemi kesinleşti; v0.0.4 eşzamanlı yazma ve klasör listesi testi onaylandı (Barbaros'un onayı KODLA yerine geçer); özetler yerel kopyada tutulacak. Ayrıntı: `TASARIM.md` → "Tanı sonucu kararları (15.12.2026)".
+- (Baş tasarımcı, 15.12.2026) MIM-14 cevaplandı (BT-011): Kilit dosyası kaldırıldı, kilitsiz kayıt yöntemi kabul edildi (dayanak zinciri ve alan düzeyinde birleştirme eklendi). `DENETIM.md` D3/D4 maddelerinin Mimar tarafından güncellenmesi gerekiyor. Ayrıntı: `TASARIM.md` → "Kilitsiz kayıt yöntemi (15.12.2026)".
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
