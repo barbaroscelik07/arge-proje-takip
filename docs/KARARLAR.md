@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 15.12.2026 11:00 (Mimar, BT-012 üzerine)
+
+- Faz 1 adımları BT-012 kararlarına göre güncellendi: F1-10 (10 revizyon; birleştirilmemiş dallar ve dönüşüm öncesi kayıt korunur), F1-12 (yıl başına `gecmis_<yıl>` bölümü, birleşim, soru yok), F1-15 (dönüşüm yedeği), F1-19 (`ozetler\`; özet çakışmasında proje verisinden yeniden üretme), F1-25 (32 görevin adları TASARIM.md'de).
+
 ## 15.12.2026 10:50 (Mimar, BT-011 üzerine)
 
 - Denetim listesi kilitsiz kayıt yöntemine göre güncellendi: D1 (`.dat`), D2 (bozuk kayıt atlanır), D3 (kilit yok; yeni adla yazma; dayanak), D4 (dayanak zinciriyle çakışma; alan düzeyinde birleştirme; birleştirilmemiş dal silinmez), C4 (eşzamanlılık ağsız iki yazar ve gecikmeli liste senaryolarıyla test edilir).

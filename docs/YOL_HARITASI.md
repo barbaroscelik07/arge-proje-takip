@@ -42,13 +42,13 @@ Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken
 
 ### Faz 1 adımları
 
-Mimar 15.12.2026'da yazdı (TASARIM.md "Kilitsiz kayıt yöntemi"; BT-011). KODLA onayı bekleniyor. "MIM-15" yazan adımlar Baş tasarımcının MIM-15'e vereceği cevaba bağlıdır; cevap farklı olursa Mimar adımı günceller.
+Mimar 15.12.2026'da yazdı (TASARIM.md "Kilitsiz kayıt yöntemi" ve "Faz 1 öncesi kararlar"; BT-011, BT-012). KODLA onayı bekleniyor.
 
 Giriş notu:
 
 - Kod `ortak/veri/` klasöründe, testleri `testler/veri/` klasöründedir (KP). Veri katmanı yalnızca Node.js ile çalışır, Electron'a bağlı değildir. Ağ klasörünün yolu ve yerel klasörün yolu işlevlere parametre olarak verilir.
 - Kayıt yöntemi: Kilit yoktur. Her kayıt `<bölüm>_r<n>_<rastgele>.dat` adlı yeni bir dosyadır ve içeriği JSON'dur. Hiçbir dosyanın üzerine yazılmaz, hiçbir dosyanın adı değiştirilmez. Her kayıt dayanağını (üzerine yapıldığı kaydın adını) taşır; birleştirme kaydı iki dayanak taşır.
-- Klasör yapısı TASARIM.md "Klasör yapısı" bölümündedir; şu farklarla: uzantılar `.dat`'tır, `kilitler\` klasörü yoktur, her bölüm tek bir dosya değil, kayıt dosyalarından oluşan bir dizidir.
+- Klasör yapısı TASARIM.md "Klasör yapısı" bölümündedir (`ozetler\` var, `kilitler\` yok). Uzantılar `.dat`'tır; her bölüm tek bir dosya değil, kayıt dosyalarından oluşan bir dizidir.
 - Testler ağ olmadan, yerel geçici klasörlerde çalışır. Eşzamanlılık iki senaryoyla denenir: aynı klasöre aynı anda yazan iki "yazar" ve diğerinin dosyalarını geç gören "gecikmeli liste". Barbaros'tan şirket denemesi istenmez. WebDAV'da yeni dosyanın listede görünme süresi doğrulanmadı; Faz 2 sürümüyle normal kullanımda gözlenecek.
 - Kullanıcıya soru gereken çakışmalar bu fazda yalnızca işlevin sonucudur ("soru gerekiyor" ve iki değer). Soruyu soran ekran Faz 2'dedir.
 
@@ -69,22 +69,22 @@ Giriş notu:
 - [ ] **F1-07** · KP · PR — · Ret 0 · Ortak dayanak: Çakışan iki kaydın en yakın ortak dayanağı bulunur. — *Bitti:* Testte dallanan zincirlerde doğru ortak dayanak bulunuyor; birleştirme kaydından sonraki dallanma da dahil.
 - [ ] **F1-08** · KP · PR — · Ret 0 · Otomatik birleştirme: Ortak dayanağa göre iki tarafta farklı alanlar değiştiyse, ikisini içeren ve iki dayanak taşıyan yeni bir kayıt yazılır. — *Bitti:* Testte A'nın ve B'nin farklı alan değişiklikleri birleşik kayıtta birlikte var; çakışma kalmıyor.
 - [ ] **F1-09** · KP · PR — · Ret 0 · Aynı alan çakışması: Aynı alan iki tarafta farklı değiştiyse işlev "soru gerekiyor" sonucunu iki değerle döndürür ve kayıt yazmaz. Seçim verilince birleşik kayıt yazılır. — *Bitti:* Testte soru sonucu iki değeri doğru taşıyor; seçimden sonra çakışma kalmıyor ve seçilmeyen değer geçmişte duruyor.
-- [ ] **F1-10** · KP · PR — · Ret 0 · Eski kayıt temizliği: En son kayıttan 10'dan fazla geride kalan kayıtlar silinir (sayı MIM-15'e bağlı). Birleştirilmemiş bir dal ve dayanağı ile şema dönüşümünden önceki son kayıt (F1-15) silinmez. — *Bitti:* Testte silinmesi gerekenler siliniyor; korunması gerekenler duruyor.
+- [ ] **F1-10** · KP · PR — · Ret 0 · Eski kayıt temizliği: En son kayıttan 10 revizyondan fazla geride kalan kayıtlar silinir. Birleştirilmemiş dallar ve dayanakları bu kurala bağlı değildir. Şema dönüşümünden önceki son kayıt da silinmez (F1-15). — *Bitti:* Testte silinmesi gerekenler siliniyor; korunması gerekenler duruyor.
 - [ ] **F1-11** · KP · PR — · Ret 0 · Eşzamanlılık senaryo testleri (yalnızca test): Ağ olmadan iki yazar aynı bölüme sırayla ve iç içe birer düzine kayıt yazar. Gecikmeli liste senaryosunda bir yazar diğerinin dosyalarını belirli bir süre görmez. A r6–r7 / B r6 örneği de bu adımda yer alır. — *Bitti:* Bütün senaryolarda sonunda hiçbir değişiklik kaybolmamış, otomatik birleştirilebilen her şey birleşmiş, aynı alan çakışmaları "soru gerekiyor" olarak kalmış.
 
 **Geçmiş, şema ve hata yalıtımı**
 
-- [ ] **F1-12** · KP · PR — · Ret 0 · Değişiklik geçmişi (yöntem MIM-15'e bağlı; öneri: geçmiş, aynı yöntemle yazılan ayrı bir bölümdür ve birleştirme kuralı "iki listenin birleşimi"dir, soru sormaz). Her kayıtta değişen alanların önceki ve yeni değeri ile tarih yazılır; kişi ya da bilgisayar kimliği yazılmaz. — *Bitti:* Testte geçmiş girişleri yazılıyor; iki yazarın geçmişleri birleşince hiçbir giriş kaybolmuyor.
+- [ ] **F1-12** · KP · PR — · Ret 0 · Değişiklik geçmişi: Geçmiş, proje başına yıl başına ayrı bir bölümdür (`gecmis_<yıl>`, ör. `gecmis_2026`) ve aynı yöntemle yazılır. Her kayıtta değişen alanların önceki ve yeni değeri ile tarih yazılır; kişi ya da bilgisayar kimliği yazılmaz. Çakışmada iki listenin birleşimi alınır, soru sorulmaz. — *Bitti:* Testte geçmiş girişleri doğru yılın bölümüne yazılıyor; iki yazarın geçmişleri birleşince hiçbir giriş kaybolmuyor ve soru sonucu çıkmıyor.
 - [ ] **F1-13** · KP · PR — · Ret 0 · Şema sürümü: Program kendisinden yeni şemalı bir bölüme yazmaz ve "güncelleme gerekiyor" sonucunu döndürür; okumayı engellemez. — *Bitti:* Testte yeni şemalı bölüme yazma reddediliyor, okuma çalışıyor.
 - [ ] **F1-14** · KP · PR — · Ret 0 · Şema dönüşümü: Eski şemalı bir kayıt, dönüştürülmüş yeni bir kayıt olarak yazılır. Dönüşüm başarısız olursa yeni kayıt yazılmaz ve eski veri kalır. — *Bitti:* Testte uydurma bir eski şemayla dönüşüm çalışıyor; dönüşüm hatası yaratılınca eski veri değişmiyor.
-- [ ] **F1-15** · KP · PR — · Ret 0 · Dönüşüm yedeği (MIM-15'e bağlı; öneri: dönüşümden önceki son kayıt yedek sayılır ve F1-10 temizliğinde silinmez). — *Bitti:* Testte dönüşüm öncesi kayıt temizlikten sonra da duruyor.
+- [ ] **F1-15** · KP · PR — · Ret 0 · Dönüşüm yedeği: Şema dönüşümünden önceki son kayıt yedek sayılır ve F1-10 temizliğinde silinmez; ayrı yedek dosyası yazılmaz. — *Bitti:* Testte dönüşüm öncesi kayıt, 10'dan fazla yeni kayıt ve temizlikten sonra da duruyor.
 - [ ] **F1-16** · KP · PR — · Ret 0 · Hata yalıtımı: Okunamayan ya da JSON'u bozuk bir kayıt dosyası atlanır ve bir önceki geçerli kayıt kullanılır. Bölüm "bozuk dosya var" diye işaretlenir. Bozuk dosyaya yazılmaz, otomatik silinmez. — *Bitti:* Testte bir projenin bozuk dosyası varken o projenin diğer bölümleri ve öteki projeler okunuyor.
 
 **Klasör yapısı, özetler ve yerel kopya**
 
 - [ ] **F1-17** · KP · PR — · Ret 0 · Klasör yapısı: `sistem\`, `projeler\`, `cop_kutusu\`, `yedekler\` ve `hata_kayitlari\` klasörlerini (yoksa) oluşturan işlev. — *Bitti:* Testte boş bir kökte yapı oluşuyor; var olan klasörlere dokunulmuyor.
 - [ ] **F1-18** · KP · PR — · Ret 0 · Yeni proje: `projeler\P-<no>\` klasörü, `dokumanlar\` alt klasörü ve her bölümün ilk kaydı oluşturulur. Bölümler: genel, etkin_madde, referans, patent, dmf_cep, grls, formulasyon, tedarik, gorevler. Proje numarası çakışırsa yeni numara alınır. — *Bitti:* Testte iki yazar aynı anda proje oluşturunca iki ayrı proje oluşuyor.
-- [ ] **F1-19** · KP · PR — · Ret 0 · Proje özetleri (yer MIM-15'e bağlı; öneri: bütün özetler `ozetler\` klasöründe `P-<no>` bölüm adıyla). Özet de aynı yöntemle yazılır ve okunur. — *Bitti:* Testte özet yazılıp okunuyor; iki yazarın özet kaydı çakışırsa birleştiriliyor.
+- [ ] **F1-19** · KP · PR — · Ret 0 · Proje özetleri: Bütün özetler `ozetler\` klasöründe, proje başına bir bölüm olarak (`P-<no>`) aynı yöntemle yazılır ve okunur. Özette çakışma olursa soru sorulmaz; özet proje verisinden yeniden üretilip yeni kayıt olarak yazılır. — *Bitti:* Testte özet yazılıp okunuyor; iki yazarın özet kaydı çakışınca proje verisinden yeniden üretilmiş tek bir güncel özet kalıyor.
 - [ ] **F1-20** · KP · PR — · Ret 0 · Yerel kopya ve değişiklik bulma: Okunan kayıtlar yerel klasörde saklanır. Sonraki okumada klasör listesi alınır ve yalnızca adı yeni olan dosyalar ağdan okunur; değişme tarihine bakılmaz. Yerel kopya bozuk ya da eksikse ağdan baştan okunur. — *Bitti:* Testte ikinci okumada ağdan yalnızca yeni dosyalar okunuyor (okuma sayısı ölçülüyor).
 - [ ] **F1-21** · KP · PR — · Ret 0 · Bekleyen kayıtlar: Ağa yazma başarısız olursa kayıt yerel `bekleyen\` klasörüne yazılır. Bağlantı gelince aynı kurallarla (yeni ad, dayanak, çakışma kontrolü) ağa yazılır, sonra yerelden silinir. — *Bitti:* Testte ağ yazması bilerek başarısız yapılıyor; kayıt bekliyor ve sonra kayıpsız ağa geçiyor.
 - [ ] **F1-22** · KP · PR — · Ret 0 · Bakım modu: `sistem\` altındaki bakım kaydı açıksa yazma işlevleri "bakım modu" sonucunu döndürür; okuma çalışır. — *Bitti:* Testte bakım açıkken hiçbir dosya yazılmıyor.
@@ -93,7 +93,7 @@ Giriş notu:
 
 - [ ] **F1-23** · KP · PR — · Ret 0 · Durum açıklaması geçmişi: `genel` bölümünde durum açıklaması değişince önceki hali tarihiyle bölümün içinde saklanır. — *Bitti:* Testte üç değişiklikten sonra iki eski hal tarihleriyle duruyor; güncel açıklama ayrı okunuyor.
 - [ ] **F1-24** · KP · PR — · Ret 0 · Milestone tanımı: `sistem\` altında 16 Milestone, 5 faz ve görev bağlantıları TASARIM.md "16 Milestone ve bağlı görevler" tablosundaki gibi yazılır. — *Bitti:* Testte 16 adım, 5 faz ve 20 bağlı görev tablodakiyle aynı (Milestone 11 → görev 16 ve 20).
-- [ ] **F1-25** · KP · PR — · Ret 0 · Varsayılan şablon v1: 9 görev grubu ve 32 görev (adları MIM-15'e bağlı; repoda yok) `sistem\sablonlar\` altında yazılır; yeni proje oluşturulunca görevler `gorevler` bölümüne kopyalanır. — *Bitti:* Testte 9 grup ve 32 görev TASARIM.md "9 görev grubu" tablosuyla aynı; yeni projede 32 görev var.
+- [ ] **F1-25** · KP · PR — · Ret 0 · Varsayılan şablon v1: 9 görev grubu ve 32 görev (adları TASARIM.md "32 varsayılan görev (şablon v1)") `sistem\sablonlar\` altında yazılır; yeni proje oluşturulunca görevler `gorevler` bölümüne kopyalanır. — *Bitti:* Testte 9 grup, 32 görev ve görev adları TASARIM.md'deki tablolarla aynı; yeni projede 32 görev var.
 
 **Kapanış**
 
