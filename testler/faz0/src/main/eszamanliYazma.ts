@@ -9,7 +9,8 @@ import { kilitAl, kilitBirak } from './kilit'
 // kesinleşen kayıt yöntemiyle yazar (TASARIM "Tanı sonucu kararları"): .dat uzantısı, kilit dosyası ve
 // revizyon numaralı dosya. Sayaç sayac_r<n>.dat dosyalarıdır (içerik JSON). Her artış şu sırayla yapılır:
 // kilidi al → en yüksek revizyonu oku → (çalıştırma kimliği, sıra no) kaydını ekleyip bir sonraki revizyonu
-// yaz → eski revizyonları sil → kilidi bırak. Kilit doluysa bekleyip yeniden dener. Her bilgisayar sabit
+// yaz → eski revizyonları sil → kilidi bırak. En yüksek numaralı dosya okunamazsa bir alttaki geçerli
+// revizyon okunur (sonSayaciOku). Kilit doluysa bekleyip yeniden dener. Her bilgisayar sabit
 // 30 artış yapar (süreye bağlı değil). Çalıştırma kimliği rastgeledir; bilgisayar ya da kullanıcı adı yazılmaz.
 // Ad değiştirme kullanılmaz.
 export const ESZAMANLI_YAZMA_TEST_ADI = 'Eşzamanlı yazma'
@@ -55,13 +56,41 @@ export async function sayacRevizyonlari(klasor: string): Promise<number[]> {
   return numaralar.sort((a, b) => a - b)
 }
 
-// En yüksek revizyonu okur; hiç revizyon yoksa boş sayaç döner.
-async function sonSayaciOku(klasor: string): Promise<{ sayac: Sayac; revizyonlar: number[] }> {
+export interface SonSayac {
+  sayac: Sayac // en yüksek numaralı geçerli revizyon (hiç yoksa boş sayaç, revizyon 0)
+  enYuksek: number // klasördeki en yüksek revizyon numarası (okunamayanlar dahil); yeni revizyon bunun bir fazlası
+  silinecekler: number[] // okunan geçerli revizyon ve ondan eski geçerli revizyonlar
+}
+
+// Revizyonu okur; okunamıyorsa ya da içeriği geçersizse (örneğin yarım yazılmışsa) null döner.
+async function gecerliRevizyonuOku(klasor: string, revizyon: number): Promise<Sayac | null> {
+  let okunan: unknown
+  try {
+    okunan = JSON.parse(await readFile(join(klasor, sayacDosyaAdi(revizyon)), 'utf8'))
+  } catch {
+    return null
+  }
+  const kayitlar = (okunan as Partial<Sayac> | null)?.kayitlar
+  return Array.isArray(kayitlar) ? { revizyon, kayitlar } : null
+}
+
+// TASARIM "Tanı sonucu kararları" 2: okuyan program en yüksek numaralı geçerli dosyayı alır. Okunamayan ya da
+// içeriği geçersiz revizyon atlanır ve bir alttakine geçilir. Geçersiz dosyaya dokunulmaz: üzerine yazılmaz,
+// silinmez (silinecekler yalnızca okunarak geçerli olduğu görülen revizyonlardır). Yeni revizyon numarası
+// geçersiz dosyanınkinden de büyüktür.
+export async function sonSayaciOku(klasor: string): Promise<SonSayac> {
   const revizyonlar = await sayacRevizyonlari(klasor)
-  const son = revizyonlar[revizyonlar.length - 1]
-  if (son === undefined) return { sayac: { revizyon: 0, kayitlar: [] }, revizyonlar }
-  const sayac = JSON.parse(await readFile(join(klasor, sayacDosyaAdi(son)), 'utf8')) as Sayac
-  return { sayac: { revizyon: son, kayitlar: sayac.kayitlar }, revizyonlar }
+  const enYuksek = revizyonlar[revizyonlar.length - 1] ?? 0
+  for (let i = revizyonlar.length - 1; i >= 0; i--) {
+    const sayac = await gecerliRevizyonuOku(klasor, revizyonlar[i])
+    if (sayac === null) continue // bir alttaki revizyona geç
+    const silinecekler = [revizyonlar[i]]
+    for (const eski of revizyonlar.slice(0, i)) {
+      if ((await gecerliRevizyonuOku(klasor, eski)) !== null) silinecekler.unshift(eski)
+    }
+    return { sayac, enYuksek, silinecekler }
+  }
+  return { sayac: { revizyon: 0, kayitlar: [] }, enYuksek, silinecekler: [] }
 }
 
 // Kilit başkasındayken kısa ve rastgele bir süre beklenir.
@@ -102,9 +131,9 @@ export async function eszamanliYazma(
         continue
       }
       try {
-        const { sayac, revizyonlar } = await sonSayaciOku(klasor)
+        const { sayac, enYuksek, silinecekler } = await sonSayaciOku(klasor)
         const yeni: Sayac = {
-          revizyon: sayac.revizyon + 1,
+          revizyon: enYuksek + 1,
           kayitlar: [...sayac.kayitlar, { kimlik, sira: sonuc.artis + 1 }]
         }
         try {
@@ -116,7 +145,7 @@ export async function eszamanliYazma(
           continue // kilit bırakılır, artış yeniden denenir
         }
         sonuc.artis++
-        for (const eski of revizyonlar) {
+        for (const eski of silinecekler) {
           try {
             await unlink(join(klasor, sayacDosyaAdi(eski)))
           } catch (e) {

@@ -6,7 +6,7 @@ import { promisify } from 'node:util'
 import { build } from 'esbuild'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { eszamanliYazma, sayacRevizyonlari, type EszamanliYazmaSonucu, type Sayac } from '../src/main/eszamanliYazma'
+import { eszamanliYazma, sayacRevizyonlari, sonSayaciOku, type EszamanliYazmaSonucu, type Sayac } from '../src/main/eszamanliYazma'
 import { eszamanliYazmaTesti } from '../src/main/eszamanliYazmaTesti'
 import { testKlasorunuHazirla } from '../src/main/testKlasoru'
 import { sonucMetni } from '../src/renderer/src/sonucListesi'
@@ -121,13 +121,45 @@ describe('eşzamanlı yazma (F0-44: .dat, kilit ve revizyon numaralı dosya; yer
     expect(sonucMetni([sonuc])).toMatch(/^Eşzamanlı yazma \| Geçti \| \d+ ms \| bu bilgisayar: 4\/4 artış, dosyadaki kayıt: 4$/)
   })
 
-  it('bir hata olursa test kalır ve hata yazılır', async () => {
+  it('en üstteki revizyon bozuksa bir alttaki geçerli revizyon okunur; bozuk dosyaya dokunulmaz, yeni numara ondan büyüktür', async () => {
     mkdirSync(klasor, { recursive: true })
-    writeFileSync(join(klasor, 'sayac_r1.dat'), 'bozuk{')
+    writeFileSync(join(klasor, 'sayac_r1.dat'), JSON.stringify({ revizyon: 1, kayitlar: [{ kimlik: 'eski', sira: 1 }] }))
+    writeFileSync(join(klasor, 'sayac_r2.dat'), JSON.stringify({ revizyon: 2, kayitlar: [{ kimlik: 'eski', sira: 1 }, { kimlik: 'eski', sira: 2 }] }))
+    writeFileSync(join(klasor, 'sayac_r3.dat'), '{"revizyon":3,"kayitlar":[{"kim') // yarım yazılmış
+
+    expect(await sonSayaciOku(klasor)).toEqual({
+      sayac: { revizyon: 2, kayitlar: [{ kimlik: 'eski', sira: 1 }, { kimlik: 'eski', sira: 2 }] },
+      enYuksek: 3,
+      silinecekler: [1, 2]
+    })
+
+    const sonuc = await eszamanliYazmaTesti(testKlasoru, 2)
+    expect(sonuc).toMatchObject({ gecti: true, bilgi: 'bu bilgisayar: 2/2 artış, dosyadaki kayıt: 4' })
+    expect(dosyalar()).toEqual(['sayac_r3.dat', 'sayac_r5.dat']) // r1, r2, r4 silindi; bozuk r3 olduğu gibi duruyor
+    // Bozuk dosya bir geçerli revizyonun altında kalınca da silinmez.
+    expect((await sonSayaciOku(klasor)).silinecekler).toEqual([5])
+    expect(readFileSync(join(klasor, 'sayac_r3.dat'), 'utf8')).toBe('{"revizyon":3,"kayitlar":[{"kim')
+    const r5 = JSON.parse(readFileSync(join(klasor, 'sayac_r5.dat'), 'utf8')) as Sayac
+    expect(r5.revizyon).toBe(5)
+    expect(r5.kayitlar.slice(0, 2)).toEqual([{ kimlik: 'eski', sira: 1 }, { kimlik: 'eski', sira: 2 }]) // kayıtlar korundu
+    expect(r5.kayitlar.slice(2).map((k) => k.sira)).toEqual([1, 2])
+  })
+
+  it('içeriği geçersiz (kayitlar yok) ya da okunamayan revizyonlar da atlanır; hiç geçerli revizyon yoksa sayaç boş başlar', async () => {
+    mkdirSync(klasor, { recursive: true })
+    writeFileSync(join(klasor, 'sayac_r4.dat'), JSON.stringify({ revizyon: 4 }))
+    mkdirSync(join(klasor, 'sayac_r6.dat')) // okunamaz (klasör)
+    expect(await sonSayaciOku(klasor)).toEqual({ sayac: { revizyon: 0, kayitlar: [] }, enYuksek: 6, silinecekler: [] })
+    const s = await eszamanliYazma(testKlasoru, 1, 'dddddddddddd')
+    expect(s).toMatchObject({ artis: 1, toplam: 1, catisma: 0 })
+    expect(dosyalar()).toEqual(['sayac_r4.dat', 'sayac_r6.dat', 'sayac_r7.dat'])
+  })
+
+  it('bir hata olursa test kalır ve hata yazılır', async () => {
+    writeFileSync(klasor, 'klasör değil') // eszamanli_dat klasörü açılamaz
     const sonuc = await eszamanliYazmaTesti(testKlasoru, 2)
     expect(sonuc).toMatchObject({ gecti: false, bilgi: 'bu bilgisayar: 0/2 artış, dosyadaki kayıt: 0' })
     expect(sonuc.hata).toBeTruthy()
-    expect(readdirSync(klasor)).not.toContain('kilit.dat') // hata olsa da kilit bırakıldı
   })
 
   it('klasör seçilmeden test kalır', async () => {
