@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 15.12.2026 · Mimar
+**Son güncelleme:** 15.12.2026 · Denetleme ajanı
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -14,7 +14,8 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- (Mimar, 14:40) F1-09'un "Bitti" koşulu değişti (Barbaros onayı); PR #45, MIM-18 ile yeni bir Denetleme sohbetinde yeniden denetlenecek. ONAY gelirse Denetleme ajanı F1-10'u KP'ye verir.
+- (Denetleme, 14:50) F1-09 · Aynı alan çakışması birleşti (PR #45, 2. denetimde ONAY, Ret 1). Devir notu: Soru ekranı Faz 2'de; işlev her çakışan alan için iki değeri (ve ortak değeri) veriyor, seçim `{ alan: 'esas' | 'dal' }` biçiminde verilir. Seçilmeyen değerin geçmişe yazılması F1-12'de. Doğrulanmayanlar: Yok.
+- Sıradaki: **F1-10** · Eski kayıt temizliği · KP (DEN-49 ile verildi; dal `adim/f1-10-eski-kayit-temizligi`).
 
 ## Açık noktalar
 
