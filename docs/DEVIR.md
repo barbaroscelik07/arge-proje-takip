@@ -99,6 +99,10 @@
 
 - (Denetleme, 15.12.2026 09:53) F0-47 birleşti (PR #35, 1. denetim, Ret 0). Sıradaki adım F0-48 (KP, sürüm 0.0.4); DEN-38 ile Kullanıcı programı ajanına verildi.
 
+- (Denetleme, 15.12.2026 10:06) F0-48 birleşti (PR #36, 1. denetim, Ret 0). Sıradaki adım F0-49 (DEN, sürüm 0.0.4); Denetleme bu oturumda yapıyor.
+
+- (Denetleme, 15.12.2026 10:08) F0-49 tamamlandı; v0.0.4 Release'i oluştu (zip ve portable EXE). Barbaros'a indirme bağlantısı ve F0-50 talimatı verildi; sonuçları Mimar'a gönderecek. Mimar'a DEN-39 ile "v0.0.4'ün kodlama ve sürüm adımları bitti" yazıldı. Sıradaki adımlar: F0-50 (Barbaros), ardından F0-51 ve F0-31 (Mimar).
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -153,6 +157,8 @@
 - Doğrulanmadı (F0-46): WebDAV'daki liste süreleri (F0-50); değişme tarihlerinin WebDAV'da doğru gelip gelmediği (F0-47'deki ölçümle görülecek).
 - (F0-47) "Liste ölçümü" 4 satır veriyor: 3 liste ölçümü ve `Liste ölçümü · değişikliğin görünmesi`. Dördüncü satırda `liste_001.dat` üzerine yazılıyor, liste en fazla 10 sn boyunca 200 ms aralıkla yeniden alınıyor ve değişikliğin kaç ms sonra göründüğü yazılıyor (`listeDegisiklikOlcumu`, `listeOlcumu.ts`). F0-48 yalnızca sürüm numarası. F0-51 için ölçülen değerler: liste süresi (3 satır) ve değişikliğin görünme süresi (4. satır).
 - Doğrulanmadı (F0-47): WebDAV'da değişikliğin listede ne kadar sürede göründüğü (F0-50); WebDAV'ın değişme tarihini hangi incelikte verdiği (saniye düzeyinde olabilir; dosya önceki değişiklikle aynı saniyede yeniden yazılırsa değişiklik tarihten anlaşılamayabilir).
+- (F0-48) Sürüm 0.0.4 (`testler/faz0/package.json`). v0.0.4, F0-44 – F0-47'yi içeriyor: eşzamanlı yazma (`.dat`, kilit, revizyon numaralı dosya, 30 artış, ayrıntılı sonuç satırı) ve "Liste ölçümü" düğmesi (3 liste ölçümü ve değişikliğin görünmesi). Şirkette "Liste ölçümü"ne ilk basışta 100 dosya yazıldığı için ve eşzamanlı yazma yazma süresine göre birkaç dakika sürebilir.
+- Doğrulanmadı (F0-48): Yok (şirket denemesi F0-50'de).
 
 ### Devir notları (RAP)
 
