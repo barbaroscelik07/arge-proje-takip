@@ -7,6 +7,7 @@ import {
   KILIT_KANALI,
   KILIT_SURE_ASIMI_KANALI,
   KLASOR_SEC_KANALI,
+  LISTE_OLCUMU_KANALI,
   MILESTONE_TESTI_KANALI,
   OKUMA_YAZMA_KANALI,
   OZET_OKUMA_KANALI,
@@ -35,7 +36,8 @@ const kopru: Faz0Kopru = {
   yeniSurumuKopyala: () => ipcRenderer.invoke(SURUM_KOPYALAMA_KANALI),
   surumeGecis: () => ipcRenderer.invoke(SURUME_GECIS_KANALI),
   milestoneTesti: () => ipcRenderer.invoke(MILESTONE_TESTI_KANALI),
-  taniTesti: () => ipcRenderer.invoke(TANI_TESTI_KANALI)
+  taniTesti: () => ipcRenderer.invoke(TANI_TESTI_KANALI),
+  listeOlcumu: () => ipcRenderer.invoke(LISTE_OLCUMU_KANALI)
 }
 
 contextBridge.exposeInMainWorld('faz0', kopru)

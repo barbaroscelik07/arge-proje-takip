@@ -42,6 +42,7 @@ export function KlasorSecimEkrani(props: { onSecildi: (testKlasoru: string) => v
 // F0-12, F0-44: "Eşzamanlı yazma" düğmesi; test 30 artış sürer, bu sırada düğme kapalıdır.
 // F0-20: "MILESTONE testi" düğmesi; kullanıcı MILESTONE.xlsx dosyasını seçer.
 // F0-32: "Tanı testi" düğmesi; her deneme listeye ayrı satır olarak eklenir.
+// F0-46: "Liste ölçümü" düğmesi; her ölçüm ayrı satırdır, çalışırken düğme kapalıdır.
 export function TestEkrani(props: {
   testKlasoru: string
   sonuclar: TestSonucu[]
@@ -50,6 +51,8 @@ export function TestEkrani(props: {
   onMilestoneTesti?: () => void
   taniCalisiyor?: boolean
   onTaniTesti?: () => void
+  listeCalisiyor?: boolean
+  onListeOlcumu?: () => void
 }): JSX.Element {
   return (
     <section id="faz0-test-ekrani" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -67,7 +70,11 @@ export function TestEkrani(props: {
         <button type="button" id="faz0-tani-testi" onClick={props.onTaniTesti} disabled={props.taniCalisiyor === true}>
           Tanı testi
         </button>
-        {props.taniCalisiyor === true && <span> Tanı testi çalışıyor…</span>}
+        {props.taniCalisiyor === true && <span> Tanı testi çalışıyor…</span>}{' '}
+        <button type="button" id="faz0-liste-olcumu" onClick={props.onListeOlcumu} disabled={props.listeCalisiyor === true}>
+          Liste ölçümü
+        </button>
+        {props.listeCalisiyor === true && <span> Liste ölçümü çalışıyor…</span>}
       </p>
       <label htmlFor="faz0-sonuc-listesi">Sonuçlar (ad | Geçti/Kaldı | süre | bilgi | hata)</label>
       <textarea
@@ -87,6 +94,7 @@ export function Uygulama(): JSX.Element {
   const [sonuclar, setSonuclar] = useState<TestSonucu[]>([])
   const [eszamanliCalisiyor, setEszamanliCalisiyor] = useState(false)
   const [taniCalisiyor, setTaniCalisiyor] = useState(false)
+  const [listeCalisiyor, setListeCalisiyor] = useState(false)
 
   async function klasorSecildi(yol: string): Promise<void> {
     setTestKlasoru(yol)
@@ -118,6 +126,16 @@ export function Uygulama(): JSX.Element {
     }
   }
 
+  async function listeOlcumu(): Promise<void> {
+    setListeCalisiyor(true)
+    try {
+      const satirlar = await window.faz0.listeOlcumu()
+      setSonuclar((onceki) => [...onceki, ...satirlar])
+    } finally {
+      setListeCalisiyor(false)
+    }
+  }
+
   async function milestoneTesti(): Promise<void> {
     const sonuc = await window.faz0.milestoneTesti()
     if (sonuc !== null) setSonuclar((onceki) => [...onceki, sonuc])
@@ -145,6 +163,8 @@ export function Uygulama(): JSX.Element {
             onMilestoneTesti={milestoneTesti}
             taniCalisiyor={taniCalisiyor}
             onTaniTesti={taniTesti}
+            listeCalisiyor={listeCalisiyor}
+            onListeOlcumu={listeOlcumu}
           />
         )}
       </main>
