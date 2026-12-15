@@ -91,6 +91,8 @@
 
 - (Denetleme, 15.12.2026 08:51) F0-44 PR #32 RET (1. ret): en yüksek revizyon bozuksa test duruyor; kesinleşen yöntem "en yüksek numaralı geçerli dosya"yı okumayı istiyor (D2). DEN-34 ile Kullanıcı programı ajanına geri verildi; düzeltilince yeniden denetim yeni bir Denetleme sohbetinde yapılır.
 
+- (Denetleme, 15.12.2026 09:00) F0-44 birleşti (PR #32, 2. denetim, Ret 1). Sıradaki adım F0-45 (KP); DEN-35 ile Kullanıcı programı ajanına verildi.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
@@ -136,6 +138,9 @@
 - (F0-39) Klasör seçildikten sonraki otomatik test sırası: …, Durum dosyası (Node.js), Durum dosyası · Electron ağ işlevi, Sürüm kontrolü, … Okuma işlevi ağ işlevini dışarıdan alıyor (`AgIslevi`, `src/main/durumDosyasi.ts`); zaman aşımı ayrıca sayılıyor. F0-40 yalnızca sürüm numarası.
 - Doğrulanmadı (F0-39): Electron ağ işlevinin şirkette Windows ara sunucu ayarını gerçekten kullanıp kullanmadığı ve durum dosyasını okuyup okuyamadığı (F0-42); ara sunucunun kimlik doğrulama istemesi durumu.
 - (F0-40) F0-41 (DEN): `docs/SURUM.md` → `surum: 0.0.3`. Bu sürüm F0-32 – F0-39'u içeriyor: tanı testi (81 satır, "Tanı testi" düğmesi) ve Electron ağ işleviyle durum dosyası satırı.
+
+- (F0-44) Eşzamanlı yazma `faz0_test\eszamanli_dat\` klasöründe: sayaç `sayac_r<n>.dat` (içerik `{ revizyon, kayitlar: [{ kimlik, sira }] }`), kilit `kilit.dat`. Her bilgisayar sabit 30 artış yapar (`ESZAMANLI_ARTIS_SAYISI`). En yüksek numaralı geçerli revizyon okunur (`sonSayaciOku`); bozuk revizyon atlanır, silinmez, yeni numara ondan büyüktür. Yeni revizyon `wx` ile yazılır; dosya zaten varsa "çakışma" sayılır ve artış yeniden denenir. Sonuç satırı şimdilik `bu bilgisayar: 30/30 artış, dosyadaki kayıt: N`. F0-45 için: atlanan revizyonlar şu an sayılmıyor (hata sayısına katılması F0-45 tanımına göre); `EszamanliYazmaSonucu` içinde yalnızca `kimlik`, `artis`, `toplam`, `catisma` var; kilit bekleme, düşürülen kilit, hata sayısı ve kilit tutma süreleri sayılmıyor; düşürülen kilidi `kilitAl` bildirmiyor (`kilit.ts` değişikliği F0-45 kapsamında). Kayıp/çift kayıt sayımı son revizyondaki bu kimliğin `sira` değerleri 1–30 ile karşılaştırılarak yapılabilir. Kullanılmayan `yenidenDeneyerekAdDegistir` kendi testiyle dosyada duruyor; silinmesi ayrı karar.
+- Doğrulanmadı (F0-44): WebDAV'da iki bilgisayarla sonuç ve `wx` ile oluşturmanın WebDAV'da çalışması (F0-50); şirkette 30 artışın süresi (yazma 0,6–2,5 sn; kilit süre aşımı hâlâ 30 sn, F0-51'e kadar). Denetleme notu: ağda bir an okunamayan ama sağlam olan en üst revizyon da atlanır; o durumda kayıp kayıt oluşabilir, F0-45'teki kayıp sayımında görünür.
 
 ### Devir notları (RAP)
 
