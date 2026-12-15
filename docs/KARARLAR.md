@@ -2,7 +2,7 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
-## 15.12.2026 11:05 (Mimar, BT-011 üzerine)
+## 15.12.2026 10:50 (Mimar, BT-011 üzerine)
 
 - Denetim listesi kilitsiz kayıt yöntemine göre güncellendi: D1 (`.dat`), D2 (bozuk kayıt atlanır), D3 (kilit yok; yeni adla yazma; dayanak), D4 (dayanak zinciriyle çakışma; alan düzeyinde birleştirme; birleştirilmemiş dal silinmez), C4 (eşzamanlılık ağsız iki yazar ve gecikmeli liste senaryolarıyla test edilir).
 - F0-31 yapıldı (`docs/arsiv/faz0_hedef_kontrolu.md`). Faz 0 arşivlendi: `docs/arsiv/faz0_yol_haritasi.md`, `docs/arsiv/faz0_devir.md`. "Sürüm akışı" genel bölüm olarak yol haritasında kaldı.
