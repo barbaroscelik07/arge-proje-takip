@@ -14,10 +14,10 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- F1-06 birleşti (PR #42, 15.12.2026). `ortak/veri/src/cakismaBulma.ts`: `cakismalariBul(sonuc)` (girdi `bolumuOku` sonucu) şunları verir: `bagli` (esas ve `atalar`), `cakisanlar` (bu kümenin dışında kalan her geçerli kayıt; yalnızca aynı n'ye bakılmıyor, D4), `dalUclari` (çakışan kayıtlardan üzerine kayıt yapılmamış olanlar, her dalın en son kaydı), `kopukDayanaklar` (esasın zincirinde anılan ama klasörde geçerli olarak bulunmayan adlar). Listeler n'e göre büyükten küçüğe, eşit n'de ada göre. Bozuk dosya çakışma sayılmaz. Birleştirme kaydı iki dalı bağlar; birleştirmeden sonra açılan dal yine çakışmadır. Esasın zincirinin ortasında görünmeyen kayıt varsa altında kalanlar çakışma sayılır ve kopuk bildirilir (güvenli taraf); en alttaki kopukluk (temizlik) çakışma üretmez. Dosyaya yazma yok; yeni kütüphane yok.
-  - Devir notu: F1-07 için çakışan iki kayıt genelde esas (`bagli[0]`) ile her `dalUclari` öğesidir. Ortak dayanak, iki tarafın `atalar` kümelerinin kesişimindeki en yüksek n'li kayıttır; birleştirme kaydında iki dayanak da ata sayılır. Kopuk zincirde ortak dayanak bulunamayabilir; o durumda otomatik birleştirme yapılmamalı, kullanıcıya sorulmalı (F1-07/F1-09 tanımına göre).
-  - Doğrulanmayanlar: WebDAV'da yeni dosyanın listede geç görünmesinin çakışma sonucuna etkisi (testte dosyayı listeden çıkararak taklit edildi; Faz 2 sürümüyle gözlenecek).
-- F1-07 (KP), DEN-45 ile Kullanıcı programı ajanına verildi.
+- F1-07 birleşti (PR #43, 15.12.2026). `ortak/veri/src/ortakDayanak.ts`: `ortakDayanak(sonuc, a, b)` (girdi `bolumuOku` sonucu ve iki kayıt adı) `{ ortak, adaylar }` verir. İki kaydın kendisi ve ataları kümelenir, kesişimde başka bir ortak kaydın atası olmayanlar "en yakın" adaydır; birleştirme kaydının iki dayanağı da ata sayılır. Tek aday varsa `ortak` odur (biri diğerinin atasıysa o kaydın kendisi). Aday yoksa (zincir kopuk) `ortak: null`, `adaylar: []`. Birden çok aday varsa (çapraz birleştirme) `ortak: null` ve adaylar bildirilir; tahminle seçim yapılmaz. Bölümde olmayan ad hata verir. Dosyaya yazma yok; yeni kütüphane yok.
+  - Devir notu: F1-08 için `ortakDayanak(s, esas, dalUcu).ortak` null değilse üç taraf karşılaştırılır: ortak dayanağın, esasın ve dal ucunun verisi. Farklı alanlar değiştiyse birleşik kayıt iki dayanakla (`[esas, dalUcu]`) yazılır. `ortak` null ise otomatik birleştirme yapılmamalı; kullanıcıya sorulmalı (F1-09 ile birlikte düşünülmeli).
+  - Doğrulanmayanlar: Yok.
+- F1-08 (KP), DEN-46 ile Kullanıcı programı ajanına verildi.
 
 ## Açık noktalar
 
