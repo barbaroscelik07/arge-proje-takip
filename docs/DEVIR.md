@@ -14,10 +14,10 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- F1-07 birleşti (PR #43, 15.12.2026). `ortak/veri/src/ortakDayanak.ts`: `ortakDayanak(sonuc, a, b)` (girdi `bolumuOku` sonucu ve iki kayıt adı) `{ ortak, adaylar }` verir. İki kaydın kendisi ve ataları kümelenir, kesişimde başka bir ortak kaydın atası olmayanlar "en yakın" adaydır; birleştirme kaydının iki dayanağı da ata sayılır. Tek aday varsa `ortak` odur (biri diğerinin atasıysa o kaydın kendisi). Aday yoksa (zincir kopuk) `ortak: null`, `adaylar: []`. Birden çok aday varsa (çapraz birleştirme) `ortak: null` ve adaylar bildirilir; tahminle seçim yapılmaz. Bölümde olmayan ad hata verir. Dosyaya yazma yok; yeni kütüphane yok.
-  - Devir notu: F1-08 için `ortakDayanak(s, esas, dalUcu).ortak` null değilse üç taraf karşılaştırılır: ortak dayanağın, esasın ve dal ucunun verisi. Farklı alanlar değiştiyse birleşik kayıt iki dayanakla (`[esas, dalUcu]`) yazılır. `ortak` null ise otomatik birleştirme yapılmamalı; kullanıcıya sorulmalı (F1-09 ile birlikte düşünülmeli).
-  - Doğrulanmayanlar: Yok.
-- F1-08 (KP), DEN-46 ile Kullanıcı programı ajanına verildi.
+- F1-08 birleşti (PR #44, 15.12.2026). `ortak/veri/src/birlestirme.ts`: `ucYonluBirlestir(ortak, esas, dal)` → `{ birlesik, cakismalar }` (dosya işlemi yok). Alan = veri içindeki her yol (ör. `sorumlu.ad`); düz nesnelerin içine inilir, diziler (tablolar) ve düz değerler tek alan sayılır. Yalnızca bir tarafın değiştirdiği alan (ekleme/silme dahil) alınır; iki taraf aynı değeri verdiyse o alınır; aynı alan farklı değiştiyse (silmeye karşı değiştirme dahil) çakışma alan, ortak, esas ve dal değeriyle bildirilir. `farkliAlanlar(once, sonra)` değişen yolları verir. `otomatikBirlestir(klasor, sonuc, esasAd, dalAd, ayar?)`: ortak dayanak yoksa `{ durum: 'ortak dayanak yok', adaylar }`, aynı alan çakışmasında `{ durum: 'soru gerekiyor', alanlar }` (ikisinde de kayıt yazılmaz); aksi halde `kayitYaz` ile yeni kayıt: dayanak `[esas, dalUcu]`, n = bölümdeki en yüksek n + 1, `degisenAlanlar` esasa göre. Yeni kütüphane yok (`node:util`).
+  - Devir notu: F1-09 için `ucYonluBirlestir` çakışmaları iki değer (`esasDeger`, `dalDeger`) ve ortak değerle zaten veriyor; `otomatikBirlestir` şimdilik yalnızca alan adlarını döndürüyor, F1-09 burada iki değeri döndürmeli ve seçimle kayıt yazmalı. Çakışan alanlarda `birlesik` içinde esasın değeri duruyor; seçim bunun yerine yazılabilir. "Seçilmeyen değer geçmişte duruyor" koşulu için seçilmeyen değer bir yerde saklanmalı; geçmiş bölümü F1-12'de, F1-09'da nasıl tutulacağı adım tanımına göre belirlenmeli.
+  - Doğrulanmayanlar: İki bilgisayarın aynı anda birleştirme yapması (iki birleşik kayıt aynı n ile yazılabilir; bu yeni bir çakışmadır ve yeniden birleştirilir). F1-11 senaryolarında denenecek.
+- F1-09 (KP), DEN-47 ile Kullanıcı programı ajanına verildi.
 
 ## Açık noktalar
 
