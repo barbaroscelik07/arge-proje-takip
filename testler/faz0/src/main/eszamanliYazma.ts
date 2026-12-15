@@ -1,30 +1,143 @@
 import { randomBytes } from 'node:crypto'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { setTimeout as bekle } from 'node:timers/promises'
 import { kilitAl, kilitBirak } from './kilit'
 
-// F0-12: Eşzamanlı yazma testi. Bütün bilgisayarlar faz0_test/eszamanli klasöründeki aynı sayaç
-// dosyasını, verilen süre boyunca kilit ve revizyon numarasıyla birer birer artırır.
+// F0-12, F0-44: Eşzamanlı yazma testi. Bütün bilgisayarlar faz0_test\eszamanli_dat\ klasöründeki aynı sayaca
+// kesinleşen kayıt yöntemiyle yazar (TASARIM "Tanı sonucu kararları"): .dat uzantısı, kilit dosyası ve
+// revizyon numaralı dosya. Sayaç sayac_r<n>.dat dosyalarıdır (içerik JSON). Her artış şu sırayla yapılır:
+// kilidi al → en yüksek revizyonu oku → (çalıştırma kimliği, sıra no) kaydını ekleyip bir sonraki revizyonu
+// yaz → eski revizyonları sil → kilidi bırak. Kilit doluysa bekleyip yeniden dener. Her bilgisayar sabit
+// 30 artış yapar (süreye bağlı değil). Çalıştırma kimliği rastgeledir; bilgisayar ya da kullanıcı adı yazılmaz.
+// Ad değiştirme kullanılmaz.
 export const ESZAMANLI_YAZMA_TEST_ADI = 'Eşzamanlı yazma'
-export const ESZAMANLI_YAZMA_SURESI_MS = 60_000
-export const ESZAMANLI_KLASOR_ADI = 'eszamanli'
+export const ESZAMANLI_ARTIS_SAYISI = 30
+export const ESZAMANLI_KLASOR_ADI = 'eszamanli_dat'
+export const ESZAMANLI_KILIT_ADI = 'kilit.dat'
+
+export interface SayacKaydi {
+  kimlik: string // çalıştırma kimliği
+  sira: number // bu çalıştırmanın kaçıncı artışı (1'den başlar)
+}
 
 export interface Sayac {
   revizyon: number
-  toplam: number
+  kayitlar: SayacKaydi[]
 }
 
 export interface EszamanliYazmaSonucu {
-  artis: number // bu bilgisayarın (işlemin) yaptığı artış sayısı
-  toplam: number // süre bitince sayaç dosyasındaki toplam
-  catisma: number // kilit altındayken revizyonun beklenmedik şekilde değiştiği yazma sayısı
+  kimlik: string // bu çalıştırmanın kimliği
+  artis: number // bu çalıştırmanın yaptığı başarılı artış sayısı
+  toplam: number // bitince son revizyondaki toplam kayıt sayısı
+  catisma: number // kilit altındayken yazılacak revizyonun zaten var olduğu durum sayısı
   hata?: string
+}
+
+export function sayacDosyaAdi(revizyon: number): string {
+  return `sayac_r${revizyon}.dat`
+}
+
+export function yeniCalistirmaKimligi(): string {
+  return randomBytes(6).toString('hex')
+}
+
+const SAYAC_KALIBI = /^sayac_r(\d+)\.dat$/
+
+// Klasördeki sayaç revizyonlarının numaraları (küçükten büyüğe).
+export async function sayacRevizyonlari(klasor: string): Promise<number[]> {
+  const numaralar: number[] = []
+  for (const ad of await readdir(klasor)) {
+    const eslesme = SAYAC_KALIBI.exec(ad)
+    if (eslesme) numaralar.push(Number(eslesme[1]))
+  }
+  return numaralar.sort((a, b) => a - b)
+}
+
+// En yüksek revizyonu okur; hiç revizyon yoksa boş sayaç döner.
+async function sonSayaciOku(klasor: string): Promise<{ sayac: Sayac; revizyonlar: number[] }> {
+  const revizyonlar = await sayacRevizyonlari(klasor)
+  const son = revizyonlar[revizyonlar.length - 1]
+  if (son === undefined) return { sayac: { revizyon: 0, kayitlar: [] }, revizyonlar }
+  const sayac = JSON.parse(await readFile(join(klasor, sayacDosyaAdi(son)), 'utf8')) as Sayac
+  return { sayac: { revizyon: son, kayitlar: sayac.kayitlar }, revizyonlar }
+}
+
+// Kilit başkasındayken kısa ve rastgele bir süre beklenir.
+const kilitBekle = (): Promise<void> => bekle(20 + Math.floor(Math.random() * 80))
+
+async function kilitAltindaToplamOku(klasor: string, kilitYolu: string, beklemeMs = 60_000): Promise<number> {
+  const bitis = performance.now() + beklemeMs
+  while (performance.now() < bitis) {
+    const kilit = await kilitAl(kilitYolu)
+    if (kilit === null) {
+      await kilitBekle()
+      continue
+    }
+    try {
+      return (await sonSayaciOku(klasor)).sayac.kayitlar.length
+    } finally {
+      await kilitBirak(kilit)
+    }
+  }
+  throw new Error('Son toplamı okumak için kilit alınamadı.')
+}
+
+export async function eszamanliYazma(
+  testKlasoru: string,
+  artisSayisi: number = ESZAMANLI_ARTIS_SAYISI,
+  kimlik: string = yeniCalistirmaKimligi()
+): Promise<EszamanliYazmaSonucu> {
+  const klasor = join(testKlasoru, ESZAMANLI_KLASOR_ADI)
+  const kilitYolu = join(klasor, ESZAMANLI_KILIT_ADI)
+  const sonuc: EszamanliYazmaSonucu = { kimlik, artis: 0, toplam: 0, catisma: 0 }
+
+  try {
+    await mkdir(klasor, { recursive: true })
+    while (sonuc.artis < artisSayisi) {
+      const kilit = await kilitAl(kilitYolu)
+      if (kilit === null) {
+        await kilitBekle()
+        continue
+      }
+      try {
+        const { sayac, revizyonlar } = await sonSayaciOku(klasor)
+        const yeni: Sayac = {
+          revizyon: sayac.revizyon + 1,
+          kayitlar: [...sayac.kayitlar, { kimlik, sira: sonuc.artis + 1 }]
+        }
+        try {
+          // "wx": dosya yoksa oluşturulur. Kilit doğru çalışıyorsa bu revizyon henüz yoktur.
+          await writeFile(join(klasor, sayacDosyaAdi(yeni.revizyon)), JSON.stringify(yeni) + '\n', { encoding: 'utf8', flag: 'wx' })
+        } catch (e) {
+          if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e
+          sonuc.catisma++
+          continue // kilit bırakılır, artış yeniden denenir
+        }
+        sonuc.artis++
+        for (const eski of revizyonlar) {
+          try {
+            await unlink(join(klasor, sayacDosyaAdi(eski)))
+          } catch (e) {
+            if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e
+          }
+        }
+      } finally {
+        await kilitBirak(kilit)
+      }
+    }
+    // Son toplam da kilit altında okunur; başka bir bilgisayar o sırada yazıyor olabilir.
+    sonuc.toplam = await kilitAltindaToplamOku(klasor, kilitYolu)
+  } catch (e) {
+    sonuc.hata = e instanceof Error ? e.message : String(e)
+  }
+  return sonuc
 }
 
 // Windows'ta hedef dosya o an başka bir işlemde (ya da virüs tarayıcısında; doğrulanmadı) açıksa
 // ad değiştirme EPERM/EBUSY/EACCES verebilir. Bu durumda kısa aralıklarla birkaç kez yeniden denenir.
+// F0-44'ten beri eşzamanlı yazma ad değiştirme kullanmıyor; işlev kendi testiyle duruyor.
 const GECICI_HATALAR = new Set(['EPERM', 'EBUSY', 'EACCES'])
 
 export async function yenidenDeneyerekAdDegistir(kaynak: string, hedef: string, denemeSayisi = 10): Promise<void> {
@@ -37,71 +150,4 @@ export async function yenidenDeneyerekAdDegistir(kaynak: string, hedef: string, 
       await bekle(10 * deneme)
     }
   }
-}
-
-async function sayacOku(yol: string): Promise<Sayac> {
-  try {
-    return JSON.parse(await readFile(yol, 'utf8')) as Sayac
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return { revizyon: 0, toplam: 0 }
-    throw e
-  }
-}
-
-async function kilitAltindaToplamOku(kilitYolu: string, sayacYolu: string, beklemeMs = 10_000): Promise<number> {
-  const bitis = performance.now() + beklemeMs
-  while (performance.now() < bitis) {
-    const kilit = await kilitAl(kilitYolu)
-    if (kilit === null) {
-      await bekle(1 + Math.floor(Math.random() * 5))
-      continue
-    }
-    try {
-      return (await sayacOku(sayacYolu)).toplam
-    } finally {
-      await kilitBirak(kilit)
-    }
-  }
-  throw new Error('Son toplamı okumak için kilit alınamadı.')
-}
-
-export async function eszamanliYazma(testKlasoru: string, sureMs: number = ESZAMANLI_YAZMA_SURESI_MS): Promise<EszamanliYazmaSonucu> {
-  const klasor = join(testKlasoru, ESZAMANLI_KLASOR_ADI)
-  const sayacYolu = join(klasor, 'sayac.json')
-  const kilitYolu = join(klasor, 'sayac.lock')
-  const sonuc: EszamanliYazmaSonucu = { artis: 0, toplam: 0, catisma: 0 }
-
-  try {
-    await mkdir(klasor, { recursive: true })
-    const bitis = performance.now() + sureMs
-    while (performance.now() < bitis) {
-      const kilit = await kilitAl(kilitYolu)
-      if (kilit === null) {
-        // Kilit başkasında: kısa ve rastgele bir süre bekleyip yeniden dene.
-        await bekle(1 + Math.floor(Math.random() * 5))
-        continue
-      }
-      try {
-        const okunan = await sayacOku(sayacYolu)
-        const yeni: Sayac = { revizyon: okunan.revizyon + 1, toplam: okunan.toplam + 1 }
-        const gecici = join(klasor, `sayac.json.tmp_${randomBytes(6).toString('hex')}`)
-        await writeFile(gecici, JSON.stringify(yeni) + '\n', 'utf8')
-        // Revizyon numarası yazmadan hemen önce yeniden kontrol edilir; kilit doğru çalışıyorsa değişmemiştir.
-        if ((await sayacOku(sayacYolu)).revizyon !== okunan.revizyon) {
-          sonuc.catisma++
-          await rm(gecici, { force: true })
-        } else {
-          await yenidenDeneyerekAdDegistir(gecici, sayacYolu)
-          sonuc.artis++
-        }
-      } finally {
-        await kilitBirak(kilit)
-      }
-    }
-    // Son toplam da kilit altında okunur; başka bir işlem o sırada yazıyor olabilir.
-    sonuc.toplam = await kilitAltindaToplamOku(kilitYolu, sayacYolu)
-  } catch (e) {
-    sonuc.hata = e instanceof Error ? e.message : String(e)
-  }
-  return sonuc
 }

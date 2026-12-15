@@ -8,7 +8,7 @@ export const AD_DEGISTIRME_KANALI = 'faz0:ad-degistirme'
 export const KILIT_KANALI = 'faz0:kilit'
 // F0-11: Kilit süre aşımı testi.
 export const KILIT_SURE_ASIMI_KANALI = 'faz0:kilit-sure-asimi'
-// F0-12: Eşzamanlı yazma testi (düğmeyle başlar, 60 saniye sürer).
+// F0-12, F0-44: Eşzamanlı yazma testi (düğmeyle başlar; her bilgisayar 30 artış yapar).
 export const ESZAMANLI_YAZMA_KANALI = 'faz0:eszamanli-yazma'
 // F0-13: 100 özet üretimi.
 export const OZET_URETIMI_KANALI = 'faz0:ozet-uretimi'
