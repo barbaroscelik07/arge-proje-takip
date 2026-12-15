@@ -61,7 +61,7 @@ Giriş notu:
 
 - [x] **F1-03** · KP · PR #39 · Ret 0 · Kayıt dosyası biçimi. Ad: `<bölüm>_r<n>_<rastgele>.dat`. İçerik: şema sürümü, bölüm adı, n, dayanak (bir ya da iki dosya adı), tarih, veri, değişen alanlar. Ad üretme ve addan bölüm, n ve rastgele eki çözme işlevleri. — *Bitti:* Testte ad üretilip geri çözülüyor; biçime uymayan adlar (ör. `.json`, eksik parça) reddediliyor.
 - [x] **F1-04** · KP · PR #40 · Ret 0 · Kayıt yazma: Kayıt yeni adla yazılır. Aynı adda dosya varsa üzerine yazılmaz, yeni bir rastgele ek seçilir. — *Bitti:* Testte var olan dosyanın içeriği hiçbir durumda değişmiyor.
-- [ ] **F1-05** · KP · PR — · Ret 0 · Bölüm okuma: Bölümün kayıt dosyaları listelenir, dayanak zinciri (ağaç) kurulur ve en yüksek n'li kayıt esas alınır. — *Bitti:* Testte r1–r5 zincirinde r5 esas alınıyor; zincir doğru kuruluyor.
+- [~] **F1-05** · KP · PR — · Ret 0 · Bölüm okuma: Bölümün kayıt dosyaları listelenir, dayanak zinciri (ağaç) kurulur ve en yüksek n'li kayıt esas alınır. — *Bitti:* Testte r1–r5 zincirinde r5 esas alınıyor; zincir doğru kuruluyor.
 
 **Çakışma ve birleştirme**
 
