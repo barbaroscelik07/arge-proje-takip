@@ -1,0 +1,11 @@
+{
+  "name": "@arge/veri",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ARGE Proje Takip - ortak veri katmanı (yalnızca Node.js; Electron'a bağlı değildir)",
+  "type": "module",
+  "main": "src/index.ts",
+  "engines": {
+    "node": ">=22"
+  }
+}
