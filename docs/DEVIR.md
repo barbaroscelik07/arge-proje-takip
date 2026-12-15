@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 15.12.2026 · Mimar
+**Son güncelleme:** 15.12.2026 · Denetleme ajanı
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -14,7 +14,10 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- F1-01 (KP), MIM-16 ile Kullanıcı programı ajanına verildi. Sonraki adımları Denetleme ajanı verir.
+- F1-01 birleşti (PR #37, 15.12.2026). `ortak/veri/` TypeScript paketi (`@arge/veri`, kendi bağımlılığı yok, şimdilik yalnızca `.dat` uzantı sabiti) ve `testler/veri/` test iskeleti (vitest) kuruldu.
+  - Devir notu: F1-02'deki iş `testler/veri/` klasöründe çalışacak (Node 22, `npm ci`, `npm test`; istenirse `npm run typecheck`). Kurulum yalnızca `testler/veri/` içinde yapılıyor; `package-lock.json` hazır. Testler `ortak/veri/src` klasörünü göreli yolla içe aktarıyor.
+  - Doğrulanmayanlar: `testler/veri/` testlerinin Windows'ta çalışması (F1-02'de görülecek).
+- F1-02 (KP), DEN-40 ile Kullanıcı programı ajanına verildi.
 
 ## Açık noktalar
 
