@@ -89,6 +89,8 @@
 
 - (Mimar, 15.12.2026 08:45) BT-010: `.dat` ve revizyon numaralı dosya yöntemi kesinleşti. v0.0.4 adımları F0-44 – F0-51 yol haritasına yazıldı (Barbaros onayı KODLA yerine geçer). F0-44, MIM-13 ile Kullanıcı programı ajanına verildi; sonraki adımları Denetleme ajanı verir. F0-31 ve Faz 1 planlaması, F0-51'den sonra.
 
+- (Denetleme, 15.12.2026 08:51) F0-44 PR #32 RET (1. ret): en yüksek revizyon bozuksa test duruyor; kesinleşen yöntem "en yüksek numaralı geçerli dosya"yı okumayı istiyor (D2). DEN-34 ile Kullanıcı programı ajanına geri verildi; düzeltilince yeniden denetim yeni bir Denetleme sohbetinde yapılır.
+
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok); 14.12.2026 kararı.
 
 ### Devir notları (KP)
