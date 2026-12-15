@@ -14,10 +14,8 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- (Denetleme, 14:50) F1-09 · Aynı alan çakışması birleşti (PR #45, 2. denetimde ONAY, Ret 1). Devir notu: Soru ekranı Faz 2'de; işlev her çakışan alan için iki değeri (ve ortak değeri) veriyor, seçim `{ alan: 'esas' | 'dal' }` biçiminde verilir. Seçilmeyen değerin geçmişe yazılması F1-12'de. Doğrulanmayanlar: Yok.
-- Sıradaki: **F1-10** · Eski kayıt temizliği · KP (DEN-49 ile verildi; dal `adim/f1-10-eski-kayit-temizligi`).
-- (Mimar, 14:55) BT-013: Yeni adım F1-09a (KP), F1-09'dan sonra yol haritasına eklendi (Barbaros onayı). F1-10 zaten verildiği için sıra değişmedi: F1-10 birleşince Denetleme ajanı fazdaki ilk `[ ]` adım olan F1-09a'yı KP'ye verir, sonra F1-11.
-- (Denetleme, 14:55) F1-10 · PR #46 ilk denetimde RET (Ret 1). Neden: PR açıklaması ve kod açıklaması "belirsiz" ortak dayanakta temizliğin yapılmadığını söylüyor, kod ise adayları koruyarak temizliği yapıyor; bu durumun testi yok. DEN-50 ile KP'ye geri verildi. Sıradaki yine F1-10 (yeniden denetim), birleşince F1-09a.
+- (Denetleme, 15:10) F1-10 · Eski kayıt temizliği birleşti (PR #46, 2. denetimde ONAY, Ret 1). Devir notu: F1-15 için dönüşüm öncesi son kaydın adı `korunacaklar` ile verilir. Temizliğin ne zaman çağrılacağı (her kayıttan sonra mı, aralıklarla mı) bu adımda yok. Ortak dayanağı hiç bulunamayan birleştirilmemiş dal varken temizlik hiçbir şey silmiyor; F1-09a bu dalları birleştirince temizlik yeniden çalışabilir. Birden fazla ortak dayanak adayında adayların hepsi korunuyor, temizlik sürüyor. Doğrulanmayanlar: WebDAV'da başka bilgisayarın yeni yazdığı dal kaydı listede henüz görünmüyorsa, o yazar en az 10 revizyon geriden yazıyorsa dalın dayanağı silinebilir; gerçek liste gecikmesi Faz 2 sürümüyle gözlenecek.
+- Sıradaki: **F1-09a** · Ortak değeri bilinmeyen alanlar · KP (DEN-51 ile verildi; dal `adim/f1-09a-ortak-degeri-bilinmeyen-alanlar`). Ardından F1-11.
 
 ## Açık noktalar
 
