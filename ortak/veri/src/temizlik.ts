@@ -1,0 +1,74 @@
+import { unlink } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { BolumOkumaSonucu } from './bolumOkuma'
+import { cakismalariBul } from './cakismaBulma'
+import { ortakDayanak } from './ortakDayanak'
+
+// F1-10: Eski kayıt temizliği (TASARIM.md "Kilitsiz kayıt yöntemi" 6, "Faz 1 öncesi kararlar" 3, 4 ve 6; DENETIM D4).
+// Esas kayıttan (en yüksek n'li geçerli kayıt) 10 revizyondan fazla geride kalan geçerli kayıtlar silinir: esas r25 ise
+// r1–r14 silinir, r15–r25 kalır. Şunlar silinmez:
+// - Birleştirilmemiş dalların (F1-06 çakışanlar) bütün kayıtları ve dalın çıktığı ortak dayanak (F1-07). Ortak dayanağa
+//   esastan ulaşılabilsin diye esasın zincirinde o ortak dayanağın n'inden aşağı inilmez.
+// - Bir dalın ortak dayanağı bulunamıyorsa (zincir kopuk, iki ayrı başlangıç ya da belirsiz) hiçbir şey silinmez.
+// - Dışarıdan verilen korunacak kayıtlar (F1-15: şema dönüşümünden önceki son kayıt).
+// - Bozuk (okunamayan ya da biçimi geçersiz) dosyalar: bozuk kayıt otomatik olarak silinmez ("Faz 1 öncesi kararlar" 6).
+// Silme yalnızca unlink'tir; hiçbir dosyanın üzerine yazılmaz, adı değiştirilmez. Başka bir bilgisayar aynı dosyayı
+// önce sildiyse (ENOENT) bu hata sayılmaz.
+export const ESKI_KAYIT_SINIRI = 10
+
+export interface TemizlikAyarlari {
+  korunacaklar?: string[] // ör. dönüşüm yedeği (F1-15)
+  sinir?: number // esastan en fazla kaç revizyon geride kalan kayıt tutulur (varsayılan 10)
+}
+
+export interface TemizlikSonucu {
+  silinenler: string[]
+  korunanlar: string[] // yaşı yüzünden silinecekken kurallar yüzünden tutulanlar
+  silinemeyenler: { ad: string; hata: string }[]
+  atlandi?: string // temizlik hiç yapılmadıysa nedeni
+}
+
+export async function eskiKayitlariTemizle(klasor: string, sonuc: BolumOkumaSonucu, ayar: TemizlikAyarlari = {}): Promise<TemizlikSonucu> {
+  const bos: TemizlikSonucu = { silinenler: [], korunanlar: [], silinemeyenler: [] }
+  if (sonuc.esas === null) return bos
+  const sinir = ayar.sinir ?? ESKI_KAYIT_SINIRI
+  const esasN = sonuc.esas.kayit.n
+  const n = (ad: string): number => sonuc.kayitlar.get(ad)!.kayit.n
+  const sira = (x: string, y: string): number => n(x) - n(y) || (x < y ? -1 : x > y ? 1 : 0)
+
+  // Yaşı yüzünden silinebilecek kayıtlar.
+  const adaylar = [...sonuc.kayitlar.keys()].filter((ad) => esasN - n(ad) > sinir).sort(sira)
+  if (adaylar.length === 0) return bos
+
+  const korunan = new Set(ayar.korunacaklar ?? [])
+  const c = cakismalariBul(sonuc)
+  for (const ad of c.cakisanlar) korunan.add(ad)
+  let altSinirN = 0 // bu n ve üstündeki kayıtlar korunur (dalların ortak dayanakları için)
+  for (const uc of c.dalUclari) {
+    const o = ortakDayanak(sonuc, sonuc.esas.ad, uc)
+    if (o.adaylar.length === 0) {
+      return { ...bos, korunanlar: adaylar, atlandi: `Ortak dayanağı bulunamayan birleştirilmemiş dal var: ${uc}` }
+    }
+    for (const a of o.adaylar) {
+      korunan.add(a)
+      altSinirN = altSinirN === 0 ? n(a) : Math.min(altSinirN, n(a))
+    }
+  }
+
+  const sonucu: TemizlikSonucu = { silinenler: [], korunanlar: [], silinemeyenler: [] }
+  for (const ad of adaylar) {
+    if (korunan.has(ad) || (altSinirN > 0 && n(ad) >= altSinirN)) {
+      sonucu.korunanlar.push(ad)
+      continue
+    }
+    try {
+      await unlink(join(klasor, ad))
+      sonucu.silinenler.push(ad)
+    } catch (e) {
+      const kod = (e as NodeJS.ErrnoException).code
+      if (kod === 'ENOENT') continue // başka bir bilgisayar önce sildi
+      sonucu.silinemeyenler.push({ ad, hata: kod ? `${kod}: ${(e as Error).message}` : String(e) })
+    }
+  }
+  return sonucu
+}
