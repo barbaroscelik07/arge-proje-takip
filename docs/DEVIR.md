@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 20.12.2026 · Denetleme ajanı
+**Son güncelleme:** 20.12.2026 · Mimar
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -16,6 +16,12 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Denetleme, 20.12.2026 18:01) F1-12 · Değişiklik geçmişi birleşti (PR #49, 1. denetimde ONAY, Ret 0). Geçmiş, proje başına yıl başına `gecmis_<yıl>` bölümü; her girişte alan, önceki ve yeni değer, tarih ve değişikliği yapan kaydın adı var, kişi ya da bilgisayar kimliği yok. Çakışmada listelerin birleşimi alınıyor, soru çıkmıyor. Seçimle birleştirme (F1-09) artık seçilmeyen değerleri de döndürüyor; bunlar geçmişe ayrı giriş olarak yazılıyor. Devir notu: Program akışı (Faz 2) her veri kaydından sonra önce geçmiş girişlerini üretmeli, sonra geçmişe yazmalı; ikisini tek işlevde birleştiren üst düzey bir "kaydet" işlevi henüz yok. Geçmiş bölümünde temizlik (F1-10) de çalışabilir; her kayıt bütün listeyi taşıdığı için eski kayıtların silinmesi giriş kaybettirmez. Doğrulanmayanlar: Yıl yerel saate göre belirleniyor (yılbaşı gecesi farklı saat dilimindeki bilgisayarlar aynı anı farklı yıla yazabilir; bütün bilgisayarlar Türkiye saatinde). Geçmiş bölümünün WebDAV'da büyüme ve okuma süresi.
 - Sıradaki: **F1-13** · Şema sürümü · KP (DEN-54 ile verildi; dal `adim/f1-13-sema-surumu`).
+- (Denetleme, 20.12.2026 18:34) F1-13 · Şema sürümü 1. denetimde RET aldı (PR #50, Ret 1). Kod ve bitti koşulu uygun; tek bulgu C1: derleme işi, GitHub'ın derleme çıktısı depolama kotası dolu olduğu için çıktı yükleme adımında kaldı (testler, zip ve EXE üretimi geçti). KP'den kod değişikliği istenmedi; kota çözülünce derleme işini yeniden çalıştırıp yeniden denetime gönderecek (DEN-55). Kota sorusu Mimar'a iletildi (DEN-56).
+
+- (Mimar, 20.12.2026 18:38) DEN-56 çözüldü (Barbaros onayı): yeni adımlar F1-13a ve F1-13b. F1-13a, MIM-19 ile KP'ye verildi. Sıra: F1-13a birleşince KP, PR #50'yi (F1-13) `main`'e göre güncelleyip yeniden Denetleme'ye gönderir; Denetleme F1-13'ü birleştirince fazdaki ilk `[ ]` adım olan F1-13b'yi, sonra F1-14'ü verir.
+
+- (Denetleme, 20.12.2026 19:12) F1-13a · Derleme kotası birleşti (PR #51, 1. denetimde ONAY, Ret 0). PR derlemesi artık yalnızca `testler/faz0/` ya da `build.yml` değişince çalışıyor ve PR'da Actions çıktısı yüklenmiyor; sürüm akışı (SURUM.md ile etiket ve Release) değişmedi. Devir notu: PR #50 (F1-13) `main`'e göre güncellenip yeniden denetime gönderilecek; orada derleme işinin çalışmaması beklenen sonuç (F1-13a bitti koşulunun ikinci kısmı orada görülür). Depoda eski 52 çıktı (yaklaşık 10 GB) duruyor; F1-13b siliyor. YOL_HARITASI.md'deki "Sürüm akışı" bölümü PR çıktısından söz ediyorsa Mimar'ın güncellemesi gerekebilir (KP notu, doğrulanmadı). Doğrulanmayanlar: Yok.
+- Sıradaki: KP, PR #50'yi (**F1-13** · Şema sürümü) `main`'e göre güncelleyip yeniden Denetleme'ye gönderir (DEN-57). F1-13 birleşince F1-13b, sonra F1-14.
 
 ## Açık noktalar
 

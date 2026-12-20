@@ -64,7 +64,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 
 ## C · Testler
 
-- **C1** GitHub Actions testleri Windows ortamında çalışmış ve geçmiştir.
+- **C1** GitHub Actions testleri Windows ortamında çalışmış ve geçmiştir. Yol filtresi yüzünden çalışmayan (atlanan) bir iş, örneğin `testler/faz0/` ve `build.yml` dışındaki PR'larda derleme işi, C1'i bozmaz; çalışan işlerin hepsi geçmiş olmalıdır.
 - **C2** Yeni ya da değişen davranış için test eklenmiştir.
 - **C3** Testler şirketin gerçek verisini kullanmaz; uydurma veriyle çalışır.
 - **C4** Eşzamanlı kayıt, ağ olmadan iki yazarın aynı klasöre aynı anda yazdığı ve birinin diğerinin dosyalarını geç gördüğü senaryolarla test edilmiştir. Testlerin taklit edemediği WebDAV davranışları (yeni dosyanın listede görünme süresi, iki bilgisayardan gerçek eşzamanlı yazma, yazma süresi) PR açıklamasında "doğrulanmadı" diye belirtilmiştir.
