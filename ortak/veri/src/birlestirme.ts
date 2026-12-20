@@ -100,8 +100,15 @@ export function farkliAlanlar(once: unknown, sonra: unknown): string[] {
   return alanlar.sort()
 }
 
+// F1-12: Kullanıcı seçimiyle yapılan birleştirmede seçilmeyen değerler (geçmişe yazılır).
+export interface SecilmeyenDeger {
+  alan: string
+  ortakDeger: unknown // ortak dayanaktaki değer (bilinmiyorsa undefined)
+  deger: unknown // seçilmeyen taraftaki değer
+}
+
 export type BirlestirmeSonucu =
-  | { durum: 'birleştirildi'; ad: string; kayit: Kayit }
+  | { durum: 'birleştirildi'; ad: string; kayit: Kayit; secilmeyenler: SecilmeyenDeger[] }
   | { durum: 'soru gerekiyor'; cakismalar: AyniAlanCakismasi[] }
 
 export interface BirlestirmeAyarlari extends KayitYazmaAyarlari {
@@ -136,6 +143,7 @@ async function birlestirVeYaz(
   const dal = sonuc.kayitlar.get(dalAd)!.kayit
   const ortaklar = adaylar.map((a) => sonuc.kayitlar.get(a)!.kayit.veri)
   let { birlesik, cakismalar } = adaylarlaBirlestir(ortaklar, esas.veri, dal.veri)
+  const secilmeyenler: SecilmeyenDeger[] = []
 
   if (cakismalar.length > 0) {
     if (secimler === null) return { durum: 'soru gerekiyor', cakismalar }
@@ -147,7 +155,11 @@ async function birlestirVeYaz(
     for (const c of cakismalar) {
       const secim = secimler[c.alan]
       if (secim !== 'esas' && secim !== 'dal') throw new Error(`Geçersiz seçim: ${c.alan} = ${String(secim)}`)
+    }
+    for (const c of cakismalar) {
+      const secim = secimler[c.alan]
       birlesik = alanaYaz(birlesik, c.yol, secim === 'esas' ? c.esasDeger : c.dalDeger)
+      secilmeyenler.push({ alan: c.alan, ortakDeger: c.ortakDeger, deger: secim === 'esas' ? c.dalDeger : c.esasDeger })
     }
   }
 
@@ -162,7 +174,7 @@ async function birlestirVeYaz(
     degisenAlanlar: farkliAlanlar(esas.veri, birlesik) // esasa göre; dal ucundan gelen değişiklikler
   }
   const ad = await kayitYaz(klasor, kayit, ayar)
-  return { durum: 'birleştirildi', ad, kayit }
+  return { durum: 'birleştirildi', ad, kayit, secilmeyenler }
 }
 
 // Esas ile dal ucunu birleştirir. Farklı alanlar değiştiyse birleşik kaydı yazar ve adını döndürür. Aynı alan

@@ -1,0 +1,156 @@
+import { isDeepStrictEqual } from 'node:util'
+import type { SecilmeyenDeger } from './birlestirme'
+import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
+import { cakismalariBul } from './cakismaBulma'
+import { VERI_SEMA_SURUMU, type Kayit } from './kayitDosyasi'
+import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
+
+// F1-12: Değişiklik geçmişi (TASARIM.md "Kayıt kuralları" 5, "Faz 1 öncesi kararlar" 1 ve 6).
+// Geçmiş, proje başına yıl başına ayrı bir bölümdür (gecmis_<yıl>, ör. gecmis_2026) ve diğer bölümlerle aynı yöntemle
+// yazılır (kilitsiz, her kayıt yeni dosya). Bölümün verisi { girisler: GecmisGirisi[] } dir. Her veri kaydı için
+// değişen alanların önceki ve yeni değeri ile tarih yazılır; kişi ya da bilgisayar kimliği yazılmaz.
+// Çakışmada iki listenin birleşimi alınır, kullanıcıya soru sorulmaz (otomatik birleştirme kullanılmaz).
+// Kullanıcı seçimiyle yapılan birleştirmede (F1-09) seçilmeyen değer de ayrı bir giriş olarak yazılır.
+
+export interface GecmisGirisi {
+  kimlik: string // girişin kimliği: kayıt adı ve alandan türetilir; birleşimde aynı giriş bir kez tutulur
+  tarih: string // ISO 8601; girişin yılı bölümü belirler
+  bolum: string // değişen veri bölümü (ör. genel)
+  kayit: string // değişikliği yapan kayıt dosyasının adı
+  alan: string // ör. "sorumlu.ad"
+  onceki?: unknown // önceki değer (alan yoksa yazılmaz)
+  yeni?: unknown // yeni değer (alan silindiyse yazılmaz)
+  secilmeyen?: true // F1-09 seçiminde seçilmeyen değer: "yeni" seçilmeyen taraftaki değerdir, "onceki" ortak değerdir
+}
+
+export interface GecmisVerisi {
+  girisler: GecmisGirisi[]
+}
+
+export function gecmisBolumAdi(tarih: Date | string): string {
+  const t = typeof tarih === 'string' ? new Date(tarih) : tarih
+  return `gecmis_${t.getFullYear()}`
+}
+
+// Verinin içinde yolu verilen alanın değeri (yoksa undefined).
+function alanDegeri(veri: unknown, alan: string): unknown {
+  let x: unknown = veri
+  for (const k of alan.split('.')) {
+    if (typeof x !== 'object' || x === null || Array.isArray(x) || !Object.hasOwn(x, k)) return undefined
+    x = (x as Record<string, unknown>)[k]
+  }
+  return x
+}
+
+function giris(g: Omit<GecmisGirisi, 'onceki' | 'yeni'>, onceki: unknown, yeni: unknown): GecmisGirisi {
+  const sonuc: GecmisGirisi = { ...g }
+  if (onceki !== undefined) sonuc.onceki = onceki
+  if (yeni !== undefined) sonuc.yeni = yeni
+  return sonuc
+}
+
+// Bir veri kaydının geçmiş girişleri: kaydın "degisenAlanlar" listesindeki her alan için önceki (dayanağın verisi) ve
+// yeni değer. Seçimle birleştirmede seçilmeyen değerler ayrı girişler olarak eklenir.
+export function gecmisGirisleriUret(
+  kayitAdi: string,
+  kayit: Kayit,
+  oncekiVeri: unknown,
+  secilmeyenler: SecilmeyenDeger[] = []
+): GecmisGirisi[] {
+  const ortak = { tarih: kayit.tarih, bolum: kayit.bolum, kayit: kayitAdi }
+  const girisler = kayit.degisenAlanlar.map((alan) =>
+    giris({ ...ortak, kimlik: `${kayitAdi}|${alan}`, alan }, alanDegeri(oncekiVeri, alan), alanDegeri(kayit.veri, alan))
+  )
+  for (const s of secilmeyenler) {
+    girisler.push(giris({ ...ortak, kimlik: `${kayitAdi}|${s.alan}|secilmeyen`, alan: s.alan, secilmeyen: true }, s.ortakDeger, s.deger))
+  }
+  return girisler
+}
+
+const siraliGirisler = (girisler: Iterable<GecmisGirisi>): GecmisGirisi[] =>
+  [...girisler].sort((a, b) => (a.tarih < b.tarih ? -1 : a.tarih > b.tarih ? 1 : a.kimlik < b.kimlik ? -1 : a.kimlik > b.kimlik ? 1 : 0))
+
+// İki ya da daha fazla listenin birleşimi; aynı kimlikli giriş bir kez tutulur.
+export function gecmisBirlesimi(...listeler: GecmisGirisi[][]): GecmisGirisi[] {
+  const harita = new Map<string, GecmisGirisi>()
+  for (const liste of listeler) for (const g of liste) if (!harita.has(g.kimlik)) harita.set(g.kimlik, g)
+  return siraliGirisler(harita.values())
+}
+
+const girisleriAl = (o: { kayit: Kayit } | undefined): GecmisGirisi[] => {
+  const v = o?.kayit.veri as Partial<GecmisVerisi> | undefined
+  return Array.isArray(v?.girisler) ? v.girisler : []
+}
+
+export interface GecmisAyarlari extends KayitYazmaAyarlari {
+  tarih?: Date // yazılan geçmiş kayıtlarının tarihi (varsayılan şimdi)
+}
+
+// Geçmiş bölümündeki çakışmaları birleşimle çözer: esas ile her dal ucu için iki listenin birleşimini taşıyan, iki
+// dayanaklı yeni bir kayıt yazar. Soru sorulmaz. Son okuma sonucunu döndürür.
+export async function gecmisBolumunuBirlestir(klasor: string, bolum: string, ayar: GecmisAyarlari = {}): Promise<BolumOkumaSonucu> {
+  for (let tur = 0; tur < 1000; tur++) {
+    const s = await bolumuOku(klasor, bolum)
+    const c = cakismalariBul(s)
+    if (c.dalUclari.length === 0) return s
+    const esas = s.kayitlar.get(c.bagli[0])!
+    const uc = s.kayitlar.get(c.dalUclari[0])!
+    const n = Math.max(...[...s.kayitlar.values()].map((o) => o.kayit.n)) + 1
+    const girisler = gecmisBirlesimi(girisleriAl(esas), girisleriAl(uc))
+    await kayitYaz(
+      klasor,
+      {
+        sema: VERI_SEMA_SURUMU,
+        bolum,
+        n,
+        dayanak: [esas.ad, uc.ad],
+        tarih: (ayar.tarih ?? new Date()).toISOString(),
+        veri: { girisler } satisfies GecmisVerisi,
+        degisenAlanlar: isDeepStrictEqual(girisler, girisleriAl(esas)) ? [] : ['girisler']
+      },
+      ayar
+    )
+  }
+  throw new Error(`Geçmiş bölümü birleştirilemedi: ${bolum}`)
+}
+
+// Girişleri yıllarına göre ilgili geçmiş bölümlerine yazar. Her bölümde önce çakışmalar birleşimle çözülür, sonra
+// yeni girişler (zaten var olanlar hariç) esasın üzerine yeni bir kayıtla eklenir. Yazılan kayıtların adlarını döndürür.
+export async function gecmiseYaz(klasor: string, girisler: GecmisGirisi[], ayar: GecmisAyarlari = {}): Promise<string[]> {
+  const yillara = new Map<string, GecmisGirisi[]>()
+  for (const g of girisler) {
+    const bolum = gecmisBolumAdi(g.tarih)
+    yillara.set(bolum, [...(yillara.get(bolum) ?? []), g])
+  }
+  const yazilanlar: string[] = []
+  for (const [bolum, yeniler] of [...yillara.entries()].sort()) {
+    const s = await gecmisBolumunuBirlestir(klasor, bolum, ayar)
+    const eski = girisleriAl(s.esas ?? undefined)
+    const tum = gecmisBirlesimi(eski, yeniler)
+    if (tum.length === eski.length) continue // hepsi zaten var
+    const n = Math.max(0, ...[...s.kayitlar.values()].map((o) => o.kayit.n)) + 1
+    yazilanlar.push(
+      await kayitYaz(
+        klasor,
+        {
+          sema: VERI_SEMA_SURUMU,
+          bolum,
+          n,
+          dayanak: s.esas === null ? [] : [s.esas.ad],
+          tarih: (ayar.tarih ?? new Date()).toISOString(),
+          veri: { girisler: tum } satisfies GecmisVerisi,
+          degisenAlanlar: ['girisler']
+        },
+        ayar
+      )
+    )
+  }
+  return yazilanlar
+}
+
+// Bir bölümün geçmiş girişlerini okur (çakışan dalların girişleri de dahil: esas ve bütün dal uçlarının birleşimi).
+export async function gecmisiOku(klasor: string, yil: number): Promise<GecmisGirisi[]> {
+  const s = await bolumuOku(klasor, `gecmis_${yil}`)
+  const c = cakismalariBul(s)
+  return gecmisBirlesimi(...[c.bagli[0], ...c.dalUclari].filter((x) => x !== undefined).map((ad) => girisleriAl(s.kayitlar.get(ad))))
+}
