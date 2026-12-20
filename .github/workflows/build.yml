@@ -2,11 +2,16 @@ name: Derleme
 
 # F0-03: Program klasör olarak derlenir ve zip yapılır; zip'in kökünde surum.json bulunur.
 # F0-04: Aynı derlemede portable EXE de üretilir.
-# - PR'da: zip ve portable EXE Actions çıktısı (artifact) olarak yüklenir; Release oluşturulmaz.
+# - PR'da: derleme, testler ve zip/EXE doğrulamaları çalışır; Release oluşturulmaz.
+#   F1-13a (DEN-56, depolama kotası): PR derlemesi yalnızca testler/faz0/ ya da bu dosya değişince çalışır ve
+#   PR'da Actions çıktısı (artifact) yüklenmez; yalnızca derlemenin geçtiği görülür.
 # - main'e docs/SURUM.md değişikliği gelince: v<sürüm> etiketi ve Release bu iş akışında oluşturulur.
 #   Sürüm paket ayarlarındakiyle aynı değilse ya da etiket zaten varsa iş akışı durur ("Sürüm akışı", YOL_HARITASI.md).
 on:
   pull_request:
+    paths:
+      - testler/faz0/**
+      - .github/workflows/build.yml
   push:
     branches:
       - main
@@ -89,16 +94,6 @@ jobs:
           $exe = "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}-portable.exe"
           if (-not (Test-Path -LiteralPath $exe)) { Write-Error "Portable EXE bulunamadı: $exe"; exit 1 }
           Write-Output ("Portable EXE: {0} ({1} bayt)" -f $exe, (Get-Item -LiteralPath $exe).Length)
-
-      - name: Zip'i ve portable EXE'yi Actions çıktısı olarak yükle (PR)
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: arge-faz0-test-${{ steps.istek.outputs.paket }}
-          path: |
-            testler/faz0/dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip
-            testler/faz0/dist/arge-faz0-test-${{ steps.istek.outputs.paket }}-portable.exe
-          if-no-files-found: error
 
       - name: Etiketi ve Release'i oluştur
         if: steps.istek.outputs.yayimla == 'true'
