@@ -1,0 +1,53 @@
+name: Eski derleme çıktılarını silme
+
+# F1-13b (DEN-56, depolama kotası): Her gün kendiliğinden çalışır ve 1 günden eski Actions çıktılarını (artifact)
+# GitHub'ın kendi iş akışı yetkisiyle (GITHUB_TOKEN, actions: write) siler. Yalnızca Actions çıktıları listelenir ve
+# silinir; Release dosyaları bu listede yoktur ve onlara dokunulmaz.
+# - schedule: her gün 03:17 UTC (Türkiye saatiyle 06:17).
+# - workflow_dispatch: elle başlatma (ilk çalışmayı beklemeden görmek için).
+# - pull_request: bu dosya değişince PR'da deneme olarak çalışır; silinecekleri yalnızca listeler, hiçbir şey silmez.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/cikti-temizligi.yml
+
+permissions:
+  actions: write
+
+jobs:
+  sil:
+    name: 1 günden eski Actions çıktılarını sil
+    runs-on: ubuntu-latest
+    steps:
+      - name: Eski çıktıları listele ve sil (PR'da yalnızca listele)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPO: ${{ github.repository }}
+          DENEME: ${{ github.event_name == 'pull_request' }}
+        run: |
+          set -euo pipefail
+          sinir=$(date -u -d '1 day ago' +%s)
+          # Önce bütün liste alınır, sonra silinir (silerken sayfalar kaymasın diye).
+          gh api --paginate "repos/$DEPO/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | [.id, .created_at, .size_in_bytes, .name] | @tsv' > liste.tsv
+          toplam=$(wc -l < liste.tsv)
+          silinecek=0; silinen=0; hata=0; bayt=0
+          while IFS=$'\t' read -r kimlik olusma boyut ad; do
+            if [ "$(date -u -d "$olusma" +%s)" -ge "$sinir" ]; then continue; fi
+            silinecek=$((silinecek + 1)); bayt=$((bayt + boyut))
+            if [ "$DENEME" = "true" ]; then
+              echo "silinecekti: $ad ($kimlik, $olusma, $boyut bayt)"
+            elif gh api -X DELETE "repos/$DEPO/actions/artifacts/$kimlik" > /dev/null; then
+              silinen=$((silinen + 1))
+            else
+              hata=$((hata + 1)); echo "silinemedi: $ad ($kimlik)"
+            fi
+          done < liste.tsv
+          ozet="Toplam çıktı: $toplam · 1 günden eski: $silinecek ($((bayt / 1000000)) MB) · silinen: $silinen · silinemeyen: $hata"
+          if [ "$DENEME" = "true" ]; then ozet="DENEME (PR, hiçbir şey silinmedi) · $ozet"; fi
+          echo "$ozet"
+          echo "$ozet" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$hata" -gt 0 ]; then exit 1; fi
