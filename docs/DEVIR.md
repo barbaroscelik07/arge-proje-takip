@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 15.12.2026 · Denetleme ajanı
+**Son güncelleme:** 20.12.2026 · Denetleme ajanı
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -14,8 +14,8 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Sıradaki adım
 
-- (Denetleme, 16:06) F1-11 · Eşzamanlılık senaryo testleri birleşti (PR #48, 1. denetimde ONAY, Ret 0). Yalnızca test eklendi: sırayla, iç içe, gecikmeli liste, A r6–r7 / B r6 ve aynı alan senaryoları (her yazar 12 kayıt). Devir notu: Testteki çözüm döngüsü (esas ile dal uçlarını sırayla otomatik birleştir, soru çıkan dal ucunu atla, soruları listele) Faz 2'deki program akışı için örnek olabilir. Soru ekranı Faz 2'de. Doğrulanmayanlar: WebDAV'da yeni dosyanın listede görünme süresi, iki bilgisayardan gerçek eşzamanlı yazma ve yazma süresi (testlerde taklit edildi); Faz 2 sürümüyle normal kullanımda gözlenecek.
-- Sıradaki: **F1-12** · Değişiklik geçmişi · KP (DEN-53 ile verildi; dal `adim/f1-12-degisiklik-gecmisi`).
+- (Denetleme, 20.12.2026 18:01) F1-12 · Değişiklik geçmişi birleşti (PR #49, 1. denetimde ONAY, Ret 0). Geçmiş, proje başına yıl başına `gecmis_<yıl>` bölümü; her girişte alan, önceki ve yeni değer, tarih ve değişikliği yapan kaydın adı var, kişi ya da bilgisayar kimliği yok. Çakışmada listelerin birleşimi alınıyor, soru çıkmıyor. Seçimle birleştirme (F1-09) artık seçilmeyen değerleri de döndürüyor; bunlar geçmişe ayrı giriş olarak yazılıyor. Devir notu: Program akışı (Faz 2) her veri kaydından sonra önce geçmiş girişlerini üretmeli, sonra geçmişe yazmalı; ikisini tek işlevde birleştiren üst düzey bir "kaydet" işlevi henüz yok. Geçmiş bölümünde temizlik (F1-10) de çalışabilir; her kayıt bütün listeyi taşıdığı için eski kayıtların silinmesi giriş kaybettirmez. Doğrulanmayanlar: Yıl yerel saate göre belirleniyor (yılbaşı gecesi farklı saat dilimindeki bilgisayarlar aynı anı farklı yıla yazabilir; bütün bilgisayarlar Türkiye saatinde). Geçmiş bölümünün WebDAV'da büyüme ve okuma süresi.
+- Sıradaki: **F1-13** · Şema sürümü · KP (DEN-54 ile verildi; dal `adim/f1-13-sema-surumu`).
 
 ## Açık noktalar
 
