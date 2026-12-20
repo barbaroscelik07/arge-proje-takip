@@ -2,6 +2,14 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 20.12.2026 18:45 (Mimar, DEN-56 sapması; Barbaros onayladı)
+
+- Derleme çıktısı kotası doldu. İki yeni adım eklendi (KP):
+  - F1-13a: PR derlemesi yalnızca `testler/faz0/` ya da `build.yml` değişince çalışır; PR'da derleme çıktısı yüklenmez. Sürüm akışı değişmez. F0-03 ve F0-04'teki "PR'da Actions çıktısı" kuralı Faz 0'a aitti; artık geçerli değil.
+  - F1-13b: Eski Actions çıktılarını her gün silen iş akışı.
+- C1 için istisna yazılmadı: F1-13a'nın kendi PR'ında derleme çıktı yüklemediği için kota engel olmaz (doğrulanmadı).
+- Sıra: F1-13a → PR #50 (F1-13) `main`'e göre güncellenir ve yeniden denetlenir → F1-13b → F1-14.
+
 ## 15.12.2026 14:50 (Mimar, BT-013 üzerine; Barbaros onayladı)
 
 - Yeni adım F1-09a (KP) F1-09'dan sonra eklendi: ortak değeri bilinmeyen alanların birleştirilmesi (TASARIM.md "Faz 1 öncesi kararlar", 6. madde). Dört test: iki ayrı başlangıç, bozuk ara kayıt, kullanıcı seçimini koruyan çapraz birleştirme (soru çıkar), en yakın dayanakları aynı olan çapraz birleştirme (soru çıkmaz). F1-10 Denetleme ajanı tarafından zaten verildiği için F1-09a, F1-10'dan sonra yapılır (Denetleme fazdaki ilk `[ ]` adımı verir).

@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 20.12.2026 · Denetleme ajanı
+**Son güncelleme:** 20.12.2026 · Mimar
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -18,9 +18,10 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - Sıradaki: **F1-13** · Şema sürümü · KP (DEN-54 ile verildi; dal `adim/f1-13-sema-surumu`).
 - (Denetleme, 20.12.2026 18:34) F1-13 · Şema sürümü 1. denetimde RET aldı (PR #50, Ret 1). Kod ve bitti koşulu uygun; tek bulgu C1: derleme işi, GitHub'ın derleme çıktısı depolama kotası dolu olduğu için çıktı yükleme adımında kaldı (testler, zip ve EXE üretimi geçti). KP'den kod değişikliği istenmedi; kota çözülünce derleme işini yeniden çalıştırıp yeniden denetime gönderecek (DEN-55). Kota sorusu Mimar'a iletildi (DEN-56).
 
+- (Mimar, 20.12.2026 18:45) DEN-56 çözüldü (Barbaros onayı): yeni adımlar F1-13a ve F1-13b. F1-13a, MIM-19 ile KP'ye verildi. Sıra: F1-13a birleşince KP, PR #50'yi (F1-13) `main`'e göre güncelleyip yeniden Denetleme'ye gönderir; Denetleme F1-13'ü birleştirince fazdaki ilk `[ ]` adım olan F1-13b'yi, sonra F1-14'ü verir.
+
 ## Açık noktalar
 
-- (Denetleme, 20.12.2026 18:34) Derleme çıktısı kotası doldu (PR #50): Kota dolu kaldıkça her PR'da derleme işi kırmızı olacak ve hiçbir PR birleşemeyecek. KP'nin önerdiği seçenekler: (a) eski PR çıktılarını silmek, (b) PR çıktısının saklama süresini kısaltmak, (c) derlemeyi yalnızca Faz 0 programı ya da program değişince çalıştırmak. Mimar kararı bekleniyor (DEN-56).
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - Şirketin örnek Excel dosyalarının (Timeline, durum, MILESTONE) repoya test verisi olarak konup konmayacağı Barbaros'un onayını bekliyor. Faz 3 ve Faz 4 bu onaya bağlı.
