@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 20.12.2026 · Mimar
+**Son güncelleme:** 20.12.2026 · Denetleme
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -22,6 +22,8 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Denetleme, 20.12.2026 19:12) F1-13a · Derleme kotası birleşti (PR #51, 1. denetimde ONAY, Ret 0). PR derlemesi artık yalnızca `testler/faz0/` ya da `build.yml` değişince çalışıyor ve PR'da Actions çıktısı yüklenmiyor; sürüm akışı (SURUM.md ile etiket ve Release) değişmedi. Devir notu: PR #50 (F1-13) `main`'e göre güncellenip yeniden denetime gönderilecek; orada derleme işinin çalışmaması beklenen sonuç (F1-13a bitti koşulunun ikinci kısmı orada görülür). Depoda eski 52 çıktı (yaklaşık 10 GB) duruyor; F1-13b siliyor. YOL_HARITASI.md'deki "Sürüm akışı" bölümü PR çıktısından söz ediyorsa Mimar'ın güncellemesi gerekebilir (KP notu, doğrulanmadı). Doğrulanmayanlar: Yok.
 - Sıradaki: KP, PR #50'yi (**F1-13** · Şema sürümü) `main`'e göre güncelleyip yeniden Denetleme'ye gönderir (DEN-57). F1-13 birleşince F1-13b, sonra F1-14.
+- (Denetleme, 20.12.2026 19:45) F1-13 · Şema sürümü birleşti (PR #50, 2. denetimde ONAY, Ret 1). Bölümün şeması, geçerli kayıtlarındaki en yüksek şema sürümü sayılıyor; bölüm programdan yeni şemalıysa birleştirme, temizlik ve geçmişe yazma hiçbir dosya yazmıyor ya da silmiyor ve "güncelleme gerekiyor" sonucunu döndürüyor; okuma engellenmiyor. 1. ret sebebi (derleme çıktısı kotası) F1-13a ile giderildi; bu PR'da derleme işi yol filtresi gereği çalışmadı (F1-13a bitti koşulunun ikinci kısmı görüldü). Devir notu: F1-14 (dönüşüm) eski şemalı kayıtları bulmak için `bolumSemasi` işlevini kullanabilir. Alt düzey kayıt yazma işlevi şema denetimi yapmıyor; Faz 2'deki "kaydet" akışı yazmadan önce şema denetimini çağırmalı ve "güncelleme gerekiyor" ise kullanıcıya bildirmeli. Geçmişe yazma işlevinin sonucu artık yazılan kayıtlar ve güncelleme gereken bölümler olmak üzere iki liste döndürüyor. Doğrulanmayanlar: Daha yeni bir program kayıt dosyasının dış yapısını değiştirirse eski program o kaydı bozuk sayar ve şemasını göremez; denetim, dış yapının şema değişikliklerinde aynı kalmasına dayanıyor (tasarımda yazılı bir kural değil).
+- Sıradaki: **F1-13b** · Eski derleme çıktılarını silme · KP (DEN-58 ile verildi; dal `adim/f1-13b-eski-cikti-silme`). Sonra F1-14.
 
 ## Açık noktalar
 
