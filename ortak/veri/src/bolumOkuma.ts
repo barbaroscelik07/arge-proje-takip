@@ -21,6 +21,7 @@ export interface BolumOkumaSonucu<V = unknown> {
   kokler: string[] // dayanağı olmayan ya da dayanakları listede bulunmayan kayıtlar
   eksikDayanaklar: string[] // kayıtların andığı ama klasörde geçerli olarak bulunmayan adlar
   bozuklar: string[] // bölüme ait adı olan ama okunamayan ya da biçimi geçersiz dosyalar
+  bozukDosyaVar: boolean // F1-16: bölüm "bozuk dosya var" diye işaretlenir (bozuklar boş değilse)
 }
 
 // n'e göre büyükten küçüğe, eşitse ada göre sıralar.
@@ -71,7 +72,8 @@ export async function bolumuOku<V = unknown>(klasor: string, bolum: string): Pro
     cocuklar,
     kokler: kokler.sort(adSirasi),
     eksikDayanaklar: [...eksik].sort(),
-    bozuklar: bozuklar.sort()
+    bozuklar: bozuklar.sort(),
+    bozukDosyaVar: bozuklar.length > 0
   }
 }
 
