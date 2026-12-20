@@ -4,6 +4,7 @@ import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
 import { cakismalariBul } from './cakismaBulma'
 import { VERI_SEMA_SURUMU, type Kayit } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
+import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 
 // F1-12: Değişiklik geçmişi (TASARIM.md "Kayıt kuralları" 5, "Faz 1 öncesi kararlar" 1 ve 6).
 // Geçmiş, proje başına yıl başına ayrı bir bölümdür (gecmis_<yıl>, ör. gecmis_2026) ve diğer bölümlerle aynı yöntemle
@@ -84,15 +85,22 @@ const girisleriAl = (o: { kayit: Kayit } | undefined): GecmisGirisi[] => {
 
 export interface GecmisAyarlari extends KayitYazmaAyarlari {
   tarih?: Date // yazılan geçmiş kayıtlarının tarihi (varsayılan şimdi)
+  programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU)
+}
+
+export interface GecmisYazmaSonucu {
+  yazilanlar: string[] // yazılan geçmiş kayıtlarının adları
+  guncellemeGerekiyor: GuncellemeGerekiyor[] // F1-13: programdan yeni şemalı olduğu için yazılmayan geçmiş bölümleri
 }
 
 // Geçmiş bölümündeki çakışmaları birleşimle çözer: esas ile her dal ucu için iki listenin birleşimini taşıyan, iki
-// dayanaklı yeni bir kayıt yazar. Soru sorulmaz. Son okuma sonucunu döndürür.
+// dayanaklı yeni bir kayıt yazar. Soru sorulmaz. Son okuma sonucunu döndürür. Bölüm programdan yeni şemalıysa (F1-13)
+// hiçbir şey yazmaz.
 export async function gecmisBolumunuBirlestir(klasor: string, bolum: string, ayar: GecmisAyarlari = {}): Promise<BolumOkumaSonucu> {
   for (let tur = 0; tur < 1000; tur++) {
     const s = await bolumuOku(klasor, bolum)
     const c = cakismalariBul(s)
-    if (c.dalUclari.length === 0) return s
+    if (c.dalUclari.length === 0 || semaDenetimi(s, ayar.programSemasi) !== null) return s
     const esas = s.kayitlar.get(c.bagli[0])!
     const uc = s.kayitlar.get(c.dalUclari[0])!
     const n = Math.max(...[...s.kayitlar.values()].map((o) => o.kayit.n)) + 1
@@ -115,16 +123,23 @@ export async function gecmisBolumunuBirlestir(klasor: string, bolum: string, aya
 }
 
 // Girişleri yıllarına göre ilgili geçmiş bölümlerine yazar. Her bölümde önce çakışmalar birleşimle çözülür, sonra
-// yeni girişler (zaten var olanlar hariç) esasın üzerine yeni bir kayıtla eklenir. Yazılan kayıtların adlarını döndürür.
-export async function gecmiseYaz(klasor: string, girisler: GecmisGirisi[], ayar: GecmisAyarlari = {}): Promise<string[]> {
+// yeni girişler (zaten var olanlar hariç) esasın üzerine yeni bir kayıtla eklenir. Programdan yeni şemalı bir geçmiş
+// bölümüne yazılmaz; o bölüm "güncelleme gerekiyor" listesinde döner (F1-13), diğer yılların bölümleri yazılır.
+export async function gecmiseYaz(klasor: string, girisler: GecmisGirisi[], ayar: GecmisAyarlari = {}): Promise<GecmisYazmaSonucu> {
   const yillara = new Map<string, GecmisGirisi[]>()
   for (const g of girisler) {
     const bolum = gecmisBolumAdi(g.tarih)
     yillara.set(bolum, [...(yillara.get(bolum) ?? []), g])
   }
   const yazilanlar: string[] = []
+  const guncellemeGerekiyor: GuncellemeGerekiyor[] = []
   for (const [bolum, yeniler] of [...yillara.entries()].sort()) {
     const s = await gecmisBolumunuBirlestir(klasor, bolum, ayar)
+    const guncelleme = semaDenetimi(s, ayar.programSemasi)
+    if (guncelleme !== null) {
+      guncellemeGerekiyor.push(guncelleme)
+      continue
+    }
     const eski = girisleriAl(s.esas ?? undefined)
     const tum = gecmisBirlesimi(eski, yeniler)
     if (tum.length === eski.length) continue // hepsi zaten var
@@ -145,7 +160,7 @@ export async function gecmiseYaz(klasor: string, girisler: GecmisGirisi[], ayar:
       )
     )
   }
-  return yazilanlar
+  return { yazilanlar, guncellemeGerekiyor }
 }
 
 // Bir bölümün geçmiş girişlerini okur (çakışan dalların girişleri de dahil: esas ve bütün dal uçlarının birleşimi).

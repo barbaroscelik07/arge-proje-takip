@@ -92,8 +92,8 @@ describe('değişiklik geçmişi (F1-12; yerel geçici klasör)', () => {
   it('aynı girişi ikinci kez yazmak yeni kayıt üretmez', async () => {
     const k = veriKaydi(1, [], { a: 1 }, ['a'])
     const g = gecmisGirisleriUret('genel_r1_00000000.dat', k, undefined)
-    expect(await gecmiseYaz(klasor, g)).toHaveLength(1)
-    expect(await gecmiseYaz(klasor, g)).toEqual([])
+    expect((await gecmiseYaz(klasor, g)).yazilanlar).toHaveLength(1)
+    expect(await gecmiseYaz(klasor, g)).toEqual({ yazilanlar: [], guncellemeGerekiyor: [] })
     expect(dosyalar('gecmis_2026')).toHaveLength(1)
   })
 

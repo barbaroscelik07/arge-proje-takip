@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import type { BolumOkumaSonucu } from './bolumOkuma'
 import { cakismalariBul } from './cakismaBulma'
 import { ortakDayanak } from './ortakDayanak'
+import { semaDenetimi } from './semaSurumu'
 
 // F1-10: Eski kayıt temizliği (TASARIM.md "Kilitsiz kayıt yöntemi" 6, "Faz 1 öncesi kararlar" 3, 4 ve 6; DENETIM D4).
 // Esas kayıttan (en yüksek n'li geçerli kayıt) 10 revizyondan fazla geride kalan geçerli kayıtlar silinir: esas r25 ise
@@ -20,6 +21,7 @@ export const ESKI_KAYIT_SINIRI = 10
 export interface TemizlikAyarlari {
   korunacaklar?: string[] // ör. dönüşüm yedeği (F1-15)
   sinir?: number // esastan en fazla kaç revizyon geride kalan kayıt tutulur (varsayılan 10)
+  programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU)
 }
 
 export interface TemizlikSonucu {
@@ -40,6 +42,11 @@ export async function eskiKayitlariTemizle(klasor: string, sonuc: BolumOkumaSonu
   // Yaşı yüzünden silinebilecek kayıtlar.
   const adaylar = [...sonuc.kayitlar.keys()].filter((ad) => esasN - n(ad) > sinir).sort(sira)
   if (adaylar.length === 0) return bos
+  // F1-13: Programdan yeni şemalı bölümde temizlik yapılmaz.
+  const guncelleme = semaDenetimi(sonuc, ayar.programSemasi)
+  if (guncelleme !== null) {
+    return { ...bos, korunanlar: adaylar, atlandi: `Güncelleme gerekiyor: bölüm şeması ${guncelleme.bolumSemasi}, program şeması ${guncelleme.programSemasi}` }
+  }
 
   const korunan = new Set(ayar.korunacaklar ?? [])
   const c = cakismalariBul(sonuc)

@@ -3,6 +3,7 @@ import type { BolumOkumaSonucu } from './bolumOkuma'
 import { VERI_SEMA_SURUMU, type Kayit } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
 import { ortakDayanak } from './ortakDayanak'
+import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 
 // F1-08: Otomatik birleştirme (TASARIM.md "Kilitsiz kayıt yöntemi" 5, "Faz 1 öncesi kararlar" 5 ve 6; DENETIM D3–D4).
 // Çakışan iki kayıt (esas ve bir dal ucu) en yakın ortak dayanaklarına göre alan alan karşılaştırılır (üç yönlü).
@@ -110,9 +111,11 @@ export interface SecilmeyenDeger {
 export type BirlestirmeSonucu =
   | { durum: 'birleştirildi'; ad: string; kayit: Kayit; secilmeyenler: SecilmeyenDeger[] }
   | { durum: 'soru gerekiyor'; cakismalar: AyniAlanCakismasi[] }
+  | GuncellemeGerekiyor // F1-13: bölüm programdan yeni şemalı; hiçbir şey yazılmaz
 
 export interface BirlestirmeAyarlari extends KayitYazmaAyarlari {
   tarih?: Date
+  programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU)
 }
 
 export type Secim = 'esas' | 'dal'
@@ -138,6 +141,8 @@ async function birlestirVeYaz(
   secimler: Secimler | null,
   ayar: BirlestirmeAyarlari
 ): Promise<BirlestirmeSonucu> {
+  const guncelleme = semaDenetimi(sonuc, ayar.programSemasi)
+  if (guncelleme !== null) return guncelleme
   const { adaylar } = ortakDayanak(sonuc, esasAd, dalAd) // ad bölümde yoksa hata verir; aday yoksa ortak değer bilinmez
   const esas = sonuc.kayitlar.get(esasAd)!.kayit
   const dal = sonuc.kayitlar.get(dalAd)!.kayit
