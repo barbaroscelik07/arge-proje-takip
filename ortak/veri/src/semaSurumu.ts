@@ -17,6 +17,22 @@ export function bolumSemasi(sonuc: BolumOkumaSonucu): number {
   return Math.max(0, ...[...sonuc.kayitlar.values()].map((o) => o.kayit.sema))
 }
 
+// F1-15: Dönüşüm yedekleri. Bölümün şemasından eski her şema sürümünün en yüksek n'li kaydı, o şemadan yapılan
+// dönüşümden önceki son kayıttır (yedek). Dönüşümden sonra eski şemayla yazılamadığı için (F1-13) bu kural, dönüşüm
+// kaydı temizlikte silinse bile yedeği bulmaya yeter. Ayrı yedek dosyası yazılmaz. Aynı en yüksek n'de birden çok
+// kayıt varsa hepsi yedek sayılır.
+export function donusumYedekleri(sonuc: BolumOkumaSonucu): string[] {
+  const sema = bolumSemasi(sonuc)
+  const enYuksek = new Map<number, number>() // eski şema → en yüksek n
+  for (const o of sonuc.kayitlar.values()) {
+    if (o.kayit.sema < sema) enYuksek.set(o.kayit.sema, Math.max(enYuksek.get(o.kayit.sema) ?? 0, o.kayit.n))
+  }
+  return [...sonuc.kayitlar.values()]
+    .filter((o) => o.kayit.sema < sema && o.kayit.n === enYuksek.get(o.kayit.sema))
+    .map((o) => o.ad)
+    .sort()
+}
+
 // Bölüme yazılabiliyorsa null, yazılamıyorsa "güncelleme gerekiyor" sonucunu döndürür.
 export function semaDenetimi(sonuc: BolumOkumaSonucu, programSemasi: number = VERI_SEMA_SURUMU): GuncellemeGerekiyor | null {
   const sema = bolumSemasi(sonuc)

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { BolumOkumaSonucu } from './bolumOkuma'
 import { cakismalariBul } from './cakismaBulma'
 import { ortakDayanak } from './ortakDayanak'
-import { semaDenetimi } from './semaSurumu'
+import { donusumYedekleri, semaDenetimi } from './semaSurumu'
 
 // F1-10: Eski kayıt temizliği (TASARIM.md "Kilitsiz kayıt yöntemi" 6, "Faz 1 öncesi kararlar" 3, 4 ve 6; DENETIM D4).
 // Esas kayıttan (en yüksek n'li geçerli kayıt) 10 revizyondan fazla geride kalan geçerli kayıtlar silinir: esas r25 ise
@@ -12,7 +12,8 @@ import { semaDenetimi } from './semaSurumu'
 //   yakın ortak dayanak varsa (çapraz birleştirme) adayların hepsi korunur. Ortak dayanaklara esastan ulaşılabilsin diye
 //   esasın zincirinde en alttaki adayın n'inden aşağı inilmez; bunun altındaki eski kayıtlar silinir.
 // - Bir dalın hiç ortak dayanak adayı yoksa (iki ayrı başlangıç ya da kopuk zincir) o turda hiçbir şey silinmez.
-// - Dışarıdan verilen korunacak kayıtlar (F1-15: şema dönüşümünden önceki son kayıt).
+// - Dönüşüm yedekleri (F1-15): eski her şema sürümünün son kaydı (donusumYedekleri). Ayrıca dışarıdan verilen korunacak
+//   kayıtlar.
 // - Bozuk (okunamayan ya da biçimi geçersiz) dosyalar: bozuk kayıt otomatik olarak silinmez ("Faz 1 öncesi kararlar" 6).
 // Silme yalnızca unlink'tir; hiçbir dosyanın üzerine yazılmaz, adı değiştirilmez. Başka bir bilgisayar aynı dosyayı
 // önce sildiyse (ENOENT) bu hata sayılmaz.
@@ -48,7 +49,7 @@ export async function eskiKayitlariTemizle(klasor: string, sonuc: BolumOkumaSonu
     return { ...bos, korunanlar: adaylar, atlandi: `Güncelleme gerekiyor: bölüm şeması ${guncelleme.bolumSemasi}, program şeması ${guncelleme.programSemasi}` }
   }
 
-  const korunan = new Set(ayar.korunacaklar ?? [])
+  const korunan = new Set([...(ayar.korunacaklar ?? []), ...donusumYedekleri(sonuc)])
   const c = cakismalariBul(sonuc)
   for (const ad of c.cakisanlar) korunan.add(ad)
   let altSinirN = 0 // bu n ve üstündeki kayıtlar korunur (dalların ortak dayanakları için)
