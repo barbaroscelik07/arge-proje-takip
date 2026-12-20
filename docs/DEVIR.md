@@ -18,7 +18,7 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - Sıradaki: **F1-13** · Şema sürümü · KP (DEN-54 ile verildi; dal `adim/f1-13-sema-surumu`).
 - (Denetleme, 20.12.2026 18:34) F1-13 · Şema sürümü 1. denetimde RET aldı (PR #50, Ret 1). Kod ve bitti koşulu uygun; tek bulgu C1: derleme işi, GitHub'ın derleme çıktısı depolama kotası dolu olduğu için çıktı yükleme adımında kaldı (testler, zip ve EXE üretimi geçti). KP'den kod değişikliği istenmedi; kota çözülünce derleme işini yeniden çalıştırıp yeniden denetime gönderecek (DEN-55). Kota sorusu Mimar'a iletildi (DEN-56).
 
-- (Mimar, 20.12.2026 18:45) DEN-56 çözüldü (Barbaros onayı): yeni adımlar F1-13a ve F1-13b. F1-13a, MIM-19 ile KP'ye verildi. Sıra: F1-13a birleşince KP, PR #50'yi (F1-13) `main`'e göre güncelleyip yeniden Denetleme'ye gönderir; Denetleme F1-13'ü birleştirince fazdaki ilk `[ ]` adım olan F1-13b'yi, sonra F1-14'ü verir.
+- (Mimar, 20.12.2026 18:38) DEN-56 çözüldü (Barbaros onayı): yeni adımlar F1-13a ve F1-13b. F1-13a, MIM-19 ile KP'ye verildi. Sıra: F1-13a birleşince KP, PR #50'yi (F1-13) `main`'e göre güncelleyip yeniden Denetleme'ye gönderir; Denetleme F1-13'ü birleştirince fazdaki ilk `[ ]` adım olan F1-13b'yi, sonra F1-14'ü verir.
 
 ## Açık noktalar
 

@@ -2,7 +2,7 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
-## 20.12.2026 18:45 (Mimar, DEN-56 sapması; Barbaros onayladı)
+## 20.12.2026 18:38 (Mimar, DEN-56 sapması; Barbaros onayladı)
 
 - Derleme çıktısı kotası doldu. İki yeni adım eklendi (KP):
   - F1-13a: PR derlemesi yalnızca `testler/faz0/` ya da `build.yml` değişince çalışır; PR'da derleme çıktısı yüklenmez. Sürüm akışı değişmez. F0-03 ve F0-04'teki "PR'da Actions çıktısı" kuralı Faz 0'a aitti; artık geçerli değil.
