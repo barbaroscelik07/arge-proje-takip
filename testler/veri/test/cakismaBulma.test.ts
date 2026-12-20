@@ -124,6 +124,6 @@ describe('çakışma bulma (F1-06; yerel geçici klasör)', () => {
   })
 
   it('boş bölümde çakışma yok', async () => {
-    expect(await bul()).toEqual({ bagli: [], cakisanlar: [], dalUclari: [], kopukDayanaklar: [] })
+    expect(await bul()).toEqual({ bagli: [], cakisanlar: [], dalUclari: [], kopukDayanaklar: [], yedekler: [] })
   })
 })
