@@ -39,7 +39,8 @@ export interface OzetOkumaSonucu {
 // - Çakışma varsa: okumada görülen her dal ucu için yeni bir kayıt yazılır; ilki esas ile ilk dal ucuna, sonrakiler
 //   bir önceki yazılan kayıt ile sıradaki dal ucuna dayanır (dayanak en çok iki ad taşır). Hepsi yeniden üretilmiş özeti
 //   taşır. Yazdıktan sonra yeniden okuyup tekrar denenmez: aynı anda çalışan iki yazar birbirini sonsuza dek kovalamasın
-//   diye. Bu arada yeni bir çakışma oluştuysa sonraki okuma onu "cakismaVar" olarak gösterir ve bir sonraki çağrı çözer.
+//   diye. Özet bölümü projeden önce okunduğu için, bu çağrının okumalarından sonra başka bir yazarın yazdığı özet bu
+//   çağrının kaydıyla aynı dayanağı taşır; okuma bunu "cakismaVar" olarak gösterir ve bir sonraki çağrı çözer.
 export async function ozetiGuncelle(
   ozetlerKlasoru: string,
   projeKlasoru: string,
@@ -47,12 +48,15 @@ export async function ozetiGuncelle(
   uretici: OzetUretici,
   ayar: OzetAyarlari = {}
 ): Promise<OzetGuncellemeSonucu> {
-  const proje = await projeyiOku(projeKlasoru, kimlik)
-  if (proje.hata !== undefined) return { durum: 'proje okunamadı', hata: proje.hata }
-  const ozet = uretici(proje)
+  // Özet bölümü projeden ÖNCE okunur ve yeni kaydın dayanağı bu okumadan alınır (1. ret, DEN-67). Böylece iki okuma
+  // arasında başka bir yazar projeyi değiştirip özeti yazarsa, bu çağrının kaydı o özetin devamı sayılmaz: iki kayıt
+  // aynı dayanağa dayandığı için çakışma olarak görünür ve sonraki çağrı özeti proje verisinden yeniden üretir.
   const s = await bolumuOku(ozetlerKlasoru, kimlik)
   const guncelleme = semaDenetimi(s, ayar.programSemasi)
   if (guncelleme !== null) return guncelleme
+  const proje = await projeyiOku(projeKlasoru, kimlik)
+  if (proje.hata !== undefined) return { durum: 'proje okunamadı', hata: proje.hata }
+  const ozet = uretici(proje)
   const c = cakismalariBul(s)
   const esas = s.esas
   if (c.dalUclari.length === 0 && esas !== null && isDeepStrictEqual(esas.kayit.veri, ozet)) return { durum: 'aynı', ozet }
