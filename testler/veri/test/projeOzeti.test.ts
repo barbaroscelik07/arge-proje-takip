@@ -2,6 +2,7 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { projeOlustur } from './yardimci/proje'
 import {
   bolumuOku,
   cakismalariBul,
@@ -11,7 +12,6 @@ import {
   ozetiOku,
   ozetleriOku,
   VERI_SEMA_SURUMU,
-  yeniProjeOlustur,
   type Kayit,
   type OzetUretici
 } from '../../../ortak/veri/src/index'
@@ -39,7 +39,7 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     kok = mkdtempSync(join(tmpdir(), 'arge-ozet-'))
     await klasorYapisiniKur(kok)
     ozetler = join(kok, 'ozetler')
-    const p = await yeniProjeOlustur(join(kok, 'projeler'), { veriler: { genel: { ad: 'Ürün X' } } })
+    const p = await projeOlustur(kok, { veriler: { genel: { ad: 'Ürün X' } } })
     projeKlasoru = p.klasor
     genelR1 = p.kayitlar.genel
   })
@@ -120,7 +120,7 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
   })
 
   it('Bütün özetler okunuyor; P-<no> olmayan bölümler ve bozuk özet ötekileri engellemiyor', async () => {
-    const p2 = await yeniProjeOlustur(join(kok, 'projeler'), { veriler: { genel: { ad: 'Ürün 2' } } })
+    const p2 = await projeOlustur(kok, { veriler: { genel: { ad: 'Ürün 2' } } })
     await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)
     await ozetiGuncelle(ozetler, p2.klasor, 'P-0002', uretici)
     await kayitYaz(ozetler, kayit('baska', 1, [], {}))
