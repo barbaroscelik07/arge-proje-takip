@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 23:17 (Barbaros)
+
+- Yeni paket F2-P4b onaylandı (ARY-3, BT-023): F2-11c tablo bileşenine Görevler için satır altı ayrıntı alanı; F2-11d bölüm kartı başlığında "+" ve "⋯" menüsü. F2-P4'ten sonra Arayüz ajanına verilir.
+
 ## 21.12.2026 23:20 (Baş tasarımcı, MIM-31 üzerine)
 
 - F2-P4'teki çizilmemiş haller (ağ yok satırı, Başlamadı kartı noktası, tablo hücre/seçim/sıralama/tutamaç/çoğaltma, alanlar, sayı yazımı, uyarı şeridi, onay ve çakışma pencereleri) Arayüz ajanının önerdiği gibi kabul edildi.
