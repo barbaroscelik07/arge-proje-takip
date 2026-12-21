@@ -1,4 +1,4 @@
-import { bakimDenetimi, type BakimModu } from './bakimModu'
+import { BAKIM_MODU, bakimDurumu, type BakimModu } from './bakimModu'
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -148,13 +148,13 @@ function dayanakCevir(hedef: string, dayanak: string[], eslesmeler: Map<string, 
 export async function kayitYazVeyaBeklet(kok: string, hedef: string, kayit: Kayit, bekleyenKlasoru: string, ayar: BekleyenAyarlari = {}): Promise<KayitYazmaSonucu> {
   const parcalar = hedefParcalari(hedef)
   kayitMetni(kayit) // biçim geçersizse burada hata verir; bekletilmez
-  // F1-22: Bakım açıksa hiçbir yere yazılmaz. Bakım kaydı okunamazsa (ör. ağ yok) yazma denenir; ağa yazılamazsa
-  // kayıt bekletilir.
-  try {
-    const bakim = await bakimDenetimi(ayar)
-    if (bakim !== null) return bakim
-  } catch (e) {
-    if (hataKodu(e) === undefined) throw e
+  // F1-22: Bakım açıksa hiçbir yere yazılmaz. Bakım durumu bilinmiyorsa (bakım kaydı bir dosya ya da ağ hatası yüzünden
+  // okunamadı) ağa yazılmaz, kayıt bekletilir (hata: bakım kaydını okurken alınan kod).
+  let bakimBilinmiyor: string | null = null
+  if (ayar.bakimKoku !== undefined) {
+    const d = await bakimDurumu(ayar.bakimKoku)
+    if (d.durum === 'açık') return BAKIM_MODU
+    if (d.durum === 'bilinmiyor') bakimBilinmiyor = d.hata
   }
   // Önce bekleyen listesi, sonra eşleşmeler okunur (KARARLAR 21.12.2026 10:38). Gönderim bir kaydı ağa yazınca önce
   // eşleşmesini yazar, sonra bekleyen dosyasını siler. Bu sırayla okununca gönderim aradaki herhangi bir anda olursa da
@@ -164,6 +164,7 @@ export async function kayitYazVeyaBeklet(kok: string, hedef: string, kayit: Kayi
   const c = dayanakCevir(hedef, kayit.dayanak, eslesmeler, bekleyenAdlar)
   const yazilacak: Kayit = { ...kayit, dayanak: c.dayanak }
   if (c.bekliyor) return { durum: 'bekliyor', ad: await bekleyeneYaz(bekleyenKlasoru, hedef, yazilacak, ayar), hata: 'DAYANAK_BEKLIYOR' }
+  if (bakimBilinmiyor !== null) return { durum: 'bekliyor', ad: await bekleyeneYaz(bekleyenKlasoru, hedef, yazilacak, ayar), hata: bakimBilinmiyor }
   try {
     return { durum: 'yazıldı', ad: await kayitYaz(join(kok, ...parcalar), yazilacak, ayar) }
   } catch (e) {
@@ -188,6 +189,7 @@ export interface GonderimSonucu {
   guncellemeGerekiyor: GuncellemeGerekiyor[] // F1-13: bölüm programdan yeni şemalı olduğu için bekleyenler
   bozuklar: string[] // bozuk bekleyen dosyaları (gönderilmedi, silinmedi)
   bakimModu?: true // F1-22: bakım açık (bakimKoku verildiyse); hiçbir kayıt gönderilmedi
+  bakimBilinmiyor?: string // F1-22: bakım kaydı okunamadı (hata kodu); hiçbir kayıt gönderilmedi
 }
 
 const gonderimZinciri = new Map<string, Promise<unknown>>()
@@ -215,16 +217,17 @@ async function gonder(kok: string, bekleyenKlasoru: string, ayar: BekleyenAyarla
   const { bekleyenler, bozuklar } = await bekleyenleriListele(bekleyenKlasoru)
   const eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru)
   const sonuc: GonderimSonucu = { gonderilenler: [], bekleyenler: [], guncellemeGerekiyor: [], bozuklar }
-  // F1-22: Bakım açıksa hiçbir kayıt gönderilmez, hepsi bekler. Bakım kaydı okunamazsa (ör. ağ yok) gönderim denenir.
-  let bakimAcik = false
-  try {
-    bakimAcik = (await bakimDenetimi(ayar)) !== null
-  } catch (e) {
-    if (hataKodu(e) === undefined) throw e
-  }
-  if (bakimAcik) {
-    for (const b of bekleyenler) sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: 'bakım modu' })
-    return { ...sonuc, bakimModu: true }
+  // F1-22: Bakım açıksa ya da durumu bilinmiyorsa (bakım kaydı okunamadı) hiçbir kayıt gönderilmez, hepsi bekler.
+  if (ayar.bakimKoku !== undefined) {
+    const d = await bakimDurumu(ayar.bakimKoku)
+    if (d.durum === 'açık') {
+      for (const b of bekleyenler) sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: 'bakım modu' })
+      return { ...sonuc, bakimModu: true }
+    }
+    if (d.durum === 'bilinmiyor') {
+      for (const b of bekleyenler) sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: `bakım durumu bilinmiyor: ${d.hata}` })
+      return { ...sonuc, bakimBilinmiyor: d.hata }
+    }
   }
   const kalanAdlar = new Set(bekleyenler.map((b) => anahtar(b.hedef, b.ad)))
   const hataliHedefler = new Map<string, string>() // bu gönderimde ağ hatası alınan hedef → hata kodu

@@ -1,10 +1,41 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// 1. ret (D6/D8): Bakım kaydının okunamadığı durumları taklit etmek için node:fs/promises sarılır. Yol, verilen parçayla
+// bitiyor ya da onu içeriyorsa ilgili çağrı verilen hata koduyla reddedilir.
+const ariza = vi.hoisted(() => ({
+  listeleme: null as null | { yol: string; kod: string }, // readdir(yol) reddedilir
+  okuma: null as null | { icerir: string; kod: string }, // readFile: yol bunu içeriyorsa reddedilir
+  yazma: null as null | { icerir: string; kod: string } // writeFile: yol bunu içeriyorsa reddedilir
+}))
+vi.mock('node:fs/promises', async (gercek) => {
+  const m = await gercek<typeof import('node:fs/promises')>()
+  const hata = (kod: string): never => {
+    throw Object.assign(new Error(`arıza (test): ${kod}`), { code: kod })
+  }
+  return {
+    ...m,
+    readdir: (async (yol: unknown, ...geri: unknown[]) => {
+      if (ariza.listeleme !== null && yol === ariza.listeleme.yol) hata(ariza.listeleme.kod)
+      return (m.readdir as (...a: unknown[]) => Promise<unknown>)(yol, ...geri)
+    }) as typeof m.readdir,
+    readFile: (async (yol: unknown, ...geri: unknown[]) => {
+      if (ariza.okuma !== null && typeof yol === 'string' && yol.includes(ariza.okuma.icerir)) hata(ariza.okuma.kod)
+      return (m.readFile as (...a: unknown[]) => Promise<unknown>)(yol, ...geri)
+    }) as typeof m.readFile,
+    writeFile: (async (yol: unknown, ...geri: unknown[]) => {
+      if (ariza.yazma !== null && typeof yol === 'string' && yol.includes(ariza.yazma.icerir)) hata(ariza.yazma.kod)
+      return (m.writeFile as (...a: unknown[]) => Promise<void>)(yol, ...geri)
+    }) as typeof m.writeFile
+  }
+})
+
 import {
   BAKIM_BOLUMU,
-  bakimAcikMi,
+  bakimDurumu,
+  bekleyenleriListele,
   bekleyenleriGonder,
   bolumuOku,
   cakismalariBul,
@@ -36,6 +67,8 @@ const kayit = (bolum: string, n: number, dayanak: string[], veri: unknown, sema 
   veri,
   degisenAlanlar: []
 })
+
+const bakimAcikMi = async (kok: string): Promise<boolean> => (await bakimDurumu(kok)).durum === 'açık'
 
 const uretici: OzetUretici = (p) => ({ ad: (p.bolumler.get('genel')?.esas?.kayit.veri as { ad?: string } | undefined)?.ad ?? null })
 
@@ -70,6 +103,9 @@ describe('bakım modu (F1-22; yerel geçici klasör)', () => {
   })
 
   afterEach(() => {
+    ariza.listeleme = null
+    ariza.okuma = null
+    ariza.yazma = null
     rmSync(tmp, { recursive: true, force: true })
   })
 
@@ -157,6 +193,78 @@ describe('bakım modu (F1-22; yerel geçici klasör)', () => {
   it('bakimKoku verilmezse (Kontrol Paneli) bakım açıkken de yazılıyor', async () => {
     await bakimYaz(true)
     expect((await yeniProjeOlustur(kok)).durum).toBe('oluşturuldu')
+  })
+
+  describe('bakım kaydı okunamıyor: durum bilinmiyor (1. ret, D6/D8)', () => {
+    let p: Awaited<ReturnType<typeof projeOlustur>>
+    const hedef = 'projeler/P-0001'
+    const agDosyalari = (): string[] => readdirSync(p.klasor).sort()
+
+    beforeEach(async () => {
+      p = await projeOlustur(kok, { veriler: { genel: { ad: 'X' } } })
+      await ozetiGuncelle(join(kok, 'ozetler'), p.klasor, 'P-0001', uretici)
+    })
+
+    for (const kod of ['EIO', 'EACCES', 'EPERM', 'ETIMEDOUT']) {
+      it(`(a) bakım açık, sistem\\ listelenemiyor (${kod}), proje klasörü çalışıyor: ağa hiçbir şey yazılmıyor`, async () => {
+        await bakimYaz(true)
+        // bekleyen bir kayıt hazırla (gönderim denemesi için)
+        ariza.yazma = { icerir: 'P-0001', kod: 'EIO' }
+        await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [p.kayitlar.genel], { ad: 'Y' }), bekleyen)
+        ariza.yazma = null
+        ariza.listeleme = { yol: sistem(), kod }
+        expect(await bakimDurumu(kok)).toEqual({ durum: 'bilinmiyor', hata: kod })
+        const once = { ag: goruntu(kok), bekleyen: (await bekleyenleriListele(bekleyen)).bekleyenler.length }
+        const b = { bakimKoku: kok }
+
+        const s = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [p.kayitlar.genel], { ad: 'Z' }), bekleyen, b)
+        expect(s).toMatchObject({ durum: 'bekliyor', hata: kod }) // ağa değil bekleyen\ klasörüne
+        expect((await bekleyenleriListele(bekleyen)).bekleyenler.length).toBe(once.bekleyen + 1)
+        const g = await bekleyenleriGonder(kok, bekleyen, b)
+        expect(g).toMatchObject({ gonderilenler: [], bakimBilinmiyor: kod })
+        expect(g.bekleyenler.length).toBe(once.bekleyen + 1)
+        expect(g.bekleyenler.every((x) => x.neden === `bakım durumu bilinmiyor: ${kod}`)).toBe(true)
+        await expect(yeniProjeOlustur(kok, b)).rejects.toMatchObject({ code: kod })
+        await expect(ozetiGuncelle(join(kok, 'ozetler'), p.klasor, 'P-0001', uretici, b)).rejects.toMatchObject({ code: kod })
+        await kayitYaz(p.klasor, kayit('genel', 2, [p.kayitlar.genel], { ad: 'eskitir' })) // (bakımsız) özet eskisin
+        const sonrakiAg = goruntu(kok)
+        expect(await guncelOzetiOku(join(kok, 'ozetler'), p.klasor, 'P-0001', uretici, b)).toMatchObject({ guncel: false, hata: kod })
+        expect(goruntu(kok)).toEqual(sonrakiAg) // özet yazılmadı
+        expect(sonrakiAg.filter((x) => !x.includes('eskitir'))).toEqual(once.ag) // öncesinde de ağa yazılan tek dosya testin kendi kaydı
+      })
+    }
+
+    it('(b) bakım kapalı, bakım kaydı listede var ama okunamıyor, ağa da yazılamıyor: kayıt bekliyor, gönderim yok', async () => {
+      await bakimYaz(false)
+      ariza.okuma = { icerir: `${BAKIM_BOLUMU}_r`, kod: 'EIO' }
+      ariza.yazma = { icerir: 'P-0001', kod: 'EIO' }
+      expect(await bakimDurumu(kok)).toEqual({ durum: 'bilinmiyor', hata: 'EIO' })
+      const once = agDosyalari()
+      const b = { bakimKoku: kok }
+      const s = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [p.kayitlar.genel], { ad: 'Y' }), bekleyen, b)
+      expect(s).toMatchObject({ durum: 'bekliyor', hata: 'EIO' }) // "bakım modu" değil; kayıt kaybolmuyor
+      expect((await bekleyenleriListele(bekleyen)).bekleyenler.map((x) => x.kayit.veri)).toEqual([{ ad: 'Y' }])
+      expect(await bekleyenleriGonder(kok, bekleyen, b)).toMatchObject({ gonderilenler: [], bakimBilinmiyor: 'EIO' })
+      expect(agDosyalari()).toEqual(once)
+      // Ağ yazması çalışsa da bakım kaydı okunamadıkça ağa yazılmıyor
+      ariza.yazma = null
+      expect(await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [p.kayitlar.genel], { ad: 'Y2' }), bekleyen, b)).toMatchObject({ durum: 'bekliyor', hata: 'EIO' })
+      expect(agDosyalari()).toEqual(once)
+      // Bakım kaydı yeniden okunabilince bekleyenler gidiyor
+      ariza.okuma = null
+      const g = await bekleyenleriGonder(kok, bekleyen, b)
+      expect(g.gonderilenler.length).toBe(2)
+      expect(g.bakimBilinmiyor).toBeUndefined()
+    })
+
+    it('Okunamayan kayıtlardan biri açık diyorsa açık; bozuk içerik yine açık sayılıyor', async () => {
+      await bakimYaz(false)
+      const r1 = bakimSon!
+      const okunamayan = await kayitYaz(sistem(), kayit(BAKIM_BOLUMU, 2, [r1], { acik: false }))
+      await kayitYaz(sistem(), kayit(BAKIM_BOLUMU, 2, [r1], { acik: true }))
+      ariza.okuma = { icerir: okunamayan, kod: 'EIO' }
+      expect(await bakimDurumu(kok)).toEqual({ durum: 'açık' })
+    })
   })
 
   describe('bakım kaydının okunması', () => {
