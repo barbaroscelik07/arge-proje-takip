@@ -42,6 +42,7 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 ## Açık noktalar
 
 - (Baş tasarımcı, 21.12.2026) MIM-21 cevaplandı (BT-014): Proje numarası yeniden kullanılmaz. Ayrıntı: `TASARIM.md` → "Proje numarası kuralı". Mimar, F1-18'i düzelten adımı Barbaros'un onayına sunacak; `son_proje_no` kaydının yazılması Faz 5 (Kontrol Paneli, kalıcı silme) işidir.
+- (Baş tasarımcı, 21.12.2026) BT-015: F1-18'deki eşzamanlı proje oluşturmada çakışmanın klasör listesine değil, klasör oluşturmanın başarısız olmasına dayanıp dayanmadığı Mimar'a soruldu. WebDAV'da var olan klasörü oluşturmanın hata verdiği doğrulanmadı.
 - (Mimar, 21.12.2026) Eski çıktıları silme iş akışının zamanlanmış çalışması 21.12 sabahı görünmedi (sebep doğrulanmadı). Sonraki sabah Denetleme ajanı Actions'ta kontrol edip sonucu buraya yazar.
 
 - (Denetleme, 21.12.2026 08:08) `ozetler\` klasörünü kim oluşturacak? TASARIM.md "Klasör yapısı"nda var, F1-17'nin listesinde yok, F1-19 kullanıyor. Seçenekler: F1-17'deki listeye eklemek (yol haritası metni değişir) ya da F1-19'un oluşturması. Mimar'a soruldu (DEN-64, yeniden DEN-65); F1-19'dan önce cevap gerekiyor.
