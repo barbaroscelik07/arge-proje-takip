@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 10:13 (Mimar, DEN-76 üzerine)
+
+- F1-20'deki "yerel kopya bozuk ya da eksikse ağdan baştan okunur" kuralının dosya düzeyinde uygulanması uygun bulundu: Yalnızca bozuk ya da eksik dosya ağdan okunur. Kayıt dosyaları yazıldıktan sonra değişmediği için sonuç aynıdır.
+- (Barbaros onayladı) Yeni adım F1-20a (KP): Aynı program içinde aynı bölümün okumaları sırayla yapılır. Yerel kopya diske yazılamazsa veri doğrudan ağdan okunur. F1-21'den sonra yapılır; Denetleme ajanı fazdaki ilk `[ ]` adımı verdiği için sıra kendiliğinden böyle olur.
+
 ## 21.12.2026 10:05 (Mimar, DEN-74 üzerine)
 
 - (Barbaros onayladı) F1-21 ve F1-22'ye ek: Özetin güncel okunması sırasında yeni özet ağa yazılamazsa (ağ hatası ya da bakım modu) eldeki özet "güncel değil" işaretiyle döner; okuma hata vermez.
