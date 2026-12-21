@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 13:38 (Barbaros)
+
+- Şirketin örnek Excel dosyaları (Timeline, durum, MILESTONE) repoya test verisi olarak konabilir. Dosyaları Barbaros, ilgili paket geldiğinde o paketin kodlama ajanının sohbetine yükler; ajan, kendi test klasörüne commit eder.
+- (DEN-82, Mimar önerisi) Yeni paket F1-P4 (KP): F1-20b · Yerel kopya okunamazsa veri doğrudan ağdan okunur. F1-P3'ten sonra yapılır.
+- Rapor çıktıları (Proje Raporu, Milestone Raporu, Durum Raporu) Barbaros'a göre henüz belirlenmedi. TASARIM.md "Raporlar" bölümündeki tanımlar kesin değil; Baş tasarımcı Faz 4'ten önce Barbaros'la belirler (MIM-25).
+
 ## 21.12.2026 13:29 (PR #63 karar önerisi, F1-22; Denetleme ONAY)
 
 - Bakım kaydı `sistem\bakim_r<n>_<ek>.dat` bölümüdür, verisi `{acik: boolean}`.

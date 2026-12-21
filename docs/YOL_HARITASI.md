@@ -109,6 +109,10 @@ Giriş notu:
 - [d] **F1-24** · KP · PR #64 · Milestone tanımı: `sistem\` altında 16 Milestone, 5 faz ve görev bağlantıları TASARIM.md "16 Milestone ve bağlı görevler" tablosundaki gibi yazılır. — *Bitti:* Testte 16 adım, 5 faz ve 20 bağlı görev tablodakiyle aynı (Milestone 11 → görev 16 ve 20).
 - [d] **F1-25** · KP · PR #64 · Varsayılan şablon v1: 9 görev grubu ve 32 görev (adları TASARIM.md "32 varsayılan görev (şablon v1)") `sistem\sablonlar\` altında yazılır; yeni proje oluşturulunca görevler `gorevler` bölümüne kopyalanır. — *Bitti:* Testte 9 grup, 32 görev ve görev adları TASARIM.md'deki tablolarla aynı; yeni projede 32 görev var.
 
+**Paket F1-P4** · KP · Basit · Ret 0 · Yerel kopya okunamazsa: F1-20b
+
+- [ ] **F1-20b** · KP · PR — · Yerel kopya okunamazsa (DEN-82): Yerel kopyadaki bir dosya yazıldıktan sonra okunamazsa (ör. başka bir program dosyayı o an kilitlerse), o kayıt bozuk sayılmaz; veri doğrudan ağdan okunur. Ağdaki dosya da okunamıyorsa hata yalıtımı kuralı (F1-16) geçerlidir. — *Bitti:* Testte yerel okuma bilerek başarısız yapılınca okuma ağdan doğru sonucu veriyor, kayıt "bozuk" işaretlenmiyor ve çakışma bulunmuyor. (21.12.2026 eklendi; Barbaros onayı.)
+
 **Kapanış**
 
 - [ ] **F1-26** · MIM · PR — · Ret 0 · Faz 1 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 1 arşivlendi.
@@ -122,6 +126,7 @@ Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken
 - İlerlemede kenar durumlar: uygulanabilir görev yoksa "—"; Milestone'a bağlı görev silinirken uyarı; grup başlıkları sayılmaz.
 - Geri alma kuralı: Ctrl+Z yalnızca kullanıcının kendi değişikliğini geri alır.
 - Toplu işlem onayı: birden fazla projenin durumu ya da önceliği toplu değişirken önce onay.
+- Ağa yazılamıyor uyarısı (PR #63 denetim notu): `sistem\` klasörüne kalıcı olarak yazılamıyorsa programlar ağa hiçbir şey yazmaz, bütün kayıtlar bekler. Veri kaybolmaz; kullanıcıya gösterilmesi gerekir.
 - Yerel disk dolu uyarısı (DEN-78): Bekleyen kayıtların gönderimi yerel diske yazılamadığı için durursa program kullanıcıya bunu söyler.
 - Genel bakış ekranı (DEN-74; Faz 2 planında Baş tasarımcıyla netleşecek): Mimar'ın önerisi: Ekran önce yalnızca `ozetler\` dosyalarını gösterir, beklemez. Özetin güncel okunması (F1-19a, proje başına klasör listesi) arkada ve sırayla yapılır; değişen özet ekranda yenilenir. WebDAV'da proje başına klasör listesinin süresi doğrulanmadı.
 - İlk şirket denemesine kısa kontrol (BT-015): WebDAV'da var olan bir klasörü yeniden oluşturmaya çalışmak hata veriyor mu? F1-18/F1-18a'daki eşzamanlı proje oluşturma bu hataya dayanıyor; doğrulanmadı. Barbaros'tan ayrı test istenmez, sürüm denemesinin içinde yapılır.

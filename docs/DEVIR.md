@@ -86,14 +86,15 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - (Denetleme, 21.12.2026 13:29) F1-P2 (F1-20a, F1-22) birleşti (PR #63, 2. denetimde ONAY, Ret 1). F1-20a: Aynı yerel klasörün okumaları sıraya giriyor; yerel diske yazılamazsa bölüm doğrudan ağdan okunuyor. F1-22: Bakım kaydı açıksa yazma işlevleri "bakım modu" döndürüyor ve hiçbir dosya yazmıyor; okuma çalışıyor, eski özet "güncel değil" işaretiyle dönüyor. 1. ret düzeltildi: bakım kaydı okunamıyorsa durum "bilinmiyor"; kaydetme kaydı `bekleyen\` klasörüne yazıyor, gönderme bekliyor, öteki yazma işlevleri hata verip yazmıyor (denetimde 14 durum taklit edildi, hepsinde ağ değişmedi). Devir notu (Faz 2): Program her yazma çağrısında `bakimKoku` olarak ortak kökü vermeli; "bakım modu" sonucunda düzenlemeyi kapatıp kullanıcıya bildirmeli; bakım durumu uzun süre "bilinmiyor" kalırsa (ör. `sistem\` klasörünün izni bozuk) bütün kayıtlar bekler, bu da kullanıcıya gösterilmeli; `yerelKopyaHatasi` gelirse yerel disk uyarısı gösterebilir. Kaydederken `kayitYazVeyaBeklet` kullanmalı; `kayitYaz` bakımı denetlemiyor. Devir notu (Faz 5): Kontrol Paneli bakımı `sistem\` altına `bakim` bölümünün yeni kaydını (`{acik: true/false}`) yazarak açıp kapatmalı. Bakım her yazma işlevinin başında bir kez denetleniyor; işlem sürerken açılırsa o işlem tamamlanıyor. Doğrulanmayanlar: Gerçek WebDAV klasöründe bakım kaydının ne sıklıkta okunamayacağı ve Windows'un vereceği hata kodu; Windows'ta disk dolu olduğunda verilen hata kodu.
 - Sıradaki: **F1-P3** · İçerik (F1-23, F1-24, F1-25; basit) · KP (DEN-81 ile verildi; dal `adim/f1-23-icerik`). Sonra F1-26 (Mimar).
 
+- (Mimar, 21.12.2026 13:40) DEN-82: Yeni paket F1-P4 (F1-20b) eklendi (Barbaros onayı). Sıra: F1-P3 (sürüyor) → F1-P4 → F1-26. Örnek Excel dosyalarının repoya konması onaylandı.
+
 ## Açık noktalar
 
-- (Denetleme, 21.12.2026 13:29) Mimar'ın kararı bekleniyor (DEN-82): Yerel kopyadaki dosya yazılabiliyor ama hemen ardından okunamıyorsa (ör. başka bir program dosyayı kilitlerse) okuma ağa dönmüyor, o kayıtlar "bozuk" görünüyor. F1-20a yalnızca yazma hatasını kapsıyor.
+- (Barbaros, 21.12.2026) Rapor çıktıları henüz belirlenmedi; Baş tasarımcı Faz 4'ten önce Barbaros'la belirleyecek (MIM-25).
+
 - (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:05).
 - (Mimar, 21.12.2026) Eski çıktıları silme iş akışının zamanlanmış çalışması 21.12 sabahı görünmedi (sebep doğrulanmadı). Sonraki sabah Denetleme ajanı Actions'ta kontrol edip sonucu buraya yazar.
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
-- Şirketin örnek Excel dosyalarının (Timeline, durum, MILESTONE) repoya test verisi olarak konup konmayacağı Barbaros'un onayını bekliyor. Faz 3 ve Faz 4 bu onaya bağlı.
 - WebDAV'da yeni bir dosyanın klasör listesinde ne kadar sürede göründüğü doğrulanmadı. Faz 2 sürümüyle normal kullanımda gözlenecek; Barbaros'tan ayrı test istenmez.
-- (Baş tasarımcı, 21.12.2026) BT-017: Kodlama ajanının Denetleme ajanına yazdığı mesaj, PR numarası doldurulmuş sabit başlatma mesajını içersin; Barbaros yalnızca o kod bloğunu yeni sohbete yapıştırır.
