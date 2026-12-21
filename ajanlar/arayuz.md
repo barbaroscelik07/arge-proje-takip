@@ -17,7 +17,7 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 
 ## Dokunamayacağın yerler
 
-- `kullanici_programi/`, `ortak/veri/`, `sablonlar/`, `.github/workflows/`, kök yapılandırma dosyaları, `testler/faz0/` (Kullanıcı programı ajanı)
+- `kullanici_programi/`, `ortak/veri/`, `.github/workflows/`, kök yapılandırma dosyaları, `testler/faz0/` (Kullanıcı programı ajanı)
 - `kontrol_paneli/` (Yönetici programı ajanı)
 - `ortak/raporlar/` (Raporlama ajanı)
 - Logo dosyalarının çizimini değiştirmezsin; onaylı logo olduğu gibi kullanılır.

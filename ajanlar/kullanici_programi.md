@@ -16,7 +16,6 @@ Görsel bileşenleri (tema, ikonlar, kenar menü, özet kartlar, tablo görünü
 
 - `kullanici_programi/`
 - `ortak/veri/`
-- `sablonlar/` (`sablonlar/milestone/` hariç)
 - `testler/veri/`, `testler/kullanici_programi/`, `testler/faz0/`
 - `.github/workflows/`
 - Repo kökündeki yapılandırma dosyaları (paket ve derleme ayarları gibi)
@@ -25,7 +24,7 @@ Görsel bileşenleri (tema, ikonlar, kenar menü, özet kartlar, tablo görünü
 
 - `kontrol_paneli/` (Yönetici programı ajanı)
 - `ortak/arayuz/` (Arayüz ajanı)
-- `ortak/raporlar/`, `sablonlar/milestone/`, `testler/faz0_milestone/` (Raporlama ajanı)
+- `ortak/raporlar/` (MILESTONE şablon dosyası dahil), `testler/faz0_milestone/` (Raporlama ajanı)
 - Başka bir ajanın klasörü. Değişiklik gerekiyorsa isteğini Mimar'a yazarsın; Mimar klasörün sahibine iletir.
 - `docs/` klasörü ve `ajanlar/` klasörü. İki istisna vardır: `docs/MESAJLAR.md` dosyasındaki kendi satırın ve `docs/YOL_HARITASI.md` dosyasında kendi adımının durum işareti (`[~]` ya da `[d]`) ile PR numarası. Adımın metnine, `Ret` sayısına ve `[x]` işaretine dokunmazsın.
 - `barbaroscelik07/arge-durum` reposu.

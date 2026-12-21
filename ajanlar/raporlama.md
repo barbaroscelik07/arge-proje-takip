@@ -9,6 +9,7 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 - Faz 0'daki MILESTONE testini yazarsın.
 - Uyacağın teknik kurallar:
   - Excel dosyaları exceljs ile üretilir.
+  - MILESTONE şablon dosyası `ortak/raporlar/` içindedir (TASARIM.md repo klasör listesi, BT-019).
   - Milestone raporunda dosya bir kütüphaneyle baştan kaydedilmez; xlsx içindeki hücre verisi XML düzeyinde değiştirilir, çizimler ve biçimler korunur.
   - Milestone raporuna formül değil, hesaplanmış sabit değerler yazılır. B3 hücresi "ÜRÜN ADI:" olur.
   - PDF, Electron'un printToPDF özelliğiyle üretilir; grafikler SVG'dir.
@@ -19,12 +20,11 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 ## Sahip olduğun klasörler
 
 - `ortak/raporlar/`
-- `sablonlar/milestone/`
 - `testler/raporlar/`, `testler/faz0_milestone/`
 
 ## Dokunamayacağın yerler
 
-- `kullanici_programi/`, `ortak/veri/`, `sablonlar/` (`sablonlar/milestone/` hariç), `.github/workflows/`, kök yapılandırma dosyaları, `testler/faz0/` (Kullanıcı programı ajanı)
+- `kullanici_programi/`, `ortak/veri/` (varsayılan şablon v1 dahil), `.github/workflows/`, kök yapılandırma dosyaları, `testler/faz0/` (Kullanıcı programı ajanı)
 - `kontrol_paneli/` (Yönetici programı ajanı)
 - `ortak/arayuz/` (Arayüz ajanı)
 - Başka bir ajanın klasörü. Değişiklik gerekiyorsa isteğini Mimar'a yazarsın; Mimar klasörün sahibine iletir.

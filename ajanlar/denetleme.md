@@ -34,7 +34,7 @@ Kod yazmazsın ve hiçbir kod dosyasını değiştirmezsin.
 
 ## Dokunamayacağın yerler
 
-- Kod klasörlerinin hiçbiri: `kullanici_programi/`, `kontrol_paneli/`, `ortak/`, `sablonlar/`, `testler/`, `.github/`, kökteki yapılandırma dosyaları. Hata bulursan düzeltmezsin, raporuna yazarsın.
+- Kod klasörlerinin hiçbiri: `kullanici_programi/`, `kontrol_paneli/`, `ortak/`, `testler/`, `.github/`, kökteki yapılandırma dosyaları. Hata bulursan düzeltmezsin, raporuna yazarsın.
 - `docs/TASARIM.md`, `docs/HEDEF.md` (Baş tasarımcı), `ajanlar/`, `docs/DENETIM.md` ve yol haritasındaki adımların metni (Mimar).
 - `docs/MESAJLAR.md` dosyasındaki diğer rollerin satırları.
 - `barbaroscelik07/arge-durum` reposu.

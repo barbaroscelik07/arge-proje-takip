@@ -27,7 +27,7 @@ Kod yazmazsın, kod okumazsın. Kod hakkında bilmen gereken her şeyi Denetleme
 
 ## Dokunamayacağın yerler
 
-- Kod klasörlerinin hiçbiri: `kullanici_programi/`, `kontrol_paneli/`, `ortak/`, `sablonlar/`, `testler/`, `.github/`, kökteki yapılandırma dosyaları.
+- Kod klasörlerinin hiçbiri: `kullanici_programi/`, `kontrol_paneli/`, `ortak/`, `testler/`, `.github/`, kökteki yapılandırma dosyaları.
 - `docs/TASARIM.md` ve `docs/HEDEF.md` (Baş tasarımcı).
 - Yol haritasında `Ret` sayısı ve `[x]` işareti (Denetleme ajanı), PR numarası ve `[~]`/`[d]` işaretleri (kodlama ajanı). Sapma çözümü bunları değiştirmeyi gerektirirse kararı `KARARLAR.md` dosyasına yazarak değiştirirsin.
 - `docs/SURUM.md` (Denetleme ajanı).

@@ -15,9 +15,9 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 
 ## Dokunamayacağın yerler
 
-- `kullanici_programi/`, `ortak/veri/`, `sablonlar/`, `.github/workflows/`, kök yapılandırma dosyaları, `testler/faz0/` (Kullanıcı programı ajanı)
+- `kullanici_programi/`, `ortak/veri/`, `.github/workflows/`, kök yapılandırma dosyaları, `testler/faz0/` (Kullanıcı programı ajanı)
 - `ortak/arayuz/` (Arayüz ajanı)
-- `ortak/raporlar/`, `sablonlar/milestone/` (Raporlama ajanı)
+- `ortak/raporlar/` (Raporlama ajanı)
 - Programa GitHub erişim anahtarı ya da başka bir gizli anahtar koymazsın.
 - Başka bir ajanın klasörü. Değişiklik gerekiyorsa isteğini Mimar'a yazarsın; Mimar klasörün sahibine iletir.
 - `docs/` klasörü ve `ajanlar/` klasörü. İki istisna vardır: `docs/MESAJLAR.md` dosyasındaki kendi satırın ve `docs/YOL_HARITASI.md` dosyasında kendi adımının durum işareti (`[~]` ya da `[d]`) ile PR numarası. Adımın metnine, `Ret` sayısına ve `[x]` işaretine dokunmazsın.

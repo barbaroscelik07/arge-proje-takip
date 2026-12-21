@@ -39,7 +39,7 @@ Tamamlandı (15–21.12.2026). Adımlar, paketler ve dikkat notları: `docs/arsi
 ## Faz 2 – Kullanıcı programının çekirdeği `[ ]`
 Bu fazda proje oluşturma, tablo görünümü, proje kartı, görevler, ilerleme ve Milestone hesabı yapılır.
 
-**Plan öncesi kapı** (BT-018): Mimar Faz 2'yi adımlara bölmeden önce Barbaros'a hatırlatır: "Proje kartının Bilgiler ve Etkin Madde sekmeleri tasarlanmalı." Barbaros Baş tasarımcıyı başlatır. Genel bakış ekranının okuma yöntemi (aşağıdaki dikkat notu) da bu tasarımda netleşir. Tasarım bitmeden Faz 2 adımlara bölünmez.
+**Plan öncesi kapı** (BT-018): Mimar Faz 2'yi adımlara bölmeden önce Barbaros'a hatırlatır: "Proje kartının Bilgiler ve Etkin Madde sekmeleri tasarlanmalı." Barbaros Baş tasarımcıyı başlatır. Tasarım bitmeden Faz 2 adımlara bölünmez.
 
 Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
 
@@ -49,7 +49,7 @@ Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken
 - Toplu işlem onayı: birden fazla projenin durumu ya da önceliği toplu değişirken önce onay.
 - Ağa yazılamıyor uyarısı (PR #63 denetim notu): `sistem\` klasörüne kalıcı olarak yazılamıyorsa programlar ağa hiçbir şey yazmaz, bütün kayıtlar bekler. Veri kaybolmaz; kullanıcıya gösterilmesi gerekir.
 - Yerel disk dolu uyarısı (DEN-78): Bekleyen kayıtların gönderimi yerel diske yazılamadığı için durursa program kullanıcıya bunu söyler.
-- Genel bakış ekranı (DEN-74; Faz 2 planında Baş tasarımcıyla netleşecek): Mimar'ın önerisi: Ekran önce yalnızca `ozetler\` dosyalarını gösterir, beklemez. Özetin güncel okunması (F1-19a, proje başına klasör listesi) arkada ve sırayla yapılır; değişen özet ekranda yenilenir. WebDAV'da proje başına klasör listesinin süresi doğrulanmadı.
+- Genel bakış ekranının okuma yöntemi kararlaştırıldı (TASARIM.md "Genel bakış ekranının okuma yöntemi", BT-019): Yerel kopya hemen gösterilir. Düzenli yenileme yalnızca `ozetler\` klasörünün tek listesiyle yapılır ve yalnızca yeni adlı özetler okunur. F1-19a güncellik kontrolü her yenilemede yapılmaz; program açılışında bir kez arkada ve sırayla, bir de kullanıcının açtığı proje için hemen yapılır. Proje başına liste süresi doğrulanmadı; Faz 2 sürümünde gözlenecek.
 - İlk şirket denemesine kısa kontrol (BT-015): WebDAV'da var olan bir klasörü yeniden oluşturmaya çalışmak hata veriyor mu? F1-18/F1-18a'daki eşzamanlı proje oluşturma bu hataya dayanıyor; doğrulanmadı. Barbaros'tan ayrı test istenmez, sürüm denemesinin içinde yapılır.
 
 ## Faz 3 – Excel aktarımı `[ ]`

@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 14:49 (Mimar, BT-019 üzerine)
+
+- Repoda `sablonlar/` klasörü yok (BT-019). Klasör sahipliği buna göre düzeltildi: varsayılan şablon v1 `ortak/veri/` içinde (KP), MILESTONE şablon dosyası `ortak/raporlar/` içinde (RAP). Ajan dosyalarındaki `sablonlar/` ifadeleri kaldırıldı. 13.12.2026'daki `sablonlar/` sahiplik kararı bununla değişti.
+- Faz 2 dikkat notu, genel bakış okuma yöntemi kararına (TASARIM.md, BT-019) göre güncellendi. Faz 2 kapısında yalnızca Bilgiler ve Etkin Madde sekmelerinin tasarımı kaldı.
+
 ## 21.12.2026 14:35 (Baş tasarımcı, MIM-26 üzerine)
 
 - Genel bakış ekranı: Yerel kopya hemen gösterilir; düzenli yenileme yalnızca `ozetler\` klasörünün tek listesiyle yapılır. Proje başına klasör listesi gerektiren güncellik kontrolü (F1-19a) her yenilemede değil, program açılışında bir kez arkada ve sırayla, ayrıca açılan proje için yapılır. Ayrıntı: `TASARIM.md` → "Genel bakış ekranının okuma yöntemi".

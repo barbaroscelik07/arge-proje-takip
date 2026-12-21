@@ -15,16 +15,14 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-1. Faz 2 plan öncesi kapı (BT-018): Barbaros Baş tasarımcıyı başlatır. Baş tasarımcı proje kartının Bilgiler ve Etkin Madde sekmelerini tasarlar ve genel bakış okuma yöntemini netleştirir.
+1. Faz 2 plan öncesi kapı (BT-018): Barbaros Baş tasarımcıyı başlatır. Baş tasarımcı proje kartının Bilgiler ve Etkin Madde sekmelerini tasarlar ve Mimar'a haber verir. Genel bakış okuma yöntemi kararlaştırıldı (BT-019).
 2. Tasarım TASARIM.md'ye yazılınca Mimar Faz 2'yi adımlara ve paketlere böler, Barbaros'a gösterir ve KODLA ister.
 
 ## Açık noktalar
 
-- (Mimar, 21.12.2026) Faz 2 kapısı: proje kartının Bilgiler ve Etkin Madde sekmeleri, genel bakış okuma yöntemi (Baş tasarımcı; MIM-26).
-- (Mimar, 21.12.2026) Varsayılan şablon v1'in yeri: kod `ortak/veri/` klasöründe kalır; TASARIM.md'deki repo klasör listesinin düzeltilmesi istendi (Baş tasarımcı; MIM-26).
+- (Mimar, 21.12.2026) Faz 2 kapısı: proje kartının Bilgiler ve Etkin Madde sekmelerinin tasarımı (Baş tasarımcı; Barbaros başlatacak). Genel bakış okuma yöntemi kararlaştırıldı (BT-019).
 - (Barbaros, 21.12.2026) Rapor çıktıları henüz belirlenmedi; Faz 4 kapısı (MIM-25).
 - Kontrol Paneli ekranları henüz tasarlanmadı; Faz 5 kapısı.
 - (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:05).
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - WebDAV'daki gerçek davranış (yeni dosyanın listede görünme süresi, var olan klasörü oluşturmanın hata vermesi, gerçek eşzamanlı yazma) doğrulanmadı. Faz 2'nin ilk şirket sürümüyle görülecek; Barbaros'tan ayrı test istenmez.
-- (Baş tasarımcı, 21.12.2026) MIM-26 cevaplandı (BT-019): Genel bakış okuma yöntemi TASARIM'a yazıldı; repo klasör listesi düzeltildi. Faz 2 kapısında kalan tek iş: Bilgiler ve Etkin Madde sekmelerinin tasarımı. Barbaros'a hatırlatıldı; Barbaros "başla" deyince yapılacak.
