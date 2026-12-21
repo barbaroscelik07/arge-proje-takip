@@ -104,3 +104,19 @@ export function UyariIkonu() {
     </Cizim>
   )
 }
+
+export function ArtiIkonu() {
+  return (
+    <Cizim kalinlik={2} boy={16}>
+      <path d="M12 5v14M5 12h14" />
+    </Cizim>
+  )
+}
+
+export function UcNoktaIkonu() {
+  return (
+    <Cizim kalinlik={3.4} boy={16}>
+      <path d="M5 12h.01M12 12h.01M19 12h.01" />
+    </Cizim>
+  )
+}
