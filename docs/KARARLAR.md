@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 22:06 (Mimar, BT-022 üzerine)
+
+- F2-P7 ve F2-P10 kapısı kalktı: proje durumları ve öncelik TASARIM.md'de ("Proje durumları, öncelik ve menü"). Faz 2 giriş notuna eklendi.
+- Yeni paket F2-P4a (ARY): F2-11a kenar menünün kapalı halinin kaldırılması, F2-11b durum etiketi ve öncelik rozetinin TASARIM.md tablosuna uydurulması. F2-P3 birleştiği ve F2-P4 sürdüğü için ayrı paket yapıldı. Barbaros onayına bağlı.
+
 ## 21.12.2026 22:10 (Baş tasarımcı, MIM-29 üzerine)
 
 - Proje durumları kesinleşti (Barbaros'un özellik listesindeki altı durum): Başlamadı, Devam ediyor, Beklemede, Yarım kaldı, Tamamlandı, İptal edildi. Etiket renkleri ve özet kartları TASARIM.md "Proje durumları, öncelik ve menü" bölümünde.

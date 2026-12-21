@@ -47,7 +47,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Denetleme, 21.12.2026, PR #68; DEN-88 → MIM-29) Baş tasarımcıya soruldu: 1) kenar menünün kapalı hali (dar ikon şeridi, dikey imza), 2) Milestone ekranında lacivert menü (`#142A4F`) bilerek mi (şimdilik her yerde grafit), 3) proje durumlarının kesin listesi, 4) öncelik değerlerinin kesin listesi. 3 ve 4 cevaplanmadan F2-P7 ve F2-P10 verilmez (yol haritası plan içi kapı).
+- (Mimar, 21.12.2026) BT-022 üzerine yeni paket F2-P4a (F2-11a kapalı menünün kaldırılması, F2-11b durum etiketi ve öncelik rozeti) Barbaros onayı bekliyor. Onay gelince F2-P4'ten sonra Arayüz ajanına verilir. F2-P7 ve F2-P10 kapısı kalktı.
+
 - (Mimar, 21.12.2026) Faz 2 plan içi kapı (BT-021): F2-P14a birleşince Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarlanması hatırlatılır; görünüm TASARIM.md'ye yazılmadan F2-P15 verilmez.
 - (Baş tasarımcı, 21.12.2026) Genel Tedarik ekranının görünümü çizilmedi; Faz 6'da o adımdan önce haber verilecek (Faz 6 dikkat notu).
 - (Barbaros, 21.12.2026) Rapor çıktıları henüz belirlenmedi; Faz 4 kapısı (MIM-25).

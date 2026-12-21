@@ -64,7 +64,7 @@ Giriş notu:
 - Ekranlar ağdaki dosyalara doğrudan yazmaz ve hesap yapmaz. Her değişiklik `ortak/veri/` işlevleriyle kaydedilir; ilerleme ve Milestone hesapları yalnızca `ortak/veri/` katmanındadır (E6).
 - Henüz gerçek veri yazılmadığı için varsayılan şablon v1 yerinde değişir; şema sürümü artmaz ve dönüşüm adımı gerekmez (KARARLAR.md, 21.12.2026).
 - Plan içi kapı (BT-021): F2-42 ve F2-43'ten (Dokümanlar ve Geçmiş sekmeleri) önce Baş tasarımcı bu iki sekmenin görünümünü çizer. F2-P14a birleşince Mimar Barbaros'a hatırlatır ve Baş tasarımcıyı başlatmasını ister; F2-P15 görünüm TASARIM.md'ye yazılmadan verilmez.
-- Plan içi kapı (DEN-88, MIM-29): Proje durumlarının ve öncelik değerlerinin kesin listesi TASARIM.md'ye yazılmadan F2-P7 (F2-20) ve F2-P10 (F2-26) verilmez. Denetleme ajanı sıra bu paketlere gelince cevap yoksa paketi vermez, Mimar'a yazar.
+- Proje durumları, öncelik ve kenar menü (BT-022): TASARIM.md "Proje durumları, öncelik ve menü" bölümü esas alınır. Durumlar: Başlamadı, Devam ediyor, Beklemede, Yarım kaldı, Tamamlandı, İptal edildi. Öncelik: 1–5 ya da "Belirlenmedi". F2-12, F2-20, F2-26 ve F2-27 bu listeleri kullanır. Arşiv Faz 6'da geldiği için Faz 2'de arşivlenmiş proje yoktur.
 - Ağ yolu (BT-021): Şirketin ağ yolu repoya ve sürüm zip'ine konmaz. Kontrol Paneli gelene kadar program, bağlantı ayarı dosyası yoksa yolu bir kez sorar (F2-04).
 - Barbaros'tan iki bilgisayar testi ya da ayrı test istenmez. WebDAV davranışları (yeni dosyanın listede görünme süresi, proje başına klasör listesinin süresi, var olan klasörü oluşturmanın hata vermesi) doğrulanmadı; F2-46 denemesinde normal kullanımda gözlenir.
 
@@ -90,6 +90,11 @@ Giriş notu:
 - [~] **F2-09** · ARY · PR — · Tablo bileşeni: hücre içi düzenleme, klavyeyle gezinme, çoklu hücre seçimi, satır seçimi, sütun başlığıyla sıralama. İsteğe bağlı olarak açılan iki davranış (BT-021): satır çoğaltma ve sürükleyerek satır sırası değiştirme. Veri ve kayıt programdan verilir. — *Bitti:* Bileşen testinde düzenleme, gezinme, seçim, sıralama, çoğaltma ve sürükleme olayları doğru veriliyor; iki davranış kapalıyken görünmüyor.
 - [~] **F2-10** · ARY · PR — · Sekme bileşeni ve yerinde düzenlenen alan bileşenleri: kısa/uzun metin, sayı, sayı+birim, tarih, açılır liste (serbest yazılabilen dahil), çoklu seçim, onay kutusu; "Bu projeye özel" etiketi; zorunlu alan işareti. — *Bitti:* Bileşen testinde her alan türü değer gösteriyor ve değişikliği dışarı veriyor.
 - [~] **F2-11** · ARY · PR — · Uyarı şeridi, onay penceresi ve çakışma sorusu penceresinin görünümü ("Sizin değeriniz / Diğer değer"). — *Bitti:* Bileşen testinde üç bileşen verilen metinleri gösteriyor ve seçimi dışarı veriyor.
+
+**Paket F2-P4a** · ARY · Basit · Ret 0 · Menü, durum etiketi ve öncelik düzeltmesi (BT-022): F2-11a, F2-11b
+
+- [ ] **F2-11a** · ARY · PR — · Kenar menü (TASARIM.md "Proje durumları, öncelik ve menü"): Kapalı (dar ikon şeridi) hali ve dikey imza kaldırılır. Dar pencerede menü, A4'teki gibi içeriğin üstüne geçer. Menü her yerde grafit (#1F2933). — *Bitti:* Bileşen testinde dar ikon şeridi hali yok; dar pencerede menü içeriğin üstünde açılıyor; imza tek satırda ve birebir.
+- [ ] **F2-11b** · ARY · PR — · Durum etiketi ve öncelik rozeti TASARIM.md'deki tabloya göre: altı durum ve görünümleri (durum etiketlerinde kırmızı yok; İptal edildi'de proje adı gri gösterilebilsin diye bilgi dışarı verilir); öncelik 1–5 ve "Belirlenmedi" için renk taşımayan numaralı grafit çerçeveli rozet, öncelik 1 dolu grafit zemin ve beyaz yazı, iptal edilmiş projede gri rozet. — *Bitti:* Testte altı durumun görünümü tabloyla aynı ve hiçbirinde kırmızı yok; öncelik rozetleri tanımdaki gibi; sarı ile kırmızı yan yana gelmiyor (G2).
 
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 
