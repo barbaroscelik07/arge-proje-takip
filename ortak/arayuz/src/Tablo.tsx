@@ -80,6 +80,11 @@ function arasi<T>(dizi: readonly T[], a: number, b: number): T[] {
   return dizi.slice(Math.min(a, b), Math.max(a, b) + 1)
 }
 
+// Olay, hücrenin kendisinden değil içindeki bir düğme, bağlantı ya da giriş kutusundan mı geliyor?
+function hucreOgesinde(olay: { target: EventTarget }): boolean {
+  return (olay.target as Element).closest('button, a, input, select, textarea, label') !== null
+}
+
 // Excel benzeri tablo (A4). Klavye: oklar, Home/End; Shift+ok ya da sürükleme ile çoklu hücre seçimi; Enter, F2, çift
 // tıklama ya da doğrudan yazmak düzenlemeyi açar; Enter alta, Tab yana geçerek bitirir; Esc vazgeçer. Seçilen
 // hücrelerin satırları seçili satırdır; Ctrl+tıklama (ya da Ctrl+Boşluk) tek tek satır ekler ve çıkarır. Ayrıntı
@@ -195,6 +200,8 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
 
   const tus = (olay: KeyboardEvent, y: Yer) => {
     if (duzenlenen?.satir === y.satir && duzenlenen.sutun === y.sutun) return duzenlemedeTus(olay)
+    // Odak hücredeki bir düğme ya da bağlantıdaysa tuş onundur; yalnızca Esc açık ayrıntıyı kapatır (F2-11e).
+    if (hucreOgesinde(olay) && olay.key !== 'Escape') return
     // AltGr, Windows'ta Ctrl+Alt olarak gelir; onunla yazılan harfler (@, €) kısayol sayılmaz.
     const kisayol = (olay.ctrlKey || olay.metaKey || olay.altKey) && !olay.getModifierState('AltGraph')
     const genislet = olay.shiftKey
@@ -231,7 +238,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
   const tiklandi = (olay: MouseEvent, satir: string) => {
     // Çift tıklamanın ikincisi, seçim tıklamaları ve hücredeki düğme ya da bağlantılar ayrıntıyı açıp kapatmaz.
     if (!o.ayrinti || olay.detail > 1 || olay.ctrlKey || olay.metaKey || olay.shiftKey) return
-    if ((olay.target as Element).closest('button, a, input, select, textarea, label')) return
+    if (hucreOgesinde(olay)) return
     ayrintiyiAcKapat(satir)
   }
 
