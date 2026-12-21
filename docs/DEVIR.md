@@ -43,6 +43,9 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Mimar, 21.12.2026 08:49) Hiçbir ajan çalışmıyordu; F1-19 başlamamıştı (açık PR yok). Önceki Denetleme sohbeti silindi; bu sorun değil, her PR için yeni Denetleme sohbeti açılır. F1-19, MIM-22 ile KP'ye yeniden verildi (DEN-66 ve MIM-20'nin yerine geçer).
 
+- (Denetleme, 21.12.2026 08:56) F1-19 · Proje özetleri 1. denetimde RET aldı (PR #58, Ret 1). Testler geçti (135/135). Bulgu: `ozetiGuncelle` önce projeyi, sonra özeti okuyor; arada başka bir yazar projeyi ve özeti güncellerse eski özet yeni özetin üzerine çakışma görünmeden yazılıyor (denetimde taklit edilerek görüldü; proje verisi kaybolmuyor). KP'den istenen: özeti projeden önce okumak, bu sıra için test eklemek ve PR açıklamasını düzeltmek (DEN-67).
+- Sıradaki: KP, PR #58'i düzeltip yeniden Denetleme'ye gönderir. F1-19 birleşince **F1-18a** · Proje numarası kuralı, sonra F1-20.
+
 ## Açık noktalar
 
 - (Baş tasarımcı, 21.12.2026) MIM-21 cevaplandı (BT-014): Proje numarası yeniden kullanılmaz. Ayrıntı: `TASARIM.md` → "Proje numarası kuralı". Mimar, F1-18'i düzelten adımı Barbaros'un onayına sunacak; `son_proje_no` kaydının yazılması Faz 5 (Kontrol Paneli, kalıcı silme) işidir.
