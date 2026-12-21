@@ -69,7 +69,7 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Mimar, 21.12.2026 10:13) DEN-76: 1. soru uygun bulundu; 2. ve 3. sorular için yeni adım F1-20a eklendi (Barbaros onayı). Sıra: F1-21 (sürüyor) → F1-20a → F1-22.
 
-- (Mimar, 21.12.2026 10:25) BT-016: Paket denetimi işlendi. Faz 1'in kalanı: F1-P1 (F1-21, sürüyor) → F1-P2 (F1-20a + F1-22, kritik) → F1-P3 (F1-23 – F1-25) → F1-26 (Mimar). F1-21 birleşince Denetleme ajanı F1-P2 paketini KP'ye verir.
+- (Mimar, 21.12.2026 10:19) BT-016: Paket denetimi işlendi. Faz 1'in kalanı: F1-P1 (F1-21, sürüyor) → F1-P2 (F1-20a + F1-22, kritik) → F1-P3 (F1-23 – F1-25) → F1-26 (Mimar). F1-21 birleşince Denetleme ajanı F1-P2 paketini KP'ye verir.
 
 ## Açık noktalar
 
