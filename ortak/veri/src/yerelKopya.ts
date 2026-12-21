@@ -119,6 +119,22 @@ async function esitle(agKlasoru: string, yerelKlasor: string, ayar: EsitlemeAyar
   return sonuc
 }
 
+// F1-20b: bolumuOku'nun bozuk saydığı yerel dosyalar yeniden okunur. Dosya okunamıyorsa (kodu olan hata) ya da bu kez
+// geçerli bir kayıt olarak okunuyorsa sorun dosyanın içeriği değil okumadır: hata kodu döner. Hepsi okunup içerikleri
+// geçersizse (ağdaki dosya da bozuk demektir; yerel kopya ağdakinin aynısıdır) null döner.
+async function yerelOkumaHatasi(yerelKlasor: string, bozuklar: string[]): Promise<string | null> {
+  for (const ad of bozuklar) {
+    let metin: string
+    try {
+      metin = await readFile(join(yerelKlasor, ad), 'utf8')
+    } catch (e) {
+      return (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
+    }
+    if (kayitIceriginiCoz(ad, metin) !== null) return 'GECICI_OKUMA_HATASI'
+  }
+  return null
+}
+
 export interface YerelBolumOkumaSonucu extends BolumOkumaSonucu {
   esitleme: EsitlemeSonucu | null // yerel kopya kullanılamadıysa null
   yerelKopyaHatasi?: string // F1-20a: yerel kopya yazılamadı ya da okunamadı; bölüm doğrudan ağdan okundu (hata kodu)
@@ -126,8 +142,8 @@ export interface YerelBolumOkumaSonucu extends BolumOkumaSonucu {
 
 // Bölümü yerel kopya üzerinden okur: önce eşitler (yalnızca o bölümün dosyaları), sonra yerel klasörden okur.
 // Ağdan okunamayan dosyalar bölümün bozuk dosyalarına eklenir (F1-16). Aynı yerel klasörün okumaları sırayla çalışır.
-// Yerel diskte bir işlem başarısız olursa (ör. disk dolu) hata vermez: bölüm doğrudan ağdan okunur. Ağ klasörü
-// okunamıyorsa hata fırlatılır.
+// Yerel diskte bir işlem başarısız olursa (ör. disk dolu) ya da yerel bir kayıt dosyası okunamazsa (F1-20b) hata
+// vermez: bölüm doğrudan ağdan okunur. Ağ klasörü okunamıyorsa hata fırlatılır.
 export function bolumuYereldenOku(agKlasoru: string, yerelKlasor: string, bolum: string): Promise<YerelBolumOkumaSonucu> {
   return sirayla(yerelKlasor, async () => {
     let esitleme: EsitlemeSonucu
@@ -139,6 +155,10 @@ export function bolumuYereldenOku(agKlasoru: string, yerelKlasor: string, bolum:
       if (!(e instanceof YerelKopyaHatasi)) throw e
       return { ...(await bolumuOku(agKlasoru, bolum)), esitleme: null, yerelKopyaHatasi: e.kod }
     }
+    // F1-20b: Yerelde bozuk görünen dosyalardan biri aslında okunamadıysa (ör. başka bir program o an kilitledi) kayıt
+    // bozuk sayılmaz; bölüm doğrudan ağdan okunur. Ağdaki dosya da okunamazsa F1-16 kuralı geçerlidir.
+    const okumaHatasi = await yerelOkumaHatasi(yerelKlasor, s.bozuklar)
+    if (okumaHatasi !== null) return { ...(await bolumuOku(agKlasoru, bolum)), esitleme, yerelKopyaHatasi: okumaHatasi }
     const bozuklar = [...new Set([...s.bozuklar, ...esitleme.agdanOkunamayanlar])].sort()
     return { ...s, bozuklar, bozukDosyaVar: bozuklar.length > 0, esitleme }
   })
