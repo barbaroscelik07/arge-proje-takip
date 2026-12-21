@@ -1,0 +1,261 @@
+// F2-12: Proje kartının Bilgiler sekmesindeki 8 bölüm ve alanları (TASARIM.md "Proje kartı sekmeleri"; alanlar tasarım
+// sayfasındaki "Proje kartı · Bilgiler" ekranından). Bölümler şablonda tanımlıdır ve yeni projeye kopyalanır.
+// Bölüm–dosya eşleşmesi (YOL_HARITASI F2-12): Genel Proje Bilgileri, Proje Sorumluları ve Proje Durumu → genel;
+// Referans → referans; Patent → patent; DMF/CEP → dmf_cep; GRLS → grls; Formülasyon ve Üretim → formulasyon.
+// Yalnızca ürün adı zorunludur. Değer listeleri yalnızca tasarımda yazılı olanlardır: proje durumu ve öncelik
+// (TASARIM.md "Proje durumları, öncelik ve menü"); öteki alanlar ve sütunlar serbest metin ya da tarihtir.
+
+// Alan türleri: metin; tarih; kisi (kişi adı; kişi listesinden önerilir, F2-14); proje (ana proje); proje_durumu ve
+// oncelik (TASARIM'daki listeler); aciklama (Proje Durumu kutuları: güncel metin, tarih ve önceki haller, F2-13).
+export type BilgiAlanTuru = 'metin' | 'tarih' | 'kisi' | 'proje' | 'proje_durumu' | 'oncelik' | 'aciklama'
+// Sütun türleri: metin; tarih; var_yok_belge (DMF ve CEP: Var/Yok ve belge/versiyon no); tedarikten (Tedarik
+// sekmesinden okunarak gösterilir, girilmez: referans ürünün sipariş durumu).
+export type BilgiSutunTuru = 'metin' | 'tarih' | 'var_yok_belge' | 'tedarikten'
+
+export const BILGI_DOSYALARI = ['genel', 'referans', 'patent', 'dmf_cep', 'grls', 'formulasyon'] as const
+export type BilgiDosyasi = (typeof BILGI_DOSYALARI)[number]
+
+export interface SablonAlani {
+  kimlik: string
+  ad: string
+  tur: BilgiAlanTuru
+  zorunlu?: true
+}
+
+export interface SablonSutunu {
+  kimlik: string
+  ad: string
+  tur: BilgiSutunTuru
+}
+
+export interface SablonTablosu {
+  kimlik: string
+  ad: string
+  sutunlar: SablonSutunu[]
+}
+
+export interface SablonBilgiBolumu {
+  kimlik: string
+  ad: string
+  dosya: BilgiDosyasi
+  alanlar: SablonAlani[]
+  tablolar: SablonTablosu[]
+}
+
+const alan = (kimlik: string, ad: string, tur: BilgiAlanTuru = 'metin', zorunlu = false): SablonAlani => (zorunlu ? { kimlik, ad, tur, zorunlu: true } : { kimlik, ad, tur })
+const sutun = (kimlik: string, ad: string, tur: BilgiSutunTuru = 'metin'): SablonSutunu => ({ kimlik, ad, tur })
+
+export const VARSAYILAN_BILGI_BOLUMLERI: SablonBilgiBolumu[] = [
+  {
+    kimlik: 'genel',
+    ad: 'Genel Proje Bilgileri',
+    dosya: 'genel',
+    alanlar: [
+      alan('urun_adi', 'Ürün adı', 'metin', true),
+      alan('proje_kodu', 'Proje kodu'),
+      alan('doz', 'Doz'),
+      alan('farmasotik_form', 'Farmasötik form'),
+      alan('baslangic_tarihi', 'Proje başlangıç tarihi', 'tarih'),
+      alan('hedef_bitis_tarihi', 'Hedef bitiş tarihi', 'tarih'),
+      alan('durum', 'Durum', 'proje_durumu'),
+      alan('oncelik', 'Öncelik', 'oncelik'),
+      alan('ana_proje', 'Ana proje', 'proje')
+    ],
+    tablolar: []
+  },
+  {
+    kimlik: 'sorumlular',
+    ad: 'Proje Sorumluları',
+    dosya: 'genel',
+    alanlar: [alan('formulasyon_sorumlusu', 'Formülasyon sorumlusu', 'kisi'), alan('analitik_sorumlusu', 'Analitik sorumlusu', 'kisi'), alan('analist', 'Analist', 'kisi')],
+    tablolar: []
+  },
+  {
+    kimlik: 'referans',
+    ad: 'Referans Ürün Bilgileri',
+    dosya: 'referans',
+    alanlar: [],
+    tablolar: [
+      {
+        kimlik: 'referans_urunler',
+        ad: 'Referans ürünler',
+        sutunlar: [sutun('referans_urun', 'Referans ürün'), sutun('doz_form', 'Doz / form'), sutun('siparis_durumu', "Sipariş durumu (Tedarik'ten)", 'tedarikten'), sutun('aciklama', 'Açıklama')]
+      }
+    ]
+  },
+  {
+    kimlik: 'patent',
+    ad: 'Patent Bilgileri',
+    dosya: 'patent',
+    alanlar: [],
+    tablolar: [
+      {
+        kimlik: 'patentler',
+        ad: 'Patentler',
+        sutunlar: [sutun('patent_turu', 'Patent türü'), sutun('patent_no', 'Patent no'), sutun('talep_tarihi', 'Talep tarihi', 'tarih'), sutun('cevaplanma_tarihi', 'Cevaplanma tarihi', 'tarih'), sutun('inceleme_durumu', 'İnceleme durumu')]
+      }
+    ]
+  },
+  {
+    kimlik: 'dmf_cep',
+    ad: 'DMF / CEP Bilgileri',
+    dosya: 'dmf_cep',
+    alanlar: [],
+    tablolar: [
+      {
+        kimlik: 'ureticiler',
+        ad: 'Üreticiler',
+        sutunlar: [sutun('uretici', 'Üretici'), sutun('dmf', 'DMF', 'var_yok_belge'), sutun('cep', 'CEP', 'var_yok_belge'), sutun('gelis_tarihi', 'Geliş tarihi', 'tarih'), sutun('degerlendirme', 'Değerlendirme')]
+      }
+    ]
+  },
+  {
+    kimlik: 'grls',
+    ad: 'GRLS ve Alternatif Kaynaklar',
+    dosya: 'grls',
+    alanlar: [],
+    tablolar: [
+      {
+        kimlik: 'alternatif_kaynaklar',
+        ad: 'Alternatif kaynaklar',
+        sutunlar: [sutun('api_ureticisi', 'API üreticisi'), sutun('mensei', 'Menşei'), sutun('ilgili_urun', 'İlgili ürün'), sutun('kaynak', 'Kaynak'), sutun('durum_aciklama', 'Durum / açıklama')]
+      }
+    ]
+  },
+  {
+    kimlik: 'formulasyon',
+    ad: 'Formülasyon ve Üretim',
+    dosya: 'formulasyon',
+    alanlar: [alan('uretim_yontemi', 'Üretim yöntemi'), alan('uretim_formati', 'Üretim formatı')],
+    tablolar: [{ kimlik: 'birim_formul', ad: 'Birim formül', sutunlar: [sutun('madde', 'Madde'), sutun('miktar', 'Miktar / tablet'), sutun('islev', 'İşlev')] }]
+  },
+  {
+    kimlik: 'durum',
+    ad: 'Proje Durumu ve Açıklamalar',
+    dosya: 'genel',
+    alanlar: [alan('formulasyon_aciklamasi', 'Formülasyon', 'aciklama'), alan('analitik_aciklamasi', 'Analitik', 'aciklama')],
+    tablolar: []
+  }
+]
+
+// ---- Projedeki hali (proje dosyalarının verisi) ----
+// Bir dosyanın verisi: { bilgiBolumleri: { <bölüm kimliği>: ProjeBilgiBolumu } }. Bölümler, alanlar, sütunlar ve satırlar
+// kimliklerine göre nesne olarak tutulur, sıraları ayrı listelerdedir: böylece iki kişinin farklı alanlardaki
+// değişiklikleri birleştirmede (F1-08) ayrı alanlar olarak görülür.
+
+export interface ProjeBilgiAlani {
+  ad: string
+  tur: BilgiAlanTuru
+  zorunlu?: true
+  sablondan: boolean // false: kullanıcının bu projeye eklediği alan ("Bu projeye özel")
+  deger: unknown // boş alan: null
+  gecmis?: unknown[] // yalnızca aciklama türünde: önceki haller (F2-13)
+}
+
+export interface ProjeBilgiSutunu {
+  ad: string
+  tur: BilgiSutunTuru
+  sablondan: boolean
+}
+
+export interface ProjeBilgiTablosu {
+  ad: string
+  sablondan: boolean
+  sutunSirasi: string[]
+  sutunlar: Record<string, ProjeBilgiSutunu>
+  satirSirasi: string[]
+  satirlar: Record<string, Record<string, unknown>> // satır kimliği → sütun kimliği → değer
+}
+
+export interface ProjeBilgiBolumu {
+  ad: string
+  sira: number // Bilgiler sekmesindeki sırası (dosyalar arası)
+  sablondan: boolean
+  alanSirasi: string[]
+  alanlar: Record<string, ProjeBilgiAlani>
+  tabloSirasi: string[]
+  tablolar: Record<string, ProjeBilgiTablosu>
+}
+
+export interface BilgiDosyasiVerisi {
+  bilgiBolumleri: Record<string, ProjeBilgiBolumu>
+}
+
+// Şablonun bölümlerinden yeni projenin dosya verilerini üretir (değerler boş, tablolar satırsız).
+export function yeniProjeBilgiVerileri(bolumler: SablonBilgiBolumu[]): Record<BilgiDosyasi, BilgiDosyasiVerisi> {
+  const veriler = Object.fromEntries(BILGI_DOSYALARI.map((d) => [d, { bilgiBolumleri: {} }])) as Record<BilgiDosyasi, BilgiDosyasiVerisi>
+  bolumler.forEach((b, i) => {
+    veriler[b.dosya].bilgiBolumleri[b.kimlik] = {
+      ad: b.ad,
+      sira: i + 1,
+      sablondan: true,
+      alanSirasi: b.alanlar.map((a) => a.kimlik),
+      alanlar: Object.fromEntries(
+        b.alanlar.map((a) => [a.kimlik, { ad: a.ad, tur: a.tur, ...(a.zorunlu ? { zorunlu: true as const } : {}), sablondan: true, deger: null, ...(a.tur === 'aciklama' ? { gecmis: [] } : {}) }])
+      ),
+      tabloSirasi: b.tablolar.map((t) => t.kimlik),
+      tablolar: Object.fromEntries(
+        b.tablolar.map((t) => [
+          t.kimlik,
+          {
+            ad: t.ad,
+            sablondan: true,
+            sutunSirasi: t.sutunlar.map((s) => s.kimlik),
+            sutunlar: Object.fromEntries(t.sutunlar.map((s) => [s.kimlik, { ad: s.ad, tur: s.tur, sablondan: true }])),
+            satirSirasi: [],
+            satirlar: {}
+          }
+        ])
+      )
+    }
+  })
+  return veriler
+}
+
+// Okuma için sıralı görünüm.
+export interface BilgiBolumuGorunumu {
+  kimlik: string
+  ad: string
+  dosya: string
+  sira: number
+  sablondan: boolean
+  alanlar: (ProjeBilgiAlani & { kimlik: string })[]
+  tablolar: (Omit<ProjeBilgiTablosu, 'sutunlar' | 'satirlar'> & { kimlik: string; sutunlar: (ProjeBilgiSutunu & { kimlik: string })[]; satirlar: (Record<string, unknown> & { kimlik: string })[] })[]
+}
+
+const nesneMi = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+// Proje dosyalarının verilerinden Bilgiler bölümlerini sırasıyla döndürür. Biçime uymayan bölümler atlanır; sıra
+// listesinde olmayan alan, sütun ya da satır sona eklenir.
+export function bilgiBolumleriniOku(dosyaVerileri: Partial<Record<string, unknown>>): BilgiBolumuGorunumu[] {
+  const sonuc: BilgiBolumuGorunumu[] = []
+  const sirali = <T>(sira: unknown, nesne: Record<string, T>): [string, T][] => {
+    const liste = Array.isArray(sira) ? sira.filter((k): k is string => typeof k === 'string' && k in nesne) : []
+    return [...liste, ...Object.keys(nesne).filter((k) => !liste.includes(k))].map((k) => [k, nesne[k]])
+  }
+  for (const [dosya, veri] of Object.entries(dosyaVerileri)) {
+    if (!nesneMi(veri) || !nesneMi(veri.bilgiBolumleri)) continue
+    for (const [kimlik, b] of Object.entries(veri.bilgiBolumleri)) {
+      if (!nesneMi(b) || typeof b.ad !== 'string') continue
+      const bolum = b as unknown as ProjeBilgiBolumu
+      sonuc.push({
+        kimlik,
+        ad: bolum.ad,
+        dosya,
+        sira: typeof bolum.sira === 'number' ? bolum.sira : Number.MAX_SAFE_INTEGER,
+        sablondan: bolum.sablondan === true,
+        alanlar: sirali(bolum.alanSirasi, nesneMi(bolum.alanlar) ? bolum.alanlar : {}).map(([k, a]) => ({ kimlik: k, ...a })),
+        tablolar: sirali(bolum.tabloSirasi, nesneMi(bolum.tablolar) ? bolum.tablolar : {}).map(([k, t]) => ({
+          kimlik: k,
+          ad: t.ad,
+          sablondan: t.sablondan,
+          sutunSirasi: t.sutunSirasi,
+          satirSirasi: t.satirSirasi,
+          sutunlar: sirali(t.sutunSirasi, nesneMi(t.sutunlar) ? t.sutunlar : {}).map(([sk, s]) => ({ kimlik: sk, ...s })),
+          satirlar: sirali(t.satirSirasi, nesneMi(t.satirlar) ? t.satirlar : {}).map(([rk, r]) => ({ kimlik: rk, ...r }))
+        }))
+      })
+    }
+  }
+  return sonuc.sort((a, b) => a.sira - b.sira || (a.kimlik < b.kimlik ? -1 : 1))
+}

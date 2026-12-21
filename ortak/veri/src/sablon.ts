@@ -4,12 +4,14 @@ import { bakimDenetimi, type BakimAyari, type BakimModu } from './bakimModu'
 import { bolumuOku } from './bolumOkuma'
 import { kayitAdiCoz, VERI_SEMA_SURUMU } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
+import { VARSAYILAN_BILGI_BOLUMLERI, type SablonBilgiBolumu } from './bilgiBolumleri'
 
 // F1-25: Varsayılan şablon v1 (TASARIM.md "32 varsayılan görev (şablon v1)" ve "9 görev grubu"). Şablonlar
 // sistem\sablonlar\ altında, her sürüm ayrı bir bölüm olarak (sablon_v1, sablon_v2 …) kilitsiz yöntemle tutulur
 // (TASARIM'daki klasör ağacında "sablon_v1.json" diye geçer; uzantı .dat). Yeni projeler her zaman son sürümü kullanır
-// ("Şablon kuralları"). Bu adımda şablon yalnızca 9 grup ve 32 görevi taşır; Bilgiler bölümleri, alanlar, öncüller ve
-// varsayılan süreler şablona sonraki fazlarda eklenir.
+// ("Şablon kuralları"). F2-12: şablon Bilgiler sekmesinin 8 bölümünü ve alanlarını da taşır (bilgiBolumleri.ts). Henüz
+// gerçek veri yazılmadığı için şablon v1 yerinde değişti; şema sürümü artmadı (KARARLAR.md 21.12.2026 16:26). Öncüller
+// ve varsayılan süreler şablona sonraki adımlarda eklenir.
 
 export interface SablonGrubu {
   no: number
@@ -27,6 +29,7 @@ export interface Sablon {
   surum: number
   gruplar: SablonGrubu[]
   gorevler: SablonGorevi[] // grup sırasını izler
+  bilgiler: SablonBilgiBolumu[] // F2-12: Bilgiler sekmesinin bölümleri, sırasıyla
 }
 
 export const SABLON_KLASORU = 'sablonlar'
@@ -83,7 +86,8 @@ const GRUPLAR: SablonGrubu[] = [
 export const VARSAYILAN_SABLON_V1: Sablon = {
   surum: 1,
   gruplar: GRUPLAR,
-  gorevler: GRUPLAR.flatMap((g) => g.gorevler.map((no) => ({ no, ad: GOREV_ADLARI[no], grup: g.no })))
+  gorevler: GRUPLAR.flatMap((g) => g.gorevler.map((no) => ({ no, ad: GOREV_ADLARI[no], grup: g.no }))),
+  bilgiler: VARSAYILAN_BILGI_BOLUMLERI
 }
 
 export function sablonGecerli(v: unknown): v is Sablon {
@@ -94,7 +98,9 @@ export function sablonGecerli(v: unknown): v is Sablon {
     Number.isSafeInteger(s.surum) &&
     Array.isArray(s.gruplar) &&
     Array.isArray(s.gorevler) &&
-    s.gorevler.every((g) => typeof g?.no === 'number' && typeof g?.ad === 'string' && typeof g?.grup === 'number')
+    s.gorevler.every((g) => typeof g?.no === 'number' && typeof g?.ad === 'string' && typeof g?.grup === 'number') &&
+    Array.isArray(s.bilgiler) &&
+    s.bilgiler.every((b) => typeof b?.kimlik === 'string' && typeof b?.ad === 'string' && typeof b?.dosya === 'string' && Array.isArray(b?.alanlar) && Array.isArray(b?.tablolar))
   )
 }
 

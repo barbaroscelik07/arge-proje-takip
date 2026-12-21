@@ -4,12 +4,15 @@ import { join } from 'node:path'
 import { VERI_SEMA_SURUMU } from './kayitDosyasi'
 import { kayitYaz } from './kayitYazma'
 import { projeKimligi, siradakiProjeNumarasi, type NumaraKaynagi } from './projeNumarasi'
+import { BILGI_DOSYALARI, yeniProjeBilgiVerileri } from './bilgiBolumleri'
 import { sonSablonuOku, VARSAYILAN_SABLON_V1, type Sablon } from './sablon'
 
 // F1-18: Yeni proje. projeler\P-<no>\ klasörü, dokumanlar\ alt klasörü ve her bölümün ilk kaydı (n=1, dayanaksız)
 // oluşturulur (TASARIM.md "Klasör yapısı"). Kilit kullanılmaz: proje klasörü recursive olmayan mkdir ile oluşturulur;
 // klasör zaten varsa (başka bir yazar aynı numarayı almışsa) o klasöre hiçbir şey yazılmaz, bir sonraki numara denenir.
 // F1-18a: Numara, proje numarası kuralına göre (projeNumarasi.ts) bulunur; okunamayan kaynak varsa proje oluşturulmaz.
+// F2-12: Bilgiler bölümlerinin dosyalarına (genel, referans, patent, dmf_cep, grls, formulasyon) şablonun Bilgiler
+// bölümleri boş değerlerle kopyalanır.
 // F1-25: gorevler bölümünün ilk kaydına en son şablonun grupları ve görevleri kopyalanır (sistem\sablonlar\). Şablon
 // henüz kurulmamışsa varsayılan şablon v1 kullanılır. Şablon klasörü ya da en son sürüm okunamazsa proje oluşturulmaz.
 export const PROJE_BOLUMLERI = ['genel', 'etkin_madde', 'referans', 'patent', 'dmf_cep', 'grls', 'formulasyon', 'tedarik', 'gorevler'] as const
@@ -43,18 +46,21 @@ export function projeGorevleri(sablon: Sablon): ProjeGorevleriVerisi {
 export async function yeniProjeOlustur(kok: string, ayar: YeniProjeAyarlari = {}): Promise<YeniProjeSonucu> {
   const bakim = await bakimDenetimi(ayar)
   if (bakim !== null) return bakim
-  let gorevler: unknown = ayar.veriler?.gorevler
-  if (gorevler === undefined) {
-    let sablon: Sablon | null
+  // F1-25 / F2-12: Görevler ve Bilgiler bölümleri en son şablondan kopyalanır. Bir bölümün verisi ayar.veriler ile
+  // verilirse şablon o bölüm için kullanılmaz.
+  let sablon: Sablon = VARSAYILAN_SABLON_V1
+  const sablonGerekli = ayar.veriler?.gorevler === undefined || BILGI_DOSYALARI.some((d) => ayar.veriler?.[d] === undefined)
+  if (sablonGerekli) {
     try {
-      sablon = await sonSablonuOku(kok)
+      sablon = (await sonSablonuOku(kok)) ?? VARSAYILAN_SABLON_V1
     } catch (e) {
       const kod = (e as { code?: string }).code
       if (kod === undefined) throw e
       return { durum: 'okunamadı', kaynaklar: [{ kaynak: 'sablon', hata: kod }] }
     }
-    gorevler = projeGorevleri(sablon ?? VARSAYILAN_SABLON_V1)
   }
+  const sablonVerileri: Partial<Record<ProjeBolumu, unknown>> = { gorevler: projeGorevleri(sablon), ...yeniProjeBilgiVerileri(sablon.bilgiler) }
+  const ilkVeri = (bolum: ProjeBolumu): unknown => ayar.veriler?.[bolum] ?? sablonVerileri[bolum] ?? {}
   const projelerKlasoru = join(kok, 'projeler')
   const denemeSayisi = ayar.denemeSayisi ?? PROJE_NUMARASI_DENEME_SAYISI
   let ilk = await siradakiProjeNumarasi(kok)
@@ -83,7 +89,7 @@ export async function yeniProjeOlustur(kok: string, ayar: YeniProjeAyarlari = {}
         n: 1,
         dayanak: [],
         tarih,
-        veri: bolum === 'gorevler' ? gorevler : (ayar.veriler?.[bolum] ?? {}),
+        veri: ilkVeri(bolum),
         degisenAlanlar: []
       })
     }
