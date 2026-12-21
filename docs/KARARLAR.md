@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 08:40 (Mimar, DEN-65 üzerine)
+
+- `ozetler\` klasörünü F1-19 oluşturur: F1-19, F1-17'deki klasör yapısı işlevinin listesine `ozetler\`'i ekler (TASARIM.md "Klasör yapısı" ile uyum). Bu bir açıklamadır; F1-19'un içeriği ve "Bitti" koşulu değişmez. F1-17'nin satırı tamamlanmış olarak kalır.
+- Silinen projenin numarasının yeniden kullanılıp kullanılmayacağı tasarımda yok. Baş tasarımcıya MIM-21 ile soruldu; çöp kutusuna taşıma adımından önce cevap gerekiyor.
+- Eski derleme çıktılarını silme iş akışının (F1-13b) zamanlanmış ilk çalışması (21.12.2026 06:17) görünmedi. Mimar iş akışını elle başlattı (08:36); çalışma başarılı, Actions'ta 52 çıktının hepsi silindi (0 kaldı). Zamanlanmış çalışmanın neden görünmediği doğrulanmadı.
+
 ## 20.12.2026 18:38 (Mimar, DEN-56 sapması; Barbaros onayladı)
 
 - Derleme çıktısı kotası doldu. İki yeni adım eklendi (KP):

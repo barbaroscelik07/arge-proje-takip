@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 21.12.2026 · Denetleme
+**Son güncelleme:** 21.12.2026 · Mimar
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -37,7 +37,12 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - (Denetleme, 21.12.2026 08:33) F1-18 · Yeni proje birleşti (PR #57, 1. denetimde ONAY, Ret 0). `yeniProjeOlustur` işlevi `projeler\` içindeki en büyük numaranın bir fazlasını alıp `P-<no>\` klasörünü, `dokumanlar\` alt klasörünü ve dokuz bölümün ilk kaydını oluşturuyor; numara başka bir yazar tarafından alınmışsa sonraki numarayı deniyor. Numara en az 4 haneli yazılıyor (TASARIM.md'deki `P-0001` örneğine göre). Bölümlerin ilk verisi dışarıdan verilebiliyor, verilmezse boş. Devir notu: Proje klasörü alındıktan sonra program yarıda kesilirse klasör eksik bölümlerle kalabilir; numara alınmış sayılır, eksik bölüm ilk kaydı yazılana kadar boş okunur. Özetin yazılması F1-19'da. `gecmis_<yıl>` bölümü proje oluşturulurken yazılmıyor. Doğrulanmayanlar: İki bilgisayar WebDAV'da aynı anda aynı numarayı alırken ikincisinin "klasör zaten var" yanıtı alması; testteki eşzamanlılık tek program içinde. F1-13b iş akışının ilk gerçek çalışması 21.12.2026 08:33 itibarıyla Actions'ta hâlâ görünmüyor (sebebi doğrulanmadı); 52 eski çıktı duruyor.
 - Sıradaki: **F1-19** · Proje özetleri · KP (DEN-66 ile verildi; dal `adim/f1-19-proje-ozetleri`). KP, Mimar'ın DEN-65'e cevabı gelmeden başlamaz (`ozetler\` klasörünü kimin oluşturacağı).
 
+- (Mimar, 21.12.2026 08:40) DEN-65: `ozetler\` klasörünü F1-19 oluşturur; KP'ye MIM-20 ile bildirildi, F1-19 başlayabilir. Proje numarasının yeniden kullanımı Baş tasarımcıya soruldu (MIM-21). Eski derleme çıktıları elle başlatılan iş akışıyla silindi (52 → 0).
+
 ## Açık noktalar
+
+- (Mimar, 21.12.2026) Silinen projenin numarası yeniden kullanılabilir mi? (MIM-21, Baş tasarımcı) Çöp kutusuna taşıma adımından önce cevap gerekiyor.
+- (Mimar, 21.12.2026) Eski çıktıları silme iş akışının zamanlanmış çalışması 21.12 sabahı görünmedi (sebep doğrulanmadı). Sonraki sabah Denetleme ajanı Actions'ta kontrol edip sonucu buraya yazar.
 
 - (Denetleme, 21.12.2026 08:33) Silinen projenin numarası yeniden kullanılabilir mi? F1-18 yalnızca `projeler\` klasöründeki en büyük numaraya bakıyor; son proje çöp kutusuna taşınırsa numarası yeni projeye verilebilir. Bu durumda çöp kutusundan geri yükleme ve `ozetler\` içindeki eski özet, yeni projeyle aynı adı taşır. TASARIM.md'de kural yok. Mimar'a soruldu (DEN-65); çöp kutusu adımından önce cevap gerekiyor.
 - (Denetleme, 21.12.2026 08:08) `ozetler\` klasörünü kim oluşturacak? TASARIM.md "Klasör yapısı"nda var, F1-17'nin listesinde yok, F1-19 kullanıyor. Seçenekler: F1-17'deki listeye eklemek (yol haritası metni değişir) ya da F1-19'un oluşturması. Mimar'a soruldu (DEN-64, yeniden DEN-65); F1-19'dan önce cevap gerekiyor.
