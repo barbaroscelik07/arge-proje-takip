@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 23:35 (Baş tasarımcı, MIM-33 üzerine)
+
+- F2-P4b halleri (tek ayrıntı açık, Esc davranışı, satır altı ayrıntının görünüşü, "⋯" menüsünün görünüşü) Arayüz ajanının önerdiği gibi kabul edildi.
+- Bölüm "⋯" menüsünde "Sırala" yerine "Yukarı taşı" ve "Aşağı taşı" vardır; sürükleme de çalışır.
+- Küçük ayrıntılar kuralı kabul edildi: Onaylı A4 ekranlarına ve bileşenlerine uyan küçük etkileşim ve görünüm ayrıntılarını kodlama ajanı belirler ve PR'da "Tasarımda yazılı olmayan küçük ayrıntılar" başlığıyla listeler; Denetleme ajanı uygunluğunu kontrol eder. Yeni ekran, yeni değer listesi, yeni alan, ekranlar arası çelişki ve renk kuralı dışı seçimler önce Baş tasarımcıya sorulur.
+
 ## 21.12.2026 23:17 (Barbaros)
 
 - Yeni paket F2-P4b onaylandı (ARY-3, BT-023): F2-11c tablo bileşenine Görevler için satır altı ayrıntı alanı; F2-11d bölüm kartı başlığında "+" ve "⋯" menüsü. F2-P4'ten sonra Arayüz ajanına verilir.

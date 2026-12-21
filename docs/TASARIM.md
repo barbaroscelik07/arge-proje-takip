@@ -170,7 +170,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Bilgiler / Etkin Madde / Ted
 **Bilgiler sekmesi**
 - Solda bölüm listesi, sağda bölüm kartları vardır. Listeden bir bölüm seçilince sayfa kayar ve o bölüm ekranın **ortasına** gelir (en alttaki bölümler sayfa sonu yüzünden tam ortaya gelmeyebilir). Seçili bölüm listede vurgulanır.
 - Bir değere tıklanınca yerinde düzenlenir. Yalnızca ürün adı zorunludur.
-- Her bölümün başlığında "+" (alan ya da satır ekle) ve "⋯" (yeniden adlandır, sırala, sil) düğmeleri vardır. Kullanıcının eklediği alanlarda "Bu projeye özel" etiketi görünür. "+ Bölüm ekle" ile yeni bölüm açılır.
+- Her bölümün başlığında "+" (alan ya da satır ekle) ve "⋯" (Yeniden adlandır, Yukarı taşı, Aşağı taşı, Sil) düğmeleri vardır. Sıra sürükleyerek de değiştirilebilir; "Yukarı/Aşağı taşı" klavyeyle kullanım içindir (21.12.2026, MIM-33). Kullanıcının eklediği alanlarda "Bu projeye özel" etiketi görünür. "+ Bölüm ekle" ile yeni bölüm açılır.
 - Bu sekmedeki bölümler: Genel Proje Bilgileri; Proje Sorumluları; Referans Ürün Bilgileri; Patent Bilgileri; DMF / CEP Bilgileri; GRLS ve Alternatif Kaynaklar; Formülasyon ve Üretim; Proje Durumu ve Açıklamalar. Etkin madde ve API menşei/lot bilgileri Etkin Madde sekmesinde, malzeme siparişleri Tedarik sekmesinde, dosyalar Dokümanlar sekmesindedir.
 - **Proje Sorumluları:** Formülasyon sorumlusu, Analitik sorumlusu, Analist. "Proje sorumlusu" alanı yoktur.
 - **Referans Ürün:** Ürünün kendi bilgileri (ad, doz/form, açıklama) burada girilir. Sipariş bilgileri Tedarik sekmesinde girilir; sipariş durumu burada okunarak gösterilir.
