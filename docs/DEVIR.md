@@ -64,7 +64,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Denetleme, 21.12.2026; PR #70, DEN-91) Tablo hücresindeki sıradan bir düğme Enter ya da Boşluk ile çalışmıyor (F2-09'dan geliyor; tuşu tablo kullanıyor); ayrıntılı tabloda Enter ayrıca ayrıntıyı açıp kapatıyor. `IslemMenusu` etkilenmiyor. Hücresinde düğme ya da bağlantı olan bir tablo yapılmadan önce düzeltilmesi gerekir; karar Mimar'da.
+- (Mimar, 21.12.2026) Paralel paket: F2-P4c (F2-11e, ARY) F2-P5 (KP) ile aynı anda yürüyor. F2-P4c'yi birleştiren Denetleme ajanı sıradaki paketi vermez; sıra F2-P5'in denetiminde verilir.
+
 - (Mimar, 21.12.2026; ARY-5 → BT-024 → MIM-34) F2-P4b soruları cevaplandı (1–3 uygun; "Sırala" yerine "Yukarı taşı/Aşağı taşı"). F2-11d ve F2-35 metin değişikliği Barbaros onaylı (23:32). Küçük ayrıntılar kuralı ajan dosyalarına ve DENETIM A8'e yazıldı.
 
 - (Mimar, 21.12.2026) "Önce sor" kuralı ve Denetleme'de BEKLET kararı eklendi (KARARLAR.md 22:09). Çalışan ajan sohbetleri bunu oturum başında okur; F2-P4'ü yapan Arayüz ajanına MIM-30 ile bildirildi.

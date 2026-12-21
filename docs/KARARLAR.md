@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 23:44 (Barbaros; Mimar uyguladı)
+
+- Yeni paket F2-P4c onaylandı (DEN-91): F2-11e, tablo hücresindeki düğme ve bağlantıların Enter ve Boşluk ile çalışması. Arayüz ajanına MIM-35 ile doğrudan verildi; Kullanıcı programı ajanının F2-P5'iyle paralel yürür (farklı klasörler). Denetleme ajanı bu paketi birleştirince sıradaki paketi vermez; sıra F2-P5'in denetiminde ilerler.
+
 ## 21.12.2026 23:32 (Barbaros)
 
 - F2-11d ve F2-35'in yeni metni onaylandı: "⋯" menüsü Yeniden adlandır, Yukarı taşı, Aşağı taşı, Sil (BT-024).
