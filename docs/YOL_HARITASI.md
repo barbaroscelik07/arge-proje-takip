@@ -96,7 +96,7 @@ Giriş notu:
 
 **Paket F1-P1** · KP · Kritik · Ret 1 · Bekleyen kayıtlar: F1-21 (paket akışından önce tek adım olarak başladı; PR başlığı `F1-21 · …` olabilir)
 
-- [~] **F1-21** · KP · PR #62 · Bekleyen kayıtlar: Ağa yazma başarısız olursa kayıt yerel `bekleyen\` klasörüne yazılır. Bağlantı gelince aynı kurallarla (yeni ad, dayanak, çakışma kontrolü) ağa yazılır, sonra yerelden silinir. Özetin güncel okunması (F1-19a) sırasında yeni özet ağa yazılamazsa eldeki özet "güncel değil" işaretiyle döner; okuma hata vermez. — *Bitti:* Testte ağ yazması bilerek başarısız yapılıyor; kayıt bekliyor ve sonra kayıpsız ağa geçiyor. Ağ yazması başarısızken özet okuması "güncel değil" işaretli özeti döndürüyor. (21.12.2026 eklendi; Barbaros onayı.)
+- [d] **F1-21** · KP · PR #62 · Bekleyen kayıtlar: Ağa yazma başarısız olursa kayıt yerel `bekleyen\` klasörüne yazılır. Bağlantı gelince aynı kurallarla (yeni ad, dayanak, çakışma kontrolü) ağa yazılır, sonra yerelden silinir. Özetin güncel okunması (F1-19a) sırasında yeni özet ağa yazılamazsa eldeki özet "güncel değil" işaretiyle döner; okuma hata vermez. — *Bitti:* Testte ağ yazması bilerek başarısız yapılıyor; kayıt bekliyor ve sonra kayıpsız ağa geçiyor. Ağ yazması başarısızken özet okuması "güncel değil" işaretli özeti döndürüyor. (21.12.2026 eklendi; Barbaros onayı.)
 
 **Paket F1-P2** · KP · Kritik · Ret 0 · Okuma sırası ve bakım modu: F1-20a, F1-22
 
