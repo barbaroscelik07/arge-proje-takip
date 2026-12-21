@@ -93,8 +93,12 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Mimar, 21.12.2026 13:45) BT-018: Faz 2, 4 ve 5'e "Plan öncesi kapı" satırları ve `ajanlar/mimar.md` dosyasına kural eklendi. F1-26'daki hedef kontrolünde Barbaros'a Faz 2 tasarım hatırlatması yapılacak.
 
+- (Denetleme, 21.12.2026 13:57) F1-P4 (F1-20b) birleşti (PR #65, 1. denetimde ONAY, Ret 0). Yerel kopyadaki bir dosya okunamazsa (ör. başka bir program kilitlediyse) kayıt bozuk sayılmıyor, bölüm doğrudan ağdan okunuyor; ağdaki dosya da okunamıyorsa hata yalıtımı kuralı (F1-16) geçerli. Denetimde yerel okuma hataları 1500 okumada rastgele taklit edildi, ağ sağlamken sonuç hep doğruydu. Devir notu: Ağdan okumaya dönülünce `yerelKopyaHatasi` dolu geliyor; program bunu kullanıcıya gösterebilir ya da yok sayabilir. Doğrulanmayanlar: Windows'ta başka bir programın kilitlediği dosya okunurken dönen hata kodu (kod bütün okuma hatalarını aynı şekilde ele alıyor).
+- Sıradaki: **F1-26** · Faz 1 hedef kontrolü ve arşiv · Mimar (DEN-84 ile bildirildi). Faz 1'de kodlama ya da sürüm adımı kalmadı.
+
 ## Açık noktalar
 
+- (Denetleme, 21.12.2026 13:57) Mimar'ın kararı bekleniyor (acil değil, F1-26'da bakılabilir): Yerel kopyadaki bir dosya, yazılması ile okunması arasında başka bir program tarafından silinir ya da içeriği bozulursa ağa dönülmüyor; o okumada kayıt eksik ya da bozuk görünüyor ve gereksiz çakışma bulunuyor (PR #65 denetiminde taklit edildi). Müdahale tekrarlanmazsa sonraki okuma düzeltiyor, ağdaki veri değişmiyor. Gerçek kullanımda görülüp görülmeyeceği doğrulanmadı.
 - (Denetleme, 21.12.2026 13:42) Mimar'ın kararı bekleniyor (acil değil, F1-26'da bakılabilir): TASARIM.md'deki repo klasör listesinde varsayılan şablon v1'in yeri `sablonlar/`; kodda şablon `ortak/veri/` içinde duruyor (PR #64). Programın davranışını etkilemiyor; ya tasarım metni ya kod uyarlanmalı.
 - (Barbaros, 21.12.2026) Rapor çıktıları henüz belirlenmedi; Baş tasarımcı Faz 4'ten önce Barbaros'la belirleyecek (MIM-25).
 
