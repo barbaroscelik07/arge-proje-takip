@@ -48,16 +48,16 @@ Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa
 
 1. Barbaros fazın başında bir kez "KODLA" der.
 2. Sıradaki adımın sorumlu ajanı, `YOL_HARITASI.md` dosyasında yazılıdır. Barbaros, kendisine iletilen adım mesajını o ajanın sohbetine yapıştırır.
-3. Kodlama ajanı `adim/<faz>-<no>-<kisa-ad>` adında bir dal açar, kodu ve testini yazar ve PR açar. Yol haritasında adımın satırına PR numarasını yazar, adımı "denetimde" olarak işaretler ve mesajını doğrudan Denetleme ajanına yazar.
+3. Adımlar yol haritasında paketlere ayrılır. Basit adımlar tek konuya ait 3–5 adımlık paketler olur. Kritik adımlar (veri kaydı ve birleştirme, şema dönüşümü, Milestone Excel'inin XML ile doldurulması, silme ve geri yükleme) tek başına ya da en fazla ikili paket olur. Kodlama ajanı paket için `adim/<faz>-<ilk no>-<kisa-ad>` adında bir dal açar, her adımı ayrı commit olarak kodlar ve testini yazar, paketin son adımından sonra tek PR açar. Yol haritasında paketteki adımların satırına PR numarasını yazar, adımları "denetimde" olarak işaretler ve mesajını doğrudan Denetleme ajanına yazar.
 4. GitHub Actions testleri Windows ortamında çalıştırır.
-5. Denetleme ajanı yeni bir oturumda PR'ı inceler ve raporunu PR'a yazar. Sonra:
+5. Denetleme ajanı yeni bir oturumda PR'ı inceler; paketteki her adımı ayrı ayrı kontrol eder ve raporunu PR'a yazar. Sonra:
    - Onay verirse, testler geçtiyse ve denetim listesinin tamamı karşılandıysa PR'ı birleştirir. Adımı yol haritasında tamamlandı olarak işaretler ve sıradaki adımın mesajını o adımın sorumlu ajanına yazar.
-   - Adımı ilk kez reddederse yol haritasındaki ret sayısını 1 yapar ve mesajını doğrudan kodlama ajanına yazar. Kodlama ajanı düzeltir ve yeniden Denetleme ajanına gönderir.
-   - Aynı adımı ikinci kez reddederse ret sayısını 2 yapar ve mesajını Mimar'a yazar. Bu bir sapma işaretidir (`docs/HEDEF.md`).
+   - Paketi ilk kez reddederse yol haritasındaki ret sayısını 1 yapar, hatalı adımları belirtir ve mesajını doğrudan kodlama ajanına yazar. Kodlama ajanı yalnızca hatalı adımları düzeltir ve yeniden Denetleme ajanına gönderir.
+   - Aynı paketi ikinci kez reddederse ret sayısını 2 yapar ve mesajını Mimar'a yazar. Bu bir sapma işaretidir (`docs/HEDEF.md`).
 6. Bir fazın son adımı birleştirildiğinde Denetleme ajanı mesajını Mimar'a yazar. Mimar faz sonu hedef kontrolünü yapar ve sonraki fazı adımlara böler.
 7. Sürüm zamanı geldiğinde etiket atılır. Actions programı derleyip Release olarak yayımlar, Barbaros da şirkette dener.
 
-Denetleme ajanı her PR için yeni bir oturumda açılır. Barbaros, Mimar'ın yazdığı sabit başlatma mesajını PR numarasıyla birlikte yeni sohbete yapıştırır. Oturumlar arasındaki süreklilik repoda tutulur: sıradaki adım, sorumlu ajan, PR numarası ve ret sayısı `YOL_HARITASI.md` dosyasındadır.
+Denetleme ajanı her PR için yeni bir oturumda açılır. Barbaros, Mimar'ın yazdığı sabit başlatma mesajını PR numarasıyla birlikte yeni sohbete yapıştırır. Oturumlar arasındaki süreklilik repoda tutulur: sıradaki adım, sorumlu ajan, PR numarası ve ret sayısı ve paketler `YOL_HARITASI.md` dosyasındadır.
 
 ## Teknik sabitler
 

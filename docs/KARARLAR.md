@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 10:15 (Baş tasarımcı, Barbaros'un onayıyla)
+
+- Denetim artık paket başına yapılır. Basit adımlar tek konuya ait 3–5 adımlık paketler olur. Kritik adımlar (veri kaydı ve birleştirme, şema dönüşümü, Milestone Excel'inin XML ile doldurulması, silme ve geri yükleme) tek başına ya da en fazla ikili paket olur. Kritik adımları Mimar yol haritasında işaretler.
+- Her adım ayrı commit olarak yazılır; paket tek PR'dır. Denetleme ajanı tek oturumda paketteki her adımı ayrı kontrol eder. Testler her commit'te çalışmaya devam eder.
+- Ret paket için sayılır; ilk retten sonra yalnızca hatalı adımlar düzeltilir, ikinci ret sapmadır ve Mimar'a gider.
+- Amaç: Denetim oturumu açılışındaki tekrar eden okumayı azaltmak (token tasarrufu) ve Barbaros'un mesaj taşıma yükünü azaltmak. CLAUDE.md akışı güncellendi.
+
 ## 21.12.2026 10:13 (Mimar, DEN-76 üzerine)
 
 - F1-20'deki "yerel kopya bozuk ya da eksikse ağdan baştan okunur" kuralının dosya düzeyinde uygulanması uygun bulundu: Yalnızca bozuk ya da eksik dosya ağdan okunur. Kayıt dosyaları yazıldıktan sonra değişmediği için sonuç aynıdır.
