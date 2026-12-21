@@ -1,10 +1,11 @@
-// F1-23: Durum açıklaması geçmişi (TASARIM.md "Eklenenler": proje durum açıklamasının önceki halleri tarihleriyle
-// saklanır; raporda güncel açıklama yer alır). Açıklama genel bölümünün verisinde durur:
-//   durumAciklamasi:        { metin, tarih } | null   güncel açıklama (tarih: yazıldığı an, ISO 8601)
-//   durumAciklamasiGecmisi: { metin, tarih }[]        önceki haller, eskiden yeniye
-// Açıklama değişince önceki hali, kendi tarihiyle geçmişe eklenir. Genel bölümünün öteki alanlarına dokunulmaz. Bu
-// dosyadaki işlevler dosya işlemi yapmaz; yeni veri, genel bölümüne her zamanki gibi yeni bir kayıt olarak yazılır
-// (ör. kayitYazVeyaBeklet).
+// F1-23 / F2-13: Durum açıklaması geçmişi, iki kutu (BT-020; TASARIM.md "Proje kartı sekmeleri" → Proje Durumu ve
+// Açıklamalar). genel bölümünün "Proje Durumu ve Açıklamalar" bölümünde iki ayrı serbest metin kutusu vardır:
+// Formülasyon ve Analitik. Her kutu bir "aciklama" alanıdır (F2-12):
+//   deger:  { metin, tarih } | null   güncel açıklama (tarih: yazıldığı an, ISO 8601; ekranda "Son güncelleme")
+//   gecmis: { metin, tarih }[]        önceki haller, eskiden yeniye
+// F1-23 kuralı her kutuya ayrı uygulanır: kutunun açıklaması değişince önceki hali, kendi tarihiyle yalnızca o kutunun
+// geçmişine eklenir. Genel bölümünün öteki alanlarına ve öteki kutuya dokunulmaz. Bu dosyadaki işlevler dosya işlemi
+// yapmaz; yeni veri, genel bölümüne her zamanki gibi yeni bir kayıt olarak yazılır (ör. kayitYazVeyaBeklet).
 
 export interface DurumAciklamasi {
   metin: string
@@ -16,24 +17,41 @@ export interface DurumAciklamasiOkumasi {
   gecmis: DurumAciklamasi[] // önceki haller, eskiden yeniye
 }
 
+export const DURUM_BOLUMU = 'durum'
+export const DURUM_KUTULARI = { formulasyon: 'formulasyon_aciklamasi', analitik: 'analitik_aciklamasi' } as const
+export type DurumKutusu = keyof typeof DURUM_KUTULARI
+
 const nesneMi = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const aciklamaMi = (v: unknown): v is DurumAciklamasi => nesneMi(v) && typeof v.metin === 'string' && typeof v.tarih === 'string'
 
-// Genel bölümünün verisinden güncel açıklamayı ve geçmişi ayrı ayrı okur. Biçime uymayan girdiler atlanır.
-export function durumAciklamasiOku(genelVeri: unknown): DurumAciklamasiOkumasi {
-  if (!nesneMi(genelVeri)) return { guncel: null, gecmis: [] }
-  const guncel = aciklamaMi(genelVeri.durumAciklamasi) ? { ...genelVeri.durumAciklamasi } : null
-  const gecmis = Array.isArray(genelVeri.durumAciklamasiGecmisi) ? genelVeri.durumAciklamasiGecmisi.filter(aciklamaMi).map((a) => ({ ...a })) : []
-  return { guncel, gecmis }
+// genel verisindeki kutu alanı (yoksa null).
+function kutuAlani(genelVeri: unknown, kutu: DurumKutusu): Record<string, unknown> | null {
+  if (!nesneMi(genelVeri) || !nesneMi(genelVeri.bilgiBolumleri)) return null
+  const bolum = genelVeri.bilgiBolumleri[DURUM_BOLUMU]
+  if (!nesneMi(bolum) || !nesneMi(bolum.alanlar)) return null
+  const alan = bolum.alanlar[DURUM_KUTULARI[kutu]]
+  return nesneMi(alan) ? alan : null
 }
 
-// Durum açıklamasını değiştirir ve genel bölümünün yeni verisini döndürür (girdi değiştirilmez). Açıklama aynıysa
-// veri olduğu gibi döner (geçmişe bir şey eklenmez).
-export function durumAciklamasiniDegistir(genelVeri: unknown, yeniMetin: string, tarih: Date = new Date()): Record<string, unknown> {
-  const veri: Record<string, unknown> = nesneMi(genelVeri) ? structuredClone(genelVeri) : {}
-  const { guncel, gecmis } = durumAciklamasiOku(veri)
+// Kutunun güncel açıklamasını ve geçmişini ayrı ayrı okur. Kutu yoksa ya da biçimi bozuksa boş okunur.
+export function durumAciklamasiOku(genelVeri: unknown, kutu: DurumKutusu): DurumAciklamasiOkumasi {
+  const alan = kutuAlani(genelVeri, kutu)
+  if (alan === null) return { guncel: null, gecmis: [] }
+  return {
+    guncel: aciklamaMi(alan.deger) ? { ...alan.deger } : null,
+    gecmis: Array.isArray(alan.gecmis) ? alan.gecmis.filter(aciklamaMi).map((a) => ({ ...a })) : []
+  }
+}
+
+// Kutunun açıklamasını değiştirir ve genel bölümünün yeni verisini döndürür (girdi değiştirilmez). Açıklama aynıysa
+// veri olduğu gibi döner. Kutu genel verisinde yoksa (bölüm ya da alan silinmişse) hata verir.
+export function durumAciklamasiniDegistir(genelVeri: unknown, kutu: DurumKutusu, yeniMetin: string, tarih: Date = new Date()): Record<string, unknown> {
+  const veri = (nesneMi(genelVeri) ? structuredClone(genelVeri) : {}) as Record<string, unknown>
+  const alan = kutuAlani(veri, kutu)
+  if (alan === null) throw new Error(`Durum açıklaması kutusu bulunamadı: ${kutu}`)
+  const { guncel, gecmis } = durumAciklamasiOku(veri, kutu)
   if (guncel !== null && guncel.metin === yeniMetin) return veri
-  veri.durumAciklamasiGecmisi = guncel === null ? gecmis : [...gecmis, guncel]
-  veri.durumAciklamasi = { metin: yeniMetin, tarih: tarih.toISOString() } satisfies DurumAciklamasi
+  alan.gecmis = guncel === null ? gecmis : [...gecmis, guncel]
+  alan.deger = { metin: yeniMetin, tarih: tarih.toISOString() } satisfies DurumAciklamasi
   return veri
 }
