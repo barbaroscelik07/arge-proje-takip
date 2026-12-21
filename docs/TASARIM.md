@@ -207,6 +207,8 @@ Tedarik satırları proje dosyasında tutulur. Etkin madde (API) siparişleri Te
 
 - Kişisel tercihler (tema, yazı boyutu, sütunlar, filtreler, varsayılan görünüm) yalnızca `C:\ARGE_Takip\` içinde saklanır.
 - Excel benzeri kullanım: çoklu hücre kopyala/yapıştır, satır çoğaltma, sürükle-bırak, Ctrl+Z, toplu öncelik/durum değiştirme, sorumlu adı önerme.
+  - **Satır çoğaltma (21.12.2026):** Proje kartındaki tablolarda (görevler, Tedarik, Etkin Madde lotları, Bilgiler tabloları) bir satırın kopyası hemen altına eklenir. Projeler tablosunda karşılığı, proje kartındaki "kopyala" işlemidir; ayrıca satır çoğaltma yoktur.
+  - **Sürükle-bırak (21.12.2026):** Aynı tablolarda satırların ve Bilgiler sekmesindeki bölüm ve alanların sırası sürüklenerek değiştirilir. Projeler tablosunda proje satırları sürüklenmez; sıralama sütun başlığıyla yapılır.
 - Doküman projeye kopyalanabilir ya da ağdaki dosyaya bağlantı olarak eklenebilir.
 
 ## Görevler, gruplar ve Milestone eşleşmesi (Önerim)
@@ -541,7 +543,7 @@ Eski projenin karar kaydı (K04–K73) incelendi. Bizim tasarımla örtüşmeyen
 - **Program adları:** "ARGE Proje Takip Programı" ve "ARGE Proje Takip Programı Kontrol Paneli".
 - **Menü modülleri:** Görevler, Takvim, Dokümanlar ve Raporlar, bütün projeleri kapsayan ayrı modüllerdir. Kaynaklar, Patent ve DMF/CEP ayrı modül değildir; bu bilgiler proje kartındadır.
 - **Veri sürümü:** Her veri dosyası bir şema sürümü taşır. Program, şemayı dönüştürmeden önce yedek alır. Dönüşüm başarısız olursa eski veri olduğu gibi kalır. Eski sürüm bir program, kendisinden yeni şemalı veriye yazamaz; kullanıcıya güncelleme yapması gerektiğini söyler.
-- **Ağ yolunun dağıtılması:** Ortak ağ klasörünün yolunu yönetici Kontrol Paneli'nde belirler. Yol, yayımlanan sürümle birlikte bir bağlantı ayarı dosyası olarak dağıtılır. Kullanıcı programı yolu sormaz, ağ taraması yapmaz; klasöre ulaşamazsa uyarır. (Faz 0 test programı yolu sormaya devam eder.)
+- **Ağ yolunun dağıtılması:** Ortak ağ klasörünün yolunu yönetici Kontrol Paneli'nde belirler. Yol, yayımlanan sürümle birlikte bir bağlantı ayarı dosyası olarak dağıtılır. Kullanıcı programı yolu sormaz, ağ taraması yapmaz; klasöre ulaşamazsa uyarır. (Faz 0 test programı yolu sormaya devam eder.) Kontrol Paneli gelene kadarki deneme sürümlerinde (21.12.2026): Bağlantı ayarı dosyası yoksa program ortak klasörün yolunu bir kez sorar ve dosyayı kendi klasörüne yazar; sonraki açılışlarda sormaz. Şirketin ağ yolu repoya ve sürüm dosyasına konmaz. Kontrol Paneli fazından sonra bu soru kaldırılır.
 - **Milestone ara durumları:** Programda her Milestone adımı şu durumlardan birinde gösterilir: Başlamadı, Devam ediyor, Tamamlandı, Uygulanamaz, Eşleştirilmemiş. Uygulanamaz adımlar PM ilerlemesinin paydasından çıkarılır. Excel çıktısı MILESTONE.xlsx ile birebir aynı kalır.
 - **İlerlemede kenar durumlar:** Uygulanabilir görevi olmayan bir projede ilerleme %100 değil "—" gösterilir. Milestone'a bağlı bir görev silinirken uyarı çıkar. Grup başlıkları ilerlemede görev sayılmaz.
 - **Durum açıklaması geçmişi:** Proje durum açıklamasının önceki halleri tarihleriyle saklanır. Raporda güncel açıklama yer alır.

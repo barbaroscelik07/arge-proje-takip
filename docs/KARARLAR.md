@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 16:35 (Baş tasarımcı, MIM-27 üzerine)
+
+- Kontrol Paneli gelene kadarki deneme sürümlerinde bağlantı ayarı dosyası yoksa program ortak klasörün yolunu bir kez sorar ve dosyayı kendi klasörüne yazar. Şirketin ağ yolu repoya ve sürüm zip'ine konmaz. Kontrol Paneli fazından sonra bu soru kaldırılır.
+- "Satır çoğaltma" ve "sürükle-bırak" proje kartındaki tablolar içindir (satır kopyası; satır, bölüm ve alan sırası). Projeler tablosunda proje satırı çoğaltılmaz ve sürüklenmez. Ayrıntı: TASARIM.md "Diğer".
+- Dokümanlar ve Geçmiş sekmelerinin görünümü F2-P15'ten önce Barbaros'la tasarlanacak; Mimar hatırlatacak.
+
 ## 21.12.2026 16:26 (Mimar, BT-020 üzerine)
 
 - Faz 2 adımlara bölündü: F2-01 – F2-47, 16 paket (`docs/YOL_HARITASI.md`). Barbaros'un KODLA onayı bekleniyor.
