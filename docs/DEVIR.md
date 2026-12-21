@@ -77,6 +77,9 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Mimar, 21.12.2026 10:38) DEN-78 sapması çözüldü: F1-21'in içeriği değişmedi. KP, D4 hatasını "gönderim sürerken kayıt" testiyle düzeltip PR #62'yi yeni Denetleme oturumuna gönderir (MIM-24). Diğer iki nokta kabul edildi (KARARLAR.md). F1-P1 birleşince Denetleme ajanı F1-P2'yi verir.
 
+- (Denetleme, 21.12.2026 13:05) F1-P1 (F1-21 · Bekleyen kayıtlar) birleşti (PR #62, 3. denetimde ONAY, Ret 2). Ağa yazılamayan kayıt yerel `bekleyen\` klasörüne yazılıyor, bağlantı gelince yeni adla ve çakışma kontrolüyle ağa geçiyor. Özet ağa yazılamazsa okuma hata vermiyor, eldeki özet "güncel değil" işaretiyle dönüyor. 2. ret düzeltildi: kaydetme işlevi önce bekleyen listesine, sonra eşleşmelere bakıyor; gönderim sürerken yapılan kayıt denetimde 1800 denemede hatasız geçti (önceki kodda 305 hata). Devir notu (Faz 2): Program kaydederken `kayitYaz` yerine `kayitYazVeyaBeklet` kullanmalı ve "bekliyor" sonucunu göstermeli; bağlantı gelince ya da belirli aralıklarla `bekleyenleriGonder` çağırmalı; `cakismaVar` bildirilen bölümlerde birleştirme akışını (F1-08/F1-09) çalıştırmalı. Bekleyen kayıtlar programın kendi okumalarında görünmüyor, bellekte tutmak programın işi. Eşleşme dosyaları otomatik silinmiyor. `guncelOzetiOku` sonucunda artık `guncel` ve `hata` alanları var. Doğrulanmayanlar: WebDAV bağlantısı koptuğunda Windows'un verdiği hata kodu ve yavaş bağlantıda hatanın ne kadar sürede geldiği.
+- Sıradaki: **F1-P2** · Okuma sırası ve bakım modu (F1-20a, F1-22; kritik) · KP (DEN-79 ile verildi; dal `adim/f1-20a-okuma-sirasi`). Sonra F1-P3.
+
 ## Açık noktalar
 
 - (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:05).

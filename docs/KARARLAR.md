@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 13:05 (PR #62 karar önerisi, F1-21; Denetleme ONAY)
+
+- Bekleyen kayıtların eski adları ile ağdaki adları, `bekleyen\` klasöründe kalıcı eşleşme dosyalarında tutulur. Ağa hiçbir kayıt geçerli bir bekleyen kaydın eski adına dayanarak yazılmaz; dayanağı bekleyen kayıt da bekler. Kaydetme işlevi önce bekleyen listesine, sonra eşleşmelere bakar (21.12.2026 10:38 kararı).
+
 ## 21.12.2026 10:38 (Mimar, DEN-78 sapması: F1-P1 ikinci RET)
 
 - F1-21'in içeriği ve "Bitti" koşulu değişmez; kalan bulgu D4'ün zaten istediği bir hatadır. KP düzeltir. Kaydetme işlevi, gönderim sürerken önce bekleyen listesine, sonra eşleşmelere bakar; böylece ağda bulunmayan eski bir ada dayanmaz. KP bunun için "gönderim sürerken aynı bölüme kayıt" testini ekler. Düzeltmeden sonra PR #62 yeni bir Denetleme oturumunda denetlenir.
