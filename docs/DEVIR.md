@@ -74,9 +74,8 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - (Denetleme, 21.12.2026 10:25) F1-P1 (F1-21 · Bekleyen kayıtlar) 1. denetimde RET aldı (PR #62, Ret 1). Testler geçti (179/179). Bulgular: (1) bağlantı gönderim sırasında yeniden koparsa ya da iki kayıt arasında geri gelirse, ikinci kayıt ağda bulunmayan bir ada dayanarak yazılıyor ve gereksiz çakışma oluşuyor (veri kaybolmuyor); (2) bir projenin hatası (ör. çöp kutusuna taşınmış proje) öteki projelerin bekleyenlerini de durduruyor; (3) bekleyen dosyaları `.json` uzantılı, `.dat` olmalı. İlk ikisi denetimde taklit edilerek görüldü. Özetin "güncel değil" işareti için bulgu yok (DEN-77).
 - Sıradaki: KP, PR #62'yi düzeltip yeniden Denetleme'ye gönderir. F1-P1 birleşince **F1-P2** · Okuma sırası ve bakım modu (F1-20a, F1-22) · KP.
 - (Denetleme, 21.12.2026 10:37) F1-P1 (F1-21 · Bekleyen kayıtlar) 2. denetimde RET aldı (PR #62, Ret 2; sapma işareti). Testler geçti (184/184). 1. retteki D11 ve D1 bulguları ile raporda yazılan iki D4 durumu düzeldi. Kalan bulgu (D4): gönderim sürerken aynı bölüme yapılan kayıt, ağda bulunmayan eski ada dayanarak yazılabiliyor ve gereksiz çakışma oluşuyor (denetimde görüldü; veri kaybolmuyor, gerçek kullanımdaki sıklığı doğrulanmadı). PR birleştirilmedi.
-- Sıradaki: Mimar, DEN-78'e göre F1-P1 için karar verir. F1-P1 birleşince **F1-P2** · Okuma sırası ve bakım modu (F1-20a, F1-22) · KP.
 
-- (Mimar, 21.12.2026 10:40) DEN-78 sapması çözüldü: F1-21'in içeriği değişmedi. KP, D4 hatasını "gönderim sürerken kayıt" testiyle düzeltip PR #62'yi yeni Denetleme oturumuna gönderir (MIM-24). Diğer iki nokta kabul edildi (KARARLAR.md). F1-P1 birleşince Denetleme ajanı F1-P2'yi verir.
+- (Mimar, 21.12.2026 10:38) DEN-78 sapması çözüldü: F1-21'in içeriği değişmedi. KP, D4 hatasını "gönderim sürerken kayıt" testiyle düzeltip PR #62'yi yeni Denetleme oturumuna gönderir (MIM-24). Diğer iki nokta kabul edildi (KARARLAR.md). F1-P1 birleşince Denetleme ajanı F1-P2'yi verir.
 
 ## Açık noktalar
 

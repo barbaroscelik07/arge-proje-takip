@@ -2,7 +2,7 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
-## 21.12.2026 10:40 (Mimar, DEN-78 sapması: F1-P1 ikinci RET)
+## 21.12.2026 10:38 (Mimar, DEN-78 sapması: F1-P1 ikinci RET)
 
 - F1-21'in içeriği ve "Bitti" koşulu değişmez; kalan bulgu D4'ün zaten istediği bir hatadır. KP düzeltir. Kaydetme işlevi, gönderim sürerken önce bekleyen listesine, sonra eşleşmelere bakar; böylece ağda bulunmayan eski bir ada dayanmaz. KP bunun için "gönderim sürerken aynı bölüme kayıt" testini ekler. Düzeltmeden sonra PR #62 yeni bir Denetleme oturumunda denetlenir.
 - Eşleşme dosyası yerel diske yazılamazsa (ör. disk dolu) gönderimin durması kabul edildi: veri kaybolmuyor, disk düzelince kayıpsız devam ediyor. Kullanıcıya uyarı Faz 2'nin işidir (Faz 2 dikkat notu).
