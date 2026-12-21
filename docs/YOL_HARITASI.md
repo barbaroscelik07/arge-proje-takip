@@ -81,7 +81,7 @@ Giriş notu:
 - [x] **F1-13b** · KP · PR #52 · Ret 0 · Eski derleme çıktılarını silme: Her gün kendiliğinden çalışan bir iş akışı, 1 günden eski Actions çıktılarını (artifact) GitHub'ın kendi iş akışı yetkisiyle siler. Release dosyalarına dokunmaz. — *Bitti:* İş akışı PR'da sözdizimi kontrolünden geçiyor; birleştikten sonraki ilk çalışmada eski çıktılar siliniyor (doğrulanmadı; ilk çalışmanın sonucu DEVIR.md'ye yazılır). (20.12.2026 eklendi; Barbaros onayı.)
 - [x] **F1-14** · KP · PR #53 · Ret 0 · Şema dönüşümü: Eski şemalı bir kayıt, dönüştürülmüş yeni bir kayıt olarak yazılır. Dönüşüm başarısız olursa yeni kayıt yazılmaz ve eski veri kalır. — *Bitti:* Testte uydurma bir eski şemayla dönüşüm çalışıyor; dönüşüm hatası yaratılınca eski veri değişmiyor.
 - [x] **F1-15** · KP · PR #54 · Ret 0 · Dönüşüm yedeği: Şema dönüşümünden önceki son kayıt yedek sayılır ve F1-10 temizliğinde silinmez; ayrı yedek dosyası yazılmaz. — *Bitti:* Testte dönüşüm öncesi kayıt, 10'dan fazla yeni kayıt ve temizlikten sonra da duruyor.
-- [d] **F1-16** · KP · PR #55 · Ret 0 · Hata yalıtımı: Okunamayan ya da JSON'u bozuk bir kayıt dosyası atlanır ve bir önceki geçerli kayıt kullanılır. Bölüm "bozuk dosya var" diye işaretlenir. Bozuk dosyaya yazılmaz, otomatik silinmez. — *Bitti:* Testte bir projenin bozuk dosyası varken o projenin diğer bölümleri ve öteki projeler okunuyor.
+- [x] **F1-16** · KP · PR #55 · Ret 0 · Hata yalıtımı: Okunamayan ya da JSON'u bozuk bir kayıt dosyası atlanır ve bir önceki geçerli kayıt kullanılır. Bölüm "bozuk dosya var" diye işaretlenir. Bozuk dosyaya yazılmaz, otomatik silinmez. — *Bitti:* Testte bir projenin bozuk dosyası varken o projenin diğer bölümleri ve öteki projeler okunuyor.
 
 **Klasör yapısı, özetler ve yerel kopya**
 
