@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 13:29 (PR #63 karar önerisi, F1-22; Denetleme ONAY)
+
+- Bakım kaydı `sistem\bakim_r<n>_<ek>.dat` bölümüdür, verisi `{acik: boolean}`.
+- En yeni bakım kaydının içeriği bozuksa bakım açık sayılır. Kayıt bir dosya ya da ağ hatası yüzünden okunamıyorsa durum bilinmez: kayıt bekletilir, hiçbir şey ağa yazılmaz.
+- Yazma işlevleri bakımı yalnızca `bakimKoku` (ortak kök klasör) verilince denetler: kullanıcı programı verir, Kontrol Paneli vermez.
+
 ## 21.12.2026 13:05 (PR #62 karar önerisi, F1-21; Denetleme ONAY)
 
 - Bekleyen kayıtların eski adları ile ağdaki adları, `bekleyen\` klasöründe kalıcı eşleşme dosyalarında tutulur. Ağa hiçbir kayıt geçerli bir bekleyen kaydın eski adına dayanarak yazılmaz; dayanağı bekleyen kayıt da bekler. Kaydetme işlevi önce bekleyen listesine, sonra eşleşmelere bakar (21.12.2026 10:38 kararı).
