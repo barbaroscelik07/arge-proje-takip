@@ -69,3 +69,36 @@ export function FiltreIkonu() {
     </Cizim>
   )
 }
+
+export function YukariOkIkonu() {
+  return (
+    <Cizim kalinlik={2.2} boy={14}>
+      <path d="M6 15l6-6 6 6" />
+    </Cizim>
+  )
+}
+
+export function AsagiOkIkonu() {
+  return (
+    <Cizim kalinlik={2.2} boy={14}>
+      <path d="M6 9l6 6 6-6" />
+    </Cizim>
+  )
+}
+
+export function CogaltIkonu() {
+  return (
+    <Cizim boy={16}>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15H4V5a1 1 0 0 1 1-1h10v1" />
+    </Cizim>
+  )
+}
+
+export function TutamacIkonu() {
+  return (
+    <Cizim kalinlik={3} boy={16}>
+      <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
+    </Cizim>
+  )
+}

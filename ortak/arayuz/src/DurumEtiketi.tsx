@@ -20,9 +20,11 @@ export interface DurumEtiketiOzellikleri {
   metin: string
   // Görev ve sipariş satırlarındaki daha alçak etiket.
   alcak?: boolean
+  // Tablonun seçili satırında: "suruyor" etiketinin zemini, seçili satırın zemininden ayrılsın diye biraz koyudur (A4).
+  seciliSatirda?: boolean
 }
 
-export function DurumEtiketi({ gorunus, metin, alcak = false }: DurumEtiketiOzellikleri) {
+export function DurumEtiketi({ gorunus, metin, alcak = false, seciliSatirda = false }: DurumEtiketiOzellikleri) {
   const cerceve = gorunus === 'uygulanamaz' ? 1 : 0 // çerçeveli etiket ötekilerle aynı boyda kalır
   return (
     <span
@@ -33,7 +35,8 @@ export function DurumEtiketi({ gorunus, metin, alcak = false }: DurumEtiketiOzel
         fontSize: YAZI_BOYUTU.etiket,
         fontWeight: YAZI_KALINLIGI.yariKalin,
         whiteSpace: 'nowrap',
-        ...DURUM_GORUNUSLERI[gorunus]
+        ...DURUM_GORUNUSLERI[gorunus],
+        ...(seciliSatirda && gorunus === 'suruyor' ? { background: RENKLER.suruyorSeciliZemin } : {})
       }}
     >
       {metin}

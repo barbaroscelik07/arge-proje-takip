@@ -12,9 +12,12 @@ export interface IlerlemeCubuguOzellikleri {
   kalin?: boolean
   // İptal edilmiş proje satırındaki soluk yazı.
   soluk?: boolean
+  // Tablonun seçili satırındaki biraz koyu çubuk zemini (A4).
+  seciliSatirda?: boolean
 }
 
-export function IlerlemeCubugu({ ad, tur, yuzde, metin, kalin = false, soluk = false }: IlerlemeCubuguOzellikleri) {
+export function IlerlemeCubugu(o: IlerlemeCubuguOzellikleri) {
+  const { ad, tur, yuzde, metin, kalin = false, soluk = false, seciliSatirda = false } = o
   const yukseklik = kalin ? 8 : 6
   const dolu = yuzde === null ? 0 : Math.min(100, Math.max(0, yuzde))
   const yazi = yuzde === null ? '—' : metin
@@ -27,7 +30,13 @@ export function IlerlemeCubugu({ ad, tur, yuzde, metin, kalin = false, soluk = f
         aria-valuemax={100}
         aria-valuenow={yuzde === null ? undefined : dolu}
         aria-valuetext={yazi}
-        style={{ flex: 1, height: yukseklik, borderRadius: yukseklik / 2, background: RENKLER.cubukZemin, overflow: 'hidden' }}
+        style={{
+          flex: 1,
+          height: yukseklik,
+          borderRadius: yukseklik / 2,
+          background: seciliSatirda ? RENKLER.cubukSeciliZemin : RENKLER.cubukZemin,
+          overflow: 'hidden'
+        }}
       >
         <div style={{ width: `${dolu}%`, height: '100%', background: tur === 'pm' ? RENKLER.camgobegi : RENKLER.cubukGenel }} />
       </div>
