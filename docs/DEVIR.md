@@ -49,7 +49,7 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - (Denetleme, 21.12.2026 09:11) F1-19 · Proje özetleri birleşti (PR #58, 2. denetimde ONAY, Ret 1). Özetler `ozetler\` klasöründe proje başına bir bölüm (`P-<no>`) olarak yazılıp okunuyor; `ozetler\` klasörü artık klasör yapısı işlevinin listesinde. Çakışmada soru sorulmuyor, özet proje verisinden yeniden üretiliyor. 1. ret düzeltildi: özet projeden önce okunuyor; arada yazılan yeni özet sessizce geçilmiyor, çakışma olarak görünüyor ve sonraki çağrı düzeltiyor. Devir notu: Özetin alanları tasarımda yazılı değil; özeti üreten işlev çağıran tarafından veriliyor. Program akışı her proje kaydından ve yeni proje oluşturduktan sonra `ozetiGuncelle`'yi çağırmalı; periyodik bakışta `cakismaVar` görülen özet için de aynı işlev çağrılmalı. F1-18a, `ozetler\` içindeki numaraları sayarken `ozetleriOku` ve `projeNumarasi` işlevlerini kullanabilir (KP önerisi). Doğrulanmayanlar: Yüzlerce özetin WebDAV üzerinden okunma süresi; gerçek ağ klasöründe iki bilgisayarın aynı anda özet yazması.
 - Sıradaki: **F1-18a** · Proje numarası kuralı · KP (DEN-68 ile verildi; dal `adim/f1-18a-proje-numarasi`). Sonra F1-20.
 
-- (Mimar, 21.12.2026 09:20) DEN-69: Özet sorunu için yeni adım F1-19a eklendi (Barbaros onayı). Sıra: F1-18a (sürüyor) → F1-19a → F1-20; Denetleme ajanı verir.
+- (Mimar, 21.12.2026 09:16) DEN-69: Özet sorunu için yeni adım F1-19a eklendi (Barbaros onayı). Sıra: F1-18a (sürüyor) → F1-19a → F1-20; Denetleme ajanı verir.
 
 ## Açık noktalar
 
