@@ -113,6 +113,10 @@ Faz 0 test programı sade arayüzle yapılır (Barbaros ve Baş tasarımcı kara
 - **G4** "Design by Barbaros ÇELİK" yazısı görünür, tek satırdadır ve büyük harfe çevrilmemiştir.
 - **G5** Logo `ortak/arayuz/logo/` klasöründeki onaylı dosyalardan kullanılır.
 - **G6** Görsel bileşenler `ortak/arayuz/` klasöründen kullanılır; programlarda ayrı bir tema ya da bileşen kopyası yoktur.
+- **G7** Ekranlar tasarım sayfasındaki ilgili A4 ekranına uyar (https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB). Tasarımı çizilmemiş bir ekran uydurulmaz; adım böyle bir ekran gerektiriyorsa durulur ve Mimar'a yazılır.
+- **G8** Sonraki fazların öğeleri (rapor düğmeleri, Kanban/Gantt/Takvim, genel Tedarik ekranı, Bildirimler, Kişisel Ayarlar ve bunların menü girişleri) gösterilmez; yol haritasının giriş notunda izin verilenler hariç.
+- **G9** Tasarım sayfasındaki temsilî proje, kişi, üretici ve tarih bilgileri programa gömülmez. Programa gömülü tek kişi bilgisi TASARIM.md'deki başlangıç kişi listesidir.
+- **G10** Ekranlar ağdaki dosyalara doğrudan yazmaz; her değişiklik `ortak/veri/` işlevleriyle kaydedilir. Kaydet düğmesi yoktur. Arayüz tarafında Node.js erişimi kapalıdır (preload köprüsü).
 
 ## H · Raporlar ve Excel
 

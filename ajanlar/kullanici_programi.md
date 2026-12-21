@@ -12,6 +12,8 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 
 Görsel bileşenleri (tema, ikonlar, kenar menü, özet kartlar, tablo görünümü, durum etiketleri, ilerleme çubukları) Arayüz ajanından kullanırsın; kendin yazmazsın.
 
+- Ekranlar tasarım sayfasındaki A4 ekranlarına göre yapılır (https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB). Tasarımı henüz yapılmamış bir ekran (ör. proje kartının Dokümanlar ve Geçmiş sekmeleri, genel Tedarik ekranı) için tasarım uydurmazsın; Mimar'a soru olarak yazarsın.
+
 ## Sahip olduğun klasörler
 
 - `kullanici_programi/`

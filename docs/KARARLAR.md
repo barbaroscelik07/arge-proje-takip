@@ -2,6 +2,15 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 16:30 (Mimar, BT-020 üzerine)
+
+- Faz 2 adımlara bölündü: F2-01 – F2-47, 16 paket (`docs/YOL_HARITASI.md`). Barbaros'un KODLA onayı bekleniyor.
+- Kişi listesinin başlangıcı (BT-020'nin istediği çözüm): Liste `sistem\` altında `kisi_listesi` bölümüdür ve yalnızca Kontrol Paneli yazar (Faz 5). Bölüm yoksa kullanıcı programı, içine gömülü varsayılan listeyi (TASARIM.md'deki başlangıç listesi) kullanır. Faz 2'deki ad önerme ve Faz 3'teki Excel aktarımı bu yolla Kontrol Paneli'nden önce çalışır. Şablon v1'deki yöntemle aynıdır. (Barbaros onayına bağlı; plan onayıyla birlikte.)
+- Henüz gerçek veri yazılmadığı için varsayılan şablon v1, Bilgiler sekmesi kararlarına göre yerinde değişir; şema sürümü artmaz, dönüşüm adımı gerekmez. Özetin şema kuralı (21.12.2026 10:05) F2-20'de uygulanır.
+- Faz 2 plan içi kapılar: Dokümanlar ve Geçmiş sekmelerinin görünümü (F2-P15'ten önce) ve deneme için bağlantı ayarı dosyası (F2-44'ten önce). Genel Tedarik ekranı Faz 6 dikkat notlarına yazıldı.
+- "Satır çoğaltma" ve "sürükle-bırak" Faz 2 planına alınmadı; anlamları Baş tasarımcıya soruldu (MIM-27).
+- `docs/DENETIM.md` dosyasına G7–G10 eklendi (ekranların A4'e uyması, sonraki faz öğelerinin gösterilmemesi, temsilî verinin gömülmemesi, ekranın veriye yalnızca `ortak/veri/` üzerinden yazması).
+
 ## 21.12.2026 16:00 (Baş tasarımcı, Barbaros'un onayıyla)
 
 - Proje kartının Bilgiler, Etkin Madde ve Tedarik sekmeleri tasarlandı ve onaylandı. Ayrıntı: `TASARIM.md` → "Proje kartı sekmeleri" ve "Kişi listesi".

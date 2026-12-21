@@ -39,7 +39,7 @@ Tamamlandı (15–21.12.2026). Adımlar, paketler ve dikkat notları: `docs/arsi
 ## Faz 2 – Kullanıcı programının çekirdeği `[ ]`
 Bu fazda proje oluşturma, tablo görünümü, proje kartı, görevler, ilerleme ve Milestone hesabı yapılır.
 
-**Plan öncesi kapı** (BT-018): Mimar Faz 2'yi adımlara bölmeden önce Barbaros'a hatırlatır: "Proje kartının Bilgiler ve Etkin Madde sekmeleri tasarlanmalı." Barbaros Baş tasarımcıyı başlatır. Tasarım bitmeden Faz 2 adımlara bölünmez.
+**Plan öncesi kapı** (BT-018): Tamamlandı (BT-019, BT-020; 21.12.2026). Bilgiler, Etkin Madde ve Tedarik sekmeleri ile genel bakış okuma yöntemi TASARIM.md'de.
 
 Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
 
@@ -51,6 +51,119 @@ Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken
 - Yerel disk dolu uyarısı (DEN-78): Bekleyen kayıtların gönderimi yerel diske yazılamadığı için durursa program kullanıcıya bunu söyler.
 - Genel bakış ekranının okuma yöntemi kararlaştırıldı (TASARIM.md "Genel bakış ekranının okuma yöntemi", BT-019): Yerel kopya hemen gösterilir. Düzenli yenileme yalnızca `ozetler\` klasörünün tek listesiyle yapılır ve yalnızca yeni adlı özetler okunur. F1-19a güncellik kontrolü her yenilemede yapılmaz; program açılışında bir kez arkada ve sırayla, bir de kullanıcının açtığı proje için hemen yapılır. Proje başına liste süresi doğrulanmadı; Faz 2 sürümünde gözlenecek.
 - İlk şirket denemesine kısa kontrol (BT-015): WebDAV'da var olan bir klasörü yeniden oluşturmaya çalışmak hata veriyor mu? F1-18/F1-18a'daki eşzamanlı proje oluşturma bu hataya dayanıyor; doğrulanmadı. Barbaros'tan ayrı test istenmez, sürüm denemesinin içinde yapılır.
+
+### Faz 2 adımları
+
+Mimar 21.12.2026'da yazdı (TASARIM.md "Kullanıcı programı", "Proje kartı sekmeleri", "Kişi listesi", "Hesaplar", "Görevler, gruplar ve Milestone eşleşmesi", "Genel bakış ekranının okuma yöntemi"; BT-019, BT-020). KODLA onayı: bekleniyor.
+
+Giriş notu:
+
+- Klasörler: Program `kullanici_programi/` (KP), ortak görsel bileşenler `ortak/arayuz/` (ARY), veri katmanı ve bütün hesaplar `ortak/veri/` (KP). Testler `testler/kullanici_programi/`, `testler/arayuz/`, `testler/veri/` klasörlerindedir.
+- Görünüm: Tasarım sayfasındaki A4 ekranları esas alınır (https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB): Seçenek A4 (Projeler ekranı), Proje kartı · Bilgiler, Etkin Madde, Görevler, Milestone ve Tedarik. Ekranlardaki proje, kişi, üretici ve tarih bilgileri temsilîdir; programa gömülmez.
+- Bu fazda yalnızca bu fazın ekranları görünür. Rapor düğmeleri (Faz 4), Kanban/Gantt/Takvim sekmeleri, "Gantt'ta göster" ve genel Tedarik ekranı (Faz 6), Bildirimler ve Kişisel Ayarlar (Faz 7) ve menüde bunlara ait girişler bu fazda gösterilmez.
+- Ekranlar ağdaki dosyalara doğrudan yazmaz ve hesap yapmaz. Her değişiklik `ortak/veri/` işlevleriyle kaydedilir; ilerleme ve Milestone hesapları yalnızca `ortak/veri/` katmanındadır (E6).
+- Henüz gerçek veri yazılmadığı için varsayılan şablon v1 yerinde değişir; şema sürümü artmaz ve dönüşüm adımı gerekmez (KARARLAR.md, 21.12.2026).
+- Plan içi kapı: F2-42 ve F2-43'ten (Dokümanlar ve Geçmiş sekmeleri) önce Baş tasarımcı bu iki sekmenin görünümünü çizer. Mimar, F2-P14 birleşince Baş tasarımcıya haber verir; F2-P15 görünüm TASARIM.md'ye yazılınca verilir.
+- Plan içi kapı: F2-44'ten önce programın Faz 2 denemesinde kullanacağı ağ klasörü ve bağlantı ayarı dosyasının sürüme nasıl konacağı netleşir (MIM-27).
+- Barbaros'tan iki bilgisayar testi ya da ayrı test istenmez. WebDAV davranışları (yeni dosyanın listede görünme süresi, proje başına klasör listesinin süresi, var olan klasörü oluşturmanın hata vermesi) doğrulanmadı; F2-46 denemesinde normal kullanımda gözlenir.
+
+**Paket F2-P1** · ARY · Basit · Ret 0 · Arayüz iskeleti: F2-01
+
+- [ ] **F2-01** · ARY · PR — · `ortak/arayuz/` için React + TypeScript paket iskeleti ve `testler/arayuz/` test iskeleti (vitest), örnek bir bileşen testi. — *Bitti:* Yerelde `npm test` geçiyor; paket `kullanici_programi/` tarafından kullanılabilir biçimde dışa aktarım yapıyor.
+
+**Paket F2-P2** · KP · Basit · Ret 0 · Program iskeleti: F2-02, F2-03, F2-04
+
+- [ ] **F2-02** · KP · PR — · `kullanici_programi/` Electron + React + TypeScript iskeleti (ana süreç, preload, arayüz). `ortak/veri/` ve `ortak/arayuz/` paketlerini kullanır. Pencere başlığı "ARGE Proje Takip Programı". `testler/kullanici_programi/` test iskeleti. — *Bitti:* Yerelde `npm test` ve derleme geçiyor; boş pencere açılıyor.
+- [ ] **F2-03** · KP · PR — · `test.yml`'e `testler/kullanici_programi/` ve `testler/arayuz/` için Windows işleri. `build.yml`'e kullanıcı programının klasör (zip) derlemesi; PR'da yalnızca `kullanici_programi/`, `ortak/` ya da `build.yml` değişince çalışır, çıktı yüklemez (F1-13a kuralı). — *Bitti:* Bu PR'da yeni test işleri ve derleme işi yeşil.
+- [ ] **F2-04** · KP · PR — · Bağlantı ayarı (TASARIM.md "Ek kararlar"; Faz 5 dikkat notu): Ağ yolu, program klasöründeki bağlantı ayarı dosyasından okunur. Program yolu sormaz, ağ taraması yapmaz. Dosya yoksa ya da yol ulaşılamıyorsa "ağ klasörüne ulaşılamıyor" durumu döner. Yerel klasör `C:\ARGE_Takip\` altındadır. — *Bitti:* Testte üç durum (dosya yok, yol ulaşılamıyor, geçerli) doğru sonuç veriyor.
+
+**Paket F2-P3** · ARY · Basit · Ret 0 · Tema ve temel bileşenler: F2-05, F2-06, F2-07
+
+- [ ] **F2-05** · ARY · PR — · Tema: A4 renkleri (grafit #1F2933, camgöbeği #22B8CF ve tasarım sayfasındaki diğer renkler), IBM Plex Sans programın içine gömülü (lisans dosyasıyla), temel yazı boyutları. — *Bitti:* Testte tema değerleri A4 ile aynı; yazı tipi dosyaları paketin içinde, internetten yükleme yok (F5).
+- [ ] **F2-06** · ARY · PR — · Kenar menü (açılıp kapanır), logo (`ortak/arayuz/logo/`) ve imza alanı. Menü girişleri programdan verilir. — *Bitti:* Bileşen testinde menü açılıp kapanıyor; imza metni tek satırda ve birebir "Design by Barbaros ÇELİK".
+- [ ] **F2-07** · ARY · PR — · Durum etiketi, öncelik işareti ve ilerleme çubuğu bileşenleri (A4 görünümü). — *Bitti:* Testte her durum–öncelik birleşiminde sarı ve kırmızı yan yana gelmiyor (G2); sarı kullanılan yerde lacivert eşlik ediyor (G3).
+
+**Paket F2-P4** · ARY · Basit · Ret 0 · Ekran bileşenleri: F2-08, F2-09, F2-10, F2-11
+
+- [ ] **F2-08** · ARY · PR — · Üst alan (arama kutusu, filtre düğmesi, ağ durumu satırı: "Ağ klasörü bağlı · N sn önce yenilendi" ya da bağlantı yok) ve durum özet kartı. — *Bitti:* Bileşen testinde arama metni ve filtre olayı dışarı veriliyor; ağ durumu iki hali doğru gösteriyor.
+- [ ] **F2-09** · ARY · PR — · Tablo bileşeni: hücre içi düzenleme, klavyeyle gezinme, çoklu hücre seçimi, satır seçimi. Veri ve kayıt programdan verilir. — *Bitti:* Bileşen testinde düzenleme, gezinme ve seçim olayları doğru veriliyor.
+- [ ] **F2-10** · ARY · PR — · Sekme bileşeni ve yerinde düzenlenen alan bileşenleri: kısa/uzun metin, sayı, sayı+birim, tarih, açılır liste (serbest yazılabilen dahil), çoklu seçim, onay kutusu; "Bu projeye özel" etiketi; zorunlu alan işareti. — *Bitti:* Bileşen testinde her alan türü değer gösteriyor ve değişikliği dışarı veriyor.
+- [ ] **F2-11** · ARY · PR — · Uyarı şeridi, onay penceresi ve çakışma sorusu penceresinin görünümü ("Sizin değeriniz / Diğer değer"). — *Bitti:* Bileşen testinde üç bileşen verilen metinleri gösteriyor ve seçimi dışarı veriyor.
+
+**Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
+
+- [ ] **F2-12** · KP · PR — · Varsayılan şablon v1'e Bilgiler sekmesinin 8 bölümü ve alanları (TASARIM.md "Proje kartı sekmeleri"; alanlar tasarım sayfasındaki "Proje kartı · Bilgiler" ekranından). Bölüm–dosya eşleşmesi: Genel Proje Bilgileri, Proje Sorumluları ve Proje Durumu → `genel`; Referans → `referans`; Patent → `patent`; DMF/CEP → `dmf_cep`; GRLS → `grls`; Formülasyon ve Üretim → `formulasyon`. Yalnızca ürün adı zorunludur. Şablon v1 yerinde değişir. — *Bitti:* Testte yeni projede 8 bölüm ve alanlar tasarımdakiyle aynı; "Proje sorumlusu" alanı yok; Formülasyon sorumlusu, Analitik sorumlusu ve Analist alanları var.
+- [ ] **F2-13** · KP · PR — · Durum açıklaması iki kutu (BT-020): `genel` bölümünde Formülasyon ve Analitik açıklamaları ayrı tutulur; her birinin güncel metni, son güncelleme tarihi ve kendi önceki halleri vardır (F1-23 kuralı ikisine ayrı uygulanır). — *Bitti:* Testte iki kutudan birinin değişmesi yalnızca onun geçmişine yazılıyor.
+- [ ] **F2-14** · KP · PR — · Kişi listesi (TASARIM.md "Kişi listesi"; KARARLAR.md 21.12.2026): `sistem\` altında `kisi_listesi` bölümü okunur; kullanıcı programı bu bölümü yazmaz. Bölüm yoksa programa gömülü varsayılan liste (TASARIM.md'deki başlangıç listesi) kullanılır. İsimden rol bulan işlev: farklı yazılışlar dahil; listede olmayan isim Analist. — *Bitti:* Testte bölüm yokken varsayılan liste geliyor; "Kadir Coşkan" Formülasyon sorumlusu, listede olmayan bir isim Analist çıkıyor; bölüm varken onun içeriği kullanılıyor.
+
+**Paket F2-P6** · KP · Basit · Ret 0 · Etkin madde ve sipariş: F2-15, F2-16
+
+- [ ] **F2-15** · KP · PR — · Veri yapıları: `etkin_madde` bölümünde etkin madde → menşei (üretici, ülke) → sipariş/lot satırı; `tedarik` bölümünde etkin madde dışı sipariş satırları ve kategoriler (yeni kategori eklenebilir). Sütunlar TASARIM.md "Proje kartı sekmeleri" bölümündeki gibidir. Menşei kartının toplam gelen miktarı satırlardan hesaplanır. — *Bitti:* Testte iki etkin madde, iki menşei ve lot satırları yazılıp okunuyor; tedarik satırı yeni kategoriyle yazılıp okunuyor; toplam miktar doğru.
+- [ ] **F2-16** · KP · PR — · Sipariş durumu kuralı (Etkin Madde ve Tedarik için tek işlev): Durumlar Sipariş edilecek, Sipariş edildi, Temin edildi, İptal ya da serbest metin. Sipariş tarihi girilince "Sipariş edildi", geliş tarihi girilince "Temin edildi" olur. Elle seçilen ya da yazılan durum kendiliğinden ezilmez. — *Bitti:* Testte tarihler girilince durum değişiyor; elle "İptal" ya da serbest yazılmış bir durum tarih girilince değişmiyor.
+
+**Paket F2-P7** · KP · Basit · Ret 0 · Hesaplar ve özet: F2-17, F2-18, F2-19, F2-20
+
+- [ ] **F2-17** · KP · PR — · Görev tarih hesapları (TASARIM.md "Hesaplar"): planlanan bitiş = başlangıç + süre − 1 gün; gerçekleşen süre; sapma (gün). İsteğe bağlı öncül görev: planlanan başlangıç öncülün planlanan bitişinden bir gün sonradır; elle girilen tarih bu hesabın önüne geçer. — *Bitti:* Testte örnek tarihlerle üç hesap doğru; öncül zinciri ve elle girilen tarih doğru çalışıyor.
+- [ ] **F2-18** · KP · PR — · Proje ilerlemesi: tamamlanan görev / uygulanabilir görev; "Uygulanamaz" görevler sayılmaz; uygulanabilir görev yoksa "—"; grup başlıkları görev sayılmaz. Grup başına tamamlanan / uygulanabilir ve uygulanamaz sayısı. — *Bitti:* Testte E2 ve E7 durumları doğru.
+- [ ] **F2-19** · KP · PR — · Milestone hesabı (TASARIM.md "Görevler, gruplar ve Milestone eşleşmesi"): bağlantılar `sistem\` altındaki Milestone tanımından okunur. Ara durumlar: Başlamadı, Devam ediyor, Tamamlandı, Uygulanamaz, Eşleştirilmemiş. Bağlı uygulanabilir görevlerin hepsi tamamlanınca ✔ ve en geç gerçekleşen bitiş; en az biri tamamlanmamışsa planlanan bitiş "gecikmeli" işaretli olabilir (bugünden önceyse); hepsi uygulanamazsa U.Y. PM ilerlemesi ve sıradaki adım. — *Bitti:* Testte Milestone 9 (görev 8, 9), 11 (16, 20) ve 14 (15 uygulanamaz, 17) örnekleri ve PM yüzdesi doğru.
+- [ ] **F2-20** · KP · PR — · Özetin içeriği: Projeler tablosunun sütunları (ürün adı, farmasötik form, durum, öncelik, genel ilerleme, PM ilerlemesi, Formülasyon ve Analitik sorumlusu, hedef bitiş) ve ilerlemeler F2-18/F2-19 işlevleriyle. Özet, üretildiği şema sürümünü taşır; eski şemalı özet yeniden üretilir, daha yeni şemalı özete dokunulmaz (KARARLAR.md 21.12.2026 10:05). — *Bitti:* Testte özet alanları proje verisiyle aynı; eski ve yeni şemalı özet kuralı doğru.
+
+**Paket F2-P8** · KP · Basit · Ret 0 · Program çekirdeği: F2-21, F2-22, F2-23
+
+- [ ] **F2-21** · KP · PR — · Ana süreç ile arayüz arasındaki köprü (preload): veri katmanının okuma, kayıt, yeni proje ve özet işlevleri ana süreçte çalışır; arayüz Node.js'e doğrudan erişmez. — *Bitti:* Testte arayüz tarafından çağrılan işlevler ana süreçte çalışıyor; arayüzde Node.js erişimi kapalı.
+- [ ] **F2-22** · KP · PR — · Özetlerin okunması (TASARIM.md "Genel bakış ekranının okuma yöntemi"): yerel kopya hemen; `ozetler\` tek listesiyle düzenli yenileme (varsayılan 15 sn), yalnızca yeni adlı özetler okunur. F1-19a güncellik kontrolü açılışta bir kez arkada ve projeler sırayla; açılan proje için hemen. Ekran bu kontrolü beklemez. — *Bitti:* Testte açılışta liste ağ beklenmeden geliyor; yenilemede proje başına klasör listesi alınmıyor; açılış kontrolü projeleri sırayla yapıyor.
+- [ ] **F2-23** · KP · PR — · Uyarılar (Faz 2 dikkat notları): ağ klasörüne ulaşılamıyor; `sistem\` klasörüne yazılamıyor (hiçbir şey yazılmaz, kayıtlar bekler); yerel disk dolu (bekleyen kayıtlar duruyor); bakım modu (salt okunur); güncelleme gerekiyor (yeni şemalı veri); bozuk dosya var (proje açılır, uyarı gösterilir). — *Bitti:* Testte her durum kendi uyarısını veriyor; bakım modunda düzenleme kapalı.
+
+**Paket F2-P9** · KP · Kritik · Ret 0 · Kayıt ve çakışma ekranı: F2-24, F2-25
+
+- [ ] **F2-24** · KP · PR — · Otomatik kayıt (TASARIM.md "Kayıt kuralları" 1. madde): değişiklikten yaklaşık 2 sn sonra arkada kaydedilir; kaydet düğmesi yoktur; art arda değişiklikler tek kayıtta toplanır. Ağa yazılamazsa kayıt bekler (F1-21) ve ekranda "kaydedilmeyi bekliyor" görünür. Program kapanırken bekleyen değişiklik kaybolmaz. — *Bitti:* Testte art arda üç değişiklik tek kayıt oluyor; ağ yazması başarısızken değişiklik bekliyor ve sonra kayıpsız yazılıyor; kapanışta bellekteki değişiklik bekleyen klasörüne yazılmış.
+- [ ] **F2-25** · KP · PR — · Çakışma sorusu: veri katmanı "soru gerekiyor" döndürünce pencere iki değeri gösterir; kullanıcının seçimiyle birleşik kayıt yazılır. Kullanıcı seçmeden pencereyi kapatırsa iki kayıt da kalır ve soru bir sonraki açılışta yeniden sorulur. — *Bitti:* Testte iki yazar aynı alanı değiştirince soru çıkıyor; seçimden sonra çakışma kalmıyor; seçim yapılmadan hiçbir değer kaybolmuyor.
+
+**Paket F2-P10** · KP · Basit · Ret 0 · Projeler ekranı: F2-26, F2-27, F2-28
+
+- [ ] **F2-26** · KP · PR — · Projeler ekranı (A4): durum özet kartları (toplam ve durumlara göre sayılar), proje tablosu (sütunlar F2-20), arama. — *Bitti:* Testte uydurma 20 projede kart sayıları ve tablo satırları özetlerle aynı; arama ürün adına göre süzüyor.
+- [ ] **F2-27** · KP · PR — · Filtre (durum, öncelik, sorumlu) ve seçilen projenin tablonun altında açılan özeti (A4 ekranındaki gibi) ile "Proje kartını aç". — *Bitti:* Testte filtreler doğru süzüyor; seçilen projenin özeti doğru proje bilgilerini gösteriyor.
+- [ ] **F2-28** · KP · PR — · Yeni proje: "Yeni Proje" düğmesi; yalnızca ürün adı zorunlu; numara kuralı (F1-18a). Numara verilemezse ("okunamadı") proje oluşturulmaz ve kullanıcı uyarılır. Oluşan proje tabloda görünür ve kartı açılır. — *Bitti:* Testte yeni proje oluşuyor ve tabloya geliyor; okunamayan kaynak varken uyarı çıkıyor ve proje oluşmuyor.
+
+**Paket F2-P11** · KP · Basit · Ret 0 · Tabloda Excel benzeri kullanım: F2-29, F2-30, F2-31, F2-32
+
+- [ ] **F2-29** · KP · PR — · Tabloda hücre içi düzenleme (durum, öncelik, sorumlular, hedef bitiş) ve otomatik kayıt; sorumlu hücresinde kişi listesinden ad önerme (F2-14). — *Bitti:* Testte düzenlenen hücre kaydediliyor; "Ka" yazılınca kişi listesinden öneri geliyor.
+- [ ] **F2-30** · KP · PR — · Çoklu hücre kopyala/yapıştır (tablo içinde ve Excel'den metin olarak). — *Bitti:* Testte 2×3 hücrelik yapıştırma doğru hücrelere yazılıyor; uygun olmayan değer (ör. tarih sütununa metin) yazılmıyor ve kullanıcıya gösteriliyor.
+- [ ] **F2-31** · KP · PR — · Toplu durum ya da öncelik değiştirme: birden fazla proje seçilince önce onay penceresi, onaydan sonra her proje ayrı kaydedilir. — *Bitti:* Testte onaysız hiçbir proje değişmiyor; onaydan sonra seçilen projelerin hepsi değişiyor.
+- [ ] **F2-32** · KP · PR — · Ctrl+Z: yalnızca kullanıcının bu oturumdaki kendi değişikliğini geri alır; geri alma yeni bir kayıt olarak yazılır; alan bu arada başkası tarafından değiştirildiyse ezilmez, çakışma sorusu çıkar (D12). — *Bitti:* Testte kendi değişikliği geri alınıyor; başkasının sonradan yaptığı değişiklik ezilmiyor.
+
+**Paket F2-P12** · KP · Basit · Ret 0 · Proje kartı ve Bilgiler: F2-33, F2-34, F2-35
+
+- [ ] **F2-33** · KP · PR — · Proje kartının üst bölümü (ürün adı, durum, öncelik, özet satırı, genel ilerleme, PM ilerlemesi, sıradaki adım) ve sekmeler: Bilgiler, Etkin Madde, Görevler, Milestone, Tedarik, Dokümanlar, Geçmiş. Henüz yapılmamış sekmeler boş durum gösterir. — *Bitti:* Testte üst bölümdeki değerler F2-18/F2-19 sonuçlarıyla aynı; sekmeler arasında geçiliyor.
+- [ ] **F2-34** · KP · PR — · Bilgiler sekmesi: solda bölüm listesi, sağda bölüm kartları; listeden seçilen bölüm ekranın ortasına kaydırılır ve listede vurgulanır; değere tıklanınca yerinde düzenlenir; yalnızca ürün adı zorunlu. — *Bitti:* Testte seçilen bölüm ortalanıyor (en alttakiler sayfa sonuna kadar); düzenlenen değer kaydediliyor; ürün adı boş bırakılamıyor.
+- [ ] **F2-35** · KP · PR — · Bilgiler özelleştirme: bölüm başlığında "+" (alan ya da satır ekle) ve "⋯" (yeniden adlandır, sırala, sil); "+ Bölüm ekle"; eklenen alanlarda "Bu projeye özel" etiketi; alan türleri F2-10'daki gibi. Silmeden önce onay sorulur. Değişiklik yalnızca o projeyi etkiler. — *Bitti:* Testte eklenen alan, satır ve bölüm kaydediliyor ve yalnızca o projede görünüyor; silme onaysız yapılmıyor.
+
+**Paket F2-P13** · KP · Basit · Ret 0 · Bilgiler tabloları, Etkin Madde ve Tedarik: F2-36, F2-37, F2-38
+
+- [ ] **F2-36** · KP · PR — · Bilgiler sekmesindeki tablolar ve durum açıklaması: Patent; DMF / CEP (üretici başına satır, DMF ve CEP Var/Yok); GRLS ve Alternatif Kaynaklar; Referans Ürün bölümünde sipariş durumu Tedarik'ten okunarak gösterilir; Proje Durumu ve Açıklamalar'da Formülasyon ve Analitik kutuları, son güncelleme tarihleri ve "Önceki açıklamalar". — *Bitti:* Testte satır ekleme ve düzenleme kaydediliyor; Tedarik'teki referans ürün siparişinin durumu Referans Ürün bölümünde görünüyor ve orada düzenlenemiyor; iki kutunun geçmişi ayrı görünüyor.
+- [ ] **F2-37** · KP · PR — · Etkin Madde sekmesi (A4): etkin madde kartı (API adı, formu, BCS, hedef PSD); menşei kartları (üretici, ülke, toplam gelen miktar, DMF ve CEP etiketleri Bilgiler › DMF / CEP tablosundan okunur); sipariş/lot satırları ve sipariş durumu kuralı (F2-16). — *Bitti:* Testte DMF/CEP etiketi Bilgiler'deki satırdan geliyor ve burada yeniden girilmiyor; geliş tarihi girilince satır "Temin edildi" oluyor.
+- [ ] **F2-38** · KP · PR — · Tedarik sekmesi (A4): etkin madde dışı sipariş satırları, kategori (yeni kategori eklenebilir), üç tarihin açıklaması ekranda yazılı, sipariş durumu kuralı (F2-16). Etkin madde siparişi bu sekmede girilmez. — *Bitti:* Testte satır ve yeni kategori kaydediliyor; tarih girilince durum kurala göre değişiyor; elle yazılan durum korunuyor.
+
+**Paket F2-P14** · KP · Basit · Ret 0 · Görevler ve Milestone: F2-39, F2-40, F2-41
+
+- [ ] **F2-39** · KP · PR — · Görevler sekmesi (A4): 9 grup, grup başlığında tamamlanan / uygulanabilir ve uygulanamaz sayısı; satırlar (No, Görev, Durum, Sorumlu, Planlanan bitiş, Gerçekleşen bitiş, Sapma). Göreve tıklayınca ayrıntı açılır: sorumlu, planlanan başlangıç/süre/bitiş, gerçekleşen başlangıç/bitiş, durum, açıklama, öncül görev; alanlar F2-10 bileşenleriyle. Tarih hesapları F2-17'den. — *Bitti:* Testte yeni projede 32 görev 9 grupta; süre girilince planlanan bitiş hesaplanıyor; uygulanamaz görev grup sayısına doğru yansıyor.
+- [ ] **F2-40** · KP · PR — · Görev ekleme ve silme: "+ Görev ekle"; silmeden önce onay; Milestone'a bağlı bir görev silinirken ayrıca uyarı. — *Bitti:* Testte eklenen görev kaydediliyor; bağlı görev silinirken uyarı çıkıyor; onaysız silme yapılmıyor.
+- [ ] **F2-41** · KP · PR — · Milestone sekmesi (A4): 5 faz şeridi ve 16 adım; ✔ ve tarih, bekleyen adımda planlanan tarih, gecikmeli planlanan tarih kırmızı, U.Y. adımlar; her adımda bağlı görev numaraları. Hesaplar F2-19'dan. — *Bitti:* Testte örnek projede adım durumları ve PM yüzdesi F2-19 sonucuyla aynı; kırmızı tarih yanında sarı yok (G2).
+
+**Paket F2-P15** · KP · Basit · Ret 0 · Dokümanlar ve Geçmiş (plan içi kapı): F2-42, F2-43
+
+- [ ] **F2-42** · KP · PR — · Dokümanlar sekmesi (görünüm: Baş tasarımcının çizeceği ekran): doküman projenin `dokumanlar\` klasörüne kopyalanır ya da ağdaki bir dosyaya bağlantı olarak eklenir; liste ve açma. Kopyalanan dosyanın üzerine yazılmaz; aynı ad varsa yeni ad verilir. — *Bitti:* Testte kopyalanan ve bağlantı olarak eklenen doküman listede görünüyor; aynı adlı ikinci kopya ilkini ezmiyor.
+- [ ] **F2-43** · KP · PR — · Geçmiş sekmesi (görünüm: Baş tasarımcının çizeceği ekran): projenin değişiklik geçmişi (tarih, alan, önceki değer, yeni değer), salt okunur; kişi ya da bilgisayar kimliği yok (S5). — *Bitti:* Testte üç değişiklik geçmişte tarih sırasıyla görünüyor.
+
+**Paket F2-P16** · KP · Basit · Ret 0 · Sürüm hazırlığı (plan içi kapı): F2-44
+
+- [ ] **F2-44** · KP · PR — · Sürüm hazırlığı: paket ayarlarında sürüm 0.1.0; derlenen klasör zip'i `C:\ARGE_Takip\` altına açılarak çalışır; bağlantı ayarı dosyası MIM-27'de netleşecek biçimde sürüme konur. — *Bitti:* PR'da derleme yeşil; zip içeriğinde bağlantı ayarı dosyası var.
+
+**Sürüm ve kapanış**
+
+- [ ] **F2-45** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.0 yazılır (Sürüm akışı). — *Bitti:* `v0.1.0` Release'i zip ile oluştu.
+- [ ] **F2-46** · Barbaros · PR — · Şirkette deneme: zip `C:\ARGE_Takip\` altına açılır; program açılır, bir deneme projesi oluşturulur, birkaç alan, bir görev ve bir sipariş satırı değiştirilir, program kapatılıp yeniden açılır. Yavaşlık ya da hata görülürse not edilir. — *Bitti:* Barbaros sonucu yazdı.
+- [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
 
 ## Faz 3 – Excel aktarımı `[ ]`
 Bu fazda tek dosya, çift dosya ve toplu aktarım yapılır.
@@ -80,6 +193,8 @@ Bu fazda genel bakış, Kanban, Gantt, takvim, tedarik ekranı ile ana ve alt pr
 Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
 
 - Görevler, Takvim, Dokümanlar ve Raporlar: bütün projeleri kapsayan ayrı menü modülleri. Kaynaklar, Patent ve DMF/CEP ayrı modül değildir, proje kartındadır.
+- Genel Tedarik ekranının görünümü henüz çizilmedi (BT-020). Bu ekranı kullanan adımdan önce Mimar Baş tasarımcıya haber verir; görünüm TASARIM.md'ye yazılmadan o adım verilmez.
+- Faz 2'de gösterilmeyen öğeler bu fazda eklenir: Kanban, Gantt ve Takvim sekmeleri, Görevler sekmesindeki "Gantt'ta göster".
 - Ana ve alt proje arşivi: alt projeler tek tek arşivlenebilir; aktif alt projesi olan ana proje arşivlenirken uyarı çıkar; arşivlenen proje taşınmaz.
 
 ## Faz 7 – Tamamlama `[ ]`
