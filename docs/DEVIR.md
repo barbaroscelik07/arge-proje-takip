@@ -40,16 +40,23 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - ARY: Seçili satırdaki etiket ve çubuk zemini (`suruyorSeciliZemin`, `cubukSeciliZemin`) F2-09'da tabloyla birlikte ele alınacak. Ağ durumu satırı F2-08'de.
 - Doğrulanmadı: bileşenlerin gerçek Electron penceresindeki görünüşü (Chromium tarayıcısında bakıldı); menünün kapalı halinin görünüşü tasarımda çizili değil.
 
+**F2-P4 · Ekran bileşenleri (F2-08, F2-09, F2-10, F2-11; F2-P4a'dan F2-11a, F2-11b) · PR #69 · 21.12.2026**
+
+- `ortak/arayuz/` paketine eklendi: `UstAlan`, `AramaKutusu`, `FiltreDugmesi`, `Dugme`, `AgDurumu`, `DurumOzetKarti`/`DurumOzeti`, `Tablo`, `Sekmeler`, `Alan` ve giriş kutuları, `UyariSeridi`, `OnayPenceresi`, `CakismaPenceresi`, `ProgramCercevesi`, `PROJE_DURUMLARI`/`ProjeDurumuEtiketi`. Kenar menünün kapalı hali kaldırıldı.
+- KP: Dış çerçeve `<ProgramCercevesi menu={<KenarMenu … agDurumu={…} />}>`; `TEMEL_STIL` bunun içindedir, ayrıca verilmez.
+- KP: Değerler: tarih `"YYYY-AA-GG"` ya da `null`; sayı `number` ya da `null`; sayı+birim `{ sayi, birim }`; çoklu seçim metin dizisi; öncelik 1–5 ya da `null` (Belirlenmedi).
+- KP: Tablo sütunu `duzenle: (satir, g) => <TarihGirisi {...g} deger={satir.bitis} />`; değer `onDuzenle(satır, sütun, değer)` ile gelir. `duzenle`/`onDuzenle` (`Alan`'da `onDegis`) verilmezse salt okunur (bakım modu, F2-23). Sıralama, seçim ve kayıt programda tutulur.
+- KP: Sipariş durumu ve sorumlu adı (F2-29) hücresi `<ListeGirisi serbest … />`. Kopyala/yapıştır (F2-30) için seçili hücreler `onHucreSec` ile gelir; pano işlemi programdadır.
+- KP: `BaglantiUyarisi` görünüşü için `UyariSeridi` kullanılabilir. Geciken tarihin kırmızısı sarı etiketle aynı hücreye konmaz.
+- Doğrulanmadı: bileşenlerin gerçek Electron penceresindeki görünüşü (Chromium/Chrome'da bakıldı); yüzlerce satırlı tabloda hız.
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67) ve F2-P3 (PR #68) birleşti. Sıradaki paket F2-P4 (F2-08, F2-09, F2-10, F2-11, Ekran bileşenleri) Arayüz ajanına DEN-87 ile verildi. Dal: `adim/f2-08-ekran-bilesenleri`.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68) ve F2-P4 (F2-P4a ile birlikte, PR #69) birleşti. Sıradaki paket F2-P4b (F2-11c, F2-11d, Satır altı ayrıntı ve bölüm başlığı) Arayüz ajanına DEN-89 ile verildi. Dal: `adim/f2-11c-satir-alti-ayrinti`.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
 
-- (Mimar, 21.12.2026; ARY-3 → MIM-31 → BT-023) F2-P4'ün soruları cevaplandı (hepsi uygun; sipariş durumu serbest yazılabilen açılır liste). Arayüz ajanına PR açması MIM-32 ile söylendi. F2-P4b (F2-11c, F2-11d) Barbaros onaylı, yol haritasına yazıldı; Denetleme ajanı F2-P4 birleşince Arayüz ajanına verir.
-
-- (Mimar, 21.12.2026) F2-P4a (F2-11a, F2-11b) Barbaros onaylı; Denetleme ajanı F2-P4 birleşince Arayüz ajanına verir. F2-P7 ve F2-P10 kapısı kalktı.
 - (Mimar, 21.12.2026) "Önce sor" kuralı ve Denetleme'de BEKLET kararı eklendi (KARARLAR.md 22:09). Çalışan ajan sohbetleri bunu oturum başında okur; F2-P4'ü yapan Arayüz ajanına MIM-30 ile bildirildi.
 
 - (Mimar, 21.12.2026) Faz 2 plan içi kapı (BT-021): F2-P14a birleşince Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarlanması hatırlatılır; görünüm TASARIM.md'ye yazılmadan F2-P15 verilmez.
