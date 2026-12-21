@@ -11,6 +11,7 @@ import {
   ozetiGuncelle,
   ozetiOku,
   ozetleriOku,
+  OzetKuyrugu,
   VERI_SEMA_SURUMU,
   type Kayit,
   type OzetUretici
@@ -54,8 +55,9 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     const s = await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)
     expect(s).toMatchObject({ durum: 'yazıldı', ozet: { ad: 'Ürün X', bolumSayisi: 9 } })
     expect(ozetDosyalari().length).toBe(1)
-    expect(await ozetiOku(ozetler, 'P-0001')).toEqual({ kimlik: 'P-0001', ozet: { ad: 'Ürün X', bolumSayisi: 9 }, cakismaVar: false, bozukDosyaVar: false })
-    expect(await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)).toEqual({ durum: 'aynı', ozet: { ad: 'Ürün X', bolumSayisi: 9 } })
+    expect(await ozetiOku(ozetler, 'P-0001')).toEqual({ kimlik: 'P-0001', ozet: { ad: 'Ürün X', bolumSayisi: 9 }, kaynaklar: s.durum === 'yazıldı' ? s.kaynaklar : null, cakismaVar: false, bozukDosyaVar: false })
+    expect(s.durum === 'yazıldı' && Object.keys(s.kaynaklar).length).toBe(9) // F1-19a: dokuz bölümün esas kaydı
+    expect(await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)).toMatchObject({ durum: 'aynı', ozet: { ad: 'Ürün X', bolumSayisi: 9 } })
     expect(ozetDosyalari().length).toBe(1)
   })
 
@@ -68,7 +70,7 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     const b = await bolumuOku(ozetler, 'P-0001')
     expect(b.esas?.kayit.n).toBe(2)
     expect(b.esas?.kayit.dayanak).toEqual([r1])
-    expect(b.esas?.kayit.degisenAlanlar).toEqual(['ad'])
+    expect(b.esas?.kayit.degisenAlanlar).toEqual(['kaynaklar.genel', 'ozet.ad'])
     expect((await ozetiOku(ozetler, 'P-0001')).ozet).toEqual({ ad: 'Ürün Y', bolumSayisi: 9 })
   })
 
@@ -92,7 +94,7 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     expect(c.cakisanlar).toEqual([])
     expect(bolum.esas?.ad).toBe(s.yazilanlar[0])
     expect([...bolum.esas!.kayit.dayanak].sort()).toEqual([a, b].sort())
-    expect(bolum.esas?.kayit.veri).toEqual({ ad: 'Ürün Y', bolumSayisi: 9 }) // iki yazarın değeri değil, proje verisi
+    expect((bolum.esas?.kayit.veri as { ozet: unknown }).ozet).toEqual({ ad: 'Ürün Y', bolumSayisi: 9 }) // iki yazarın değeri değil, proje verisi
     expect(await ozetiOku(ozetler, 'P-0001')).toMatchObject({ ozet: { ad: 'Ürün Y', bolumSayisi: 9 }, cakismaVar: false })
   })
 
@@ -106,13 +108,14 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     const bolum = await bolumuOku(ozetler, 'P-0001')
     expect(cakismalariBul(bolum).dalUclari).toEqual([])
     expect(bolum.esas?.ad).toBe(s.yazilanlar[1])
-    expect(bolum.esas?.kayit.veri).toEqual({ ad: 'Ürün X', bolumSayisi: 9 })
+    expect((bolum.esas?.kayit.veri as { ozet: unknown }).ozet).toEqual({ ad: 'Ürün X', bolumSayisi: 9 })
   })
 
   it('İki yazar aynı anda özet güncelleyince oluşan çakışmayı sonraki çağrı tek özete indiriyor', async () => {
     await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)
     await kayitYaz(projeKlasoru, kayit('genel', 2, [genelR1], { ad: 'Ürün Z' }))
-    await Promise.all([ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici), ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)])
+    // F1-19a: iki ayrı program (ayrı kuyruk); aynı programda bu iki çağrı sırayla çalışırdı
+    await Promise.all([ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici, { kuyruk: new OzetKuyrugu() }), ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici, { kuyruk: new OzetKuyrugu() })])
     await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)
     const bolum = await bolumuOku(ozetler, 'P-0001')
     expect(cakismalariBul(bolum).dalUclari).toEqual([])
@@ -133,7 +136,7 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
   })
 
   it('Özet yoksa okuma boş dönüyor; proje okunamazsa ve özet bölümü yeni şemalıysa hiçbir şey yazılmıyor', async () => {
-    expect(await ozetiOku(ozetler, 'P-0001')).toEqual({ kimlik: 'P-0001', ozet: null, cakismaVar: false, bozukDosyaVar: false })
+    expect(await ozetiOku(ozetler, 'P-0001')).toEqual({ kimlik: 'P-0001', ozet: null, kaynaklar: null, cakismaVar: false, bozukDosyaVar: false })
     const yok = await ozetiGuncelle(ozetler, join(kok, 'projeler', 'P-0009'), 'P-0009', uretici)
     expect(yok).toMatchObject({ durum: 'proje okunamadı', hata: expect.stringMatching(/ENOENT/) })
     await kayitYaz(ozetler, kayit('P-0001', 1, [], { ad: 'gelecek' }, VERI_SEMA_SURUMU + 1))
