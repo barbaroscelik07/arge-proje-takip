@@ -1,0 +1,5 @@
+node_modules/
+out/
+dist/
+# F2-04: geliştirmede program klasörüne yazılan bağlantı ayarı (şirketin ağ yolu repoya konmaz)
+baglanti.json

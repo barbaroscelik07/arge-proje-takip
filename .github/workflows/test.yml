@@ -3,6 +3,7 @@ name: Testler
 # F0-02: Her PR'da testler Windows ortamında çalışır.
 # F0-18a: testler/faz0_milestone/ için ayrı iş (package.json yoksa atlanır).
 # F1-02: testler/veri/ için ayrı iş (ortak/veri/ veri katmanının testleri).
+# F2-03: testler/kullanici_programi/ ve testler/arayuz/ için ayrı işler.
 on:
   pull_request:
 
@@ -87,6 +88,59 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: testler/veri/package-lock.json
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Tip kontrolü
+        run: npm run typecheck
+
+      - name: Testleri çalıştır
+        run: npm test
+
+  # F2-03: kullanici_programi/ testleri. Tip kontrolü programın bütün kaynağını (ana süreç, preload, arayüz) kapsar;
+  # Electron yalnızca tipleri için kurulur, program dosyası indirilmez.
+  kullanici_programi:
+    name: Kullanıcı programı (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: testler/kullanici_programi
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testler/kullanici_programi/package-lock.json
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - name: Tip kontrolü
+        run: npm run typecheck
+
+      - name: Testleri çalıştır
+        run: npm test
+
+  # F2-03: ortak/arayuz/ (ortak görsel katman) testleri (testler/arayuz/, F2-01).
+  arayuz:
+    name: Ortak arayüz (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: testler/arayuz
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testler/arayuz/package-lock.json
 
       - name: Bağımlılıkları kur
         run: npm ci

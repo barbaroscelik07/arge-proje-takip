@@ -1,0 +1,20 @@
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vitest/config'
+
+// ortak/arayuz/ altında node_modules yoktur; React'i bu klasör sağlar. "dedupe", bileşenlerin React'i bu klasörden
+// almasını sağlar (React'in iki kopyası yüklenmez; F2-01 devir notu). Programın kaynağı (kullanici_programi/src)
+// ortak paketleri bu klasörden bulur; CI'da kullanici_programi/node_modules yoktur.
+export default defineConfig({
+  esbuild: { jsx: 'automatic' },
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+    alias: {
+      '@arge/arayuz': fileURLToPath(new URL('../../ortak/arayuz/src/index.ts', import.meta.url)),
+      '@arge/veri': fileURLToPath(new URL('../../ortak/veri/src/index.ts', import.meta.url))
+    }
+  },
+  test: {
+    environment: 'node',
+    include: ['test/**/*.test.{ts,tsx}']
+  }
+})
