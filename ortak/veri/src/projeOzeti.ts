@@ -1,9 +1,10 @@
 import { readdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { farkliAlanlar } from './birlestirme'
 import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
 import { cakismalariBul } from './cakismaBulma'
-import { VERI_SEMA_SURUMU } from './kayitDosyasi'
+import { kayitAdiCoz, VERI_SEMA_SURUMU } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
 import { bolumAdlari, projeyiOku, type ProjeOkumaSonucu } from './projeOkuma'
 import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
@@ -13,92 +14,199 @@ import { projeNumarasi } from './projeNumarasi'
 // bir bölüm olarak (bölüm adı P-<no>) aynı kilitsiz yöntemle yazılır ve okunur. Özet proje verisinden üretildiği için
 // çakışmada soru sorulmaz: özet proje verisinden yeniden üretilir ve esas ile dal ucuna dayanan yeni kayıt olarak yazılır.
 // Özetin hangi alanları taşıdığı tasarımda henüz yazılı değil; özeti üreten işlev (uretici) çağıran tarafından verilir.
+//
+// F1-19a: Özetin güncel kalması (DEN-69).
+// - Her özet kaydı, üretildiği proje kayıtlarının adlarını taşır (kaynaklar: bölüm → o bölümün esas kaydının adı).
+// - Özet okunurken (guncelOzetiOku) bu adlar ilgili bölümlerin en son kayıtları değilse, özet proje verisinden yeniden
+//   üretilip yeni kayıt olarak yazılır. Böylece X → Y → X değişikliğinde geciken bir güncellemenin yazdığı eski özet
+//   kalıcı olmaz.
+// - Aynı program içinde aynı projenin özet güncellemeleri sırayla yapılır (OzetKuyrugu); aynı anda iki güncelleme
+//   çalışmaz.
 
 export type OzetUretici = (proje: ProjeOkumaSonucu) => unknown
+export type OzetKaynaklari = Record<string, string | null> // bölüm → özetin üretildiği esas kaydın adı (esas yoksa null)
+
+// Özet kaydının verisi.
+export interface OzetKaydiVerisi {
+  ozet: unknown
+  kaynaklar: OzetKaynaklari
+}
+
+export function ozetKaydiVerisiGecerli(veri: unknown): veri is OzetKaydiVerisi {
+  if (typeof veri !== 'object' || veri === null || !('ozet' in veri)) return false
+  const k = (veri as { kaynaklar?: unknown }).kaynaklar
+  return typeof k === 'object' && k !== null && !Array.isArray(k) && Object.values(k).every((a) => a === null || typeof a === 'string')
+}
+
+// Aynı programda aynı projenin özet güncellemelerini sıraya koyar. Programda tek bir kuyruk kullanılır
+// (varsayilanOzetKuyrugu); testte başka bir programı taklit etmek için ayrı bir kuyruk verilebilir.
+export class OzetKuyrugu {
+  private readonly zincirler = new Map<string, Promise<unknown>>()
+
+  sirayla<T>(anahtar: string, is: () => Promise<T>): Promise<T> {
+    const onceki = this.zincirler.get(anahtar) ?? Promise.resolve()
+    const bu = onceki.then(is, is)
+    const kuyrukta = bu.then(
+      () => undefined,
+      () => undefined
+    )
+    this.zincirler.set(anahtar, kuyrukta)
+    void kuyrukta.then(() => {
+      if (this.zincirler.get(anahtar) === kuyrukta) this.zincirler.delete(anahtar)
+    })
+    return bu
+  }
+
+  bekleyenVarMi(anahtar: string): boolean {
+    return this.zincirler.has(anahtar)
+  }
+}
+
+export const varsayilanOzetKuyrugu = new OzetKuyrugu()
 
 export interface OzetAyarlari extends KayitYazmaAyarlari {
   tarih?: Date
   programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU)
+  kuyruk?: OzetKuyrugu // varsayılan: varsayilanOzetKuyrugu
 }
 
 export type OzetGuncellemeSonucu =
-  | { durum: 'yazıldı'; ozet: unknown; yazilanlar: string[] } // yazilanlar: sırayla yazılan özet kayıtları
-  | { durum: 'aynı'; ozet: unknown } // çakışma yok ve esas özet zaten güncel; yazılmadı
+  | { durum: 'yazıldı'; ozet: unknown; kaynaklar: OzetKaynaklari; yazilanlar: string[] } // yazilanlar: sırayla yazılan özet kayıtları
+  | { durum: 'aynı'; ozet: unknown; kaynaklar: OzetKaynaklari } // çakışma yok, esas özet ve kaynakları zaten güncel; yazılmadı
   | { durum: 'proje okunamadı'; hata: string } // proje klasörü okunamadı; yazılmadı
   | GuncellemeGerekiyor // F1-13: özet bölümü programdan yeni şemalı; yazılmadı
 
 export interface OzetOkumaSonucu {
   kimlik: string
-  ozet: unknown | null // esas kaydın verisi; geçerli kayıt yoksa null
+  ozet: unknown | null // esas kaydın özeti; geçerli özet kaydı yoksa null
+  kaynaklar: OzetKaynaklari | null // esas kaydın kaynakları; yoksa (ya da kayıt eski biçimdeyse) null
   cakismaVar: boolean // birleştirilmemiş dal ucu var: ozetiGuncelle ile yeniden üretilmeli
   bozukDosyaVar: boolean // F1-16
 }
 
-// Projenin özetini proje verisinden üretir ve ozetler\<kimlik> bölümüne yazar.
-// - Çakışma yoksa: esas özet zaten güncelse yazılmaz ("aynı"); değilse esasa dayanan yeni bir kayıt yazılır.
+const kuyrukAnahtari = (ozetlerKlasoru: string, kimlik: string): string => `${resolve(ozetlerKlasoru)}|${kimlik}`
+
+// Projenin okunan bölümlerinden kaynak adları.
+export function ozetKaynaklari(proje: ProjeOkumaSonucu): OzetKaynaklari {
+  const k: OzetKaynaklari = {}
+  for (const [bolum, b] of [...proje.bolumler.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) k[bolum] = b.esas?.ad ?? null
+  return k
+}
+
+// Projenin özetini proje verisinden üretir ve ozetler\<kimlik> bölümüne yazar. Aynı programda aynı projenin
+// güncellemeleri sırayla çalışır (kuyruk).
+// - Özet bölümü projeden ÖNCE okunur ve yeni kaydın dayanağı bu okumadan alınır (F1-19, 1. ret): iki okuma arasında
+//   başka bir yazarın yazdığı özet, bu çağrının kaydıyla aynı dayanağı taşır ve çakışma olarak görünür.
+// - Çakışma yoksa: esas özet ve kaynakları zaten güncelse yazılmaz ("aynı"); değilse esasa dayanan yeni bir kayıt
+//   yazılır. Kaynaklar da karşılaştırıldığı için X → Y → X değişikliğinde veri aynı olsa da yeni kayıt yazılır.
 // - Çakışma varsa: okumada görülen her dal ucu için yeni bir kayıt yazılır; ilki esas ile ilk dal ucuna, sonrakiler
-//   bir önceki yazılan kayıt ile sıradaki dal ucuna dayanır (dayanak en çok iki ad taşır). Hepsi yeniden üretilmiş özeti
-//   taşır. Yazdıktan sonra yeniden okuyup tekrar denenmez: aynı anda çalışan iki yazar birbirini sonsuza dek kovalamasın
-//   diye. Özet bölümü projeden önce okunduğu için, bu çağrının okumalarından sonra başka bir yazarın yazdığı özet bu
-//   çağrının kaydıyla aynı dayanağı taşır; okuma bunu "cakismaVar" olarak gösterir ve bir sonraki çağrı çözer.
-export async function ozetiGuncelle(
+//   bir önceki yazılan kayıt ile sıradaki dal ucuna dayanır (dayanak en çok iki ad taşır). Yazdıktan sonra yeniden
+//   okuyup tekrar denenmez; yeni bir çakışma okumada "cakismaVar" olarak görünür ve sonraki çağrı çözer.
+export function ozetiGuncelle(
   ozetlerKlasoru: string,
   projeKlasoru: string,
   kimlik: string,
   uretici: OzetUretici,
   ayar: OzetAyarlari = {}
 ): Promise<OzetGuncellemeSonucu> {
-  // Özet bölümü projeden ÖNCE okunur ve yeni kaydın dayanağı bu okumadan alınır (1. ret, DEN-67). Böylece iki okuma
-  // arasında başka bir yazar projeyi değiştirip özeti yazarsa, bu çağrının kaydı o özetin devamı sayılmaz: iki kayıt
-  // aynı dayanağa dayandığı için çakışma olarak görünür ve sonraki çağrı özeti proje verisinden yeniden üretir.
+  return (ayar.kuyruk ?? varsayilanOzetKuyrugu).sirayla(kuyrukAnahtari(ozetlerKlasoru, kimlik), () => guncelle(ozetlerKlasoru, projeKlasoru, kimlik, uretici, ayar))
+}
+
+async function guncelle(ozetlerKlasoru: string, projeKlasoru: string, kimlik: string, uretici: OzetUretici, ayar: OzetAyarlari): Promise<OzetGuncellemeSonucu> {
   const s = await bolumuOku(ozetlerKlasoru, kimlik)
   const guncelleme = semaDenetimi(s, ayar.programSemasi)
   if (guncelleme !== null) return guncelleme
   const proje = await projeyiOku(projeKlasoru, kimlik)
   if (proje.hata !== undefined) return { durum: 'proje okunamadı', hata: proje.hata }
-  const ozet = uretici(proje)
+  const veri: OzetKaydiVerisi = { ozet: uretici(proje), kaynaklar: ozetKaynaklari(proje) }
   const c = cakismalariBul(s)
   const esas = s.esas
-  if (c.dalUclari.length === 0 && esas !== null && isDeepStrictEqual(esas.kayit.veri, ozet)) return { durum: 'aynı', ozet }
+  if (c.dalUclari.length === 0 && esas !== null && isDeepStrictEqual(esas.kayit.veri, veri)) return { durum: 'aynı', ...veri }
   const tarih = (ayar.tarih ?? new Date()).toISOString()
   let n = Math.max(0, ...[...s.kayitlar.values()].map((o) => o.kayit.n)) + 1
-  const dayanaklar: string[][] = []
-  if (esas === null) dayanaklar.push([])
-  else if (c.dalUclari.length === 0) dayanaklar.push([esas.ad])
   const yazilanlar: string[] = []
   const yaz = async (dayanak: string[]): Promise<string> => {
     const ad = await kayitYaz(
       ozetlerKlasoru,
-      {
-        sema: VERI_SEMA_SURUMU,
-        bolum: kimlik,
-        n: n++,
-        dayanak,
-        tarih,
-        veri: ozet,
-        degisenAlanlar: esas === null ? [] : farkliAlanlar(esas.kayit.veri, ozet)
-      },
+      { sema: VERI_SEMA_SURUMU, bolum: kimlik, n: n++, dayanak, tarih, veri, degisenAlanlar: esas === null ? [] : farkliAlanlar(esas.kayit.veri, veri) },
       ayar
     )
     yazilanlar.push(ad)
     return ad
   }
-  for (const d of dayanaklar) await yaz(d)
+  if (esas === null) await yaz([])
+  else if (c.dalUclari.length === 0) await yaz([esas.ad])
   let onceki = esas?.ad
   for (const uc of c.dalUclari) onceki = await yaz([onceki!, uc])
-  return { durum: 'yazıldı', ozet, yazilanlar }
+  return { durum: 'yazıldı', ...veri, yazilanlar }
 }
 
 function okumaSonucu(kimlik: string, s: BolumOkumaSonucu): OzetOkumaSonucu {
-  return { kimlik, ozet: s.esas?.kayit.veri ?? null, cakismaVar: cakismalariBul(s).dalUclari.length > 0, bozukDosyaVar: s.bozukDosyaVar }
+  const v = s.esas?.kayit.veri
+  const gecerli = ozetKaydiVerisiGecerli(v)
+  return {
+    kimlik,
+    ozet: gecerli ? v.ozet : null,
+    kaynaklar: gecerli ? v.kaynaklar : null,
+    cakismaVar: cakismalariBul(s).dalUclari.length > 0,
+    bozukDosyaVar: s.bozukDosyaVar
+  }
 }
 
+// Ham okuma: özetin güncel olup olmadığına bakmaz (bkz. guncelOzetiOku).
 export async function ozetiOku(ozetlerKlasoru: string, kimlik: string): Promise<OzetOkumaSonucu> {
   return okumaSonucu(kimlik, await bolumuOku(ozetlerKlasoru, kimlik))
 }
 
-// ozetler\ klasöründeki bütün proje özetlerini okur (bölüm adı P-<no> biçiminde olanlar). Bir bölümün okunamaması
-// ötekileri etkilemez (F1-16); okunamayanlar ayrı listede döner. Klasörün kendisi okunamazsa hata fırlatılır.
+// Proje klasörünün dosya listesinden her bölümün en son kaydının adı (en yüksek n; eşitlikte bolumuOku ile aynı ad
+// sırası). Dosya içerikleri okunmaz.
+export function sonKayitAdlari(dosyaAdlari: string[]): Record<string, string> {
+  const son = new Map<string, { ad: string; n: number }>()
+  for (const ad of dosyaAdlari) {
+    const c = kayitAdiCoz(ad)
+    if (c === null) continue
+    const o = son.get(c.bolum)
+    if (o === undefined || c.n > o.n || (c.n === o.n && ad < o.ad)) son.set(c.bolum, { ad, n: c.n })
+  }
+  return Object.fromEntries([...son.entries()].map(([b, o]) => [b, o.ad]))
+}
+
+// Özetin kaynakları, projedeki bölümlerin en son kayıtları mı? Yalnızca proje klasörünün dosya listesi alınır.
+// Bölüm sayısı ya da herhangi bir bölümün en son kaydı farklıysa güncel değildir.
+export async function ozetGuncelMi(projeKlasoru: string, kaynaklar: OzetKaynaklari): Promise<boolean> {
+  return isDeepStrictEqual(sonKayitAdlari(await readdir(projeKlasoru)), kaynaklar)
+}
+
+export interface GuncelOzetOkumaSonucu extends OzetOkumaSonucu {
+  yenidenUretildi: boolean // bu okumada özet yeniden üretilip yazıldı
+  guncelleme?: OzetGuncellemeSonucu // güncelleme denendiyse sonucu
+}
+
+// Özeti okur; özet yoksa, kaynakları projedeki en son kayıtlar değilse ya da çakışma varsa özeti proje verisinden
+// yeniden üretip yazar (ozetiGuncelle) ve yeniden okur. Proje klasörü listelenemezse özet olduğu gibi döner.
+export async function guncelOzetiOku(
+  ozetlerKlasoru: string,
+  projeKlasoru: string,
+  kimlik: string,
+  uretici: OzetUretici,
+  ayar: OzetAyarlari = {}
+): Promise<GuncelOzetOkumaSonucu> {
+  const ilk = await ozetiOku(ozetlerKlasoru, kimlik)
+  let gerekli = ilk.cakismaVar || ilk.kaynaklar === null
+  if (!gerekli) {
+    try {
+      gerekli = !(await ozetGuncelMi(projeKlasoru, ilk.kaynaklar!))
+    } catch {
+      gerekli = false // proje listelenemiyor: özet olduğu gibi kalır (proje okunamadığı için yeniden üretilemez)
+    }
+  }
+  if (!gerekli) return { ...ilk, yenidenUretildi: false }
+  const guncelleme = await ozetiGuncelle(ozetlerKlasoru, projeKlasoru, kimlik, uretici, ayar)
+  return { ...(await ozetiOku(ozetlerKlasoru, kimlik)), yenidenUretildi: guncelleme.durum === 'yazıldı', guncelleme }
+}
+
+// ozetler\ klasöründeki bütün proje özetlerini okur (bölüm adı P-<no> biçiminde olanlar; ham okuma). Bir bölümün
+// okunamaması ötekileri etkilemez (F1-16); okunamayanlar ayrı listede döner. Klasörün kendisi okunamazsa hata fırlatılır.
 export async function ozetleriOku(ozetlerKlasoru: string): Promise<{ ozetler: OzetOkumaSonucu[]; okunamayanlar: { kimlik: string; hata: string }[] }> {
   const kimlikler = bolumAdlari(await readdir(ozetlerKlasoru)).filter((ad) => projeNumarasi(ad) !== null)
   const ozetler: OzetOkumaSonucu[] = []

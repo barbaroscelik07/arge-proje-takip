@@ -25,7 +25,7 @@ vi.mock('../../../ortak/veri/src/projeOkuma', async (gercek) => {
 })
 
 const v = await import('../../../ortak/veri/src/index')
-const { cakismalariBul, bolumuOku, klasorYapisiniKur, kayitYaz, ozetiGuncelle, ozetiOku, VERI_SEMA_SURUMU } = v
+const { cakismalariBul, bolumuOku, klasorYapisiniKur, kayitYaz, ozetiGuncelle, ozetiOku, OzetKuyrugu, VERI_SEMA_SURUMU } = v
 
 const uretici: import('../../../ortak/veri/src/index').OzetUretici = (p) => ({
   ad: (p.bolumler.get('genel')?.esas?.kayit.veri as { ad?: string } | undefined)?.ad ?? null
@@ -56,7 +56,7 @@ describe('proje özeti: okuma sırası (F1-19, 1. ret)', () => {
   // Başka yazar: projeyi YENI yapar ve kendi özetini yazar (o da kendi okumasıyla).
   const baskaYazar = async (): Promise<void> => {
     await kayitYaz(projeKlasoru, { sema: VERI_SEMA_SURUMU, bolum: 'genel', n: 2, dayanak: [genelR1], tarih: '2026-12-21T09:00:00.000Z', veri: { ad: 'YENI' }, degisenAlanlar: ['ad'] })
-    await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)
+    await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici, { kuyruk: new OzetKuyrugu() }) // başka program: ayrı kuyruk (F1-19a)
   }
 
   it('Başka yazar, ilk yazarın özet ve proje okumaları arasında projeyi değiştirip özeti yazıyor', async () => {
