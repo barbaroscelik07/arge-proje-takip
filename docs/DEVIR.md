@@ -15,13 +15,12 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-1. Faz 2 adımlara bölündü (F2-01 – F2-47, 16 paket; `docs/YOL_HARITASI.md`). Barbaros planı onaylayıp KODLA derse Mimar onayı KARARLAR.md'ye yazar ve ilk paketi (F2-P1, Arayüz ajanı) verir.
-2. Baş tasarımcıya MIM-27 gönderildi: bağlantı ayarı dosyası, Dokümanlar ve Geçmiş sekmelerinin görünümü, "satır çoğaltma" ve "sürükle-bırak".
+1. Faz 2 adımlara bölündü (F2-01 – F2-47 ve F2-41a/b, 17 paket; `docs/YOL_HARITASI.md`). Barbaros planı onaylayıp KODLA derse Mimar onayı KARARLAR.md'ye yazar ve ilk paketi (F2-P1, Arayüz ajanı) verir.
+2. BT-021 ile plan güncellendi (F2-04, F2-09, F2-26, F2-44, F2-46 değişti; F2-41a, F2-41b eklendi). KODLA bu güncel plan için istenir.
 
 ## Açık noktalar
 
-- (Mimar, 21.12.2026) Faz 2 plan içi kapılar (MIM-27): F2-P15'ten önce Dokümanlar ve Geçmiş sekmelerinin görünümü; F2-44'ten önce deneme için ağ klasörü ve bağlantı ayarı dosyasının sürüme konuşu.
-- (Mimar, 21.12.2026) Tasarımda geçen "satır çoğaltma" ve "sürükle-bırak" (Excel benzeri kullanım) Faz 2 planına alınmadı; anlamı ve fazı Baş tasarımcıya soruldu (MIM-27).
+- (Mimar, 21.12.2026) Faz 2 plan içi kapı (BT-021): F2-P14a birleşince Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarlanması hatırlatılır; görünüm TASARIM.md'ye yazılmadan F2-P15 verilmez.
 - (Baş tasarımcı, 21.12.2026) Genel Tedarik ekranının görünümü çizilmedi; Faz 6'da o adımdan önce haber verilecek (Faz 6 dikkat notu).
 - (Barbaros, 21.12.2026) Rapor çıktıları henüz belirlenmedi; Faz 4 kapısı (MIM-25).
 - Kontrol Paneli ekranları henüz tasarlanmadı; Faz 5 kapısı.

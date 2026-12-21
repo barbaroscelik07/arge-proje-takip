@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 16:32 (Mimar, BT-021 üzerine)
+
+- Faz 2 planı BT-021'e göre güncellendi (Barbaros onayına bağlı, KODLA ile birlikte): F2-04 (bağlantı ayarı dosyası yoksa yol bir kez sorulur ve dosya yazılır), F2-09 (tablo bileşenine sütun sıralama, satır çoğaltma ve sürükleme), F2-26 (Projeler tablosunda sütun başlığıyla sıralama; çoğaltma ve sürükleme yok), F2-44 (zip'te bağlantı dosyası ve ağ yolu yok), F2-46 (denemede yol bir kez girilir). Yeni paket F2-P14a: F2-41a satır çoğaltma, F2-41b sürükle-bırak.
+- Dokümanlar ve Geçmiş sekmeleri: F2-P14a birleşince Mimar Barbaros'a hatırlatır; görünüm TASARIM.md'ye yazılmadan F2-P15 verilmez.
+- Faz 5 dikkat notuna, Faz 2'deki "yolu bir kez sor" davranışının Kontrol Paneli fazında kaldırılacağı yazıldı.
+
 ## 21.12.2026 16:35 (Baş tasarımcı, MIM-27 üzerine)
 
 - Kontrol Paneli gelene kadarki deneme sürümlerinde bağlantı ayarı dosyası yoksa program ortak klasörün yolunu bir kez sorar ve dosyayı kendi klasörüne yazar. Şirketin ağ yolu repoya ve sürüm zip'ine konmaz. Kontrol Paneli fazından sonra bu soru kaldırılır.

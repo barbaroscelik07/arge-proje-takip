@@ -63,8 +63,8 @@ Giriş notu:
 - Bu fazda yalnızca bu fazın ekranları görünür. Rapor düğmeleri (Faz 4), Kanban/Gantt/Takvim sekmeleri, "Gantt'ta göster" ve genel Tedarik ekranı (Faz 6), Bildirimler ve Kişisel Ayarlar (Faz 7) ve menüde bunlara ait girişler bu fazda gösterilmez.
 - Ekranlar ağdaki dosyalara doğrudan yazmaz ve hesap yapmaz. Her değişiklik `ortak/veri/` işlevleriyle kaydedilir; ilerleme ve Milestone hesapları yalnızca `ortak/veri/` katmanındadır (E6).
 - Henüz gerçek veri yazılmadığı için varsayılan şablon v1 yerinde değişir; şema sürümü artmaz ve dönüşüm adımı gerekmez (KARARLAR.md, 21.12.2026).
-- Plan içi kapı: F2-42 ve F2-43'ten (Dokümanlar ve Geçmiş sekmeleri) önce Baş tasarımcı bu iki sekmenin görünümünü çizer. Mimar, F2-P14 birleşince Baş tasarımcıya haber verir; F2-P15 görünüm TASARIM.md'ye yazılınca verilir.
-- Plan içi kapı: F2-44'ten önce programın Faz 2 denemesinde kullanacağı ağ klasörü ve bağlantı ayarı dosyasının sürüme nasıl konacağı netleşir (MIM-27).
+- Plan içi kapı (BT-021): F2-42 ve F2-43'ten (Dokümanlar ve Geçmiş sekmeleri) önce Baş tasarımcı bu iki sekmenin görünümünü çizer. F2-P14a birleşince Mimar Barbaros'a hatırlatır ve Baş tasarımcıyı başlatmasını ister; F2-P15 görünüm TASARIM.md'ye yazılmadan verilmez.
+- Ağ yolu (BT-021): Şirketin ağ yolu repoya ve sürüm zip'ine konmaz. Kontrol Paneli gelene kadar program, bağlantı ayarı dosyası yoksa yolu bir kez sorar (F2-04).
 - Barbaros'tan iki bilgisayar testi ya da ayrı test istenmez. WebDAV davranışları (yeni dosyanın listede görünme süresi, proje başına klasör listesinin süresi, var olan klasörü oluşturmanın hata vermesi) doğrulanmadı; F2-46 denemesinde normal kullanımda gözlenir.
 
 **Paket F2-P1** · ARY · Basit · Ret 0 · Arayüz iskeleti: F2-01
@@ -75,7 +75,7 @@ Giriş notu:
 
 - [ ] **F2-02** · KP · PR — · `kullanici_programi/` Electron + React + TypeScript iskeleti (ana süreç, preload, arayüz). `ortak/veri/` ve `ortak/arayuz/` paketlerini kullanır. Pencere başlığı "ARGE Proje Takip Programı". `testler/kullanici_programi/` test iskeleti. — *Bitti:* Yerelde `npm test` ve derleme geçiyor; boş pencere açılıyor.
 - [ ] **F2-03** · KP · PR — · `test.yml`'e `testler/kullanici_programi/` ve `testler/arayuz/` için Windows işleri. `build.yml`'e kullanıcı programının klasör (zip) derlemesi; PR'da yalnızca `kullanici_programi/`, `ortak/` ya da `build.yml` değişince çalışır, çıktı yüklemez (F1-13a kuralı). — *Bitti:* Bu PR'da yeni test işleri ve derleme işi yeşil.
-- [ ] **F2-04** · KP · PR — · Bağlantı ayarı (TASARIM.md "Ek kararlar"; Faz 5 dikkat notu): Ağ yolu, program klasöründeki bağlantı ayarı dosyasından okunur. Program yolu sormaz, ağ taraması yapmaz. Dosya yoksa ya da yol ulaşılamıyorsa "ağ klasörüne ulaşılamıyor" durumu döner. Yerel klasör `C:\ARGE_Takip\` altındadır. — *Bitti:* Testte üç durum (dosya yok, yol ulaşılamıyor, geçerli) doğru sonuç veriyor.
+- [ ] **F2-04** · KP · PR — · Bağlantı ayarı (TASARIM.md "Ek kararlar" → Ağ yolunun dağıtılması; BT-021): Ağ yolu, program klasöründeki bağlantı ayarı dosyasından okunur. Dosya yoksa program ortak klasörün yolunu bir kez sorar ve dosyayı kendi klasörüne yazar; sonraki açılışlarda sormaz. Ağ taraması yapılmaz. Yol ulaşılamıyorsa "ağ klasörüne ulaşılamıyor" durumu döner ve uyarılır. Yerel klasör `C:\ARGE_Takip\` altındadır. — *Bitti:* Testte dosya yokken yol bir kez soruluyor ve dosya yazılıyor; ikinci açılışta sorulmuyor; ulaşılamayan yolda uyarı durumu dönüyor.
 
 **Paket F2-P3** · ARY · Basit · Ret 0 · Tema ve temel bileşenler: F2-05, F2-06, F2-07
 
@@ -86,7 +86,7 @@ Giriş notu:
 **Paket F2-P4** · ARY · Basit · Ret 0 · Ekran bileşenleri: F2-08, F2-09, F2-10, F2-11
 
 - [ ] **F2-08** · ARY · PR — · Üst alan (arama kutusu, filtre düğmesi, ağ durumu satırı: "Ağ klasörü bağlı · N sn önce yenilendi" ya da bağlantı yok) ve durum özet kartı. — *Bitti:* Bileşen testinde arama metni ve filtre olayı dışarı veriliyor; ağ durumu iki hali doğru gösteriyor.
-- [ ] **F2-09** · ARY · PR — · Tablo bileşeni: hücre içi düzenleme, klavyeyle gezinme, çoklu hücre seçimi, satır seçimi. Veri ve kayıt programdan verilir. — *Bitti:* Bileşen testinde düzenleme, gezinme ve seçim olayları doğru veriliyor.
+- [ ] **F2-09** · ARY · PR — · Tablo bileşeni: hücre içi düzenleme, klavyeyle gezinme, çoklu hücre seçimi, satır seçimi, sütun başlığıyla sıralama. İsteğe bağlı olarak açılan iki davranış (BT-021): satır çoğaltma ve sürükleyerek satır sırası değiştirme. Veri ve kayıt programdan verilir. — *Bitti:* Bileşen testinde düzenleme, gezinme, seçim, sıralama, çoğaltma ve sürükleme olayları doğru veriliyor; iki davranış kapalıyken görünmüyor.
 - [ ] **F2-10** · ARY · PR — · Sekme bileşeni ve yerinde düzenlenen alan bileşenleri: kısa/uzun metin, sayı, sayı+birim, tarih, açılır liste (serbest yazılabilen dahil), çoklu seçim, onay kutusu; "Bu projeye özel" etiketi; zorunlu alan işareti. — *Bitti:* Bileşen testinde her alan türü değer gösteriyor ve değişikliği dışarı veriyor.
 - [ ] **F2-11** · ARY · PR — · Uyarı şeridi, onay penceresi ve çakışma sorusu penceresinin görünümü ("Sizin değeriniz / Diğer değer"). — *Bitti:* Bileşen testinde üç bileşen verilen metinleri gösteriyor ve seçimi dışarı veriyor.
 
@@ -121,7 +121,7 @@ Giriş notu:
 
 **Paket F2-P10** · KP · Basit · Ret 0 · Projeler ekranı: F2-26, F2-27, F2-28
 
-- [ ] **F2-26** · KP · PR — · Projeler ekranı (A4): durum özet kartları (toplam ve durumlara göre sayılar), proje tablosu (sütunlar F2-20), arama. — *Bitti:* Testte uydurma 20 projede kart sayıları ve tablo satırları özetlerle aynı; arama ürün adına göre süzüyor.
+- [ ] **F2-26** · KP · PR — · Projeler ekranı (A4): durum özet kartları (toplam ve durumlara göre sayılar), proje tablosu (sütunlar F2-20), arama, sütun başlığıyla sıralama. Proje satırı çoğaltılmaz ve sürüklenmez (BT-021). — *Bitti:* Testte uydurma 20 projede kart sayıları ve tablo satırları özetlerle aynı; arama ürün adına göre süzüyor; sütun başlığına tıklayınca sıralama değişiyor.
 - [ ] **F2-27** · KP · PR — · Filtre (durum, öncelik, sorumlu) ve seçilen projenin tablonun altında açılan özeti (A4 ekranındaki gibi) ile "Proje kartını aç". — *Bitti:* Testte filtreler doğru süzüyor; seçilen projenin özeti doğru proje bilgilerini gösteriyor.
 - [ ] **F2-28** · KP · PR — · Yeni proje: "Yeni Proje" düğmesi; yalnızca ürün adı zorunlu; numara kuralı (F1-18a). Numara verilemezse ("okunamadı") proje oluşturulmaz ve kullanıcı uyarılır. Oluşan proje tabloda görünür ve kartı açılır. — *Bitti:* Testte yeni proje oluşuyor ve tabloya geliyor; okunamayan kaynak varken uyarı çıkıyor ve proje oluşmuyor.
 
@@ -150,19 +150,24 @@ Giriş notu:
 - [ ] **F2-40** · KP · PR — · Görev ekleme ve silme: "+ Görev ekle"; silmeden önce onay; Milestone'a bağlı bir görev silinirken ayrıca uyarı. — *Bitti:* Testte eklenen görev kaydediliyor; bağlı görev silinirken uyarı çıkıyor; onaysız silme yapılmıyor.
 - [ ] **F2-41** · KP · PR — · Milestone sekmesi (A4): 5 faz şeridi ve 16 adım; ✔ ve tarih, bekleyen adımda planlanan tarih, gecikmeli planlanan tarih kırmızı, U.Y. adımlar; her adımda bağlı görev numaraları. Hesaplar F2-19'dan. — *Bitti:* Testte örnek projede adım durumları ve PM yüzdesi F2-19 sonucuyla aynı; kırmızı tarih yanında sarı yok (G2).
 
+**Paket F2-P14a** · KP · Basit · Ret 0 · Satır çoğaltma ve sürükle-bırak: F2-41a, F2-41b
+
+- [ ] **F2-41a** · KP · PR — · Satır çoğaltma (TASARIM.md "Diğer" → Excel benzeri kullanım; BT-021): Görevler, Tedarik, Etkin Madde lot satırları ve Bilgiler tablolarında (Patent, DMF / CEP, GRLS, kullanıcının eklediği tablolar) seçilen satırın kopyası hemen altına eklenir ve kaydedilir. Çoğaltılan görev yeni bir görev numarası alır. — *Bitti:* Testte dört tablo türünde çoğaltılan satır altta görünüyor ve kaydediliyor; asıl satır değişmiyor; görev kopyasının numarası diğerleriyle çakışmıyor.
+- [ ] **F2-41b** · KP · PR — · Sürükle-bırak (BT-021): Aynı tablolarda satır sırası, Bilgiler sekmesinde bölüm ve alan sırası sürüklenerek değiştirilir ve kaydedilir. Görev numaraları sıra değişince değişmez. Projeler tablosunda sürükleme yoktur. — *Bitti:* Testte satır, bölüm ve alan sırası sürüklemeyle değişiyor ve yeniden açılışta korunuyor; görev numaraları aynı kalıyor.
+
 **Paket F2-P15** · KP · Basit · Ret 0 · Dokümanlar ve Geçmiş (plan içi kapı): F2-42, F2-43
 
 - [ ] **F2-42** · KP · PR — · Dokümanlar sekmesi (görünüm: Baş tasarımcının çizeceği ekran): doküman projenin `dokumanlar\` klasörüne kopyalanır ya da ağdaki bir dosyaya bağlantı olarak eklenir; liste ve açma. Kopyalanan dosyanın üzerine yazılmaz; aynı ad varsa yeni ad verilir. — *Bitti:* Testte kopyalanan ve bağlantı olarak eklenen doküman listede görünüyor; aynı adlı ikinci kopya ilkini ezmiyor.
 - [ ] **F2-43** · KP · PR — · Geçmiş sekmesi (görünüm: Baş tasarımcının çizeceği ekran): projenin değişiklik geçmişi (tarih, alan, önceki değer, yeni değer), salt okunur; kişi ya da bilgisayar kimliği yok (S5). — *Bitti:* Testte üç değişiklik geçmişte tarih sırasıyla görünüyor.
 
-**Paket F2-P16** · KP · Basit · Ret 0 · Sürüm hazırlığı (plan içi kapı): F2-44
+**Paket F2-P16** · KP · Basit · Ret 0 · Sürüm hazırlığı: F2-44
 
-- [ ] **F2-44** · KP · PR — · Sürüm hazırlığı: paket ayarlarında sürüm 0.1.0; derlenen klasör zip'i `C:\ARGE_Takip\` altına açılarak çalışır; bağlantı ayarı dosyası MIM-27'de netleşecek biçimde sürüme konur. — *Bitti:* PR'da derleme yeşil; zip içeriğinde bağlantı ayarı dosyası var.
+- [ ] **F2-44** · KP · PR — · Sürüm hazırlığı: paket ayarlarında sürüm 0.1.0; derlenen klasör zip'i `C:\ARGE_Takip\` altına açılarak çalışır. Zip'te bağlantı ayarı dosyası ve şirketin ağ yolu bulunmaz; ilk açılışta yol F2-04'teki gibi sorulur (BT-021). — *Bitti:* PR'da derleme yeşil; zip içeriğinde bağlantı ayarı dosyası ve ağ yolu yok.
 
 **Sürüm ve kapanış**
 
 - [ ] **F2-45** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.0 yazılır (Sürüm akışı). — *Bitti:* `v0.1.0` Release'i zip ile oluştu.
-- [ ] **F2-46** · Barbaros · PR — · Şirkette deneme: zip `C:\ARGE_Takip\` altına açılır; program açılır, bir deneme projesi oluşturulur, birkaç alan, bir görev ve bir sipariş satırı değiştirilir, program kapatılıp yeniden açılır. Yavaşlık ya da hata görülürse not edilir. — *Bitti:* Barbaros sonucu yazdı.
+- [ ] **F2-46** · Barbaros · PR — · Şirkette deneme: zip `C:\ARGE_Takip\` altına açılır; program açılır ve ortak klasörün yolu bir kez girilir, bir deneme projesi oluşturulur, birkaç alan, bir görev ve bir sipariş satırı değiştirilir, program kapatılıp yeniden açılır. Yavaşlık ya da hata görülürse not edilir. — *Bitti:* Barbaros sonucu yazdı.
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
 
 ## Faz 3 – Excel aktarımı `[ ]`
@@ -180,7 +185,7 @@ Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontro
 
 Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
 
-- Ağ yolunun sürümle dağıtılması: yol Kontrol Paneli'nde belirlenir, sürümle bağlantı ayarı dosyası olarak dağıtılır; kullanıcı programı yolu sormaz, ağ taraması yapmaz, ulaşamazsa uyarır.
+- Ağ yolunun sürümle dağıtılması: yol Kontrol Paneli'nde belirlenir, sürümle bağlantı ayarı dosyası olarak dağıtılır; kullanıcı programı yolu sormaz, ağ taraması yapmaz, ulaşamazsa uyarır. Faz 2'deki "dosya yoksa yolu bir kez sor" davranışı (F2-04, BT-021) bu fazda kaldırılır; bunun için bir adım yazılır.
 - Yarı otomatik güncelleme (TASARIM.md "WebDAV kararları", 14.12.2026): Kontrol Paneli yeni sürümü ağa bir zip dosyası ve bir sürüm dosyası olarak yükler. Kullanıcı programı açılışta sürüm dosyasını okur ve "Yeni sürüm var" bildirimi gösterir; "İndir" düğmesi zip'i tarayıcıda açar, kullanıcı zip'i `C:\ARGE_Takip\` klasörüne açar. Program kendini otomatik güncellemez; çalışan EXE'nin yerini değiştirme yöntemi kullanılmaz. Eski sürüm yeni şemalı veriye yazmaz ve güncelleme ister.
 - Son geçerli yedek otomatik olarak hiçbir zaman silinmez.
 - Yedek konumu ağ klasöründen ayrı bir yer olarak seçilebilir.
