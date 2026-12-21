@@ -1,0 +1,35 @@
+import type { Okunan } from './YaziliGiris'
+
+// Ekrandaki yazılış ile kayıttaki değer arasındaki çeviri. Sayılar virgüllü yazılır ve number olarak verilir; tarihler
+// GG.AA.YYYY yazılır ve "YYYY-AA-GG" metni olarak verilir.
+
+export function sayiYaz(sayi: number | null): string {
+  return sayi === null ? '' : sayi.toLocaleString('tr-TR', { useGrouping: false, maximumFractionDigits: 20 })
+}
+
+// Nokta kabul edilmez: "1.250" bir kişi için 1250, başka biri için 1,25'tir. Program tahmin etmez, sorar.
+export function sayiOku(metin: string): Okunan<number | null> {
+  const m = metin.trim()
+  if (m === '') return { deger: null }
+  if (/^[-−]?\d+(,\d+)?$/.test(m)) return { deger: Number(m.replace('−', '-').replace(',', '.')) }
+  return { hata: m.includes('.') ? 'Nokta kullanmayın; ondalığı virgülle yazın (ör. 2,5).' : 'Bir sayı yazın (ör. 2,5).' }
+}
+
+export function tarihYaz(tarih: string | null): string {
+  if (tarih === null) return ''
+  const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(tarih)
+  return p ? `${p[3]}.${p[2]}.${p[1]}` : tarih
+}
+
+export function tarihOku(metin: string): Okunan<string | null> {
+  const m = metin.trim()
+  if (m === '') return { deger: null }
+  const p = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(m)
+  if (p) {
+    const [gun, ay, yil] = [Number(p[1]), Number(p[2]), Number(p[3])]
+    // 31.02 gibi olmayan günler Date içinde sonraki aya kayar; kayan tarih kabul edilmez.
+    const t = new Date(Date.UTC(yil, ay - 1, gun))
+    if (yil >= 1900 && t.getUTCMonth() === ay - 1 && t.getUTCDate() === gun) return { deger: t.toISOString().slice(0, 10) }
+  }
+  return { hata: 'Tarihi GG.AA.YYYY olarak yazın (ör. 15.03.2027).' }
+}

@@ -2,11 +2,11 @@ import type { ReactNode } from 'react'
 
 // A4 ekranlarındaki çizgi ikonlar. Renk, bulundukları yazının rengidir. Sonraki fazların menü ikonları kendi
 // fazlarında eklenir (G8).
-function Cizim({ children, kalinlik = 1.8 }: { children: ReactNode; kalinlik?: number }) {
+function Cizim({ children, kalinlik = 1.8, boy = 18 }: { children: ReactNode; kalinlik?: number; boy?: number }) {
   return (
     <svg
-      width="18"
-      height="18"
+      width={boy}
+      height={boy}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -37,18 +37,70 @@ export function ProjelerIkonu() {
   )
 }
 
-export function SagOkIkonu() {
+export function AramaIkonu() {
   return (
-    <Cizim kalinlik={2}>
-      <path d="M9 6l6 6-6 6" />
+    <Cizim kalinlik={2} boy={16}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-4-4" />
     </Cizim>
   )
 }
 
-export function SolOkIkonu() {
+export function FiltreIkonu() {
   return (
-    <Cizim kalinlik={2}>
-      <path d="M15 6l-6 6 6 6" />
+    <Cizim kalinlik={2} boy={16}>
+      <path d="M4 5h16l-6 8v5l-4 2v-7z" />
+    </Cizim>
+  )
+}
+
+export function YukariOkIkonu() {
+  return (
+    <Cizim kalinlik={2.2} boy={14}>
+      <path d="M6 15l6-6 6 6" />
+    </Cizim>
+  )
+}
+
+export function AsagiOkIkonu() {
+  return (
+    <Cizim kalinlik={2.2} boy={14}>
+      <path d="M6 9l6 6 6-6" />
+    </Cizim>
+  )
+}
+
+export function CogaltIkonu() {
+  return (
+    <Cizim boy={16}>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15H4V5a1 1 0 0 1 1-1h10v1" />
+    </Cizim>
+  )
+}
+
+export function TutamacIkonu() {
+  return (
+    <Cizim kalinlik={3} boy={16}>
+      <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
+    </Cizim>
+  )
+}
+
+export function BilgiIkonu() {
+  return (
+    <Cizim>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </Cizim>
+  )
+}
+
+export function UyariIkonu() {
+  return (
+    <Cizim>
+      <path d="M12 4l9 16H3z" />
+      <path d="M12 10v4M12 17h.01" />
     </Cizim>
   )
 }
