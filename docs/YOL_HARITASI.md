@@ -100,8 +100,8 @@ Giriş notu:
 
 **Paket F1-P2** · KP · Kritik · Ret 0 · Okuma sırası ve bakım modu: F1-20a, F1-22
 
-- [~] **F1-20a** · KP · PR — · Yerel kopyada iki düzeltme (DEN-76). Aynı program içinde aynı bölümün okumaları sırayla yapılır; aynı anda iki okuma bir kaydı eksik gösteremez. Yerel kopya diske yazılamazsa (ör. disk dolu) okuma hata vermez, veri doğrudan ağdan okunur. — *Bitti:* Testte aynı bölümün yüzlerce eşzamanlı okumasında hiçbir okuma kayıt eksik göstermiyor ve çakışma bulmuyor. Yerel yazma bilerek başarısız yapılınca okuma ağdan doğru sonucu veriyor. (21.12.2026 eklendi; Barbaros onayı. F1-21'den sonra yapılır.)
-- [~] **F1-22** · KP · PR — · Bakım modu: `sistem\` altındaki bakım kaydı açıksa yazma işlevleri "bakım modu" sonucunu döndürür; okuma çalışır. Bakım modunda özetin güncel okunması yeni özet yazmaz; eldeki özet "güncel değil" işaretiyle döner. — *Bitti:* Testte bakım açıkken hiçbir dosya yazılmıyor. Bakım modunda özet okuması hata vermiyor. (21.12.2026 eklendi; Barbaros onayı.)
+- [d] **F1-20a** · KP · PR #63 · Yerel kopyada iki düzeltme (DEN-76). Aynı program içinde aynı bölümün okumaları sırayla yapılır; aynı anda iki okuma bir kaydı eksik gösteremez. Yerel kopya diske yazılamazsa (ör. disk dolu) okuma hata vermez, veri doğrudan ağdan okunur. — *Bitti:* Testte aynı bölümün yüzlerce eşzamanlı okumasında hiçbir okuma kayıt eksik göstermiyor ve çakışma bulmuyor. Yerel yazma bilerek başarısız yapılınca okuma ağdan doğru sonucu veriyor. (21.12.2026 eklendi; Barbaros onayı. F1-21'den sonra yapılır.)
+- [d] **F1-22** · KP · PR #63 · Bakım modu: `sistem\` altındaki bakım kaydı açıksa yazma işlevleri "bakım modu" sonucunu döndürür; okuma çalışır. Bakım modunda özetin güncel okunması yeni özet yazmaz; eldeki özet "güncel değil" işaretiyle döner. — *Bitti:* Testte bakım açıkken hiçbir dosya yazılmıyor. Bakım modunda özet okuması hata vermiyor. (21.12.2026 eklendi; Barbaros onayı.)
 
 **Paket F1-P3** · KP · Basit · Ret 0 · İçerik: F1-23, F1-24, F1-25
 
