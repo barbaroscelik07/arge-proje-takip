@@ -111,7 +111,7 @@ Giriş notu:
 
 **Paket F1-P4** · KP · Basit · Ret 0 · Yerel kopya okunamazsa: F1-20b
 
-- [~] **F1-20b** · KP · PR — · Yerel kopya okunamazsa (DEN-82): Yerel kopyadaki bir dosya yazıldıktan sonra okunamazsa (ör. başka bir program dosyayı o an kilitlerse), o kayıt bozuk sayılmaz; veri doğrudan ağdan okunur. Ağdaki dosya da okunamıyorsa hata yalıtımı kuralı (F1-16) geçerlidir. — *Bitti:* Testte yerel okuma bilerek başarısız yapılınca okuma ağdan doğru sonucu veriyor, kayıt "bozuk" işaretlenmiyor ve çakışma bulunmuyor. (21.12.2026 eklendi; Barbaros onayı.)
+- [d] **F1-20b** · KP · PR #65 · Yerel kopya okunamazsa (DEN-82): Yerel kopyadaki bir dosya yazıldıktan sonra okunamazsa (ör. başka bir program dosyayı o an kilitlerse), o kayıt bozuk sayılmaz; veri doğrudan ağdan okunur. Ağdaki dosya da okunamıyorsa hata yalıtımı kuralı (F1-16) geçerlidir. — *Bitti:* Testte yerel okuma bilerek başarısız yapılınca okuma ağdan doğru sonucu veriyor, kayıt "bozuk" işaretlenmiyor ve çakışma bulunmuyor. (21.12.2026 eklendi; Barbaros onayı.)
 
 **Kapanış**
 
