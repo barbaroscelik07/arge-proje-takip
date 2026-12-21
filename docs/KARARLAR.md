@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 14:35 (Baş tasarımcı, MIM-26 üzerine)
+
+- Genel bakış ekranı: Yerel kopya hemen gösterilir; düzenli yenileme yalnızca `ozetler\` klasörünün tek listesiyle yapılır. Proje başına klasör listesi gerektiren güncellik kontrolü (F1-19a) her yenilemede değil, program açılışında bir kez arkada ve sırayla, ayrıca açılan proje için yapılır. Ayrıntı: `TASARIM.md` → "Genel bakış ekranının okuma yöntemi".
+- Repo klasör listesi koda göre düzeltildi: varsayılan şablon v1 `ortak/veri/`, MILESTONE şablon dosyası `ortak/raporlar/` içindedir; `sablonlar/` repo klasörü yoktur. (Ağdaki `sistem\sablonlar\` klasörü aynen kalır.)
+
 ## 21.12.2026 14:00 (Mimar, F1-26)
 
 - Faz 1 tamamlandı ve arşivlendi: `docs/arsiv/faz1_yol_haritasi.md`, `faz1_devir.md`, `faz1_hedef_kontrolu.md`. Hedef kontrolü Baş tasarımcıya MIM-26 ile gönderildi.

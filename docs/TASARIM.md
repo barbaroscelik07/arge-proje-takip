@@ -353,23 +353,22 @@ arge-proje-takip/
     TASARIM.md            bu doküman
     KARARLAR.md           tarihli karar günlüğü
     YOL_HARITASI.md       fazlar ve 2–5 dakikalık adımlar
-    DEVIR.md              son durum ve sıradaki adım (Koordinatör)
+    DEVIR.md              son durum ve sıradaki adım
     DENETIM.md            denetim listesi
     arayuz_referans.png   Barbaros'un arayüz örneği
   ortak/
-    veri/                 veri katmanı ve hesaplar
+    veri/                 veri katmanı, hesaplar ve varsayılan şablon v1
     arayuz/               tema, ikonlar, ortak bileşenler
-    raporlar/             raporlar ve Excel aktarımı
+    raporlar/             raporlar, Excel aktarımı ve MILESTONE şablon dosyası
   kullanici_programi/
   kontrol_paneli/
-  sablonlar/              varsayılan şablon v1, MILESTONE şablon dosyası
   testler/
   .github/workflows/      test.yml, build.yml
 ```
 
 ### Roller
 
-Baş tasarımcı, Mimar ve Koordinatör kod yazmaz, kod da okumaz. Kod hakkında bilmeleri gereken her şeyi Denetleme ajanının sade Türkçe raporundan öğrenirler.
+Baş tasarımcı ve Mimar kod yazmaz, kod da okumaz. Kod hakkında bilmeleri gereken her şeyi Denetleme ajanının sade Türkçe raporundan öğrenirler.
 
 | Ajan | Görevi | Kod |
 | --- | --- | --- |
@@ -482,6 +481,14 @@ v0.0.4 testinde kilit dosyası WebDAV'da işe yaramadı: bir bilgisayar 94 saniy
 3. **`son_proje_no` kaydını yalnızca Kontrol Paneli yazar:** Kayıt, kalıcı silmeden hemen önce o andaki en büyük numarayla yazılır (2. maddedeki dört kaynağın en büyüğü). Kayıt yazılamazsa kalıcı silme yapılmaz. Kullanıcı programı bu kaydı yalnızca okur; proje oluştururken yazmaz. Numara ancak kalıcı silmede klasörlerden kaybolduğu için bu yeterlidir.
 4. **Kayıt küçülmez:** Kayıt, diğer bölümlerle aynı kilitsiz yöntemle yazılır; çakışmada soru sorulmaz, büyük olan alınır. Yedekten geri yüklemede de geri yüklemeden önceki en büyük numara korunur.
 5. **Geri yükleme:** Çöp kutusundan geri yüklenen proje kendi numarasıyla döner. Çöp kutusundaki klasörün adından proje numarası okunabilir olmalıdır.
+
+### Genel bakış ekranının okuma yöntemi (21.12.2026, MIM-26)
+
+1. **Açılış:** Ekran önce bilgisayardaki yerel özet kopyasını hemen gösterir, ağı beklemez.
+2. **Hızlı güncelleme:** Sonra `ozetler\` klasörünün listesi alınır (tek liste), yalnızca yeni adlı özet dosyaları okunur ve ilgili satırlar yenilenir. Belirli aralıklarla yapılan yenileme de yalnızca bu tek listeyi kullanır.
+3. **Özetin kendisi:** Bir projeye kayıt yapan program, o projenin özetini de yeniden üretip yazar. Bu yüzden özetler normalde günceldir.
+4. **Güncellik kontrolü (F1-19a):** Proje başına klasör listesi gerektiren kontrol, her yenilemede yapılmaz. Program açıldığında bir kez, arkada ve projeler tek tek sırayla kontrol edilir. Ayrıca kullanıcının açtığı proje hemen kontrol edilir. Ekran bu kontrolü beklemez; düzeltilen özet geldiğinde ilgili satır yenilenir.
+5. Proje başına klasör listesinin WebDAV'daki süresi doğrulanmadı; Faz 2 sürümünde normal kullanımda gözlenecek. Arkadaki kontrol uzun sürerse yalnızca yavaş tamamlanır, ekranı etkilemez.
 
 ## Ek kararlar (14.12.2026, eski karar kaydı incelemesi)
 
