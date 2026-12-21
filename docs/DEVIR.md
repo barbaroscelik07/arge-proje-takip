@@ -15,8 +15,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-1. Faz 2 adımlara bölündü (F2-01 – F2-47 ve F2-41a/b, 17 paket; `docs/YOL_HARITASI.md`). Barbaros planı onaylayıp KODLA derse Mimar onayı KARARLAR.md'ye yazar ve ilk paketi (F2-P1, Arayüz ajanı) verir.
-2. BT-021 ile plan güncellendi (F2-04, F2-09, F2-26, F2-44, F2-46 değişti; F2-41a, F2-41b eklendi). KODLA bu güncel plan için istenir.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. İlk paket F2-P1 (F2-01, Arayüz iskeleti) Arayüz ajanına MIM-28 ile verildi. Dal: `adim/f2-01-arayuz-iskeleti`.
+2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
 

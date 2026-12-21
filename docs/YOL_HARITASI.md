@@ -36,7 +36,7 @@ Deneme etiketi ve deneme Release'i kullanılmaz; derleme PR'da Actions çıktıs
 
 Tamamlandı (15–21.12.2026). Adımlar, paketler ve dikkat notları: `docs/arsiv/faz1_yol_haritasi.md`. Hedef kontrolü: `docs/arsiv/faz1_hedef_kontrolu.md`. Veri katmanı `ortak/veri/` klasöründe.
 
-## Faz 2 – Kullanıcı programının çekirdeği `[ ]`
+## Faz 2 – Kullanıcı programının çekirdeği `[~]`
 Bu fazda proje oluşturma, tablo görünümü, proje kartı, görevler, ilerleme ve Milestone hesabı yapılır.
 
 **Plan öncesi kapı** (BT-018): Tamamlandı (BT-019, BT-020; 21.12.2026). Bilgiler, Etkin Madde ve Tedarik sekmeleri ile genel bakış okuma yöntemi TASARIM.md'de.
@@ -54,7 +54,7 @@ Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken
 
 ### Faz 2 adımları
 
-Mimar 21.12.2026'da yazdı (TASARIM.md "Kullanıcı programı", "Proje kartı sekmeleri", "Kişi listesi", "Hesaplar", "Görevler, gruplar ve Milestone eşleşmesi", "Genel bakış ekranının okuma yöntemi"; BT-019, BT-020). KODLA onayı: bekleniyor.
+Mimar 21.12.2026'da yazdı (TASARIM.md "Kullanıcı programı", "Proje kartı sekmeleri", "Kişi listesi", "Hesaplar", "Görevler, gruplar ve Milestone eşleşmesi", "Genel bakış ekranının okuma yöntemi"; BT-019, BT-020). KODLA onayı 21.12.2026 16:32'de verildi.
 
 Giriş notu:
 

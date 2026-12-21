@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 16:32 (Barbaros, KODLA)
+
+- Faz 2 için KODLA verildi. Onay, BT-021'e göre güncellenmiş Faz 2 planının tamamını (F2-01 – F2-47, F2-41a, F2-41b; 17 paket), kişi listesinin gömülü varsayılan listeyle başlamasını ve şablon v1'in yerinde değişmesini kapsar.
+
 ## 21.12.2026 16:32 (Mimar, BT-021 üzerine)
 
 - Faz 2 planı BT-021'e göre güncellendi (Barbaros onayına bağlı, KODLA ile birlikte): F2-04 (bağlantı ayarı dosyası yoksa yol bir kez sorulur ve dosya yazılır), F2-09 (tablo bileşenine sütun sıralama, satır çoğaltma ve sürükleme), F2-26 (Projeler tablosunda sütun başlığıyla sıralama; çoğaltma ve sürükleme yok), F2-44 (zip'te bağlantı dosyası ve ağ yolu yok), F2-46 (denemede yol bir kez girilir). Yeni paket F2-P14a: F2-41a satır çoğaltma, F2-41b sürükle-bırak.
