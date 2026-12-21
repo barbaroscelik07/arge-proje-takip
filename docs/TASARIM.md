@@ -137,10 +137,45 @@ Açık sorular:
 
 ### Proje kartı
 
-- **Bilgiler:** Şablondan gelen 12 bölüm. Kullanıcı başlık, alan, tablo, satır ve sütun ekleyebilir, silebilir, sıralayabilir. Alan türleri: kısa/uzun metin, sayı, sayı+birim, tarih, açılır liste, çoklu seçim, onay kutusu, tablo, dosya/bağlantı. Yalnızca proje adı zorunludur.
-- **Etkin Madde:** Ağaç yapısı: etkin madde → menşei → lot. Her lot için miktar, geliş tarihi, D10/D50/D90 (µm), SKT ve kalite notu girilir.
+- **Bilgiler:** Şablondan gelen bölümler (ayrıntı ve 21.12.2026 kararları: "Proje kartı sekmeleri" bölümü). Kullanıcı başlık, alan, tablo, satır ve sütun ekleyebilir, silebilir, sıralayabilir. Alan türleri: kısa/uzun metin, sayı, sayı+birim, tarih, açılır liste, çoklu seçim, onay kutusu, tablo, dosya/bağlantı. Yalnızca proje adı zorunludur.
+- **Etkin Madde:** Ağaç yapısı: etkin madde → menşei → lot. Ayrıntı: "Proje kartı sekmeleri" bölümü.
 - **Görevler:** 32 varsayılan görev, 9 grup altında. Her görevin sorumlusu, planlanan başlangıç/süre/bitiş, gerçekleşen başlangıç/bitiş, durumu, açıklaması ve dokümanı vardır.
 - **Milestone:** 16 adım, MILESTONE.xlsx'teki gibi 5 faz şeridinde gösterilir.
+
+### Proje kartı sekmeleri (21.12.2026, Barbaros onaylı)
+
+Görünüm: tasarım sayfasındaki "Proje kartı · Bilgiler / Etkin Madde / Tedarik (A4)" ekranları (https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB). Örnek verideki üretici, belge ve formül bilgileri temsilîdir.
+
+**Bilgiler sekmesi**
+- Solda bölüm listesi, sağda bölüm kartları vardır. Listeden bir bölüm seçilince sayfa kayar ve o bölüm ekranın **ortasına** gelir (en alttaki bölümler sayfa sonu yüzünden tam ortaya gelmeyebilir). Seçili bölüm listede vurgulanır.
+- Bir değere tıklanınca yerinde düzenlenir. Yalnızca ürün adı zorunludur.
+- Her bölümün başlığında "+" (alan ya da satır ekle) ve "⋯" (yeniden adlandır, sırala, sil) düğmeleri vardır. Kullanıcının eklediği alanlarda "Bu projeye özel" etiketi görünür. "+ Bölüm ekle" ile yeni bölüm açılır.
+- Bu sekmedeki bölümler: Genel Proje Bilgileri; Proje Sorumluları; Referans Ürün Bilgileri; Patent Bilgileri; DMF / CEP Bilgileri; GRLS ve Alternatif Kaynaklar; Formülasyon ve Üretim; Proje Durumu ve Açıklamalar. Etkin madde ve API menşei/lot bilgileri Etkin Madde sekmesinde, malzeme siparişleri Tedarik sekmesinde, dosyalar Dokümanlar sekmesindedir.
+- **Proje Sorumluları:** Formülasyon sorumlusu, Analitik sorumlusu, Analist. "Proje sorumlusu" alanı yoktur.
+- **Referans Ürün:** Ürünün kendi bilgileri (ad, doz/form, açıklama) burada girilir. Sipariş bilgileri Tedarik sekmesinde girilir; sipariş durumu burada okunarak gösterilir.
+- **DMF / CEP:** Üretici başına bir satır. Sütunlar: Üretici, DMF (Var/Yok, belge/versiyon no), CEP (Var/Yok, belge no), Geliş tarihi, Değerlendirme.
+- **Proje Durumu ve Açıklamalar:** İki ayrı serbest metin kutusu: **Formülasyon** ve **Analitik**. Her kutunun kendi son güncelleme tarihi ve "Önceki açıklamalar" geçmişi vardır. Raporda güncel açıklamalar yer alır.
+
+**Etkin Madde sekmesi**
+- Her etkin madde için bir kart: API adı, API formu (tuz/hidrat/polimorf), BCS sınıfı, hedef PSD (D10/D50/D90, µm).
+- Altında her üretici (menşei) için bir kart. Kart başlığında üretici, ülke, toplam gelen miktar ve iki etiket görünür: "DMF: Var/Yok · versiyon · değerlendirme" ve "CEP: Var/Yok · belge no". Etiketler Bilgiler › DMF / CEP tablosundan okunur, yeniden girilmez.
+- **Etkin madde siparişleri ve lotları yalnızca bu sekmede girilir.** Sipariş verilince satır açılır; malzeme gelince aynı satıra lot, geliş tarihi, SKT ve PSD yazılır. Sütunlar: Lot, Durum, Sipariş / gelen miktar, Sipariş tarihi, Tahmini geliş, Geliş tarihi, SKT, D10, D50, D90, Kalite değerlendirmesi.
+
+**Tedarik sekmesi**
+- Etkin madde dışındaki bütün siparişler: yardımcı madde, referans ürün, referans standart (working standart dahil), kolon, reaktif, impürite, diğer. Yeni kategori eklenebilir. Kullanıcı istediği kadar satır açar.
+- Sütunlar: Malzeme / madde, Kategori, Sipariş miktarı, Gelen miktar, Sipariş tarihi, Tahmini geliş, Geliş tarihi, Lot, SKT, Durum, Açıklama.
+- Ekranda üç tarihin anlamı yazılıdır: **Sipariş tarihi** (siparişin verildiği gün), **Tahmini geliş** (tedarikçinin bildirdiği beklenen gün), **Geliş tarihi** (malzemenin geldiği gün).
+
+**Sipariş durumu (Etkin Madde ve Tedarik için aynı kural)**
+- Durum listeden seçilir: Sipariş edilecek, Sipariş edildi, Temin edildi, İptal. Kullanıcı listede olmayan bir durumu serbest yazabilir.
+- Sipariş tarihi girilince durum kendiliğinden "Sipariş edildi", geliş tarihi girilince "Temin edildi" olur. Kullanıcı durumu elle değiştirebilir; elle seçilen ya da yazılan durum kendiliğinden ezilmez.
+
+**Genel Tedarik ekranı:** Bütün projelerin siparişlerini tek listede gösterir. Etkin madde siparişleri bu listede salt okunur görünür ve Etkin Madde sekmesinde düzenlenir (doğrulanmadı: Barbaros'a ayrıca gösterilecek).
+
+### Kişi listesi (21.12.2026, Barbaros onaylı)
+
+- Kontrol Paneli'nde bir kişi listesi tutulur: kişinin adı, farklı yazılışları ve rolü (Formülasyon sorumlusu, Analitik sorumlusu, Analist). Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır. Yeni kişiyi Barbaros ekler; program değişikliği gerekmez.
+- Başlangıç listesi (Barbaros, 21.12.2026): Formülasyon sorumlusu: Barbaros Çelik, Ali Malkoç, Abdülkadir Coşkan (diğer yazılışlar: Kadir Coşkan, Abdül Kadir Coşkan). Analitik sorumlusu: Nalan Kandemir, Fatih Kocaman. Listede olmayan isimler analist sayılır.
 
 ### Hesaplar
 
@@ -157,12 +192,14 @@ Ortak bilgiler (etkin madde, menşei, lot/PSD, DMF/CEP, patent, referans ürün)
 
 ### Tedarik
 
-Tedarik satırları proje dosyasında tek kayıt olarak tutulur. Tedarik ekranı ile etkin madde kartı aynı kaydı iki farklı yerde gösterir; böylece bilgi iki kez girilmez. Timeline'daki iki ayrı malzeme listesi programda tek listede birleşir.
+Tedarik satırları proje dosyasında tutulur. Etkin madde (API) siparişleri Tedarik sekmesinde değil, Etkin Madde sekmesinde girilir (21.12.2026). Ayrıntı: "Proje kartı sekmeleri" bölümü.
 
 ### Excel aktarımı
 
 - Timeline.xlsx ve durum.xlsx tek tek ya da çift olarak aktarılır. Aktarımdan önce önizleme gösterilir; çelişkiler kullanıcıya sorulur, mükerrer kayıt ve eksik bilgi bildirilir. Orijinal dosyalara dokunulmaz.
 - **Önerim:** İlk etapta çok sayıda proje yükleneceği için toplu aktarım olsun. Kullanıcı bir klasör seçer, program dosyaları ürün adına göre eşleştirir ve tek bir önizleme listesi gösterir.
+- Timeline'daki "Proje Sorumlusu" hücresinde birden fazla isim olabilir. Her isim kişi listesine göre Formülasyon sorumlusu, Analitik sorumlusu ya da Analist alanına yazılır; listede olmayan isim Analist olur.
+- durum.xlsx'teki tek "Proje Durumu" metni, Proje Durumu ve Açıklamalar bölümünün **Formülasyon** kutusuna yazılır.
 - Timeline'daki tamamlanma yüzdesi şöyle aktarılır: %100 → Tamamlandı; %1–99 → Devam ediyor, yüzde de açıklamaya not olarak yazılır; %0 ve gerçekleşen başlangıç tarihi dolu → Devam ediyor; diğerleri → Başlamadı. 31 ve 32 numaralı görevler Başlamadı durumunda oluşturulur.
 
 ### Diğer

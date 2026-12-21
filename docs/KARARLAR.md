@@ -2,6 +2,17 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 16:00 (Baş tasarımcı, Barbaros'un onayıyla)
+
+- Proje kartının Bilgiler, Etkin Madde ve Tedarik sekmeleri tasarlandı ve onaylandı. Ayrıntı: `TASARIM.md` → "Proje kartı sekmeleri" ve "Kişi listesi".
+- "Proje sorumlusu" alanı kaldırıldı; Proje Sorumluları: Formülasyon sorumlusu, Analitik sorumlusu, Analist.
+- Proje durumu açıklaması iki serbest metin kutusu olur: Formülasyon ve Analitik. durum.xlsx'teki tek metin aktarımda Formülasyon kutusuna yazılır.
+- DMF / CEP üretici başına bir satırdır; DMF ve CEP ayrı sütunlarda Var/Yok olarak gösterilir. Etkin Madde sekmesindeki menşei kartında DMF ve CEP etiketleri görünür.
+- Etkin madde siparişleri ve lotları yalnızca Etkin Madde sekmesinde girilir; Tedarik sekmesi etkin madde dışındaki siparişler içindir. Referans ürün siparişleri Tedarik'te girilir, Referans Ürün bölümünde okunarak gösterilir.
+- Sipariş durumu: Sipariş edilecek, Sipariş edildi, Temin edildi, İptal ya da serbest yazı. Üç tarih ayrıdır: sipariş tarihi, tahmini geliş, geliş tarihi. Sipariş/geliş tarihi girilince durum kendiliğinden değişir, elle değiştirilebilir.
+- Soldaki bölüm listesinden seçilen bölüm ekranın ortasına kaydırılır.
+- Kontrol Paneli'nde kişi listesi (ad, farklı yazılışlar, rol) tutulur; Excel aktarımında Timeline'daki "Proje Sorumlusu" isimleri bu listeye göre dağıtılır, listede olmayan isim Analist olur.
+
 ## 21.12.2026 14:49 (Mimar, BT-019 üzerine)
 
 - Repoda `sablonlar/` klasörü yok (BT-019). Klasör sahipliği buna göre düzeltildi: varsayılan şablon v1 `ortak/veri/` içinde (KP), MILESTONE şablon dosyası `ortak/raporlar/` içinde (RAP). Ajan dosyalarındaki `sablonlar/` ifadeleri kaldırıldı. 13.12.2026'daki `sablonlar/` sahiplik kararı bununla değişti.

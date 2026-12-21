@@ -26,3 +26,4 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:05).
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - WebDAV'daki gerçek davranış (yeni dosyanın listede görünme süresi, var olan klasörü oluşturmanın hata vermesi, gerçek eşzamanlı yazma) doğrulanmadı. Faz 2'nin ilk şirket sürümüyle görülecek; Barbaros'tan ayrı test istenmez.
+- (Baş tasarımcı, 21.12.2026) Faz 2 kapısı tamamlandı (BT-020): Bilgiler, Etkin Madde ve Tedarik sekmeleri ile kişi listesi TASARIM.md'ye yazıldı; Barbaros onaylı. Genel Tedarik ekranının görünümü ayrıca gösterilecek. Mimar Faz 2'yi adımlara bölebilir.
