@@ -47,6 +47,7 @@ export const RENKLER = {
   tamamIsaret: '#15803D',
   tamamNokta: '#16A34A',
   bagliNokta: '#4ADE80',
+  yarimZemin: '#E2E8F0', // Yarım kaldı (TASARIM.md "Proje durumları, öncelik ve menü")
   sariZemin: '#FFF1BF',
   sariCizgi: '#E7C24A',
   sariNokta: '#E0A800',

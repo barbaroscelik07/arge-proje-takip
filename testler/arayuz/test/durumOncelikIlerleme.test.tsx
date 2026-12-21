@@ -1,10 +1,23 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { DURUM_GORUNUSLERI, DurumEtiketi, IlerlemeCubugu, OncelikIsareti, RENKLER, type DurumGorunusu } from '../../../ortak/arayuz'
+import {
+  DURUM_GORUNUSLERI,
+  DurumEtiketi,
+  IlerlemeCubugu,
+  ONCELIKLER,
+  OncelikIsareti,
+  PROJE_DURUMLARI,
+  ProjeDurumuEtiketi,
+  RENKLER,
+  type DurumGorunusu,
+  type Oncelik,
+  type ProjeDurumu
+} from '../../../ortak/arayuz'
 import { renkSinifi, renkSiniflari } from './yardimci/renkSinifi'
 
 const GORUNUSLER = Object.keys(DURUM_GORUNUSLERI) as DurumGorunusu[]
-const ONCELIKLER = [1, 2, 3]
+const BUTUN_ONCELIKLER: Oncelik[] = [...ONCELIKLER, null]
+const DURUMLAR = Object.keys(PROJE_DURUMLARI) as ProjeDurumu[]
 const IKILI = [false, true]
 
 describe('renk kuralları (F2-07)', () => {
@@ -18,7 +31,7 @@ describe('renk kuralları (F2-07)', () => {
   it('her durum–öncelik birleşiminde sarı ve kırmızı yan yana gelmiyor (G2)', () => {
     let birlesim = 0
     for (const gorunus of GORUNUSLER)
-      for (const oncelik of ONCELIKLER)
+      for (const oncelik of BUTUN_ONCELIKLER)
         for (const uzun of IKILI)
           for (const soluk of IKILI) {
             const siniflar = renkSiniflari(
@@ -34,7 +47,7 @@ describe('renk kuralları (F2-07)', () => {
             expect(siniflar.has('sarı') && siniflar.has('kırmızı'), `${gorunus} + öncelik ${oncelik}`).toBe(false)
             birlesim++
           }
-    expect(birlesim).toBe(GORUNUSLER.length * ONCELIKLER.length * 4)
+    expect(birlesim).toBe(GORUNUSLER.length * BUTUN_ONCELIKLER.length * 4)
   })
 
   it('sarı kullanan etikette lacivert de var (G3); sarı yalnızca "beklemede" görünüşünde', () => {
@@ -63,10 +76,53 @@ describe('DurumEtiketi (F2-07)', () => {
   })
 })
 
-describe('OncelikIsareti (F2-07)', () => {
-  it('tabloda yalnızca değer, proje kartında "Öncelik 1" yazıyor', () => {
-    expect(renderToStaticMarkup(<OncelikIsareti oncelik={1} />)).toMatch(/title="Öncelik 1".*>1<\/span>$/)
-    expect(renderToStaticMarkup(<OncelikIsareti oncelik={1} uzun />)).toMatch(/>Öncelik 1<\/span>$/)
+describe('proje durumları (F2-11b)', () => {
+  it('altı durum, TASARIM.md sırasıyla; yalnızca İptal edildi soluk gösteriliyor', () => {
+    expect(DURUMLAR).toEqual(['Başlamadı', 'Devam ediyor', 'Beklemede', 'Yarım kaldı', 'Tamamlandı', 'İptal edildi'])
+    expect(DURUMLAR.filter((d) => PROJE_DURUMLARI[d].soluk)).toEqual(['İptal edildi'])
+  })
+
+  it('görünümler TASARIM.md tablosundaki gibi; hiçbirinde kırmızı yok', () => {
+    const beklenen: Record<ProjeDurumu, string[]> = {
+      Başlamadı: ['background:#FFFFFF', 'border:1px solid #94A3B8', 'color:#3F4A5C'], // beyaz, gri çerçeve, koyu gri yazı
+      'Devam ediyor': ['background:#E3ECFB', 'color:#1D4ED8'], // açık mavi, mavi
+      Beklemede: ['background:#FFF1BF', 'color:#0F1B2D'], // sarı, lacivert
+      'Yarım kaldı': ['background:#E2E8F0', 'color:#1F2933', 'box-shadow:inset 0 0 0 1px #94A3B8'], // arduvaz, grafit, gri iç çerçeve
+      Tamamlandı: ['background:#E3F4EA', 'color:#166534'], // açık yeşil, yeşil
+      'İptal edildi': ['background:#EEF1F5', 'color:#3F4A5C'] // açık gri, gri
+    }
+    for (const durum of DURUMLAR) {
+      const html = renderToStaticMarkup(<ProjeDurumuEtiketi durum={durum} />)
+      expect(html).toContain(`>${durum}</span>`)
+      for (const stil of beklenen[durum]) expect(html, durum).toContain(stil)
+      expect(renkSiniflari(html).has('kırmızı'), durum).toBe(false)
+    }
+  })
+})
+
+describe('OncelikIsareti (F2-07, F2-11b)', () => {
+  const ciz = (oncelik: Oncelik, ek = {}) => renderToStaticMarkup(<OncelikIsareti oncelik={oncelik} {...ek} />)
+
+  it('tabloda yalnızca değer, proje kartında "Öncelik 1" yazıyor; boş öncelik "Belirlenmedi"', () => {
+    expect(ciz(2)).toMatch(/title="Öncelik 2".*>2<\/span>$/)
+    expect(ciz(1, { uzun: true })).toMatch(/>Öncelik 1<\/span>$/)
+    expect(ciz(null)).toMatch(/title="Öncelik belirlenmedi".*>Belirlenmedi<\/span>$/)
+    expect(ciz(null, { uzun: true })).toMatch(/>Öncelik belirlenmedi<\/span>$/)
+  })
+
+  it('grafit çerçeveli; yalnızca öncelik 1 dolu grafit ve beyaz yazılı', () => {
+    expect(ciz(1)).toContain('border:1.5px solid #1F2933;background:#1F2933;color:#FFFFFF')
+    for (const oncelik of [2, 3, 4, 5, null] as const) {
+      expect(ciz(oncelik)).toContain('border:1.5px solid #1F2933;color:#1F2933')
+      expect(ciz(oncelik)).not.toContain('background')
+    }
+  })
+
+  it('iptal edilmiş projede öncelik 1 dahil bütün rozetler gri', () => {
+    for (const oncelik of BUTUN_ONCELIKLER) {
+      expect(ciz(oncelik, { soluk: true })).toContain('border:1.5px solid #94A3B8;color:#5B6576')
+      expect(ciz(oncelik, { soluk: true })).not.toContain('#1F2933')
+    }
   })
 })
 

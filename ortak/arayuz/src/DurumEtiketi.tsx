@@ -1,13 +1,25 @@
 import type { CSSProperties } from 'react'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
-// Etiketin görünüşü. Hangi durumun hangi görünüşü alacağını program belirler; etiketin yazısı da programdan gelir.
-export type DurumGorunusu = 'suruyor' | 'beklemede' | 'tamamlandi' | 'pasif' | 'bekliyor' | 'serbest' | 'uygulanamaz'
+// Etiketin görünüşü. Proje durumlarının görünüşü aşağıdaki PROJE_DURUMLARI'ndadır; görev ve sipariş durumlarında
+// görünüşü ve yazıyı program verir.
+export type DurumGorunusu =
+  | 'baslamadi'
+  | 'suruyor'
+  | 'beklemede'
+  | 'yarimKaldi'
+  | 'tamamlandi'
+  | 'pasif'
+  | 'bekliyor'
+  | 'serbest'
+  | 'uygulanamaz'
 
 export const DURUM_GORUNUSLERI: Readonly<Record<DurumGorunusu, CSSProperties>> = {
+  baslamadi: { background: RENKLER.beyaz, border: `1px solid ${RENKLER.soluk}`, color: RENKLER.yaziPasif },
   suruyor: { background: RENKLER.suruyorZemin, color: RENKLER.suruyorYazi }, // Devam ediyor, Sipariş edildi
   // Sarı etiketin yazısı laciverttir (G3). A4 ekranında yazı kahverengiydi (#5C4500).
   beklemede: { background: RENKLER.sariZemin, color: RENKLER.lacivert, boxShadow: `inset 0 0 0 1px ${RENKLER.sariCizgi}` },
+  yarimKaldi: { background: RENKLER.yarimZemin, color: RENKLER.grafit, boxShadow: `inset 0 0 0 1px ${RENKLER.soluk}` },
   tamamlandi: { background: RENKLER.tamamZemin, color: RENKLER.tamamYazi }, // Tamamlandı, Temin edildi
   pasif: { background: RENKLER.pasifZemin, color: RENKLER.yaziPasif }, // İptal edildi
   bekliyor: { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme }, // Sipariş edilecek
@@ -25,7 +37,7 @@ export interface DurumEtiketiOzellikleri {
 }
 
 export function DurumEtiketi({ gorunus, metin, alcak = false, seciliSatirda = false }: DurumEtiketiOzellikleri) {
-  const cerceve = gorunus === 'uygulanamaz' ? 1 : 0 // çerçeveli etiket ötekilerle aynı boyda kalır
+  const cerceve = gorunus === 'uygulanamaz' || gorunus === 'baslamadi' ? 1 : 0 // çerçeveli etiket ötekilerle aynı boyda kalır
   return (
     <span
       style={{
@@ -42,4 +54,21 @@ export function DurumEtiketi({ gorunus, metin, alcak = false, seciliSatirda = fa
       {metin}
     </span>
   )
+}
+
+// Proje durumlarının kesin listesi, ekrandaki sırasıyla (TASARIM.md "Proje durumları, öncelik ve menü").
+// "soluk": projenin adı, öncelik rozeti ve ilerleme yazısı da gri gösterilir.
+export const PROJE_DURUMLARI = {
+  Başlamadı: { gorunus: 'baslamadi', soluk: false },
+  'Devam ediyor': { gorunus: 'suruyor', soluk: false },
+  Beklemede: { gorunus: 'beklemede', soluk: false },
+  'Yarım kaldı': { gorunus: 'yarimKaldi', soluk: false },
+  Tamamlandı: { gorunus: 'tamamlandi', soluk: false },
+  'İptal edildi': { gorunus: 'pasif', soluk: true }
+} as const satisfies Record<string, { gorunus: DurumGorunusu; soluk: boolean }>
+
+export type ProjeDurumu = keyof typeof PROJE_DURUMLARI
+
+export function ProjeDurumuEtiketi({ durum, ...o }: { durum: ProjeDurumu; alcak?: boolean; seciliSatirda?: boolean }) {
+  return <DurumEtiketi {...o} gorunus={PROJE_DURUMLARI[durum].gorunus} metin={durum} />
 }

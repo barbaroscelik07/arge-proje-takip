@@ -17,14 +17,17 @@ const A4_RENKLERI = `
   E5E8EC E6F6F9 E7C24A E7EBF2 ECF7F9 EEF1F5 F4F5F7 F8FAFC F8FCFD FFF1BF FFFFFF`
   .trim().split(/\s+/).map((r) => `#${r}`)
 
+// Tasarım sayfasında çizili olmayıp TASARIM.md'de yazılı olan renk: "Yarım kaldı" etiketinin zemini (F2-11b).
+const TASARIM_RENKLERI = ['#E2E8F0']
+
 describe('A4 teması (F2-05)', () => {
   it('ana renkler: grafit #1F2933, camgöbeği #22B8CF (G1)', () => {
     expect(RENKLER.grafit).toBe('#1F2933')
     expect(RENKLER.camgobegi).toBe('#22B8CF')
   })
 
-  it('temadaki renkler A4 ekranlarındaki renklerle aynı: eksik ya da fazla renk yok', () => {
-    expect([...new Set<string>(Object.values(RENKLER))].sort()).toEqual([...A4_RENKLERI].sort())
+  it('temadaki renkler A4 ekranlarındaki ve TASARIM.md içindeki renklerle aynı: eksik ya da fazla renk yok', () => {
+    expect([...new Set<string>(Object.values(RENKLER))].sort()).toEqual([...A4_RENKLERI, ...TASARIM_RENKLERI].sort())
   })
 
   it('yazı tipi, boyutlar ve kalınlıklar A4 ile aynı', () => {
