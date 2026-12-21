@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 22:10 (Baş tasarımcı, MIM-29 üzerine)
+
+- Proje durumları kesinleşti (Barbaros'un özellik listesindeki altı durum): Başlamadı, Devam ediyor, Beklemede, Yarım kaldı, Tamamlandı, İptal edildi. Etiket renkleri ve özet kartları TASARIM.md "Proje durumları, öncelik ve menü" bölümünde.
+- Öncelik: 1–5 (1 en yüksek) ya da Belirlenmedi; renk taşımaz, grafit rozet; öncelik 1 dolu grafit. Barbaros'un itirazı olmazsa kabul edilmiş sayılır.
+- Kenar menü her yerde grafit; Milestone ekranındaki lacivert hatadır. Kenar menünün kapalı hali tasarımda olmadığı için yapılmaz.
+
 ## 21.12.2026 22:01 (Mimar, DEN-88 üzerine)
 
 - PR #68'deki üç tasarım sorusu Baş tasarımcıya iletildi (MIM-29); öncelik değerlerinin listesi de soruldu, çünkü TASARIM.md'de yazılı değil.

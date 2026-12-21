@@ -124,6 +124,27 @@ Açık sorular:
 - Sağ üstte kullanıcı adı yer alıyor. Programda giriş yok ve kimlik kaydedilmiyor. Bu ad, kişisel ayarlardan girilen ve yalnızca o bilgisayarda görünen bir etiket olabilir.
 - Örnekteki menüde Görevler, Raporlar, Kaynaklar, Patent / Fikri Mülkiyet, DMF / CEP, Analiz ve Stabilite ekranları var. Bunlar bütün projeleri kapsayan ayrı ekranlar olarak mı yapılacak?
 
+### Proje durumları, öncelik ve menü (21.12.2026, MIM-29)
+
+**Proje durumları (kesin liste):** Başlamadı, Devam ediyor, Beklemede, Yarım kaldı, Tamamlandı, İptal edildi. Durum elle değiştirilir; ilerleme yüzdesinden bağımsızdır.
+
+| Durum | Etiket görünümü |
+| --- | --- |
+| Başlamadı | Beyaz zemin, gri çerçeve, koyu gri yazı |
+| Devam ediyor | Açık mavi zemin, mavi yazı |
+| Beklemede | Sarı zemin, lacivert yazı (G3) |
+| Yarım kaldı | Açık arduvaz zemin (#E2E8F0), grafit yazı, gri iç çerçeve |
+| Tamamlandı | Açık yeşil zemin, yeşil yazı |
+| İptal edildi | Açık gri zemin, gri yazı; satırdaki proje adı da gri |
+
+Durum etiketlerinde kırmızı kullanılmaz. Kırmızı yalnızca geciken tarih yazısında kullanılır ve sarı etiketle aynı hücrede durmaz.
+
+**Durum özet kartları (Ana Sayfa):** Toplam proje, Başlamadı, Devam ediyor, Beklemede, Tamamlandı, Yarım kaldı / İptal (iki durum tek kartta toplanır). Arşivlenmiş projeler sayılmaz.
+
+**Öncelik:** Sayısal öncelik grupları: 1, 2, 3, 4, 5 (1 en yüksek) ya da "Belirlenmedi". Birden fazla proje aynı önceliğe sahip olabilir. Öncelik renk taşımaz: numaralı grafit çerçeveli rozet olarak gösterilir; yalnızca öncelik 1 dolu grafit zemin ve beyaz yazıyla gösterilir. İptal edilmiş projede rozet gri olur. Böylece öncelik işareti hiçbir durum etiketiyle sarı-kırmızı kuralını bozmaz.
+
+**Kenar menü:** Bütün ekranlarda grafit (#1F2933). Tasarım sayfasındaki Milestone ekranında görülen lacivert menü hatadır. Kenar menünün kapalı (dar) hali tasarımda yoktur ve yapılmaz; dar pencerede menü A4 tasarımındaki gibi içeriğin üstüne geçer.
+
 ### Ekranlar
 
 | Ekran | Gösterdiği |
