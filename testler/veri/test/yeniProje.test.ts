@@ -89,6 +89,6 @@ describe('yeni proje (F1-18; yerel geçici klasör)', () => {
 
   it('projeler\\ klasörü yoksa hata fırlatılıyor, hiçbir şey oluşturulmuyor', async () => {
     await expect(yeniProjeOlustur(join(kok, 'yok'))).rejects.toMatchObject({ code: 'ENOENT' })
-    expect(readdirSync(kok).sort()).toEqual(['cop_kutusu', 'hata_kayitlari', 'projeler', 'sistem', 'yedekler'])
+    expect(readdirSync(kok).sort()).toEqual(['cop_kutusu', 'hata_kayitlari', 'ozetler', 'projeler', 'sistem', 'yedekler'])
   })
 })
