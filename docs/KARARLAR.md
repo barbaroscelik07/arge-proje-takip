@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 14:05 (Mimar, F1-26)
+
+- Faz 1 tamamlandı ve arşivlendi: `docs/arsiv/faz1_yol_haritasi.md`, `faz1_devir.md`, `faz1_hedef_kontrolu.md`. Hedef kontrolü Baş tasarımcıya MIM-26 ile gönderildi.
+- Yerel kopyadaki dosya yazılıp okunmadan önce başka bir program tarafından silinir ya da bozulursa ağa dönülmemesi kabul edildi (PR #65 notu): Sonraki okuma kendini düzeltiyor, ağdaki veri değişmiyor. Faz 2 sürümünde gözlenecek.
+- Varsayılan şablon v1'in kodu `ortak/veri/` klasöründe kalır. Baş tasarımcıdan TASARIM.md'deki repo klasör listesini düzeltmesi istendi.
+- Faz 2 plan öncesi kapı açıldı: Faz 2, proje kartının Bilgiler ve Etkin Madde sekmeleri ile genel bakış okuma yöntemi tasarlanmadan adımlara bölünmez.
+
 ## 21.12.2026 13:45 (Mimar, BT-018 üzerine)
 
 - Yol haritasında Faz 2, Faz 4 ve Faz 5'in başına "Plan öncesi kapı" satırları eklendi. Faz 2'de proje kartının Bilgiler ve Etkin Madde sekmeleri ile genel bakış okuma yöntemi; Faz 4'te üç raporun içeriği ve görünümü; Faz 5'te Kontrol Paneli ekranları ve `son_proje_no` açık sorusu. Kapıdaki tasarım bitmeden faz adımlara bölünmez.
