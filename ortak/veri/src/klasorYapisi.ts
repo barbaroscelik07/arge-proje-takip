@@ -1,0 +1,42 @@
+import { mkdir, stat } from 'node:fs/promises'
+import { join } from 'node:path'
+
+// F1-17: Ortak ağ klasörünün kökünde (TASARIM.md "Klasör yapısı") bu klasörleri, yoksa oluşturur.
+// Var olan klasörlere dokunulmaz (içerikleri ve ayarları değişmez). Kökün kendisi oluşturulmaz: kök, ayarlarda seçilen
+// ortak klasördür; yoksa her klasör için sorun döner. Aynı adda bir dosya varsa ona dokunulmaz, sorun olarak döner.
+// ozetler\ bu adımın listesinde yok (YOL_HARITASI F1-17).
+export const KLASORLER = ['sistem', 'projeler', 'cop_kutusu', 'yedekler', 'hata_kayitlari'] as const
+
+export interface KlasorYapisiSonucu {
+  olusturulanlar: string[]
+  varOlanlar: string[]
+  // hata: yalnızca hata kodu (ör. ENOENT) ya da "klasör değil"; dosya yolu içermez (DENETIM F6)
+  sorunlar: { klasor: string; hata: string }[]
+}
+
+function hataKodu(e: unknown): string {
+  return (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
+}
+
+export async function klasorYapisiniKur(kok: string): Promise<KlasorYapisiSonucu> {
+  const sonuc: KlasorYapisiSonucu = { olusturulanlar: [], varOlanlar: [], sorunlar: [] }
+  for (const klasor of KLASORLER) {
+    const yol = join(kok, klasor)
+    try {
+      await mkdir(yol) // recursive değil: kök yoksa oluşturulmaz; varsa EEXIST
+      sonuc.olusturulanlar.push(klasor)
+    } catch (e) {
+      if (hataKodu(e) !== 'EEXIST') {
+        sonuc.sorunlar.push({ klasor, hata: hataKodu(e) })
+        continue
+      }
+      try {
+        if ((await stat(yol)).isDirectory()) sonuc.varOlanlar.push(klasor)
+        else sonuc.sorunlar.push({ klasor, hata: 'klasör değil' })
+      } catch (e2) {
+        sonuc.sorunlar.push({ klasor, hata: hataKodu(e2) })
+      }
+    }
+  }
+  return sonuc
+}
