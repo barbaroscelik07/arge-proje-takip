@@ -83,6 +83,34 @@ describe('proje numarası kuralı (F1-18a; yerel geçici klasör)', () => {
     expect(await siradakiProjeNumarasi(kok)).toMatchObject({ durum: 'bulundu', no: 7 })
   })
 
+  it('son_proje_no: okunan en yeni kayıtla aynı sıra numaralı bir kayıt bozukken numara verilmiyor, proje oluşmuyor; daha yeni geçerli kayıt yazılınca veriliyor', async () => {
+    const sistem = join(kok, 'sistem')
+    const r1 = await kayitYaz(sistem, kayit(SON_PROJE_NO_BOLUMU, 1, [], { no: 4 }))
+    await kayitYaz(sistem, kayit(SON_PROJE_NO_BOLUMU, 2, [r1], { no: 5 }))
+    writeFileSync(join(sistem, `${SON_PROJE_NO_BOLUMU}_r2_0badf00d.dat`), '{bozuk') // aynı n=2, belki daha büyük no
+    expect(await yeniProjeOlustur(kok)).toEqual({ durum: 'okunamadı', kaynaklar: [{ kaynak: 'son_proje_no', hata: 'EN_YENI_KAYIT_OKUNAMADI' }] })
+    expect(projeler()).toEqual([])
+    await kayitYaz(sistem, kayit(SON_PROJE_NO_BOLUMU, 3, [r1], { no: 9 }))
+    expect((await projeOlustur(kok)).kimlik).toBe('P-0010')
+  })
+
+  it('son_proje_no: okunan en yeni kayıtla aynı sıra numaralı bir kayıt geçersiz değer taşırken numara verilmiyor, proje oluşmuyor', async () => {
+    const sistem = join(kok, 'sistem')
+    const r1 = await kayitYaz(sistem, kayit(SON_PROJE_NO_BOLUMU, 1, [], { no: 4 }))
+    await kayitYaz(sistem, kayit(SON_PROJE_NO_BOLUMU, 2, [r1], { no: 5 }))
+    await kayitYaz(sistem, kayit(SON_PROJE_NO_BOLUMU, 2, [r1], { no: -1 }))
+    expect(await yeniProjeOlustur(kok)).toEqual({ durum: 'okunamadı', kaynaklar: [{ kaynak: 'son_proje_no', hata: 'EN_YENI_KAYIT_OKUNAMADI' }] })
+    expect(projeler()).toEqual([])
+  })
+
+  it('son_proje_no: daha eski bir kayıt bozuksa numara veriliyor', async () => {
+    const sistem = join(kok, 'sistem')
+    writeFileSync(join(sistem, `${SON_PROJE_NO_BOLUMU}_r1_0badf00d.dat`), '{bozuk')
+    const r1 = await kayitYaz(sistem, kayit(SON_PROJE_NO_BOLUMU, 1, [], { no: 2 }))
+    await kayitYaz(sistem, kayit(SON_PROJE_NO_BOLUMU, 2, [r1], { no: 3 }))
+    expect(await siradakiProjeNumarasi(kok)).toMatchObject({ durum: 'bulundu', no: 4 })
+  })
+
   it('son_proje_no: geçersiz değer okunamayan kayıt sayılıyor; çakışan kayıtlarda büyük olan alınıyor', async () => {
     const sistem = join(kok, 'sistem')
     const r1 = await kayitYaz(sistem, kayit(SON_PROJE_NO_BOLUMU, 1, [], { no: 2 }))

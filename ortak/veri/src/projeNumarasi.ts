@@ -63,9 +63,10 @@ async function listele(klasor: string): Promise<string[] | null> {
 }
 
 // son_proje_no bölümünün en büyük değeri. Kayıt çakışmasında büyük olan alınır (kural 4): bütün geçerli kayıtların
-// en büyüğü. Okunamayan kayıt (bozuk dosya ya da geçersiz değer), okunan en yeni kayıttan daha yeni (n'i daha büyük)
-// ise bölüm okunamadı sayılır; çünkü o kayıt daha büyük bir numara taşıyor olabilir. Kontrol Paneli daha yeni geçerli
-// bir kayıt yazınca bu durum kendiliğinden kalkar (bozuk dosya silinmez, F1-16).
+// en büyüğü. Okunamayan kayıt (bozuk dosya ya da geçersiz değer), okunan en yeni kayıt kadar ya da ondan daha yeni
+// (n'i eşit ya da daha büyük) ise bölüm okunamadı sayılır; çünkü o kayıt daha büyük bir numara taşıyor olabilir (aynı
+// n'deki kayıtlar çakışan kayıtlardır, kural 4: büyük olan alınır; 1. ret, DEN-70). Kontrol Paneli daha yeni geçerli
+// bir kayıt yazınca bu durum kendiliğinden kalkar (bozuk dosya silinmez, F1-16). Daha eski okunamayan kayıt engellemez.
 async function sonProjeNo(sistem: string): Promise<number> {
   const adlar = await listele(sistem)
   if (adlar === null || !bolumAdlari(adlar).includes(SON_PROJE_NO_BOLUMU)) return 0
@@ -83,7 +84,7 @@ async function sonProjeNo(sistem: string): Promise<number> {
     const n = Number(/_r([1-9][0-9]*)_[0-9a-f]{8}\.dat$/.exec(ad)?.[1] ?? Infinity)
     okunamayanEnYeniN = Math.max(okunamayanEnYeniN, n)
   }
-  if (okunamayanEnYeniN > okunanEnYeniN) {
+  if (okunamayanEnYeniN > 0 && okunamayanEnYeniN >= okunanEnYeniN) {
     throw Object.assign(new Error('son_proje_no okunamadı'), { code: okunanEnYeniN === 0 ? 'KAYIT_OKUNAMADI' : 'EN_YENI_KAYIT_OKUNAMADI' })
   }
   return enBuyuk
