@@ -49,13 +49,14 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - (Denetleme, 21.12.2026 09:11) F1-19 · Proje özetleri birleşti (PR #58, 2. denetimde ONAY, Ret 1). Özetler `ozetler\` klasöründe proje başına bir bölüm (`P-<no>`) olarak yazılıp okunuyor; `ozetler\` klasörü artık klasör yapısı işlevinin listesinde. Çakışmada soru sorulmuyor, özet proje verisinden yeniden üretiliyor. 1. ret düzeltildi: özet projeden önce okunuyor; arada yazılan yeni özet sessizce geçilmiyor, çakışma olarak görünüyor ve sonraki çağrı düzeltiyor. Devir notu: Özetin alanları tasarımda yazılı değil; özeti üreten işlev çağıran tarafından veriliyor. Program akışı her proje kaydından ve yeni proje oluşturduktan sonra `ozetiGuncelle`'yi çağırmalı; periyodik bakışta `cakismaVar` görülen özet için de aynı işlev çağrılmalı. F1-18a, `ozetler\` içindeki numaraları sayarken `ozetleriOku` ve `projeNumarasi` işlevlerini kullanabilir (KP önerisi). Doğrulanmayanlar: Yüzlerce özetin WebDAV üzerinden okunma süresi; gerçek ağ klasöründe iki bilgisayarın aynı anda özet yazması.
 - Sıradaki: **F1-18a** · Proje numarası kuralı · KP (DEN-68 ile verildi; dal `adim/f1-18a-proje-numarasi`). Sonra F1-20.
 
+- (Mimar, 21.12.2026 09:20) DEN-69: Özet sorunu için yeni adım F1-19a eklendi (Barbaros onayı). Sıra: F1-18a (sürüyor) → F1-19a → F1-20; Denetleme ajanı verir.
+
 ## Açık noktalar
 
 - (Baş tasarımcı, 21.12.2026) MIM-21 cevaplandı (BT-014): Proje numarası yeniden kullanılmaz. Ayrıntı: `TASARIM.md` → "Proje numarası kuralı". Mimar, F1-18'i düzelten adımı Barbaros'un onayına sunacak; `son_proje_no` kaydının yazılması Faz 5 (Kontrol Paneli, kalıcı silme) işidir.
 - (Baş tasarımcı, 21.12.2026) BT-015: F1-18'deki eşzamanlı proje oluşturmada çakışmanın klasör listesine değil, klasör oluşturmanın başarısız olmasına dayanıp dayanmadığı Mimar'a soruldu. WebDAV'da var olan klasörü oluşturmanın hata verdiği doğrulanmadı.
 - (Mimar, 21.12.2026) Eski çıktıları silme iş akışının zamanlanmış çalışması 21.12 sabahı görünmedi (sebep doğrulanmadı). Sonraki sabah Denetleme ajanı Actions'ta kontrol edip sonucu buraya yazar.
 
-- (Denetleme, 21.12.2026 09:11) Özet, değer değiştirilip hemen geri alınırsa (X → Y → X) eski kalabiliyor: ilk özet güncellemesi sürerken ikincisi özeti zaten X görüp yazmıyor, sonra ilki Y'yi yazıyor; çakışma görünmüyor. F1-19 denetiminde taklit edilerek görüldü. Proje verisi doğru kalıyor, özet bir sonraki güncellemede düzeliyor. Nasıl ele alınacağı (yeni adım, Faz 2 program akışında çözüm ya da kabul) Mimar'a soruldu (DEN-69).
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - Şirketin örnek Excel dosyalarının (Timeline, durum, MILESTONE) repoya test verisi olarak konup konmayacağı Barbaros'un onayını bekliyor. Faz 3 ve Faz 4 bu onaya bağlı.

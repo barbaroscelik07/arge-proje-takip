@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 09:20 (Mimar, DEN-69 üzerine; Barbaros onayladı)
+
+- Özetin eski bilgide kalması (X → Y → X, geciken ilk güncelleme) için yeni adım F1-19a (KP) eklendi: Özet, üretildiği proje kayıtlarının adlarını taşır; okunurken bunlar en son kayıtlar değilse özet yeniden üretilir; aynı programda aynı projenin özet güncellemeleri sırayla yapılır. F1-18a'dan sonra, F1-20'den önce yapılır; Denetleme ajanı fazdaki ilk `[ ]` adımı verdiği için sıra kendiliğinden böyle olur.
+
 ## 21.12.2026 08:47 (Mimar, BT-014 ve BT-015 üzerine; Barbaros onayladı)
 
 - Yeni adım F1-18a (KP): Proje numarası kuralı (TASARIM.md "Proje numarası kuralı"). F1-19'dan sonra yapılır. Denetleme ajanı F1-19'u birleştirince fazdaki ilk `[ ]` adım olarak F1-18a'yı verir.
