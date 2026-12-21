@@ -2,7 +2,7 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
-## 21.12.2026 23:31 (Mimar, BT-024 üzerine)
+## 21.12.2026 23:30 (Mimar, BT-024 üzerine)
 
 - "Önce sor" kuralının sınırı (BT-024): Önce Baş tasarımcıya sorulanlar yalnızca yeni ekran ya da çizilmemiş ekran hali, yeni değer listesi, yeni alan, ekranlar arası çelişki ve renk kuralları dışı renktir. Küçük etkileşim ve görünüm ayrıntılarını kodlama ajanı onaylı A4 ekranlarına ve bileşenlere uyarak kendisi belirler, PR'da "Tasarımda yazılı olmayan küçük ayrıntılar" altında listeler; Denetleme ajanı uygunluğunu kontrol eder (A8). Yazıldığı yerler: dört kodlama ajanı dosyası (madde 9 ve PR şablonu), `ajanlar/denetleme.md`, `ajanlar/mimar.md`, `docs/DENETIM.md` A8.
 - F2-11d ve F2-35'in metni değişti: "⋯" menüsünde "Sırala" yerine "Yukarı taşı" ve "Aşağı taşı" (BT-024). Barbaros onayına bağlı.
