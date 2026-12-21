@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 13:45 (Mimar, BT-018 üzerine)
+
+- Yol haritasında Faz 2, Faz 4 ve Faz 5'in başına "Plan öncesi kapı" satırları eklendi. Faz 2'de proje kartının Bilgiler ve Etkin Madde sekmeleri ile genel bakış okuma yöntemi; Faz 4'te üç raporun içeriği ve görünümü; Faz 5'te Kontrol Paneli ekranları ve `son_proje_no` açık sorusu. Kapıdaki tasarım bitmeden faz adımlara bölünmez.
+- `ajanlar/mimar.md` dosyasına "Plan öncesi kapılar" kuralı yazıldı. Mimar, fazı bölmeden önce Barbaros'a hatırlatır ve Baş tasarımcıyı başlatmasını ister.
+
 ## 21.12.2026 13:42 (PR #64 karar önerisi, F1-P3; Denetleme ONAY)
 
 - Durum açıklaması `genel` bölümünde `durumAciklamasi` (güncel) ve `durumAciklamasiGecmisi` (önceki haller) alanlarında tutulur.

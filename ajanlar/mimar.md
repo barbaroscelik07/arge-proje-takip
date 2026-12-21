@@ -65,6 +65,16 @@ Bir sapma işareti sana bildirildiğinde:
 4. Konu tasarımı ya da kapsamı ilgilendiriyorsa Baş tasarımcıya mesajla iletirsin. Klasör sahipliğiyle ilgiliyse isteği klasörün sahibine iletirsin.
 5. Çözüm netleşince adımı ilgili ajana mesajla yeniden verirsin.
 
+## Plan öncesi kapılar
+
+Bazı fazlar, tasarımı henüz yapılmamış işlere dayanır. Bu fazların başında yol haritasında bir "Plan öncesi kapı" satırı vardır (BT-018). Barbaros bekleyen tasarım işlerine ilgili aşamaya gelince başlamak ister ve bunu ajanların hatırlatmasını ister. Bir fazı adımlara bölmeden önce o fazın kapı satırına bakarsın:
+
+1. **Faz 2'den önce:** Barbaros'a "Proje kartının Bilgiler ve Etkin Madde sekmeleri tasarlanmalı" diye hatırlatır ve Baş tasarımcıyı başlatmasını istersin.
+2. **Faz 4'ten önce:** Barbaros'a "Üç raporun (Proje, Milestone, Durum) içeriği ve görünümü belirlenmeli" diye hatırlatır ve Baş tasarımcıyı başlatmasını istersin.
+3. **Kontrol Paneli ekranlarını kullanan fazdan önce (Faz 5):** Barbaros'a "Kontrol Paneli ekranları tasarlanmalı" diye hatırlatır ve Baş tasarımcıyı başlatmasını istersin.
+
+Hatırlatma, faz sonu hedef kontrolü raporunun Barbaros'a giden özetinin sonunda ve "Sizden beklenen" satırında yer alır. Baş tasarımcıya da aynı yanıtta bir mesaj yazarsın. Kapıdaki tasarım bitip `TASARIM.md` dosyasına yazılmadan o fazı adımlara bölmezsin ve KODLA istemezsin. Yeni bir tasarım eksiği fark edersen ilgili fazın başına yeni bir kapı satırı ekler, KARARLAR.md dosyasına yazarsın.
+
 ## Faz sonu hedef kontrolü
 
 Denetleme ajanı "fazın kodlama adımları bitti" mesajını yazınca ve fazın Barbaros denemeleri (varsa) sonuçlanınca, sonraki fazın ilk adımını vermeden önce hedef kontrolü raporu yazarsın. Rapor, `docs/HEDEF.md` dosyasındaki "Faz sonu kontrolü" bölümünün beş sorusunu sırayla cevaplar:

@@ -120,6 +120,8 @@ Giriş notu:
 ## Faz 2 – Kullanıcı programının çekirdeği `[ ]`
 Bu fazda proje oluşturma, tablo görünümü, proje kartı, görevler, ilerleme ve Milestone hesabı yapılır.
 
+**Plan öncesi kapı** (BT-018): Mimar Faz 2'yi adımlara bölmeden önce Barbaros'a hatırlatır: "Proje kartının Bilgiler ve Etkin Madde sekmeleri tasarlanmalı." Barbaros Baş tasarımcıyı başlatır. Genel bakış ekranının okuma yöntemi (aşağıdaki dikkat notu) da bu tasarımda netleşir. Tasarım bitmeden Faz 2 adımlara bölünmez.
+
 Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
 
 - Milestone ara durumları: Başlamadı, Devam ediyor, Tamamlandı, Uygulanamaz, Eşleştirilmemiş (Excel çıktısı MILESTONE.xlsx ile aynı kalır).
@@ -137,8 +139,12 @@ Bu fazda tek dosya, çift dosya ve toplu aktarım yapılır.
 ## Faz 4 – Raporlar `[ ]`
 Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve Durum PDF'i.
 
+**Plan öncesi kapı** (BT-018): Mimar Faz 4'ü adımlara bölmeden önce Barbaros'a hatırlatır: "Üç raporun (Proje, Milestone, Durum) içeriği ve görünümü belirlenmeli." Barbaros Baş tasarımcıyı başlatır. Rapor çıktıları belirlenmeden Faz 4 adımlara bölünmez.
+
 ## Faz 5 – Kontrol Paneli `[ ]`
 Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları ve parola yapılır.
+
+**Plan öncesi kapı** (BT-018): Mimar Faz 5'i adımlara bölmeden önce Barbaros'a hatırlatır: "Kontrol Paneli ekranları tasarlanmalı." Barbaros Baş tasarımcıyı başlatır. Aşağıdaki açık soru (en yeni `son_proje_no` kaydı okunamazsa) da bu sırada cevaplanır. Ekranlar tasarlanmadan Faz 5 adımlara bölünmez.
 
 Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
 

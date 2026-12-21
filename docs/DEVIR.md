@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 21.12.2026 · Denetleme
+**Son güncelleme:** 21.12.2026 · Mimar
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -91,6 +91,8 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - (Denetleme, 21.12.2026 13:42) F1-P3 (F1-23, F1-24, F1-25) birleşti (PR #64, 1. denetimde ONAY, Ret 0). F1-23: Durum açıklaması `genel` bölümünde; değişince önceki hali kendi tarihiyle geçmiş listesine ekleniyor, güncel açıklama ayrı okunuyor. F1-24: 16 Milestone, 5 faz ve 20 görev bağlantısı `sistem\` altında `milestone` bölümüne yazılıyor. F1-25: 9 grup ve 32 görevlik şablon v1 `sistem\sablonlar\` altına yazılıyor; yeni projenin `gorevler` bölümüne en son şablon sürümü kopyalanıyor, en son sürüm okunamazsa proje oluşturulmuyor. Tablolar denetimde doğrudan TASARIM.md ile karşılaştırıldı, birebir aynı. Devir notu: `milestoneTanimiKur` ve `varsayilanSablonuKur` işlevlerini kimin ne zaman çağıracağı belirlenmedi (KP önerisi: ilk kurulumda Kontrol Paneli); ikisi de bölüm varsa yazmıyor. Şablon şu an yalnızca görevleri taşıyor; Bilgiler bölümleri, alanlar, öncüller ve varsayılan süreler sonraki fazlarda `Sablon` türüne eklenmeli ve `sablonGecerli` genişletilmeli. İki kişi açıklamayı aynı anda değiştirirse metin ve tarih için iki ayrı soru çıkıyor (denetimde görüldü); ekran ikisini tek soru olarak sormalı. Milestone tanımının dosyası bozuksa okuma "tanım yok" ile aynı sonucu veriyor; hesap adımlarında ayrılmalı. Doğrulanmayanlar: Yok.
 - Sıradaki: **F1-P4** · Yerel kopya okunamazsa (F1-20b; basit) · KP (DEN-83 ile verildi; dal `adim/f1-20b-yerel-okuma`). Sonra F1-26 (Mimar).
 
+- (Mimar, 21.12.2026 13:45) BT-018: Faz 2, 4 ve 5'e "Plan öncesi kapı" satırları ve `ajanlar/mimar.md` dosyasına kural eklendi. F1-26'daki hedef kontrolünde Barbaros'a Faz 2 tasarım hatırlatması yapılacak.
+
 ## Açık noktalar
 
 - (Denetleme, 21.12.2026 13:42) Mimar'ın kararı bekleniyor (acil değil, F1-26'da bakılabilir): TASARIM.md'deki repo klasör listesinde varsayılan şablon v1'in yeri `sablonlar/`; kodda şablon `ortak/veri/` içinde duruyor (PR #64). Programın davranışını etkilemiyor; ya tasarım metni ya kod uyarlanmalı.
@@ -102,4 +104,3 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - WebDAV'da yeni bir dosyanın klasör listesinde ne kadar sürede göründüğü doğrulanmadı. Faz 2 sürümüyle normal kullanımda gözlenecek; Barbaros'tan ayrı test istenmez.
-- (Baş tasarımcı, 21.12.2026) HATIRLATMA KURALI (BT-018): Barbaros tasarım işlerine ilgili aşamaya gelince başlamak istiyor ve hatırlatılmasını istiyor. Mimar, Faz 2 planından önce "Proje kartının Bilgiler ve Etkin Madde sekmeleri tasarlanmalı", Faz 4 planından önce "Üç raporun içeriği ve görünümü belirlenmeli" diye Barbaros'a hatırlatır ve Baş tasarımcıyı başlatmasını ister.
