@@ -2,7 +2,7 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
-## 21.12.2026 14:05 (Mimar, F1-26)
+## 21.12.2026 14:00 (Mimar, F1-26)
 
 - Faz 1 tamamlandı ve arşivlendi: `docs/arsiv/faz1_yol_haritasi.md`, `faz1_devir.md`, `faz1_hedef_kontrolu.md`. Hedef kontrolü Baş tasarımcıya MIM-26 ile gönderildi.
 - Yerel kopyadaki dosya yazılıp okunmadan önce başka bir program tarafından silinir ya da bozulursa ağa dönülmemesi kabul edildi (PR #65 notu): Sonraki okuma kendini düzeltiyor, ağdaki veri değişmiyor. Faz 2 sürümünde gözlenecek.
