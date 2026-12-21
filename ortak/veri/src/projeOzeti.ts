@@ -179,11 +179,16 @@ export async function ozetGuncelMi(projeKlasoru: string, kaynaklar: OzetKaynakla
 
 export interface GuncelOzetOkumaSonucu extends OzetOkumaSonucu {
   yenidenUretildi: boolean // bu okumada özet yeniden üretilip yazıldı
-  guncelleme?: OzetGuncellemeSonucu // güncelleme denendiyse sonucu
+  guncel: boolean // F1-21: özetin güncel olduğu doğrulandı ya da yeni özet yazıldı; false ise "güncel değil"
+  guncelleme?: OzetGuncellemeSonucu // güncelleme denendiyse ve sonuç döndüyse sonucu
+  hata?: string // F1-21: güncellik denetimi ya da yeni özetin yazılması bir dosya sistemi hatasıyla yapılamadıysa kodu
 }
 
 // Özeti okur; özet yoksa, kaynakları projedeki en son kayıtlar değilse ya da çakışma varsa özeti proje verisinden
-// yeniden üretip yazar (ozetiGuncelle) ve yeniden okur. Proje klasörü listelenemezse özet olduğu gibi döner.
+// yeniden üretip yazar (ozetiGuncelle) ve yeniden okur.
+// F1-21: Okuma hata vermez. Proje klasörü listelenemezse ya da yeni özet ağa yazılamazsa (dosya sistemi hatası) eldeki
+// özet "güncel değil" işaretiyle (guncel: false) ve hata koduyla döner. Proje okunamazsa ya da özet bölümü programdan
+// yeni şemalıysa da özet güncellenemediği için "güncel değil" döner.
 export async function guncelOzetiOku(
   ozetlerKlasoru: string,
   projeKlasoru: string,
@@ -196,14 +201,24 @@ export async function guncelOzetiOku(
   if (!gerekli) {
     try {
       gerekli = !(await ozetGuncelMi(projeKlasoru, ilk.kaynaklar!))
-    } catch {
-      gerekli = false // proje listelenemiyor: özet olduğu gibi kalır (proje okunamadığı için yeniden üretilemez)
+    } catch (e) {
+      // proje listelenemiyor: özet olduğu gibi kalır (proje okunamadığı için yeniden üretilemez)
+      return { ...ilk, yenidenUretildi: false, guncel: false, hata: hataKodu(e) }
     }
   }
-  if (!gerekli) return { ...ilk, yenidenUretildi: false }
-  const guncelleme = await ozetiGuncelle(ozetlerKlasoru, projeKlasoru, kimlik, uretici, ayar)
-  return { ...(await ozetiOku(ozetlerKlasoru, kimlik)), yenidenUretildi: guncelleme.durum === 'yazıldı', guncelleme }
+  if (!gerekli) return { ...ilk, yenidenUretildi: false, guncel: true }
+  let guncelleme: OzetGuncellemeSonucu
+  try {
+    guncelleme = await ozetiGuncelle(ozetlerKlasoru, projeKlasoru, kimlik, uretici, ayar)
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === undefined) throw e
+    return { ...ilk, yenidenUretildi: false, guncel: false, hata: hataKodu(e) } // yeni özet ağa yazılamadı
+  }
+  const guncel = 'durum' in guncelleme && (guncelleme.durum === 'yazıldı' || guncelleme.durum === 'aynı')
+  return { ...(await ozetiOku(ozetlerKlasoru, kimlik)), yenidenUretildi: guncelleme.durum === 'yazıldı', guncel, guncelleme }
 }
+
+const hataKodu = (e: unknown): string => (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
 
 // ozetler\ klasöründeki bütün proje özetlerini okur (bölüm adı P-<no> biçiminde olanlar; ham okuma). Bir bölümün
 // okunamaması ötekileri etkilemez (F1-16); okunamayanlar ayrı listede döner. Klasörün kendisi okunamazsa hata fırlatılır.
