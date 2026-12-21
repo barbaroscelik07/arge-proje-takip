@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 00:35 (Kullanıcı programı ajanının önerisi, PR #72; Denetleme ajanı ekledi)
+
+- Bilgiler bölümleri proje dosyalarında `{bilgiBolumleri: {<bölüm>: {ad, sira, sablondan, alanSirasi, alanlar, tabloSirasi, tablolar}}}` biçimindedir. Alan, sütun ve satırlar kimliklerine göre nesne olarak tutulur; sıraları ayrı listelerdedir.
+- Durum açıklaması kutuları (Formülasyon, Analitik) bu bölümün `aciklama` türündeki alanlarıdır.
+- Kişi listesi `sistem\kisi_listesi_…dat` bölümüdür; verisi `{kisiler: [{ad, yazilislar, rol}]}`. Bozuksa varsayılan liste kullanılır ve uyarı verilir.
+
 ## 21.12.2026 23:44 (Barbaros; Mimar uyguladı)
 
 - Yeni paket F2-P4c onaylandı (DEN-91): F2-11e, tablo hücresindeki düğme ve bağlantıların Enter ve Boşluk ile çalışması. Arayüz ajanına MIM-35 ile doğrudan verildi; Kullanıcı programı ajanının F2-P5'iyle paralel yürür (farklı klasörler). Denetleme ajanı bu paketi birleştirince sıradaki paketi vermez; sıra F2-P5'in denetiminde ilerler.

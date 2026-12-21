@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 21.12.2026 · Denetleme ajanı
+**Son güncelleme:** 22.12.2026 · Denetleme ajanı
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`).
 
@@ -62,12 +62,23 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - KP: Değişiklik gerekmiyor; `Tablo`nun kullanımı aynı. Odak hücredeki bir düğme ya da bağlantıdayken tuşlar tabloya gitmez; yalnızca Esc açık ayrıntıyı kapatır.
 - Doğrulanmadı: gerçek Electron penceresinde denenmedi (Chromium'da denendi).
 
+**F2-P5 · Şablon ve kişi listesi (F2-12, F2-13, F2-14) · PR #72 · 22.12.2026**
+
+- Şablon v1 artık Bilgiler sekmesinin 8 bölümünü taşır (`ortak/veri/src/bilgiBolumleri.ts`); yeni projede altı dosyaya boş değerlerle kopyalanır. `bilgiler` alanı olmayan şablon kaydı geçersiz sayılır.
+- KP (F2-20): Değerler `genel` verisinde `bilgiBolumleri.<bölüm>.alanlar.<alan>.deger` yolundadır. `genel` bölümü: `urun_adi`, `farmasotik_form`, `durum`, `oncelik`, `hedef_bitis_tarihi`; `sorumlular` bölümü: `formulasyon_sorumlusu`, `analitik_sorumlusu`, `analist`.
+- KP (F2-35): `bilgiBolumleriniOku` sıralı görünüm verir; alan ekleyen, sıralayan ya da silen işlev henüz yok.
+- KP: Durum ve öncelik değerlerinin saklama biçimi belirlenmedi (alan boş gelir); ekran adımında TASARIM.md'deki listelere göre yazılır.
+- KP: Durum açıklaması `durumAciklamasiniDegistir(genelVeri, kutu, metin, tarih)` ve `durumAciklamasiOku(genelVeri, kutu)`; kişi listesi `kisiListesiniOku(kok)`, `kisiyiBul`, `isimdenRol`.
+- Doğrulanmadı: gerçek ağ klasöründe davranış.
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70) ve F2-P4c (PR #71) birleşti. F2-P5 (F2-12, F2-13, F2-14, Şablon ve kişi listesi) denetimde: PR #72. Sıradaki paketi F2-P5'i birleştiren Denetleme ajanı verir.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. Sıradaki paket F2-P6 (F2-15, F2-16, Etkin madde ve sipariş) Kullanıcı programı ajanına DEN-92 ile verildi. Dal: `adim/f2-15-etkin-madde-siparis`.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
+
+- (Denetleme, 22.12.2026; DEN-93) İki kişi aynı tabloya aynı anda birer satır (ya da aynı bölüme birer alan) eklerse program kendiliğinden birleştirmiyor, sıra listesi için kullanıcıya soru soruyor; satırların ikisi de korunuyor (PR #72 denetiminde denendi). Farklı satırların kendiliğinden birleşip birleşmeyeceği ve hangi adımda yapılacağı Mimar'a soruldu. Satır ekleme adımlarından (F2-35, F2-37, F2-38) önce cevaplanmalı.
 
 
 - (Mimar, 21.12.2026; ARY-5 → BT-024 → MIM-34) F2-P4b soruları cevaplandı (1–3 uygun; "Sırala" yerine "Yukarı taşı/Aşağı taşı"). F2-11d ve F2-35 metin değişikliği Barbaros onaylı (23:32). Küçük ayrıntılar kuralı ajan dosyalarına ve DENETIM A8'e yazıldı.
