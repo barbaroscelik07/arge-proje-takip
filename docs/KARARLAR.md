@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 20:09 (PR #68 karar önerisi, F2-P3; Denetleme ONAY)
+
+- Sarı "Beklemede" etiketinin yazısı, A4 ekranındaki kahverengi (`#5C4500`) yerine laciverttir (`#0F1B2D`); sarının yanında lacivert kuralı (G3).
+- Kenar menünün rengi bütün ekranlarda grafittir (`#1F2933`). Milestone ekranının tasarımındaki lacivert menü (`#142A4F`) alınmadı; bilerek mi değiştirildiği Mimar üzerinden Baş tasarımcıya soruldu (DEN-88).
+
 ## 21.12.2026 19:00 (PR #67 karar önerisi, F2-P2; Denetleme ONAY)
 
 - Bağlantı ayarı dosyasının adı `baglanti.json`, içeriği `{"agYolu": "..."}`; program klasöründe durur (ağ klasörüne yazılmaz).

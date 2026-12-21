@@ -79,9 +79,9 @@ Giriş notu:
 
 **Paket F2-P3** · ARY · Basit · Ret 0 · Tema ve temel bileşenler: F2-05, F2-06, F2-07
 
-- [d] **F2-05** · ARY · PR #68 · Tema: A4 renkleri (grafit #1F2933, camgöbeği #22B8CF ve tasarım sayfasındaki diğer renkler), IBM Plex Sans programın içine gömülü (lisans dosyasıyla), temel yazı boyutları. — *Bitti:* Testte tema değerleri A4 ile aynı; yazı tipi dosyaları paketin içinde, internetten yükleme yok (F5).
-- [d] **F2-06** · ARY · PR #68 · Kenar menü (açılıp kapanır), logo (`ortak/arayuz/logo/`) ve imza alanı. Menü girişleri programdan verilir. — *Bitti:* Bileşen testinde menü açılıp kapanıyor; imza metni tek satırda ve birebir "Design by Barbaros ÇELİK".
-- [d] **F2-07** · ARY · PR #68 · Durum etiketi, öncelik işareti ve ilerleme çubuğu bileşenleri (A4 görünümü). — *Bitti:* Testte her durum–öncelik birleşiminde sarı ve kırmızı yan yana gelmiyor (G2); sarı kullanılan yerde lacivert eşlik ediyor (G3).
+- [x] **F2-05** · ARY · PR #68 · Tema: A4 renkleri (grafit #1F2933, camgöbeği #22B8CF ve tasarım sayfasındaki diğer renkler), IBM Plex Sans programın içine gömülü (lisans dosyasıyla), temel yazı boyutları. — *Bitti:* Testte tema değerleri A4 ile aynı; yazı tipi dosyaları paketin içinde, internetten yükleme yok (F5).
+- [x] **F2-06** · ARY · PR #68 · Kenar menü (açılıp kapanır), logo (`ortak/arayuz/logo/`) ve imza alanı. Menü girişleri programdan verilir. — *Bitti:* Bileşen testinde menü açılıp kapanıyor; imza metni tek satırda ve birebir "Design by Barbaros ÇELİK".
+- [x] **F2-07** · ARY · PR #68 · Durum etiketi, öncelik işareti ve ilerleme çubuğu bileşenleri (A4 görünümü). — *Bitti:* Testte her durum–öncelik birleşiminde sarı ve kırmızı yan yana gelmiyor (G2); sarı kullanılan yerde lacivert eşlik ediyor (G3).
 
 **Paket F2-P4** · ARY · Basit · Ret 0 · Ekran bileşenleri: F2-08, F2-09, F2-10, F2-11
 

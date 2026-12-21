@@ -31,13 +31,23 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - Yol yanlış girilirse program her açılışta "Ağ klasörüne ulaşılamıyor." der; düzeltmek için `baglanti.json` silinir.
 - Doğrulanmadı: WebDAV klasörünün klasör seçme penceresinde seçilebilmesi; ulaşılamayan ağ yolunda hatanın ne kadar sürede döndüğü (program pencereyi bu cevaptan sonra açar); yalnızca `ortak/` ya da yalnızca `testler/faz0/` değişen PR'da doğru derleme işinin seçilmesi.
 
+**F2-P3 · Tema ve temel bileşenler (F2-05, F2-06, F2-07) · PR #68 · 21.12.2026**
+
+- `ortak/arayuz/` paketinde A4 teması (`RENKLER`, yazı boyutları, `TEMEL_STIL`), gömülü IBM Plex Sans, `KenarMenu`, `Logo`, `Imza` (`vurgulu` seçeneği), `DurumEtiketi`, `OncelikIsareti` ve `IlerlemeCubugu` var. Yazı tipi, paket içe aktarılınca kendiliğinden yüklenir.
+- KP: Programın en dış öğesine `style={TEMEL_STIL}` verilir; menü `<KenarMenu girisler secili onSec />` ile kullanılır, imza menünün içindedir.
+- KP (F2-44, sürüm zip'i): Yazı tipinin lisansı (`ortak/arayuz/yazi_tipi/OFL.txt`) dağıtılan klasöre de konmalı; derleme bunu kendiliğinden kopyalamıyor.
+- KP: Gecikmiş tarihin kırmızısı (`RENKLER.gecikmeKirmizi`) "Beklemede" etiketinin hemen yanındaki hücreye konmamalı (G2).
+- ARY: Seçili satırdaki etiket ve çubuk zemini (`suruyorSeciliZemin`, `cubukSeciliZemin`) F2-09'da tabloyla birlikte ele alınacak. Ağ durumu satırı F2-08'de.
+- Doğrulanmadı: bileşenlerin gerçek Electron penceresindeki görünüşü (Chromium tarayıcısında bakıldı); menünün kapalı halinin görünüşü tasarımda çizili değil.
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66) ve F2-P2 (PR #67) birleşti. Sıradaki paket F2-P3 (F2-05, F2-06, F2-07, Tema ve temel bileşenler) Arayüz ajanına DEN-86 ile verildi. Dal: `adim/f2-05-tema`.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67) ve F2-P3 (PR #68) birleşti. Sıradaki paket F2-P4 (F2-08, F2-09, F2-10, F2-11, Ekran bileşenleri) Arayüz ajanına DEN-87 ile verildi. Dal: `adim/f2-08-ekran-bilesenleri`.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
 
+- (Denetleme, 21.12.2026, PR #68; Mimar'a DEN-88 ile bildirildi, paketleri durdurmuyor) Baş tasarımcıya üç soru: 1) Kenar menünün kapalı hali (dar ikon şeridi, dikey imza) uygun mu? 2) Milestone ekranının menüsü tasarımda lacivert (`#142A4F`), diğer beş ekranda grafit; bilerek mi? 3) Proje durumlarının kesin listesi nedir? (F2-20 ve F2-26'dan önce gerekli.)
 - (Mimar, 21.12.2026) Faz 2 plan içi kapı (BT-021): F2-P14a birleşince Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarlanması hatırlatılır; görünüm TASARIM.md'ye yazılmadan F2-P15 verilmez.
 - (Baş tasarımcı, 21.12.2026) Genel Tedarik ekranının görünümü çizilmedi; Faz 6'da o adımdan önce haber verilecek (Faz 6 dikkat notu).
 - (Barbaros, 21.12.2026) Rapor çıktıları henüz belirlenmedi; Faz 4 kapısı (MIM-25).
