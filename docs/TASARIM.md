@@ -189,7 +189,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Bilgiler / Etkin Madde / Ted
 - Ekranda üç tarihin anlamı yazılıdır: **Sipariş tarihi** (siparişin verildiği gün), **Tahmini geliş** (tedarikçinin bildirdiği beklenen gün), **Geliş tarihi** (malzemenin geldiği gün).
 
 **Sipariş durumu (Etkin Madde ve Tedarik için aynı kural)**
-- Durum listeden seçilir: Sipariş edilecek, Sipariş edildi, Temin edildi, İptal. Kullanıcı listede olmayan bir durumu serbest yazabilir.
+- Durum listeden seçilir: Sipariş edilecek, Sipariş edildi, Temin edildi, İptal. Kullanıcı listede olmayan bir durumu serbest yazabilir. Hücre, serbest yazılabilen bir açılır listedir (21.12.2026, MIM-31). Tedarik A4 ekranında satırın altında açılan düğmeli panel yalnızca seçenekleri göstermek için çizilmiştir; programda bu panel yapılmaz.
 - Sipariş tarihi girilince durum kendiliğinden "Sipariş edildi", geliş tarihi girilince "Temin edildi" olur. Kullanıcı durumu elle değiştirebilir; elle seçilen ya da yazılan durum kendiliğinden ezilmez.
 
 **Genel Tedarik ekranı:** Bütün projelerin siparişlerini tek listede gösterir. Etkin madde siparişleri bu listede salt okunur görünür ve Etkin Madde sekmesinde düzenlenir. Ekranın görünümü Barbaros'a ayrıca gösterilecek.

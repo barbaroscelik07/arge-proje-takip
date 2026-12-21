@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 23:20 (Baş tasarımcı, MIM-31 üzerine)
+
+- F2-P4'teki çizilmemiş haller (ağ yok satırı, Başlamadı kartı noktası, tablo hücre/seçim/sıralama/tutamaç/çoğaltma, alanlar, sayı yazımı, uyarı şeridi, onay ve çakışma pencereleri) Arayüz ajanının önerdiği gibi kabul edildi.
+- Sipariş durumu hücresi serbest yazılabilen açılır listedir (Tedarik ve Etkin Madde lotları). Tedarik A4 çizimindeki satır altı düğmeli panel yapılmaz.
+
 ## 21.12.2026 22:12 (Mimar, Barbaros'un sorusu üzerine)
 
 - F2-P4 PR'ı henüz açılmadığı için F2-P4a'nın adımları (F2-11a, F2-11b) F2-P4'ün dalına eklenir ve tek PR'da denetlenir; bir Denetleme sohbeti ve bir yapıştırma azalır. Adımların içeriği değişmedi (paket dağılımı; Barbaros onayı gerekmez). Paket 6 adım olur; aynı ajanın aynı klasördeki bileşen işi olduğu için 3–5 adım sınırının istisnası kabul edildi. PR bu bildirimden önce açıldıysa F2-P4a ayrı kalır.
