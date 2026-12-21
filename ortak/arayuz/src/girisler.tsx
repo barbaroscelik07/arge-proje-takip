@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from 'react'
+import { useAcilirYer } from './acilirYer'
 import { sayiOku, sayiYaz, tarihOku, tarihYaz } from './bicim'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 import { BOS_BIRAKILAMAZ, GIRIS_STILI, GirisHatasi, YaziliGiris, type GirisOzellikleri } from './YaziliGiris'
@@ -93,12 +94,23 @@ export function SayiBirimGirisi(o: GirisOzellikleri<SayiBirim> & { birimler: rea
 
 const kucuk = (m: string) => m.trim().toLocaleLowerCase('tr-TR')
 
-const SECENEK: CSSProperties = {
+export const SECENEK_STILI: CSSProperties = {
   padding: '7px 10px',
   borderRadius: 6,
   fontSize: YAZI_BOYUTU.tablo,
   cursor: 'pointer',
   whiteSpace: 'nowrap'
+}
+
+// Açılır listenin ve işlem menüsünün kutusu.
+export const ACILIR_STILI: CSSProperties = {
+  margin: 0,
+  padding: 4,
+  listStyle: 'none',
+  background: RENKLER.beyaz,
+  color: RENKLER.lacivert,
+  border: `1px solid ${RENKLER.dugmeCizgisi}`,
+  borderRadius: 10
 }
 
 // Açılır liste. Yazdıkça süzülür; oklarla gezilir, Enter ya da tıklama seçer. "serbest": listede olmayan bir değer de
@@ -110,36 +122,13 @@ export function ListeGirisi(o: GirisOzellikleri<string> & { secenekler: readonly
   const [yazildi, setYazildi] = useState(ilkMetin !== undefined)
   const [vurgulu, setVurgulu] = useState<number | null>(null)
   const [hata, setHata] = useState<string | null>(null)
-  const [yer, setYer] = useState<CSSProperties>({ visibility: 'hidden' })
   const bitti = useRef(false)
   const kutu = useRef<HTMLInputElement>(null)
   const kimlik = useId()
   const gorunen = yazildi ? secenekler.filter((s) => kucuk(s).includes(kucuk(metin))) : secenekler
   const vurgu = vurgulu !== null && vurgulu < gorunen.length ? vurgulu : null
 
-  // Liste, kaydırılan tablonun içinde kesilmesin diye pencereye göre yerleştirilir ve kutuyu izler. Altta yer yoksa
-  // üstte açılır.
-  useLayoutEffect(() => {
-    const yerlestir = () => {
-      const k = kutu.current?.getBoundingClientRect()
-      if (!k) return
-      const altta = window.innerHeight - k.bottom
-      const uste = altta < 240 && k.top > altta
-      setYer({
-        left: k.left,
-        minWidth: k.width,
-        maxHeight: Math.min(240, (uste ? k.top : altta) - 12),
-        ...(uste ? { bottom: window.innerHeight - k.top + 4 } : { top: k.bottom + 4 })
-      })
-    }
-    yerlestir()
-    window.addEventListener('scroll', yerlestir, true)
-    window.addEventListener('resize', yerlestir)
-    return () => {
-      window.removeEventListener('scroll', yerlestir, true)
-      window.removeEventListener('resize', yerlestir)
-    }
-  }, [])
+  const yer = useAcilirYer(kutu, true)
 
   const ver = (yeni: string) => {
     bitti.current = true
@@ -209,20 +198,7 @@ export function ListeGirisi(o: GirisOzellikleri<string> & { secenekler: readonly
             e.preventDefault() // tıklarken kutu odağını (ve açık listeyi) yitirmesin
             e.stopPropagation()
           }}
-          style={{
-            position: 'fixed',
-            zIndex: 10,
-            boxSizing: 'border-box',
-            overflowY: 'auto',
-            margin: 0,
-            padding: 4,
-            listStyle: 'none',
-            background: RENKLER.beyaz,
-            color: RENKLER.lacivert,
-            border: `1px solid ${RENKLER.dugmeCizgisi}`,
-            borderRadius: 10,
-            ...yer
-          }}
+          style={{ ...ACILIR_STILI, ...yer }}
         >
           {gorunen.map((s, i) => (
             <li
@@ -233,7 +209,7 @@ export function ListeGirisi(o: GirisOzellikleri<string> & { secenekler: readonly
               onMouseEnter={() => setVurgulu(i)}
               onClick={() => ver(s)}
               style={{
-                ...SECENEK,
+                ...SECENEK_STILI,
                 background: i === vurgu ? RENKLER.vurguZemini : 'transparent',
                 fontWeight: s === deger ? YAZI_KALINLIGI.yariKalin : YAZI_KALINLIGI.normal
               }}
