@@ -28,7 +28,7 @@ Her rolün kodu şudur: BT (Baş tasarımcı), MIM (Mimar), KP (Kullanıcı prog
 
 Her rolün kendi sıra numarası vardır. Ajan, son kullandığı numarayı `docs/MESAJLAR.md` dosyasından okur; mesajı yazdıktan sonra bu dosyadaki kendi numarasını günceller.
 
-Barbaros'a sohbette doğrudan yazılan yanıtlar bu başlığı taşımaz. Ancak Barbaros'a yazılan her yanıt "**Sizden beklenen:**" satırıyla biter. Bu satırda Barbaros'un yapması gereken iş açıkça yazılır; yapacağı bir şey yoksa "Bir şey yapmanız gerekmiyor." yazılır.
+Başka bir ajana iletilmesi gereken her şey, kısa bir not ya da istek olsa bile, bu başlıklı bir kod bloğu olarak yazılır; sohbet metninin içine gömülmez. Barbaros'a sohbette doğrudan yazılan yanıtlar bu başlığı taşımaz. Ancak Barbaros'a yazılan her yanıt "**Sizden beklenen:**" satırıyla biter. Bu satırda Barbaros'un yapması gereken iş açıkça yazılır; yapacağı bir şey yoksa "Bir şey yapmanız gerekmiyor." yazılır.
 
 ## Roller
 
@@ -57,7 +57,7 @@ Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa
 6. Bir fazın son adımı birleştirildiğinde Denetleme ajanı mesajını Mimar'a yazar. Mimar faz sonu hedef kontrolünü yapar ve sonraki fazı adımlara böler.
 7. Sürüm zamanı geldiğinde etiket atılır. Actions programı derleyip Release olarak yayımlar, Barbaros da şirkette dener.
 
-Denetleme ajanı her PR için yeni bir oturumda açılır. Barbaros, Mimar'ın yazdığı sabit başlatma mesajını PR numarasıyla birlikte yeni sohbete yapıştırır. Oturumlar arasındaki süreklilik repoda tutulur: sıradaki adım, sorumlu ajan, PR numarası ve ret sayısı ve paketler `YOL_HARITASI.md` dosyasındadır.
+Denetleme ajanı her PR için yeni bir oturumda açılır. Kodlama ajanı, PR numarası doldurulmuş sabit başlatma mesajını Denetleme ajanına yazdığı mesajın içine koyar; Barbaros yalnızca bu kod bloğunu yeni bir sohbete yapıştırır. Oturumlar arasındaki süreklilik repoda tutulur: sıradaki adım, sorumlu ajan, PR numarası ve ret sayısı ve paketler `YOL_HARITASI.md` dosyasındadır.
 
 ## Teknik sabitler
 
