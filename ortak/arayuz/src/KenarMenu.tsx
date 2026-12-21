@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
+import { AgDurumu, type AgDurumuBilgisi } from './AgDurumu'
 import { SagOkIkonu, SolOkIkonu } from './ikonlar'
 import { Imza } from './Imza'
 import { Logo } from './Logo'
@@ -14,6 +15,8 @@ export interface KenarMenuOzellikleri {
   girisler: readonly MenuGirisi[]
   secili: string
   onSec: (kimlik: string) => void
+  // İmzanın üstündeki ağ durumu satırı (F2-08); verilmezse görünmez.
+  agDurumu?: AgDurumuBilgisi
 }
 
 const ACIK_GENISLIK = 248
@@ -37,7 +40,7 @@ const DUGME: CSSProperties = {
 // Kenar menü (A4). Girişleri program verir. Kapalıyken dar bir şerit kalır: girişlerin yalnızca ikonu görünür (adı
 // ipucunda ve ekran okuyucuda durur), imza dikey ama yine tek satırda görünür (G4). Kapalı hali tasarım sayfasında
 // çizili değildir.
-export function KenarMenu({ girisler, secili, onSec }: KenarMenuOzellikleri) {
+export function KenarMenu({ girisler, secili, onSec, agDurumu }: KenarMenuOzellikleri) {
   const [acik, setAcik] = useState(true)
   const dugmeStili = (seciliMi: boolean): CSSProperties => ({
     ...DUGME,
@@ -102,6 +105,11 @@ export function KenarMenu({ girisler, secili, onSec }: KenarMenuOzellikleri) {
           {acik ? <SolOkIkonu /> : <SagOkIkonu />}
           {acik && gecisAdi}
         </button>
+        {agDurumu && acik && (
+          <div style={{ margin: '0 8px' }}>
+            <AgDurumu durum={agDurumu} />
+          </div>
+        )}
         <div
           style={{
             margin: acik ? '0 8px' : 0,

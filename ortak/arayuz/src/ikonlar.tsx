@@ -2,11 +2,11 @@ import type { ReactNode } from 'react'
 
 // A4 ekranlarındaki çizgi ikonlar. Renk, bulundukları yazının rengidir. Sonraki fazların menü ikonları kendi
 // fazlarında eklenir (G8).
-function Cizim({ children, kalinlik = 1.8 }: { children: ReactNode; kalinlik?: number }) {
+function Cizim({ children, kalinlik = 1.8, boy = 18 }: { children: ReactNode; kalinlik?: number; boy?: number }) {
   return (
     <svg
-      width="18"
-      height="18"
+      width={boy}
+      height={boy}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -49,6 +49,23 @@ export function SolOkIkonu() {
   return (
     <Cizim kalinlik={2}>
       <path d="M15 6l-6 6 6 6" />
+    </Cizim>
+  )
+}
+
+export function AramaIkonu() {
+  return (
+    <Cizim kalinlik={2} boy={16}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-4-4" />
+    </Cizim>
+  )
+}
+
+export function FiltreIkonu() {
+  return (
+    <Cizim kalinlik={2} boy={16}>
+      <path d="M4 5h16l-6 8v5l-4 2v-7z" />
     </Cizim>
   )
 }
