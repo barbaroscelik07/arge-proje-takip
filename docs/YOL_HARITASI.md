@@ -93,6 +93,8 @@ Giriş notu:
 
 **Paket F2-P4a** · ARY · Basit · Ret 0 · Menü, durum etiketi ve öncelik düzeltmesi (BT-022): F2-11a, F2-11b
 
+Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanına bildirildiği için F2-11a ve F2-11b, F2-P4'ün dalına ayrı commit'ler olarak eklenir ve F2-P4 PR'ında birlikte denetlenir. Bu durumda F2-P4a ayrı PR açılmaz; Denetleme ajanı F2-P4'ü birleştirince F2-11a ve F2-11b'yi de `[x]` yapar. Arayüz ajanı F2-P4 PR'ını bu bildirimden önce açtıysa F2-P4a ayrı paket olarak kalır.
+
 - [ ] **F2-11a** · ARY · PR — · Kenar menü (TASARIM.md "Proje durumları, öncelik ve menü"): Kapalı (dar ikon şeridi) hali ve dikey imza kaldırılır. Dar pencerede menü, A4'teki gibi içeriğin üstüne geçer. Menü her yerde grafit (#1F2933). — *Bitti:* Bileşen testinde dar ikon şeridi hali yok; dar pencerede menü içeriğin üstünde açılıyor; imza tek satırda ve birebir.
 - [ ] **F2-11b** · ARY · PR — · Durum etiketi ve öncelik rozeti TASARIM.md'deki tabloya göre: altı durum ve görünümleri (durum etiketlerinde kırmızı yok; İptal edildi'de proje adı gri gösterilebilsin diye bilgi dışarı verilir); öncelik 1–5 ve "Belirlenmedi" için renk taşımayan numaralı grafit çerçeveli rozet, öncelik 1 dolu grafit zemin ve beyaz yazı, iptal edilmiş projede gri rozet. — *Bitti:* Testte altı durumun görünümü tabloyla aynı ve hiçbirinde kırmızı yok; öncelik rozetleri tanımdaki gibi; sarı ile kırmızı yan yana gelmiyor (G2).
 
