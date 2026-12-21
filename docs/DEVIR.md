@@ -22,9 +22,18 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - F2-03 için (KP): `testler/arayuz/` komutları `npm ci`, `npm run typecheck`, `npm test`.
 - Doğrulanmadı: arayüz testlerinin Windows'ta çalışması (F2-03'te Actions'a bağlanacak); paketin gerçek pencerede görünmesi (F2-02).
 
+**F2-P2 · Program iskeleti (F2-02, F2-03, F2-04) · PR #67 · 21.12.2026**
+
+- `kullanici_programi/` Electron + React + TypeScript projesi kuruldu; testleri `testler/kullanici_programi/` klasöründe. Bütün paketler `devDependencies`'te ve derlemeye gömülür. Boş pencere yalnızca `Imza` bileşenini ve gerekirse bağlantı uyarısını gösterir.
+- Actions: `test.yml`'de "Kullanıcı programı" ve "Ortak arayüz" Windows işleri; `build.yml`'de kullanıcı programının klasör + zip derlemesi ve pencere açılış kontrolü. Kullanıcı programının sürüm (Release) akışı F2-44'te.
+- Bağlantı ayarı program klasöründeki `baglanti.json` dosyasında. Bağlantı durumu ana süreçte `baglantiAyariniHazirla` sonucunda tutulur; sonraki adımlar veri işlevlerine `agYolu` ve `YEREL_KLASORLER` değerlerini verir.
+- Sürüm klasörleri: Yeni sürüm ayrı klasöre açılınca `baglanti.json` orada olmaz; kopyalanmazsa program yolu yeniden sorar (F2-44/F2-46 ya da sürüm geçişi adımında ele alınmalı).
+- Yol yanlış girilirse program her açılışta "Ağ klasörüne ulaşılamıyor." der; düzeltmek için `baglanti.json` silinir.
+- Doğrulanmadı: WebDAV klasörünün klasör seçme penceresinde seçilebilmesi; ulaşılamayan ağ yolunda hatanın ne kadar sürede döndüğü (program pencereyi bu cevaptan sonra açar); yalnızca `ortak/` ya da yalnızca `testler/faz0/` değişen PR'da doğru derleme işinin seçilmesi.
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 birleşti (PR #66). Sıradaki paket F2-P2 (F2-02, F2-03, F2-04, Program iskeleti) Kullanıcı programı ajanına DEN-85 ile verildi. Dal: `adim/f2-02-program-iskeleti`.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66) ve F2-P2 (PR #67) birleşti. Sıradaki paket F2-P3 (F2-05, F2-06, F2-07, Tema ve temel bileşenler) Arayüz ajanına DEN-86 ile verildi. Dal: `adim/f2-05-tema`.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar

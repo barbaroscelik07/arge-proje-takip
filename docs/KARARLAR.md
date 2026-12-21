@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 19:00 (PR #67 karar önerisi, F2-P2; Denetleme ONAY)
+
+- Bağlantı ayarı dosyasının adı `baglanti.json`, içeriği `{"agYolu": "..."}`; program klasöründe durur (ağ klasörüne yazılmaz).
+- Girilen yol o an ulaşılamasa da dosya yazılır; kullanıcı vazgeçerse yazılmaz.
+
 ## 21.12.2026 16:40 (PR #66 karar önerisi, F2-P1; Denetleme ONAY)
 
 - `ortak/arayuz/` derlenmeden, TypeScript kaynağı olarak dışa aktarılır (`ortak/veri/` ile aynı); React'i paketi kullanan program sağlar.
