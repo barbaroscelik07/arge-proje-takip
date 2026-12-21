@@ -86,10 +86,10 @@ Giriş notu:
 
 **Paket F2-P4** · ARY · Basit · Ret 0 · Ekran bileşenleri: F2-08, F2-09, F2-10, F2-11
 
-- [ ] **F2-08** · ARY · PR — · Üst alan (arama kutusu, filtre düğmesi, ağ durumu satırı: "Ağ klasörü bağlı · N sn önce yenilendi" ya da bağlantı yok) ve durum özet kartı. — *Bitti:* Bileşen testinde arama metni ve filtre olayı dışarı veriliyor; ağ durumu iki hali doğru gösteriyor.
-- [ ] **F2-09** · ARY · PR — · Tablo bileşeni: hücre içi düzenleme, klavyeyle gezinme, çoklu hücre seçimi, satır seçimi, sütun başlığıyla sıralama. İsteğe bağlı olarak açılan iki davranış (BT-021): satır çoğaltma ve sürükleyerek satır sırası değiştirme. Veri ve kayıt programdan verilir. — *Bitti:* Bileşen testinde düzenleme, gezinme, seçim, sıralama, çoğaltma ve sürükleme olayları doğru veriliyor; iki davranış kapalıyken görünmüyor.
-- [ ] **F2-10** · ARY · PR — · Sekme bileşeni ve yerinde düzenlenen alan bileşenleri: kısa/uzun metin, sayı, sayı+birim, tarih, açılır liste (serbest yazılabilen dahil), çoklu seçim, onay kutusu; "Bu projeye özel" etiketi; zorunlu alan işareti. — *Bitti:* Bileşen testinde her alan türü değer gösteriyor ve değişikliği dışarı veriyor.
-- [ ] **F2-11** · ARY · PR — · Uyarı şeridi, onay penceresi ve çakışma sorusu penceresinin görünümü ("Sizin değeriniz / Diğer değer"). — *Bitti:* Bileşen testinde üç bileşen verilen metinleri gösteriyor ve seçimi dışarı veriyor.
+- [~] **F2-08** · ARY · PR — · Üst alan (arama kutusu, filtre düğmesi, ağ durumu satırı: "Ağ klasörü bağlı · N sn önce yenilendi" ya da bağlantı yok) ve durum özet kartı. — *Bitti:* Bileşen testinde arama metni ve filtre olayı dışarı veriliyor; ağ durumu iki hali doğru gösteriyor.
+- [~] **F2-09** · ARY · PR — · Tablo bileşeni: hücre içi düzenleme, klavyeyle gezinme, çoklu hücre seçimi, satır seçimi, sütun başlığıyla sıralama. İsteğe bağlı olarak açılan iki davranış (BT-021): satır çoğaltma ve sürükleyerek satır sırası değiştirme. Veri ve kayıt programdan verilir. — *Bitti:* Bileşen testinde düzenleme, gezinme, seçim, sıralama, çoğaltma ve sürükleme olayları doğru veriliyor; iki davranış kapalıyken görünmüyor.
+- [~] **F2-10** · ARY · PR — · Sekme bileşeni ve yerinde düzenlenen alan bileşenleri: kısa/uzun metin, sayı, sayı+birim, tarih, açılır liste (serbest yazılabilen dahil), çoklu seçim, onay kutusu; "Bu projeye özel" etiketi; zorunlu alan işareti. — *Bitti:* Bileşen testinde her alan türü değer gösteriyor ve değişikliği dışarı veriyor.
+- [~] **F2-11** · ARY · PR — · Uyarı şeridi, onay penceresi ve çakışma sorusu penceresinin görünümü ("Sizin değeriniz / Diğer değer"). — *Bitti:* Bileşen testinde üç bileşen verilen metinleri gösteriyor ve seçimi dışarı veriyor.
 
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 
