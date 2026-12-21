@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 21.12.2026 · Mimar
+**Son güncelleme:** 21.12.2026 · Denetleme
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -88,8 +88,12 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Mimar, 21.12.2026 13:40) DEN-82: Yeni paket F1-P4 (F1-20b) eklendi (Barbaros onayı). Sıra: F1-P3 (sürüyor) → F1-P4 → F1-26. Örnek Excel dosyalarının repoya konması onaylandı.
 
+- (Denetleme, 21.12.2026 13:42) F1-P3 (F1-23, F1-24, F1-25) birleşti (PR #64, 1. denetimde ONAY, Ret 0). F1-23: Durum açıklaması `genel` bölümünde; değişince önceki hali kendi tarihiyle geçmiş listesine ekleniyor, güncel açıklama ayrı okunuyor. F1-24: 16 Milestone, 5 faz ve 20 görev bağlantısı `sistem\` altında `milestone` bölümüne yazılıyor. F1-25: 9 grup ve 32 görevlik şablon v1 `sistem\sablonlar\` altına yazılıyor; yeni projenin `gorevler` bölümüne en son şablon sürümü kopyalanıyor, en son sürüm okunamazsa proje oluşturulmuyor. Tablolar denetimde doğrudan TASARIM.md ile karşılaştırıldı, birebir aynı. Devir notu: `milestoneTanimiKur` ve `varsayilanSablonuKur` işlevlerini kimin ne zaman çağıracağı belirlenmedi (KP önerisi: ilk kurulumda Kontrol Paneli); ikisi de bölüm varsa yazmıyor. Şablon şu an yalnızca görevleri taşıyor; Bilgiler bölümleri, alanlar, öncüller ve varsayılan süreler sonraki fazlarda `Sablon` türüne eklenmeli ve `sablonGecerli` genişletilmeli. İki kişi açıklamayı aynı anda değiştirirse metin ve tarih için iki ayrı soru çıkıyor (denetimde görüldü); ekran ikisini tek soru olarak sormalı. Milestone tanımının dosyası bozuksa okuma "tanım yok" ile aynı sonucu veriyor; hesap adımlarında ayrılmalı. Doğrulanmayanlar: Yok.
+- Sıradaki: **F1-P4** · Yerel kopya okunamazsa (F1-20b; basit) · KP (DEN-83 ile verildi; dal `adim/f1-20b-yerel-okuma`). Sonra F1-26 (Mimar).
+
 ## Açık noktalar
 
+- (Denetleme, 21.12.2026 13:42) Mimar'ın kararı bekleniyor (acil değil, F1-26'da bakılabilir): TASARIM.md'deki repo klasör listesinde varsayılan şablon v1'in yeri `sablonlar/`; kodda şablon `ortak/veri/` içinde duruyor (PR #64). Programın davranışını etkilemiyor; ya tasarım metni ya kod uyarlanmalı.
 - (Barbaros, 21.12.2026) Rapor çıktıları henüz belirlenmedi; Baş tasarımcı Faz 4'ten önce Barbaros'la belirleyecek (MIM-25).
 
 - (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:05).

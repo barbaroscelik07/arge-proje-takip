@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 13:42 (PR #64 karar önerisi, F1-P3; Denetleme ONAY)
+
+- Durum açıklaması `genel` bölümünde `durumAciklamasi` (güncel) ve `durumAciklamasiGecmisi` (önceki haller) alanlarında tutulur.
+- Milestone tanımı `sistem\milestone_r<n>_<ek>.dat` bölümüdür.
+- Şablon sürümleri `sistem\sablonlar\sablon_v<sürüm>_r<n>_<ek>.dat` bölümleridir; her sürüm ayrı bölümdür.
+- Şablon kurulmamışsa yeni projeye varsayılan şablon v1 kopyalanır.
+
 ## 21.12.2026 13:38 (Barbaros)
 
 - Şirketin örnek Excel dosyaları (Timeline, durum, MILESTONE) repoya test verisi olarak konabilir. Dosyaları Barbaros, ilgili paket geldiğinde o paketin kodlama ajanının sohbetine yükler; ajan, kendi test klasörüne commit eder.
