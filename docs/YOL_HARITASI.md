@@ -88,6 +88,7 @@ Giriş notu:
 - [x] **F1-17** · KP · PR #56 · Ret 0 · Klasör yapısı: `sistem\`, `projeler\`, `cop_kutusu\`, `yedekler\` ve `hata_kayitlari\` klasörlerini (yoksa) oluşturan işlev. — *Bitti:* Testte boş bir kökte yapı oluşuyor; var olan klasörlere dokunulmuyor.
 - [x] **F1-18** · KP · PR #57 · Ret 0 · Yeni proje: `projeler\P-<no>\` klasörü, `dokumanlar\` alt klasörü ve her bölümün ilk kaydı oluşturulur. Bölümler: genel, etkin_madde, referans, patent, dmf_cep, grls, formulasyon, tedarik, gorevler. Proje numarası çakışırsa yeni numara alınır. — *Bitti:* Testte iki yazar aynı anda proje oluşturunca iki ayrı proje oluşuyor.
 - [ ] **F1-19** · KP · PR — · Ret 0 · Proje özetleri: Bütün özetler `ozetler\` klasöründe, proje başına bir bölüm olarak (`P-<no>`) aynı yöntemle yazılır ve okunur. Özette çakışma olursa soru sorulmaz; özet proje verisinden yeniden üretilip yeni kayıt olarak yazılır. — *Bitti:* Testte özet yazılıp okunuyor; iki yazarın özet kaydı çakışınca proje verisinden yeniden üretilmiş tek bir güncel özet kalıyor.
+- [ ] **F1-18a** · KP · PR — · Ret 0 · Proje numarası kuralı (TASARIM.md "Proje numarası kuralı"; BT-014, BT-015): Yeni numara; `projeler\`, `cop_kutusu\` ve `ozetler\` içindeki numaralar ile `sistem\` altındaki `son_proje_no` kaydının en büyüğünün bir fazlasıdır. Henüz olmayan kaynak 0 sayılır. Var olduğu halde okunamayan bir kaynak varsa numara verilmez, proje oluşturulmaz ve "okunamadı" sonucu döner. Kullanıcı programı `son_proje_no` kaydını yalnızca okur. Proje klasörü "zaten varsa hata ver" biçiminde oluşturulur; var olan klasör hiçbir zaman kullanılmaz, bir sonraki numara denenir. — *Bitti:* Testlerde: çöp kutusunda en büyük numara olan P-0005 varken yeni proje P-0006 oluyor; `son_proje_no` 9 iken P-0010 oluyor; yalnızca `ozetler\` içinde P-0007 varken P-0008 oluyor; okunamayan bir kaynak varken proje oluşmuyor; aynı numaralı klasör önceden varsa o klasöre hiçbir şey yazılmıyor. (21.12.2026 eklendi; Barbaros onayı. F1-19'dan sonra yapılır.)
 - [ ] **F1-20** · KP · PR — · Ret 0 · Yerel kopya ve değişiklik bulma: Okunan kayıtlar yerel klasörde saklanır. Sonraki okumada klasör listesi alınır ve yalnızca adı yeni olan dosyalar ağdan okunur; değişme tarihine bakılmaz. Yerel kopya bozuk ya da eksikse ağdan baştan okunur. — *Bitti:* Testte ikinci okumada ağdan yalnızca yeni dosyalar okunuyor (okuma sayısı ölçülüyor).
 - [ ] **F1-21** · KP · PR — · Ret 0 · Bekleyen kayıtlar: Ağa yazma başarısız olursa kayıt yerel `bekleyen\` klasörüne yazılır. Bağlantı gelince aynı kurallarla (yeni ad, dayanak, çakışma kontrolü) ağa yazılır, sonra yerelden silinir. — *Bitti:* Testte ağ yazması bilerek başarısız yapılıyor; kayıt bekliyor ve sonra kayıpsız ağa geçiyor.
 - [ ] **F1-22** · KP · PR — · Ret 0 · Bakım modu: `sistem\` altındaki bakım kaydı açıksa yazma işlevleri "bakım modu" sonucunu döndürür; okuma çalışır. — *Bitti:* Testte bakım açıkken hiçbir dosya yazılmıyor.
@@ -111,6 +112,7 @@ Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken
 - İlerlemede kenar durumlar: uygulanabilir görev yoksa "—"; Milestone'a bağlı görev silinirken uyarı; grup başlıkları sayılmaz.
 - Geri alma kuralı: Ctrl+Z yalnızca kullanıcının kendi değişikliğini geri alır.
 - Toplu işlem onayı: birden fazla projenin durumu ya da önceliği toplu değişirken önce onay.
+- İlk şirket denemesine kısa kontrol (BT-015): WebDAV'da var olan bir klasörü yeniden oluşturmaya çalışmak hata veriyor mu? F1-18/F1-18a'daki eşzamanlı proje oluşturma bu hataya dayanıyor; doğrulanmadı. Barbaros'tan ayrı test istenmez, sürüm denemesinin içinde yapılır.
 
 ## Faz 3 – Excel aktarımı `[ ]`
 Bu fazda tek dosya, çift dosya ve toplu aktarım yapılır.
@@ -127,6 +129,7 @@ Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken
 - Yarı otomatik güncelleme (TASARIM.md "WebDAV kararları", 14.12.2026): Kontrol Paneli yeni sürümü ağa bir zip dosyası ve bir sürüm dosyası olarak yükler. Kullanıcı programı açılışta sürüm dosyasını okur ve "Yeni sürüm var" bildirimi gösterir; "İndir" düğmesi zip'i tarayıcıda açar, kullanıcı zip'i `C:\ARGE_Takip\` klasörüne açar. Program kendini otomatik güncellemez; çalışan EXE'nin yerini değiştirme yöntemi kullanılmaz. Eski sürüm yeni şemalı veriye yazmaz ve güncelleme ister.
 - Son geçerli yedek otomatik olarak hiçbir zaman silinmez.
 - Yedek konumu ağ klasöründen ayrı bir yer olarak seçilebilir.
+- Kalıcı silme: Kontrol Paneli, çöp kutusundan kalıcı silmeden hemen önce `sistem\son_proje_no` kaydını o andaki en büyük numarayla yazar; yazamazsa silmez (TASARIM.md "Proje numarası kuralı").
 
 ## Faz 6 – Görünümler `[ ]`
 Bu fazda genel bakış, Kanban, Gantt, takvim, tedarik ekranı ile ana ve alt proje yapılır.

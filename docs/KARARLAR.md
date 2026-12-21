@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 08:50 (Mimar, BT-014 ve BT-015 üzerine; Barbaros onayladı)
+
+- Yeni adım F1-18a (KP): Proje numarası kuralı (TASARIM.md "Proje numarası kuralı"). F1-19'dan sonra yapılır. Denetleme ajanı F1-19'u birleştirince fazdaki ilk `[ ]` adım olarak F1-18a'yı verir.
+- "Klasör zaten varsa hata ver" kuralı F1-18'de zaten uygulanmış (PR #57 denetim raporu); F1-18a bunu testle korur.
+- WebDAV'da var olan klasörü oluşturmanın hata verdiği doğrulanmadı. Faz 2'nin ilk şirket denemesine kısa kontrol olarak eklendi (Faz 2 dikkat notu).
+- `son_proje_no` kaydını Kontrol Paneli kalıcı silmeden önce yazar (Faz 5 dikkat notu).
+
 ## 21.12.2026 08:45 (Baş tasarımcı, MIM-21 üzerine)
 
 - Proje numarası hiçbir zaman yeniden kullanılmaz. Yeni numara `projeler\`, `cop_kutusu\`, `ozetler\` ve `sistem\` altındaki `son_proje_no` kaydının en büyüğünün bir fazlasıdır.

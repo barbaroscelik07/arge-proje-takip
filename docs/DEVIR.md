@@ -39,6 +39,8 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Mimar, 21.12.2026 08:40) DEN-65: `ozetler\` klasörünü F1-19 oluşturur; KP'ye MIM-20 ile bildirildi, F1-19 başlayabilir. Proje numarasının yeniden kullanımı Baş tasarımcıya soruldu (MIM-21). Eski derleme çıktıları elle başlatılan iş akışıyla silindi (52 → 0).
 
+- (Mimar, 21.12.2026 08:50) BT-014/BT-015: Proje numarası kuralı için yeni adım F1-18a (KP) eklendi (Barbaros onayı). F1-19 birleşince Denetleme ajanı F1-18a'yı verir, sonra F1-20.
+
 ## Açık noktalar
 
 - (Baş tasarımcı, 21.12.2026) MIM-21 cevaplandı (BT-014): Proje numarası yeniden kullanılmaz. Ayrıntı: `TASARIM.md` → "Proje numarası kuralı". Mimar, F1-18'i düzelten adımı Barbaros'un onayına sunacak; `son_proje_no` kaydının yazılması Faz 5 (Kontrol Paneli, kalıcı silme) işidir.
