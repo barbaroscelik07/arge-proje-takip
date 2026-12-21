@@ -1,0 +1,11 @@
+{
+  "name": "@arge/arayuz",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ARGE Proje Takip - ortak görsel katman (React bileşenleri; Node.js ve Electron'a bağlı değildir)",
+  "type": "module",
+  "main": "src/index.ts",
+  "peerDependencies": {
+    "react": "^18.3.1"
+  }
+}
