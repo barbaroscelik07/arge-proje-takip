@@ -98,7 +98,7 @@ Giriş notu:
 
 - [x] **F1-21** · KP · PR #62 · Bekleyen kayıtlar: Ağa yazma başarısız olursa kayıt yerel `bekleyen\` klasörüne yazılır. Bağlantı gelince aynı kurallarla (yeni ad, dayanak, çakışma kontrolü) ağa yazılır, sonra yerelden silinir. Özetin güncel okunması (F1-19a) sırasında yeni özet ağa yazılamazsa eldeki özet "güncel değil" işaretiyle döner; okuma hata vermez. — *Bitti:* Testte ağ yazması bilerek başarısız yapılıyor; kayıt bekliyor ve sonra kayıpsız ağa geçiyor. Ağ yazması başarısızken özet okuması "güncel değil" işaretli özeti döndürüyor. (21.12.2026 eklendi; Barbaros onayı.)
 
-**Paket F1-P2** · KP · Kritik · Ret 0 · Okuma sırası ve bakım modu: F1-20a, F1-22
+**Paket F1-P2** · KP · Kritik · Ret 1 · Okuma sırası ve bakım modu: F1-20a, F1-22
 
 - [d] **F1-20a** · KP · PR #63 · Yerel kopyada iki düzeltme (DEN-76). Aynı program içinde aynı bölümün okumaları sırayla yapılır; aynı anda iki okuma bir kaydı eksik gösteremez. Yerel kopya diske yazılamazsa (ör. disk dolu) okuma hata vermez, veri doğrudan ağdan okunur. — *Bitti:* Testte aynı bölümün yüzlerce eşzamanlı okumasında hiçbir okuma kayıt eksik göstermiyor ve çakışma bulmuyor. Yerel yazma bilerek başarısız yapılınca okuma ağdan doğru sonucu veriyor. (21.12.2026 eklendi; Barbaros onayı. F1-21'den sonra yapılır.)
 - [d] **F1-22** · KP · PR #63 · Bakım modu: `sistem\` altındaki bakım kaydı açıksa yazma işlevleri "bakım modu" sonucunu döndürür; okuma çalışır. Bakım modunda özetin güncel okunması yeni özet yazmaz; eldeki özet "güncel değil" işaretiyle döner. — *Bitti:* Testte bakım açıkken hiçbir dosya yazılmıyor. Bakım modunda özet okuması hata vermiyor. (21.12.2026 eklendi; Barbaros onayı.)
