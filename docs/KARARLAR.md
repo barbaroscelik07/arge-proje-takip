@@ -2,6 +2,16 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 10:25 (Mimar, BT-016 üzerine)
+
+- Paket denetimi ajan dosyalarına, denetim listesine (A1, A2, A4, A5) ve başlatma mesajına işlendi. Kodlama ajanları: paket başına tek dal ve tek PR, her adım ayrı commit, PR açıklamasında adım başına blok, RET'te yalnızca hatalı adımlar düzeltilir. Denetleme ajanı: her adımı ayrı kontrol eder, rapor adım başına bloklu, ret paket satırında sayılır, ONAY'da sıradaki paketi verir. Mimar: fazı adımlara bölüp paketlere ayırır, kritik paketleri işaretler.
+- Faz 1'in kalan adımları paketlere ayrıldı; adımların içeriği değişmedi, yeni onay gerekmedi:
+  - F1-P1 (Kritik): F1-21. Paket akışından önce tek adım olarak başlamıştı, öyle kalır.
+  - F1-P2 (Kritik, ikili): F1-20a, F1-22.
+  - F1-P3 (Basit): F1-23, F1-24, F1-25.
+  - F1-26 Mimar'ın adımıdır, paket değildir.
+- Ret sayısı bundan sonra paket satırında tutulur; kalan adım satırlarından `Ret` alanı kaldırıldı. Tamamlanmış adımların satırları olduğu gibi kaldı.
+
 ## 21.12.2026 10:15 (Baş tasarımcı, Barbaros'un onayıyla)
 
 - Denetim artık paket başına yapılır. Basit adımlar tek konuya ait 3–5 adımlık paketler olur. Kritik adımlar (veri kaydı ve birleştirme, şema dönüşümü, Milestone Excel'inin XML ile doldurulması, silme ve geri yükleme) tek başına ya da en fazla ikili paket olur. Kritik adımları Mimar yol haritasında işaretler.

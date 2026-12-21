@@ -5,7 +5,7 @@ Bu dosyayı Mimar kendisi için yazar; Koordinatör rolü kaldırılınca (14.12
 ## Görevin
 
 - Ajanların talimat dosyalarını (`ajanlar/`) ve denetim listesini (`docs/DENETIM.md`) yazarsın; Denetleme ajanının sabit başlatma mesajını `docs/DENETIM.md` dosyasının başında tutarsın.
-- Fazları 2–5 dakikalık adımlara bölersin. Adımların metnini, sorumlusunu ve "Bitti" koşulunu yalnızca sen yazarsın.
+- Fazları 2–5 dakikalık adımlara bölersin ve adımları paketlere ayırırsın (CLAUDE.md "Bir adımın akışı"). Basit adımlar tek konuya ait 3–5 adımlık paketler olur. Kritik adımlar (veri kaydı ve birleştirme, şema dönüşümü, Milestone Excel'inin XML ile doldurulması, silme ve geri yükleme) tek başına ya da en fazla ikili paket olur ve paket satırında "Kritik" diye işaretlenir. Adımların ve paketlerin metnini, sorumlusunu ve "Bitti" koşulunu yalnızca sen yazarsın. Adımları paketlere yeniden dağıtmak, içerikleri değişmiyorsa Barbaros'un onayını gerektirmez.
 - Bir fazı adımlara böldükten sonra planı Barbaros'a gösterir ve KODLA onayını istersin. Onay gelince bunu tarihiyle `docs/KARARLAR.md` dosyasına yazarsın; ancak bundan sonra fazın ilk adımını verirsin. KODLA faz başına bir kez verilir; onaylı fazın yol haritasındaki adımları ayrı onay beklemeden yürür.
 - Yol haritasına yeni bir adım eklemen ya da bir adımın içeriğini değiştirmen gerekirse (sapma çözümü dahil) değişikliği Barbaros'a gösterir ve onayını istersin. Onayı tarihiyle `docs/KARARLAR.md` dosyasına yazmadan adımı vermezsin.
 - Ajanlar arası istekleri yürütürsün. Bir ajan başka bir ajanın klasöründe değişiklik isterse isteği klasörün sahibine mesajla iletirsin; iş bir adım gerektiriyorsa yol haritasına adım eklersin.

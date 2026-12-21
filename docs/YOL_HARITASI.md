@@ -2,13 +2,15 @@
 
 Durum işaretleri şunlardır: `[ ]` bekliyor, `[~]` sürüyor, `[d]` denetimde, `[x]` tamamlandı, `[-]` iptal edildi.
 
-Her adım satırında şu alanlar bulunur: durum işareti, adım kodu, sorumlu, `PR #<no>` (PR yoksa `PR —`), `Ret <sayı>`, adımın metni ve "Bitti" koşulu. Bu alanları şu roller değiştirir:
+Her adım satırında şu alanlar bulunur: durum işareti, adım kodu, sorumlu, `PR #<no>` (PR yoksa `PR —`), adımın metni ve "Bitti" koşulu.
 
-- Kodlama ajanı: adıma başlayınca `[~]`; PR'ı açınca `PR #<no>` ve `[d]`; RET alınca yeniden `[~]`.
-- Denetleme ajanı: RET verince `Ret` sayısını bir artırır; birleştirince `[x]`. Sorumlusu kendisi olan adımları (sürüm isteği) kendisi işaretler.
+Paketler (21.12.2026'dan itibaren; CLAUDE.md "Bir adımın akışı"): Adımlar paketlere ayrılır. Paket satırı şu biçimdedir: `**Paket F<faz>-P<no>** · <sorumlu> · Kritik / Basit · Ret <sayı> · <paket adı>: <adımlar>`. Paket tek dal ve tek PR'dır; paketteki her adım ayrı commit'tir. Ret sayısı paket satırında tutulur. Paket akışından önceki adım satırlarında `Ret` alanı kalır. Bu alanları şu roller değiştirir:
+
+- Kodlama ajanı: pakete başlayınca paketteki adımlar `[~]`; PR'ı açınca adım satırlarına `PR #<no>` ve `[d]`; RET alınca hatalı adımlar yeniden `[~]`.
+- Denetleme ajanı: RET verince paket satırındaki `Ret` sayısını bir artırır; birleştirince paketteki adımlar `[x]`. Sorumlusu kendisi olan adımları (sürüm isteği) kendisi işaretler.
 - Mimar: sorumlusu Mimar ya da Barbaros olan adımları işaretler.
 
-Adımın metnini ve "Bitti" koşulunu yalnızca Mimar değiştirir.
+Adımın ve paketin metnini ve "Bitti" koşulunu yalnızca Mimar değiştirir.
 
 Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adımları ilgili fazın altına yazar. Her fazın son adımı, Mimar'ın hedef kontrolü raporudur (`docs/HEDEF.md`).
 
@@ -91,15 +93,21 @@ Giriş notu:
 - [x] **F1-18a** · KP · PR #59 · Ret 1 · Proje numarası kuralı (TASARIM.md "Proje numarası kuralı"; BT-014, BT-015): Yeni numara; `projeler\`, `cop_kutusu\` ve `ozetler\` içindeki numaralar ile `sistem\` altındaki `son_proje_no` kaydının en büyüğünün bir fazlasıdır. Henüz olmayan kaynak 0 sayılır. Var olduğu halde okunamayan bir kaynak varsa numara verilmez, proje oluşturulmaz ve "okunamadı" sonucu döner. Kullanıcı programı `son_proje_no` kaydını yalnızca okur. Proje klasörü "zaten varsa hata ver" biçiminde oluşturulur; var olan klasör hiçbir zaman kullanılmaz, bir sonraki numara denenir. — *Bitti:* Testlerde: çöp kutusunda en büyük numara olan P-0005 varken yeni proje P-0006 oluyor; `son_proje_no` 9 iken P-0010 oluyor; yalnızca `ozetler\` içinde P-0007 varken P-0008 oluyor; okunamayan bir kaynak varken proje oluşmuyor; aynı numaralı klasör önceden varsa o klasöre hiçbir şey yazılmıyor. (21.12.2026 eklendi; Barbaros onayı. F1-19'dan sonra yapılır.)
 - [x] **F1-19a** · KP · PR #60 · Ret 0 · Özetin güncel kalması (DEN-69): Her özet kaydı, üretildiği proje kayıtlarının adlarını taşır. Özet okunurken bu kayıtlar ilgili bölümlerin en son kayıtları değilse özet proje verisinden yeniden üretilip yeni kayıt olarak yazılır. Aynı program içinde aynı projenin özet güncellemeleri sırayla yapılır, aynı anda iki güncelleme çalışmaz. — *Bitti:* Testte X → Y → X değişikliği ve geciken ilk güncelleme taklit edilince özet sonunda X oluyor; iki yazar senaryosunda özet, en son proje verisine göre üretilmiş halde kalıyor. (21.12.2026 eklendi; Barbaros onayı. F1-18a'dan sonra, F1-20'den önce yapılır.)
 - [x] **F1-20** · KP · PR #61 · Ret 0 · Yerel kopya ve değişiklik bulma: Okunan kayıtlar yerel klasörde saklanır. Sonraki okumada klasör listesi alınır ve yalnızca adı yeni olan dosyalar ağdan okunur; değişme tarihine bakılmaz. Yerel kopya bozuk ya da eksikse ağdan baştan okunur. — *Bitti:* Testte ikinci okumada ağdan yalnızca yeni dosyalar okunuyor (okuma sayısı ölçülüyor).
-- [ ] **F1-20a** · KP · PR — · Ret 0 · Yerel kopyada iki düzeltme (DEN-76). Aynı program içinde aynı bölümün okumaları sırayla yapılır; aynı anda iki okuma bir kaydı eksik gösteremez. Yerel kopya diske yazılamazsa (ör. disk dolu) okuma hata vermez, veri doğrudan ağdan okunur. — *Bitti:* Testte aynı bölümün yüzlerce eşzamanlı okumasında hiçbir okuma kayıt eksik göstermiyor ve çakışma bulmuyor. Yerel yazma bilerek başarısız yapılınca okuma ağdan doğru sonucu veriyor. (21.12.2026 eklendi; Barbaros onayı. F1-21'den sonra yapılır.)
-- [d] **F1-21** · KP · PR #62 · Ret 0 · Bekleyen kayıtlar: Ağa yazma başarısız olursa kayıt yerel `bekleyen\` klasörüne yazılır. Bağlantı gelince aynı kurallarla (yeni ad, dayanak, çakışma kontrolü) ağa yazılır, sonra yerelden silinir. Özetin güncel okunması (F1-19a) sırasında yeni özet ağa yazılamazsa eldeki özet "güncel değil" işaretiyle döner; okuma hata vermez. — *Bitti:* Testte ağ yazması bilerek başarısız yapılıyor; kayıt bekliyor ve sonra kayıpsız ağa geçiyor. Ağ yazması başarısızken özet okuması "güncel değil" işaretli özeti döndürüyor. (21.12.2026 eklendi; Barbaros onayı.)
-- [ ] **F1-22** · KP · PR — · Ret 0 · Bakım modu: `sistem\` altındaki bakım kaydı açıksa yazma işlevleri "bakım modu" sonucunu döndürür; okuma çalışır. Bakım modunda özetin güncel okunması yeni özet yazmaz; eldeki özet "güncel değil" işaretiyle döner. — *Bitti:* Testte bakım açıkken hiçbir dosya yazılmıyor. Bakım modunda özet okuması hata vermiyor. (21.12.2026 eklendi; Barbaros onayı.)
 
-**İçerik**
+**Paket F1-P1** · KP · Kritik · Ret 0 · Bekleyen kayıtlar: F1-21 (paket akışından önce tek adım olarak başladı; PR başlığı `F1-21 · …` olabilir)
 
-- [ ] **F1-23** · KP · PR — · Ret 0 · Durum açıklaması geçmişi: `genel` bölümünde durum açıklaması değişince önceki hali tarihiyle bölümün içinde saklanır. — *Bitti:* Testte üç değişiklikten sonra iki eski hal tarihleriyle duruyor; güncel açıklama ayrı okunuyor.
-- [ ] **F1-24** · KP · PR — · Ret 0 · Milestone tanımı: `sistem\` altında 16 Milestone, 5 faz ve görev bağlantıları TASARIM.md "16 Milestone ve bağlı görevler" tablosundaki gibi yazılır. — *Bitti:* Testte 16 adım, 5 faz ve 20 bağlı görev tablodakiyle aynı (Milestone 11 → görev 16 ve 20).
-- [ ] **F1-25** · KP · PR — · Ret 0 · Varsayılan şablon v1: 9 görev grubu ve 32 görev (adları TASARIM.md "32 varsayılan görev (şablon v1)") `sistem\sablonlar\` altında yazılır; yeni proje oluşturulunca görevler `gorevler` bölümüne kopyalanır. — *Bitti:* Testte 9 grup, 32 görev ve görev adları TASARIM.md'deki tablolarla aynı; yeni projede 32 görev var.
+- [d] **F1-21** · KP · PR #62 · Bekleyen kayıtlar: Ağa yazma başarısız olursa kayıt yerel `bekleyen\` klasörüne yazılır. Bağlantı gelince aynı kurallarla (yeni ad, dayanak, çakışma kontrolü) ağa yazılır, sonra yerelden silinir. Özetin güncel okunması (F1-19a) sırasında yeni özet ağa yazılamazsa eldeki özet "güncel değil" işaretiyle döner; okuma hata vermez. — *Bitti:* Testte ağ yazması bilerek başarısız yapılıyor; kayıt bekliyor ve sonra kayıpsız ağa geçiyor. Ağ yazması başarısızken özet okuması "güncel değil" işaretli özeti döndürüyor. (21.12.2026 eklendi; Barbaros onayı.)
+
+**Paket F1-P2** · KP · Kritik · Ret 0 · Okuma sırası ve bakım modu: F1-20a, F1-22
+
+- [ ] **F1-20a** · KP · PR — · Yerel kopyada iki düzeltme (DEN-76). Aynı program içinde aynı bölümün okumaları sırayla yapılır; aynı anda iki okuma bir kaydı eksik gösteremez. Yerel kopya diske yazılamazsa (ör. disk dolu) okuma hata vermez, veri doğrudan ağdan okunur. — *Bitti:* Testte aynı bölümün yüzlerce eşzamanlı okumasında hiçbir okuma kayıt eksik göstermiyor ve çakışma bulmuyor. Yerel yazma bilerek başarısız yapılınca okuma ağdan doğru sonucu veriyor. (21.12.2026 eklendi; Barbaros onayı. F1-21'den sonra yapılır.)
+- [ ] **F1-22** · KP · PR — · Bakım modu: `sistem\` altındaki bakım kaydı açıksa yazma işlevleri "bakım modu" sonucunu döndürür; okuma çalışır. Bakım modunda özetin güncel okunması yeni özet yazmaz; eldeki özet "güncel değil" işaretiyle döner. — *Bitti:* Testte bakım açıkken hiçbir dosya yazılmıyor. Bakım modunda özet okuması hata vermiyor. (21.12.2026 eklendi; Barbaros onayı.)
+
+**Paket F1-P3** · KP · Basit · Ret 0 · İçerik: F1-23, F1-24, F1-25
+
+- [ ] **F1-23** · KP · PR — · Durum açıklaması geçmişi: `genel` bölümünde durum açıklaması değişince önceki hali tarihiyle bölümün içinde saklanır. — *Bitti:* Testte üç değişiklikten sonra iki eski hal tarihleriyle duruyor; güncel açıklama ayrı okunuyor.
+- [ ] **F1-24** · KP · PR — · Milestone tanımı: `sistem\` altında 16 Milestone, 5 faz ve görev bağlantıları TASARIM.md "16 Milestone ve bağlı görevler" tablosundaki gibi yazılır. — *Bitti:* Testte 16 adım, 5 faz ve 20 bağlı görev tablodakiyle aynı (Milestone 11 → görev 16 ve 20).
+- [ ] **F1-25** · KP · PR — · Varsayılan şablon v1: 9 görev grubu ve 32 görev (adları TASARIM.md "32 varsayılan görev (şablon v1)") `sistem\sablonlar\` altında yazılır; yeni proje oluşturulunca görevler `gorevler` bölümüne kopyalanır. — *Bitti:* Testte 9 grup, 32 görev ve görev adları TASARIM.md'deki tablolarla aynı; yeni projede 32 görev var.
 
 **Kapanış**
 

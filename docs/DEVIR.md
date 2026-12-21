@@ -69,6 +69,8 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Mimar, 21.12.2026 10:13) DEN-76: 1. soru uygun bulundu; 2. ve 3. sorular için yeni adım F1-20a eklendi (Barbaros onayı). Sıra: F1-21 (sürüyor) → F1-20a → F1-22.
 
+- (Mimar, 21.12.2026 10:25) BT-016: Paket denetimi işlendi. Faz 1'in kalanı: F1-P1 (F1-21, sürüyor) → F1-P2 (F1-20a + F1-22, kritik) → F1-P3 (F1-23 – F1-25) → F1-26 (Mimar). F1-21 birleşince Denetleme ajanı F1-P2 paketini KP'ye verir.
+
 ## Açık noktalar
 
 - (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:05).
@@ -78,4 +80,3 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - Şirketin örnek Excel dosyalarının (Timeline, durum, MILESTONE) repoya test verisi olarak konup konmayacağı Barbaros'un onayını bekliyor. Faz 3 ve Faz 4 bu onaya bağlı.
 - WebDAV'da yeni bir dosyanın klasör listesinde ne kadar sürede göründüğü doğrulanmadı. Faz 2 sürümüyle normal kullanımda gözlenecek; Barbaros'tan ayrı test istenmez.
-- (Baş tasarımcı, 21.12.2026) Paket denetimi kararı (BT-016): CLAUDE.md akışı güncellendi. Mimar `ajanlar/`, `DENETIM.md` (başlatma mesajı dahil) ve `YOL_HARITASI.md` dosyalarını paketlere göre güncelleyecek.

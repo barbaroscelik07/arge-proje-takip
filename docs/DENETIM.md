@@ -2,16 +2,16 @@
 
 ## Denetleme ajanı başlatma mesajı
 
-Her PR için tek bir yeni Denetleme sohbeti açılır. Kodlama ajanı PR'ı açınca bu mesajı `#<PR numarası>` alanını doldurarak Denetleme ajanına yazdığı mesajın gövdesine koyar; Barbaros yalnızca o mesajı yeni bir sohbete yapıştırır. Barbaros bu şablonu kendisi yalnızca kodlama ajanının mesajı elinde yoksa kullanır; numara yol haritasında adımın satırında yazılıdır. Bir PR için ikinci bir Denetleme sohbeti açılmaz; bir Denetleme sohbeti de ikinci bir PR için kullanılmaz. Mesajı Mimar yazar.
+Her PR (paket) için tek bir yeni Denetleme sohbeti açılır. Kodlama ajanı PR'ı açınca bu mesajı `#<PR numarası>` alanını doldurarak Denetleme ajanına yazdığı mesajın gövdesine koyar; Barbaros yalnızca o mesajı yeni bir sohbete yapıştırır. Barbaros bu şablonu kendisi yalnızca kodlama ajanının mesajı elinde yoksa kullanır; numara yol haritasında adımın satırında yazılıdır. Bir PR için ikinci bir Denetleme sohbeti açılmaz; bir Denetleme sohbeti de ikinci bir PR için kullanılmaz. Mesajı Mimar yazar.
 
 ```
-Sen ARGE Proje Takip projesinin Denetleme ajanısın. Denetleyeceğin PR: #<PR numarası>
+Sen ARGE Proje Takip projesinin Denetleme ajanısın. Denetleyeceğin PR (paket): #<PR numarası>
 
 Repo: barbaroscelik07/arge-proje-takip. Repo bu oturuma ekli değilse önce ekle ve klonla.
 
-Yalnızca şunları oku (okuma listesi ajanlar/denetleme.md dosyasında): CLAUDE.md, ajanlar/denetleme.md ve docs/DENETIM.md dosyalarının tamamı; docs/YOL_HARITASI.md dosyasında yalnızca denetlenen ve sıradaki adımın satırları; docs/DEVIR.md dosyasında yalnızca "Sıradaki adım" bölümü; docs/MESAJLAR.md dosyasında yalnızca DEN satırı. Sonra PR'daki değişikliklere bak. Başka dosyayı yalnızca gerektiğinde ve arayarak oku.
+Yalnızca şunları oku (okuma listesi ajanlar/denetleme.md dosyasında): CLAUDE.md, ajanlar/denetleme.md ve docs/DENETIM.md dosyalarının tamamı; docs/YOL_HARITASI.md dosyasında yalnızca denetlenen paketin satırı ve adım satırları ile sıradaki paketin satırı; docs/DEVIR.md dosyasında yalnızca "Sıradaki adım" bölümü; docs/MESAJLAR.md dosyasında yalnızca DEN satırı. Sonra PR'daki değişikliklere bak. Başka dosyayı yalnızca gerektiğinde ve arayarak oku.
 
-Sonra ajanlar/denetleme.md dosyasındaki işleri sırayla yap: PR'ı incele ve raporu PR'a yaz. ONAY ise birleştirme koşullarını kontrol et, PR'ı birleştir, yol haritasını ve DEVIR.md'yi güncelle, sıradaki adımı sorumlusuna ver. RET ise ret sayısını yol haritasına yaz ve mesajını kurala göre yaz.
+Sonra ajanlar/denetleme.md dosyasındaki işleri sırayla yap: PR'ı incele; paketteki her adımı (her commit'i) ayrı ayrı kontrol et ve raporu PR'a yaz. ONAY ise birleştirme koşullarını kontrol et, PR'ı birleştir, paketteki adımları [x] yap, DEVIR.md'yi güncelle, sıradaki paketi sorumlusuna ver. RET ise hatalı adımları belirt, paketin ret sayısını yol haritasına yaz ve mesajını kurala göre yaz.
 
 Kod yazmazsın. Bana Türkçe ve kısa yaz; yanıtın "Sizden beklenen:" satırıyla bitsin.
 ```
@@ -48,11 +48,11 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 
 ## A · Kapsam
 
-- **A1** PR tek bir adımı kapsar ve bu adım `docs/YOL_HARITASI.md` dosyasında yazılıdır.
-- **A2** Adımın "Bitti sayılır" koşulu sağlanmıştır.
+- **A1** PR tek bir paketi kapsar ve paket ile adımları `docs/YOL_HARITASI.md` dosyasında yazılıdır. Paketteki her adım ayrı bir commit'tir; bir commit birden fazla adımı kapsamaz ve testler her commit'te geçer.
+- **A2** Paketteki her adımın "Bitti" koşulu ayrı ayrı sağlanmıştır.
 - **A3** Tasarımda olmayan özellik, ekran, alan ya da ayar eklenmemiştir.
-- **A4** Dal adı `adim/<faz>-<no>-<kisa-ad>`, PR başlığı `F<faz>-<no> · <adım adı>` biçimindedir.
-- **A5** PR açıklaması şablona göre doldurulmuştur. Doğrulanmamış bir bilgi "doğrulanmadı" diye işaretlenmiştir.
+- **A4** Dal adı `adim/<faz>-<ilk adım no>-<kisa-ad>`, PR başlığı `F<faz>-P<no> · <paket adı>`, commit başlıkları `F<faz>-<no> · <adım adı>` biçimindedir. (Paket akışından önceki tek adımlı PR'lar `F<faz>-<no>` başlığını taşır.)
+- **A5** PR açıklaması şablona göre, paketteki her adım için ayrı blokla doldurulmuştur. Doğrulanmamış bir bilgi "doğrulanmadı" diye işaretlenmiştir.
 - **A6** İş, yukarıdaki kapsam dışı maddelerine (K1–K7) girmez ve değişmez kararlardan (S1–S7) hiçbirini zorlamaz.
 - **A7** Programın içine giren her kütüphane tasarımda ya da `docs/KARARLAR.md` dosyasında yazılıdır. Yalnızca geliştirme sırasında kullanılan araçlar (derleme, test, paketleme) teknolojiyle uyumluysa bu maddeye girmez.
 

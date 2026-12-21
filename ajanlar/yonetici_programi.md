@@ -29,7 +29,7 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 1. `main` dalının son halini al.
 2. Okuma listesi. Gereksiz token harcanmasın diye yalnızca bunları okursun:
    - Tamamı okunacak dosyalar: `CLAUDE.md` ve bu dosya.
-   - `docs/YOL_HARITASI.md`: yalnızca sana gelen mesajdaki adımın satırı ve fazın giriş notları (fazın başlığı ile ilk adım satırı arasındaki bölüm). Dosya aranarak bulunur, tamamı okunmaz.
+   - `docs/YOL_HARITASI.md`: yalnızca sana gelen mesajdaki paketin satırı, paketteki adımların satırları ve fazın giriş notları (fazın başlığı ile ilk adım satırı arasındaki bölüm). Dosya aranarak bulunur, tamamı okunmaz.
    - `docs/TASARIM.md`: yalnızca adımla ilgili bölüm. Dosyanın başlıklarına bakarak bölümü bulursun.
    - `docs/DENETIM.md`: başındaki başlatma mesajı, "Kapsam dışı ve değişmez kararlar" bölümü ve adımın konusuyla ilgili madde grupları.
    - `docs/DEVIR.md`: yalnızca "Sıradaki adım" bölümü ve varsa kendi devir notların ("Devir notları (YP)").
@@ -37,8 +37,8 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
    - `docs/KARARLAR.md`: tamamı okunmaz; fazın KODLA onayını ve adımla ilgili kararları arayarak bulursun.
    - Mesaj bir RET ise PR'daki son denetim raporu.
    `docs/HEDEF.md` dosyasını okumazsın; sana gereken kısımlar bu dosyada ve `docs/DENETIM.md` dosyasındadır.
-3. Sana gelen mesajdaki adımı yol haritasında bul. Mesaj Denetleme ajanından (yeni bir adım ya da RET) ya da Mimar'dan gelir. RET ise adımın işaretini `[~]` yap. Adımın "Bitti" koşulunu ve tasarımdaki ilgili bölümü esas alırsın.
-4. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yoksa ya da adım yol haritasında yoksa kod yazmazsın. KODLA faz başına bir kez verilir; onaylı fazın yol haritasındaki adımları için ayrıca onay beklemezsin.
+3. Sana gelen mesajdaki paketi yol haritasında bul. Mesaj Denetleme ajanından (yeni bir paket ya da RET) ya da Mimar'dan gelir. RET ise yalnızca hatalı adımların işaretini `[~]` yap. Adımın "Bitti" koşulunu ve tasarımdaki ilgili bölümü esas alırsın.
+4. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yoksa ya da paket ve adım yol haritasında yoksa kod yazmazsın. KODLA faz başına bir kez verilir; onaylı fazın yol haritasındaki adımları için ayrıca onay beklemezsin.
 
 ## Teknik kurallar
 
@@ -50,7 +50,7 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 
 Kaynak: `docs/HEDEF.md` dosyasındaki "Sapma işaretleri" bölümü (Mimar bu listeyi güncel tutar).
 
-- Bir adım iki kez üst üste denetimden geri döndü.
+- Bir adım iki kez üst üste denetimden geri döndü. (Paket akışında ret paket için sayılır: aynı paketin ikinci reddi.)
 - Bir adım planlanandan çok daha uzun sürüyor ya da birden fazla adıma yayılıyor.
 - Tasarımda yeri olmayan bir alan, ekran, ayar ya da kütüphane gerekiyor gibi görünüyor.
 - Bir rapor şablonunun düzeninde değişiklik gerekiyor.
@@ -60,45 +60,52 @@ Bu işaretlerden biri görülürse işi durdurursun, kod yazmaya devam etmezsin 
 
 ## Oturumun sonunda
 
-1. Testleri yerelde çalıştır, sonra PR'ı aç. RET düzeltmesiyse aynı PR'a commit et.
-2. PR açıklamasını aşağıdaki şablona göre doldur ya da güncelle.
-3. `docs/YOL_HARITASI.md` dosyasında adımının satırına PR numarasını yaz (`PR #<no>`) ve işaretini `[d]` yap; ayrı bir commit ile doğrudan `main` dalına gönder.
-4. Denetleme ajanına mesaj yaz. Mesajın gövdesi, `docs/DENETIM.md` dosyasının başındaki sabit başlatma mesajıdır; `#<PR numarası>` alanını doldurursun ve altına adım kodunu ve ilk denetim mi yoksa RET sonrası yeniden denetim mi olduğunu eklersin. Barbaros yalnızca bu mesajı yeni bir sohbete yapıştırır; ayrıca başlatma mesajı yapıştırmaz.
+1. Paketin son adımı bitince testleri yerelde çalıştır, sonra tek PR aç. RET düzeltmesiyse yalnızca hatalı adımları aynı PR'a commit et.
+2. PR açıklamasını aşağıdaki şablona göre, paketteki her adım için ayrı blokla doldur ya da güncelle.
+3. `docs/YOL_HARITASI.md` dosyasında paketteki her adımın satırına PR numarasını yaz (`PR #<no>`) ve işaretlerini `[d]` yap; ayrı bir commit ile doğrudan `main` dalına gönder.
+4. Denetleme ajanına mesaj yaz. Mesajın gövdesi, `docs/DENETIM.md` dosyasının başındaki sabit başlatma mesajıdır; `#<PR numarası>` alanını doldurursun ve altına paket kodunu, paketteki adımları ve ilk denetim mi yoksa RET sonrası yeniden denetim mi olduğunu (RET sonrasıysa düzeltilen adımları) eklersin. Barbaros yalnızca bu mesajı yeni bir sohbete yapıştırır; ayrıca başlatma mesajı yapıştırmaz.
 5. `docs/MESAJLAR.md` dosyasındaki YP satırını güncelle.
 6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda şunu yazarsın: "Bu mesajı yeni bir sohbete yapıştırın; bu sohbet PR #<no> için Denetleme ajanı olur. Önceki Denetleme sohbetlerini kullanmayın."
 
 `docs/DEVIR.md` ve `docs/KARARLAR.md` dosyalarına yazmazsın. Devir notunu ve karar önerini PR açıklamasına yazarsın; Denetleme ajanı PR'ı birleştirirken bunları ilgili dosyalara taşır.
 
-## Adımın akışı
+## Paketin akışı
 
-1. Denetleme ajanı (ya da fazın ilk adımında Mimar) adımı sana mesajla verir. Barbaros mesajı bu sohbete yapıştırır. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yazılıysa ve adım yol haritasındaysa ayrı onay beklemeden başlarsın.
-2. Adıma başlayınca yol haritasında adımının işaretini `[~]` yaparsın.
-3. Dalı açar, kodu ve testini yazar, PR'ı açarsın.
-4. Yol haritasında adımının satırındaki `PR —` alanına `PR #<no>` yazar, işareti `[d]` (denetimde) yaparsın ve mesajını doğrudan Denetleme ajanına yazarsın.
-5. Denetleme ajanı ONAY verirse PR'ı kendisi birleştirir ve sıradaki adımı sorumlusuna verir. Senin bir şey yapman gerekmez.
-6. Denetleme ajanı adımı ilk kez RET ederse mesajını doğrudan sana yazar. İşareti `[~]` yaparsın, düzeltmeyi aynı dala commit edersin, işareti yeniden `[d]` yapar ve PR'ı yeniden Denetleme ajanına gönderirsin. `Ret` sayısını Denetleme ajanı yazar; sen dokunmazsın.
-7. Denetleme ajanı aynı adımı ikinci kez RET ederse mesajını Mimar'a yazar (sapma işareti). Mimar'dan yanıt gelmeden adıma devam etmezsin.
+1. Denetleme ajanı (ya da fazın ilk paketinde Mimar) paketi sana mesajla verir. Paket, yol haritasında `Paket F<faz>-P<no>` satırı ve altındaki adım satırlarıdır. Barbaros mesajı bu sohbete yapıştırır. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yazılıysa ve paket yol haritasındaysa ayrı onay beklemeden başlarsın.
+2. Pakete başlayınca paketteki adımların işaretini `[~]` yaparsın.
+3. Paket için tek bir dal açarsın. Her adımı sırayla, testiyle birlikte ayrı bir commit olarak yazarsın (commit başlığı: `F<faz>-<no> · <adım adı>`). Testler her commit'te geçmelidir.
+4. Paketin son adımından sonra tek PR açarsın. Paketteki her adımın satırına PR numarasını yazar, işaretlerini `[d]` (denetimde) yapar ve mesajını doğrudan Denetleme ajanına yazarsın.
+5. Denetleme ajanı ONAY verirse PR'ı kendisi birleştirir ve sıradaki paketi sorumlusuna verir. Senin bir şey yapman gerekmez.
+6. Denetleme ajanı paketi ilk kez RET ederse mesajını doğrudan sana yazar ve hatalı adımları belirtir. Yalnızca hatalı adımları düzeltirsin: düzeltmeyi aynı dala, hangi adımı düzelttiğini başlıkta yazarak commit edersin. Hatalı adımların işaretini `[~]` yapıp düzeltince yeniden `[d]` yapar ve PR'ı yeniden Denetleme ajanına gönderirsin. `Ret` sayısı paket satırındadır ve onu Denetleme ajanı yazar; sen dokunmazsın.
+7. Denetleme ajanı aynı paketi ikinci kez RET ederse mesajını Mimar'a yazar (sapma işareti). Mimar'dan yanıt gelmeden pakete devam etmezsin.
+8. Bir adım paket içinde beklenenden çok büyürse ya da paketteki başka bir adıma bağlı çıkarsa durur ve Mimar'a yazarsın; paketi kendin bölmezsin.
 
 ## Dal ve PR kuralları
 
-- Her adım için `main` dalından yeni bir dal açarsın: `adim/<faz>-<no>-<kisa-ad>`. Örnek: `adim/f0-07-okuma-yazma`.
-- Bir dal ve bir PR yalnızca bir adımı kapsar.
-- `main` dalına doğrudan kod göndermezsin. İki istisna: `docs/MESAJLAR.md` dosyasındaki kendi satırın ve `docs/YOL_HARITASI.md` dosyasında kendi adımının durum işareti. Bunları (PR numarası dahil) ayrı commit'lerle doğrudan `main` dalına gönderirsin.
+- Her paket için `main` dalından yeni bir dal açarsın: `adim/<faz>-<ilk adım no>-<kisa-ad>`. Örnek: `adim/f1-20a-okuma-ve-bakim`.
+- Bir dal ve bir PR yalnızca bir paketi kapsar. Paketteki her adım ayrı bir commit'tir; bir commit birden fazla adımı kapsamaz.
+- `main` dalına doğrudan kod göndermezsin. İki istisna: `docs/MESAJLAR.md` dosyasındaki kendi satırın ve `docs/YOL_HARITASI.md` dosyasında paketteki adımların durum işareti ve PR numarası. Bunları ayrı commit'lerle doğrudan `main` dalına gönderirsin.
 - PR'ı açmadan önce dalını `main` dalının son haline göre güncellersin.
 - Kendi PR'ını birleştirmezsin. Birleştirmeyi Denetleme ajanı yapar.
-- Denetleme raporu "RET" ise düzeltmeyi aynı dala commit edersin; yeni PR açmazsın (yukarıdaki "Adımın akışı" bölümü).
-- PR başlığı: `F<faz>-<no> · <adım adı>`. Örnek: `F0-07 · Okuma ve yazma testi`.
+- Denetleme raporu "RET" ise yalnızca hatalı adımları aynı dalda düzeltirsin; yeni PR açmazsın (yukarıdaki "Paketin akışı" bölümü).
+- PR başlığı: `F<faz>-P<no> · <paket adı>`. Örnek: `F1-P2 · Okuma sırası ve bakım modu`.
 
-PR açıklaması şablonu:
+PR açıklaması şablonu (paketteki her adım için bir blok):
 
 ```
-Adım: F<faz>-<no> · <adım adı>
-Ne yapıldı: <sade Türkçe, 2–4 cümle>
+Paket: F<faz>-P<no> · <paket adı> · Kritik: Evet / Hayır
+Adımlar: F<faz>-<no>, F<faz>-<no>, …
+
+--- F<faz>-<no> · <adım adı> (commit: <kısa kimlik>)
+Ne yapıldı: <sade Türkçe, 1–3 cümle>
 Bitti koşulu: <yol haritasındaki koşul> — sağlandı mı: Evet / Hayır
 Test: <hangi test eklendi, yerelde sonucu>
 Doğrulanmayanlar: <varsa; yoksa "Yok">
-Devir notu: <sıradaki adım için bilinmesi gereken>
-Karar önerisi: <bu adımda alınan teknik karar; yoksa "Yok">
+
+--- (paketteki her adım için aynı blok)
+
+Devir notu: <sıradaki paket için bilinmesi gereken>
+Karar önerisi: <bu pakette alınan teknik karar; yoksa "Yok">
 Açık soru: <tasarım sorusu; yoksa "Yok">
 ```
 
