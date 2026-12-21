@@ -1,3 +1,4 @@
+import { bakimDenetimi, type BakimAyari, type BakimModu } from './bakimModu'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { VERI_SEMA_SURUMU } from './kayitDosyasi'
@@ -13,7 +14,7 @@ export type ProjeBolumu = (typeof PROJE_BOLUMLERI)[number]
 
 export const PROJE_NUMARASI_DENEME_SAYISI = 100
 
-export interface YeniProjeAyarlari {
+export interface YeniProjeAyarlari extends BakimAyari {
   veriler?: Partial<Record<ProjeBolumu, unknown>> // bölümlerin ilk kayıt verisi; verilmezse {}
   tarih?: Date
   denemeSayisi?: number
@@ -22,9 +23,12 @@ export interface YeniProjeAyarlari {
 export type YeniProjeSonucu =
   | { durum: 'oluşturuldu'; kimlik: string; klasor: string; kayitlar: Record<ProjeBolumu, string> } // kayitlar: bölüm → ilk kaydın dosya adı
   | { durum: 'okunamadı'; kaynaklar: { kaynak: NumaraKaynagi; hata: string }[] } // numara verilmedi, hiçbir şey yazılmadı
+  | BakimModu // F1-22: bakım açık (bakimKoku verildiyse); hiçbir şey yazılmadı
 
 // kok: ortak klasörün kökü (projeler\, cop_kutusu\, ozetler\ ve sistem\ burada).
 export async function yeniProjeOlustur(kok: string, ayar: YeniProjeAyarlari = {}): Promise<YeniProjeSonucu> {
+  const bakim = await bakimDenetimi(ayar)
+  if (bakim !== null) return bakim
   const projelerKlasoru = join(kok, 'projeler')
   const denemeSayisi = ayar.denemeSayisi ?? PROJE_NUMARASI_DENEME_SAYISI
   let ilk = await siradakiProjeNumarasi(kok)

@@ -51,6 +51,9 @@ const v = await import('../../../ortak/veri/src/index')
 const { bekleyenleriGonder, bekleyenleriListele, bolumuOku, cakismalariBul, guncelOzetiOku, kayitYaz, kayitYazVeyaBeklet, klasorYapisiniKur, ozetiGuncelle, ozetiOku, VERI_SEMA_SURUMU } = v
 import { projeOlustur } from './yardimci/proje'
 
+// F1-22'den beri sonuç "bakım modu" da olabilir; bu testlerde bakım kapalı.
+const adi = (s: { durum: string }): string => (s as unknown as { ad: string }).ad
+
 const kayit = (bolum: string, n: number, dayanak: string[], veri: unknown) => ({
   sema: VERI_SEMA_SURUMU,
   bolum,
@@ -108,7 +111,7 @@ describe('bekleyen kayıtlar (F1-21; yerel geçici klasörler)', () => {
     expect(a).toMatchObject({ durum: 'bekliyor', hata: 'EIO' })
     if (a.durum !== 'bekliyor') throw new Error('beklenmedik')
     // İkinci değişiklik çevrimdışıyken birincinin (bekleyen) adına dayanıyor
-    const b = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 3, [a.ad], { ad: 'Z' }), bekleyen)
+    const b = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 3, [adi(a)], { ad: 'Z' }), bekleyen)
     expect(b.durum).toBe('bekliyor')
     expect(agDosyalari()).toEqual(once) // ağda değişiklik yok
     expect((await bekleyenleriListele(bekleyen)).bekleyenler.map((x) => x.kayit.veri)).toEqual([{ ad: 'Y' }, { ad: 'Z' }])
@@ -207,7 +210,7 @@ describe('bekleyen kayıtlar (F1-21; yerel geçici klasörler)', () => {
   it('1. ret (D4): gönderim sırasında bağlantı yeniden koparsa, sonraki gönderimde (program yeniden açılsa da) zincir tam kalıyor', async () => {
     ag.kopuk = true
     const a = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [genelR1], { ad: 'Y' }), bekleyen)
-    await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 3, [a.ad], { ad: 'Z' }), bekleyen)
+    await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 3, [adi(a)], { ad: 'Z' }), bekleyen)
     ag.kopuk = false
     ag.basaridanSonraKop = true // r2 ağa geçer, sonra bağlantı kopar
     const ilk = await bekleyenleriGonder(kok, bekleyen)
@@ -233,7 +236,7 @@ describe('bekleyen kayıtlar (F1-21; yerel geçici klasörler)', () => {
     const a = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [genelR1], { ad: 'Y' }), bekleyen)
     ag.kopuk = false // bağlantı geldi, gönderim henüz yapılmadı
     const once = agDosyalari()
-    const b = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 3, [a.ad], { ad: 'Z' }), bekleyen)
+    const b = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 3, [adi(a)], { ad: 'Z' }), bekleyen)
     expect(b).toMatchObject({ durum: 'bekliyor', hata: 'DAYANAK_BEKLIYOR' })
     expect(agDosyalari()).toEqual(once) // bekleyen bir ada dayanan kayıt ağa yazılmadı
     const g = await bekleyenleriGonder(kok, bekleyen)
@@ -244,7 +247,7 @@ describe('bekleyen kayıtlar (F1-21; yerel geçici klasörler)', () => {
     expect(s.eksikDayanaklar).toEqual([])
     expect(cakismalariBul(s).dalUclari).toEqual([])
     // Ağa geçmiş bir bekleyen adına dayanan yeni kayıt doğrudan, ağdaki adla yazılıyor
-    const c = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 4, [b.ad], { ad: 'W' }), bekleyen)
+    const c = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 4, [adi(b)], { ad: 'W' }), bekleyen)
     expect(c.durum).toBe('yazıldı')
     const s2 = await bolumuOku(proje, 'genel')
     expect(s2.esas?.kayit.dayanak).toEqual([g.gonderilenler[1].agAdi])
@@ -286,7 +289,7 @@ describe('bekleyen kayıtlar (F1-21; yerel geçici klasörler)', () => {
     beforeEach(async () => {
       r3 = null
       ag.kopuk = true
-      r2Bekleyen = (await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [genelR1], { ad: 'Y' }), bekleyen)).ad
+      r2Bekleyen = adi(await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [genelR1], { ad: 'Y' }), bekleyen))
       ag.kopuk = false
     })
 
@@ -334,7 +337,7 @@ describe('bekleyen kayıtlar (F1-21; yerel geçici klasörler)', () => {
         mkdirSync(proje)
         genelR1 = await kayitYaz(proje, kayit('genel', 1, [], { ad: 'X' }))
         ag.kopuk = true
-        r2Bekleyen = (await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [genelR1], { ad: 'Y' }), bekleyen)).ad
+        r2Bekleyen = adi(await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [genelR1], { ad: 'Y' }), bekleyen))
         ag.kopuk = false
         await Promise.all([bekleyenleriGonder(kok, bekleyen), (async () => {
           await new Promise((r) => setTimeout(r, i % 4))

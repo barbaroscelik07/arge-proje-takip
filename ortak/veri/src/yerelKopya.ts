@@ -1,5 +1,5 @@
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
 import { kayitAdiCoz, kayitIceriginiCoz } from './kayitDosyasi'
 
@@ -14,6 +14,11 @@ import { kayitAdiCoz, kayitIceriginiCoz } from './kayitDosyasi'
 //   aynası kalır. Yerel kopya yalnızca hız içindir; asıl veri ağdaki dosyalardır. Ağdaki hiçbir dosyaya yazılmaz.
 // - Ağdan okunamayan yeni bir dosya yerele yazılmaz; okuma sonucunda bozuk sayılır (F1-16) ve sonraki okumada yeniden
 //   denenir.
+// F1-20a (DEN-76):
+// - Aynı program içinde aynı yerel klasörün eşitlemeleri ve okumaları sırayla yapılır (aynı bölümün okumaları da
+//   dolayısıyla sırayla). Aynı anda çalışan iki okuma, birinin yarım yazdığı ya da sildiği bir yerel dosyayı görüp bir
+//   kaydı eksik gösteremez.
+// - Yerel kopya diske yazılamazsa (ör. disk dolu) bolumuYereldenOku hata vermez: bölüm doğrudan ağdan okunur.
 
 export interface EsitlemeSonucu {
   agdanOkunanlar: string[] // bu eşitlemede ağdan okunan dosyalar (yeni, eksik ya da yerelde bozuk olanlar)
@@ -39,17 +44,57 @@ async function yerelGecerliMi(yol: string, ad: string): Promise<boolean> {
   }
 }
 
-// Ağ klasörünü yerel klasöre eşitler. Ağ klasörü listelenemezse hata fırlatılır (yerel kopyaya dokunulmaz).
-export async function yerelKopyayiEsitle(agKlasoru: string, yerelKlasor: string, ayar: EsitlemeAyarlari = {}): Promise<EsitlemeSonucu> {
+// Yerel klasörde (yerel diskte) bir dosya işlemi başarısız oldu. kod: dosya sistemi hata kodu (ör. ENOSPC).
+export class YerelKopyaHatasi extends Error {
+  constructor(readonly kod: string) {
+    super(`Yerel kopya yazılamadı: ${kod}`)
+  }
+}
+
+const kuyruklar = new Map<string, Promise<unknown>>()
+
+// Aynı yerel klasörün işlerini sıraya koyar.
+function sirayla<T>(yerelKlasor: string, is: () => Promise<T>): Promise<T> {
+  const anahtar = resolve(yerelKlasor)
+  const onceki = kuyruklar.get(anahtar) ?? Promise.resolve()
+  const bu = onceki.then(is, is)
+  const kuyrukta = bu.then(
+    () => undefined,
+    () => undefined
+  )
+  kuyruklar.set(anahtar, kuyrukta)
+  void kuyrukta.then(() => {
+    if (kuyruklar.get(anahtar) === kuyrukta) kuyruklar.delete(anahtar)
+  })
+  return bu
+}
+
+async function yerelde<T>(is: () => Promise<T>): Promise<T> {
+  try {
+    return await is()
+  } catch (e) {
+    const kod = (e as NodeJS.ErrnoException).code
+    if (kod === undefined) throw e
+    throw new YerelKopyaHatasi(kod)
+  }
+}
+
+// Ağ klasörünü yerel klasöre eşitler. Ağ klasörü listelenemezse hata fırlatılır (yerel kopyaya dokunulmaz). Yerel
+// diskte bir işlem başarısız olursa YerelKopyaHatasi fırlatılır. Aynı yerel klasörün eşitlemeleri sırayla çalışır.
+export function yerelKopyayiEsitle(agKlasoru: string, yerelKlasor: string, ayar: EsitlemeAyarlari = {}): Promise<EsitlemeSonucu> {
+  return sirayla(yerelKlasor, () => esitle(agKlasoru, yerelKlasor, ayar))
+}
+
+async function esitle(agKlasoru: string, yerelKlasor: string, ayar: EsitlemeAyarlari): Promise<EsitlemeSonucu> {
   const agAdlari = (await readdir(agKlasoru)).filter((ad) => kayitAdiMi(ad, ayar.bolum))
-  await mkdir(yerelKlasor, { recursive: true })
-  const yerelAdlari = new Set((await readdir(yerelKlasor)).filter((ad) => kayitAdiMi(ad, ayar.bolum)))
+  await yerelde(() => mkdir(yerelKlasor, { recursive: true }))
+  const yerelAdlari = new Set((await yerelde(() => readdir(yerelKlasor))).filter((ad) => kayitAdiMi(ad, ayar.bolum)))
   const sonuc: EsitlemeSonucu = { agdanOkunanlar: [], yereldeBozuklar: [], silinenler: [], agdanOkunamayanlar: [] }
   const agKumesi = new Set(agAdlari)
 
   for (const ad of [...yerelAdlari].sort()) {
     if (agKumesi.has(ad)) continue
-    await rm(join(yerelKlasor, ad), { force: true, recursive: true })
+    await yerelde(() => rm(join(yerelKlasor, ad), { force: true, recursive: true }))
     sonuc.silinenler.push(ad)
   }
 
@@ -64,25 +109,37 @@ export async function yerelKopyayiEsitle(agKlasoru: string, yerelKlasor: string,
       metin = await readFile(join(agKlasoru, ad), 'utf8')
     } catch {
       sonuc.agdanOkunamayanlar.push(ad)
-      if (yerelAdlari.has(ad)) await rm(yerelYol, { force: true, recursive: true }) // bozuk yerel kopya kalmasın
+      if (yerelAdlari.has(ad)) await yerelde(() => rm(yerelYol, { force: true, recursive: true })) // bozuk yerel kopya kalmasın
       continue
     }
     sonuc.agdanOkunanlar.push(ad)
-    await rm(yerelYol, { force: true, recursive: true }) // bozuk yerel kopya (ör. aynı adda klasör) yerine yazılır
-    await writeFile(yerelYol, metin, 'utf8')
+    await yerelde(() => rm(yerelYol, { force: true, recursive: true })) // bozuk yerel kopya (ör. aynı adda klasör) yerine yazılır
+    await yerelde(() => writeFile(yerelYol, metin, 'utf8'))
   }
   return sonuc
 }
 
 export interface YerelBolumOkumaSonucu extends BolumOkumaSonucu {
-  esitleme: EsitlemeSonucu
+  esitleme: EsitlemeSonucu | null // yerel kopya kullanılamadıysa null
+  yerelKopyaHatasi?: string // F1-20a: yerel kopya yazılamadı ya da okunamadı; bölüm doğrudan ağdan okundu (hata kodu)
 }
 
 // Bölümü yerel kopya üzerinden okur: önce eşitler (yalnızca o bölümün dosyaları), sonra yerel klasörden okur.
-// Ağdan okunamayan dosyalar bölümün bozuk dosyalarına eklenir (F1-16).
-export async function bolumuYereldenOku(agKlasoru: string, yerelKlasor: string, bolum: string): Promise<YerelBolumOkumaSonucu> {
-  const esitleme = await yerelKopyayiEsitle(agKlasoru, yerelKlasor, { bolum })
-  const s = await bolumuOku(yerelKlasor, bolum)
-  const bozuklar = [...new Set([...s.bozuklar, ...esitleme.agdanOkunamayanlar])].sort()
-  return { ...s, bozuklar, bozukDosyaVar: bozuklar.length > 0, esitleme }
+// Ağdan okunamayan dosyalar bölümün bozuk dosyalarına eklenir (F1-16). Aynı yerel klasörün okumaları sırayla çalışır.
+// Yerel diskte bir işlem başarısız olursa (ör. disk dolu) hata vermez: bölüm doğrudan ağdan okunur. Ağ klasörü
+// okunamıyorsa hata fırlatılır.
+export function bolumuYereldenOku(agKlasoru: string, yerelKlasor: string, bolum: string): Promise<YerelBolumOkumaSonucu> {
+  return sirayla(yerelKlasor, async () => {
+    let esitleme: EsitlemeSonucu
+    let s: BolumOkumaSonucu
+    try {
+      esitleme = await esitle(agKlasoru, yerelKlasor, { bolum })
+      s = await yerelde(() => bolumuOku(yerelKlasor, bolum))
+    } catch (e) {
+      if (!(e instanceof YerelKopyaHatasi)) throw e
+      return { ...(await bolumuOku(agKlasoru, bolum)), esitleme: null, yerelKopyaHatasi: e.kod }
+    }
+    const bozuklar = [...new Set([...s.bozuklar, ...esitleme.agdanOkunamayanlar])].sort()
+    return { ...s, bozuklar, bozukDosyaVar: bozuklar.length > 0, esitleme }
+  })
 }

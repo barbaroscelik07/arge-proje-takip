@@ -1,3 +1,4 @@
+import { bakimDenetimi, type BakimModu } from './bakimModu'
 import { isDeepStrictEqual } from 'node:util'
 import type { BolumOkumaSonucu } from './bolumOkuma'
 import { VERI_SEMA_SURUMU, type Kayit } from './kayitDosyasi'
@@ -112,6 +113,7 @@ export type BirlestirmeSonucu =
   | { durum: 'birleştirildi'; ad: string; kayit: Kayit; secilmeyenler: SecilmeyenDeger[] }
   | { durum: 'soru gerekiyor'; cakismalar: AyniAlanCakismasi[] }
   | GuncellemeGerekiyor // F1-13: bölüm programdan yeni şemalı; hiçbir şey yazılmaz
+  | BakimModu // F1-22: bakım açık; hiçbir şey yazılmaz
 
 export interface BirlestirmeAyarlari extends KayitYazmaAyarlari {
   tarih?: Date
@@ -141,6 +143,8 @@ async function birlestirVeYaz(
   secimler: Secimler | null,
   ayar: BirlestirmeAyarlari
 ): Promise<BirlestirmeSonucu> {
+  const bakim = await bakimDenetimi(ayar)
+  if (bakim !== null) return bakim
   const guncelleme = semaDenetimi(sonuc, ayar.programSemasi)
   if (guncelleme !== null) return guncelleme
   const { adaylar } = ortakDayanak(sonuc, esasAd, dalAd) // ad bölümde yoksa hata verir; aday yoksa ortak değer bilinmez

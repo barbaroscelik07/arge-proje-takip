@@ -1,3 +1,4 @@
+import { bakimDenetimi, type BakimAyari } from './bakimModu'
 import { unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { BolumOkumaSonucu } from './bolumOkuma'
@@ -19,7 +20,7 @@ import { donusumYedekleri, semaDenetimi } from './semaSurumu'
 // önce sildiyse (ENOENT) bu hata sayılmaz.
 export const ESKI_KAYIT_SINIRI = 10
 
-export interface TemizlikAyarlari {
+export interface TemizlikAyarlari extends BakimAyari {
   korunacaklar?: string[] // ör. dönüşüm yedeği (F1-15)
   sinir?: number // esastan en fazla kaç revizyon geride kalan kayıt tutulur (varsayılan 10)
   programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU)
@@ -34,6 +35,7 @@ export interface TemizlikSonucu {
 
 export async function eskiKayitlariTemizle(klasor: string, sonuc: BolumOkumaSonucu, ayar: TemizlikAyarlari = {}): Promise<TemizlikSonucu> {
   const bos: TemizlikSonucu = { silinenler: [], korunanlar: [], silinemeyenler: [] }
+  if ((await bakimDenetimi(ayar)) !== null) return { ...bos, atlandi: 'Bakım modu' } // F1-22: hiçbir dosya silinmez
   if (sonuc.esas === null) return bos
   const sinir = ayar.sinir ?? ESKI_KAYIT_SINIRI
   const esasN = sonuc.esas.kayit.n
