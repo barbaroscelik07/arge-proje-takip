@@ -2,7 +2,7 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
-## 21.12.2026 08:50 (Mimar, BT-014 ve BT-015 üzerine; Barbaros onayladı)
+## 21.12.2026 08:47 (Mimar, BT-014 ve BT-015 üzerine; Barbaros onayladı)
 
 - Yeni adım F1-18a (KP): Proje numarası kuralı (TASARIM.md "Proje numarası kuralı"). F1-19'dan sonra yapılır. Denetleme ajanı F1-19'u birleştirince fazdaki ilk `[ ]` adım olarak F1-18a'yı verir.
 - "Klasör zaten varsa hata ver" kuralı F1-18'de zaten uygulanmış (PR #57 denetim raporu); F1-18a bunu testle korur.
