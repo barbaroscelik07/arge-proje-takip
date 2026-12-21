@@ -55,7 +55,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **A5** PR açıklaması şablona göre, paketteki her adım için ayrı blokla doldurulmuştur. Doğrulanmamış bir bilgi "doğrulanmadı" diye işaretlenmiştir.
 - **A6** İş, yukarıdaki kapsam dışı maddelerine (K1–K7) girmez ve değişmez kararlardan (S1–S7) hiçbirini zorlamaz.
 - **A7** Programın içine giren her kütüphane tasarımda ya da `docs/KARARLAR.md` dosyasında yazılıdır. Yalnızca geliştirme sırasında kullanılan araçlar (derleme, test, paketleme) teknolojiyle uyumluysa bu maddeye girmez.
-- **A8** Paketteki hiçbir adım, `docs/TASARIM.md` dosyasında yazılı olmayan bir tasarım kararına kodlama ajanının kendi tahminiyle dayanmaz (çizilmemiş hal, yazılı olmayan değer listesi, ekranlar arası çelişki). Böyle bir durum varsa karar BEKLET'tir (ajanlar/denetleme.md).
+- **A8** Paketteki hiçbir adım, `docs/TASARIM.md` dosyasında ya da tasarım sayfasında yazılı olmayan şu kararlara kodlama ajanının kendi tahminiyle dayanmaz: yeni ekran ya da çizilmemiş ekran hali, yeni değer listesi, yeni alan, ekranlar arası çelişki, renk kuralları dışı renk. Böyle bir durum varsa karar BEKLET'tir. PR'da "Tasarımda yazılı olmayan küçük ayrıntılar" altında listelenen küçük etkileşim ve görünüm ayrıntıları (klavye, odak, hizalama, açılıp kapanma, onaylı renklerden çerçeve/zemin) onaylı A4 ekranlarına ve bileşenlere uymalıdır; uymayan bulgu olur (BT-024).
 
 ## B · Klasör sahipliği
 

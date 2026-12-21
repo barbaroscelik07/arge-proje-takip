@@ -101,7 +101,7 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 **Paket F2-P4b** · ARY · Basit · Ret 0 · Satır altı ayrıntı ve bölüm başlığı (ARY-3, BT-023): F2-11c, F2-11d
 
 - [ ] **F2-11c** · ARY · PR — · Tablo bileşenine isteğe bağlı satır altı ayrıntı alanı: bir satıra tıklanınca satırın hemen altında açılır, yeniden tıklanınca ya da Esc ile kapanır; içeriği programdan verilir (Görevler sekmesi, F2-39). Yalnızca Görevler tablosunda kullanılır; Tedarik ve Etkin Madde satırlarında kullanılmaz (BT-023). Görünüm A4 tablo görünümüne uyar. — *Bitti:* Bileşen testinde ayrıntı açılıp kapanıyor, verilen içeriği gösteriyor; davranış kapalıyken görünmüyor.
-- [ ] **F2-11d** · ARY · PR — · Bölüm kartı başlığı: "+" düğmesi (alan ya da satır ekle) ve "⋯" menüsü (yeniden adlandır, sırala, sil); görünüm tasarım sayfasındaki "Proje kartı · Bilgiler" çiziminden. Seçimler programa olay olarak verilir; silme onayı F2-11 onay penceresiyle. — *Bitti:* Bileşen testinde "+" ve "⋯" menüsünün üç seçeneği doğru olayları veriyor.
+- [ ] **F2-11d** · ARY · PR — · Bölüm kartı başlığı: "+" düğmesi (alan ya da satır ekle) ve "⋯" menüsü: Yeniden adlandır, Yukarı taşı, Aşağı taşı, Sil (BT-024; "Sırala" yok). Aynı menü alanlar ve tablo satırları için de kullanılabilir. Görünüm tasarım sayfasındaki "Proje kartı · Bilgiler" çiziminden ve ARY-5 önerilerinden (BT-024). Seçimler programa olay olarak verilir; silme onayı F2-11 onay penceresiyle. — *Bitti:* Bileşen testinde "+" ve "⋯" menüsünün dört seçeneği doğru olayları veriyor; menü klavyeyle kullanılabiliyor.
 
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 
@@ -149,7 +149,7 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 - [ ] **F2-33** · KP · PR — · Proje kartının üst bölümü (ürün adı, durum, öncelik, özet satırı, genel ilerleme, PM ilerlemesi, sıradaki adım) ve sekmeler: Bilgiler, Etkin Madde, Görevler, Milestone, Tedarik, Dokümanlar, Geçmiş. Henüz yapılmamış sekmeler boş durum gösterir. — *Bitti:* Testte üst bölümdeki değerler F2-18/F2-19 sonuçlarıyla aynı; sekmeler arasında geçiliyor.
 - [ ] **F2-34** · KP · PR — · Bilgiler sekmesi: solda bölüm listesi, sağda bölüm kartları; listeden seçilen bölüm ekranın ortasına kaydırılır ve listede vurgulanır; değere tıklanınca yerinde düzenlenir; yalnızca ürün adı zorunlu. — *Bitti:* Testte seçilen bölüm ortalanıyor (en alttakiler sayfa sonuna kadar); düzenlenen değer kaydediliyor; ürün adı boş bırakılamıyor.
-- [ ] **F2-35** · KP · PR — · Bilgiler özelleştirme: bölüm başlığında "+" (alan ya da satır ekle) ve "⋯" (yeniden adlandır, sırala, sil); "+ Bölüm ekle"; eklenen alanlarda "Bu projeye özel" etiketi; alan türleri F2-10'daki gibi. Silmeden önce onay sorulur. Değişiklik yalnızca o projeyi etkiler. — *Bitti:* Testte eklenen alan, satır ve bölüm kaydediliyor ve yalnızca o projede görünüyor; silme onaysız yapılmıyor.
+- [ ] **F2-35** · KP · PR — · Bilgiler özelleştirme: bölüm başlığında "+" (alan ya da satır ekle) ve "⋯" (yeniden adlandır, yukarı taşı, aşağı taşı, sil; BT-024); "+ Bölüm ekle"; eklenen alanlarda "Bu projeye özel" etiketi; alan türleri F2-10'daki gibi. Silmeden önce onay sorulur. Değişiklik yalnızca o projeyi etkiler. — *Bitti:* Testte eklenen alan, satır ve bölüm kaydediliyor ve yalnızca o projede görünüyor; silme onaysız yapılmıyor.
 
 **Paket F2-P13** · KP · Basit · Ret 0 · Bilgiler tabloları, Etkin Madde ve Tedarik: F2-36, F2-37, F2-38
 
