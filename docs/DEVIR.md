@@ -64,8 +64,12 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Mimar, 21.12.2026 10:05) DEN-74: F1-21 ve F1-22'ye "güncel değil" işaretli özet kuralı eklendi (Barbaros onayı). Genel bakış okuması Faz 2 notlarına, şema değişikliği kuralı KARARLAR.md'ye yazıldı. F1-20 sürüyor.
 
+- (Denetleme, 21.12.2026 10:09) F1-20 · Yerel kopya ve değişiklik bulma birleşti (PR #61, 1. denetimde ONAY, Ret 0). `bolumuYereldenOku` ağ klasörünün listesini alıyor, yalnızca adı yerelde olmayan (ya da yerel kopyası bozuk olan) dosyaları ağdan okuyup yerele yazıyor, sonra bölümü yerelden okuyor; değişme tarihine bakılmıyor. Ağda silinen dosyanın yerel kopyası da siliniyor. Ağdaki hiçbir dosyaya yazılmıyor. Ağ klasörü listelenemezse hata dönüyor, yerel kopya olduğu gibi kalıyor. Devir notu: Proje okuma (F1-16) ve özetler (F1-19/19a) henüz doğrudan ağdan okuyor; program akışı (Faz 2) okumaları yerel kopya üzerinden yapmalı. Yerel klasörün bilgisayardaki yerini program belirler. Ağdaki bir dosya bozuksa her okumada yalnızca o dosya ağdan yeniden okunur. Aynı bölümün aynı anda iki kez okunması sıraya alınmıyor; bir kayıt o an eksik görünebilir, sonraki okuma düzeltir (denetimde taklit edilerek görüldü), bu yüzden program bu okumaları sırayla yapmalı. Doğrulanmayanlar: WebDAV'da yeni bir dosyanın listede ne kadar sürede göründüğü ve klasör listesinin alınma süresi.
+- Sıradaki: **F1-21** · Bekleyen kayıtlar · KP (DEN-75 ile verildi; dal `adim/f1-21-bekleyen-kayitlar`).
+
 ## Açık noktalar
 
+- (Denetleme, 21.12.2026 10:09) F1-20 için Mimar'a soruldu (DEN-76): (1) "Ağdan baştan okunur" cümlesinin dosya düzeyinde uygulanması uygun mu (KP'nin açık sorusu); (2) aynı bölümün aynı anda iki kez okunmasını kimin sıraya alacağı; (3) yerel diske yazılamazsa doğrudan ağdan okunup okunmayacağı. F1-21'i engellemiyor.
 - (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:05).
 
 
