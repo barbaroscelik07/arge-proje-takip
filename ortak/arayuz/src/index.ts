@@ -5,3 +5,6 @@ import './yaziTipi.css'
 
 export * from './tema'
 export * from './Imza'
+export * from './Logo'
+export * from './ikonlar'
+export * from './KenarMenu'
