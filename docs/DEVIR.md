@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 20.12.2026 · Denetleme
+**Son güncelleme:** 21.12.2026 · Denetleme
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -32,9 +32,12 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - Sıradaki: **F1-16** · Hata yalıtımı · KP (DEN-61 ile verildi; dal `adim/f1-16-hata-yalitimi`).
 - (Denetleme, 21.12.2026 03:06) F1-16 · Hata yalıtımı birleşti (PR #55, 1. denetimde ONAY, Ret 0). Bozuk kayıt dosyası atlanıp bir önceki geçerli kayıt kullanılıyor ve bölüm "bozuk dosya var" diye işaretleniyor; bozuk dosyaya yazılmıyor, dosya silinmiyor. Yeni `projeyiOku` ve `projeleriOku` işlevleri bir proje klasöründeki bütün bölümleri ve `projeler\` altındaki bütün projeleri okuyor; bir bölümün ya da projenin hatası ötekileri etkilemiyor. `projeler\` klasörünün kendisi okunamazsa hata veriliyor. Devir notu: Program, uyarıları `bozukBolumler`, `okunamayanBolumler` ve `hata` alanlarına göre gösterebilir; uyarı arayüzü henüz yok. `ozetler\` ve `sistem\` için ayrı okuma işlevi yazılmadı, `bolumuOku` orada da kullanılabilir. Dönen hata metni dosya yolunu içerebilir; ileride hata kaydına yazılırsa yol çıkarılmalı (DENETIM F6). Doğrulanmayanlar: Gerçek ağ klasöründe (WebDAV) bağlantı kopması ve izin hatası; denetimde bu hatalar yalnızca taklit edilerek denendi ve yalıtım çalıştı. F1-13b iş akışının ilk gerçek çalışması 21.12.2026 03:06 itibarıyla henüz yok (zamanlanmış ilk çalışma 21.12.2026 06:17).
 - Sıradaki: **F1-17** · Klasör yapısı · KP (DEN-62 ile verildi; dal `adim/f1-17-klasor-yapisi`). Not: Adımın metninde beş klasör yazılı; TASARIM.md'deki `ozetler\` bu listede yok, F1-19'da kullanılıyor.
+- (Denetleme, 21.12.2026 08:08) F1-17 · Klasör yapısı birleşti (PR #56, 1. denetimde ONAY, Ret 0). `klasorYapisiniKur` işlevi ortak klasörün kökünde `sistem\`, `projeler\`, `cop_kutusu\`, `yedekler\` ve `hata_kayitlari\` klasörlerini yoksa oluşturuyor; var olanlara dokunmuyor. Kök yoksa kökü oluşturmuyor. Aynı adda bir dosya varsa ona dokunmuyor, sorun olarak döndürüyor. Sorun metni dosya yolu içermiyor. Devir notu: İşlevin programda ne zaman çağrılacağı (ilk açılış ya da kontrol panelinde kurulum) bu adımda belirlenmedi. `sistem\sablonlar\` ve `sistem\surum\` gibi alt klasörler oluşturulmuyor. Doğrulanmayanlar: WebDAV ağ klasöründe klasör oluşturma ve "klasör zaten var" durumunun algılanması. F1-13b iş akışının ilk gerçek çalışması 21.12.2026 08:08 itibarıyla Actions'ta görünmüyor (zamanlanmış saat 21.12.2026 06:17'ydi; sebebi doğrulanmadı) ve 52 eski çıktı duruyor.
+- Sıradaki: **F1-18** · Yeni proje · KP (DEN-63 ile verildi; dal `adim/f1-18-yeni-proje`).
 
 ## Açık noktalar
 
+- (Denetleme, 21.12.2026 08:08) `ozetler\` klasörünü kim oluşturacak? TASARIM.md "Klasör yapısı"nda var, F1-17'nin listesinde yok, F1-19 kullanıyor. Seçenekler: F1-17'deki listeye eklemek (yol haritası metni değişir) ya da F1-19'un oluşturması. Mimar'a soruldu (DEN-64); F1-19'dan önce cevap gerekiyor.
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - Şirketin örnek Excel dosyalarının (Timeline, durum, MILESTONE) repoya test verisi olarak konup konmayacağı Barbaros'un onayını bekliyor. Faz 3 ve Faz 4 bu onaya bağlı.
