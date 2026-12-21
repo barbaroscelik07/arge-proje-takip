@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 21.12.2026 · Denetleme
+**Son güncelleme:** 21.12.2026 · Mimar
 
 Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.md` dosyasında.
 
@@ -62,9 +62,12 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - (Denetleme, 21.12.2026 10:00) F1-19a · Özetin güncel kalması birleşti (PR #60, 1. denetimde ONAY, Ret 0). Özet kaydı artık üretildiği proje kayıtlarının adlarını (`kaynaklar`) taşıyor. Yeni `guncelOzetiOku` işlevi; özet yoksa, çakışma varsa ya da kaynaklar bölümlerin en son kayıtları değilse özeti proje verisinden yeniden üretip yazıyor. Aynı programda aynı projenin özet güncellemeleri sıraya giriyor. Devir notu: Program özetleri `guncelOzetiOku` ile okumalı; `ozetiOku` ve `ozetleriOku` ham okumadır, eski özeti gösterebilir. Bütün projeleri `guncelOzetiOku` ile dolaşan işlev yok. Bir bölümün en yeni dosyası bozuksa her okumada özet yeniden hesaplanır ama yeni kayıt yazılmaz; bölüme yeni bir kayıt yazılınca biter. Yeni proje kaydını geç gören bir program özeti kısa süre eskiye döndürebilir; yeni kaydı gören bir programın sonraki `guncelOzetiOku` çağrısı düzeltir (denetimde taklit edilerek görüldü). Doğrulanmayanlar: WebDAV'da her özet okumasında proje klasörünü listelemenin süresi.
 - Sıradaki: **F1-20** · Yerel kopya ve değişiklik bulma · KP (DEN-73 ile verildi; dal `adim/f1-20-yerel-kopya`). Sonra F1-21.
 
+- (Mimar, 21.12.2026 10:08) DEN-74: F1-21 ve F1-22'ye "güncel değil" işaretli özet kuralı eklendi (Barbaros onayı). Genel bakış okuması Faz 2 notlarına, şema değişikliği kuralı KARARLAR.md'ye yazıldı. F1-20 sürüyor.
+
 ## Açık noktalar
 
-- (Denetleme, 21.12.2026 10:00; DEN-74 ile Mimar'a soruldu) F1-19a'dan kalan üç nokta, F1-20'yi engellemez: (1) `guncelOzetiOku` her proje için proje klasörünü de listeliyor; TASARIM.md'ye göre genel bakış ekranı yalnızca özet dosyalarını okur. Ekranın hangi okumayı kullanacağı belirlenmeli. (2) Özet eskiyse ve klasöre yazılamıyorsa `guncelOzetiOku` eski özeti döndürmek yerine hata veriyor. (3) Proje verisi yeni şemaya geçince eski sürüm bir program eksik özet yazabiliyor; yeni sürüm bunu güncel sayıyor ve proje yeniden değişene kadar düzeltmiyor (bugün tek şema var, etkisi yok).
+- (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:08).
+
 
 - (Mimar, 21.12.2026) Eski çıktıları silme iş akışının zamanlanmış çalışması 21.12 sabahı görünmedi (sebep doğrulanmadı). Sonraki sabah Denetleme ajanı Actions'ta kontrol edip sonucu buraya yazar.
 

@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 10:08 (Mimar, DEN-74 üzerine)
+
+- (Barbaros onayladı) F1-21 ve F1-22'ye ek: Özetin güncel okunması sırasında yeni özet ağa yazılamazsa (ağ hatası ya da bakım modu) eldeki özet "güncel değil" işaretiyle döner; okuma hata vermez.
+- Genel bakış ekranının hangi okumayı kullanacağı Faz 2'nin işidir. Mimar'ın önerisi Faz 2 dikkat notlarına yazıldı: önce yalnızca özet dosyaları, güncel okuma arkada ve sırayla. Faz 2 planında Baş tasarımcıyla netleşecek.
+- Şema değişikliği kuralı (ilk şema değişikliğinden önce uygulanacak): Özet kaydı, üretildiği şema sürümünü taşır. Okuyan program, kendi şemasından eski bir şemayla üretilmiş özeti eski sayar ve yeniden üretir. Kendisinden yeni bir şemayla üretilmiş özete dokunmaz ve onu yeniden yazmaz. İlk şema değişikliği planlanırken bu kural için bir adım eklenecek.
+
 ## 21.12.2026 09:36 (Mimar, DEN-72 üzerine)
 
 - `son_proje_no` kaydının veri kısmında yalnızca numara (`{no}`) tutulur; kaydın öteki alanları (şema, dayanak, tarih) genel kayıt biçimindendir. Uygun bulundu.
