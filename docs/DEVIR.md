@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 21.12.2026 · Mimar
+**Son güncelleme:** 21.12.2026 · Denetleme ajanı
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`).
 
@@ -13,9 +13,18 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - Ajanlar: Mimar, Kullanıcı programı, Yönetici programı, Arayüz, Raporlama, Denetleme (`ajanlar/`).
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok).
 
+## Faz 2'de birleşen paketler
+
+**F2-P1 · Arayüz iskeleti (F2-01) · PR #66 · 21.12.2026**
+
+- `ortak/arayuz/` artık `@arge/arayuz` adlı React + TypeScript paketi; testleri `testler/arayuz/` klasöründe. Örnek bileşen `Imza` yalnızca imza yazısıdır; imza alanının yeri ve görünüşü F2-06'da.
+- F2-02 için (KP): `kullanici_programi/package.json` → `"@arge/arayuz": "file:../ortak/arayuz"`; içe aktarma `from '@arge/arayuz'`. Programın `tsconfig.json` dosyasında `paths` gerekir: `"react": ["./node_modules/@types/react"]`, `"react/*": ["./node_modules/@types/react/*"]`; yoksa tip kontrolü "react/jsx-runtime" bulunamadı hatası verir. `testler/kullanici_programi/` vitest ayarında `resolve.dedupe: ['react', 'react-dom']` gerekebilir (örnek: `testler/arayuz/vitest.config.ts`).
+- F2-03 için (KP): `testler/arayuz/` komutları `npm ci`, `npm run typecheck`, `npm test`.
+- Doğrulanmadı: arayüz testlerinin Windows'ta çalışması (F2-03'te Actions'a bağlanacak); paketin gerçek pencerede görünmesi (F2-02).
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. İlk paket F2-P1 (F2-01, Arayüz iskeleti) Arayüz ajanına MIM-28 ile verildi. Dal: `adim/f2-01-arayuz-iskeleti`.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 birleşti (PR #66). Sıradaki paket F2-P2 (F2-02, F2-03, F2-04, Program iskeleti) Kullanıcı programı ajanına DEN-85 ile verildi. Dal: `adim/f2-02-program-iskeleti`.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
