@@ -1,0 +1,172 @@
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { sayiYaz, tarihYaz } from './bicim'
+import { CokluSecimGirisi, ListeGirisi, SayiBirimGirisi, SayiGirisi, TarihGirisi, UzunMetinGirisi, type SayiBirim } from './girisler'
+import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
+import { MetinGirisi } from './YaziliGiris'
+
+// Alan türleri ve değerleri (TASARIM.md "Proje kartı"). Tarih "YYYY-AA-GG" metnidir. Boş değer: metin ve listede '',
+// sayı ve tarihte null, çoklu seçimde [].
+export type AlanTuru =
+  | { tur: 'kisaMetin'; deger: string; onDegis?: (deger: string) => void }
+  | { tur: 'uzunMetin'; deger: string; onDegis?: (deger: string) => void }
+  | { tur: 'sayi'; deger: number | null; onDegis?: (deger: number | null) => void }
+  | { tur: 'sayiBirim'; deger: SayiBirim; birimler: readonly string[]; onDegis?: (deger: SayiBirim) => void }
+  | { tur: 'tarih'; deger: string | null; onDegis?: (deger: string | null) => void }
+  | { tur: 'liste'; deger: string; secenekler: readonly string[]; serbest?: boolean; onDegis?: (deger: string) => void }
+  | { tur: 'cokluSecim'; deger: readonly string[]; secenekler: readonly string[]; onDegis?: (deger: readonly string[]) => void }
+  | { tur: 'onayKutusu'; deger: boolean; onDegis?: (deger: boolean) => void }
+
+export type AlanOzellikleri = AlanTuru & {
+  ad: string
+  zorunlu?: boolean
+  // Kullanıcının yalnızca bu projeye eklediği alan: adının yanında "Bu projeye özel" etiketi görünür.
+  ozel?: boolean
+  // Değerin yazı yerine gösterileceği öğe, ör. durum etiketi. Düzenleme kutusu değişmez.
+  gosterim?: ReactNode
+}
+// onDegis verilmezse alan salt okunurdur (ör. bakım modu, başka sekmeden okunan bilgi).
+
+export function BuProjeyeOzel() {
+  return (
+    <span
+      style={{
+        padding: '1px 7px',
+        borderRadius: 999,
+        border: `1px solid ${RENKLER.camgobegi}`,
+        color: RENKLER.baglanti,
+        fontSize: 11,
+        fontWeight: YAZI_KALINLIGI.yariKalin,
+        whiteSpace: 'nowrap'
+      }}
+    >
+      Bu projeye özel
+    </span>
+  )
+}
+
+function degerMetni(o: AlanTuru): string {
+  switch (o.tur) {
+    case 'sayi':
+      return sayiYaz(o.deger)
+    case 'sayiBirim':
+      return o.deger.sayi === null ? '' : `${sayiYaz(o.deger.sayi)} ${o.deger.birim}`.trim()
+    case 'tarih':
+      return tarihYaz(o.deger)
+    case 'cokluSecim':
+      return o.deger.join(', ')
+    case 'onayKutusu':
+      return o.deger ? 'Evet' : 'Hayır'
+    default:
+      return o.deger
+  }
+}
+
+const AD_STILI: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 6,
+  fontSize: YAZI_BOYUTU.kucuk,
+  fontWeight: YAZI_KALINLIGI.orta,
+  color: RENKLER.yaziIkincil
+}
+
+// Proje kartındaki alan (A4): üstte adı, altında değeri. Değere tıklanınca yerinde düzenlenir.
+export function Alan(o: AlanOzellikleri) {
+  const [duzenleniyor, setDuzenleniyor] = useState(false)
+  const kap = useRef<HTMLDivElement>(null)
+  const odakIste = useRef(false)
+  const adKimligi = useId()
+  const degerKimligi = useId()
+
+  useLayoutEffect(() => {
+    if (duzenleniyor || !odakIste.current) return
+    odakIste.current = false
+    kap.current?.querySelector('button')?.focus()
+  }, [duzenleniyor])
+
+  const kapat = () => {
+    // Klavyeyle ya da listeden seçerek bittiyse odak değere döner; başka yere tıklanarak bittiyse dönmez.
+    odakIste.current = kap.current?.contains(document.activeElement) ?? false
+    setDuzenleniyor(false)
+  }
+  const ver = <D,>(onDegis: ((d: D) => void) | undefined) => ({
+    ad: o.ad,
+    zorunlu: o.zorunlu,
+    onVazgec: kapat,
+    onBitir: (deger: D) => {
+      kapat()
+      onDegis?.(deger)
+    }
+  })
+
+  const kutu = (): ReactNode => {
+    switch (o.tur) {
+      case 'kisaMetin':
+        return <MetinGirisi {...ver(o.onDegis)} deger={o.deger} />
+      case 'uzunMetin':
+        return <UzunMetinGirisi {...ver(o.onDegis)} deger={o.deger} />
+      case 'sayi':
+        return <SayiGirisi {...ver(o.onDegis)} deger={o.deger} />
+      case 'sayiBirim':
+        return <SayiBirimGirisi {...ver(o.onDegis)} deger={o.deger} birimler={o.birimler} />
+      case 'tarih':
+        return <TarihGirisi {...ver(o.onDegis)} deger={o.deger} />
+      case 'liste':
+        return <ListeGirisi {...ver(o.onDegis)} deger={o.deger} secenekler={o.secenekler} serbest={o.serbest} />
+      case 'cokluSecim':
+        return <CokluSecimGirisi {...ver(o.onDegis)} deger={o.deger} secenekler={o.secenekler} />
+      case 'onayKutusu':
+        return null // onay kutusu düzenleme açılmadan doğrudan işaretlenir
+    }
+  }
+
+  const metin = degerMetni(o)
+  const degerStili: CSSProperties = {
+    fontSize: YAZI_BOYUTU.govde,
+    lineHeight: o.tur === 'uzunMetin' ? 1.55 : undefined,
+    whiteSpace: o.tur === 'uzunMetin' ? 'pre-wrap' : undefined,
+    overflowWrap: 'anywhere',
+    color: metin === '' ? RENKLER.yaziIkincil : RENKLER.lacivert
+  }
+  const icerik = o.gosterim ?? (metin === '' ? '—' : metin)
+
+  return (
+    <div ref={kap} style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+      <span style={AD_STILI}>
+        <span id={adKimligi}>
+          {o.ad}
+          {o.zorunlu && (
+            <span title="Zorunlu alan" style={{ color: RENKLER.baglanti }}>
+              {' *'}
+            </span>
+          )}
+        </span>
+        {o.ozel && <BuProjeyeOzel />}
+      </span>
+      {o.tur === 'onayKutusu' && o.onDegis ? (
+        <input
+          type="checkbox"
+          aria-labelledby={adKimligi}
+          checked={o.deger}
+          onChange={(e) => o.onDegis?.(e.target.checked)}
+          style={{ width: 18, height: 18, margin: 0, accentColor: RENKLER.grafit, cursor: 'pointer' }}
+        />
+      ) : o.onDegis === undefined ? (
+        <span style={degerStili}>{icerik}</span>
+      ) : duzenleniyor ? (
+        <div>{kutu()}</div>
+      ) : (
+        <button
+          type="button"
+          id={degerKimligi}
+          aria-labelledby={`${adKimligi} ${degerKimligi}`}
+          title="Düzenlemek için tıklayın"
+          onClick={() => setDuzenleniyor(true)}
+          style={{ ...degerStili, padding: 0, border: 'none', background: 'transparent', fontFamily: 'inherit', textAlign: 'left', cursor: 'text' }}
+        >
+          {icerik}
+        </button>
+      )}
+    </div>
+  )
+}
