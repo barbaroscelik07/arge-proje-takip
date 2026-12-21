@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 10:23 (Mimar, BT-017 üzerine)
+
+- Kodlama ajanları, Denetleme ajanına yazdıkları mesajın gövdesine sabit başlatma mesajının tamamını, PR numarası doldurulmuş olarak koyar. Barbaros'a yazdıkları son satır tam olarak "**Sizden beklenen:** Aşağıdaki mesajı yeni bir sohbete yapıştırın." olur. Barbaros şablonu saklamaz ve PR numarası yazmaz. Mesaj kaybolursa kodlama ajanından ya da Mimar'dan yeniden istenir. Dört kodlama ajanı dosyası ve DENETIM.md güncellendi.
+
 ## 21.12.2026 10:19 (Mimar, BT-016 üzerine)
 
 - Paket denetimi ajan dosyalarına, denetim listesine (A1, A2, A4, A5) ve başlatma mesajına işlendi. Kodlama ajanları: paket başına tek dal ve tek PR, her adım ayrı commit, PR açıklamasında adım başına blok, RET'te yalnızca hatalı adımlar düzeltilir. Denetleme ajanı: her adımı ayrı kontrol eder, rapor adım başına bloklu, ret paket satırında sayılır, ONAY'da sıradaki paketi verir. Mimar: fazı adımlara bölüp paketlere ayırır, kritik paketleri işaretler.

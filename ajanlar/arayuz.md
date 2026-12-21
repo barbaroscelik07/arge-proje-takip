@@ -65,9 +65,9 @@ Bu işaretlerden biri görülürse işi durdurursun, kod yazmaya devam etmezsin 
 1. Paketin son adımı bitince testleri yerelde çalıştır, sonra tek PR aç. RET düzeltmesiyse yalnızca hatalı adımları aynı PR'a commit et.
 2. PR açıklamasını aşağıdaki şablona göre, paketteki her adım için ayrı blokla doldur ya da güncelle.
 3. `docs/YOL_HARITASI.md` dosyasında paketteki her adımın satırına PR numarasını yaz (`PR #<no>`) ve işaretlerini `[d]` yap; ayrı bir commit ile doğrudan `main` dalına gönder.
-4. Denetleme ajanına mesaj yaz. Mesajın gövdesi, `docs/DENETIM.md` dosyasının başındaki sabit başlatma mesajıdır; `#<PR numarası>` alanını doldurursun ve altına paket kodunu, paketteki adımları ve ilk denetim mi yoksa RET sonrası yeniden denetim mi olduğunu (RET sonrasıysa düzeltilen adımları) eklersin. Barbaros yalnızca bu mesajı yeni bir sohbete yapıştırır; ayrıca başlatma mesajı yapıştırmaz.
+4. Denetleme ajanına mesaj yaz. Mesajın gövdesi, `docs/DENETIM.md` dosyasının başındaki sabit başlatma mesajının **tamamıdır**: metni kelimesi kelimesine kopyalar, `#<PR numarası>` alanını gerçek numarayla doldurursun. Altına paket kodunu, paketteki adımları ve ilk denetim mi yoksa RET sonrası yeniden denetim mi olduğunu (RET sonrasıysa düzeltilen adımları) eklersin. Barbaros bu kod bloğunu olduğu gibi yeni bir sohbete yapıştırır; hiçbir şey eklemez, PR numarası yazmaz, başlatma mesajını kendisi aramaz.
 5. `docs/MESAJLAR.md` dosyasındaki ARY satırını güncelle.
-6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda şunu yazarsın: "Bu mesajı yeni bir sohbete yapıştırın; bu sohbet PR #<no> için Denetleme ajanı olur. Önceki Denetleme sohbetlerini kullanmayın."
+6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satır tam olarak şudur: "**Sizden beklenen:** Aşağıdaki mesajı yeni bir sohbete yapıştırın." Denetleme mesajının kod bloğu bu satırın hemen altında, yanıtın en sonunda durur.
 
 `docs/DEVIR.md` ve `docs/KARARLAR.md` dosyalarına yazmazsın. Devir notunu ve karar önerini PR açıklamasına yazarsın; Denetleme ajanı PR'ı birleştirirken bunları ilgili dosyalara taşır.
 
