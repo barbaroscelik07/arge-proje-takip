@@ -105,9 +105,9 @@ Giriş notu:
 
 **Paket F1-P3** · KP · Basit · Ret 0 · İçerik: F1-23, F1-24, F1-25
 
-- [~] **F1-23** · KP · PR — · Durum açıklaması geçmişi: `genel` bölümünde durum açıklaması değişince önceki hali tarihiyle bölümün içinde saklanır. — *Bitti:* Testte üç değişiklikten sonra iki eski hal tarihleriyle duruyor; güncel açıklama ayrı okunuyor.
-- [~] **F1-24** · KP · PR — · Milestone tanımı: `sistem\` altında 16 Milestone, 5 faz ve görev bağlantıları TASARIM.md "16 Milestone ve bağlı görevler" tablosundaki gibi yazılır. — *Bitti:* Testte 16 adım, 5 faz ve 20 bağlı görev tablodakiyle aynı (Milestone 11 → görev 16 ve 20).
-- [~] **F1-25** · KP · PR — · Varsayılan şablon v1: 9 görev grubu ve 32 görev (adları TASARIM.md "32 varsayılan görev (şablon v1)") `sistem\sablonlar\` altında yazılır; yeni proje oluşturulunca görevler `gorevler` bölümüne kopyalanır. — *Bitti:* Testte 9 grup, 32 görev ve görev adları TASARIM.md'deki tablolarla aynı; yeni projede 32 görev var.
+- [d] **F1-23** · KP · PR #64 · Durum açıklaması geçmişi: `genel` bölümünde durum açıklaması değişince önceki hali tarihiyle bölümün içinde saklanır. — *Bitti:* Testte üç değişiklikten sonra iki eski hal tarihleriyle duruyor; güncel açıklama ayrı okunuyor.
+- [d] **F1-24** · KP · PR #64 · Milestone tanımı: `sistem\` altında 16 Milestone, 5 faz ve görev bağlantıları TASARIM.md "16 Milestone ve bağlı görevler" tablosundaki gibi yazılır. — *Bitti:* Testte 16 adım, 5 faz ve 20 bağlı görev tablodakiyle aynı (Milestone 11 → görev 16 ve 20).
+- [d] **F1-25** · KP · PR #64 · Varsayılan şablon v1: 9 görev grubu ve 32 görev (adları TASARIM.md "32 varsayılan görev (şablon v1)") `sistem\sablonlar\` altında yazılır; yeni proje oluşturulunca görevler `gorevler` bölümüne kopyalanır. — *Bitti:* Testte 9 grup, 32 görev ve görev adları TASARIM.md'deki tablolarla aynı; yeni projede 32 görev var.
 
 **Kapanış**
 
