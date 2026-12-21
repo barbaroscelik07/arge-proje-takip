@@ -1,11 +1,28 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // F1-21: Ağ yazmasını bilerek başarısız yapmak için node:fs/promises sarılır: "kopuk" iken ağ kökünün altındaki her
 // writeFile çağrısı EIO hatasıyla reddedilir (okumalar çalışır). Yerel bekleyen\ klasörüne yazma etkilenmez.
-const ag = vi.hoisted(() => ({ kok: '', kopuk: false, yazmaDenemeleri: 0, basaridanSonraKop: false }))
+type Kanca = null | (() => Promise<void>)
+const ag = vi.hoisted(() => ({
+  kok: '',
+  kopuk: false,
+  yazmaDenemeleri: 0,
+  basaridanSonraKop: false,
+  bekleyenKlasoru: '',
+  // Tek seferlik kancalar (MIM-24 testi): ilgili dosya işleminden hemen sonra, sonucu çağırana dönmeden çalışır
+  bekleyenListelenince: null as Kanca, // bekleyen\ klasörünün listesi alındıktan sonra
+  agaYazilinca: null as Kanca, // ağa bir dosya yazıldıktan sonra
+  eslesmeYazilinca: null as Kanca // bekleyen\ içine eşleşme dosyası yazıldıktan sonra
+}))
+const kancayiCalistir = async (ad: 'bekleyenListelenince' | 'agaYazilinca' | 'eslesmeYazilinca'): Promise<void> => {
+  const k = ag[ad]
+  ag[ad] = null
+  if (k) await k()
+}
 vi.mock('node:fs/promises', async (gercek) => {
   const m = await gercek<typeof import('node:fs/promises')>()
   return {
@@ -16,10 +33,17 @@ vi.mock('node:fs/promises', async (gercek) => {
         if (ag.kopuk) throw Object.assign(new Error('ağ yok (test)'), { code: 'EIO' })
         await (m.writeFile as (...a: unknown[]) => Promise<void>)(yol, ...geri)
         if (ag.basaridanSonraKop) ag.kopuk = true // bir ağ yazması başarılı olduktan sonra bağlantı kopar
+        await kancayiCalistir('agaYazilinca')
         return
       }
-      return (m.writeFile as (...a: unknown[]) => Promise<void>)(yol, ...geri)
-    }) as typeof m.writeFile
+      await (m.writeFile as (...a: unknown[]) => Promise<void>)(yol, ...geri)
+      if (ag.bekleyenKlasoru !== '' && typeof yol === 'string' && yol.startsWith(ag.bekleyenKlasoru) && /eslesme_[^\\/]*$/.test(yol)) await kancayiCalistir('eslesmeYazilinca')
+    }) as typeof m.writeFile,
+    readdir: (async (yol: unknown, ...geri: unknown[]) => {
+      const sonuc = await (m.readdir as (...a: unknown[]) => Promise<unknown>)(yol, ...geri)
+      if (ag.bekleyenKlasoru !== '' && yol === ag.bekleyenKlasoru) await kancayiCalistir('bekleyenListelenince')
+      return sonuc
+    }) as typeof m.readdir
   }
 })
 
@@ -58,9 +82,17 @@ describe('bekleyen kayıtlar (F1-21; yerel geçici klasörler)', () => {
     ag.kopuk = false
     ag.yazmaDenemeleri = 0
     ag.basaridanSonraKop = false
+    ag.bekleyenKlasoru = bekleyen
+    ag.bekleyenListelenince = null
+    ag.agaYazilinca = null
+    ag.eslesmeYazilinca = null
   })
 
   afterEach(() => {
+    ag.bekleyenKlasoru = ''
+    ag.bekleyenListelenince = null
+    ag.agaYazilinca = null
+    ag.eslesmeYazilinca = null
     ag.kok = ''
     ag.kopuk = false
     rmSync(tmp, { recursive: true, force: true })
@@ -239,6 +271,78 @@ describe('bekleyen kayıtlar (F1-21; yerel geçici klasörler)', () => {
     }
     expect((await bolumuOku(p2.klasor, 'genel')).esas?.kayit.veri).toEqual({ ad: 'İki-b' })
     expect((await bekleyenleriListele(bekleyen)).bekleyenler.map((x) => x.hedef)).toEqual([hedef, hedef])
+  })
+
+  describe('gönderim sürerken aynı bölüme kayıt (MIM-24; KARARLAR 21.12.2026 10:38)', () => {
+    // Kopukken r2 bekliyor. Bağlantı gelince gönderim başlıyor; kullanıcı gönderimin belirli bir anında r2'ye dayanan
+    // r3'ü kaydediyor (dayanak olarak r2'nin bekleyen adını veriyor). Her durumda sonunda: zincir tam (r3'ün dayanağı
+    // r2'nin ağdaki adı, eksik dayanak yok), çakışma yok, iki kayıt da ağda.
+    let r2Bekleyen: string
+    let r3: { durum: string } | null
+    const r3Kaydet = async (): Promise<void> => {
+      r3 = await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 3, [r2Bekleyen], { ad: 'Z' }), bekleyen)
+    }
+
+    beforeEach(async () => {
+      r3 = null
+      ag.kopuk = true
+      r2Bekleyen = (await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [genelR1], { ad: 'Y' }), bekleyen)).ad
+      ag.kopuk = false
+    })
+
+    async function zincirTam(): Promise<void> {
+      await bekleyenleriGonder(kok, bekleyen) // kayıt bekletildiyse sonraki gönderimde geçer
+      expect((await bekleyenleriListele(bekleyen)).bekleyenler).toEqual([])
+      const s = await bolumuOku(proje, 'genel')
+      expect([...s.kayitlar.values()].map((o) => o.kayit.veri)).toEqual(expect.arrayContaining([{ ad: 'X' }, { ad: 'Y' }, { ad: 'Z' }]))
+      expect(s.kayitlar.size).toBe(3) // r1, r2, r3; hiçbir kayıt iki kez yazılmadı
+      const r2Ag = [...s.kayitlar.values()].find((o) => isDeepStrictEqual(o.kayit.veri, { ad: 'Y' }))!.ad
+      expect(s.esas?.kayit.veri).toEqual({ ad: 'Z' })
+      expect(s.esas?.kayit.dayanak).toEqual([r2Ag])
+      expect(s.eksikDayanaklar).toEqual([])
+      expect(cakismalariBul(s).dalUclari).toEqual([])
+      expect(cakismalariBul(s).cakisanlar).toEqual([])
+    }
+
+    it('Kayıt, kaydetme işlevinin bekleyen listesini okumasından hemen sonra gönderim tamamlanınca (iki okumanın arası)', async () => {
+      ag.bekleyenListelenince = async () => {
+        await bekleyenleriGonder(kok, bekleyen) // kaydetme işlevinin iki okuması arasında r2 ağa geçer, bekleyeni silinir
+      }
+      await r3Kaydet()
+      expect(r3).toMatchObject({ durum: 'yazıldı' }) // eşleşme görüldü: doğrudan, ağdaki adla
+      await zincirTam()
+    })
+
+    it('Kayıt, gönderim r2yi ağa yazdıktan sonra ve eşleşmeyi yazmadan önce', async () => {
+      ag.agaYazilinca = r3Kaydet
+      await bekleyenleriGonder(kok, bekleyen)
+      expect(r3).toMatchObject({ durum: 'bekliyor', hata: 'DAYANAK_BEKLIYOR' })
+      await zincirTam()
+    })
+
+    it('Kayıt, gönderim eşleşmeyi yazdıktan sonra ve bekleyen dosyasını silmeden önce', async () => {
+      ag.eslesmeYazilinca = r3Kaydet
+      await bekleyenleriGonder(kok, bekleyen)
+      expect(r3).toMatchObject({ durum: 'yazıldı' })
+      await zincirTam()
+    })
+
+    it('Kayıt, gönderimle aynı anda (zamanlama denk getirilmeden, 20 deneme)', async () => {
+      for (let i = 0; i < 20; i++) {
+        rmSync(join(proje), { recursive: true })
+        rmSync(bekleyen, { recursive: true, force: true })
+        mkdirSync(proje)
+        genelR1 = await kayitYaz(proje, kayit('genel', 1, [], { ad: 'X' }))
+        ag.kopuk = true
+        r2Bekleyen = (await kayitYazVeyaBeklet(kok, hedef, kayit('genel', 2, [genelR1], { ad: 'Y' }), bekleyen)).ad
+        ag.kopuk = false
+        await Promise.all([bekleyenleriGonder(kok, bekleyen), (async () => {
+          await new Promise((r) => setTimeout(r, i % 4))
+          await r3Kaydet()
+        })()])
+        await zincirTam()
+      }
+    })
   })
 
   it('Aynı anda iki gönderim aynı kaydı iki kez yazmıyor (gönderimler sırayla)', async () => {

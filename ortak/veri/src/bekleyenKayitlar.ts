@@ -16,7 +16,7 @@ import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 //   Bölüm programdan yeni şemalıysa (F1-13) yazılmaz, bekler. Yazdıktan sonra bölümde çakışma olup olmadığına bakılır
 //   ve sonuçta bildirilir (çakışmanın çözümü F1-06–F1-09 kurallarıyla programın işidir). Ağa yazılan kayıt yerelden
 //   silinir.
-// - Ağa hiçbir kayıt bekleyen bir ada dayanarak yazılmaz (1. ret, D4). Ağa geçen her bekleyen kaydın eski adı ile
+// - Ağa hiçbir geçerli bekleyen kaydın eski adına dayanarak kayıt yazılmaz (1. ret, D4). Ağa geçen her bekleyen kaydın eski adı ile
 //   ağdaki adı, bekleyen\ klasöründe kalıcı bir eşleşme dosyasına yazılır; bu yüzden eşleşme gönderimler arasında ve
 //   program yeniden açıldığında da korunur. Dayanağı ağa geçmiş bir bekleyen adı olan kayıt, ağdaki adla yazılır;
 //   dayanağı hâlâ bekleyen kayıt (gönderimde de, kayitYazVeyaBeklet'te de) beklemeye devam eder.
@@ -26,6 +26,8 @@ import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 //   yazılmaz (içerik aynıysa var olan ad kullanılır).
 // - Aynı programda gönderimler sırayla çalışır; aynı anda iki gönderim aynı kaydı iki kez yazmaz.
 // - Bozuk bekleyen dosyası (okunamayan ya da biçimi geçersiz) gönderilmez ve otomatik silinmez; ayrı listede döner.
+//   Bozuk bir bekleyen dosyaya dayanan sonraki kayıt eski adla ağa yazılır ve çakışma olarak bildirilir; eşleşme dosyası
+//   yerel diske yazılamazsa gönderim hata verip durur (ikisi de KARARLAR 21.12.2026 10:38 ile kabul edildi).
 
 export interface BekleyenKayit {
   dosya: string // bekleyen\ içindeki dosya adı (sıra adın başındadır)
@@ -144,8 +146,11 @@ function dayanakCevir(hedef: string, dayanak: string[], eslesmeler: Map<string, 
 export async function kayitYazVeyaBeklet(kok: string, hedef: string, kayit: Kayit, bekleyenKlasoru: string, ayar: BekleyenAyarlari = {}): Promise<KayitYazmaSonucu> {
   const parcalar = hedefParcalari(hedef)
   kayitMetni(kayit) // biçim geçersizse burada hata verir; bekletilmez
-  const eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru)
+  // Önce bekleyen listesi, sonra eşleşmeler okunur (KARARLAR 21.12.2026 10:38). Gönderim bir kaydı ağa yazınca önce
+  // eşleşmesini yazar, sonra bekleyen dosyasını siler. Bu sırayla okununca gönderim aradaki herhangi bir anda olursa da
+  // eski ad ya bekleyen listesinde ya da eşleşmelerde görülür; kayıt ağda bulunmayan bir ada dayanarak yazılmaz.
   const bekleyenAdlar = new Set((await bekleyenleriListele(bekleyenKlasoru)).bekleyenler.map((b) => anahtar(b.hedef, b.ad)))
+  const eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru)
   const c = dayanakCevir(hedef, kayit.dayanak, eslesmeler, bekleyenAdlar)
   const yazilacak: Kayit = { ...kayit, dayanak: c.dayanak }
   if (c.bekliyor) return { durum: 'bekliyor', ad: await bekleyeneYaz(bekleyenKlasoru, hedef, yazilacak, ayar), hata: 'DAYANAK_BEKLIYOR' }
