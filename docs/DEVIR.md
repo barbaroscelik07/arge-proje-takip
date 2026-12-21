@@ -57,6 +57,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 21.12.2026; ARY-5 → MIM-33) F2-P4b "Önce sor" ile bekliyor: ayrıntı alanının davranışı ve görünüşü, "⋯" menüsünün görünüşü, F2-35 için "Sırala"nın anlamı Baş tasarımcıya soruldu. Ayrıca küçük etkileşim ayrıntıları için genel bir kural önerildi.
+
 - (Mimar, 21.12.2026) "Önce sor" kuralı ve Denetleme'de BEKLET kararı eklendi (KARARLAR.md 22:09). Çalışan ajan sohbetleri bunu oturum başında okur; F2-P4'ü yapan Arayüz ajanına MIM-30 ile bildirildi.
 
 - (Mimar, 21.12.2026) Faz 2 plan içi kapı (BT-021): F2-P14a birleşince Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarlanması hatırlatılır; görünüm TASARIM.md'ye yazılmadan F2-P15 verilmez.
