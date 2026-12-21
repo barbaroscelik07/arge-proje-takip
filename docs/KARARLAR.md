@@ -11,6 +11,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 - Etkin madde siparişleri ve lotları yalnızca Etkin Madde sekmesinde girilir; Tedarik sekmesi etkin madde dışındaki siparişler içindir. Referans ürün siparişleri Tedarik'te girilir, Referans Ürün bölümünde okunarak gösterilir.
 - Sipariş durumu: Sipariş edilecek, Sipariş edildi, Temin edildi, İptal ya da serbest yazı. Üç tarih ayrıdır: sipariş tarihi, tahmini geliş, geliş tarihi. Sipariş/geliş tarihi girilince durum kendiliğinden değişir, elle değiştirilebilir.
 - Soldaki bölüm listesinden seçilen bölüm ekranın ortasına kaydırılır.
+- GRLS ve Alternatif Kaynaklar bölümünün sütunları onaylandı: API üreticisi, Menşei, İlgili ürün, Kaynak, Durum / açıklama.
 - Kontrol Paneli'nde kişi listesi (ad, farklı yazılışlar, rol) tutulur; Excel aktarımında Timeline'daki "Proje Sorumlusu" isimleri bu listeye göre dağıtılır, listede olmayan isim Analist olur.
 
 ## 21.12.2026 14:49 (Mimar, BT-019 üzerine)
