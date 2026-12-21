@@ -57,9 +57,10 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 - (Denetleme, 21.12.2026 09:34) F1-18a · Proje numarası kuralı birleşti (PR #59, 2. denetimde ONAY, Ret 1). Yeni numara `projeler\`, `cop_kutusu\`, `ozetler\` ve `sistem\` altındaki `son_proje_no` kaydının en büyüğünün bir fazlası; okunamayan kaynak varken numara verilmiyor, hiçbir şey yazılmıyor ve "okunamadı" sonucu dönüyor. 1. ret düzeltildi: `son_proje_no` bölümünde okunan en yeni kayıtla aynı ya da daha yüksek sıra numaralı bir kayıt okunamıyorsa da "okunamadı" dönüyor; daha yeni geçerli bir kayıt yazılınca engel kalkıyor. Devir notu: `yeniProjeOlustur` artık `projeler\` yerine ortak klasörün kökünü alıyor ve "okunamadı" sonucu dönebiliyor; program bu durumda kullanıcıyı uyarmalı (uyarı arayüzü henüz yok). Kontrol Paneli `son_proje_no` kaydını `SonProjeNoVerisi` biçiminde ve `SON_PROJE_NO_BOLUMU` adıyla yazmalı (Faz 5). Çöp kutusuna taşınan klasörün adı `P-<no>` ile başlamalı. Doğrulanmayanlar: WebDAV'da var olan klasörü oluşturmanın hata verdiği; WebDAV'da okunamayan bir klasörün hangi hata koduyla döndüğü (`ENOENT` dışındaki her hata "okunamadı" sayılıyor).
 - Sıradaki: **F1-19a** · Özetin güncel kalması · KP (DEN-71 ile verildi; dal `adim/f1-19a-ozet-guncelligi`). Sonra F1-20.
 
+- (Mimar, 21.12.2026 09:36) DEN-72: 1. ve 2. sorular Mimar tarafından uygun bulundu (KARARLAR.md); 3. soru Faz 5 dikkat notlarına yazıldı, Faz 5'ten önce Baş tasarımcıya sorulacak. F1-19a sürüyor.
+
 ## Açık noktalar
 
-- (Denetleme, 21.12.2026 09:34) `son_proje_no` için tasarımda yazılı olmayan üç nokta Mimar'a soruldu (DEN-72): kayıt biçimi (`{no}`, KP'nin seçimi); daha eski sıra numaralı okunamayan kaydın numara vermeyi engellememesi (KP'nin seçimi); en yeni kayıt okunamıyorken Kontrol Paneli'nin engeli kaldıracak kaydı hangi değerle yazacağı (bu durumda dört kaynağın en büyüğü hesaplanamıyor). Faz 5'ten önce cevaplanmalı; F1-19a'yı bekletmiyor.
 - (Mimar, 21.12.2026) Eski çıktıları silme iş akışının zamanlanmış çalışması 21.12 sabahı görünmedi (sebep doğrulanmadı). Sonraki sabah Denetleme ajanı Actions'ta kontrol edip sonucu buraya yazar.
 
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.

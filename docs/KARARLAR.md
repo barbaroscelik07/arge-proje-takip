@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 09:36 (Mimar, DEN-72 üzerine)
+
+- `son_proje_no` kaydının veri kısmında yalnızca numara (`{no}`) tutulur; kaydın öteki alanları (şema, dayanak, tarih) genel kayıt biçimindendir. Uygun bulundu.
+- Okunan en yeni `son_proje_no` kaydından daha eski bir kayıt okunamıyorsa numara verilmeye devam edilir. Kayıt hiçbir zaman küçülmediği için (TASARIM.md "Proje numarası kuralı", 4. madde) eski kayıt sonucu değiştirmez; bu, hata yalıtımıyla da uyumlu. Uygun bulundu.
+- En yeni `son_proje_no` kaydı okunamıyorsa Kontrol Paneli'nin yeni kaydı hangi değerle yazacağı tasarım sorusudur. Faz 5'e kadar gerekmediği için şimdi Baş tasarımcıya gönderilmedi; Faz 5 dikkat notlarına yazıldı ve Faz 5 adımlara bölünmeden önce sorulacak.
+
 ## 21.12.2026 09:16 (Mimar, DEN-69 üzerine; Barbaros onayladı)
 
 - Özetin eski bilgide kalması (X → Y → X, geciken ilk güncelleme) için yeni adım F1-19a (KP) eklendi: Özet, üretildiği proje kayıtlarının adlarını taşır; okunurken bunlar en son kayıtlar değilse özet yeniden üretilir; aynı programda aynı projenin özet güncellemeleri sırayla yapılır. F1-18a'dan sonra, F1-20'den önce yapılır; Denetleme ajanı fazdaki ilk `[ ]` adımı verdiği için sıra kendiliğinden böyle olur.
