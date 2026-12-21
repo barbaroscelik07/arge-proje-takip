@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 22:03 (Mimar, DEN-88 üzerine)
+
+- PR #68'deki üç tasarım sorusu Baş tasarımcıya iletildi (MIM-29); öncelik değerlerinin listesi de soruldu, çünkü TASARIM.md'de yazılı değil.
+- Faz 2 plan içi kapı: Proje durumları ve öncelik değerleri TASARIM.md'ye yazılmadan F2-P7 ve F2-P10 verilmez. Adımların içeriği değişmedi.
+- Özetin şema sürümü kuralı F2-20'de uygulanacağı için ilgili açık nokta kapatıldı.
+
 ## 21.12.2026 20:09 (PR #68 karar önerisi, F2-P3; Denetleme ONAY)
 
 - Sarı "Beklemede" etiketinin yazısı, A4 ekranındaki kahverengi (`#5C4500`) yerine laciverttir (`#0F1B2D`); sarının yanında lacivert kuralı (G3).

@@ -64,6 +64,7 @@ Giriş notu:
 - Ekranlar ağdaki dosyalara doğrudan yazmaz ve hesap yapmaz. Her değişiklik `ortak/veri/` işlevleriyle kaydedilir; ilerleme ve Milestone hesapları yalnızca `ortak/veri/` katmanındadır (E6).
 - Henüz gerçek veri yazılmadığı için varsayılan şablon v1 yerinde değişir; şema sürümü artmaz ve dönüşüm adımı gerekmez (KARARLAR.md, 21.12.2026).
 - Plan içi kapı (BT-021): F2-42 ve F2-43'ten (Dokümanlar ve Geçmiş sekmeleri) önce Baş tasarımcı bu iki sekmenin görünümünü çizer. F2-P14a birleşince Mimar Barbaros'a hatırlatır ve Baş tasarımcıyı başlatmasını ister; F2-P15 görünüm TASARIM.md'ye yazılmadan verilmez.
+- Plan içi kapı (DEN-88, MIM-29): Proje durumlarının ve öncelik değerlerinin kesin listesi TASARIM.md'ye yazılmadan F2-P7 (F2-20) ve F2-P10 (F2-26) verilmez. Denetleme ajanı sıra bu paketlere gelince cevap yoksa paketi vermez, Mimar'a yazar.
 - Ağ yolu (BT-021): Şirketin ağ yolu repoya ve sürüm zip'ine konmaz. Kontrol Paneli gelene kadar program, bağlantı ayarı dosyası yoksa yolu bir kez sorar (F2-04).
 - Barbaros'tan iki bilgisayar testi ya da ayrı test istenmez. WebDAV davranışları (yeni dosyanın listede görünme süresi, proje başına klasör listesinin süresi, var olan klasörü oluşturmanın hata vermesi) doğrulanmadı; F2-46 denemesinde normal kullanımda gözlenir.
 

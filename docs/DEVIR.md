@@ -47,13 +47,10 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Denetleme, 21.12.2026, PR #68; Mimar'a DEN-88 ile bildirildi, paketleri durdurmuyor) Baş tasarımcıya üç soru: 1) Kenar menünün kapalı hali (dar ikon şeridi, dikey imza) uygun mu? 2) Milestone ekranının menüsü tasarımda lacivert (`#142A4F`), diğer beş ekranda grafit; bilerek mi? 3) Proje durumlarının kesin listesi nedir? (F2-20 ve F2-26'dan önce gerekli.)
+- (Denetleme, 21.12.2026, PR #68; DEN-88 → MIM-29) Baş tasarımcıya soruldu: 1) kenar menünün kapalı hali (dar ikon şeridi, dikey imza), 2) Milestone ekranında lacivert menü (`#142A4F`) bilerek mi (şimdilik her yerde grafit), 3) proje durumlarının kesin listesi, 4) öncelik değerlerinin kesin listesi. 3 ve 4 cevaplanmadan F2-P7 ve F2-P10 verilmez (yol haritası plan içi kapı).
 - (Mimar, 21.12.2026) Faz 2 plan içi kapı (BT-021): F2-P14a birleşince Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarlanması hatırlatılır; görünüm TASARIM.md'ye yazılmadan F2-P15 verilmez.
 - (Baş tasarımcı, 21.12.2026) Genel Tedarik ekranının görünümü çizilmedi; Faz 6'da o adımdan önce haber verilecek (Faz 6 dikkat notu).
 - (Barbaros, 21.12.2026) Rapor çıktıları henüz belirlenmedi; Faz 4 kapısı (MIM-25).
 - Kontrol Paneli ekranları henüz tasarlanmadı; Faz 5 kapısı.
-- (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:05).
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - WebDAV'daki gerçek davranış (yeni dosyanın listede görünme süresi, var olan klasörü oluşturmanın hata vermesi, gerçek eşzamanlı yazma) doğrulanmadı. Faz 2'nin ilk şirket sürümüyle görülecek; Barbaros'tan ayrı test istenmez.
-- (Baş tasarımcı, 21.12.2026) Faz 2 kapısı tamamlandı (BT-020): Bilgiler, Etkin Madde ve Tedarik sekmeleri ile kişi listesi TASARIM.md'ye yazıldı; Barbaros onaylı. Genel Tedarik ekranının görünümü ayrıca gösterilecek. Mimar Faz 2'yi adımlara bölebilir.
-- (Baş tasarımcı, 21.12.2026) MIM-27 cevaplandı (BT-021): Deneme sürümlerinde ağ yolu bir kez sorulur; satır çoğaltma ve sürükle-bırak tanımlandı. Bekleyen tasarım: Dokümanlar ve Geçmiş sekmeleri (F2-P15'ten önce, Mimar hatırlatacak).
