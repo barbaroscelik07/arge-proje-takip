@@ -69,7 +69,7 @@ Giriş notu:
 
 **Paket F2-P1** · ARY · Basit · Ret 0 · Arayüz iskeleti: F2-01
 
-- [~] **F2-01** · ARY · PR — · `ortak/arayuz/` için React + TypeScript paket iskeleti ve `testler/arayuz/` test iskeleti (vitest), örnek bir bileşen testi. — *Bitti:* Yerelde `npm test` geçiyor; paket `kullanici_programi/` tarafından kullanılabilir biçimde dışa aktarım yapıyor.
+- [d] **F2-01** · ARY · PR #66 · `ortak/arayuz/` için React + TypeScript paket iskeleti ve `testler/arayuz/` test iskeleti (vitest), örnek bir bileşen testi. — *Bitti:* Yerelde `npm test` geçiyor; paket `kullanici_programi/` tarafından kullanılabilir biçimde dışa aktarım yapıyor.
 
 **Paket F2-P2** · KP · Basit · Ret 0 · Program iskeleti: F2-02, F2-03, F2-04
 
