@@ -91,7 +91,7 @@ describe('yerel kopya ve değişiklik bulma (F1-20; yerel geçici klasörler)', 
     const ikinci = await bolumuYereldenOku(ag, yerel, 'genel')
     expect(sayac.listelemeler).toBe(1) // ağdan yalnızca klasör listesi
     expect(sayac.okunanlar.sort()).toEqual([...yeniler].sort()) // ağdan yalnızca iki yeni dosya
-    expect(ikinci.esitleme.agdanOkunanlar).toEqual([...yeniler].sort())
+    expect(ikinci.esitleme!.agdanOkunanlar).toEqual([...yeniler].sort())
     expect(ikinci.esas?.ad).toBe(yeniler[1])
     expect(ikinci.esas?.kayit.n).toBe(7)
     expect(ikinci.kayitlar.size).toBe(7)
@@ -122,7 +122,7 @@ describe('yerel kopya ve değişiklik bulma (F1-20; yerel geçici klasörler)', 
     sifirla()
     const s = await bolumuYereldenOku(ag, yerel, 'genel')
     expect(sayac.okunanlar).toEqual([r2])
-    expect(s.esitleme.yereldeBozuklar).toEqual([r2])
+    expect(s.esitleme!.yereldeBozuklar).toEqual([r2])
     expect(s.bozukDosyaVar).toBe(false)
     expect(readFileSync(join(yerel, r2), 'utf8')).toBe(readFileSync(join(ag, r2), 'utf8'))
   })
@@ -158,7 +158,7 @@ describe('yerel kopya ve değişiklik bulma (F1-20; yerel geçici klasörler)', 
     const sorunlu = 'genel_r3_aaaaaaaa.dat'
     mkdirSync(join(ag, sorunlu)) // dosya olarak okunamaz
     const s = await bolumuYereldenOku(ag, yerel, 'genel')
-    expect(s.esitleme.agdanOkunamayanlar).toEqual([sorunlu])
+    expect(s.esitleme!.agdanOkunamayanlar).toEqual([sorunlu])
     expect(s.bozuklar).toEqual([sorunlu])
     expect(s.bozukDosyaVar).toBe(true)
     expect(s.esas?.kayit.n).toBe(2)
