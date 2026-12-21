@@ -47,7 +47,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Mimar, 21.12.2026) BT-022 üzerine yeni paket F2-P4a (F2-11a kapalı menünün kaldırılması, F2-11b durum etiketi ve öncelik rozeti) Barbaros onayı bekliyor. Onay gelince F2-P4'ten sonra Arayüz ajanına verilir. F2-P7 ve F2-P10 kapısı kalktı.
+- (Mimar, 21.12.2026) F2-P4a (F2-11a, F2-11b) Barbaros onaylı; Denetleme ajanı F2-P4 birleşince Arayüz ajanına verir. F2-P7 ve F2-P10 kapısı kalktı.
+- (Mimar, 21.12.2026) "Önce sor" kuralı ve Denetleme'de BEKLET kararı eklendi (KARARLAR.md 22:10). Çalışan ajan sohbetleri bunu oturum başında okur; F2-P4'ü yapan Arayüz ajanına MIM-30 ile bildirildi.
 
 - (Mimar, 21.12.2026) Faz 2 plan içi kapı (BT-021): F2-P14a birleşince Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarlanması hatırlatılır; görünüm TASARIM.md'ye yazılmadan F2-P15 verilmez.
 - (Baş tasarımcı, 21.12.2026) Genel Tedarik ekranının görünümü çizilmedi; Faz 6'da o adımdan önce haber verilecek (Faz 6 dikkat notu).

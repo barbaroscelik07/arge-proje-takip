@@ -11,7 +11,7 @@ Repo: barbaroscelik07/arge-proje-takip. Repo bu oturuma ekli değilse önce ekle
 
 Yalnızca şunları oku (okuma listesi ajanlar/denetleme.md dosyasında): CLAUDE.md, ajanlar/denetleme.md ve docs/DENETIM.md dosyalarının tamamı; docs/YOL_HARITASI.md dosyasında yalnızca denetlenen paketin satırı ve adım satırları ile sıradaki paketin satırı; docs/DEVIR.md dosyasında yalnızca "Sıradaki adım" bölümü; docs/MESAJLAR.md dosyasında yalnızca DEN satırı. Sonra PR'daki değişikliklere bak. Başka dosyayı yalnızca gerektiğinde ve arayarak oku.
 
-Sonra ajanlar/denetleme.md dosyasındaki işleri sırayla yap: PR'ı incele; paketteki her adımı (her commit'i) ayrı ayrı kontrol et ve raporu PR'a yaz. ONAY ise birleştirme koşullarını kontrol et, PR'ı birleştir, paketteki adımları [x] yap, DEVIR.md'yi güncelle, sıradaki paketi sorumlusuna ver. RET ise hatalı adımları belirt, paketin ret sayısını yol haritasına yaz ve mesajını kurala göre yaz.
+Sonra ajanlar/denetleme.md dosyasındaki işleri sırayla yap: PR'ı incele; paketteki her adımı (her commit'i) ayrı ayrı kontrol et ve raporu PR'a yaz. ONAY ise birleştirme koşullarını kontrol et, PR'ı birleştir, paketteki adımları [x] yap, DEVIR.md'yi güncelle, sıradaki paketi sorumlusuna ver. RET ise hatalı adımları belirt, paketin ret sayısını yol haritasına yaz ve mesajını kurala göre yaz. Cevabı paketi etkileyen açık bir tasarım sorusu varsa BEKLET ver (ajanlar/denetleme.md).
 
 Kod yazmazsın. Bana Türkçe ve kısa yaz; yanıtın "Sizden beklenen:" satırıyla bitsin.
 ```
@@ -55,6 +55,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **A5** PR açıklaması şablona göre, paketteki her adım için ayrı blokla doldurulmuştur. Doğrulanmamış bir bilgi "doğrulanmadı" diye işaretlenmiştir.
 - **A6** İş, yukarıdaki kapsam dışı maddelerine (K1–K7) girmez ve değişmez kararlardan (S1–S7) hiçbirini zorlamaz.
 - **A7** Programın içine giren her kütüphane tasarımda ya da `docs/KARARLAR.md` dosyasında yazılıdır. Yalnızca geliştirme sırasında kullanılan araçlar (derleme, test, paketleme) teknolojiyle uyumluysa bu maddeye girmez.
+- **A8** Paketteki hiçbir adım, `docs/TASARIM.md` dosyasında yazılı olmayan bir tasarım kararına kodlama ajanının kendi tahminiyle dayanmaz (çizilmemiş hal, yazılı olmayan değer listesi, ekranlar arası çelişki). Böyle bir durum varsa karar BEKLET'tir (ajanlar/denetleme.md).
 
 ## B · Klasör sahipliği
 

@@ -75,6 +75,7 @@ PR'ı yalnızca şu koşulların hepsi sağlanınca birleştirirsin:
 3. Denetim listesinin bu PR'la ilgili bütün maddeleri karşılandı; raporda "Bulgular: Yok" yazıyor.
 4. Sapma işareti yok.
 5. PR tek bir paketi kapsıyor, paketteki her adım ayrı commit ve hepsi "Bitti" koşulunu sağlıyor; `main` dalıyla çakışması yok.
+6. Cevabı paketteki bir adımın sonucunu değiştirebilecek açık bir tasarım sorusu yok (aşağıdaki "BEKLET").
 
 Birleştirme şöyle yapılır:
 
@@ -100,6 +101,15 @@ Koşullardan biri sağlanmıyorsa birleştirmezsin. Testler kaldıysa ya da çal
 5. Belge değişikliklerini doğrudan `main` dalına commit edip gönder. `docs/MESAJLAR.md` dosyasındaki DEN satırını güncelle.
 6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda mesajı hangi ajanın mevcut sohbetine yapıştıracağını yazarsın. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yazılı olduğu için ayrıca "KODLA" istemezsin. Bu Denetleme sohbetinin işinin bittiğini, sonraki PR için yeni bir sohbet açılacağını da yazarsın.
 
+**BEKLET verdiysen (21.12.2026, KARARLAR.md):** PR'da ya da incelemende `docs/TASARIM.md` dosyasında cevabı olmayan bir tasarım sorusu var ve cevabı paketteki bir adımın sonucunu değiştirebiliyorsa (ör. kodlama ajanı çizilmemiş bir hali kendi tahminiyle yapmış) paketi birleştirmezsin. Bu bir RET değildir; ret sayısı artmaz.
+
+1. Raporu `Sonuç: BEKLET` ile PR'a yorum olarak yaz. PR'ı birleştirmez, kapatmazsın. Adımların `[d]` işareti kalır.
+2. Soruyu `docs/DEVIR.md` dosyasındaki "Açık noktalar" bölümüne yaz ve mesajını Mimar'a yaz. Mesajda soru, etkilenen adımlar ve kodlama ajanının bu konuda yaptığı seçim bulunur.
+3. Sıradaki paketi vermezsin; paketler bu PR birleşene kadar durur.
+4. Belge değişikliklerini `main` dalına gönder, DEN satırını güncelle ve Barbaros'a kısa özet yaz. Bu sohbet kapanmaz: Mimar'ın cevabı ya da kodlama ajanının düzeltmesi bu sohbete yapıştırılır ve PR'ı yeniden değerlendirirsin.
+
+Paketteki adımları etkilemeyen, yalnızca sonraki adımlarla ilgili sorular BEKLET sebebi değildir; onları ONAY'daki gibi "Açık noktalar"a yazıp Mimar'a bildirirsin.
+
 **RET verdiysen:**
 
 1. Raporu PR'a yorum olarak yaz. PR'ı birleştirmez, kapatmazsın.
@@ -122,7 +132,7 @@ Sorumlusu sen olan sürüm adımlarında (F0-21, F0-23 gibi) `docs/YOL_HARITASI.
 
 ```
 Denetim raporu · PR #<no> · F<faz>-P<no> · <paket adı> · Kritik: Evet / Hayır
-Sonuç: ONAY / RET
+Sonuç: ONAY / RET / BEKLET
 Kaçıncı denetim: <1, 2 …> · Paketin ret sayısı (bu rapordan sonra): <0, 1, 2>
 Testler: Geçti / Kaldı / Çalışmadı (her commit'te)
 
@@ -134,6 +144,7 @@ F<faz>-<no> · <adım adı> · Uygun / Hatalı
 Doğrulanamayanlar: <ör. gerçek ağ klasöründe davranış; yoksa "Yok">
 Sapma işareti: <yukarıdaki listeden işaret; yoksa "Yok">
 Kodlama ajanından istenen: <RET ise hatalı adımlar ve yapılacaklar; ONAY ise "Yok">
+Bekleyen tasarım sorusu: <BEKLET ise soru ve etkilenen adımlar; yoksa "Yok">
 ```
 
 Listedeki her maddeye tek tek "uygun" yazmazsın; yalnızca uymayan ya da doğrulanamayan maddeleri yazarsın. Hiç bulgu yoksa her adımda "Bulgular: Yok" yazarsın.

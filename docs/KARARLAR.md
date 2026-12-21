@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 22:10 (Barbaros; Mimar uyguladı)
+
+- F2-P4a (F2-11a, F2-11b) onaylandı.
+- "Önce sor" kuralı (Barbaros'un isteği; sebep: PR #68 açık tasarım sorularıyla birleşti, düzeltme için F2-P4a gerekti): Kodlama ajanı TASARIM.md'de yazılı olmayan bir karara (çizilmemiş hal, yazılı olmayan değer listesi, ekranlar arası çelişki) kendi tahminiyle dayanan bir adımı kodlamaz; PR açmadan soruyu Mimar'a yazar ve bekler. Denetleme ajanı, cevabı paketteki bir adımı etkileyen açık soru varsa birleştirmez, `BEKLET` verir (ret sayılmaz) ve sıradaki paketi vermez. Mimar fazı bölerken değer listelerini ve ekran hallerini kontrol eder, eksikleri planı göstermeden önce sorar. Yazıldığı yerler: dört kodlama ajanı dosyası ("Paketin akışı" 9–10), `ajanlar/denetleme.md` (birleştirme koşulu 6, BEKLET bölümü, rapor biçimi), `ajanlar/mimar.md`, `docs/DENETIM.md` (A8, başlatma mesajı).
+
 ## 21.12.2026 22:06 (Mimar, BT-022 üzerine)
 
 - F2-P7 ve F2-P10 kapısı kalktı: proje durumları ve öncelik TASARIM.md'de ("Proje durumları, öncelik ve menü"). Faz 2 giriş notuna eklendi.

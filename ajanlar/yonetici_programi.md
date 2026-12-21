@@ -79,6 +79,8 @@ Bu işaretlerden biri görülürse işi durdurursun, kod yazmaya devam etmezsin 
 6. Denetleme ajanı paketi ilk kez RET ederse mesajını doğrudan sana yazar ve hatalı adımları belirtir. Yalnızca hatalı adımları düzeltirsin: düzeltmeyi aynı dala, hangi adımı düzelttiğini başlıkta yazarak commit edersin. Hatalı adımların işaretini `[~]` yapıp düzeltince yeniden `[d]` yapar ve PR'ı yeniden Denetleme ajanına gönderirsin. `Ret` sayısı paket satırındadır ve onu Denetleme ajanı yazar; sen dokunmazsın.
 7. Denetleme ajanı aynı paketi ikinci kez RET ederse mesajını Mimar'a yazar (sapma işareti). Mimar'dan yanıt gelmeden pakete devam etmezsin.
 8. Bir adım paket içinde beklenenden çok büyürse ya da paketteki başka bir adıma bağlı çıkarsa durur ve Mimar'a yazarsın; paketi kendin bölmezsin.
+9. **Önce sor (KARARLAR.md 21.12.2026):** Bir adım, `docs/TASARIM.md` dosyasında yazılı olmayan bir karar gerektiriyorsa (tasarımda çizilmemiş bir hal, yazılı olmayan bir değer listesi, iki tasarım ekranı arasında çelişki) kendi tahminini kodlamazsın. O adımın commit'ini yapmadan soruyu Mimar'a mesajla yazarsın ve cevabı beklersin. Bu sırada paketin soruya bağlı olmayan adımlarına devam edebilirsin; soru cevaplanmadan PR'ı açmazsın. PR açıklamasındaki "Açık soru" alanı yalnızca paketteki adımları etkilemeyen, sonraki adımlarla ilgili sorular içindir.
+10. Denetleme ajanı paketi BEKLET ile durdurursa (cevabı paketi etkileyen bir açık soru) Mimar'dan mesaj gelmeden pakete dokunmazsın. Cevap kodun değişmesini gerektiriyorsa Mimar sana yazar; değişikliği aynı dala, adımın adını başlıkta yazarak commit eder ve PR'ı aynı Denetleme sohbetine yeniden gönderirsin. Bu bir RET sayılmaz.
 
 ## Dal ve PR kuralları
 
