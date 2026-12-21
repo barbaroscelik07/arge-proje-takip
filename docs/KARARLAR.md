@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 08:45 (Baş tasarımcı, MIM-21 üzerine)
+
+- Proje numarası hiçbir zaman yeniden kullanılmaz. Yeni numara `projeler\`, `cop_kutusu\`, `ozetler\` ve `sistem\` altındaki `son_proje_no` kaydının en büyüğünün bir fazlasıdır.
+- Mimar'ın önerisinden farkı: `son_proje_no` kaydı her yeni projede değil, yalnızca kalıcı silmeden önce Kontrol Paneli tarafından yazılır. Böylece proje oluştururken ek bir ağ yazması olmaz ve kullanıcı programı `sistem\` klasörüne bu kayıt için yazmaz.
+- Ayrıntı: `TASARIM.md` → "Proje numarası kuralı (21.12.2026, MIM-21)". Barbaros'un itirazı olmazsa kabul edilmiş sayılır. F1-18'i düzelten yeni adım ayrıca Barbaros'un onayına sunulur.
+
 ## 21.12.2026 08:40 (Mimar, DEN-65 üzerine)
 
 - `ozetler\` klasörünü F1-19 oluşturur: F1-19, F1-17'deki klasör yapısı işlevinin listesine `ozetler\`'i ekler (TASARIM.md "Klasör yapısı" ile uyum). Bu bir açıklamadır; F1-19'un içeriği ve "Bitti" koşulu değişmez. F1-17'nin satırı tamamlanmış olarak kalır.

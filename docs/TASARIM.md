@@ -39,6 +39,7 @@ Her proje ağ klasöründe kendi klasöründe durur. Projenin her bilgi bölüm�
     duyurular.json
     bakim.json            bakım modu açık/kapalı
     yonetici.json         parola ve kurtarma anahtarının özeti
+    son_proje_no          kalıcı silmeden önce yazılan en büyük proje numarası
     surum\                surum.json, yayımlanan EXE, onceki\
   projeler\
     P-0001\
@@ -295,7 +296,7 @@ Kontrol Paneli sistemi yönetmek için kullanılır, günlük proje takibi için
 | Sürüm | Yeni program sürümünü yayımlama ve geri alma |
 | Bakım modu | Kullanıcı programlarını geçici olarak salt okunur yapma |
 | Yedekleme | Yedek sıklığı, saklama süresi, 3 tür geri yükleme |
-| Çöp kutusu | Silinen projeleri geri yükleme ya da açık onayla kalıcı silme |
+| Çöp kutusu | Silinen projeleri geri yükleme ya da açık onayla kalıcı silme (numara kuralı: "Proje numarası kuralı") |
 | Sağlık kontrolü | Ağ erişimi, bozuk/eksik dosya, son yedek, yarım kalan kayıt, uyumluluk |
 | Duyurular | Tüm kullanıcılara gösterilecek mesajlar |
 | Hata kayıtları | Programların yazdığı anonim hata dosyaları |
@@ -473,6 +474,14 @@ v0.0.4 testinde kilit dosyası WebDAV'da işe yaramadı: bir bilgisayar 94 saniy
    - Birden fazla en yakın ortak dayanak vardır (çapraz birleştirme) ve bunlar o alanda farklı değer taşır. Hepsi aynı değeri taşıyorsa o değer ortak değer sayılır.
 
    Ortak değeri bilinmeyen bir alanda iki taraf aynıysa o değer alınır. Alan yalnızca bir tarafta doluysa dolu olan alınır. İki taraf farklıysa kullanıcıya sorulur. Geçmiş bölümünde birleşim, özetlerde yeniden üretme kuralı aynen geçerlidir. Bunun bilinen bir bedeli var: Bir tarafta silinmiş bir satır ya da alan geri gelebilir. Veri kaybından daha güvenli olduğu için bu kabul edilmiştir. Bozuk kayıt otomatik olarak silinmez ve üzerine yazılmaz.
+
+### Proje numarası kuralı (21.12.2026, MIM-21)
+
+1. **Numara yeniden kullanılmaz:** Bir projeye verilen numara, proje çöp kutusuna taşınsa ya da kalıcı olarak silinse bile başka bir projeye verilmez. Aradaki boş numaralar doldurulmaz.
+2. **Yeni numara:** `projeler\`, `cop_kutusu\` ve `ozetler\` içindeki numaralar ile `sistem\` altındaki `son_proje_no` kaydının en büyüğü alınır, bir fazlası verilir. Klasör ya da kayıt henüz yoksa 0 sayılır. Var olduğu halde okunamıyorsa numara verilmez, proje oluşturulmaz ve kullanıcı uyarılır.
+3. **`son_proje_no` kaydını yalnızca Kontrol Paneli yazar:** Kayıt, kalıcı silmeden hemen önce o andaki en büyük numarayla yazılır (2. maddedeki dört kaynağın en büyüğü). Kayıt yazılamazsa kalıcı silme yapılmaz. Kullanıcı programı bu kaydı yalnızca okur; proje oluştururken yazmaz. Numara ancak kalıcı silmede klasörlerden kaybolduğu için bu yeterlidir.
+4. **Kayıt küçülmez:** Kayıt, diğer bölümlerle aynı kilitsiz yöntemle yazılır; çakışmada soru sorulmaz, büyük olan alınır. Yedekten geri yüklemede de geri yüklemeden önceki en büyük numara korunur.
+5. **Geri yükleme:** Çöp kutusundan geri yüklenen proje kendi numarasıyla döner. Çöp kutusundaki klasörün adından proje numarası okunabilir olmalıdır.
 
 ## Ek kararlar (14.12.2026, eski karar kaydı incelemesi)
 

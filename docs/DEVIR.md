@@ -41,10 +41,9 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 ## Açık noktalar
 
-- (Mimar, 21.12.2026) Silinen projenin numarası yeniden kullanılabilir mi? (MIM-21, Baş tasarımcı) Çöp kutusuna taşıma adımından önce cevap gerekiyor.
+- (Baş tasarımcı, 21.12.2026) MIM-21 cevaplandı (BT-014): Proje numarası yeniden kullanılmaz. Ayrıntı: `TASARIM.md` → "Proje numarası kuralı". Mimar, F1-18'i düzelten adımı Barbaros'un onayına sunacak; `son_proje_no` kaydının yazılması Faz 5 (Kontrol Paneli, kalıcı silme) işidir.
 - (Mimar, 21.12.2026) Eski çıktıları silme iş akışının zamanlanmış çalışması 21.12 sabahı görünmedi (sebep doğrulanmadı). Sonraki sabah Denetleme ajanı Actions'ta kontrol edip sonucu buraya yazar.
 
-- (Denetleme, 21.12.2026 08:33) Silinen projenin numarası yeniden kullanılabilir mi? F1-18 yalnızca `projeler\` klasöründeki en büyük numaraya bakıyor; son proje çöp kutusuna taşınırsa numarası yeni projeye verilebilir. Bu durumda çöp kutusundan geri yükleme ve `ozetler\` içindeki eski özet, yeni projeyle aynı adı taşır. TASARIM.md'de kural yok. Mimar'a soruldu (DEN-65); çöp kutusu adımından önce cevap gerekiyor.
 - (Denetleme, 21.12.2026 08:08) `ozetler\` klasörünü kim oluşturacak? TASARIM.md "Klasör yapısı"nda var, F1-17'nin listesinde yok, F1-19 kullanıyor. Seçenekler: F1-17'deki listeye eklemek (yol haritası metni değişir) ya da F1-19'un oluşturması. Mimar'a soruldu (DEN-64, yeniden DEN-65); F1-19'dan önce cevap gerekiyor.
 - Proje kartının Bilgiler ve Etkin Madde sekmeleri ile Kontrol Paneli ekranları henüz tasarlanmadı. Bu tasarımlar Faz 2'den önce tamamlanacak.
 - Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
