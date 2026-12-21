@@ -4,8 +4,8 @@ import { join } from 'node:path'
 // F1-17: Ortak ağ klasörünün kökünde (TASARIM.md "Klasör yapısı") bu klasörleri, yoksa oluşturur.
 // Var olan klasörlere dokunulmaz (içerikleri ve ayarları değişmez). Kökün kendisi oluşturulmaz: kök, ayarlarda seçilen
 // ortak klasördür; yoksa her klasör için sorun döner. Aynı adda bir dosya varsa ona dokunulmaz, sorun olarak döner.
-// ozetler\ bu adımın listesinde yok (YOL_HARITASI F1-17).
-export const KLASORLER = ['sistem', 'projeler', 'cop_kutusu', 'yedekler', 'hata_kayitlari'] as const
+// ozetler\ F1-19'da eklendi (KARARLAR.md, 21.12.2026 08:40); sıra TASARIM.md "Klasör yapısı" ile aynı.
+export const KLASORLER = ['sistem', 'projeler', 'ozetler', 'cop_kutusu', 'yedekler', 'hata_kayitlari'] as const
 
 export interface KlasorYapisiSonucu {
   olusturulanlar: string[]
