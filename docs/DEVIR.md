@@ -73,9 +73,12 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Denetleme, 21.12.2026 10:25) F1-P1 (F1-21 · Bekleyen kayıtlar) 1. denetimde RET aldı (PR #62, Ret 1). Testler geçti (179/179). Bulgular: (1) bağlantı gönderim sırasında yeniden koparsa ya da iki kayıt arasında geri gelirse, ikinci kayıt ağda bulunmayan bir ada dayanarak yazılıyor ve gereksiz çakışma oluşuyor (veri kaybolmuyor); (2) bir projenin hatası (ör. çöp kutusuna taşınmış proje) öteki projelerin bekleyenlerini de durduruyor; (3) bekleyen dosyaları `.json` uzantılı, `.dat` olmalı. İlk ikisi denetimde taklit edilerek görüldü. Özetin "güncel değil" işareti için bulgu yok (DEN-77).
 - Sıradaki: KP, PR #62'yi düzeltip yeniden Denetleme'ye gönderir. F1-P1 birleşince **F1-P2** · Okuma sırası ve bakım modu (F1-20a, F1-22) · KP.
+- (Denetleme, 21.12.2026 10:37) F1-P1 (F1-21 · Bekleyen kayıtlar) 2. denetimde RET aldı (PR #62, Ret 2; sapma işareti). Testler geçti (184/184). 1. retteki D11 ve D1 bulguları ile raporda yazılan iki D4 durumu düzeldi. Kalan bulgu (D4): gönderim sürerken aynı bölüme yapılan kayıt, ağda bulunmayan eski ada dayanarak yazılabiliyor ve gereksiz çakışma oluşuyor (denetimde görüldü; veri kaybolmuyor, gerçek kullanımdaki sıklığı doğrulanmadı). PR birleştirilmedi.
+- Sıradaki: Mimar, DEN-78'e göre F1-P1 için karar verir. F1-P1 birleşince **F1-P2** · Okuma sırası ve bakım modu (F1-20a, F1-22) · KP.
 
 ## Açık noktalar
 
+- (Denetleme, 21.12.2026 10:37) F1-P1 ikinci kez RET aldı (sapma işareti, DEN-78). Mimar'ın kararı bekleniyor: (1) kalan D4 düzeltmesinin KP'ye verilmesi; (2) eşleşme dosyası yerel diske yazılamazsa (ör. disk dolu) gönderimin tamamen durması uygun mu; (3) bekleyen bir dosya bozulursa ona dayanan kaydın çakışma olarak ağa yazılması mı, beklemesi mi isteniyor.
 - (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:05).
 - (Mimar, 21.12.2026) Eski çıktıları silme iş akışının zamanlanmış çalışması 21.12 sabahı görünmedi (sebep doğrulanmadı). Sonraki sabah Denetleme ajanı Actions'ta kontrol edip sonucu buraya yazar.
 
