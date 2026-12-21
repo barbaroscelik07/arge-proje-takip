@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { projeOlustur } from './yardimci/proje'
 
 // F1-19 (1. ret, DEN-67): Bir yazarın okumaları arasına başka bir yazarın işi sokulur. projeyiOku, özet işlevinin
 // kullandığı modülde sarılır: araya girecek iş (varsa) proje okunmadan önce ya da okunduktan sonra çalışır.
@@ -24,7 +25,7 @@ vi.mock('../../../ortak/veri/src/projeOkuma', async (gercek) => {
 })
 
 const v = await import('../../../ortak/veri/src/index')
-const { cakismalariBul, bolumuOku, klasorYapisiniKur, kayitYaz, ozetiGuncelle, ozetiOku, VERI_SEMA_SURUMU, yeniProjeOlustur } = v
+const { cakismalariBul, bolumuOku, klasorYapisiniKur, kayitYaz, ozetiGuncelle, ozetiOku, VERI_SEMA_SURUMU } = v
 
 const uretici: import('../../../ortak/veri/src/index').OzetUretici = (p) => ({
   ad: (p.bolumler.get('genel')?.esas?.kayit.veri as { ad?: string } | undefined)?.ad ?? null
@@ -40,7 +41,7 @@ describe('proje özeti: okuma sırası (F1-19, 1. ret)', () => {
     kok = mkdtempSync(join(tmpdir(), 'arge-ozet-sira-'))
     await klasorYapisiniKur(kok)
     ozetler = join(kok, 'ozetler')
-    const p = await yeniProjeOlustur(join(kok, 'projeler'), { veriler: { genel: { ad: 'X' } } })
+    const p = await projeOlustur(kok, { veriler: { genel: { ad: 'X' } } })
     projeKlasoru = p.klasor
     genelR1 = p.kayitlar.genel
     await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici) // özet r1: X

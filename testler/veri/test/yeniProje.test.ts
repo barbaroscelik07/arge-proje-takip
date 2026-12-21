@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { bolumuOku, klasorYapisiniKur, PROJE_BOLUMLERI, projeKimligi, projeleriOku, yeniProjeOlustur } from '../../../ortak/veri/src/index'
+import { projeOlustur } from './yardimci/proje'
 
 describe('yeni proje (F1-18; yerel geçici klasör)', () => {
   let kok: string
@@ -34,7 +35,7 @@ describe('yeni proje (F1-18; yerel geçici klasör)', () => {
   }
 
   it('Boş projeler klasöründe P-0001 oluşuyor: dokumanlar\\ ve dokuz bölümün ilk kaydı', async () => {
-    const s = await yeniProjeOlustur(projeler, { veriler: { genel: { ad: 'Deneme' } }, tarih: new Date('2026-12-21T09:00:00Z') })
+    const s = await projeOlustur(kok, { veriler: { genel: { ad: 'Deneme' } }, tarih: new Date('2026-12-21T09:00:00Z') })
     expect(s.kimlik).toBe('P-0001')
     expect(Object.keys(s.kayitlar)).toEqual([...PROJE_BOLUMLERI])
     await projeyiDenetle('P-0001')
@@ -45,7 +46,7 @@ describe('yeni proje (F1-18; yerel geçici klasör)', () => {
   })
 
   it('Bitti: iki yazar aynı anda proje oluşturunca iki ayrı proje oluşuyor', async () => {
-    const [a, b] = await Promise.all([yeniProjeOlustur(projeler), yeniProjeOlustur(projeler)])
+    const [a, b] = await Promise.all([projeOlustur(kok), projeOlustur(kok)])
     expect(a.kimlik).not.toBe(b.kimlik)
     expect([a.kimlik, b.kimlik].sort()).toEqual(['P-0001', 'P-0002'])
     expect(readdirSync(projeler).sort()).toEqual(['P-0001', 'P-0002'])
@@ -56,7 +57,7 @@ describe('yeni proje (F1-18; yerel geçici klasör)', () => {
   })
 
   it('Beş yazar aynı anda: beş ayrı proje, her biri eksiksiz', async () => {
-    const sonuclar = await Promise.all(Array.from({ length: 5 }, () => yeniProjeOlustur(projeler)))
+    const sonuclar = await Promise.all(Array.from({ length: 5 }, () => projeOlustur(kok)))
     const kimlikler = sonuclar.map((s) => s.kimlik).sort()
     expect(new Set(kimlikler).size).toBe(5)
     expect(kimlikler).toEqual(['P-0001', 'P-0002', 'P-0003', 'P-0004', 'P-0005'])
@@ -66,17 +67,17 @@ describe('yeni proje (F1-18; yerel geçici klasör)', () => {
   it('Numara, en büyük numaranın bir fazlası; biçime uymayan girdiler sayılmıyor', async () => {
     mkdirSync(join(projeler, 'P-0001'))
     mkdirSync(join(projeler, 'P-0005'))
-    mkdirSync(join(projeler, 'P-12x'))
+    mkdirSync(join(projeler, 'P-x12'))
     writeFileSync(join(projeler, 'P-0099'), 'dosya') // dosya da olsa numara alınmış sayılır
     mkdirSync(join(projeler, 'baska'))
-    const s = await yeniProjeOlustur(projeler)
+    const s = await projeOlustur(kok)
     expect(s.kimlik).toBe('P-0100')
   })
 
   it('Var olan proje klasörüne dokunulmuyor', async () => {
     mkdirSync(join(projeler, 'P-0001'))
     writeFileSync(join(projeler, 'P-0001', 'genel_r1_aaaaaaaa.dat'), 'eski')
-    const s = await yeniProjeOlustur(projeler)
+    const s = await projeOlustur(kok)
     expect(s.kimlik).toBe('P-0002')
     expect(readdirSync(join(projeler, 'P-0001'))).toEqual(['genel_r1_aaaaaaaa.dat'])
   })
@@ -88,7 +89,7 @@ describe('yeni proje (F1-18; yerel geçici klasör)', () => {
   })
 
   it('projeler\\ klasörü yoksa hata fırlatılıyor, hiçbir şey oluşturulmuyor', async () => {
-    await expect(yeniProjeOlustur(join(kok, 'yok'))).rejects.toMatchObject({ code: 'ENOENT' })
+    await expect(yeniProjeOlustur(join(kok, 'yok'))).rejects.toMatchObject({ code: 'ENOENT' }) // kök yok: kaynaklar 0, mkdir ENOENT
     expect(readdirSync(kok).sort()).toEqual(['cop_kutusu', 'hata_kayitlari', 'ozetler', 'projeler', 'sistem', 'yedekler'])
   })
 })

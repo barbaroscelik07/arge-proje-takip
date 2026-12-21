@@ -7,7 +7,7 @@ import { VERI_SEMA_SURUMU } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
 import { bolumAdlari, projeyiOku, type ProjeOkumaSonucu } from './projeOkuma'
 import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
-import { projeNumarasi } from './yeniProje'
+import { projeNumarasi } from './projeNumarasi'
 
 // F1-19: Proje özetleri (TASARIM.md "Faz 1 öncesi kararlar" 2 ve 6). Bütün özetler ozetler\ klasöründe, proje başına
 // bir bölüm olarak (bölüm adı P-<no>) aynı kilitsiz yöntemle yazılır ve okunur. Özet proje verisinden üretildiği için
