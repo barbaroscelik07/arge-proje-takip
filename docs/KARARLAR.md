@@ -2,7 +2,7 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
-## 21.12.2026 22:03 (Mimar, DEN-88 üzerine)
+## 21.12.2026 22:01 (Mimar, DEN-88 üzerine)
 
 - PR #68'deki üç tasarım sorusu Baş tasarımcıya iletildi (MIM-29); öncelik değerlerinin listesi de soruldu, çünkü TASARIM.md'de yazılı değil.
 - Faz 2 plan içi kapı: Proje durumları ve öncelik değerleri TASARIM.md'ye yazılmadan F2-P7 ve F2-P10 verilmez. Adımların içeriği değişmedi.
