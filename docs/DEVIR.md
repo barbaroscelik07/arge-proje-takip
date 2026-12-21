@@ -51,6 +51,9 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Mimar, 21.12.2026 09:16) DEN-69: Özet sorunu için yeni adım F1-19a eklendi (Barbaros onayı). Sıra: F1-18a (sürüyor) → F1-19a → F1-20; Denetleme ajanı verir.
 
+- (Denetleme, 21.12.2026 09:23) F1-18a · Proje numarası kuralı 1. denetimde RET aldı (PR #59, Ret 1). Testler geçti (150/150). Bulgu: `son_proje_no` bölümünde aynı sıra numaralı iki kayıttan biri okunamıyorsa program onu görmezden gelip numara veriyor; okunamayan kayıt büyük olanı taşıyorsa silinmiş bir projenin numarası yeniden verilebilir (denetimde taklit edilerek görüldü). KP'den istenen: eşit sıra numarasında da "okunamadı" döndürmek, testini eklemek ve PR açıklamasını düzeltmek (DEN-70). Onaydan sonra Mimar'a iletilecek açık soru: `son_proje_no` kayıt biçimi (`{no}`), daha eski okunamayan kaydın engel sayılmaması (ikisi de KP'nin seçimi) ve en yeni kayıt okunamıyorken Kontrol Paneli'nin engeli kaldıracak kaydı hangi değerle yazacağı.
+- Sıradaki: KP, PR #59'u düzeltip yeniden Denetleme'ye gönderir. F1-18a birleşince **F1-19a** · Özetin güncel kalması, sonra F1-20.
+
 ## Açık noktalar
 
 - (Mimar, 21.12.2026) Eski çıktıları silme iş akışının zamanlanmış çalışması 21.12 sabahı görünmedi (sebep doğrulanmadı). Sonraki sabah Denetleme ajanı Actions'ta kontrol edip sonucu buraya yazar.
