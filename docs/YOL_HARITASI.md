@@ -105,7 +105,7 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 **Paket F2-P4c** · ARY · Basit · Ret 0 · Hücre içi düğmeler klavyeyle (DEN-91): F2-11e
 
-- [d] **F2-11e** · ARY · PR #71 · Tablo bileşeninde hücre içindeki düğme ve bağlantılar Enter ve Boşluk ile çalışır. Odak böyle bir düğmedeyken tuş tabloya ya da satır altı ayrıntısına gitmez (F2-09 ve F2-11c'deki kusurun düzeltmesi; DEN-91). F2-P5 ile paralel yürür (KARARLAR.md 21.12.2026 23:44). — *Bitti:* Testte hücre içi düğme Enter ve Boşluk ile çalışıyor ve satır altı ayrıntısı açılmıyor; düğme olmayan hücrelerde Enter eskisi gibi çalışıyor.
+- [x] **F2-11e** · ARY · PR #71 · Tablo bileşeninde hücre içindeki düğme ve bağlantılar Enter ve Boşluk ile çalışır. Odak böyle bir düğmedeyken tuş tabloya ya da satır altı ayrıntısına gitmez (F2-09 ve F2-11c'deki kusurun düzeltmesi; DEN-91). F2-P5 ile paralel yürür (KARARLAR.md 21.12.2026 23:44). — *Bitti:* Testte hücre içi düğme Enter ve Boşluk ile çalışıyor ve satır altı ayrıntısı açılmıyor; düğme olmayan hücrelerde Enter eskisi gibi çalışıyor.
 
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 

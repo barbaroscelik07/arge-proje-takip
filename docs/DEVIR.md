@@ -57,14 +57,18 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - KP: Alan ve tablo satırı için `<IslemMenusu ad onSec kapali />`; tuşları ve tıklamaları tabloya karışmaz.
 - Doğrulanmadı: gerçek Electron penceresindeki görünüş ve davranış (Chromium'da denendi).
 
+**F2-P4c · Hücre içi düğmeler klavyeyle (F2-11e) · PR #71 · 22.12.2026**
+
+- KP: Değişiklik gerekmiyor; `Tablo`nun kullanımı aynı. Odak hücredeki bir düğme ya da bağlantıdayken tuşlar tabloya gitmez; yalnızca Esc açık ayrıntıyı kapatır.
+- Doğrulanmadı: gerçek Electron penceresinde denenmedi (Chromium'da denendi).
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69) ve F2-P4b (PR #70) birleşti. Sıradaki paket F2-P5 (F2-12, F2-13, F2-14, Şablon ve kişi listesi) Kullanıcı programı ajanına DEN-90 ile verildi. Dal: `adim/f2-12-sablon-kisi-listesi`.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70) ve F2-P4c (PR #71) birleşti. F2-P5 (F2-12, F2-13, F2-14, Şablon ve kişi listesi) denetimde: PR #72. Sıradaki paketi F2-P5'i birleştiren Denetleme ajanı verir.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
 
-- (Mimar, 21.12.2026) Paralel paket: F2-P4c (F2-11e, ARY) F2-P5 (KP) ile aynı anda yürüyor. F2-P4c'yi birleştiren Denetleme ajanı sıradaki paketi vermez; sıra F2-P5'in denetiminde verilir.
 
 - (Mimar, 21.12.2026; ARY-5 → BT-024 → MIM-34) F2-P4b soruları cevaplandı (1–3 uygun; "Sırala" yerine "Yukarı taşı/Aşağı taşı"). F2-11d ve F2-35 metin değişikliği Barbaros onaylı (23:32). Küçük ayrıntılar kuralı ajan dosyalarına ve DENETIM A8'e yazıldı.
 
