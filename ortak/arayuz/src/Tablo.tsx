@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { AsagiOkIkonu, CogaltIkonu, TutamacIkonu, YukariOkIkonu } from './ikonlar'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
@@ -48,6 +48,8 @@ export interface TabloOzellikleri<S> {
   // İsteğe bağlı iki davranış (BT-021): verilmezse düğmesi ve tutamacı hiç görünmez.
   onCogalt?: (satir: string) => void
   onTasi?: (satir: string, yeniSira: number) => void
+  // İsteğe bağlı satır altı ayrıntısı (F2-11c, Görevler tablosu): verilirse satıra tıklanınca altında bu içerik açılır.
+  ayrinti?: (satir: S) => ReactNode
   // Proje kartındaki daha alçak satırlar.
   sik?: boolean
   enAzGenislik?: number
@@ -80,7 +82,9 @@ function arasi<T>(dizi: readonly T[], a: number, b: number): T[] {
 
 // Excel benzeri tablo (A4). Klavye: oklar, Home/End; Shift+ok ya da sürükleme ile çoklu hücre seçimi; Enter, F2, çift
 // tıklama ya da doğrudan yazmak düzenlemeyi açar; Enter alta, Tab yana geçerek bitirir; Esc vazgeçer. Seçilen
-// hücrelerin satırları seçili satırdır; Ctrl+tıklama (ya da Ctrl+Boşluk) tek tek satır ekler ve çıkarır.
+// hücrelerin satırları seçili satırdır; Ctrl+tıklama (ya da Ctrl+Boşluk) tek tek satır ekler ve çıkarır. Ayrıntı
+// verilen tabloda tıklama (ya da salt okunur hücrede Enter) satırın ayrıntısını açıp kapatır, Esc kapatır; aynı anda
+// tek ayrıntı açıktır (BT-024).
 export function Tablo<S>(o: TabloOzellikleri<S>) {
   const { sutunlar, satirlar, satirKimligi, seciliSatirlar = [], onCogalt, onTasi } = o
   const kimlikler = satirlar.map(satirKimligi)
@@ -90,6 +94,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
   const [duzenlenen, setDuzenlenen] = useState<(Yer & { ilkMetin?: string }) | null>(null)
   const [suruklenen, setSuruklenen] = useState<string | null>(null)
   const [birakma, setBirakma] = useState<{ satir: string; alta: boolean } | null>(null)
+  const [acikAyrinti, setAcikAyrinti] = useState<string | null>(null)
   const govde = useRef<HTMLTableSectionElement>(null)
   const odakIste = useRef(false)
   const bitti = useRef(false) // düzenleme kutusu, şu an işlenen tuşla kapandı
@@ -138,6 +143,27 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
     sec({ satir: kimlikler[sinirla(r + dr, kimlikler.length)], sutun: sutunKimlikleri[sinirla(c + dc, sutunlar.length)] }, genislet)
   }
 
+  // Ayrıntıyı açar, kapatır ya da başka satıra taşır. Ayrıntıda geçersiz değerli açık bir kutu varsa ayrıntı kapanmaz ve
+  // odak o kutuya döner: yazılan kaybolmaz.
+  const ayrintiyiDegistir = (yeni: string | null): boolean => {
+    const gecersiz = govde.current?.querySelector<HTMLElement>('[data-ayrinti] [aria-invalid="true"]')
+    if (gecersiz) {
+      odakIste.current = false
+      gecersiz.focus()
+      return false
+    }
+    setAcikAyrinti(yeni)
+    return true
+  }
+  const ayrintiyiAcKapat = (satir: string) => ayrintiyiDegistir(acikAyrinti === satir ? null : satir)
+
+  const ayrintidaTus = (olay: KeyboardEvent, satir: string) => {
+    // Alan düzenlenirken basılan Esc'yi alan kullanır (defaultPrevented); açık bir pencerenin Esc'si de pencerenindir.
+    if (olay.key !== 'Escape' || olay.defaultPrevented || (olay.target as Element).closest('dialog')) return
+    olay.preventDefault()
+    if (ayrintiyiDegistir(null)) sec({ satir, sutun: etkin?.satir === satir ? etkin.sutun : sutunKimlikleri[0] })
+  }
+
   const duzenlenir = (sutun: string) => o.onDuzenle !== undefined && sutunlar.find((s) => s.kimlik === sutun)?.duzenle !== undefined
   const duzenlemeyiAc = (y: Yer, ilkMetin?: string) => {
     if (!duzenlenir(y.sutun)) return
@@ -184,6 +210,8 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
       if (olay.ctrlKey) satiriEkleCikar(y)
     } else if (kisayol) return
     else if (yonler[olay.key]) git(...yonler[olay.key], genislet)
+    else if (olay.key === 'Escape' && acikAyrinti !== null) ayrintiyiDegistir(null)
+    else if (olay.key === 'Enter' && o.ayrinti && !duzenlenir(y.sutun)) ayrintiyiAcKapat(y.satir)
     else if (olay.key === 'Enter' || olay.key === 'F2') duzenlemeyiAc(y)
     else if (olay.key.length === 1) duzenlemeyiAc(y, olay.key)
     else return
@@ -198,6 +226,13 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
     fareyleSeciyor.current = !olay.ctrlKey && !olay.metaKey
     if (!fareyleSeciyor.current) satiriEkleCikar(y)
     else sec(y, olay.shiftKey)
+  }
+
+  const tiklandi = (olay: MouseEvent, satir: string) => {
+    // Çift tıklamanın ikincisi, seçim tıklamaları ve hücredeki düğme ya da bağlantılar ayrıntıyı açıp kapatmaz.
+    if (!o.ayrinti || olay.detail > 1 || olay.ctrlKey || olay.metaKey || olay.shiftKey) return
+    if ((olay.target as Element).closest('button, a, input, select, textarea, label')) return
+    ayrintiyiAcKapat(satir)
   }
 
   const birak = () => {
@@ -274,7 +309,10 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
         <tbody ref={govde}>
           {satirlar.map((satir, r) => {
             const kimlik = kimlikler[r]
-            const secili = seciliSatirlar.includes(kimlik)
+            const ayrintiAcik = o.ayrinti !== undefined && acikAyrinti === kimlik
+            const sonSatir = r === satirlar.length - 1
+            // Ayrıntısı açık satır, ayrıntısıyla aynı zemindedir; seçili satır zemini kullanılmaz.
+            const secili = seciliSatirlar.includes(kimlik) && !ayrintiAcik
             const etkinSatir = etkin?.satir === kimlik
             const hedefMi = birakma?.satir === kimlik
             const hucreStili: CSSProperties = {
@@ -284,123 +322,159 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
               textAlign: 'left',
               verticalAlign: 'middle',
               padding: o.sik ? '11px 16px' : '12px 16px',
-              background: secili ? RENKLER.seciliZemin : RENKLER.beyaz,
-              borderBottom: r === satirlar.length - 1 ? 'none' : `1px solid ${RENKLER.satirCizgisi}`,
+              background: ayrintiAcik ? RENKLER.ayrintiZemini : secili ? RENKLER.seciliZemin : RENKLER.beyaz,
+              borderBottom: sonSatir || ayrintiAcik ? 'none' : `1px solid ${RENKLER.satirCizgisi}`,
               // Sürüklenen satırın bırakılacağı yer camgöbeği çizgiyle gösterilir.
               boxShadow: hedefMi ? `inset 0 ${birakma.alta ? -2 : 2}px 0 ${RENKLER.camgobegi}` : undefined
             }
             return (
-              <tr
-                key={kimlik}
-                aria-selected={secili}
-                style={{ opacity: suruklenen === kimlik ? 0.5 : undefined }}
-                onDragOver={(olay) => {
-                  if (suruklenen === null) return // başka bir tablodan ya da programın dışından gelen sürükleme
-                  olay.preventDefault()
-                  const kutu = olay.currentTarget.getBoundingClientRect()
-                  const alta = olay.clientY > kutu.top + kutu.height / 2
-                  if (birakma?.satir !== kimlik || birakma.alta !== alta) setBirakma({ satir: kimlik, alta })
-                }}
-                onDrop={(olay) => {
-                  if (suruklenen === null) return
-                  olay.preventDefault()
-                  birak()
-                }}
-              >
-                {onTasi && (
-                  <td style={{ ...hucreStili, padding: 0, textAlign: 'center' }}>
-                    <button
-                      type="button"
-                      draggable
-                      tabIndex={etkinSatir ? 0 : -1}
-                      aria-label="Satırı taşı"
-                      title="Sürükleyerek taşıyın (klavyede Alt + yukarı ya da aşağı ok)"
-                      onDragStart={(olay) => {
-                        olay.dataTransfer.effectAllowed = 'move'
-                        olay.dataTransfer.setData('text/plain', '')
-                        setSuruklenen(kimlik)
-                      }}
-                      onDragEnd={() => {
-                        setSuruklenen(null)
-                        setBirakma(null)
-                      }}
-                      onKeyDown={(olay) => {
-                        if (!olay.altKey || (olay.key !== 'ArrowUp' && olay.key !== 'ArrowDown')) return
-                        olay.preventDefault()
-                        tasi(kimlik, r + (olay.key === 'ArrowUp' ? -1 : 1))
-                      }}
-                      style={{ ...KUCUK_DUGME, cursor: 'grab' }}
-                    >
-                      <TutamacIkonu />
-                    </button>
-                  </td>
-                )}
-                {sutunlar.map((s) => {
-                  const y: Yer = { satir: kimlik, sutun: s.kimlik }
-                  const etkinMi = etkinSatir && etkin?.sutun === s.kimlik
-                  const aralikta = secilen !== null && secilen.satirlar.includes(kimlik) && secilen.sutunlar.includes(s.kimlik)
-                  const duzenleniyor = duzenlenen?.satir === kimlik && duzenlenen.sutun === s.kimlik
-                  const Hucre = s.satirBasligi ? 'th' : 'td'
-                  return (
-                    <Hucre
-                      key={s.kimlik}
-                      scope={s.satirBasligi ? 'row' : undefined}
-                      role={s.satirBasligi ? 'rowheader' : 'gridcell'}
-                      aria-selected={aralikta}
-                      aria-readonly={!duzenlenir(s.kimlik)}
-                      tabIndex={etkinMi ? 0 : -1}
-                      data-etkin={etkinMi}
-                      data-duzenlenen={duzenleniyor}
-                      onMouseDown={duzenleniyor ? undefined : (olay) => fareBasti(olay, y)}
-                      onMouseEnter={(olay) => {
-                        if (olay.buttons !== 1) fareyleSeciyor.current = false
-                        else if (fareyleSeciyor.current && duzenlenen === null) sec(y, true)
-                      }}
-                      onMouseUp={() => (fareyleSeciyor.current = false)}
-                      onFocus={(olay) => {
-                        // Tabloya klavyeyle (Tab) ilk kez girilince üzerinde durulan hücre seçilir.
-                        if (!gecerli && olay.target === olay.currentTarget) sec(y)
-                      }}
-                      onDoubleClick={duzenleniyor ? undefined : () => duzenlemeyiAc(y)}
-                      onKeyDown={(olay) => tus(olay, y)}
+              <Fragment key={kimlik}>
+                <tr
+                  aria-selected={seciliSatirlar.includes(kimlik)}
+                  aria-expanded={o.ayrinti && ayrintiAcik}
+                  style={{ opacity: suruklenen === kimlik ? 0.5 : undefined }}
+                  onDragOver={(olay) => {
+                    if (suruklenen === null) return // başka bir tablodan ya da programın dışından gelen sürükleme
+                    olay.preventDefault()
+                    const kutu = olay.currentTarget.getBoundingClientRect()
+                    const alta = olay.clientY > kutu.top + kutu.height / 2
+                    if (birakma?.satir !== kimlik || birakma.alta !== alta) setBirakma({ satir: kimlik, alta })
+                  }}
+                  onDrop={(olay) => {
+                    if (suruklenen === null) return
+                    olay.preventDefault()
+                    birak()
+                  }}
+                >
+                  {onTasi && (
+                    <td style={{ ...hucreStili, padding: 0, textAlign: 'center' }}>
+                      <button
+                        type="button"
+                        draggable
+                        tabIndex={etkinSatir ? 0 : -1}
+                        aria-label="Satırı taşı"
+                        title="Sürükleyerek taşıyın (klavyede Alt + yukarı ya da aşağı ok)"
+                        onDragStart={(olay) => {
+                          olay.dataTransfer.effectAllowed = 'move'
+                          olay.dataTransfer.setData('text/plain', '')
+                          setSuruklenen(kimlik)
+                        }}
+                        onDragEnd={() => {
+                          setSuruklenen(null)
+                          setBirakma(null)
+                        }}
+                        onKeyDown={(olay) => {
+                          if (!olay.altKey || (olay.key !== 'ArrowUp' && olay.key !== 'ArrowDown')) return
+                          olay.preventDefault()
+                          tasi(kimlik, r + (olay.key === 'ArrowUp' ? -1 : 1))
+                        }}
+                        style={{ ...KUCUK_DUGME, cursor: 'grab' }}
+                      >
+                        <TutamacIkonu />
+                      </button>
+                    </td>
+                  )}
+                  {sutunlar.map((s) => {
+                    const y: Yer = { satir: kimlik, sutun: s.kimlik }
+                    const etkinMi = etkinSatir && etkin?.sutun === s.kimlik
+                    const aralikta = secilen !== null && secilen.satirlar.includes(kimlik) && secilen.sutunlar.includes(s.kimlik)
+                    const duzenleniyor = duzenlenen?.satir === kimlik && duzenlenen.sutun === s.kimlik
+                    const Hucre = s.satirBasligi ? 'th' : 'td'
+                    return (
+                      <Hucre
+                        key={s.kimlik}
+                        scope={s.satirBasligi ? 'row' : undefined}
+                        role={s.satirBasligi ? 'rowheader' : 'gridcell'}
+                        aria-selected={aralikta}
+                        aria-readonly={!duzenlenir(s.kimlik)}
+                        tabIndex={etkinMi ? 0 : -1}
+                        data-etkin={etkinMi}
+                        data-duzenlenen={duzenleniyor}
+                        onMouseDown={duzenleniyor ? undefined : (olay) => fareBasti(olay, y)}
+                        onMouseEnter={(olay) => {
+                          if (olay.buttons !== 1) fareyleSeciyor.current = false
+                          else if (fareyleSeciyor.current && duzenlenen === null) sec(y, true)
+                        }}
+                        onMouseUp={() => (fareyleSeciyor.current = false)}
+                        onFocus={(olay) => {
+                          // Tabloya klavyeyle (Tab) ilk kez girilince üzerinde durulan hücre seçilir.
+                          if (!gecerli && olay.target === olay.currentTarget) sec(y)
+                        }}
+                        onClick={duzenleniyor ? undefined : (olay) => tiklandi(olay, kimlik)}
+                        onDoubleClick={duzenleniyor ? undefined : () => duzenlemeyiAc(y)}
+                        onKeyDown={(olay) => tus(olay, y)}
+                        style={{
+                          ...hucreStili,
+                          ...(duzenleniyor ? { padding: '4px 6px' } : { cursor: o.ayrinti ? 'pointer' : 'default', userSelect: 'none' }),
+                          ...(aralikta && cokluSecim ? { background: RENKLER.vurguZemini } : {}),
+                          outline: 'none',
+                          // Seçimin son hücresi çerçevelidir; tabloya hiç dokunulmadıysa çerçeve görünmez.
+                          ...(etkinMi && gecerli && !duzenleniyor && !hedefMi ? { boxShadow: `inset 0 0 0 2px ${RENKLER.camgobegi}` } : {})
+                        }}
+                      >
+                        {duzenleniyor && s.duzenle
+                          ? s.duzenle(satir, {
+                              ad: s.baslik,
+                              ilkMetin: duzenlenen.ilkMetin,
+                              onBitir: (deger) => {
+                                duzenlemeyiKapat(y)
+                                o.onDuzenle?.(kimlik, s.kimlik, deger)
+                              },
+                              onVazgec: () => duzenlemeyiKapat(y)
+                            })
+                          : s.hucre(satir, secili)}
+                      </Hucre>
+                    )
+                  })}
+                  {onCogalt && (
+                    <td style={{ ...hucreStili, padding: 0, textAlign: 'center' }}>
+                      <button
+                        type="button"
+                        tabIndex={etkinSatir ? 0 : -1}
+                        aria-label="Satırı çoğalt"
+                        title="Satırı çoğalt"
+                        onClick={() => onCogalt(kimlik)}
+                        style={KUCUK_DUGME}
+                      >
+                        <CogaltIkonu />
+                      </button>
+                    </td>
+                  )}
+                </tr>
+                {ayrintiAcik && (
+                  <tr
+                    data-ayrinti
+                    onKeyDown={(olay) => ayrintidaTus(olay, kimlik)}
+                    onDragOver={(olay) => {
+                      if (suruklenen === null) return
+                      olay.preventDefault()
+                      if (birakma?.satir !== kimlik || !birakma.alta) setBirakma({ satir: kimlik, alta: true })
+                    }}
+                    onDrop={(olay) => {
+                      if (suruklenen === null) return
+                      olay.preventDefault()
+                      birak()
+                    }}
+                  >
+                    <td
+                      colSpan={sutunlar.length + (onTasi ? 1 : 0) + (onCogalt ? 1 : 0)}
                       style={{
-                        ...hucreStili,
-                        ...(duzenleniyor ? { padding: '4px 6px' } : { cursor: 'default', userSelect: 'none' }),
-                        ...(aralikta && cokluSecim ? { background: RENKLER.vurguZemini } : {}),
-                        outline: 'none',
-                        // Seçimin son hücresi çerçevelidir; tabloya hiç dokunulmadıysa çerçeve görünmez.
-                        ...(etkinMi && gecerli && !duzenleniyor && !hedefMi ? { boxShadow: `inset 0 0 0 2px ${RENKLER.camgobegi}` } : {})
+                        padding: '4px 16px 16px',
+                        background: RENKLER.ayrintiZemini,
+                        borderBottom: sonSatir ? 'none' : `1px solid ${RENKLER.satirCizgisi}`
                       }}
                     >
-                      {duzenleniyor && s.duzenle
-                        ? s.duzenle(satir, {
-                            ad: s.baslik,
-                            ilkMetin: duzenlenen.ilkMetin,
-                            onBitir: (deger) => {
-                              duzenlemeyiKapat(y)
-                              o.onDuzenle?.(kimlik, s.kimlik, deger)
-                            },
-                            onVazgec: () => duzenlemeyiKapat(y)
-                          })
-                        : s.hucre(satir, secili)}
-                    </Hucre>
-                  )
-                })}
-                {onCogalt && (
-                  <td style={{ ...hucreStili, padding: 0, textAlign: 'center' }}>
-                    <button
-                      type="button"
-                      tabIndex={etkinSatir ? 0 : -1}
-                      aria-label="Satırı çoğalt"
-                      title="Satırı çoğalt"
-                      onClick={() => onCogalt(kimlik)}
-                      style={KUCUK_DUGME}
-                    >
-                      <CogaltIkonu />
-                    </button>
-                  </td>
+                      <div
+                        role="group"
+                        aria-label="Ayrıntı"
+                        style={{ padding: '14px 16px', border: `1px solid ${RENKLER.vurguCizgisi}`, borderRadius: 10, background: RENKLER.beyaz }}
+                      >
+                        {o.ayrinti?.(satir)}
+                      </div>
+                    </td>
+                  </tr>
                 )}
-              </tr>
+              </Fragment>
             )
           })}
         </tbody>
