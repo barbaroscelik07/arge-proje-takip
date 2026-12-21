@@ -50,13 +50,21 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - KP: `BaglantiUyarisi` görünüşü için `UyariSeridi` kullanılabilir. Geciken tarihin kırmızısı sarı etiketle aynı hücreye konmaz.
 - Doğrulanmadı: bileşenlerin gerçek Electron penceresindeki görünüşü (Chromium/Chrome'da bakıldı); yüzlerce satırlı tabloda hız.
 
+**F2-P4b · Satır altı ayrıntı ve bölüm başlığı (F2-11c, F2-11d) · PR #70 · 21.12.2026**
+
+- KP (F2-39): `<Tablo … ayrinti={(gorev) => …} />`. Yalnızca Görevler tablosunda verilir (BT-023). Düzenlenebilir hücrede Enter düzenlemeyi, salt okunur hücrede ayrıntıyı açar.
+- KP (F2-35): `<BolumBasligi ad kimlik eklenen="alan" onEkle onIslem kapaliIslemler />`. İlk bölümde `['yukariTasi']`, son bölümde `['asagiTasi']` kapalı verilir. Bakım modunda `onEkle` ve `onIslem` verilmezse düğmeler görünmez. "Sil" yalnızca olay verir; onayı program `OnayPenceresi` ile sorar.
+- KP: Alan ve tablo satırı için `<IslemMenusu ad onSec kapali />`; tuşları ve tıklamaları tabloya karışmaz.
+- Doğrulanmadı: gerçek Electron penceresindeki görünüş ve davranış (Chromium'da denendi).
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68) ve F2-P4 (F2-P4a ile birlikte, PR #69) birleşti. Sıradaki paket F2-P4b (F2-11c, F2-11d, Satır altı ayrıntı ve bölüm başlığı) Arayüz ajanına DEN-89 ile verildi. Dal: `adim/f2-11c-satir-alti-ayrinti`.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69) ve F2-P4b (PR #70) birleşti. Sıradaki paket F2-P5 (F2-12, F2-13, F2-14, Şablon ve kişi listesi) Kullanıcı programı ajanına DEN-90 ile verildi. Dal: `adim/f2-12-sablon-kisi-listesi`.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
 
+- (Denetleme, 21.12.2026; PR #70, DEN-91) Tablo hücresindeki sıradan bir düğme Enter ya da Boşluk ile çalışmıyor (F2-09'dan geliyor; tuşu tablo kullanıyor); ayrıntılı tabloda Enter ayrıca ayrıntıyı açıp kapatıyor. `IslemMenusu` etkilenmiyor. Hücresinde düğme ya da bağlantı olan bir tablo yapılmadan önce düzeltilmesi gerekir; karar Mimar'da.
 - (Mimar, 21.12.2026; ARY-5 → BT-024 → MIM-34) F2-P4b soruları cevaplandı (1–3 uygun; "Sırala" yerine "Yukarı taşı/Aşağı taşı"). F2-11d ve F2-35 metin değişikliği Barbaros onaylı (23:32). Küçük ayrıntılar kuralı ajan dosyalarına ve DENETIM A8'e yazıldı.
 
 - (Mimar, 21.12.2026) "Önce sor" kuralı ve Denetleme'de BEKLET kararı eklendi (KARARLAR.md 22:09). Çalışan ajan sohbetleri bunu oturum başında okur; F2-P4'ü yapan Arayüz ajanına MIM-30 ile bildirildi.
