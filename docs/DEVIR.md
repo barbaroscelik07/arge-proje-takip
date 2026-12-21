@@ -47,7 +47,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Mimar, 21.12.2026; ARY-3 → MIM-31) F2-P4 "Önce sor" ile bekliyor: Baş tasarımcıya 8 çizilmemiş hal ve Tedarik'teki sipariş durumu seçicisi çelişkisi soruldu. Cevap gelince Mimar Arayüz ajanına yazar; ajan gerekirse düzeltip PR'ı açar. Ayrıca ortak bileşen eksiği: tablo satırının altında açılan ayrıntı bölümü (Tedarik A4, F2-39) ve bölüm başlığındaki "+" ile "⋯" düğmeleri (F2-35) için ARY adımı yok; yeni paket F2-P4b (F2-11c, F2-11d) Barbaros onayı bekliyor.
+- (Mimar, 21.12.2026; ARY-3 → MIM-31 → BT-023) F2-P4'ün soruları cevaplandı (hepsi uygun; sipariş durumu serbest yazılabilen açılır liste). Arayüz ajanına PR açması MIM-32 ile söylendi. Yeni paket F2-P4b (F2-11c Görevler için satır altı ayrıntı alanı, F2-11d bölüm başlığı "+" ve "⋯") BT-023'e göre daraltıldı; Barbaros onayı bekliyor, onaydan sonra yol haritasına yazılır.
 
 - (Mimar, 21.12.2026) F2-P4a (F2-11a, F2-11b) Barbaros onaylı; Denetleme ajanı F2-P4 birleşince Arayüz ajanına verir. F2-P7 ve F2-P10 kapısı kalktı.
 - (Mimar, 21.12.2026) "Önce sor" kuralı ve Denetleme'de BEKLET kararı eklendi (KARARLAR.md 22:09). Çalışan ajan sohbetleri bunu oturum başında okur; F2-P4'ü yapan Arayüz ajanına MIM-30 ile bildirildi.
