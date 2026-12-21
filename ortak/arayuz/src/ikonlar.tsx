@@ -37,22 +37,6 @@ export function ProjelerIkonu() {
   )
 }
 
-export function SagOkIkonu() {
-  return (
-    <Cizim kalinlik={2}>
-      <path d="M9 6l6 6-6 6" />
-    </Cizim>
-  )
-}
-
-export function SolOkIkonu() {
-  return (
-    <Cizim kalinlik={2}>
-      <path d="M15 6l-6 6 6 6" />
-    </Cizim>
-  )
-}
-
 export function AramaIkonu() {
   return (
     <Cizim kalinlik={2} boy={16}>
