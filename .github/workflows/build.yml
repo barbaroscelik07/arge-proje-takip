@@ -164,10 +164,21 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path dist/win-unpacked/* -DestinationPath dist/arge-proje-takip.zip
 
+      - name: Zip'te bağlantı ayarı dosyası yok
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead("$PWD/dist/arge-proje-takip.zip")
+          try { $var = $zip.Entries | Where-Object { $_.Name -eq 'baglanti.json' } } finally { $zip.Dispose() }
+          if ($var) { Write-Error "Zip'te baglanti.json var; ağ yolu sürüme konmaz (BT-021)."; exit 1 }
+
+      # F2-04: Bağlantı ayarı dosyası yoksa program yolu sorar ve pencere açılmadan bekler. Pencere kontrolü için zip
+      # yapıldıktan sonra program klasörüne, çalıştırıcının geçici klasörünü gösteren bir dosya konur.
       - name: Programı aç ve pencereyi kontrol et
         shell: pwsh
         run: |
           $beklenen = 'ARGE Proje Takip Programı'
+          @{ agYolu = $env:RUNNER_TEMP } | ConvertTo-Json | Set-Content -Encoding utf8 -Path "dist/win-unpacked/baglanti.json"
           $islem = Start-Process -FilePath "dist/win-unpacked/arge-proje-takip.exe" -PassThru
           $baslik = ''
           for ($i = 0; $i -lt 30; $i++) {
