@@ -1,0 +1,13 @@
+# F2-02: Program kurulum gerektirmeyen bir klasör olarak derlenir (win-unpacked); C:\ARGE_Takip\ altında çalışır.
+# Portable EXE üretilmez (teknik sabit: programlar klasör olarak dağıtılır).
+appId: com.arge.projetakip
+productName: ARGE Proje Takip Programı
+executableName: arge-proje-takip
+directories:
+  output: dist
+files:
+  - out/**/*
+  - package.json
+win:
+  target:
+    - dir
