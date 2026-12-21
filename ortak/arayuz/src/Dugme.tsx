@@ -24,6 +24,7 @@ export function Dugme({ children, onTikla, ikon, tur = 'ikincil', buyuk = false,
       type="button"
       aria-expanded={acik}
       autoFocus={odaklan}
+      data-odaklan={odaklan}
       onClick={onTikla}
       style={{
         height: buyuk ? 42 : 36,

@@ -1,0 +1,141 @@
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { Dugme } from './Dugme'
+import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
+
+// Programın önünde açılan pencere. Tarayıcının kendi <dialog> öğesi kullanılır: arkadaki ekran tıklanamaz, Tab
+// pencerenin içinde kalır, kapanınca odak eski yerine döner. Esc, onKapat'ı çağırır.
+function Pencere({ baslik, onKapat, children }: { baslik: string; onKapat: () => void; children: ReactNode }) {
+  const pencere = useRef<HTMLDialogElement>(null)
+  const baslikKimligi = useId()
+  useLayoutEffect(() => {
+    const p = pencere.current
+    if (!p) return
+    // Testlerin çalıştığı jsdom'da showModal yoktur; orada pencere yalnızca görünür yapılır.
+    if (typeof p.showModal !== 'function') {
+      p.setAttribute('open', '')
+      return
+    }
+    p.showModal()
+    // showModal odağı ilk düğmeye taşır; odak, seçim yapmayan düğmede kalmalı.
+    p.querySelector<HTMLElement>('[data-odaklan]')?.focus()
+    return () => p.close()
+  }, [])
+  return (
+    <dialog
+      ref={pencere}
+      aria-labelledby={baslikKimligi}
+      onCancel={(o) => {
+        o.preventDefault() // pencereyi program kapatır
+        onKapat()
+      }}
+      style={{
+        width: 'min(520px, calc(100vw - 48px))',
+        boxSizing: 'border-box',
+        padding: '22px 24px',
+        border: `1px solid ${RENKLER.cizgi}`,
+        borderRadius: 14,
+        background: RENKLER.beyaz,
+        color: RENKLER.lacivert,
+        fontSize: YAZI_BOYUTU.govde,
+        lineHeight: 1.5
+      }}
+    >
+      <h2 id={baslikKimligi} style={{ margin: '0 0 8px', fontSize: YAZI_BOYUTU.altBaslik, fontWeight: YAZI_KALINLIGI.kalin }}>
+        {baslik}
+      </h2>
+      {children}
+    </dialog>
+  )
+}
+
+const DUGMELER = { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 } as const
+
+export interface OnayPenceresiOzellikleri {
+  baslik: string
+  children: ReactNode
+  // Onay düğmesinin yazısı yapılacak işi söyler, ör. "Sil", "3 projeyi değiştir".
+  onayAdi: string
+  onOnay: () => void
+  onVazgec: () => void
+}
+
+// Pencere açılınca odak "Vazgeç" düğmesindedir; yanlışlıkla basılan Enter işi yapmaz.
+export function OnayPenceresi({ baslik, children, onayAdi, onOnay, onVazgec }: OnayPenceresiOzellikleri) {
+  return (
+    <Pencere baslik={baslik} onKapat={onVazgec}>
+      <div>{children}</div>
+      <div style={DUGMELER}>
+        <Dugme odaklan onTikla={onVazgec}>
+          Vazgeç
+        </Dugme>
+        <Dugme tur="ana" onTikla={onOnay}>
+          {onayAdi}
+        </Dugme>
+      </div>
+    </Pencere>
+  )
+}
+
+export interface CakismaPenceresiOzellikleri {
+  // Hangi alan olduğu, ör. "Ürün X · Hedef bitiş tarihi".
+  alan: string
+  // Değerlerin ekranda görünecek yazıları; boş değer "(boş)" olarak gösterilir.
+  sizinDegeriniz: string
+  digerDeger: string
+  onSec: (secim: 'sizin' | 'diger') => void
+  // Kullanıcı seçmeden kapattı: hiçbir değer kaybolmaz, soru sonra yeniden sorulur (F2-25).
+  onKapat: () => void
+}
+
+export function CakismaPenceresi({ alan, sizinDegeriniz, digerDeger, onSec, onKapat }: CakismaPenceresiOzellikleri) {
+  const secenek = (ad: string, deger: string, secim: 'sizin' | 'diger') => (
+    <button
+      type="button"
+      onClick={() => onSec(secim)}
+      style={{
+        flex: '1 1 200px',
+        minWidth: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 4,
+        padding: '14px 16px',
+        border: `1px solid ${RENKLER.dugmeCizgisi}`,
+        borderRadius: 12,
+        background: RENKLER.beyaz,
+        font: 'inherit',
+        textAlign: 'left',
+        cursor: 'pointer'
+      }}
+    >
+      <span style={{ fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil }}>{ad}</span>
+      <span
+        style={{
+          maxHeight: 240,
+          overflowY: 'auto',
+          whiteSpace: 'pre-wrap',
+          overflowWrap: 'anywhere',
+          color: deger === '' ? RENKLER.yaziIkincil : RENKLER.lacivert
+        }}
+      >
+        {deger === '' ? '(boş)' : deger}
+      </span>
+    </button>
+  )
+  return (
+    <Pencere baslik="Hangi değer kalsın?" onKapat={onKapat}>
+      <p style={{ margin: 0 }}>
+        <b style={{ fontWeight: YAZI_KALINLIGI.yariKalin }}>{alan}</b> alanı aynı anda iki yerde değiştirildi. Seçmediğiniz değer
+        geçmişte kalır.
+      </p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 16 }}>
+        {secenek('Sizin değeriniz', sizinDegeriniz, 'sizin')}
+        {secenek('Diğer değer', digerDeger, 'diger')}
+      </div>
+      <div style={DUGMELER}>
+        <Dugme odaklan onTikla={onKapat}>
+          Sonra karar ver
+        </Dugme>
+      </div>
+    </Pencere>
+  )
+}
