@@ -71,6 +71,9 @@ Faz 0'ın devir notları ve kapanmış açık noktaları `docs/arsiv/faz0_devir.
 
 - (Mimar, 21.12.2026 10:19) BT-016: Paket denetimi işlendi. Faz 1'in kalanı: F1-P1 (F1-21, sürüyor) → F1-P2 (F1-20a + F1-22, kritik) → F1-P3 (F1-23 – F1-25) → F1-26 (Mimar). F1-21 birleşince Denetleme ajanı F1-P2 paketini KP'ye verir.
 
+- (Denetleme, 21.12.2026 10:25) F1-P1 (F1-21 · Bekleyen kayıtlar) 1. denetimde RET aldı (PR #62, Ret 1). Testler geçti (179/179). Bulgular: (1) bağlantı gönderim sırasında yeniden koparsa ya da iki kayıt arasında geri gelirse, ikinci kayıt ağda bulunmayan bir ada dayanarak yazılıyor ve gereksiz çakışma oluşuyor (veri kaybolmuyor); (2) bir projenin hatası (ör. çöp kutusuna taşınmış proje) öteki projelerin bekleyenlerini de durduruyor; (3) bekleyen dosyaları `.json` uzantılı, `.dat` olmalı. İlk ikisi denetimde taklit edilerek görüldü. Özetin "güncel değil" işareti için bulgu yok (DEN-77).
+- Sıradaki: KP, PR #62'yi düzeltip yeniden Denetleme'ye gönderir. F1-P1 birleşince **F1-P2** · Okuma sırası ve bakım modu (F1-20a, F1-22) · KP.
+
 ## Açık noktalar
 
 - (Mimar, 21.12.2026) İlk şema değişikliğinden önce, özetin şema sürümü kuralı için bir adım eklenecek (KARARLAR.md, 21.12.2026 10:05).
