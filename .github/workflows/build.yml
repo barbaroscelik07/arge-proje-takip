@@ -7,10 +7,15 @@ name: Derleme
 #   PR'da Actions çıktısı (artifact) yüklenmez; yalnızca derlemenin geçtiği görülür.
 # - main'e docs/SURUM.md değişikliği gelince: v<sürüm> etiketi ve Release bu iş akışında oluşturulur.
 #   Sürüm paket ayarlarındakiyle aynı değilse ya da etiket zaten varsa iş akışı durur ("Sürüm akışı", YOL_HARITASI.md).
+# F2-03: Kullanıcı programı da klasör (win-unpacked) olarak derlenip zip yapılır. PR'da yalnızca kullanici_programi/,
+#   ortak/ ya da bu dosya değişince çalışır ve çıktı yüklemez (F1-13a kuralı). Hangi işin çalışacağına "degisiklikler"
+#   işi PR'daki dosyalara bakarak karar verir: Faz 0 işi eskisi gibi yalnızca testler/faz0/ ya da bu dosya değişince.
 on:
   pull_request:
     paths:
       - testler/faz0/**
+      - kullanici_programi/**
+      - ortak/**
       - .github/workflows/build.yml
   push:
     branches:
@@ -22,8 +27,32 @@ permissions:
   contents: write
 
 jobs:
+  # F2-03: PR'da hangi derlemenin çalışacağı (main'e gönderimde yalnızca Faz 0 sürüm akışı çalışır).
+  degisiklikler:
+    name: Değişen klasörler
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      faz0: ${{ steps.bak.outputs.faz0 }}
+      kullanici_programi: ${{ steps.bak.outputs.kullanici_programi }}
+    steps:
+      - name: PR'daki dosyalara bak
+        id: bak
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename' > dosyalar.txt
+          cat dosyalar.txt
+          if grep -qE '^(testler/faz0/|\.github/workflows/build\.yml$)' dosyalar.txt; then echo "faz0=true" >> "$GITHUB_OUTPUT"; else echo "faz0=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -qE '^(kullanici_programi/|ortak/|\.github/workflows/build\.yml$)' dosyalar.txt; then echo "kullanici_programi=true" >> "$GITHUB_OUTPUT"; else echo "kullanici_programi=false" >> "$GITHUB_OUTPUT"; fi
+
   faz0:
     name: Faz 0 test programı (Windows klasör + zip + portable EXE)
+    needs: degisiklikler
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.degisiklikler.outputs.faz0 == 'true') }}
     runs-on: windows-latest
     defaults:
       run:
@@ -101,3 +130,51 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v${{ steps.istek.outputs.surum }}" "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip" "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}-portable.exe" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "v${{ steps.istek.outputs.surum }}" --notes "Faz 0 test programı, klasör sürümü (zip) ve portable EXE."
+
+  # F2-03: Kullanıcı programı klasör (win-unpacked) olarak derlenir ve zip yapılır. Yalnızca PR'da çalışır ve çıktı
+  # yüklemez (F1-13a); kullanıcı programının sürüm akışı sonraki adımlarda (F2-44) eklenir. Derlenen program açılıp
+  # pencere başlığı kontrol edilir (pencere açılıyor mu).
+  kullanici_programi:
+    name: Kullanıcı programı (Windows klasör + zip)
+    needs: degisiklikler
+    if: needs.degisiklikler.outputs.kullanici_programi == 'true'
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: kullanici_programi
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: kullanici_programi/package-lock.json
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Tip kontrolü
+        run: npm run typecheck
+
+      - name: Klasör olarak derle
+        run: npm run paketle
+
+      - name: Zip yap
+        shell: pwsh
+        run: Compress-Archive -Path dist/win-unpacked/* -DestinationPath dist/arge-proje-takip.zip
+
+      - name: Programı aç ve pencereyi kontrol et
+        shell: pwsh
+        run: |
+          $beklenen = 'ARGE Proje Takip Programı'
+          $islem = Start-Process -FilePath "dist/win-unpacked/arge-proje-takip.exe" -PassThru
+          $baslik = ''
+          for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 2
+            $pencere = Get-Process -Name 'arge-proje-takip' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -ne '' } | Select-Object -First 1
+            if ($pencere) { $baslik = $pencere.MainWindowTitle; break }
+          }
+          Get-Process -Name 'arge-proje-takip' -ErrorAction SilentlyContinue | Stop-Process -Force
+          Write-Output "Pencere başlığı: '$baslik'"
+          if ($baslik -ne $beklenen) { Write-Error "Pencere açılmadı ya da başlığı '$beklenen' değil."; exit 1 }
