@@ -1,3 +1,4 @@
+import { bakimDenetimi, type BakimAyari } from './bakimModu'
 import { mkdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -12,14 +13,16 @@ export interface KlasorYapisiSonucu {
   varOlanlar: string[]
   // hata: yalnızca hata kodu (ör. ENOENT) ya da "klasör değil"; dosya yolu içermez (DENETIM F6)
   sorunlar: { klasor: string; hata: string }[]
+  bakimModu?: true // F1-22: bakım açık (bakimKoku verildiyse); hiçbir klasör oluşturulmadı
 }
 
 function hataKodu(e: unknown): string {
   return (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
 }
 
-export async function klasorYapisiniKur(kok: string): Promise<KlasorYapisiSonucu> {
+export async function klasorYapisiniKur(kok: string, ayar: BakimAyari = {}): Promise<KlasorYapisiSonucu> {
   const sonuc: KlasorYapisiSonucu = { olusturulanlar: [], varOlanlar: [], sorunlar: [] }
+  if ((await bakimDenetimi(ayar)) !== null) return { ...sonuc, bakimModu: true }
   for (const klasor of KLASORLER) {
     const yol = join(kok, klasor)
     try {

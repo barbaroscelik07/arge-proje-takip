@@ -1,3 +1,4 @@
+import { bakimDenetimi, type BakimModu } from './bakimModu'
 import type { BolumOkumaSonucu } from './bolumOkuma'
 import { farkliAlanlar } from './birlestirme'
 import { cakismalariBul } from './cakismaBulma'
@@ -24,6 +25,7 @@ export type DonusumSonucu =
   | { durum: 'dönüştürücü yok'; kaynak: number }
   | { durum: 'dönüşüm başarısız'; kaynak: number; hata: string }
   | GuncellemeGerekiyor
+  | BakimModu // F1-22: bakım açık; hiçbir şey yazılmaz
 
 export interface DonusumAyarlari extends KayitYazmaAyarlari {
   tarih?: Date
@@ -36,6 +38,8 @@ export async function semaDonustur(
   donusturuculer: Donusturucu[],
   ayar: DonusumAyarlari = {}
 ): Promise<DonusumSonucu> {
+  const bakim = await bakimDenetimi(ayar)
+  if (bakim !== null) return bakim
   const programSemasi = ayar.programSemasi ?? VERI_SEMA_SURUMU
   const guncelleme = semaDenetimi(sonuc, programSemasi)
   if (guncelleme !== null) return guncelleme

@@ -99,7 +99,7 @@ export class Yazar {
           birlesti = true
           break // yeni esasla baştan
         }
-        if (b.durum === 'güncelleme gerekiyor') throw new Error('Senaryoda beklenmeyen: güncelleme gerekiyor')
+        if (b.durum === 'güncelleme gerekiyor' || b.durum === 'bakım modu') throw new Error(`Senaryoda beklenmeyen: ${b.durum}`)
         sonuc.sorular.push({ dalUcu: uc, cakismalar: b.cakismalar })
       }
       if (!birlesti) return sonuc

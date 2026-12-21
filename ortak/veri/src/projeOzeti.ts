@@ -1,3 +1,4 @@
+import { bakimDenetimi, type BakimModu } from './bakimModu'
 import { readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -75,6 +76,7 @@ export type OzetGuncellemeSonucu =
   | { durum: 'aynı'; ozet: unknown; kaynaklar: OzetKaynaklari } // çakışma yok, esas özet ve kaynakları zaten güncel; yazılmadı
   | { durum: 'proje okunamadı'; hata: string } // proje klasörü okunamadı; yazılmadı
   | GuncellemeGerekiyor // F1-13: özet bölümü programdan yeni şemalı; yazılmadı
+  | BakimModu // F1-22: bakım açık; yazılmadı (guncelOzetiOku eldeki özeti "güncel değil" işaretiyle döndürür)
 
 export interface OzetOkumaSonucu {
   kimlik: string
@@ -113,6 +115,8 @@ export function ozetiGuncelle(
 }
 
 async function guncelle(ozetlerKlasoru: string, projeKlasoru: string, kimlik: string, uretici: OzetUretici, ayar: OzetAyarlari): Promise<OzetGuncellemeSonucu> {
+  const bakim = await bakimDenetimi(ayar)
+  if (bakim !== null) return bakim
   const s = await bolumuOku(ozetlerKlasoru, kimlik)
   const guncelleme = semaDenetimi(s, ayar.programSemasi)
   if (guncelleme !== null) return guncelleme
