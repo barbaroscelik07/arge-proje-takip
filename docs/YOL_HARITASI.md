@@ -122,6 +122,7 @@ Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken
 - İlerlemede kenar durumlar: uygulanabilir görev yoksa "—"; Milestone'a bağlı görev silinirken uyarı; grup başlıkları sayılmaz.
 - Geri alma kuralı: Ctrl+Z yalnızca kullanıcının kendi değişikliğini geri alır.
 - Toplu işlem onayı: birden fazla projenin durumu ya da önceliği toplu değişirken önce onay.
+- Yerel disk dolu uyarısı (DEN-78): Bekleyen kayıtların gönderimi yerel diske yazılamadığı için durursa program kullanıcıya bunu söyler.
 - Genel bakış ekranı (DEN-74; Faz 2 planında Baş tasarımcıyla netleşecek): Mimar'ın önerisi: Ekran önce yalnızca `ozetler\` dosyalarını gösterir, beklemez. Özetin güncel okunması (F1-19a, proje başına klasör listesi) arkada ve sırayla yapılır; değişen özet ekranda yenilenir. WebDAV'da proje başına klasör listesinin süresi doğrulanmadı.
 - İlk şirket denemesine kısa kontrol (BT-015): WebDAV'da var olan bir klasörü yeniden oluşturmaya çalışmak hata veriyor mu? F1-18/F1-18a'daki eşzamanlı proje oluşturma bu hataya dayanıyor; doğrulanmadı. Barbaros'tan ayrı test istenmez, sürüm denemesinin içinde yapılır.
 

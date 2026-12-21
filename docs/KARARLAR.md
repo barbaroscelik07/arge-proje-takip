@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 21.12.2026 10:40 (Mimar, DEN-78 sapması: F1-P1 ikinci RET)
+
+- F1-21'in içeriği ve "Bitti" koşulu değişmez; kalan bulgu D4'ün zaten istediği bir hatadır. KP düzeltir. Kaydetme işlevi, gönderim sürerken önce bekleyen listesine, sonra eşleşmelere bakar; böylece ağda bulunmayan eski bir ada dayanmaz. KP bunun için "gönderim sürerken aynı bölüme kayıt" testini ekler. Düzeltmeden sonra PR #62 yeni bir Denetleme oturumunda denetlenir.
+- Eşleşme dosyası yerel diske yazılamazsa (ör. disk dolu) gönderimin durması kabul edildi: veri kaybolmuyor, disk düzelince kayıpsız devam ediyor. Kullanıcıya uyarı Faz 2'nin işidir (Faz 2 dikkat notu).
+- Bekleyen bir dosya bozulursa ona dayanan sonraki kaydın eski ada dayanarak ağa yazılıp çakışma olarak bildirilmesi kabul edildi. Her kayıt bölümün tamamını taşıdığı için sonraki kayıt bozuk olanın içeriğini de kapsar; çakışma, birleştirme kurallarıyla çözülür. Kaydı bekletmek gönderimi süresiz kilitlerdi. Bozuk dosya otomatik silinmez (D11).
+
 ## 21.12.2026 10:23 (Mimar, BT-017 üzerine)
 
 - Kodlama ajanları, Denetleme ajanına yazdıkları mesajın gövdesine sabit başlatma mesajının tamamını, PR numarası doldurulmuş olarak koyar. Barbaros'a yazdıkları son satır tam olarak "**Sizden beklenen:** Aşağıdaki mesajı yeni bir sohbete yapıştırın." olur. Barbaros şablonu saklamaz ve PR numarası yazmaz. Mesaj kaybolursa kodlama ajanından ya da Mimar'dan yeniden istenir. Dört kodlama ajanı dosyası ve DENETIM.md güncellendi.
