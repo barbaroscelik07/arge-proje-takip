@@ -1,8 +1,5 @@
-import { randomBytes } from 'node:crypto'
-import { mkdir, open, rm, type FileHandle } from 'node:fs/promises'
-import { join } from 'node:path'
 import { agKlasoruneUlasilamiyor } from './baglantiAyari'
-import { bakimDurumu, bekleyenleriGonder, VERI_SEMA_SURUMU } from '@arge/veri'
+import { bakimDurumu, bekleyenleriGonder, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
 import type { ArayuzBaglantiDurumu, ArayuzProje, ProgramDurumu } from '../kopru'
 import { bekleyenKlasoru, ozetiYenile, type VeriOrtami } from './veriIsleyicileri'
 
@@ -11,59 +8,26 @@ import { bekleyenKlasoru, ozetiYenile, type VeriOrtami } from './veriIsleyiciler
 // - Ağ klasörüne ulaşılabilirlik ve bakım durumu her denetimde yeniden okunur (sistem\ okunamıyorsa bakım
 //   "bilinmiyor": veri katmanı hiçbir şeyi ağa yazmaz, kayıtlar bekler).
 // - Her denetimde bekleyen kayıtlar gönderilir (F1-21); ağa yazılan kayıtların projelerinin özeti yeniden üretilir
-//   (TASARIM.md "Genel bakış ekranının okuma yöntemi" 3). Gönderim yerel diske yazılamadığı için durursa (ör. disk dolu)
-//   "yerel disk" uyarısı; bir kayıt daha yeni şemalı bölüme gidemediği için bekliyorsa "güncelleme gerekiyor" uyarısı.
-//   Gönderimin hata vermeden bitmesi diskin düzeldiği anlamına gelmez (gönderilecek kayıt yoksa ya da bakım açıksa
-//   diske hiç yazılmaz). Yerel disk uyarısı açıkken her denetimde yerel bekleyen\ klasörüne en az 64 KB'lık bir deneme
-//   dosyası yazılır ve yazma başarılı da olsa başarısız da olsa hemen silinir; uyarı yalnızca yazma tam olarak
-//   başarılıysa kalkar. Ağa hiçbir şey yazılmaz (KARARLAR.md 22.12.2026 09:18 ve 09:31).
-// - Denetim bulduğu her sonucu bulduğu anda yazar; başladığı andaki durumu sonunda geri yazmaz. Böylece denetim
-//   sürerken başka yerden gelen uyarı (ör. kaydetmede yerel disk, açılan projede yeni şema) kaybolmaz. Deneme yazması
-//   başladıktan sonra yeni bir yerel yazma hatası geldiyse uyarı o denetimde kalkmaz; ancak araya yeni hata girmeyen
-//   sonraki başarılı denemede kalkar (KARARLAR.md 22.12.2026 09:50).
+//   (TASARIM.md "Genel bakış ekranının okuma yöntemi" 3).
+// - Yerel disk uyarısı (F2-23a; KARARLAR.md 22.12.2026 10:36, F2-23'teki deneme dosyası kuralının yerine geçer):
+//   - Bellekte ne bekleyen\ klasörüne ne ağa yazılabilmiş bir kayıt bulunduğu sürece açıktır; bu kayıtların hepsi
+//     gerçekten bir yere yazılınca kalkar. Bellekte kayıt varken her denetimde, ağ olmasa da, kayıtlar bekleyen\
+//     klasörüne yazılmaya çalışılır.
+//   - Gönderim yerel diske yazılamadığı için durursa da açıktır (bekleyen kayıtlar duruyor; DEN-78); sonraki gönderim
+//     hatasız bitince bu neden kalkar.
+//   - Uyarı her seferinde bellekteki kayıtlara bakılarak bulunur: denetim sürerken belleğe giren kayıt uyarıyı açık tutar.
 // - Açılan projede bozuk dosya ya da daha yeni şemalı bölüm varsa ilgili uyarı (projeOkundu).
 
-// Deneme dosyasının boyutu: en az 64 KB (Windows'ta dolu diske çok küçük bir dosyanın yazılabilmesi ihtimali;
-// doğrulanmadı).
-export const YAZMA_DENEMESI_BOYUTU = 64 * 1024
-
-export interface YazmaDenemesiAyari {
-  icerikYaz?: (dosya: FileHandle, veri: Buffer) => Promise<void> // testte değiştirilebilir (ör. disk dolu taklidi)
-}
-
-// Yerel klasöre deneme dosyası yazar ve (yazma başarılı da olsa başarısız da olsa) hemen siler. Tam olarak
-// yazılabildiyse null, yazılamadıysa hata kodu. Dosya adı bekleyen kayıt ve eşleşme dosyalarının adlarına benzemez
-// (veri katmanı onu görmez).
-export async function yerelYazmaDenemesi(klasor: string, ayar: YazmaDenemesiAyari = {}): Promise<string | null> {
-  const dosya = join(klasor, `yazma_denemesi_${randomBytes(4).toString('hex')}.tmp`)
-  let olustu = false
-  try {
-    await mkdir(klasor, { recursive: true })
-    const fh = await open(dosya, 'wx')
-    olustu = true
-    try {
-      const veri = Buffer.alloc(YAZMA_DENEMESI_BOYUTU, 0x41)
-      await (ayar.icerikYaz ?? ((f, v) => f.writeFile(v)))(fh, veri)
-      await fh.sync()
-    } finally {
-      await fh.close()
-    }
-    return null
-  } catch (e) {
-    return (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
-  } finally {
-    if (olustu) await rm(dosya, { force: true }).catch(() => undefined)
-  }
-}
-
 export interface IzleyiciAyari {
-  yazmaDenemesi?: (klasor: string) => Promise<string | null> // testte değiştirilebilir
   gonder?: typeof bekleyenleriGonder // testte değiştirilebilir
+  yerelYazici?: BekleyenAyarlari['yerelYazici'] // testte değiştirilebilir (ör. dolu disk taklidi)
 }
 
 export class ProgramDurumuIzleyici {
   private d: ProgramDurumu
-  private yerelHataSayisi = 0 // gelen yerel yazma hatalarının sayısı (deneme sürerken yeni hata geldi mi?)
+  private bellekHatasi: string | null = null // bellekteki kayıtların son yazma hatası
+  private gonderimHatasi: string | null = null // son gönderimin yerel hatası
+  private kayitHatasi: string | null = null // kayıt hiçbir yere saklanamadı (beklenmeyen hata)
 
   constructor(
     private readonly o: VeriOrtami | null,
@@ -85,34 +49,54 @@ export class ProgramDurumuIzleyici {
     this.degisti?.()
   }
 
-  // Ağa ulaşılabilirlik, bakım durumu, yerel disk (uyarı açıksa) ve bekleyen kayıtların gönderimi. Her sonuç bulunduğu
-  // anda yazılır.
+  // Yerel disk uyarısını bellekteki kayıtlara ve son hatalara göre yeniden bulur.
+  yerelDiskDurumunuGuncelle(): void {
+    const bellekte = this.o !== null && bellektekiBekleyenler(bekleyenKlasoru(this.o)).length > 0
+    if (!bellekte) this.bellekHatasi = null
+    this.guncelle({ yerelDiskHatasi: bellekte ? (this.bellekHatasi ?? 'BELLEKTE') : (this.gonderimHatasi ?? this.kayitHatasi) })
+  }
+
+  // Ağa ulaşılabilirlik, bakım durumu, bellekteki kayıtların bekleyen\ klasörüne yazılması ve gönderim. Her sonuç
+  // bulunduğu anda yazılır; başlangıçtaki durum sonunda geri yazılmaz.
   async denetle(): Promise<void> {
     if (this.o === null) return
+    const bekleyen = bekleyenKlasoru(this.o)
     const ulasilamiyor = (await agKlasoruneUlasilamiyor(this.o.agYolu)) !== null
     this.guncelle({ baglanti: ulasilamiyor ? 'ulaşılamıyor' : 'hazır' })
     if (!ulasilamiyor) this.guncelle({ bakim: (await bakimDurumu(this.o.agYolu)).durum })
-    // Uyarı açıksa: yalnızca deneme yazması tam olarak başarılıysa kalkar; başarısızsa olduğu gibi kalır.
-    if (this.d.yerelDiskHatasi !== null) {
-      const once = this.yerelHataSayisi
-      const basarili = (await (this.ayar.yazmaDenemesi ?? yerelYazmaDenemesi)(bekleyenKlasoru(this.o))) === null
-      if (basarili && this.yerelHataSayisi === once) this.guncelle({ yerelDiskHatasi: null }) // deneme sürerken yeni hata gelmedi
-    }
+    // Bellekteki kayıtlar bekleyen\ klasörüne (ağ olmasa da)
+    const bellekHatasi = await bellektekileriKlasoreYaz(bekleyen, { yerelYazici: this.ayar.yerelYazici })
+    if (bellekHatasi !== null) this.bellekHatasi = bellekHatasi
+    this.yerelDiskDurumunuGuncelle()
     if (ulasilamiyor) return
     try {
-      const g = await (this.ayar.gonder ?? bekleyenleriGonder)(this.o.agYolu, bekleyenKlasoru(this.o), { bakimKoku: this.o.agYolu })
+      const g = await (this.ayar.gonder ?? bekleyenleriGonder)(this.o.agYolu, bekleyen, { bakimKoku: this.o.agYolu, yerelYazici: this.ayar.yerelYazici })
+      this.gonderimHatasi = null
       if (g.guncellemeGerekiyor.length > 0) this.guncelle({ guncellemeGerekiyor: true })
       const projeler = new Set(g.gonderilenler.map((k) => k.hedef.split('/')).filter((p) => p.length === 2 && p[0] === 'projeler').map((p) => p[1]))
       for (const kimlik of [...projeler].sort()) await ozetiYenile(this.o, kimlik)
     } catch (e) {
-      this.yerelDiskYazilamadi((e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata')
+      this.gonderimHatasi = (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
     }
+    this.yerelDiskDurumunuGuncelle()
   }
 
-  // Kayıt bekleyen\ klasörüne de yazılamadı (yerel disk).
-  yerelDiskYazilamadi(kod: string): void {
-    this.yerelHataSayisi++
-    this.guncelle({ yerelDiskHatasi: kod })
+  // Kayıt bellekte bekliyor (ne bekleyen\ klasörüne ne ağa yazılabildi).
+  kayitBellekte(kod: string): void {
+    this.bellekHatasi = kod
+    this.yerelDiskDurumunuGuncelle()
+  }
+
+  // Kayıt hiçbir yere saklanamadı (beklenmeyen hata); sonraki başarılı kayıtta kalkar.
+  kayitSaklanamadi(kod: string): void {
+    this.kayitHatasi = kod
+    this.yerelDiskDurumunuGuncelle()
+  }
+
+  // Kayıt ağa ya da bekleyen\ klasörüne yazıldı.
+  kayitYazildi(): void {
+    this.kayitHatasi = null
+    this.yerelDiskDurumunuGuncelle()
   }
 
   // Kaydetme daha yeni şemalı bölüm yüzünden yapılmadı (D10).

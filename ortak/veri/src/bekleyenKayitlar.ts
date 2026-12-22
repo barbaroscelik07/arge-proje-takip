@@ -234,7 +234,11 @@ async function listeyiYaz(bekleyenKlasoru: string, liste: BellektekiKayit[], aya
 }
 
 // Bellekteki kayıtları eklenme sırasıyla bekleyen\ klasörüne yazar; ilk hatada durur ve hata kodunu döndürür (hepsi
-// yazıldıysa null).
+// yazıldıysa ya da bellek boşsa null). MIM-44: Program bellekte kayıt varken her düzenli denetimde (ağ olmasa da) çağırır.
+export function bellektekileriKlasoreYaz(bekleyenKlasoru: string, ayar: Pick<BekleyenAyarlari, 'yerelYazici'> = {}): Promise<string | null> {
+  return bellektekileriYaz(bekleyenKlasoru, ayar)
+}
+
 function bellektekileriYaz(bekleyenKlasoru: string, ayar: BekleyenAyarlari): Promise<string | null> {
   const k = resolve(bekleyenKlasoru)
   return bellekIsi(k, async () => {
@@ -280,7 +284,7 @@ function dayanakCevir(hedef: string, dayanak: string[], eslesmeler: Map<string, 
 // Kaydı ağa yazar; ağa yazma bir dosya sistemi hatasıyla başarısız olursa bekleyen\ klasörüne yazar. Dayanağı ağa
 // geçmiş bir bekleyen kaydın eski adıysa ağdaki adla yazılır; dayanağı hâlâ bekliyorsa kayıt ağa yazılmaz, bekler.
 // F2-23a: bekleyen\ klasörüne de yazılamazsa kayıt bellekte bekler ve "bellekte" döner (yeniden denenir). bekleyen\
-// klasörü okunamazsa (bekleyen listesi ya da eşleşmeler) hata fırlatılır; kayıt hiçbir yerde saklanmadı.
+// klasörü okunamazsa da kayıt bekletilir (MIM-44). Yalnızca beklenmeyen (kodsuz) hatalar fırlatılır.
 export async function kayitYazVeyaBeklet(kok: string, hedef: string, kayit: Kayit, bekleyenKlasoru: string, ayar: BekleyenAyarlari = {}): Promise<KayitYazmaSonucu> {
   const parcalar = hedefParcalari(hedef)
   kayitMetni(kayit) // biçim geçersizse burada hata verir; bekletilmez
@@ -297,10 +301,20 @@ export async function kayitYazVeyaBeklet(kok: string, hedef: string, kayit: Kayi
   // eski ad ya bekleyen listesinde ya da eşleşmelerde görülür; kayıt ağda bulunmayan bir ada dayanarak yazılmaz.
   // F2-23a: Okuma sırası bellek → bekleyen listesi → eşleşmeler. Bir kayıt bellekten çıkmadan önce klasöre, klasörden
   // silinmeden önce eşleşmesi yazıldığı için geçiş aradaki herhangi bir anda olursa da ad üçünden birinde görülür.
+  // MIM-44: bekleyen\ klasörü okunamazsa (ör. yerel disk) dayanağın durumu bilinemez; kayıt ağa yazılmaz, bekletilir
+  // (klasöre de yazılamazsa bellekte bekler). Dayanak gönderimde eşleşmeye göre çevrilir.
   const bellektekiler = bellektekiBekleyenler(bekleyenKlasoru)
-  const bekleyenAdlar = new Set((await bekleyenleriListele(bekleyenKlasoru)).bekleyenler.map((b) => anahtar(b.hedef, b.ad)))
+  let bekleyenAdlar: Set<string>
+  let eslesmeler: Map<string, string>
+  try {
+    bekleyenAdlar = new Set((await bekleyenleriListele(bekleyenKlasoru)).bekleyenler.map((b) => anahtar(b.hedef, b.ad)))
+    eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru)
+  } catch (e) {
+    const kod = hataKodu(e)
+    if (kod === undefined) throw e
+    return beklet(bekleyenKlasoru, hedef, kayit, ayar, kod)
+  }
   for (const b of bellektekiler) bekleyenAdlar.add(anahtar(b.hedef, b.ad))
-  const eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru)
   const c = dayanakCevir(hedef, kayit.dayanak, eslesmeler, bekleyenAdlar)
   const yazilacak: Kayit = { ...kayit, dayanak: c.dayanak }
   if (c.bekliyor) return beklet(bekleyenKlasoru, hedef, yazilacak, ayar, 'DAYANAK_BEKLIYOR')

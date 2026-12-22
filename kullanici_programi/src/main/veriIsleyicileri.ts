@@ -179,7 +179,9 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     },
     kaydet: async (istek: KaydetIstegi) => {
       const s = await kaydet(o, istek)
-      if (s.durum === 'kaydedilemedi' || s.durum === 'bellekte') izleyici?.yerelDiskYazilamadi(s.hata) // F2-23a: bellekte bekliyor
+      if (s.durum === 'bellekte') izleyici?.kayitBellekte(s.hata) // F2-23a: bellekte bekliyor
+      if (s.durum === 'kaydedilemedi') izleyici?.kayitSaklanamadi(s.hata)
+      if (s.durum === 'yazıldı' || s.durum === 'bekliyor') izleyici?.kayitYazildi()
       if (s.durum === 'güncelleme gerekiyor') izleyici?.guncellemeGerekiyorGoruldu()
       return s
     },
