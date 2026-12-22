@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 12:35 (Mimar, DEN-112 sapması; Barbaros onayladı)
+
+- F2-P9 ikinci RET (Ret 2). F2-24: Ekran her değişiklik isteğinde, değişiklikten önce gösterdiği değeri de gönderir; program farkı buna göre hesaplar (A0 → A1 → A0 ve satır ekle → sil sessizce kaybolmaz). Kapanış başladıktan sonra süren eski kayıt daha yeni değişikliğin üstüne eklenmez. Bitti koşuluna testleri eklendi.
+- F2-25: Birleştirme kayıtlarının iki dayanağı da izlenir; "Sizin değeriniz" otomatik birleşmeden sonra da doğru gösterilir.
+- Düzeltmeler aynı PR'da (#79); ret sayısı 2 olarak kalır.
+
 ## 22.12.2026 12:16 (Mimar, DEN-111 üzerine; Barbaros onayladı)
 
 - "Sizin değeriniz" etiketi yalnızca sorulan alanın o değerini bu bilgisayar yazdıysa kullanılır; dalda bu bilgisayarın başka bir kaydı olması yetmez, o durumda tarafsız etiketler kullanılır (BT-029'un uygulanışı; Baş tasarımcıya bilgi verildi). F2-25 metni güncellendi.
