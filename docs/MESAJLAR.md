@@ -9,6 +9,6 @@ Bu numaralar yalnızca ajanların birbirine yazdığı mesajlar içindir. Her ro
 | Koordinatör | KOR | 12 | 14.12.2026 01:41 (rol 14.12.2026'da kaldırıldı) |
 | Kullanıcı programı ajanı | KP | 99 | 22.12.2026 17:48 |
 | Yönetici programı ajanı | YP | 0 | — |
-| Arayüz ajanı | ARY | 8 | 22.12.2026 11:15 |
+| Arayüz ajanı | ARY | 9 | 22.12.2026 17:58 |
 | Raporlama ajanı | RAP | 2 | 14.12.2026 13:34 |
 | Denetleme ajanı | DEN | 118 | 22.12.2026 17:36 |
