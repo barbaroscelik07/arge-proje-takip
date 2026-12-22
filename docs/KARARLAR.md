@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 11:15 (Baş tasarımcı, MIM-45 üzerine)
+
+- Çakışma sorusu: Mimar'ın A+B önerisi kabul edildi. Dalı yazan bilgisayarda "Sizin değeriniz / Diğer değer"; diğer bilgisayarlarda tarafsız ve tarihli "Değer 1 / Değer 2" etiketleriyle yine sorulur. Saat farkı yüzünden "önce/sonra" yazılmaz. Yazılan kayıt adları yalnızca yerelde, özet kopyasıyla aynı yerde tutulur (S5 korunur). Ajanın teknik kararları kabul. Ayrıntı: TASARIM.md "Çakışma sorusunun etiketleri".
+
 ## 22.12.2026 11:00 (Kullanıcı programı ajanının önerisi, PR #77; Denetleme ajanı ekledi)
 
 - `bekleyen\` klasörüne yazılan dosya yeni dosya olarak açılır, içeriği yazılır ve kapatılır; hata olursa oluşan dosya silinir.

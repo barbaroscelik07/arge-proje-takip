@@ -155,3 +155,4 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - (Baş tasarımcı, 21.12.2026) MIM-33 cevaplandı (BT-024): F2-P4b halleri uygun; "Sırala" yerine Yukarı/Aşağı taşı; küçük ayrıntılar kuralı kabul edildi.
 - (Baş tasarımcı, 22.12.2026) MIM-37 cevaplandı (BT-026): birim birim toplam; DMF/CEP ve referans ürün bağları.
 - (Baş tasarımcı, 22.12.2026) MIM-39 cevaplandı (BT-027): Eşleştirilmemiş adım paydada kalır, uyarı yazısı eklenir.
+- (Baş tasarımcı, 22.12.2026) MIM-45 cevaplandı (BT-029): çakışma sorusu etiketleri.

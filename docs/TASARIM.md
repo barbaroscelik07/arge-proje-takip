@@ -530,6 +530,13 @@ v0.0.4 testinde kilit dosyası WebDAV'da işe yaramadı: bir bilgisayar 94 saniy
 6. **Eski kayıtların silinmesi:** Eski kayıtlar, en son kayıttan belirli sayıda geride kalınca silinir. Birleştirilmemiş bir dal ve onun dayanağı, birleştirme yapılmadan silinmez.
 7. **Değişiklikleri bulma:** Program değişme tarihine bakmaz; listede yeni bir dosya adı görülmesine bakar. Açılışta yerel kopya hemen gösterilir, klasör listesi alınır ve yalnızca yeni adlı dosyalar okunur. Liste belirli aralıklarla yenilenir. Yeni bir dosyanın listede ne kadar sürede göründüğü doğrulanmadı; Faz 1'de normal kullanımda görülecek, Barbaros'tan ayrı test istenmez.
 
+### Çakışma sorusunun etiketleri (22.12.2026, MIM-45)
+
+1. Program bu bilgisayarda yazdığı kayıtların adlarını yalnızca bilgisayarda, yerel özet kopyasıyla aynı yerde kalıcı tutar. Ortak klasöre kişi ya da bilgisayar bilgisi yazılmaz.
+2. Dallardan birini bu bilgisayar yazdıysa soru "Sizin değeriniz / Diğer değer" etiketleriyle sorulur.
+3. Dalları bu bilgisayar yazmadıysa (ya da yerel bilgi silindiyse) soru yine sorulur, etiketler tarafsızdır: "Değer 1 · kaydedildi GG.AA.YYYY SS:DD / Değer 2 · kaydedildi GG.AA.YYYY SS:DD". Bilgisayar saatleri farklı olabileceği için "önce / sonra" sözcükleri kullanılmaz.
+4. Soru proje açılınca sorulur. Birden fazla alan varsa pencere alan alan sırayla açılır; birleşik kayıt hepsi seçilince yazılır. "Sonra karar ver" denirse hiçbir şey yazılmaz, soru sonra baştan sorulur. Geçmiş bölümleri ve içeriği aynı olan iki dal sorusuz birleşir.
+
 ### Faz 1 öncesi kararlar (15.12.2026, MIM-15)
 
 1. **Değişiklik geçmişi:** Tek bir `gecmis.jsonl` dosyası kullanılmaz; ekleme de dosyanın tamamını yeniden yazdığı için "üzerine yazılmaz" kuralıyla çelişir. Geçmiş, diğer bölümlerle aynı yöntemle yazılan ayrı bir bölümdür. Dosya zamanla büyümesin diye her proje için yıl başına bir geçmiş bölümü tutulur (`gecmis_2026` gibi). Çakışmada iki listenin birleşimi alınır, kullanıcıya soru sorulmaz. Her kayıtta arkada iki dosya yazılır.
