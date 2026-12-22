@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 06:50 (Baş tasarımcı, MIM-36 üzerine)
+
+- Satır, bölüm ve alan listeleri kalıcı kimlikle birleştirilir; liste sırası tek alan sayılmaz. Eklemeler, taşıma + ekleme/değiştirme kendiliğinden birleşir. Silme + içerik değişikliği sorulur; silme + yalnızca taşıma için silme geçerli olur. Aynı satırların iki farklı sıralanması "Satır sırası iki yerde değiştirildi" metniyle sorulur. Ayrıntı: TASARIM.md "Kayıt kuralları" 6. madde. Yeni F2-P6a adımı Barbaros onayına bağlıdır.
+
 ## 22.12.2026 06:34 (Mimar, DEN-93 üzerine)
 
 - Aynı anda satır/alan ekleme birleştirmesi Baş tasarımcıya soruldu (MIM-36). Yol haritasına plan içi kapı eklendi: karar ve gerekirse veri katmanı adımı tamamlanmadan F2-P12 ve sonrası verilmez. Adım içerikleri değişmedi.

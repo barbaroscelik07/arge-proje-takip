@@ -68,6 +68,14 @@ Projede kullanıcının eklediği başlık, alan ve tablolar, ait oldukları bö
 3. Dosyanın revizyon numarasına bakılır. Dosya okunduğundan beri değişmemişse yazılır. Yazma önce geçici dosyaya yapılır, sonra adı değiştirilir; bu sayede yarım dosya kalmaz.
 4. Dosya bu arada değişmişse alan alan karşılaştırılır. Farklı alanlar değişmişse ikisi birleştirilir. Aynı alan değişmişse kullanıcıya "Sizin değeriniz / Diğer değer" seçimi sorulur; hiçbir veri sessizce ezilmez.
 5. Her kayıtta önceki değer, yeni değer ve tarih geçmişe yazılır. Kişi ya da bilgisayar kimliği yazılmaz.
+6. **Satır ve alan listeleri (22.12.2026, MIM-36):** Tablo satırları, bölümler ve alanlar kalıcı bir kimlikle tutulur; liste sırası "tek alan" sayılmaz.
+   - İki tarafın eklediği satır ya da alanların hepsi kendiliğinden korunur ve eklendikleri yerde kalır. Aynı yere ekleme olduysa ikisi de oraya, ekleme zamanına göre sıralanır. Soru sorulmaz. Satır çoğaltma da ekleme sayılır.
+   - Bir taraf satırı taşırken diğeri satır eklediyse ya da satırın içeriğini değiştirdiyse ikisi birleşir; soru sorulmaz.
+   - Bir taraf satırı sildi, diğeri aynı satırın içeriğini değiştirdiyse kullanıcıya sorulur. Bir taraf sildi, diğeri yalnızca yerini değiştirdiyse silme geçerli olur; soru sorulmaz (içerik kaybı yoktur, silinen satır geçmişte durur).
+   - İki taraf aynı satırları farklı biçimde yeniden sıraladıysa kullanıcıya "Satır sırası iki yerde değiştirildi" metniyle iki sıra yan yana gösterilerek sorulur. Hiçbir satır kaybolmaz.
+   - Bu kural Bilgiler tabloları ve özelleştirme (bölüm/alan), Etkin Madde lotları, Tedarik, görevler, satır çoğaltma ve sürükle-bırak için geçerlidir.
+
+Not: 2. ve 3. maddelerdeki kilit ve ad değiştirme yöntemi geçersizdir; yerine "Kilitsiz kayıt yöntemi (15.12.2026)" geçerlidir.
 
 ![Kayıt ve çakışma akışı](gorseller/kayit_akisi.png)
 
