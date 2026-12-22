@@ -1,4 +1,6 @@
-import type { GuncellemeGerekiyor, KayitYazmaSonucu, YeniProjeSonucu } from '@arge/veri'
+import type { GuncellemeGerekiyor, KayitYazmaSonucu, ProjeOzeti, YeniProjeSonucu } from '@arge/veri'
+
+export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
 
 // F2-02: Ana süreç ile arayüz arasındaki köprü (kanal adları ve türler). Arayüz dosyalara doğrudan erişmez; her şey
 // bu köprüdeki işlevlerle ana süreçte yapılır. Bu dosya arayüz ve preload tarafından da kullanıldığı için yalnızca
@@ -38,12 +40,13 @@ export interface ProgramDurumu {
   bozukDosyaOlanProjeler: string[] // F1-16: açılan projelerde bozuk dosya var
   bekleyenProjeler: string[] // F2-24: ağa yazılamayıp bekleyen kaydı olan projeler ("kaydedilmeyi bekliyor")
   kaydediliyor: boolean // F2-24 (MIM-53): program kapanıyor; ekran düzenlemeye kapalı, "Kaydediliyor…"
+  sonYenileme: string | null // F2-26: özetlerin ağdan son başarılı yenilenmesi (ISO 8601); henüz yenilenmediyse null
 }
 
 // F2-22: Projeler listesinin (genel bakış) bir satırı: projenin özeti (F2-20).
 export interface OzetSatiri {
   kimlik: string
-  ozet: unknown | null // geçerli özet yoksa null
+  ozet: unknown | null // ProjeOzeti; geçerli özet yoksa null. Eski şemalı özette yeni alanlar yoktur
   cakismaVar: boolean
   bozukDosyaVar: boolean
 }

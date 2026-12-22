@@ -130,6 +130,16 @@ describe('özetlerin okunması (F2-22)', () => {
     expect(degisti).toHaveBeenCalledTimes(2)
   })
 
+  it('F2-26: başarılı yenileme bildiriliyor (menüdeki "N sn önce yenilendi"); ağa ulaşılamazsa bildirilmiyor', async () => {
+    const yenilendi = vi.fn()
+    const okuyucu = new OzetOkuyucu(ortam, { yenilendi })
+    await okuyucu.yenile()
+    expect(yenilendi).toHaveBeenCalledTimes(1)
+    renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
+    await okuyucu.yenile()
+    expect(yenilendi).toHaveBeenCalledTimes(1)
+  })
+
   it('Düzenli yenileme varsayılan 15 saniyede bir; durdurulunca duruyor', async () => {
     vi.useFakeTimers()
     const esitle = vi.fn(async () => BOS_ESITLEME)

@@ -10,7 +10,7 @@ import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/prog
 import { izlenenKayit, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { kopruyuKur } from '../../../kullanici_programi/src/main/kurulum'
 import { BAGLANTI_UYARILARI } from '../../../kullanici_programi/src/renderer/src/BaglantiUyarisi'
-import { KAYDEDILIYOR, KAYDEDILMEYI_BEKLIYOR, KayitDurumu } from '../../../kullanici_programi/src/renderer/src/KayitDurumu'
+import { kayitDurumuMetni } from '../../../kullanici_programi/src/renderer/src/kayitDurumu'
 import { Uyarilar } from '../../../kullanici_programi/src/renderer/src/Uyarilar'
 import { duzenlemeAcik, UYARI_METINLERI, uyarilar } from '../../../kullanici_programi/src/renderer/src/uyariKurallari'
 
@@ -23,7 +23,7 @@ function yazilamaz(klasor: string, kapali: boolean): void {
   else chmodSync(klasor, kapali ? 0o555 : 0o755)
 }
 const izneEngelYok = process.platform !== 'win32' && process.getuid?.() === 0
-const SORUNSUZ: ProgramDurumu = { baglanti: 'hazır', bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false }
+const SORUNSUZ: ProgramDurumu = { baglanti: 'hazır', bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false, sonYenileme: null }
 const kimlikler = (d: ProgramDurumu) => uyarilar(d).map((u) => u.kimlik)
 
 describe('uyarılar (F2-23)', () => {
@@ -38,8 +38,10 @@ describe('uyarılar (F2-23)', () => {
     // Ağa ulaşılamıyorsa sistem\ uyarısı ayrıca gösterilmiyor (aynı nedenden)
     expect(kimlikler({ ...SORUNSUZ, baglanti: 'ulaşılamıyor', bakim: 'bilinmiyor' })).toEqual(['baglanti'])
     // Birden çok durum birlikte
-    expect(kimlikler({ baglanti: 'hazır', bakim: 'açık', yerelDiskHatasi: 'EIO', guncellemeGerekiyor: true, bozukDosyaOlanProjeler: ['P-0002'], bekleyenProjeler: [], kaydediliyor: false })).toEqual(['yerel-disk', 'bakim-modu', 'guncelleme-gerekiyor', 'bozuk-dosya'])
-    expect(renderToStaticMarkup(<Uyarilar liste={uyarilar({ ...SORUNSUZ, bakim: 'açık' })} />)).toBe(`<div><div role="alert" data-uyari="bakim-modu">${UYARI_METINLERI['bakim-modu']}</div></div>`)
+    expect(kimlikler({ baglanti: 'hazır', bakim: 'açık', yerelDiskHatasi: 'EIO', guncellemeGerekiyor: true, bozukDosyaOlanProjeler: ['P-0002'], bekleyenProjeler: [], kaydediliyor: false, sonYenileme: null })).toEqual(['yerel-disk', 'bakim-modu', 'guncelleme-gerekiyor', 'bozuk-dosya'])
+    const bakim = renderToStaticMarkup(<Uyarilar liste={uyarilar({ ...SORUNSUZ, bakim: 'açık' })} />)
+    expect(bakim).toMatch(/data-uyari="bakim-modu"><div role="alert"/)
+    expect(bakim).toContain(UYARI_METINLERI['bakim-modu'])
     expect(renderToStaticMarkup(<Uyarilar liste={[]} />)).toBe('')
   })
 
@@ -347,16 +349,20 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
   })
 })
 
-describe('kaydedilmeyi bekliyor (F2-24)', () => {
-  it('bekleyen kaydı olan proje varsa yazı görünüyor, yoksa görünmüyor', () => {
-    expect(renderToStaticMarkup(<KayitDurumu bekleyenProjeler={[]} />)).toBe('')
-    expect(renderToStaticMarkup(<KayitDurumu bekleyenProjeler={['P-0001']} />)).toBe(`<div role="status" data-kayit-durumu="bekliyor">${KAYDEDILMEYI_BEKLIYOR}</div>`)
-    expect(KAYDEDILMEYI_BEKLIYOR).toBe('Kaydedilmeyi bekliyor')
+describe('kayıt satırı (F2-24, F2-26)', () => {
+  const satirlar = [
+    { kimlik: 'P-0001', ad: 'Rupatadin 10 mg Tablet' },
+    { kimlik: 'P-0003', ad: 'Ürün Y' }
+  ]
+  it('bekleyen kaydı olan proje varsa ürün adıyla; özeti olmayan proje numarasıyla; yoksa satır yok', () => {
+    expect(kayitDurumuMetni(null, satirlar)).toBeUndefined()
+    expect(kayitDurumuMetni(SORUNSUZ, satirlar)).toBeUndefined()
+    expect(kayitDurumuMetni({ ...SORUNSUZ, bekleyenProjeler: ['P-0001'] }, satirlar)).toBe('Kaydedilmeyi bekliyor · Rupatadin 10 mg Tablet')
+    expect(kayitDurumuMetni({ ...SORUNSUZ, bekleyenProjeler: ['P-0002', 'P-0003'] }, satirlar)).toBe('Kaydedilmeyi bekliyor · P-0002, Ürün Y')
   })
 
-  it('MIM-53: program kapanırken "Kaydediliyor…" görünüyor ve düzenleme kapalı', () => {
-    expect(renderToStaticMarkup(<KayitDurumu bekleyenProjeler={['P-0001']} kaydediliyor />)).toBe(`<div role="status" data-kayit-durumu="kaydediliyor">${KAYDEDILIYOR}</div>`)
-    expect(KAYDEDILIYOR).toBe('Kaydediliyor…')
+  it('MIM-53: program kapanırken "Kaydediliyor…" ve düzenleme kapalı', () => {
+    expect(kayitDurumuMetni({ ...SORUNSUZ, bekleyenProjeler: ['P-0001'], kaydediliyor: true }, satirlar)).toBe('Kaydediliyor…')
     expect(duzenlemeAcik(SORUNSUZ)).toBe(true)
     expect(duzenlemeAcik({ ...SORUNSUZ, kaydediliyor: true })).toBe(false)
   })
