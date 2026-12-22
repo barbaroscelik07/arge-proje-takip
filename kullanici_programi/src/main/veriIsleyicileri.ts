@@ -36,7 +36,7 @@ import { OtomatikKayit } from './otomatikKayit'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
-import { KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
+import { KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
 
 // F2-21: Köprünün ana süreçteki karşılıkları. Veri katmanının okuma, kayıt, yeni proje ve özet işlevleri burada, ana
 // süreçte çalışır; arayüz yalnızca sonuçları alır. Arayüzden gelen proje kimliği ve bölüm adı denetlenir (yol
@@ -277,10 +277,14 @@ export function istekHatasi(istek: KaydetIstegi): string | null {
 // okunmaz (DEN-110): bölüm yerel kopyadan, dayanak bu oturumun kayıtlarından ve bekleyen kayıtlardan bulunur. Bakım
 // durumu da okunmaz: bakım kuralı yalnızca ortak klasöre yazmayı kapsar; bakım açıkken de değişiklik yerel bekleyen\
 // klasörüne yazılır, gönderim bakım bitince yapılır (F1-22; KARARLAR.md 22.12.2026 12:16).
-// F2-24 (DEN-110): İsteğin dayanağı programın bu bölüme sonradan yazdığı ya da beklettiği kaydın atasıysa (arayüz
-// projeyi yeniden okumadı, okuma bekleyen kaydı göstermedi ya da yeni dosya listede görünmedi) değişiklik o son kaydın
-// üstüne alan alan uygulanır (ustuneBirlestir); böylece eski veri, kullanıcının önceki değişikliğini geri almaz.
-export async function kaydet(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: true } = {}): Promise<KaydetSonucu> {
+// F2-24 (DEN-110, MIM-50): Değişiklik, isteğin "onceki" verisinden (ekranın değişiklikten önce gösterdiği) "veri"ye
+// olan farktır. İsteğin dayanağı programın bu bölüme sonradan yazdığı ya da beklettiği kaydın atasıysa (arayüz projeyi
+// yeniden okumadı, okuma bekleyen kaydı göstermedi ya da yeni dosya listede görünmedi) fark o son kaydın üstüne, değilse
+// dayanak kaydın üstüne alan alan uygulanır (ustuneBirlestir). Böylece eski veri kullanıcının önceki değişikliğini geri
+// almaz; kullanıcının eski değere dönmesi ya da yeni eklediği satırı silmesi de kaybolmaz. "onceki" verilmezse
+// (doğrudan kaydet) fark dayanak kaydın verisine göre hesaplanır.
+// iptal() true dönerse (program kapanmaya başladı; otomatik kayıt) kayıt yazılmadan "bırakıldı" döner (MIM-50).
+export async function kaydet(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: true; iptal?: () => boolean } = {}): Promise<KaydetSonucu> {
   const hata = istekHatasi(istek)
   if (hata !== null) return { durum: 'geçersiz istek', hata }
   const s = ayar.beklet
@@ -298,11 +302,15 @@ export async function kaydet(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?
   }
   let dayanak = istek.dayanak
   let veri = istek.veri
+  const oncekiVar = typeof istek === 'object' && Object.hasOwn(istek, 'onceki')
+  const taban = oncekiVar ? istek.onceki : onceki === null ? {} : onceki.veri // yeni bölümde ortak taban boş
   const son = await devamEdenKendiKaydi(o, istek.kimlik, istek.bolum, istek.dayanak)
   if (son !== undefined) {
-    veri = ustuneBirlestir(onceki === null ? {} : onceki.veri, son.kayit.veri, istek.veri) // yeni bölümde ortak taban boş
+    veri = ustuneBirlestir(taban, son.kayit.veri, istek.veri)
     dayanak = son.ad
     onceki = son.kayit
+  } else if (oncekiVar && onceki !== null) {
+    veri = ustuneBirlestir(taban, onceki.veri, istek.veri)
   }
   const kayit: Kayit = {
     sema: VERI_SEMA_SURUMU,
@@ -314,6 +322,7 @@ export async function kaydet(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?
     degisenAlanlar: onceki === null ? [] : farkliAlanlar(onceki.veri, veri)
   }
   const hedef = `projeler/${istek.kimlik}`
+  if (ayar.iptal?.() === true) return { durum: 'bırakıldı' }
   let sonuc: KaydetSonucu
   try {
     sonuc = ayar.beklet
@@ -349,7 +358,39 @@ export type Isleyici = (...argumanlar: any[]) => Promise<unknown>
 // açılan projenin denetimi özet okuyucusundan (verilmişse).
 // F2-23: Program durumu izleyicisi verilmişse okunan projeler ve kaydedilemeyen kayıtlar ona bildirilir.
 // F2-24: Kaydetme ve kapanışta bekletme; sonuçları izleyiciye bildirilir. Otomatik kayıt bunları kullanır.
-export function izlenenKayit(o: VeriOrtami, izleyici?: ProgramDurumuIzleyici): { kaydet: (istek: KaydetIstegi) => Promise<KaydetSonucu>; beklet: (istek: KaydetIstegi) => Promise<KaydetSonucu> } {
+// F2-24 (MIM-50): Kapanış başladıktan sonra saklanan eski kaydın (eskiAd) üstüne, kapanışta bekletilen daha yeni kaydın
+// (yeniAd) verisi bekletilir: yeni kayıt eskinin üstündeyse bir şey yapılmaz; eskinin atasıysa tek dayanaklı, değilse iki
+// dayanaklı (eski, yeni) bir kayıt. Ağdan bir şey okunmaz. Böylece daha yeni değişiklik kalır, sıra korunur.
+export async function sirayiKoru(o: VeriOrtami, kimlik: string, bolum: string, eskiAd: string, yeniAd: string): Promise<void> {
+  const liste = sonKayitlar.get(sonKayitAnahtari(o, kimlik, bolum)) ?? []
+  const eski = liste.find((x) => x.ad === eskiAd)
+  const yeni = liste.find((x) => x.ad === yeniAd)
+  if (eski === undefined || yeni === undefined) return
+  const eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru(o)).catch(() => new Map<string, string>())
+  if (zincirde(o, kimlik, bolum, yeniAd, eskiAd, eslesmeler)) return
+  const kayit: Kayit = {
+    sema: VERI_SEMA_SURUMU,
+    bolum,
+    n: Math.max(eski.kayit.n, yeni.kayit.n) + 1,
+    dayanak: zincirde(o, kimlik, bolum, eskiAd, yeniAd, eslesmeler) ? [eskiAd] : [eskiAd, yeniAd],
+    tarih: (o.simdi?.() ?? new Date()).toISOString(),
+    veri: yeni.kayit.veri,
+    degisenAlanlar: farkliAlanlar(eski.kayit.veri, yeni.kayit.veri)
+  }
+  const s = await kaydiBeklet(`projeler/${kimlik}`, kayit, bekleyenKlasoru(o), 'KAPANIS')
+  if (s.durum !== 'bekliyor' && s.durum !== 'bellekte') return
+  sonKayitEkle(o, kimlik, s.ad, kayit)
+  await gecmisiKaydet(o, kimlik, gecmisGirisleriUret(s.ad, kayit, eski.kayit.veri), false).catch(() => undefined)
+}
+
+export function izlenenKayit(
+  o: VeriOrtami,
+  izleyici?: ProgramDurumuIzleyici
+): {
+  kaydet: (istek: KaydetIstegi, iptal?: () => boolean) => Promise<KaydetSonucu>
+  beklet: (istek: KaydetIstegi) => Promise<KaydetSonucu>
+  sirayiKoru: (kimlik: string, bolum: string, eskiAd: string, yeniAd: string) => Promise<void>
+} {
   const bildir = (s: KaydetSonucu): KaydetSonucu => {
     if (s.durum === 'bellekte') izleyici?.kayitBellekte(s.hata) // F2-23a: bellekte bekliyor
     if (s.durum === 'kaydedilemedi') izleyici?.kayitSaklanamadi(s.hata)
@@ -358,8 +399,9 @@ export function izlenenKayit(o: VeriOrtami, izleyici?: ProgramDurumuIzleyici): {
     return s
   }
   return {
-    kaydet: async (istek) => bildir(await kaydet(o, istek)),
-    beklet: async (istek) => bildir(await kaydet(o, istek, { beklet: true }))
+    kaydet: async (istek, iptal) => bildir(await kaydet(o, istek, { iptal })),
+    beklet: async (istek) => bildir(await kaydet(o, istek, { beklet: true })),
+    sirayiKoru: (kimlik, bolum, eskiAd, yeniAd) => sirayiKoru(o, kimlik, bolum, eskiAd, yeniAd)
   }
 }
 
@@ -375,7 +417,7 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
       return p
     },
     kaydet: (istek: KaydetIstegi) => kayit.kaydet(istek),
-    degisiklik: async (istek: KaydetIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
+    degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
     cakismalar: (kimlik: string): Promise<CakismaSorusu[]> => cakismalariGetir(o, kimlik), // F2-25
     cakismaYanitla: (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> => cakismaYanitla(o, yanit),
     yeniProje: () => yeniProje(o)

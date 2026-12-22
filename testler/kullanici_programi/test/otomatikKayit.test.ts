@@ -7,7 +7,7 @@ import { kapanistaKaydet, kopruyuKur } from '../../../kullanici_programi/src/mai
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
 import { izlenenKayit, sonKayitlariUnut, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
-import type { KaydetIstegi } from '../../../kullanici_programi/src/kopru'
+import type { DegisiklikIstegi, KaydetIstegi } from '../../../kullanici_programi/src/kopru'
 
 // F2-24: Otomatik kayıt ve geçmiş. Gerçek dosya işlemleriyle, geçici klasörde. Ağın kopması, ağ klasörünün adı geçici
 // olarak değiştirilerek taklit edilir. Gecikmeler testte kısaltılır (gerçekte 2 sn ve 15 sn).
@@ -32,6 +32,9 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
   const agGeldi = (): void => renameSync(`${ortam.agYolu}_x`, ortam.agYolu)
   const otomatik = (izleyici?: ProgramDurumuIzleyici): OtomatikKayit => new OtomatikKayit({ ...izlenenKayit(ortam, izleyici), gecikme: GECIKME, yenidenDeneme: GECIKME })
   const istek = (dayanak: string | null, veri: unknown): KaydetIstegi => ({ kimlik: 'P-0001', bolum: 'tedarik', dayanak, veri })
+  // Otomatik kayıt isteği: ekran değişiklikten önce gösterdiği veriyi de gönderir (MIM-50)
+  const degis = (dayanak: string | null, onceki: unknown, veri: unknown): DegisiklikIstegi => ({ kimlik: 'P-0001', bolum: 'tedarik', dayanak, onceki, veri })
+  const BASLANGIC = { a: 'A0', b: 'B0', c: 'C0' }
   const gecmis = (): Promise<GecmisGirisi[]> => gecmisiOku(klasor, 2026)
   // "a" alanının geçmişi (kurulumdaki başlangıç kaydının girişi hariç)
   const aGecmisi = async (): Promise<GecmisGirisi[]> => (await gecmis()).filter((x) => x.alan === 'a' && x.yeni !== 'A0')
@@ -61,11 +64,11 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
   it('Bitti: art arda üç değişiklik tek kayıt oluyor; geçmişte üç giriş (önceki, yeni değer, tarih)', async () => {
     const oto = otomatik()
     const once = await veriKayitlari()
-    oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+    oto.degisiklik(degis(esas, BASLANGIC, { a: 'A1', b: 'B0', c: 'C0' }))
     await bekle(GECIKME / 4)
-    oto.degisiklik(istek(esas, { a: 'A1', b: 'B1', c: 'C0' }))
+    oto.degisiklik(degis(esas, { a: 'A1', b: 'B0', c: 'C0' }, { a: 'A1', b: 'B1', c: 'C0' }))
     await bekle(GECIKME / 4)
-    oto.degisiklik(istek(esas, { a: 'A1', b: 'B1', c: 'C1' }))
+    oto.degisiklik(degis(esas, { a: 'A1', b: 'B1', c: 'C0' }, { a: 'A1', b: 'B1', c: 'C1' }))
     expect(await veriKayitlari()).toBe(once) // süre dolmadan kaydedilmiyor
     await bitene(oto)
     const s = await bolumuOku(klasor, 'tedarik')
@@ -84,8 +87,10 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
   it('Bitti: üç ayrı değişiklikten sonra geçmişte üç kayıt var, her biri önceki değer, yeni değer ve tarihi taşıyor (zincir)', async () => {
     const oto = otomatik()
     // Arayüz projeyi yeniden okumuyor: her değişiklik ilk okuduğu kayda dayanıyor; kayıtlar zincir oluyor
+    let gosterilen = 'A0'
     for (const deger of ['A1', 'A2', 'A3']) {
-      oto.degisiklik(istek(esas, { a: deger, b: 'B0', c: 'C0' }))
+      oto.degisiklik(degis(esas, { a: gosterilen, b: 'B0', c: 'C0' }, { a: deger, b: 'B0', c: 'C0' }))
+      gosterilen = deger
       await bitene(oto)
     }
     const s = await bolumuOku(klasor, 'tedarik')
@@ -105,8 +110,10 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
     const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
     const oto = otomatik(izleyici)
     agKoptu()
+    let gosterilen = 'A0'
     for (const deger of ['A1', 'A2', 'A3']) {
-      oto.degisiklik(istek(esas, { a: deger, b: 'B0', c: 'C0' }))
+      oto.degisiklik(degis(esas, { a: gosterilen, b: 'B0', c: 'C0' }, { a: deger, b: 'B0', c: 'C0' }))
+      gosterilen = deger
       await bitene(oto)
     }
     const b = (await bekleyenleriListele(bekleyen)).bekleyenler
@@ -135,7 +142,7 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
 
   it('Bitti: kapanışta bellekteki değişiklik bekleyen\\ klasörüne yazılmış (süre dolmadan kapandı)', async () => {
     const oto = otomatik()
-    oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+    oto.degisiklik(degis(esas, BASLANGIC, { a: 'A1', b: 'B0', c: 'C0' }))
     expect(await oto.kapat()).toBe(0)
     const b = (await bekleyenleriListele(bekleyen)).bekleyenler
     expect(b.filter((x) => x.kayit.bolum === 'tedarik').map((x) => x.kayit)).toMatchObject([{ n: 3, dayanak: [esas], veri: { a: 'A1' } }])
@@ -151,7 +158,7 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
     const ipc = new Map<string, (olay: unknown, ...a: unknown[]) => unknown>()
     const kurulum = kopruyuKur({ handle: (k, f) => ipc.set(k, f) }, Promise.resolve({ durum: 'hazır' as const, agYolu: ortam.agYolu, soruldu: false }), ortam.yerelKok, { ozetlerDegisti: () => undefined })
     await kurulum
-    expect(await ipc.get('arge:degisiklik')!({}, istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))).toEqual({ durum: 'alındı' })
+    expect(await ipc.get('arge:degisiklik')!({}, degis(esas, BASLANGIC, { a: 'A1', b: 'B0', c: 'C0' }))).toEqual({ durum: 'alındı' })
     await kapanistaKaydet(kurulum, ortam.yerelKok)
     expect((await bekleyenleriListele(bekleyen)).bekleyenler.filter((x) => x.kayit.bolum === 'tedarik').map((x) => (x.kayit.veri as { a: string }).a)).toEqual(['A1'])
     // Bağlantı ayarı hiç hazırlanmazsa kapanış takılmıyor
@@ -162,10 +169,11 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
 
   it('Geçersiz istek hemen bildiriliyor; kaydedilmiyor', async () => {
     const oto = otomatik()
-    expect(oto.degisiklik({ kimlik: '../x', bolum: 'tedarik', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' })
-    expect(oto.degisiklik({ kimlik: 'P-0001', bolum: 'gecmis_2026', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_BOLUM' })
+    expect(oto.degisiklik({ kimlik: '../x', bolum: 'tedarik', dayanak: null, onceki: {}, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' })
+    expect(oto.degisiklik({ kimlik: 'P-0001', bolum: 'gecmis_2026', dayanak: null, onceki: {}, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_BOLUM' })
+    expect(oto.degisiklik(istek(esas, { a: 'A1' }) as DegisiklikIstegi)).toEqual({ durum: 'geçersiz istek', hata: 'ONCEKI_YOK' }) // MIM-50
     expect(oto.bekleyenDegisiklikVar()).toBe(false)
-    expect(await veriIsleyicileri(ortam).degisiklik!(istek(esas, { a: 'A1' }))).toEqual({ durum: 'alındı' })
+    expect(await veriIsleyicileri(ortam).degisiklik!(degis(esas, BASLANGIC, { a: 'A1' }))).toEqual({ durum: 'alındı' })
   })
 
   it('DEN-108 (1): kayıt ağa yazıldıktan hemen sonra ağ koparsa (proje yeniden okunmadan) sonraki değişiklik bekliyor; ağ gelince doğru zincirle, kayıpsız yazılıyor', async () => {
@@ -178,7 +186,7 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
     const k2 = await kaydet(istek(x, { a: 'A2', b: 'B0', c: 'C0' }))
     expect(k2.durum).toBe('bekliyor')
     const oto = otomatik()
-    oto.degisiklik(istek((k2 as { ad: string }).ad, { a: 'A3', b: 'B0', c: 'C0' }))
+    oto.degisiklik(degis((k2 as { ad: string }).ad, { a: 'A2', b: 'B0', c: 'C0' }, { a: 'A3', b: 'B0', c: 'C0' }))
     await bitene(oto)
     agGeldi()
     await new ProgramDurumuIzleyici(ortam, 'hazır').denetle()
@@ -243,7 +251,7 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
     expect(await kayit.kaydet(istek((k1 as { ad: string }).ad, { a: 'A2', b: 'B0', c: 'C0' }))).toEqual({ durum: 'kaydedilemedi', hata: 'ENOTDIR' })
     expect(izleyici.durum().yerelDiskHatasi).toBe('ENOTDIR')
     const oto = otomatik(izleyici)
-    oto.degisiklik(istek((k1 as { ad: string }).ad, { a: 'A2', b: 'B0', c: 'C0' }))
+    oto.degisiklik(degis((k1 as { ad: string }).ad, { a: 'A1', b: 'B0', c: 'C0' }, { a: 'A2', b: 'B0', c: 'C0' }))
     await bekle(GECIKME * 4)
     expect(oto.bekleyenDegisiklikVar()).toBe(true) // kaybolmadı, yeniden deneniyor
     rmSync(bekleyen)
@@ -271,11 +279,11 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
       const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
       const oto = otomatik(izleyici)
       agKoptu()
-      oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+      oto.degisiklik(degis(esas, BASLANGIC, { a: 'A1', b: 'B0', c: 'C0' }))
       await bitene(oto)
       const p = await oku()
       expect(p.bolumler.tedarik.esas.veri).toEqual({ a: 'A1', b: 'B0', c: 'C0' }) // okuma bekleyen değişikliği gösteriyor
-      oto.degisiklik(istek(p.bolumler.tedarik.esas.ad, { ...p.bolumler.tedarik.esas.veri, b: 'B1' }))
+      oto.degisiklik(degis(p.bolumler.tedarik.esas.ad, p.bolumler.tedarik.esas.veri, { ...p.bolumler.tedarik.esas.veri, b: 'B1' }))
       await bitene(oto)
       agGeldi()
       await izleyici.denetle()
@@ -289,9 +297,9 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
       const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
       const oto = otomatik(izleyici)
       agKoptu()
-      oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+      oto.degisiklik(degis(esas, BASLANGIC, { a: 'A1', b: 'B0', c: 'C0' }))
       await bitene(oto)
-      oto.degisiklik(istek(esas, { a: 'A0', b: 'B1', c: 'C0' })) // ekranda eski değerler vardı
+      oto.degisiklik(degis(esas, BASLANGIC, { a: 'A0', b: 'B1', c: 'C0' })) // ekranda eski değerler vardı
       await bitene(oto)
       agGeldi()
       await izleyici.denetle()
@@ -303,7 +311,7 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
 
     it('aynısı, ağa yeni yazılan dosya klasör listesinde geç görününce (dosya geçici olarak saklandı)', async () => {
       const oto = otomatik()
-      oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+      oto.degisiklik(degis(esas, BASLANGIC, { a: 'A1', b: 'B0', c: 'C0' }))
       await bitene(oto)
       const x = (await bolumuOku(klasor, 'tedarik')).esas!.ad
       expect((await bolumuOku(klasor, 'tedarik')).esas!.kayit.veri).toMatchObject({ a: 'A1' })
@@ -312,7 +320,7 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
       renameSync(join(klasor, x), join(sakli, x)) // yeni dosya listede henüz yok
       const p = await oku()
       expect(p.bolumler.tedarik.esas).toEqual({ ad: x, veri: { a: 'A1', b: 'B0', c: 'C0' } })
-      oto.degisiklik(istek(esas, { a: 'A0', b: 'B1', c: 'C0' })) // eski okumayla
+      oto.degisiklik(degis(esas, BASLANGIC, { a: 'A0', b: 'B1', c: 'C0' })) // eski okumayla
       await bitene(oto)
       renameSync(join(sakli, x), join(klasor, x)) // dosya listede göründü
       const s = await bolumuOku(klasor, 'tedarik')
@@ -326,7 +334,7 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
     const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
     const oto = new OtomatikKayit({ ...izlenenKayit(ortam, izleyici), gecikme: 10_000, yenidenDeneme: 10_000 })
     const sistem = join(ortam.agYolu, 'sistem')
-    oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' })) // henüz kaydedilmedi
+    oto.degisiklik(degis(esas, BASLANGIC, { a: 'A1', b: 'B0', c: 'C0' })) // henüz kaydedilmedi
     const bakim = await kayitYaz(sistem, { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n: 1, dayanak: [], tarih: '2026-12-22T10:00:00.000Z', veri: { acik: true }, degisenAlanlar: [] })
     const agDosyalari = (): string[] => readdirSync(ortam.agYolu, { recursive: true }).map(String).sort()
     const once = agDosyalari()
@@ -346,5 +354,62 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
     expect((await bekleyenleriListele(bekleyen)).bekleyenler).toEqual([])
     expect((await bolumuOku(klasor, 'tedarik')).esas!.kayit.veri).toEqual({ a: 'A1', b: 'B0', c: 'C0' })
     expect((await aGecmisi()).map((x) => [x.onceki, x.yeni])).toEqual([['A0', 'A1']])
+  })
+
+  describe('MIM-50 (1): ekran yeniden okumadan eski değere dönüş ve satır ekle → sil kaybolmuyor', () => {
+    for (const agVar of [true, false]) {
+      const durum = agVar ? 'ağ varken' : 'ağ yokken'
+      const sonra = async (izleyici: ProgramDurumuIzleyici): Promise<void> => {
+        if (!agVar) {
+          agGeldi()
+          await izleyici.denetle()
+        }
+      }
+
+      it(`A0 → A1 (kaydedildi) → A0, ${durum}`, async () => {
+        const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
+        const oto = otomatik(izleyici)
+        if (!agVar) agKoptu()
+        oto.degisiklik(degis(esas, BASLANGIC, { a: 'A1', b: 'B0', c: 'C0' }))
+        await bitene(oto)
+        oto.degisiklik(degis(esas, { a: 'A1', b: 'B0', c: 'C0' }, BASLANGIC)) // kullanıcı eski değere döndü
+        await bitene(oto)
+        await sonra(izleyici)
+        const s = await bolumuOku(klasor, 'tedarik')
+        expect(cakismalariBul(s).dalUclari).toEqual([])
+        expect(s.esas!.kayit.veri).toEqual(BASLANGIC)
+        expect((await gecmis()).filter((x) => x.alan === 'a' && x.yeni !== 'A0' ? false : x.alan === 'a' && x.onceki === 'A1').map((x) => [x.onceki, x.yeni])).toEqual([['A1', 'A0']])
+      })
+
+      it(`satır ekle (kaydedildi) → sil, ${durum}`, async () => {
+        const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
+        const oto = otomatik(izleyici)
+        if (!agVar) agKoptu()
+        const bos = { ...BASLANGIC, satirSirasi: [], satirlar: {} }
+        const satirli = { ...BASLANGIC, satirSirasi: ['r1'], satirlar: { r1: { x: 1 } } }
+        oto.degisiklik(degis(esas, BASLANGIC, bos))
+        await bitene(oto)
+        oto.degisiklik(degis(esas, bos, satirli)) // satır eklendi
+        await bitene(oto)
+        oto.degisiklik(degis(esas, satirli, bos)) // satır silindi
+        await bitene(oto)
+        await sonra(izleyici)
+        const s = await bolumuOku(klasor, 'tedarik')
+        expect(cakismalariBul(s).dalUclari).toEqual([])
+        expect(s.esas!.kayit.veri).toEqual(bos)
+      })
+    }
+  })
+
+  it('MIM-50 (1): bekleyen değişiklikler birleşirken eski değere dönüş korunuyor (süre dolmadan A0 → A1 → A0)', async () => {
+    const oto = otomatik()
+    const once = await veriKayitlari()
+    oto.degisiklik(degis(esas, BASLANGIC, { a: 'A1', b: 'B0', c: 'C0' }))
+    oto.degisiklik(degis(esas, { a: 'A1', b: 'B0', c: 'C0' }, { a: 'A1', b: 'B1', c: 'C0' }))
+    oto.degisiklik(degis(esas, { a: 'A1', b: 'B1', c: 'C0' }, { a: 'A0', b: 'B1', c: 'C0' }))
+    await bitene(oto)
+    const s = await bolumuOku(klasor, 'tedarik')
+    expect(s.kayitlar.size).toBe(once + 1)
+    expect(s.esas!.kayit.veri).toEqual({ a: 'A0', b: 'B1', c: 'C0' })
   })
 })

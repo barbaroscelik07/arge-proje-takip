@@ -71,9 +71,21 @@ export interface KaydetIstegi {
   bolum: string
   dayanak: string | null
   veri: unknown
+  // F2-24 (MIM-50; KARARLAR.md 22.12.2026 12:35): bölümün, değişiklikten hemen önce ekranda gösterilen verisi. Program
+  // değişikliği (fark) buna göre hesaplar: kullanıcının değiştirmediği alanlara dokunulmaz, eski değere dönüş de bir
+  // değişikliktir. Verilmezse dayanak kaydın verisi kullanılır (doğrudan kaydet).
+  onceki?: unknown
 }
 
-export type KaydetSonucu = KayitYazmaSonucu | GuncellemeGerekiyor | { durum: 'geçersiz istek'; hata: string } | { durum: 'kaydedilemedi'; hata: string } // F2-23: kaydedilemedi: bekleyen\ klasörüne de yazılamadı
+// F2-24: Otomatik kayıt isteği; ekran değişiklikten önce gösterdiği veriyi her istekte gönderir.
+export type DegisiklikIstegi = KaydetIstegi & { onceki: unknown }
+
+export type KaydetSonucu =
+  | KayitYazmaSonucu
+  | GuncellemeGerekiyor
+  | { durum: 'geçersiz istek'; hata: string }
+  | { durum: 'kaydedilemedi'; hata: string } // F2-23: kaydedilemedi: bekleyen\ klasörüne de yazılamadı
+  | { durum: 'bırakıldı' } // F2-24 (MIM-50): program kapanmaya başladı; bu eski kayıt yazılmadı (yeni değişiklik bekletildi)
 
 // F2-24: Otomatik kayıt. Arayüz her değişiklikte bölümün yeni verisini ve dayandığı kaydın adını gönderir; kayıt yaklaşık
 // 2 sn sonra ana süreçte yapılır (art arda değişiklikler tek kayıtta toplanır).
@@ -130,7 +142,7 @@ export interface ArgeKopru {
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
   programDurumu: () => Promise<ProgramDurumu> // F2-23
   durumDegisti: (dinleyici: () => void) => () => void // F2-23
-  degisiklik: (istek: KaydetIstegi) => Promise<DegisiklikSonucu> // F2-24: otomatik kayıt
+  degisiklik: (istek: DegisiklikIstegi) => Promise<DegisiklikSonucu> // F2-24: otomatik kayıt
   cakismalar: (kimlik: string) => Promise<CakismaSorusu[]> // F2-25: proje açılınca; otomatik birleştirilebilenler birleştirilir
   cakismaYanitla: (yanit: CakismaYaniti) => Promise<CakismaYanitSonucu> // F2-25: seçimle birleşik kayıt
 }

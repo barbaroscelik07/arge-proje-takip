@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bekleyenleriListele, bolumuOku, klasorYapisiniKur } from '@arge/veri'
+import { isDeepStrictEqual } from 'node:util'
+import { bekleyenleriListele, bolumuOku, cakismalariBul, klasorYapisiniKur } from '@arge/veri'
 import { kapanistaKaydet, type Kurulum } from '../../../kullanici_programi/src/main/kurulum'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
@@ -11,24 +12,25 @@ import { izlenenKayit, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../.
 // F2-24 (DEN-110 (3), D6): Kapanışta değişikliğin yerel klasöre yazılması ağın yanıtını beklemiyor. Ağ klasörü
 // altındaki dosya işlemleri yavaş (kapanış süresinden uzun) yanıt veren bir ağ gibi geciktirilir.
 
-const { yavas } = vi.hoisted(() => ({ yavas: { kok: '', ms: 0 } }))
+const { yavas } = vi.hoisted(() => ({ yavas: { kok: '', ms: 0, yalnizYazma: false } }))
 vi.mock('node:fs/promises', async (orijinal) => {
   const m = await orijinal<typeof import('node:fs/promises')>()
-  const gecik = async (yol: unknown): Promise<void> => {
-    if (yavas.ms > 0 && yavas.kok !== '' && String(yol).startsWith(yavas.kok)) await new Promise((r) => setTimeout(r, yavas.ms))
+  const gecik = async (yol: unknown, yazma: boolean): Promise<void> => {
+    if (yavas.ms > 0 && yavas.kok !== '' && String(yol).startsWith(yavas.kok) && (yazma || !yavas.yalnizYazma)) await new Promise((r) => setTimeout(r, yavas.ms))
   }
   const sar =
-    <A extends unknown[], R>(f: (...a: A) => Promise<R>) =>
+    <A extends unknown[], R>(f: (...a: A) => Promise<R>, yazma = false) =>
     async (...a: A): Promise<R> => {
-      await gecik(a[0])
+      await gecik(a[0], yazma)
       return f(...a)
     }
-  const sarili = { ...m, readdir: sar(m.readdir), readFile: sar(m.readFile), writeFile: sar(m.writeFile), open: sar(m.open), stat: sar(m.stat), mkdir: sar(m.mkdir) }
+  const sarili = { ...m, readdir: sar(m.readdir), readFile: sar(m.readFile), writeFile: sar(m.writeFile, true), open: sar(m.open, true), stat: sar(m.stat), mkdir: sar(m.mkdir, true) }
   return { ...sarili, default: sarili }
 })
 
 const YAVAS_MS = 1500
 const KAPANIS_MS = 400
+const SIRA_MS = 300 // sıra denemesinde ağ işlemlerinin süresi (kapanış süresinden kısa ama kapanış anında sürüyor)
 const bekle = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
 describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
@@ -38,6 +40,7 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
   beforeEach(async () => {
     sonKayitlariUnut()
     yavas.ms = 0
+    yavas.yalnizYazma = false
     tmp = mkdtempSync(join(tmpdir(), 'arge-yavas-'))
     const ag = join(tmp, 'ag')
     mkdirSync(ag)
@@ -50,7 +53,7 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
 
   afterEach(async () => {
     yavas.ms = 0
-    await bekle(YAVAS_MS + 200) // süren ağ işleri bitsin
+    await bekle(YAVAS_MS * 4) // süren ağ işleri bitsin
     rmSync(tmp, { recursive: true, force: true })
   })
 
@@ -62,7 +65,7 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
     const e = (await kayit.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e0, veri: { a: 'A0' } })) as { ad: string }
     const oto = new OtomatikKayit({ ...kayit, gecikme: 10, yenidenDeneme: 10_000 })
     yavas.ms = YAVAS_MS // ağ artık yavaş
-    oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, veri: { a: 'A1' } })
+    oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: { a: 'A0' }, veri: { a: 'A1' } })
     await bekle(50) // otomatik kayıt başladı, ağın yanıtını bekliyor
     const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto } satisfies Kurulum)
     const t0 = Date.now()
@@ -72,4 +75,43 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
     expect(b.filter((x) => x.kayit.bolum === 'tedarik').map((x) => x.kayit)).toMatchObject([{ dayanak: [e.ad], veri: { a: 'A1' } }])
     expect(b.filter((x) => x.kayit.bolum === 'gecmis_2026').map((x) => (x.kayit.veri as { girisler: { alan: string; onceki: unknown; yeni: unknown }[] }).girisler.at(-1))).toMatchObject([{ alan: 'a', onceki: 'A0', yeni: 'A1' }])
   })
+
+  // Kapanışta sıra (MIM-50 (2)): ağda A1 kaydı sürerken A2 yazılıp program kapanınca A2 kalıyor.
+  async function siraDenemesi(yalnizYazma: boolean): Promise<void> {
+    const klasor = join(ortam.agYolu, 'projeler', 'P-0001')
+    const bekleyen = join(ortam.yerelKok, 'bekleyen')
+    const kayit = izlenenKayit(ortam)
+    const e0 = (await bolumuOku(klasor, 'tedarik')).esas!.ad
+    const e = (await kayit.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e0, veri: { a: 'A0' } })) as { ad: string }
+    const oto = new OtomatikKayit({ ...kayit, gecikme: 10, yenidenDeneme: 60_000 })
+    yavas.yalnizYazma = yalnizYazma
+    yavas.ms = SIRA_MS
+    oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: { a: 'A0' }, veri: { a: 'A1' } })
+    await bekle(60) // A1'in ağ kaydı sürüyor
+    oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: { a: 'A1' }, veri: { a: 'A2' } })
+    const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto } satisfies Kurulum)
+    await kapanistaKaydet(kurulum, ortam.yerelKok, KAPANIS_MS)
+    expect((await bekleyenleriListele(bekleyen)).bekleyenler.filter((x) => x.kayit.bolum === 'tedarik').map((x) => x.kayit.veri)).toEqual([{ a: 'A2' }])
+    // Süren A1 kaydı bitsin (program henüz tamamen kapanmadı)
+    for (let i = 0; i < 100 && oto.bekleyenDegisiklikVar(); i++) await bekle(50)
+    await bekle(SIRA_MS * 10)
+    yavas.ms = 0
+    // Program yeniden açıldı: bekleyenler gönderiliyor
+    sonKayitlariUnut()
+    await new ProgramDurumuIzleyici(ortam, 'hazır').denetle()
+    expect((await bekleyenleriListele(bekleyen)).bekleyenler).toEqual([])
+    const s = await bolumuOku(klasor, 'tedarik')
+    expect(cakismalariBul(s).dalUclari).toEqual([])
+    expect(s.esas!.kayit.veri).toEqual({ a: 'A2' }) // A2 kaldı
+  }
+
+  it('MIM-50 (2): ağ okumaları yavaşken A1 kaydı sürüyor, A2 yazılıp program kapanıyor → A2 kalıyor (eski kayıt yazılmıyor)', async () => {
+    await siraDenemesi(false)
+  }, 30_000)
+
+  it('MIM-50 (2): A1 ağa yazılırken (yazma aşamasında) A2 yazılıp program kapanıyor, A1 sonra ağa geçiyor → A2 kalıyor (sıra korunuyor)', async () => {
+    await siraDenemesi(true)
+    const s = await bolumuOku(join(ortam.agYolu, 'projeler', 'P-0001'), 'tedarik')
+    expect([...s.kayitlar.values()].some((o) => isDeepStrictEqual(o.kayit.veri, { a: 'A1' }))).toBe(true) // A1 de ağda (eski kayıt)
+  }, 30_000)
 })
