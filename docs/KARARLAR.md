@@ -2,6 +2,14 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 17:18 (Barbaros; Mimar uyguladı)
+
+- Süreç değerlendirmesi (Barbaros: bugün F2-P8, F2-P8a ve F2-P9'da çok sayıda ret ve uzun bekleme). Mimar'ın iki hatası kabul edildi: F2-24 tek ve küçük bir adım olarak planlandı ve davranış kuralları önceden yazılmadı; sapma düzeltmelerinde kurala aykırı olarak her seferinde yeni Denetleme sohbeti istendi.
+- Önlem 1: RET sonrası yeniden denetim, PR'ı denetleyen mevcut Denetleme sohbetinde yapılır; düzeltme mesajı oraya yapıştırılır, başlatma mesajı konmaz.
+- Önlem 2: Basit paketlerde hafif denetim (testler, liste, tasarım, Bitti; kendi deneme yok, yaklaşık 15 dk); Kritik paketlerde tam denetim.
+- Önlem 3: Mimar kritik adımları ajana vermeden önce adımın altına "durum → beklenen sonuç" kural tablosu yazar.
+- Yazıldığı yerler: `ajanlar/denetleme.md`, dört kodlama ajanı dosyası ("Paketin akışı" 6), `ajanlar/mimar.md`, `docs/DENETIM.md` başlatma mesajı açıklaması.
+
 ## 22.12.2026 16:47 (Barbaros; Mimar uyguladı)
 
 - F2-P9 yedinci RET (Ret 7, DEN-117). F2-24 kapanışı üç adıma sadeleşti: dur (tek kapanış işareti, yeni istek yok), bekle (süren işler biter, en fazla 15 sn), bir kez yaz (kalanlar sırayla `bekleyen\` klasörüne; yeniden sıraya alma yok). Kullanılmayan "doğrudan kaydetme" yolu köprüden kaldırılır.

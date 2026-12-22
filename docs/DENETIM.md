@@ -2,7 +2,7 @@
 
 ## Denetleme ajanı başlatma mesajı
 
-Her PR (paket) için tek bir yeni Denetleme sohbeti açılır. Kodlama ajanı PR'ı açınca bu mesajın tamamını, `#<PR numarası>` alanını doldurarak Denetleme ajanına yazdığı mesajın gövdesine koyar. Barbaros yalnızca o kod bloğunu olduğu gibi yeni bir sohbete yapıştırır. Bu şablonu saklamaz ve PR numarasını kendisi yazmaz. Kodlama ajanının mesajı kaybolursa Barbaros kodlama ajanından (ya da Mimar'dan) mesajı yeniden ister. Bir PR için ikinci bir Denetleme sohbeti açılmaz; bir Denetleme sohbeti de ikinci bir PR için kullanılmaz. Mesajı Mimar yazar.
+Her PR (paket) için tek bir yeni Denetleme sohbeti açılır; RET sonrası yeniden denetim aynı sohbette yapılır, düzeltme mesajı o sohbete yapıştırılır (KARARLAR.md 22.12.2026 17:18). Kodlama ajanı PR'ı açınca bu mesajın tamamını, `#<PR numarası>` alanını doldurarak Denetleme ajanına yazdığı mesajın gövdesine koyar. Barbaros yalnızca o kod bloğunu olduğu gibi yeni bir sohbete yapıştırır. Bu şablonu saklamaz ve PR numarasını kendisi yazmaz. Kodlama ajanının mesajı kaybolursa Barbaros kodlama ajanından (ya da Mimar'dan) mesajı yeniden ister. Bir PR için ikinci bir Denetleme sohbeti açılmaz; bir Denetleme sohbeti de ikinci bir PR için kullanılmaz. Mesajı Mimar yazar.
 
 ```
 Sen ARGE Proje Takip projesinin Denetleme ajanısın. Denetleyeceğin PR (paket): #<PR numarası>

@@ -127,6 +127,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 22.12.2026) Süreç önlemleri yürürlükte (KARARLAR.md 17:18): yeniden denetim aynı Denetleme sohbetinde; Basit paketlerde hafif denetim; kritik adımlardan önce kural tablosu. PR #79'un MIM-55 düzeltmesi, DEN-117'yi yazan mevcut Denetleme sohbetine yapıştırılır.
+
 - (Mimar, 22.12.2026) Denetleme süresi kuralları eklendi (KARARLAR.md 14:35). Şu an süren PR #79 denetimi eski kuralla bitecek; yeni kural sonraki Denetleme sohbetlerinde geçerli.
 
 - (Denetleme, 22.12.2026; DEN-117) F2-P9 yedinci RET (PR #79, Ret 7; sapma işareti). DEN-116'nın üç bulgusu düzeldi, F2-25 uygun. F2-24'te MIM-54 düzeltmesiyle gelen iki bulgu: (1) Doğrudan kaydetme ağı okurken program kapanırsa değişiklik hiçbir yere yazılmıyor (bugün hiçbir ekran bu yolu kullanmıyor). (2) Bakım açıkken kapanışta, süren kaydın "bakım" yanıtı yerel yazma sırasında gelirse eski değere dönüş (A0 → A1 → A0) sessizce kayboluyor; düşük olasılık. Karar Mimar'da; (1) için düzeltme, yolun kaldırılması ya da bilinen sınır.

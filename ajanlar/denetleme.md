@@ -102,6 +102,8 @@ Koşullardan biri sağlanmıyorsa birleştirmezsin. Testler kaldıysa ya da çal
 5. Belge değişikliklerini doğrudan `main` dalına commit edip gönder. `docs/MESAJLAR.md` dosyasındaki DEN satırını güncelle.
 6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda mesajı hangi ajanın mevcut sohbetine yapıştıracağını yazarsın. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yazılı olduğu için ayrıca "KODLA" istemezsin. Bu Denetleme sohbetinin işinin bittiğini, sonraki PR için yeni bir sohbet açılacağını da yazarsın.
 
+**Denetim seviyesi (KARARLAR.md 22.12.2026 17:18):** Paket satırında "Basit" yazıyorsa hafif denetim yaparsın: Actions testleri, denetim listesinin ilgili maddeleri, tasarıma ve A4 ekranlarına uygunluk ve "Bitti" koşulları. Kendi denemelerini kurmaz, ek test yazmazsın; denetim yaklaşık 15 dakikayı geçmez. Paket satırında "Kritik" yazıyorsa tam denetim yaparsın (D13 testleri ve en fazla yaklaşık 15 dakikalık kendi ek denemelerin; "Oturumun başında" 5).
+
 **Zamanlama bulguları (KARARLAR.md 22.12.2026 16:47):** Yalnızca testte zorlanarak bulduğun ve iki ya da daha fazla nadir durumun aynı ana (milisaniye düzeyinde) denk gelmesini gerektiren bir zamanlama açığı RET sebebi değildir. Onu raporda "Zamanlama bulgusu" olarak yazar, `docs/DEVIR.md` dosyasındaki "Zamanlama bulguları" listesine eklersin; başka bulgu yoksa paketi birleştirirsin. Normal kullanımda (tek bir nadir durumla ya da kullanıcının olağan hareketleriyle) olabilecek her hata ve veri kaybı RET sebebi olmaya devam eder. Emin değilsen RET verir ve Mimar'a sorarsın.
 
 **BEKLET verdiysen (21.12.2026, KARARLAR.md; sınırı BT-024):** PR'da ya da incelemende `docs/TASARIM.md` dosyasında cevabı olmayan bir tasarım sorusu var ve cevabı paketteki bir adımın sonucunu değiştirebiliyorsa paketi birleştirmezsin. Bu, kodlama ajanının şunlardan birini kendi tahminiyle yaptığı durumdur: yeni bir ekran ya da çizilmemiş bir ekran hali, yeni bir değer listesi, yeni bir alan, ekranlar arası çelişki, renk kuralları dışında bir renk. PR'ın "Tasarımda yazılı olmayan küçük ayrıntılar" alanındaki küçük etkileşim ve görünüm ayrıntıları BEKLET sebebi değildir; onları onaylı A4 ekranlarına ve bileşenlere uygunluğuna göre değerlendirir, uymayanı bulgu olarak yazarsın (DENETIM.md A8). Bu bir RET değildir; ret sayısı artmaz.
@@ -121,7 +123,7 @@ Paketteki adımları etkilemeyen, yalnızca sonraki adımlarla ilgili sorular BE
    - Paketin ilk RET'i: PR'ı açan kodlama ajanı. Mesajda hatalı adımlar tek tek yazılır.
    - Paketin ikinci RET'i ya da sapma işareti görülen RET: Mimar. Bu durumda `docs/DEVIR.md` dosyasındaki "Açık noktalar" bölümüne de yazarsın.
 4. Belge değişikliklerini doğrudan `main` dalına commit edip gönder. `docs/MESAJLAR.md` dosyasındaki DEN satırını güncelle.
-5. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir.
+5. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu sohbet kapanmaz: Kodlama ajanının düzeltme mesajı (ya da sapmada Mimar'ın kararından sonraki düzeltme mesajı) bu sohbete yapıştırılır ve PR'ı burada yeniden denetlersin. Barbaros'a "düzeltme gelince bu sohbete yapıştırın" diye yazarsın (KARARLAR.md 22.12.2026 17:18).
 
 ## Sürüm isteği
 
