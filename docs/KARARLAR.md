@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 11:11 (Barbaros; Mimar uyguladı)
+
+- F2-25'in metni BT-029'a göre genişletildi (etiket kuralı, yerelde tutulan kayıt adları, dalları yazmamış bilgisayarda tarafsız etiketlerle soru, ajanın teknik kararları).
+- Yeni paket F2-P4d onaylandı (ARY): F2-11f, çakışma penceresinin etiketlerinin programdan verilmesi ve kayıt tarihi satırı. Arayüz ajanına MIM-46 ile doğrudan verildi, F2-P9 ile paralel yürür. F2-25 bu paket birleşmeden kodlanmaz. F2-P4d'yi birleştiren Denetleme ajanı sıradaki paketi vermez.
+
 ## 22.12.2026 11:15 (Baş tasarımcı, MIM-45 üzerine)
 
 - Çakışma sorusu: Mimar'ın A+B önerisi kabul edildi. Dalı yazan bilgisayarda "Sizin değeriniz / Diğer değer"; diğer bilgisayarlarda tarafsız ve tarihli "Değer 1 / Değer 2" etiketleriyle yine sorulur. Saat farkı yüzünden "önce/sonra" yazılmaz. Yazılan kayıt adları yalnızca yerelde, özet kopyasıyla aynı yerde tutulur (S5 korunur). Ajanın teknik kararları kabul. Ayrıntı: TASARIM.md "Çakışma sorusunun etiketleri".
