@@ -1,6 +1,7 @@
 import type { KopruIslevi } from '../kopru'
 import type { BaglantiDurumu } from './baglantiAyari'
 import { OzetOkuyucu, yerelOzetListesi } from './ozetOkuyucu'
+import { ProgramDurumuIzleyici } from './programDurumu'
 import { baglantisizIsleyiciler, kanallariKaydet, veriIsleyicileri, type IpcKaydi, type Isleyici } from './veriIsleyicileri'
 
 // F2-22: Köprü işlevleri program açılırken hemen kaydedilir; bağlantı ayarının hazırlanması (ağ klasörünün denetimi)
@@ -8,18 +9,23 @@ import { baglantisizIsleyiciler, kanallariKaydet, veriIsleyicileri, type IpcKayd
 // bağımsızdır, hemen döner. Ağ yoluna gereken işlevler bağlantı hazır olunca çalışır (o zamana kadar bekler).
 
 // Bağlantı hazır olunca çalışan işlevler.
-const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'kaydet', 'yeniProje', 'projeAcildi']
+const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'kaydet', 'yeniProje', 'projeAcildi', 'programDurumu']
 
 export interface Kurulum {
   okuyucu: OzetOkuyucu | null // ağ yolu varsa özet okuyucusu (başlatılmamış)
+  izleyici: ProgramDurumuIzleyici // F2-23: uyarıların kaynağı olan durumlar
 }
 
-export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yerelKok: string, bildir: { ozetlerDegisti: () => void }): Promise<Kurulum> {
+export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yerelKok: string, bildir: { ozetlerDegisti: () => void; durumDegisti?: () => void }): Promise<Kurulum> {
   const hazir = baglanti.then((b) => {
-    if (!('agYolu' in b)) return { okuyucu: null, isleyiciler: baglantisizIsleyiciler() }
+    if (!('agYolu' in b)) {
+      const izleyici = new ProgramDurumuIzleyici(null, b.durum)
+      return { okuyucu: null, izleyici, isleyiciler: { ...baglantisizIsleyiciler(), programDurumu: async () => izleyici.durum() } }
+    }
     const ortam = { agYolu: b.agYolu, yerelKok }
     const okuyucu = new OzetOkuyucu(ortam, { degisti: bildir.ozetlerDegisti })
-    return { okuyucu, isleyiciler: veriIsleyicileri(ortam, okuyucu) }
+    const izleyici = new ProgramDurumuIzleyici(ortam, b.durum, bildir.durumDegisti)
+    return { okuyucu, izleyici, isleyiciler: veriIsleyicileri(ortam, okuyucu, izleyici) }
   })
   const bekleyen = (ad: KopruIslevi): Isleyici => async (...a) => (await hazir).isleyiciler[ad]!(...a)
   kanallariKaydet(ipc, {
@@ -27,5 +33,5 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     ozetler: () => yerelOzetListesi(yerelKok),
     ...Object.fromEntries(BAGLANTIYI_BEKLEYENLER.map((ad) => [ad, bekleyen(ad)]))
   })
-  return hazir.then(({ okuyucu }) => ({ okuyucu }))
+  return hazir.then(({ okuyucu, izleyici }) => ({ okuyucu, izleyici }))
 }

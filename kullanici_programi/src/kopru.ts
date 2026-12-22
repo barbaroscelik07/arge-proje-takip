@@ -16,14 +16,25 @@ export const KOPRU_KANALLARI = {
   kaydet: 'arge:kaydet',
   yeniProje: 'arge:yeni-proje',
   ozetler: 'arge:ozetler', // F2-22
-  projeAcildi: 'arge:proje-acildi' // F2-22
+  projeAcildi: 'arge:proje-acildi', // F2-22
+  programDurumu: 'arge:program-durumu' // F2-23
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
 // F2-22: Ana süreçten arayüze giden bildirimler.
 export const OLAY_KANALLARI = {
-  ozetlerDegisti: 'arge:ozetler-degisti'
+  ozetlerDegisti: 'arge:ozetler-degisti',
+  durumDegisti: 'arge:durum-degisti' // F2-23
 } as const
+
+// F2-23: Uyarıların kaynağı olan durumlar (ana süreçte izlenir; uyarı metinleri arayüzde: renderer/src/uyariKurallari.ts).
+export interface ProgramDurumu {
+  baglanti: ArayuzBaglantiDurumu // ağ klasörüne ulaşılıyor mu (F2-04; düzenli denetlenir)
+  bakim: 'kapalı' | 'açık' | 'bilinmiyor' // F1-22; bilinmiyor: sistem\ klasörü okunamıyor, hiçbir şey ağa yazılmıyor
+  yerelDiskHatasi: string | null // bekleyen kayıtlar yerel diske yazılamadığı için duruyor (hata kodu)
+  guncellemeGerekiyor: boolean // daha yeni şemalı veri görüldü (F1-13)
+  bozukDosyaOlanProjeler: string[] // F1-16: açılan projelerde bozuk dosya var
+}
 
 // F2-22: Projeler listesinin (genel bakış) bir satırı: projenin özeti (F2-20).
 export interface OzetSatiri {
@@ -58,7 +69,7 @@ export interface KaydetIstegi {
   veri: unknown
 }
 
-export type KaydetSonucu = KayitYazmaSonucu | GuncellemeGerekiyor | { durum: 'geçersiz istek'; hata: string }
+export type KaydetSonucu = KayitYazmaSonucu | GuncellemeGerekiyor | { durum: 'geçersiz istek'; hata: string } | { durum: 'kaydedilemedi'; hata: string } // F2-23: kaydedilemedi: bekleyen\ klasörüne de yazılamadı
 
 export type ArayuzYeniProjeSonucu = YeniProjeSonucu | { durum: 'geçersiz istek'; hata: string }
 
@@ -71,4 +82,6 @@ export interface ArgeKopru {
   ozetler: () => Promise<OzetSatiri[]> // F2-22: yerel kopyadaki özetler (hemen)
   projeAcildi: (kimlik: string) => Promise<void> // F2-22: açılan projenin özeti hemen denetlenir
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
+  programDurumu: () => Promise<ProgramDurumu> // F2-23
+  durumDegisti: (dinleyici: () => void) => () => void // F2-23
 }

@@ -22,6 +22,7 @@ import {
   type Kayit
 } from '@arge/veri'
 import type { OzetOkuyucu } from './ozetOkuyucu'
+import type { ProgramDurumuIzleyici } from './programDurumu'
 import { KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
 
 // F2-21: Köprünün ana süreçteki karşılıkları. Veri katmanının okuma, kayıt, yeni proje ve özet işlevleri burada, ana
@@ -110,7 +111,7 @@ async function dayanakKaydi(o: VeriOrtami, kimlik: string, bolum: string, dayana
   return s?.kayitlar.get(agAdi)?.kayit ?? (await bolumuBul(o, kimlik, bolum))?.kayitlar.get(agAdi)?.kayit ?? null
 }
 
-async function ozetiYenile(o: VeriOrtami, kimlik: string): Promise<void> {
+export async function ozetiYenile(o: VeriOrtami, kimlik: string): Promise<void> {
   try {
     const tanim = await milestoneTanimiOku(o.agYolu)
     await ozetiGuncelle(join(o.agYolu, 'ozetler'), join(o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), { bakimKoku: o.agYolu, tarih: o.simdi?.() })
@@ -140,7 +141,14 @@ export async function kaydet(o: VeriOrtami, istek: KaydetIstegi): Promise<Kaydet
     veri: istek.veri,
     degisenAlanlar: onceki === null ? [] : farkliAlanlar(onceki.veri, istek.veri)
   }
-  const sonuc = await kayitYazVeyaBeklet(o.agYolu, `projeler/${istek.kimlik}`, kayit, bekleyenKlasoru(o), { bakimKoku: o.agYolu })
+  let sonuc: KaydetSonucu
+  try {
+    sonuc = await kayitYazVeyaBeklet(o.agYolu, `projeler/${istek.kimlik}`, kayit, bekleyenKlasoru(o), { bakimKoku: o.agYolu })
+  } catch (e) {
+    const kod = (e as NodeJS.ErrnoException).code
+    if (kod === undefined) throw e
+    return { durum: 'kaydedilemedi', hata: kod } // F2-23: kayıt ne ağa ne bekleyen\ klasörüne yazılabildi
+  }
   if (sonuc.durum === 'yazıldı') await ozetiYenile(o, istek.kimlik)
   return sonuc
 }
@@ -155,11 +163,23 @@ export type Isleyici = (...argumanlar: any[]) => Promise<unknown>
 
 // Köprü işlevlerinin ana süreçteki karşılıkları (baglantiDurumu ana süreçte ayrıca kaydedilir). F2-22: özetler ve
 // açılan projenin denetimi özet okuyucusundan (verilmişse).
-export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu): Partial<Record<KopruIslevi, Isleyici>> {
+// F2-23: Program durumu izleyicisi verilmişse okunan projeler ve kaydedilemeyen kayıtlar ona bildirilir.
+export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici): Partial<Record<KopruIslevi, Isleyici>> {
   return {
     ...(okuyucu === undefined ? {} : { ozetler: () => okuyucu.yereldenListe(), projeAcildi: (kimlik: string) => okuyucu.projeyiDenetle(kimlik) }),
-    projeOku: (kimlik: string) => projeOku(o, kimlik),
-    kaydet: (istek: KaydetIstegi) => kaydet(o, istek),
+    ...(izleyici === undefined ? {} : { programDurumu: async () => izleyici.durum() }),
+    projeOku: async (kimlik: string) => {
+      const p = await projeOku(o, kimlik)
+      izleyici?.projeOkundu(p)
+      return p
+    },
+    kaydet: async (istek: KaydetIstegi) => {
+      const s = await kaydet(o, istek)
+      if (s.durum === 'kaydedilemedi') izleyici?.yerelDiskYazilamadi(s.hata)
+      if (s.durum === 'bekliyor') izleyici?.yerelDiskYazilabildi() // kayıt bekleyen\ klasörüne yazıldı
+      if (s.durum === 'güncelleme gerekiyor') izleyici?.guncellemeGerekiyorGoruldu()
+      return s
+    },
     yeniProje: () => yeniProje(o)
   }
 }

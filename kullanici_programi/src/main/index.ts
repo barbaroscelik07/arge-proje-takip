@@ -3,6 +3,7 @@ import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { OLAY_KANALLARI } from '../kopru'
 import { baglantiAyariniHazirla, YEREL_KOK } from './baglantiAyari'
 import { kopruyuKur } from './kurulum'
+import { OZET_YENILEME_ARALIGI_MS } from './ozetOkuyucu'
 import { pencereAyarlari } from './pencereAyarlari'
 import { yazimDenetiminiKapat } from './yazimDenetimi'
 
@@ -30,11 +31,15 @@ app.whenReady().then(() => {
   // hazırlanması (ağ klasörünün denetimi) beklenmez. Yerel özet listesi hemen gelir; ozetler\ klasörü düzenli
   // yenilenir; açılış denetimi arkada ve sırayla.
   const baglanti = baglantiAyariniHazirla(programKlasoru(), yoluSor)
-  const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, {
-    ozetlerDegisti: () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(OLAY_KANALLARI.ozetlerDegisti))
-  })
+  // F2-23: Uyarıların kaynağı olan durumlar izlenir (açılışta ve düzenli); değişince arayüze bildirilir.
+  const bildir = (kanal: string) => () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(kanal))
+  const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti) })
   pencereAc()
-  void kurulum.then(({ okuyucu }) => okuyucu?.baslat())
+  void kurulum.then(({ okuyucu, izleyici }) => {
+    okuyucu?.baslat()
+    void izleyici.denetle()
+    setInterval(() => void izleyici.denetle(), OZET_YENILEME_ARALIGI_MS)
+  })
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) pencereAc()
   })
