@@ -101,3 +101,4 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - (Baş tasarımcı, 21.12.2026) MIM-29 cevaplandı (BT-022): proje durumları, öncelik, kenar menü rengi; kapalı menü yapılmaz. F2-P7 ve F2-P10 verilebilir.
 - (Baş tasarımcı, 21.12.2026) MIM-31 cevaplandı (BT-023): F2-P4 halleri uygun; sipariş durumu açılır liste, satır altı panel yok.
 - (Baş tasarımcı, 21.12.2026) MIM-33 cevaplandı (BT-024): F2-P4b halleri uygun; "Sırala" yerine Yukarı/Aşağı taşı; küçük ayrıntılar kuralı kabul edildi.
+- (Baş tasarımcı, 22.12.2026) MIM-37 cevaplandı (BT-026): birim birim toplam; DMF/CEP ve referans ürün bağları.

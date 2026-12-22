@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 07:10 (Baş tasarımcı, MIM-37 üzerine)
+
+- Menşei kartındaki "Toplam gelen" birimler dönüştürülmeden birim birim toplanır ("15 kg + 500 g"). PR #73 değişmeden birleşebilir.
+- Menşei kartı ile DMF / CEP satırı arasında üretici seçimiyle kurulan bağ vardır; bağ yoksa "DMF/CEP: girilmedi".
+- Tedarik'teki referans ürün siparişi, Referans Ürün bölümündeki bir ürüne seçimle bağlanır; listede yoksa "+ Yeni referans ürün" ile o bölüme eklenir.
+
 ## 22.12.2026 07:04 (Mimar, BT-025 ve DEN-94 üzerine)
 
 - Bileşik değerler birleştirmede tek alandır (DEN-94 2. soru; teknik karar, TASARIM.md'deki alan türüne uyar): "sayı+birim" alanının sayısı ve birimi; sipariş durumunun metni ve "elle girildi" işareti. İki taraf aynı bileşik değeri farklı değiştirirse kullanıcıya sorulur; kimsenin girmediği bir karışım oluşmaz. F2-P6a'ya alındı.

@@ -181,14 +181,14 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Bilgiler / Etkin Madde / Ted
 - Her bölümün başlığında "+" (alan ya da satır ekle) ve "⋯" (Yeniden adlandır, Yukarı taşı, Aşağı taşı, Sil) düğmeleri vardır. Sıra sürükleyerek de değiştirilebilir; "Yukarı/Aşağı taşı" klavyeyle kullanım içindir (21.12.2026, MIM-33). Kullanıcının eklediği alanlarda "Bu projeye özel" etiketi görünür. "+ Bölüm ekle" ile yeni bölüm açılır.
 - Bu sekmedeki bölümler: Genel Proje Bilgileri; Proje Sorumluları; Referans Ürün Bilgileri; Patent Bilgileri; DMF / CEP Bilgileri; GRLS ve Alternatif Kaynaklar; Formülasyon ve Üretim; Proje Durumu ve Açıklamalar. Etkin madde ve API menşei/lot bilgileri Etkin Madde sekmesinde, malzeme siparişleri Tedarik sekmesinde, dosyalar Dokümanlar sekmesindedir.
 - **Proje Sorumluları:** Formülasyon sorumlusu, Analitik sorumlusu, Analist. "Proje sorumlusu" alanı yoktur.
-- **Referans Ürün:** Ürünün kendi bilgileri (ad, doz/form, açıklama) burada girilir. Sipariş bilgileri Tedarik sekmesinde girilir; sipariş durumu burada okunarak gösterilir.
+- **Referans Ürün:** Ürünün kendi bilgileri (ad, doz/form, açıklama) burada girilir. Sipariş bilgileri Tedarik sekmesinde girilir; sipariş durumu burada okunarak gösterilir. Tedarik'te kategori "Referans ürün" seçilince bu bölümdeki ürünlerden biri seçilir (bağ); listede yoksa aynı yerden "+ Yeni referans ürün" ile bu bölüme eklenir (22.12.2026, MIM-37).
 - **GRLS ve Alternatif Kaynaklar:** Henüz çalışılmayan alternatif API üreticileri. Sütunlar: API üreticisi, Menşei, İlgili ürün, Kaynak (ör. GRLS, üretici teklifi, literatür), Durum / açıklama.
 - **DMF / CEP:** Üretici başına bir satır. Sütunlar: Üretici, DMF (Var/Yok, belge/versiyon no), CEP (Var/Yok, belge no), Geliş tarihi, Değerlendirme.
 - **Proje Durumu ve Açıklamalar:** İki ayrı serbest metin kutusu: **Formülasyon** ve **Analitik**. Her kutunun kendi son güncelleme tarihi ve "Önceki açıklamalar" geçmişi vardır. Raporda güncel açıklamalar yer alır.
 
 **Etkin Madde sekmesi**
 - Her etkin madde için bir kart: API adı, API formu (tuz/hidrat/polimorf), BCS sınıfı, hedef PSD (D10/D50/D90, µm).
-- Altında her üretici (menşei) için bir kart. Kart başlığında üretici, ülke, toplam gelen miktar ve iki etiket görünür: "DMF: Var/Yok · versiyon · değerlendirme" ve "CEP: Var/Yok · belge no". Etiketler Bilgiler › DMF / CEP tablosundan okunur, yeniden girilmez.
+- Altında her üretici (menşei) için bir kart. Kart başlığında üretici, ülke, toplam gelen miktar ve iki etiket görünür: "DMF: Var/Yok · versiyon · değerlendirme" ve "CEP: Var/Yok · belge no". Etiketler Bilgiler › DMF / CEP tablosundan okunur, yeniden girilmez. Menşei kartı DMF / CEP tablosundaki satıra adla değil, kartta o tablodan üretici seçilerek kurulan bir bağla bağlanır; bağlı satır yoksa etiket "DMF/CEP: girilmedi" olarak görünür (22.12.2026, MIM-37). Kart başlığındaki "Toplam gelen" birimler dönüştürülmeden birim birim toplanır (ör. "15 kg + 500 g").
 - **Etkin madde siparişleri ve lotları yalnızca bu sekmede girilir.** Sipariş verilince satır açılır; malzeme gelince aynı satıra lot, geliş tarihi, SKT ve PSD yazılır. Sütunlar: Lot, Durum, Sipariş / gelen miktar, Sipariş tarihi, Tahmini geliş, Geliş tarihi, SKT, D10, D50, D90, Kalite değerlendirmesi.
 
 **Tedarik sekmesi**
