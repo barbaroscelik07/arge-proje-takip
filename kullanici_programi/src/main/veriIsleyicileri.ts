@@ -333,14 +333,6 @@ async function gecmisiAgaYaz(o: VeriOrtami, kimlik: string, girisler: GecmisGiri
   }
 }
 
-// F2-24: Kaydın geçmiş girişlerini (değişen her alanın önceki ve yeni değeri, tarih; kişi ya da bilgisayar kimliği yok)
-// projenin gecmis_<yıl> bölümüne yazar: ağa ya da bekletilerek (KARARLAR.md 22.12.2026 10:05). Çakışma birleştirmeleri
-// (cakismalar.ts) kullanır.
-export async function gecmisiKaydet(o: VeriOrtami, kimlik: string, girisler: GecmisGirisi[], agaYaz: boolean): Promise<void> {
-  if (agaYaz) await gecmisiAgaYaz(o, kimlik, girisler)
-  else await gecmisiBeklet(o, kimlik, girisler, o.simdi?.() ?? new Date())
-}
-
 export async function ozetiYenile(o: VeriOrtami, kimlik: string): Promise<void> {
   try {
     const tanim = await milestoneTanimiOku(o.agYolu)

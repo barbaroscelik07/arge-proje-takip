@@ -3,24 +3,27 @@ import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import {
   atalar,
+  bekleyenleriListele,
+  bellektekiBekleyenler,
+  birlestirmeyiHazirla,
   bolumAdlari,
   bolumuYereldenOku,
   cakismalariBul,
   gecmisBolumunuBirlestir,
   gecmisGirisleriUret,
+  kayitAdiUret,
   ortakDayanak,
-  otomatikBirlestir,
   PROJE_BOLUMLERI,
   projeNumarasi,
-  secimleBirlestir,
   semaDenetimi,
   type AyniAlanCakismasi,
-  type BirlestirmeSonucu,
-  type BolumOkumaSonucu
+  type BolumOkumaSonucu,
+  type Kayit,
+  type SecilmeyenDeger
 } from '@arge/veri'
 import type { CakismaSorusu, CakismaYaniti, CakismaYanitSonucu } from '../kopru'
-import { gecmisiKaydet, ozetiYenile, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
-import { yazilanKayitEkle, yazilanKayitlar } from './yazilanKayitlar'
+import { bekleyenKlasoru, kapanisBasladi, merkeziYaz, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
+import { yazilanKayitlar } from './yazilanKayitlar'
 
 // F2-25: Çakışma sorusu (TASARIM.md "Kilitsiz kayıt yöntemi" 5, "Çakışma sorusunun etiketleri"; BT-029).
 // - Proje açılınca (cakismalariGetir) projenin her bölümündeki çakışmalar ele alınır. Geçmiş bölümleri birleşimle,
@@ -35,6 +38,13 @@ import { yazilanKayitEkle, yazilanKayitlar } from './yazilanKayitlar'
 // - Yanıt (cakismaYanitla) her alan için seçimi taşır. Bölüm yeniden okunur; esas ve dal ucu değiştiyse ya da çakışan
 //   alanlar artık aynı değilse hiçbir şey yazılmaz ("soru değişti"). Birleşik kayıt iki dayanak taşır; seçilmeyen
 //   değerler geçmişe yazılır (F1-12). Kullanıcı seçmezse hiçbir şey yazılmaz, iki kayıt da kalır.
+// - MIM-54: Birleşik kayıt (sorusuz ya da seçimle) merkezi yazma işlevinden geçer (veriIsleyicileri.ts → merkeziYaz):
+//   birleşik kayıt ile geçmişi (seçilmeyen değerler dahil) tek birimdir; kapanış kilidi ve kapanışta birebir aynısı
+//   kuralları orada uygulanır. Çakışma yanıtından hemen sonra program kapanırsa seçilmeyen değerin geçmişi kaybolmaz;
+//   birleşik kayıt yazılmadıysa soru bir sonraki açılışta yeniden sorulur. Kapanış başladıysa soru dönmez, sorusuz
+//   birleştirme ve geçmiş bölümü birleştirmesi yapılmaz, yanıt kabul edilmez.
+// - Bölümün bu bilgisayarda bekleyen (henüz ağa gönderilmemiş) kaydı varsa o bölüm için soru sorulmaz ve birleştirme
+//   yapılmaz: çakışma resmi gönderimden sonra tamamlanır (aynı soru iki kez yanıtlanıp iki birleşik kayıt oluşmasın).
 
 const GECMIS_BOLUMU = /^gecmis_\d+$/
 
@@ -76,16 +86,29 @@ function soru(kimlik: string, s: BolumOkumaSonucu, esas: string, dal: string, ca
   }
 }
 
-// Birleşik kayıt yazıldıktan sonra: geçmiş (seçilmeyen değerler dahil) ve özet.
-async function birlestikten(o: VeriOrtami, kimlik: string, s: BolumOkumaSonucu, esas: string, r: Extract<BirlestirmeSonucu, { durum: 'birleştirildi' }>): Promise<void> {
-  await gecmisiKaydet(o, kimlik, gecmisGirisleriUret(r.ad, r.kayit, s.kayitlar.get(esas)!.kayit.veri, r.secilmeyenler), true).catch(() => undefined)
-  await ozetiYenile(o, kimlik)
+// Birleşik kaydı geçmişiyle (seçilmeyen değerler dahil) merkezi yazma işleviyle yazar. bizim: kullanıcının seçimi.
+function birlesigiYaz(o: VeriOrtami, kimlik: string, s: BolumOkumaSonucu, esas: string, kayit: Kayit, secilmeyenler: SecilmeyenDeger[], bizim: boolean) {
+  const ad = kayitAdiUret(kayit.bolum, kayit.n)
+  const girisler = gecmisGirisleriUret(ad, kayit, s.kayitlar.get(esas)!.kayit.veri, secilmeyenler)
+  return merkeziYaz(o, { kimlik, ad, kayit, girisler, yerelKopyaya: kayit.dayanak.every((d) => s.kayitlar.has(d)), bizim })
+}
+
+// Bölümün bu bilgisayarda bekleyen kaydı var mı (bellek ya da bekleyen\ klasörü; okunamazsa var sayılır).
+async function bekleyenKaydiVar(o: VeriOrtami, kimlik: string, bolum: string): Promise<boolean> {
+  const hedef = `projeler/${kimlik}`
+  const bu = (b: { hedef: string; kayit: Kayit; ekler?: { kayit: Kayit }[] }): boolean => b.hedef === hedef && [b, ...(b.ekler ?? [])].some((x) => x.kayit.bolum === bolum)
+  if (bellektekiBekleyenler(bekleyenKlasoru(o)).some(bu)) return true
+  try {
+    return (await bekleyenleriListele(bekleyenKlasoru(o))).bekleyenler.some(bu)
+  } catch {
+    return true
+  }
 }
 
 const klasorler = (o: VeriOrtami, kimlik: string): { ag: string; yerel: string } => ({ ag: join(o.agYolu, 'projeler', kimlik), yerel: join(yerelKopyaKlasoru(o), 'projeler', kimlik) })
 
 export async function cakismalariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSorusu[]> {
-  if (typeof kimlik !== 'string' || projeNumarasi(kimlik) === null) return []
+  if (typeof kimlik !== 'string' || projeNumarasi(kimlik) === null || kapanisBasladi(o)) return []
   const { ag, yerel } = klasorler(o, kimlik)
   let adlar: string[]
   try {
@@ -98,6 +121,8 @@ export async function cakismalariGetir(o: VeriOrtami, kimlik: string): Promise<C
   const sorular: CakismaSorusu[] = []
   for (const bolum of bolumAdlari(adlar)) {
     try {
+      if (kapanisBasladi(o)) return sorular // kapanış başladı: yazılmaz
+      if (await bekleyenKaydiVar(o, kimlik, bolum)) continue
       if (GECMIS_BOLUMU.test(bolum)) {
         await gecmisBolumunuBirlestir(ag, bolum, ayar())
         continue
@@ -110,14 +135,15 @@ export async function cakismalariGetir(o: VeriOrtami, kimlik: string): Promise<C
         const buTur: CakismaSorusu[] = []
         let birlesti = false
         for (const dal of c.dalUclari) {
-          const r = await otomatikBirlestir(ag, s, esas, dal, ayar())
-          if (r.durum === 'birleştirildi') {
-            await birlestikten(o, kimlik, s, esas, r)
+          const h = birlestirmeyiHazirla(s, esas, dal, null, ayar())
+          if (h.durum === 'hazır') {
+            const y = await birlesigiYaz(o, kimlik, s, esas, h.kayit, h.secilmeyenler, false)
+            if (y.durum !== 'yazıldı') return sorular // bakım, kapanış ya da ağ hatası: bu açılışta başka bir şey yazılmaz
             birlesti = true
             break
           }
-          if (r.durum !== 'soru gerekiyor') return sorular // bakım ya da yeni şema: bu açılışta başka bir şey yazılmaz
-          buTur.push(soru(kimlik, s, esas, dal, r.cakismalar, yazilan))
+          if (h.durum !== 'soru gerekiyor') return sorular // yeni şema
+          buTur.push(soru(kimlik, s, esas, dal, h.cakismalar, yazilan))
         }
         if (!birlesti) {
           sorular.push(...buTur)
@@ -135,22 +161,24 @@ export async function cakismaYanitla(o: VeriOrtami, y: CakismaYaniti): Promise<C
   if (typeof y?.kimlik !== 'string' || projeNumarasi(y.kimlik) === null) return { durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' }
   if (!(PROJE_BOLUMLERI as readonly string[]).includes(y.bolum)) return { durum: 'geçersiz istek', hata: 'GECERSIZ_BOLUM' }
   if (typeof y.secimler !== 'object' || y.secimler === null || Object.values(y.secimler).some((v) => v !== 'esas' && v !== 'dal')) return { durum: 'geçersiz istek', hata: 'GECERSIZ_SECIM' }
+  if (kapanisBasladi(o)) return { durum: 'geçersiz istek', hata: 'KAPANIS' } // kapanış kilidi (MIM-54)
   const { ag, yerel } = klasorler(o, y.kimlik)
   try {
     const s = await bolumuYereldenOku(ag, yerel, y.bolum)
     if (s.esas?.ad !== y.esas || !cakismalariBul(s).dalUclari.includes(y.dal)) return { durum: 'soru değişti' }
-    let r: BirlestirmeSonucu
+    let h: ReturnType<typeof birlestirmeyiHazirla>
     try {
-      r = await secimleBirlestir(ag, s, y.esas, y.dal, { ...y.secimler }, { bakimKoku: o.agYolu, tarih: o.simdi?.() ?? new Date() })
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== undefined) throw e
+      h = birlestirmeyiHazirla(s, y.esas, y.dal, { ...y.secimler }, { tarih: o.simdi?.() ?? new Date() })
+    } catch {
       return { durum: 'soru değişti' } // çakışan alanlar seçimlerle aynı değil
     }
-    if (r.durum === 'soru gerekiyor') return { durum: 'soru değişti' }
-    if (r.durum !== 'birleştirildi') return r
-    await yazilanKayitEkle(o.yerelKok, y.kimlik, r.ad) // kullanıcının seçimi: bu bilgisayarın kaydı
-    await birlestikten(o, y.kimlik, s, y.esas, r)
-    return { durum: 'birleştirildi', ad: r.ad }
+    if (h.durum === 'soru gerekiyor') return { durum: 'soru değişti' }
+    if (h.durum !== 'hazır') return h
+    const r = await birlesigiYaz(o, y.kimlik, s, y.esas, h.kayit, h.secilmeyenler, true) // kullanıcının seçimi: bu bilgisayarın kaydı
+    if (r.durum === 'yazıldı' || r.durum === 'bekliyor' || r.durum === 'bellekte') return { durum: 'birleştirildi', ad: r.ad }
+    if (r.durum === 'bakım modu' || r.durum === 'güncelleme gerekiyor') return r
+    if (r.durum === 'kaydedilemedi' || r.durum === 'geçersiz istek') return r
+    return { durum: 'kaydedilemedi', hata: 'bilinmeyen hata' }
   } catch (e) {
     return { durum: 'kaydedilemedi', hata: (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata' }
   }

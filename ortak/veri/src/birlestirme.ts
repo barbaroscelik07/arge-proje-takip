@@ -351,17 +351,15 @@ function alanaYaz(veri: unknown, yol: string[], deger: unknown): unknown {
   return kopya
 }
 
-// Ortak işlem: üç yönlü birleştirir; çakışmalar varsa ve seçim verilmediyse kayıt yazmadan "soru gerekiyor" döner.
-async function birlestirVeYaz(
-  klasor: string,
-  sonuc: BolumOkumaSonucu,
-  esasAd: string,
-  dalAd: string,
-  secimler: Secimler | null,
-  ayar: BirlestirmeAyarlari
-): Promise<BirlestirmeSonucu> {
-  const bakim = await bakimDenetimi(ayar)
-  if (bakim !== null) return bakim
+// F2-25 (MIM-54): Birleştirmeyi hazırlar, yazmaz: birleşik kaydı ve seçilmeyen değerleri döndürür (program kaydı kendi
+// merkezi yazma işleviyle yazar). Çakışma varsa ve seçim verilmediyse "soru gerekiyor"; eksik, fazla ya da geçersiz
+// seçimde hata verir. Bakım denetimi yapılmaz (yazan taraf yapar).
+export type BirlestirmeHazirligi =
+  | { durum: 'hazır'; kayit: Kayit; secilmeyenler: SecilmeyenDeger[] }
+  | { durum: 'soru gerekiyor'; cakismalar: AyniAlanCakismasi[] }
+  | GuncellemeGerekiyor
+
+export function birlestirmeyiHazirla(sonuc: BolumOkumaSonucu, esasAd: string, dalAd: string, secimler: Secimler | null, ayar: Omit<BirlestirmeAyarlari, keyof KayitYazmaAyarlari> = {}): BirlestirmeHazirligi {
   const guncelleme = semaDenetimi(sonuc, ayar.programSemasi)
   if (guncelleme !== null) return guncelleme
   const { adaylar } = ortakDayanak(sonuc, esasAd, dalAd) // ad bölümde yoksa hata verir; aday yoksa ortak değer bilinmez
@@ -400,8 +398,24 @@ async function birlestirVeYaz(
     veri: birlesik,
     degisenAlanlar: farkliAlanlar(esas.veri, birlesik) // esasa göre; dal ucundan gelen değişiklikler
   }
-  const ad = await kayitYaz(klasor, kayit, ayar)
-  return { durum: 'birleştirildi', ad, kayit, secilmeyenler }
+  return { durum: 'hazır', kayit, secilmeyenler }
+}
+
+// Ortak işlem: üç yönlü birleştirir; çakışmalar varsa ve seçim verilmediyse kayıt yazmadan "soru gerekiyor" döner.
+async function birlestirVeYaz(
+  klasor: string,
+  sonuc: BolumOkumaSonucu,
+  esasAd: string,
+  dalAd: string,
+  secimler: Secimler | null,
+  ayar: BirlestirmeAyarlari
+): Promise<BirlestirmeSonucu> {
+  const bakim = await bakimDenetimi(ayar)
+  if (bakim !== null) return bakim
+  const h = birlestirmeyiHazirla(sonuc, esasAd, dalAd, secimler, ayar)
+  if (h.durum !== 'hazır') return h
+  const ad = await kayitYaz(klasor, h.kayit, ayar)
+  return { durum: 'birleştirildi', ad, kayit: h.kayit, secilmeyenler: h.secilmeyenler }
 }
 
 // Esas ile dal ucunu birleştirir. Farklı alanlar değiştiyse birleşik kaydı yazar ve adını döndürür. Aynı alan
