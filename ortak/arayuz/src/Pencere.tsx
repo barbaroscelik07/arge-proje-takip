@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { zamanYaz } from './bicim'
 import { Dugme } from './Dugme'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
@@ -82,13 +83,23 @@ export interface CakismaPenceresiOzellikleri {
   // Değerlerin ekranda görünecek yazıları; boş değer "(boş)" olarak gösterilir.
   sizinDegeriniz: string
   digerDeger: string
+  // İki değerin başlığı (F2-11f), ör. ['Değer 1', 'Değer 2']. Verilmezse "Sizin değeriniz" ve "Diğer değer".
+  etiketler?: readonly [string, string]
+  // Değerlerin kayıt zamanı (ISO 8601); verilen değerin altında "kaydedildi GG.AA.YYYY SS:DD" yazar. null: o değerde yok.
+  kayitZamanlari?: readonly [string | null, string | null]
+  // Alanlar sırayla soruluyorsa kaçıncı alan olduğu, ör. { no: 2, toplam: 3 } → "Alan 2 / 3".
+  sira?: { no: number; toplam: number }
+  // Etiketler değişse de 'sizin' birinci (soldaki), 'diger' ikinci (sağdaki) değerdir.
   onSec: (secim: 'sizin' | 'diger') => void
   // Kullanıcı seçmeden kapattı: hiçbir değer kaybolmaz, soru sonra yeniden sorulur (F2-25).
   onKapat: () => void
 }
 
-export function CakismaPenceresi({ alan, sizinDegeriniz, digerDeger, onSec, onKapat }: CakismaPenceresiOzellikleri) {
-  const secenek = (ad: string, deger: string, secim: 'sizin' | 'diger') => (
+const VARSAYILAN_ETIKETLER = ['Sizin değeriniz', 'Diğer değer'] as const
+
+export function CakismaPenceresi(o: CakismaPenceresiOzellikleri) {
+  const { alan, sizinDegeriniz, digerDeger, etiketler = VARSAYILAN_ETIKETLER, kayitZamanlari, sira, onSec, onKapat } = o
+  const secenek = (ad: string, deger: string, zaman: string | null | undefined, secim: 'sizin' | 'diger') => (
     <button
       type="button"
       onClick={() => onSec(secim)}
@@ -119,17 +130,23 @@ export function CakismaPenceresi({ alan, sizinDegeriniz, digerDeger, onSec, onKa
       >
         {deger === '' ? '(boş)' : deger}
       </span>
+      {zaman && <span style={{ fontSize: YAZI_BOYUTU.kucuk, color: RENKLER.yaziIkincil }}>kaydedildi {zamanYaz(zaman)}</span>}
     </button>
   )
   return (
     <Pencere baslik="Hangi değer kalsın?" onKapat={onKapat}>
+      {sira && (
+        <p style={{ margin: '0 0 6px', fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil }}>
+          Alan {sira.no} / {sira.toplam}
+        </p>
+      )}
       <p style={{ margin: 0 }}>
         <b style={{ fontWeight: YAZI_KALINLIGI.yariKalin }}>{alan}</b> alanı aynı anda iki yerde değiştirildi. Seçmediğiniz değer
         geçmişte kalır.
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 16 }}>
-        {secenek('Sizin değeriniz', sizinDegeriniz, 'sizin')}
-        {secenek('Diğer değer', digerDeger, 'diger')}
+        {secenek(etiketler[0], sizinDegeriniz, kayitZamanlari?.[0], 'sizin')}
+        {secenek(etiketler[1], digerDeger, kayitZamanlari?.[1], 'diger')}
       </div>
       <div style={DUGMELER}>
         <Dugme odaklan onTikla={onKapat}>
