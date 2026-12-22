@@ -1,14 +1,18 @@
+import { bilgiAlaniDegeri } from './bilgiBolumleri'
 import { projeIlerlemesi } from './ilerleme'
 import { milestoneHesabi } from './milestoneHesabi'
 import type { MilestoneTanimi } from './milestoneTanimi'
 import type { ProjeOkumaSonucu } from './projeOkuma'
 import type { OzetUretici } from './projeOzeti'
+import { etkinMaddeleriOku } from './siparis'
 import type { ProjeGorevleriVerisi } from './yeniProje'
 
 // F2-20: Özetin içeriği: Projeler tablosunun sütunları. Ürün adı, farmasötik form, durum, öncelik, Formülasyon ve
 // Analitik sorumlusu ve hedef bitiş genel bölümünden (Bilgiler › Genel Proje Bilgileri ve Proje Sorumluları; F2-12),
 // genel ilerleme F2-18'in, PM ilerlemesi F2-19'un işleviyle hesaplanır. Özet proje verisinden üretilir (F1-19); hangi
 // şemayla üretildiği kaydın "sema" alanındadır (projeOzeti.ts).
+// F2-20a: Analist ve Proje türü de genel bölümünden, etkin madde adları etkin_madde bölümünden (API adı) gelir. Bu
+// dosyadaki içerik değişince OZET_SEMA_SURUMU artar.
 
 export interface OzetIlerlemesi {
   tamamlanan: number
@@ -19,20 +23,24 @@ export interface OzetIlerlemesi {
 export interface ProjeOzeti {
   urun_adi: unknown
   farmasotik_form: unknown
+  etkin_maddeler: string[] // API adları, sekmedeki sırayla; adı yazılmamış etkin madde atlanır
   durum: unknown
   oncelik: unknown
+  proje_turu: unknown
   genel_ilerleme: OzetIlerlemesi
   pm_ilerlemesi: OzetIlerlemesi | null // Milestone tanımı okunamadıysa null
   formulasyon_sorumlusu: unknown
   analitik_sorumlusu: unknown
+  analist: unknown
   hedef_bitis_tarihi: unknown
 }
 
-const nesne = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
-
-// genel verisinde bir Bilgiler alanının değeri (yoksa null).
-function alanDegeri(genel: unknown, bolum: string, alan: string): unknown {
-  return nesne(nesne(nesne(nesne(nesne(genel).bilgiBolumleri)[bolum]).alanlar)[alan]).deger ?? null
+// Etkin Madde sekmesindeki API adları, sekmedeki sırayla (boş ad atlanır).
+export function etkinMaddeAdlari(veri: unknown): string[] {
+  return etkinMaddeleriOku(veri)
+    .map((m) => m.alanListesi.find((a) => a.kimlik === 'api_adi')?.deger)
+    .filter((ad): ad is string => typeof ad === 'string' && ad.trim() !== '')
+    .map((ad) => ad.trim())
 }
 
 export function projeOzetiIcerigi(proje: ProjeOkumaSonucu, milestone: MilestoneTanimi | null): ProjeOzeti {
@@ -42,15 +50,18 @@ export function projeOzetiIcerigi(proje: ProjeOkumaSonucu, milestone: MilestoneT
   // PM ilerlemesi bugünün tarihine bağlı değildir (gecikme işareti özete girmez).
   const pm = milestone === null ? null : milestoneHesabi(milestone, gorevler, '')
   return {
-    urun_adi: alanDegeri(genel, 'genel', 'urun_adi'),
-    farmasotik_form: alanDegeri(genel, 'genel', 'farmasotik_form'),
-    durum: alanDegeri(genel, 'genel', 'durum'),
-    oncelik: alanDegeri(genel, 'genel', 'oncelik'),
+    urun_adi: bilgiAlaniDegeri(genel, 'genel', 'urun_adi'),
+    farmasotik_form: bilgiAlaniDegeri(genel, 'genel', 'farmasotik_form'),
+    etkin_maddeler: etkinMaddeAdlari(proje.bolumler.get('etkin_madde')?.esas?.kayit.veri),
+    durum: bilgiAlaniDegeri(genel, 'genel', 'durum'),
+    oncelik: bilgiAlaniDegeri(genel, 'genel', 'oncelik'),
+    proje_turu: bilgiAlaniDegeri(genel, 'genel', 'proje_turu'),
     genel_ilerleme: { tamamlanan: ilerleme.tamamlanan, uygulanabilir: ilerleme.uygulanabilir, yuzde: ilerleme.yuzde },
     pm_ilerlemesi: pm === null ? null : { tamamlanan: pm.tamamlanan, uygulanabilir: pm.uygulanabilir, yuzde: pm.yuzde },
-    formulasyon_sorumlusu: alanDegeri(genel, 'sorumlular', 'formulasyon_sorumlusu'),
-    analitik_sorumlusu: alanDegeri(genel, 'sorumlular', 'analitik_sorumlusu'),
-    hedef_bitis_tarihi: alanDegeri(genel, 'genel', 'hedef_bitis_tarihi')
+    formulasyon_sorumlusu: bilgiAlaniDegeri(genel, 'sorumlular', 'formulasyon_sorumlusu'),
+    analitik_sorumlusu: bilgiAlaniDegeri(genel, 'sorumlular', 'analitik_sorumlusu'),
+    analist: bilgiAlaniDegeri(genel, 'sorumlular', 'analist'),
+    hedef_bitis_tarihi: bilgiAlaniDegeri(genel, 'genel', 'hedef_bitis_tarihi')
   }
 }
 

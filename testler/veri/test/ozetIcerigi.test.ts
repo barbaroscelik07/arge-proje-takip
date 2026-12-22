@@ -4,12 +4,14 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   bolumuOku,
+  etkinMaddeEkle,
   guncelOzetiOku,
   kayitYaz,
   klasorYapisiniKur,
   milestoneHesabi,
   milestoneTanimiKur,
   milestoneTanimiOku,
+  OZET_SEMA_SURUMU,
   ozetiGuncelle,
   projeIlerlemesi,
   projeOzetiUreticisi,
@@ -48,9 +50,14 @@ describe('özetin içeriği (F2-20)', () => {
     g.farmasotik_form.deger = 'Film tablet'
     g.durum.deger = 'Devam ediyor'
     g.oncelik.deger = 'Öncelik 1'
+    g.proje_turu.deger = 'Jenerik'
     g.hedef_bitis_tarihi.deger = '2027-03-15'
     genel.bilgiBolumleri.sorumlular.alanlar.formulasyon_sorumlusu.deger = 'Kadir Coşkan'
     genel.bilgiBolumleri.sorumlular.alanlar.analitik_sorumlusu.deger = 'Nalan Kandemir'
+    genel.bilgiBolumleri.sorumlular.alanlar.analist.deger = 'Örnek Analist'
+    // İkinci etkin maddenin adı yazılmamış
+    const maddeler = etkinMaddeEkle(etkinMaddeEkle(etkinMaddeEkle(null, { api_adi: 'Rupatadin fumarat' }).veri, {}).veri, { api_adi: 'Montelukast sodyum' }).veri
+    await kayitYaz(klasor, { sema: VERI_SEMA_SURUMU, bolum: 'etkin_madde', n: 2, dayanak: [p.kayitlar.etkin_madde], tarih: '2026-12-22T09:00:00.000Z', veri: maddeler, degisenAlanlar: [] })
     await kayitYaz(klasor, { sema: VERI_SEMA_SURUMU, bolum: 'genel', n: 2, dayanak: [p.kayitlar.genel], tarih: '2026-12-22T09:00:00.000Z', veri: genel, degisenAlanlar: [] })
     gorevler = structuredClone((await bolumuOku(klasor, 'gorevler')).esas!.kayit.veri) as ProjeGorevleriVerisi
     for (const t of Object.values(gorevler.gorevler)) {
@@ -73,12 +80,15 @@ describe('özetin içeriği (F2-20)', () => {
     expect(ozet).toEqual({
       urun_adi: 'Rupatadin 10 mg Tablet',
       farmasotik_form: 'Film tablet',
+      etkin_maddeler: ['Rupatadin fumarat', 'Montelukast sodyum'],
       durum: 'Devam ediyor',
       oncelik: 'Öncelik 1',
+      proje_turu: 'Jenerik',
       genel_ilerleme: { tamamlanan: i.tamamlanan, uygulanabilir: i.uygulanabilir, yuzde: i.yuzde },
       pm_ilerlemesi: { tamamlanan: pm.tamamlanan, uygulanabilir: pm.uygulanabilir, yuzde: pm.yuzde },
       formulasyon_sorumlusu: 'Kadir Coşkan',
       analitik_sorumlusu: 'Nalan Kandemir',
+      analist: 'Örnek Analist',
       hedef_bitis_tarihi: '2027-03-15'
     })
     expect(ozet.genel_ilerleme).toEqual({ tamamlanan: 8, uygulanabilir: 30, yuzde: 27 })
@@ -94,24 +104,27 @@ describe('özetin içeriği (F2-20)', () => {
     expect((s as { ozet: ProjeOzeti }).ozet).toEqual({
       urun_adi: null,
       farmasotik_form: null,
+      etkin_maddeler: [],
       durum: null,
       oncelik: null,
+      proje_turu: null,
       genel_ilerleme: { tamamlanan: 0, uygulanabilir: 32, yuzde: 0 },
       pm_ilerlemesi: { tamamlanan: 0, uygulanabilir: 16, yuzde: 0 },
       formulasyon_sorumlusu: null,
       analitik_sorumlusu: null,
+      analist: null,
       hedef_bitis_tarihi: null
     })
   })
 
   it('Bitti: eski şemayla üretilmiş özet (kaynakları güncel olsa da) yeniden üretiliyor ve yeni şemayı taşıyor', async () => {
     const uretici = projeOzetiUreticisi(tanim)
-    await ozetiGuncelle(ozetler, klasor, 'P-0001', uretici) // şema VERI_SEMA_SURUMU
+    await ozetiGuncelle(ozetler, klasor, 'P-0001', uretici) // şema OZET_SEMA_SURUMU
     expect(ozetDosyalari()).toHaveLength(1)
     // Aynı şemalı program: güncel, yeniden yazılmıyor
     expect(await guncelOzetiOku(ozetler, klasor, 'P-0001', uretici)).toMatchObject({ yenidenUretildi: false, guncel: true })
     // Daha yeni şemalı program: eski özet yeniden üretiliyor
-    const yeni = VERI_SEMA_SURUMU + 1
+    const yeni = OZET_SEMA_SURUMU + 1
     const g = await guncelOzetiOku(ozetler, klasor, 'P-0001', uretici, { programSemasi: yeni })
     expect(g).toMatchObject({ yenidenUretildi: true, guncel: true })
     const s = await bolumuOku(ozetler, 'P-0001')
@@ -121,9 +134,26 @@ describe('özetin içeriği (F2-20)', () => {
     expect(await guncelOzetiOku(ozetler, klasor, 'P-0001', uretici, { programSemasi: yeni })).toMatchObject({ yenidenUretildi: false, guncel: true })
   })
 
+  it('Bitti (F2-20a): önceki sürümün özeti (şema 1, yeni alanlar yok) okununca yeniden üretiliyor; proje kayıtlarının şeması değişmiyor', async () => {
+    const uretici = projeOzetiUreticisi(tanim)
+    const eskiUretici: typeof uretici = (proje) => {
+      const { etkin_maddeler: _e, proje_turu: _t, analist: _a, ...eski } = uretici(proje) as ProjeOzeti
+      return eski
+    }
+    await ozetiGuncelle(ozetler, klasor, 'P-0001', eskiUretici, { programSemasi: 1 })
+    expect((await bolumuOku(ozetler, 'P-0001')).esas!.kayit.sema).toBe(1)
+    const projeDosyalari = readdirSync(klasor).sort()
+    const g = await guncelOzetiOku(ozetler, klasor, 'P-0001', uretici)
+    expect(g).toMatchObject({ yenidenUretildi: true, guncel: true, ozet: { etkin_maddeler: ['Rupatadin fumarat', 'Montelukast sodyum'], proje_turu: 'Jenerik', analist: 'Örnek Analist' } })
+    expect((await bolumuOku(ozetler, 'P-0001')).esas!.kayit.sema).toBe(OZET_SEMA_SURUMU)
+    expect(await guncelOzetiOku(ozetler, klasor, 'P-0001', uretici)).toMatchObject({ yenidenUretildi: false, guncel: true })
+    expect(readdirSync(klasor).sort()).toEqual(projeDosyalari)
+    expect(VERI_SEMA_SURUMU).toBe(1)
+  })
+
   it('Bitti: daha yeni şemayla üretilmiş özete dokunulmuyor (kaynakları güncel değilse de yeniden yazılmıyor)', async () => {
     const uretici = projeOzetiUreticisi(tanim)
-    const yeni = VERI_SEMA_SURUMU + 1
+    const yeni = OZET_SEMA_SURUMU + 1
     await ozetiGuncelle(ozetler, klasor, 'P-0001', uretici, { programSemasi: yeni }) // yeni programın özeti
     const once = ozetDosyalari()
     // Eski program: kaynaklar güncel → olduğu gibi okunuyor, yazılmıyor

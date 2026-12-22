@@ -23,7 +23,7 @@ export const ESKI_KAYIT_SINIRI = 10
 export interface TemizlikAyarlari extends BakimAyari {
   korunacaklar?: string[] // ör. dönüşüm yedeği (F1-15)
   sinir?: number // esastan en fazla kaç revizyon geride kalan kayıt tutulur (varsayılan 10)
-  programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU)
+  programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU); özet bölümlerinde OZET_SEMA_SURUMU verilir (F2-20a)
 }
 
 export interface TemizlikSonucu {
