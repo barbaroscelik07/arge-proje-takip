@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 11:00 (Kullanıcı programı ajanının önerisi, PR #77; Denetleme ajanı ekledi)
+
+- `bekleyen\` klasörüne yazılan dosya yeni dosya olarak açılır, içeriği yazılır ve kapatılır; hata olursa oluşan dosya silinir.
+- Klasöre yazılamayan bekleyen kayıt bellekte bekler (`bellekte` sonucu); her kaydetmede ve gönderimden önce yeniden denenir (düzenli denetimdeki deneme: 10:36 kararı).
+- 0 baytlık dosyaların temizliği, bu programda yazılmakta olan ve son 60 saniyede değişmiş dosyalara dokunmaz.
+
 ## 22.12.2026 10:36 (Mimar, DEN-107 sapması; Barbaros onayladı)
 
 - Yerel disk uyarısının kuralı kökten değişti: Uyarı, bellekte yalnızca bellekte duran (ne `bekleyen\` klasörüne ne ağa yazılabilmiş) bir kayıt olduğu sürece açık kalır; bu kayıtların hepsi gerçekten bir yere yazılınca kalkar. Bellekte kayıt varken her düzenli denetimde, ağ olmasa da, `bekleyen\` klasörüne yazma denenir. Bu kural, F2-23'teki "deneme dosyası tam yazılırsa uyarı kalkar" kuralının (09:18, 09:31) yerine geçer. Sebep: Deneme dosyası gerçek durumu (kaydedilmemiş değişiklik) göstermiyordu; F2-P8'in dört reddi ve F2-P8a'nın ikinci reddi bu ayrışmadan çıktı. Mimar'ın ilk kuralı eksikti.
