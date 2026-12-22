@@ -137,7 +137,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Mimar, 22.12.2026; KP-99) F2-26, F2-27 ve F2-28 ortak bileşenlerde üç ek bekliyor (kenar menüde kayıt satırı, düğmenin kapalı hali, onay penceresinde kapalı onay düğmesi ve ilk odak). Yeni paket önerisi F2-P4e (F2-11g, ARY, Basit) Barbaros onayı bekliyor. F2-12a ve F2-20a sürüyor.
+- (Mimar, 22.12.2026; KP-99 → MIM-58, MIM-59) F2-P4e (F2-11g, ARY) Barbaros onaylı (17:50), F2-12a ve F2-20a ile paralel. F2-26, F2-27 ve F2-28 onu bekliyor. F2-P4e'yi birleştiren Denetleme ajanı sıradaki paketi vermez; Kullanıcı programı ajanına "F2-P4e birleşti" mesajını yazar.
 
 - (Mimar, 22.12.2026; KP-98 → BT-030, BT-031 → MIM-57) F2-P10 cevaplandı ve güncellendi (Barbaros onaylı 17:46); Kullanıcı programı ajanı kodluyor.
 

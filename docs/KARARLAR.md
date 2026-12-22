@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 17:50 (Barbaros; Mimar uyguladı)
+
+- Yeni paket F2-P4e onaylandı (ARY, Basit; KP-99): F2-11g, kenar menüde kayıt satırı, düğmenin kapalı hali, onay penceresinde kapalı onay düğmesi ve ilk odak. Arayüz ajanına MIM-58 ile doğrudan verildi; F2-12a ve F2-20a ile paralel yürür. F2-26, F2-27 ve F2-28 bu paket birleşmeden kodlanmaz. F2-P4e'yi birleştiren Denetleme ajanı sıradaki paketi vermez; Kullanıcı programı ajanına "F2-P4e birleşti" mesajını yazar.
+
 ## 22.12.2026 17:46 (Barbaros; Mimar uyguladı)
 
 - F2-P10 güncellendi (KP-98, BT-030, BT-031): yeni adımlar F2-12a ("Proje türü" alanı) ve F2-20a (özete etkin madde, Analist ve Proje türü); F2-26, F2-27 ve F2-28 metni BT-030/BT-031'e göre genişletildi. Mimar kararları: seçilen projenin özeti A4'teki üç blokla, ana süreçte ortak/veri işlevleriyle; "Proje kartını aç" F2-33'e kadar kapalı; filtre paneli onaylı alan bileşenleriyle kurulur (yeni ortak bileşen yok); yeni projenin ürün adı ilk kayda yazılır.
