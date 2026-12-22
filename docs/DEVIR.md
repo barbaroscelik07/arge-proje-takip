@@ -137,6 +137,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 22.12.2026; KP-98 → BT-030, BT-031 → MIM-57) F2-P10 cevaplandı ve güncellendi (Barbaros onaylı 17:46); Kullanıcı programı ajanı kodluyor.
+
 - (Denetleme, 22.12.2026 17:36; DEN-118) F2-P9 birleşti (PR #79); DEN-110 – DEN-117 sapması kapandı. Zamanlama bulgusu yok.
 - (Mimar, 22.12.2026) Süreç önlemleri yürürlükte (KARARLAR.md 17:18): yeniden denetim aynı Denetleme sohbetinde; Basit paketlerde hafif denetim; kritik adımlardan önce kural tablosu. PR #79'un MIM-55 düzeltmesi, DEN-117'yi yazan mevcut Denetleme sohbetine yapıştırılır.
 

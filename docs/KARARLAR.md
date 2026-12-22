@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 17:46 (Barbaros; Mimar uyguladı)
+
+- F2-P10 güncellendi (KP-98, BT-030, BT-031): yeni adımlar F2-12a ("Proje türü" alanı) ve F2-20a (özete etkin madde, Analist ve Proje türü); F2-26, F2-27 ve F2-28 metni BT-030/BT-031'e göre genişletildi. Mimar kararları: seçilen projenin özeti A4'teki üç blokla, ana süreçte ortak/veri işlevleriyle; "Proje kartını aç" F2-33'e kadar kapalı; filtre paneli onaylı alan bileşenleriyle kurulur (yeni ortak bileşen yok); yeni projenin ürün adı ilk kayda yazılır.
+- Faz 3 ve Faz 4 notlarına "Proje türü" eklendi.
+
 ## 22.12.2026 17:50 (Baş tasarımcı, Barbaros'un isteği ve onayıyla)
 
 - Yeni alan "Proje türü": Genel Proje Bilgileri'nde; serbest yazılabilen açılır liste (Pasif, Lansman, Jenerik, Yeni Ürün veya başka). Projeler tablosunda Öncelik'ten sonra renksiz "Tür" sütunu; filtrede "Tür" seçeneği; özete eklenir; Excel aktarımında boş. F2-P10'a eklenecek. Ayrıntı: TASARIM.md "Proje türü".
