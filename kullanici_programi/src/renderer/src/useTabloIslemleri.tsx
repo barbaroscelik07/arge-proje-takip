@@ -12,7 +12,7 @@ import { YazilmayanHucreler, yazilmayanlar, type YazilmayanHucre } from './Yazil
 export interface Islem {
   degisiklikler: ProjeDegisikligi[] // yalnızca değeri gerçekten değişen hücreler (hucreDegisikligi)
   yazilmayan?: YazilmayanHucre[] // baştan yazılamayacağı belli olan değerler
-  onay?: { baslik: string; metin: string } // onay gerekirse penceredeki yazılar
+  onay?: { baslik: string; metin: string; herZaman?: true } // penceredeki yazılar; herZaman: tek proje değişse de sorulur
 }
 
 export const onayGerekir = (degisiklikler: readonly ProjeDegisikligi[]): boolean =>
@@ -35,7 +35,7 @@ export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAci
 
   const baslat = (i: Islem): void => {
     if (i.degisiklikler.length === 0 && (i.yazilmayan ?? []).length === 0) return
-    if (onayGerekir(i.degisiklikler)) setOnaylanacak(i)
+    if (onayGerekir(i.degisiklikler) || (i.onay?.herZaman && i.degisiklikler.length > 0)) setOnaylanacak(i)
     else void uygula(i)
   }
 

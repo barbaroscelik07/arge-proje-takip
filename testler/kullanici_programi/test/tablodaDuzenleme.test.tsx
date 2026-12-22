@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArgeKopru, CakismaSorusu, HucreIstegi, HucreSonucu, OzetSatiri, ProgramDurumu, ProjeOzeti } from '../../../kullanici_programi/src/kopru'
+import { CIFT_TIKLAMA_MS } from '../../../kullanici_programi/src/renderer/src/TopluDegistirme'
 import { Uygulama } from '../../../kullanici_programi/src/renderer/src/Uygulama'
 import { degerOku, panoOku, panoYaz } from '../../../kullanici_programi/src/renderer/src/tabloPanosu'
 import { usttekileriSuz, USTTE_KALMA_MS } from '../../../kullanici_programi/src/renderer/src/tabloAlanlari'
@@ -351,5 +352,85 @@ describe('kopyala ve yapıştır (F2-30)', () => {
     expect(panoOku('a\t')).toEqual([['a', '']])
     const s = { turler: ['Yeni Ürün'], kisiler: ['Işıl Örnek'] }
     expect([degerOku('formulasyon_sorumlusu', 'ışıl örnek', s), degerOku('proje_turu', 'yeni\nürün', s), degerOku('oncelik', '', s), degerOku('durum', '', s), degerOku('hedef_bitis_tarihi', '2027-01-01', s)]).toEqual(['Işıl Örnek', 'Yeni Ürün', null, undefined, undefined])
+  })
+})
+
+const topluSatir = (): HTMLElement | null => screen.queryByRole('region', { name: 'Toplu değiştirme' })
+const topluAcilsin = async (): Promise<HTMLElement> => screen.findByRole('region', { name: 'Toplu değiştirme' }, { timeout: 2000 })
+async function topluSec(alan: string, deger: string): Promise<void> {
+  const satir = topluSatir()!
+  fireEvent.click(within(satir).getByRole('button', { name: new RegExp(`^${alan}`) }))
+  fireEvent.click(within(satir).getByRole('option', { name: deger }))
+  await bosta()
+}
+async function pencerede(dugme: string): Promise<void> {
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: dugme }))
+  await bosta()
+}
+
+describe('toplu değiştirme (F2-31)', () => {
+  it('Satır en az iki proje seçilince açılıyor, tek projeye inince kapanıyor; fare basılıyken ve hemen ardından kaymıyor', async () => {
+    await ac()
+    sec(1, 'Proje')
+    expect(topluSatir()).toBeNull()
+    fireEvent.mouseDown(hucre(1, 'Proje'))
+    fireEvent.mouseEnter(hucre(3, 'Proje'), { buttons: 1 })
+    await act(() => new Promise((r) => setTimeout(r, CIFT_TIKLAMA_MS + 50)))
+    expect(topluSatir()).toBeNull() // seçim sürüyor
+    fireEvent.mouseUp(hucre(3, 'Proje'))
+    expect((await topluAcilsin()).textContent).toContain('3 proje seçili')
+    fireEvent.mouseDown(hucre(4, 'Proje'), { ctrlKey: true })
+    fireEvent.mouseUp(hucre(4, 'Proje'))
+    expect(topluSatir()!.textContent).toContain('4 proje seçili')
+    sec(2, 'Proje')
+    expect(topluSatir()).not.toBeNull() // çift tıklama sürüyor olabilir
+    await waitFor(() => expect(topluSatir()).toBeNull(), { timeout: 2000 })
+  })
+
+  it('Bitti: onaydan önce ve Vazgeç denince değişmiyor; onaydan sonra seçilenlerin hepsi değişiyor; zaten o değerde olan sayılmıyor', async () => {
+    ozetler = [ozet(1), ozet(2, { durum: 'Beklemede' }), ozet(3), ozet(4)]
+    await ac()
+    sec(1, 'Proje', 4, 'Proje')
+    await topluAcilsin()
+    await topluSec('Durum', 'Beklemede')
+    expect(screen.getByRole('dialog').textContent).toContain('3 projenin durumu Beklemede olacak.')
+    expect(hucreleriDegistir).not.toHaveBeenCalled()
+    await pencerede('Vazgeç')
+    expect(hucreleriDegistir).not.toHaveBeenCalled()
+    expect(yazisi(1, 'Durum')).toBe('Devam ediyor')
+    await topluSec('Durum', 'Beklemede')
+    await pencerede('3 projeyi değiştir')
+    expect(yazilanlar()).toEqual([['P-0001', 'durum=Beklemede'], ['P-0003', 'durum=Beklemede'], ['P-0004', 'durum=Beklemede']])
+    expect([1, 2, 3, 4].map((i) => yazisi(i, 'Durum'))).toEqual(Array(4).fill('Beklemede'))
+    expect(within(topluSatir()!).getByRole('button', { name: /^Durum/ }).textContent).toBe('Beklemede') // ortak değer
+    expect(within(topluSatir()!).getByRole('button', { name: /^Öncelik/ }).textContent).toBe('—') // değerler farklı
+  })
+
+  it('Tek proje değişecekse de onay isteniyor; hiçbiri değişmeyecekse pencere yok; öncelik Belirlenmedi yapılabiliyor', async () => {
+    ozetler = [ozet(1, { oncelik: 5 }), ozet(2, { oncelik: null }), { ...ozet(3), ozet: null }]
+    await ac()
+    sec(1, 'Proje', 3, 'Proje')
+    await topluAcilsin()
+    await topluSec('Durum', 'Devam ediyor')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await topluSec('Öncelik', 'Belirlenmedi')
+    expect(screen.getByRole('dialog').textContent).toContain('1 projenin önceliği Belirlenmedi olacak.')
+    await pencerede('1 projeyi değiştir')
+    expect(yazilanlar()).toEqual([['P-0001', 'oncelik=null']])
+    expect(listelenen()).toEqual(['P-0003 · Öncelik · Belirlenmedi (proje okunamadı)'])
+  })
+
+  it('Aramanın gizlediği seçili proje değiştirilmiyor; bakımda satır yok', async () => {
+    await ac()
+    sec(1, 'Proje', 3, 'Proje')
+    await topluAcilsin()
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Ara' }), { target: { value: 'Ürün 2' } })
+    await waitFor(() => expect(topluSatir()).toBeNull(), { timeout: 2000 })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Ara' }), { target: { value: '' } })
+    await topluAcilsin()
+    durum = { ...DURUM, bakim: 'açık' }
+    durumDegisti()
+    await bosta()
+    expect(topluSatir()).toBeNull()
   })
 })

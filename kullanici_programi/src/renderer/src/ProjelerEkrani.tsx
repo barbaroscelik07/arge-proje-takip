@@ -7,6 +7,7 @@ import { ProjelerTablosu } from './ProjelerTablosu'
 import { ProjeOzetPaneli } from './ProjeOzetPaneli'
 import { hucreDegisikligi, sutunAdlari, type ProjeDegisikligi } from './tabloAlanlari'
 import type { YapistirmaPlani } from './tabloPanosu'
+import { TopluDegistirme, useFareBekle } from './TopluDegistirme'
 import { useTabloIslemleri } from './useTabloIslemleri'
 import { YeniProjePenceresi } from './YeniProjePenceresi'
 import { ara, durumKartlari, sirala, type ProjeSatiri } from './projelerListesi'
@@ -17,6 +18,7 @@ import { ara, durumKartlari, sirala, type ProjeSatiri } from './projelerListesi'
 // kapanışta (duzenlemeAcik false) yeni proje açılamaz.
 // F2-29: Tabloda düzenlenen hücre otomatik kaydedilir. Alanı bu arada başkası değiştirdiyse çakışma penceresi açılır;
 // yazılamayan değer tablonun üstünde listelenir. F2-30: Birden çok hücre kopyalanıp yapıştırılabilir (tabloPanosu.ts).
+// F2-31: En az iki proje seçilince durum ve öncelik toplu değiştirilebilir.
 export interface ProjelerEkraniOzellikleri {
   satirlar: readonly ProjeSatiri[]
   duzenlemeAcik: boolean
@@ -33,6 +35,8 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz }: ProjelerEkraniO
   const [yeniProjeAcik, setYeniProjeAcik] = useState(false)
   const gorunen = useMemo(() => sirala(filtrele(ara(satirlar, aranan), filtre), siralama), [satirlar, aranan, filtre, siralama])
   const secilen = secili.length === 1 ? gorunen.find((s) => s.kimlik === secili[0]) : undefined
+  const secilenler = gorunen.filter((s) => secili.includes(s.kimlik)) // arama ve filtrenin gizlediği proje toplu değiştirilmez
+  const topluAcik = useFareBekle(duzenlemeAcik && secilenler.length > 1)
 
   // Seçenekler ekran açılınca ve filtre satırı açıldıkça alınır (kişi listesi Kontrol Paneli'nden değişebilir).
   useEffect(() => {
@@ -73,6 +77,7 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz }: ProjelerEkraniO
         ))}
       </DurumOzeti>
       {uyarilar}
+      {topluAcik && duzenlemeAcik && secilenler.length > 0 && <TopluDegistirme secilen={secilenler} onIslem={baslat} />}
       <ProjelerTablosu satirlar={gorunen} siralama={siralama} onSirala={setSiralama} secili={secili} onSec={setSecili} secenekler={secenekler} onDuzenle={duzenlemeAcik ? hucreDuzenlendi : undefined} onYapistir={duzenlemeAcik ? yapistirildi : undefined} />
       {secilen && <ProjeOzetPaneli satir={secilen} surum={satirlar} />}
       {pencereler}
