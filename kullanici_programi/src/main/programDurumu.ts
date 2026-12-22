@@ -2,6 +2,7 @@ import { agKlasoruneUlasilamiyor } from './baglantiAyari'
 import { bakimDurumu, bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
 import type { ArayuzBaglantiDurumu, ArayuzProje, ProgramDurumu } from '../kopru'
 import { bekleyenKlasoru, ozetiYenile, type VeriOrtami } from './veriIsleyicileri'
+import { yazilanKayitEkle } from './yazilanKayitlar'
 
 // F2-23: Uyarıların kaynağı olan durumları izler (Faz 2 dikkat notları). Ana süreçte tutulur; değişince arayüze
 // bildirilir, arayüz uyarıları gösterir (renderer/src/uyariKurallari.ts).
@@ -89,6 +90,11 @@ export class ProgramDurumuIzleyici {
       const g = await (this.ayar.gonder ?? bekleyenleriGonder)(this.o.agYolu, bekleyen, { bakimKoku: this.o.agYolu, yerelYazici: this.ayar.yerelYazici })
       this.gonderimHatasi = null
       if (g.guncellemeGerekiyor.length > 0) this.guncelle({ guncellemeGerekiyor: true })
+      // F2-25: Gönderilen bekleyen kayıtların ağdaki adları bu bilgisayarın kayıtlarıdır.
+      for (const k of g.gonderilenler) {
+        const p = k.hedef.split('/')
+        if (p.length === 2 && p[0] === 'projeler') await yazilanKayitEkle(this.o.yerelKok, p[1], k.agAdi)
+      }
       const projeler = new Set(g.gonderilenler.map((k) => k.hedef.split('/')).filter((p) => p.length === 2 && p[0] === 'projeler').map((p) => p[1]))
       for (const kimlik of [...projeler].sort()) await ozetiYenile(this.o, kimlik)
     } catch (e) {

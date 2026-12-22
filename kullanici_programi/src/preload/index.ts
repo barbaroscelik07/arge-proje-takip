@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { KOPRU_KANALLARI as K, OLAY_KANALLARI, type ArgeKopru } from '../kopru'
 
-// F2-02: Arayüze açılan köprü. F2-04: bağlantı durumu. F2-21: veri işlevleri. F2-22: özetler ve değişiklik bildirimi. F2-23: program durumu (uyarılar). F2-24: otomatik kayıt. Preload korumalı alanda (sandbox) çalışır;
+// F2-02: Arayüze açılan köprü. F2-04: bağlantı durumu. F2-21: veri işlevleri. F2-22: özetler ve değişiklik bildirimi. F2-23: program durumu (uyarılar). F2-24: otomatik kayıt. F2-25: çakışma sorusu. Preload korumalı alanda (sandbox) çalışır;
 // arayüze yalnızca bu işlevler açılır, Node.js ya da ipcRenderer açılmaz. Her işlev ana süreçteki karşılığını çağırır.
 // Ana süreçten gelen bildirimi dinler; olay nesnesi arayüze geçirilmez. Dönen işlev dinlemeyi bırakır.
 function dinle(kanal: string, dinleyici: () => void): () => void {
@@ -20,6 +20,8 @@ const kopru: ArgeKopru = {
   ozetlerDegisti: (dinleyici) => dinle(OLAY_KANALLARI.ozetlerDegisti, dinleyici),
   programDurumu: () => ipcRenderer.invoke(K.programDurumu),
   durumDegisti: (dinleyici) => dinle(OLAY_KANALLARI.durumDegisti, dinleyici),
-  degisiklik: (istek) => ipcRenderer.invoke(K.degisiklik, istek)
+  degisiklik: (istek) => ipcRenderer.invoke(K.degisiklik, istek),
+  cakismalar: (kimlik) => ipcRenderer.invoke(K.cakismalar, kimlik),
+  cakismaYanitla: (yanit) => ipcRenderer.invoke(K.cakismaYanitla, yanit)
 }
 contextBridge.exposeInMainWorld('arge', kopru)
