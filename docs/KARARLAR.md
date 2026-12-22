@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 08:45 (Baş tasarımcı, MIM-40 üzerine)
+
+- BT-027'deki "kullanıcı adımı bir göreve bağlar ya da elle Uygulanamaz yapar" cümlesi düzeltildi: Kullanıcı programına yeni işlem eklenmez, Milestone adımına elle durum verilmez. Uyarı yazısı: "N adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar". Eşleştirilmemiş adımın çözümü yöneticinin bağlantı düzenlemesidir.
+
 ## 22.12.2026 08:40 (Baş tasarımcı, MIM-39 üzerine)
 
 - Eşleştirilmemiş Milestone adımı PM ilerlemesinin paydasında kalır (Mimar'ın "paydadan çıksın" önerisi kabul edilmedi). Sebep: Bir adım sessizce hesaptan düşerse proje eksik adımla %100 görünebilir ve Milestone raporu yanıltıcı olur. Eşleştirilmemiş adım varken PM ilerleme kartında ve Milestone sekmesinde "N adım eşleştirilmemiş" yazar; kullanıcı adımı bir göreve bağlar ya da elle Uygulanamaz yapar. Mevcut kod buna uyduğu için F2-19'da değişiklik gerekmez; yalnızca uyarı yazısı eklenir.
