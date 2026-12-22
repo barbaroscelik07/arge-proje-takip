@@ -1,0 +1,163 @@
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { bekleyenleriGonder, bolumuOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi } from '@arge/veri'
+import { KOPRU_KANALLARI, type ArgeKopru } from '../../../kullanici_programi/src/kopru'
+import { kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+
+// F2-21: Ana süreç ile arayüz arasındaki köprü. Electron'un ipcMain ve ipcRenderer'ı taklit edilir: preload'un açtığı
+// işlevler, ana süreçte kaydedilen karşılıkları çağırır (gerçek dosya işlemleriyle, geçici klasörde).
+
+const { anaSurec, invoke, exposeInMainWorld } = vi.hoisted(() => {
+  const anaSurec = new Map<string, (olay: unknown, ...a: unknown[]) => unknown>()
+  return {
+    anaSurec,
+    invoke: vi.fn((kanal: string, ...a: unknown[]) => Promise.resolve(anaSurec.get(kanal)!({ sender: 'arayüz' }, ...a))),
+    exposeInMainWorld: vi.fn()
+  }
+})
+vi.mock('electron', () => ({ contextBridge: { exposeInMainWorld }, ipcRenderer: { invoke } }))
+
+const programKlasoru = join(__dirname, '../../../kullanici_programi')
+
+// Preload'u çalıştırır ve arayüze açtığı nesneyi döndürür.
+async function preloadYukle(): Promise<ArgeKopru> {
+  vi.resetModules()
+  exposeInMainWorld.mockClear()
+  await import('../../../kullanici_programi/src/preload/index')
+  expect(exposeInMainWorld).toHaveBeenCalledTimes(1)
+  expect(exposeInMainWorld.mock.calls[0][0]).toBe('arge')
+  return exposeInMainWorld.mock.calls[0][1] as ArgeKopru
+}
+
+describe('köprü (F2-21)', () => {
+  let tmp: string
+  let ortam: VeriOrtami
+  let arge: ArgeKopru
+
+  beforeEach(async () => {
+    tmp = mkdtempSync(join(tmpdir(), 'arge-kopru-'))
+    const ag = join(tmp, 'ag')
+    mkdirSync(ag)
+    await klasorYapisiniKur(ag)
+    ortam = { agYolu: ag, yerelKok: join(tmp, 'yerel'), simdi: () => new Date('2026-12-22T09:00:00.000Z') }
+    anaSurec.clear()
+    invoke.mockClear()
+    kanallariKaydet({ handle: (k, f) => anaSurec.set(k, f) }, veriIsleyicileri(ortam))
+    anaSurec.set(KOPRU_KANALLARI.baglantiDurumu, () => 'hazır')
+    arge = await preloadYukle()
+  })
+
+  afterEach(() => rmSync(tmp, { recursive: true, force: true }))
+
+  it('Bitti: arayüz tarafından çağrılan işlevler ana süreçte çalışıyor (yeni proje, okuma, kayıt, özet)', async () => {
+    const y = await arge.yeniProje()
+    expect(y).toMatchObject({ durum: 'oluşturuldu', kimlik: 'P-0001' })
+    expect(invoke).toHaveBeenCalledWith(KOPRU_KANALLARI.yeniProje)
+    expect(existsSync(join(ortam.agYolu, 'projeler', 'P-0001'))).toBe(true) // dosyayı ana süreç yazdı
+
+    const p = await arge.projeOku('P-0001')
+    expect(invoke).toHaveBeenCalledWith(KOPRU_KANALLARI.projeOku, 'P-0001')
+    expect(Object.keys(p.bolumler).sort()).toEqual(['dmf_cep', 'etkin_madde', 'formulasyon', 'genel', 'gorevler', 'grls', 'patent', 'referans', 'tedarik'])
+    expect(p).toMatchObject({ yereldenOkundu: false, okunamayanBolumler: [] })
+    const genel = p.bolumler.genel
+
+    const veri = structuredClone(genel.esas!.veri) as BilgiDosyasiVerisi
+    veri.bilgiBolumleri.genel.alanlar.urun_adi.deger = 'Ürün X'
+    const k = await arge.kaydet({ kimlik: 'P-0001', bolum: 'genel', dayanak: genel.esas!.ad, veri })
+    expect(k.durum).toBe('yazıldı')
+    const s = await bolumuOku(join(ortam.agYolu, 'projeler', 'P-0001'), 'genel')
+    expect(s.esas!.kayit).toMatchObject({ n: 2, dayanak: [genel.esas!.ad], tarih: '2026-12-22T09:00:00.000Z', degisenAlanlar: ['bilgiBolumleri.genel.alanlar.urun_adi.deger'] })
+    // Özet ana süreçte yeniden üretildi
+    const ozet = await bolumuOku(join(ortam.agYolu, 'ozetler'), 'P-0001')
+    expect((ozet.esas!.kayit.veri as { ozet: { urun_adi: string } }).ozet.urun_adi).toBe('Ürün X')
+    expect(await arge.baglantiDurumu()).toBe('hazır')
+  })
+
+  it('Bitti: arayüzde Node.js erişimi kapalı; arayüze yalnızca köprü işlevleri açılıyor', () => {
+    expect(Object.keys(arge).sort()).toEqual(Object.keys(KOPRU_KANALLARI).sort())
+    expect(Object.values(arge).every((f) => typeof f === 'function')).toBe(true)
+    // Preload yalnızca electron'un köprü parçalarını ve köprü tanımını kullanıyor; köprü tanımı veri katmanından yalnızca tür alıyor
+    const preload = readFileSync(join(programKlasoru, 'src/preload/index.ts'), 'utf8')
+    expect([...preload.matchAll(/from '([^']+)'/g)].map((m) => m[1])).toEqual(['electron', '../kopru'])
+    const kopru = readFileSync(join(programKlasoru, 'src/kopru.ts'), 'utf8')
+    expect([...kopru.matchAll(/^import (.*) from '([^']+)'/gm)].map((m) => [m[1].startsWith('type '), m[2]])).toEqual([[true, '@arge/veri']])
+    // Arayüz kodu Node.js'e ve veri katmanına doğrudan erişmiyor
+    const arayuz = join(programKlasoru, 'src/renderer/src')
+    for (const ad of readdirSync(arayuz)) {
+      const metin = readFileSync(join(arayuz, ad), 'utf8')
+      expect(metin).not.toMatch(/from '(node:|fs|path|electron|@arge\/veri)/)
+    }
+  })
+
+  it('Arayüzden gelen kimlik ve bölüm denetleniyor: P-<no> olmayan kimlik ve proje bölümü olmayan ad kabul edilmiyor', async () => {
+    await arge.yeniProje()
+    expect((await arge.projeOku('../sistem')).hata).toBe('GECERSIZ_PROJE')
+    expect(await arge.kaydet({ kimlik: 'P-0001', bolum: '../../sistem/bakim', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_BOLUM' })
+    expect(await arge.kaydet({ kimlik: '..', bolum: 'genel', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' })
+    expect(await arge.kaydet({ kimlik: 'P-0001', bolum: 'genel', dayanak: 'genel_r9_deadbeef.dat', veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'DAYANAK_BULUNAMADI' })
+  })
+
+  it('Ağ klasörüne ulaşılamıyorsa proje yerel kopyadan okunuyor, kayıt bekletiliyor', async () => {
+    await arge.yeniProje()
+    const ilk = await arge.projeOku('P-0001') // yerel kopya oluştu
+    const ag = ortam.agYolu
+    rmSync(ag, { recursive: true, force: true }) // ağ koptu
+    const p = await arge.projeOku('P-0001')
+    expect(p.yereldenOkundu).toBe(true)
+    expect(p.bolumler.genel.esas!.ad).toBe(ilk.bolumler.genel.esas!.ad)
+    const k = await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: ilk.bolumler.tedarik.esas!.ad, veri: { not: 1 } })
+    expect(k.durum).toBe('bekliyor')
+    expect(readdirSync(join(ortam.yerelKok, 'bekleyen')).some((a) => a.startsWith('bekleyen_'))).toBe(true)
+  })
+
+  it('Bakım açıkken kayıt ve yeni proje hiçbir şey yazmıyor', async () => {
+    await arge.yeniProje()
+    const p = await arge.projeOku('P-0001')
+    await kayitYaz(join(ortam.agYolu, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: 'bakim', n: 1, dayanak: [], tarih: '2026-12-22T08:00:00.000Z', veri: { acik: true }, degisenAlanlar: [] })
+    const once = readdirSync(join(ortam.agYolu, 'projeler', 'P-0001')).sort()
+    expect(await arge.kaydet({ kimlik: 'P-0001', bolum: 'genel', dayanak: p.bolumler.genel.esas!.ad, veri: {} })).toEqual({ durum: 'bakım modu' })
+    expect(await arge.yeniProje()).toEqual({ durum: 'bakım modu' })
+    expect(readdirSync(join(ortam.agYolu, 'projeler', 'P-0001')).sort()).toEqual(once)
+    expect(readdirSync(join(ortam.agYolu, 'projeler'))).toEqual(['P-0001'])
+  })
+
+  it('RET 1 (D10): bölüm daha yeni şemalıysa kayıt eski şemayla hiçbir yere yazılmıyor, "güncelleme gerekiyor" dönüyor', async () => {
+    await arge.yeniProje()
+    const p = await arge.projeOku('P-0001')
+    const klasor = join(ortam.agYolu, 'projeler', 'P-0001')
+    const yeni = await kayitYaz(klasor, { sema: VERI_SEMA_SURUMU + 1, bolum: 'tedarik', n: 2, dayanak: [p.bolumler.tedarik.esas!.ad], tarih: '2026-12-22T08:00:00.000Z', veri: { gelecek: true }, degisenAlanlar: [] })
+    const once = readdirSync(klasor).sort()
+    for (const dayanak of [p.bolumler.tedarik.esas!.ad, yeni]) {
+      expect(await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak, veri: { x: 1 } })).toEqual({ durum: 'güncelleme gerekiyor', bolum: 'tedarik', bolumSemasi: VERI_SEMA_SURUMU + 1, programSemasi: VERI_SEMA_SURUMU })
+    }
+    expect(readdirSync(klasor).sort()).toEqual(once)
+    expect(existsSync(join(ortam.yerelKok, 'bekleyen')) ? readdirSync(join(ortam.yerelKok, 'bekleyen')) : []).toEqual([])
+    expect((await bolumuOku(klasor, 'tedarik')).esas!.ad).toBe(yeni)
+    // Ağa ulaşılamıyorken de (yerel kopyada yeni şemalı kayıt varsa) bekleyen\ klasörüne yazılmıyor
+    await arge.projeOku('P-0001') // yerel kopya yeni kaydı aldı
+    renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
+    expect((await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: yeni, veri: { x: 2 } })).durum).toBe('güncelleme gerekiyor')
+    expect(existsSync(join(ortam.yerelKok, 'bekleyen')) ? readdirSync(join(ortam.yerelKok, 'bekleyen')) : []).toEqual([])
+  })
+
+  it('RET 1 (D6): bekleyen kayıt arkada gönderildikten sonra eski bekleyen ada dayanan kayıt ağdaki adla yazılıyor', async () => {
+    await arge.yeniProje()
+    const p = await arge.projeOku('P-0001')
+    const klasor = join(ortam.agYolu, 'projeler', 'P-0001')
+    renameSync(ortam.agYolu, `${ortam.agYolu}_x`) // ağ koptu
+    const b = await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { adim: 1 } })
+    expect(b.durum).toBe('bekliyor')
+    const eskiAd = (b as { ad: string }).ad
+    renameSync(`${ortam.agYolu}_x`, ortam.agYolu) // ağ geldi; bekleyen kayıt arkada gönderildi
+    const g = await bekleyenleriGonder(ortam.agYolu, join(ortam.yerelKok, 'bekleyen'))
+    expect(g.gonderilenler).toHaveLength(1)
+    const agAdi = g.gonderilenler[0].agAdi
+    // Arayüz hâlâ eski bekleyen adı biliyor
+    const k = await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: eskiAd, veri: { adim: 2 } })
+    expect(k.durum).toBe('yazıldı')
+    const s = await bolumuOku(klasor, 'tedarik')
+    expect(s.esas!.kayit).toMatchObject({ n: 3, dayanak: [agAdi], veri: { adim: 2 }, degisenAlanlar: ['adim'] })
+  })
+})

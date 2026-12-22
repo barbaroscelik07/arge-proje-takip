@@ -1,8 +1,9 @@
 import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { BAGLANTI_DURUMU_KANALI, type ArayuzBaglantiDurumu } from '../kopru'
-import { baglantiAyariniHazirla, type BaglantiDurumu } from './baglantiAyari'
+import { baglantiAyariniHazirla, YEREL_KOK, type BaglantiDurumu } from './baglantiAyari'
 import { pencereAyarlari } from './pencereAyarlari'
+import { baglantisizIsleyiciler, kanallariKaydet, veriIsleyicileri } from './veriIsleyicileri'
 import { yazimDenetiminiKapat } from './yazimDenetimi'
 
 // F2-02: Kullanıcı programının ana süreci. Tek pencere açar.
@@ -29,7 +30,9 @@ function pencereAc(): void {
 app.whenReady().then(async () => {
   baglanti = baglantiAyariniHazirla(programKlasoru(), yoluSor)
   ipcMain.handle(BAGLANTI_DURUMU_KANALI, async (): Promise<ArayuzBaglantiDurumu> => (await baglanti!).durum)
-  await baglanti
+  const b = await baglanti
+  // F2-21: Veri işlevleri ana süreçte çalışır. Ağ yolu yoksa (girilmedi ya da ayar okunamadı) işlevler çalışmaz.
+  kanallariKaydet(ipcMain, 'agYolu' in b ? veriIsleyicileri({ agYolu: b.agYolu, yerelKok: YEREL_KOK }) : baglantisizIsleyiciler())
   pencereAc()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) pencereAc()

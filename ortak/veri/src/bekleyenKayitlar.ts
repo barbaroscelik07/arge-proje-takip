@@ -59,6 +59,8 @@ const BEKLEYEN_KALIBI = /^bekleyen_.*\.dat$/
 const ESLESME_ONEKI = 'eslesme_'
 const hataKodu = (e: unknown): string | undefined => (e as NodeJS.ErrnoException).code
 const anahtar = (hedef: string, ad: string): string => `${hedef}|${ad}`
+// bekleyenEslesmeleri haritasının anahtarı (hedef ve bekleyen kaydın eski adı).
+export const bekleyenEslesmeAnahtari = anahtar
 
 function hedefParcalari(hedef: string): string[] {
   const parcalar = hedef.split('/')
