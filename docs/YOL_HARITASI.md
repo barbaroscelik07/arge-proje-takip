@@ -65,7 +65,7 @@ Giriş notu:
 - Henüz gerçek veri yazılmadığı için varsayılan şablon v1 yerinde değişir; şema sürümü artmaz ve dönüşüm adımı gerekmez (KARARLAR.md, 21.12.2026).
 - Plan içi kapı (BT-021): F2-42 ve F2-43'ten (Dokümanlar ve Geçmiş sekmeleri) önce Baş tasarımcı bu iki sekmenin görünümünü çizer. F2-P14a birleşince Mimar Barbaros'a hatırlatır ve Baş tasarımcıyı başlatmasını ister; F2-P15 görünüm TASARIM.md'ye yazılmadan verilmez.
 - Proje durumları, öncelik ve kenar menü (BT-022): TASARIM.md "Proje durumları, öncelik ve menü" bölümü esas alınır. Durumlar: Başlamadı, Devam ediyor, Beklemede, Yarım kaldı, Tamamlandı, İptal edildi. Öncelik: 1–5 ya da "Belirlenmedi". F2-12, F2-20, F2-26 ve F2-27 bu listeleri kullanır. Arşiv Faz 6'da geldiği için Faz 2'de arşivlenmiş proje yoktur.
-- Plan içi kapı (DEN-93, BT-025): F2-P6a birleşmeden F2-P12 ve sonrası (satır, alan, sıra değiştiren adımlar: F2-35 – F2-41b) verilmez. F2-P7 – F2-P11 bu kapıya bağlı değildir.
+- Sıra (DEN-97): F2-P11a ve F2-P11b, F2-P12'den önce birleşir (açıklama kutuları F2-36, tutulan öğenin yeri F2-35, görev numarası F2-40 bunlara dayanır).
 - Ağ yolu (BT-021): Şirketin ağ yolu repoya ve sürüm zip'ine konmaz. Kontrol Paneli gelene kadar program, bağlantı ayarı dosyası yoksa yolu bir kez sorar (F2-04).
 - Barbaros'tan iki bilgisayar testi ya da ayrı test istenmez. WebDAV davranışları (yeni dosyanın listede görünme süresi, proje başına klasör listesinin süresi, var olan klasörü oluşturmanın hata vermesi) doğrulanmadı; F2-46 denemesinde normal kullanımda gözlenir.
 
@@ -154,6 +154,15 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 - [ ] **F2-30** · KP · PR — · Çoklu hücre kopyala/yapıştır (tablo içinde ve Excel'den metin olarak). — *Bitti:* Testte 2×3 hücrelik yapıştırma doğru hücrelere yazılıyor; uygun olmayan değer (ör. tarih sütununa metin) yazılmıyor ve kullanıcıya gösteriliyor.
 - [ ] **F2-31** · KP · PR — · Toplu durum ya da öncelik değiştirme: birden fazla proje seçilince önce onay penceresi, onaydan sonra her proje ayrı kaydedilir. — *Bitti:* Testte onaysız hiçbir proje değişmiyor; onaydan sonra seçilen projelerin hepsi değişiyor.
 - [ ] **F2-32** · KP · PR — · Ctrl+Z: yalnızca kullanıcının bu oturumdaki kendi değişikliğini geri alır; geri alma yeni bir kayıt olarak yazılır; alan bu arada başkası tarafından değiştirildiyse ezilmez, çakışma sorusu çıkar (D12). — *Bitti:* Testte kendi değişikliği geri alınıyor; başkasının sonradan yaptığı değişiklik ezilmiyor.
+
+**Paket F2-P11a** · KP · Kritik · Ret 0 · Açıklama kutusu ve tutulan satırın yeri (DEN-97): F2-16c, F2-16e
+
+- [ ] **F2-16c** · KP · PR — · Durum açıklaması kutusunun (Formülasyon, Analitik) metni ve son güncelleme tarihi birleştirmede tek değerdir (KARARLAR.md 22.12.2026 08:16; F2-16b ile aynı kural). İki taraf aynı kutuyu farklı değiştirirse "soru gerekiyor" döner; yalnızca bir taraf değiştirdiyse o değer alınır; kutunun "Önceki açıklamalar" geçmişi birleşimle korunur. — *Bitti:* Testte iki taraf aynı kutuyu değiştirince birinin metni ile ötekinin tarihi birlikte seçilemiyor, soru dönüyor; tek taraflı değişiklik sorusuz alınıyor; iki tarafın eski açıklamaları geçmişte duruyor.
+- [ ] **F2-16e** · KP · PR — · Silme–değiştirme sorusunda (TASARIM.md Kayıt kuralları 6. madde, 4. durum) kullanıcı satırın, bölümün ya da alanın tutulmasını seçerse o öğe ortak dayanaktaki yerine döner; sona eklenmez. — *Bitti:* Testte bölüm, alan ve tablo satırı için "tut" seçilince öğe eski sırasında; içerik kaybı yok.
+
+**Paket F2-P11b** · KP · Kritik · Ret 0 · Yeni görev numarası (DEN-97): F2-16d
+
+- [ ] **F2-16d** · KP · PR — · Yeni görevin numarası, projedeki en büyük görev numarasının bir fazlasıdır. Aynı anda eklenen iki görev aynı numarayı alırsa birleştirmede sonra eklenen (ekleme zamanına göre) bir sonraki boş numarayı alır; soru sorulmaz. Şablon görevlerinin (1–32) numaraları hiçbir durumda değişmez; Milestone bağlantıları etkilenmez. Satır çoğaltmayla (F2-41a) oluşan görev de bu kuralla numara alır. — *Bitti:* Testte iki yazar aynı anda görev ekleyince numaralar tekil; şablon görevlerinin numaraları ve Milestone bağlantıları değişmiyor.
 
 **Paket F2-P12** · KP · Basit · Ret 0 · Proje kartı ve Bilgiler: F2-33, F2-34, F2-35
 

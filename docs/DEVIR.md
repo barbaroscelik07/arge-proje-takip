@@ -97,6 +97,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 22.12.2026) DEN-97'nin üç konusu F2-P11a ve F2-P11b ile çözülecek (Barbaros onaylı, 08:16); bu paketler F2-P12'den önce.
+
 - (Denetleme, 22.12.2026) F2-P6a birleşti (PR #74); DEN-93 ve DEN-94'ün soruları kapandı, F2-P12 ve sonrasının kapısı (F2-P6a) açıldı.
 - (Denetleme, 22.12.2026; DEN-97) Mimar'a soruldu: (1) Durum açıklaması kutularının metni ve tarihi birleştirmede tek değer sayılsın mı? F2-36'dan önce karar gerekir. (2) Aynı anda eklenen iki görev aynı numarayı alabilir; yeni görevin numarası nasıl verilecek? F2-40'tan önce karar gerekir. (3) Bölüm sırası ile bölüm içeriği farklı dosyalarda; silme + içerik değişikliği sorusunda bölüm tutulursa sona gelebilir (içerik kaybolmaz). Bölüm silme adımından (F2-35) önce değerlendirilmeli.
 - (Mimar, 22.12.2026; BT-026) PR #73'ün sorusu cevaplandı; Denetleme ajanına MIM-38 yazıldı. F2-36 – F2-38'in BT-026'ya göre değişen metni Barbaros onaylı (07:18).

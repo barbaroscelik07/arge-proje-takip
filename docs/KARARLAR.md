@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 08:16 (Mimar teknik kararları, DEN-97; Barbaros onayladı)
+
+- Durum açıklaması kutusunun metni ve son güncelleme tarihi birleştirmede tek değerdir (F2-16c).
+- Silme–değiştirme sorusunda tutulan satır, bölüm ya da alan ortak dayanaktaki yerine döner (F2-16e).
+- Yeni görev numarası en büyük numaranın bir fazlasıdır; aynı numara çıkarsa sonra eklenen bir sonraki boş numarayı alır, soru sorulmaz; şablon görevlerinin (1–32) numaraları değişmez (F2-16d).
+- Yeni paketler: F2-P11a (Kritik; F2-16c, F2-16e) ve F2-P11b (Kritik; F2-16d), F2-P11'den sonra ve F2-P12'den önce.
+
 ## 22.12.2026 08:04 (Kullanıcı programı ajanının önerisi, PR #74; Denetleme ajanı ekledi)
 
 - Liste birleştirmesi, veri katmanındaki `SIRA_LISTELERI` eşleşmesiyle yapılır (sıra listesi ↔ kayıtlar). Yeni bir sıralı liste eklenecekse bu adlandırmaya uyulur ya da listeye eklenir.
