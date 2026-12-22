@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 20:24 (Denetleme; PR #81 karar önerisi)
+
+- Özetin şema sürümü proje kayıtlarının şema sürümünden ayrıdır; özetin içeriği değişince yalnızca özetin sürümü artar (F2-20a).
+- Kenar menüdeki "N sn önce yenilendi" süresi, özetlerin ağdan son başarılı yenilenmesinden hesaplanır (F2-26).
+
 ## 22.12.2026 17:50 (Barbaros; Mimar uyguladı)
 
 - Yeni paket F2-P4e onaylandı (ARY, Basit; KP-99): F2-11g, kenar menüde kayıt satırı, düğmenin kapalı hali, onay penceresinde kapalı onay düğmesi ve ilk odak. Arayüz ajanına MIM-58 ile doğrudan verildi; F2-12a ve F2-20a ile paralel yürür. F2-26, F2-27 ve F2-28 bu paket birleşmeden kodlanmaz. F2-P4e'yi birleştiren Denetleme ajanı sıradaki paketi vermez; Kullanıcı programı ajanına "F2-P4e birleşti" mesajını yazar.
