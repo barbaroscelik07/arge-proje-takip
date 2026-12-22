@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import { hicbiriYazilmadi, type HucreSonucu, type OzetSatiri, type ProgramDurumu } from '../../kopru'
+import type { GeriAlinabilir } from './geriAlma'
 import type { ProjeSatiri } from './projelerListesi'
 import { ozetDegeri, tabloSatirlari, usttekileriSuz, type ProjeDegisikligi, type UsttekiDeger } from './tabloAlanlari'
 
 // F2-29: Projeler tablosunun satırları ve hücrelerin yazılması. yaz: değerleri tabloda hemen gösterir ve ana sürece
 // gönderir; yazılmayan (ya da çakışma sorusuna kalan) değer tablodan geri alınır.
-export function useTabloSatirlari(ozetler: OzetSatiri[], durum: ProgramDurumu | null): { satirlar: ProjeSatiri[]; yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu> } {
+export function useTabloSatirlari(ozetler: OzetSatiri[], durum: ProgramDurumu | null): { satirlar: ProjeSatiri[]; yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu>; gecmis: MutableRefObject<GeriAlinabilir[]> } {
+  const gecmis = useRef<GeriAlinabilir[]>([]) // F2-32: ekran değişse de oturum boyunca durur
   const [ustteki, setUstteki] = useState<UsttekiDeger[]>([])
   const sonOzetler = useRef(ozetler)
   sonOzetler.current = ozetler
@@ -30,5 +32,5 @@ export function useTabloSatirlari(ozetler: OzetSatiri[], durum: ProgramDurumu | 
     return s
   }, [])
 
-  return { satirlar: useMemo(() => tabloSatirlari(ozetler, ustteki), [ozetler, ustteki]), yaz }
+  return { satirlar: useMemo(() => tabloSatirlari(ozetler, ustteki), [ozetler, ustteki]), yaz, gecmis }
 }

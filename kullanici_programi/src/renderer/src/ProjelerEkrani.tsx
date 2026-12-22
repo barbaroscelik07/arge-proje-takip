@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type MutableRefObject } from 'react'
 import { AramaKutusu, ArtiIkonu, Dugme, DurumOzeti, DurumOzetKarti, FiltreDugmesi, UstAlan, type TabloSirasi } from '@arge/arayuz'
 import type { FiltreSecenekleri, HucreSonucu } from '../../kopru'
 import { FiltreSatiri } from './FiltreSatiri'
 import { BOS_FILTRE, filtrele, filtreListeleri } from './projeFiltresi'
+import type { GeriAlinabilir } from './geriAlma'
 import { ProjelerTablosu } from './ProjelerTablosu'
 import { ProjeOzetPaneli } from './ProjeOzetPaneli'
 import { hucreDegisikligi, sutunAdlari, type ProjeDegisikligi } from './tabloAlanlari'
@@ -18,14 +19,16 @@ import { ara, durumKartlari, sirala, type ProjeSatiri } from './projelerListesi'
 // kapanışta (duzenlemeAcik false) yeni proje açılamaz.
 // F2-29: Tabloda düzenlenen hücre otomatik kaydedilir. Alanı bu arada başkası değiştirdiyse çakışma penceresi açılır;
 // yazılamayan değer tablonun üstünde listelenir. F2-30: Birden çok hücre kopyalanıp yapıştırılabilir (tabloPanosu.ts).
-// F2-31: En az iki proje seçilince durum ve öncelik toplu değiştirilebilir.
+// F2-31: En az iki proje seçilince durum ve öncelik toplu değiştirilebilir. F2-32: Ctrl+Z kendi son
+// işlemini geri alır.
 export interface ProjelerEkraniOzellikleri {
   satirlar: readonly ProjeSatiri[]
   duzenlemeAcik: boolean
   yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu>
+  gecmis: MutableRefObject<GeriAlinabilir[]>
 }
 
-export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz }: ProjelerEkraniOzellikleri) {
+export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis }: ProjelerEkraniOzellikleri) {
   const [aranan, setAranan] = useState('')
   const [siralama, setSiralama] = useState<TabloSirasi | null>(null)
   const [secili, setSecili] = useState<string[]>([])
@@ -43,7 +46,7 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz }: ProjelerEkraniO
     void window.arge.filtreSecenekleri().then(setSecenekler)
   }, [filtreAcik])
 
-  const { baslat, uyarilar, pencereler } = useTabloIslemleri(satirlar, duzenlemeAcik, yaz)
+  const { baslat, uyarilar, pencereler } = useTabloIslemleri(satirlar, duzenlemeAcik, yaz, gecmis)
 
   const hucreDuzenlendi: NonNullable<Parameters<typeof ProjelerTablosu>[0]['onDuzenle']> = (kimlik, alan, deger) => {
     const s = satirlar.find((x) => x.kimlik === kimlik)

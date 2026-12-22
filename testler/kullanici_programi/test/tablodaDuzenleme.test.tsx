@@ -434,3 +434,95 @@ describe('toplu değiştirme (F2-31)', () => {
     expect(topluSatir()).toBeNull()
   })
 })
+
+async function geriAl(hedef: Element = document.body): Promise<void> {
+  fireEvent.keyDown(hedef, { key: 'z', ctrlKey: true })
+  await bosta()
+}
+const gonderilen = (): unknown[] => istekler().map((i) => [i.kimlik, ...i.hucreler.map((h) => `${h.alan}: ${h.gorulen} → ${h.yeni}`)])
+
+describe('geri alma (F2-32)', () => {
+  it('Bitti: kendi değişikliği geri alınıyor; işlemler sondan başa; geçmiş bitince hiçbir şey yazılmıyor', async () => {
+    await ac()
+    await duzenle(1, 'Durum', 'Beklemede')
+    await duzenle(2, 'Analitik', 'Yeni Ad')
+    hucreleriDegistir.mockClear()
+    await geriAl()
+    await geriAl()
+    await geriAl()
+    expect(gonderilen()).toEqual([['P-0002', 'analitik_sorumlusu: Yeni Ad → Kişi A1'], ['P-0001', 'durum: Beklemede → Devam ediyor']])
+    expect([yazisi(1, 'Durum'), yazisi(2, 'Analitik')]).toEqual(['Devam ediyor', 'Kişi A1'])
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('Bitti: 3 projelik toplu değişiklik tek Ctrl+Z ve onayla geri dönüyor; Vazgeç denince değişmiyor, sonra yine geri alınabiliyor', async () => {
+    await ac()
+    sec(1, 'Proje', 3, 'Proje')
+    await topluAcilsin()
+    await topluSec('Öncelik', '5')
+    await pencerede('3 projeyi değiştir')
+    hucreleriDegistir.mockClear()
+    await geriAl()
+    expect(screen.getByRole('dialog').textContent).toContain('3 projede eski değerine dönecek sütunlar: Öncelik.')
+    await geriAl() // pencere açıkken yok sayılır
+    await pencerede('Vazgeç')
+    expect(hucreleriDegistir).not.toHaveBeenCalled()
+    await geriAl()
+    await pencerede('3 projeyi değiştir')
+    expect(gonderilen()).toEqual([1, 2, 3].map((i) => [`P-000${i}`, `oncelik: 5 → ${i}`]))
+    hucreleriDegistir.mockClear()
+    await geriAl()
+    expect(hucreleriDegistir).not.toHaveBeenCalled()
+  })
+
+  it('Yapıştırma tek işlem; yalnızca öteki sütunlar dönüyorsa onay yok; yazılamayan hücre geri alınmıyor', async () => {
+    await ac()
+    hucreleriDegistir.mockResolvedValueOnce({ cakisma: [], yazilmayan: [{ alan: 'formulasyon_sorumlusu', hata: 'DEGISTI' }] })
+    sec(1, 'Formülasyon')
+    await yapistir('A\tB\nC\tD')
+    hucreleriDegistir.mockClear()
+    await geriAl()
+    expect(gonderilen()).toEqual([
+      ['P-0001', 'analitik_sorumlusu: B → Kişi A1'],
+      ['P-0002', 'formulasyon_sorumlusu: C → Kişi F1', 'analitik_sorumlusu: D → Kişi A1']
+    ])
+  })
+
+  it('Bitti (D12): başkasının sonradan yazdığı değer sessizce ezilmiyor: istek görülen değer olarak kendi yazdığını taşıyor, çakışma sorusu açılıyor', async () => {
+    await ac()
+    await duzenle(1, 'Durum', 'Beklemede')
+    ozetler = [ozet(1, { durum: 'Tamamlandı' }), ...ozetler.slice(1)]
+    ozetlerDegisti()
+    await bosta()
+    hucreleriDegistir.mockResolvedValueOnce({ cakisma: ['durum'], yazilmayan: [] })
+    await geriAl()
+    expect(gonderilen().at(-1)).toEqual(['P-0001', 'durum: Beklemede → Devam ediyor'])
+    expect(cakismalar).toHaveBeenCalledWith('P-0001')
+    expect(yazisi(1, 'Durum')).toBe('Tamamlandı')
+  })
+
+  it('Zaten eski değerine dönmüş işlem atlanıyor; giriş kutusunda, bakımda ve Ctrl+Shift+Z ile geri alınmıyor', async () => {
+    await ac()
+    await duzenle(2, 'Tür', 'Pasif')
+    await duzenle(1, 'Durum', 'Beklemede')
+    ozetler = [ozet(1, { durum: 'Beklemede' }), ...ozetler.slice(1)]
+    ozetlerDegisti()
+    await bosta()
+    ozetler = [ozet(1), ...ozetler.slice(1)] // başkası eski değere döndürdü
+    ozetlerDegisti()
+    await bosta()
+    hucreleriDegistir.mockClear()
+    await geriAl(screen.getByRole('searchbox', { name: 'Ara' }))
+    fireEvent.keyDown(document.body, { key: 'Z', ctrlKey: true, shiftKey: true })
+    durum = { ...DURUM, bakim: 'açık' }
+    durumDegisti()
+    await bosta()
+    await geriAl()
+    expect(hucreleriDegistir).not.toHaveBeenCalled()
+    durum = DURUM
+    durumDegisti()
+    await bosta()
+    await geriAl()
+    expect(gonderilen()).toEqual([['P-0002', 'proje_turu: Pasif → Lansman']])
+  })
+})

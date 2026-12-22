@@ -113,6 +113,19 @@ describe('tabloda düzenleme (F2-29; iki bilgisayar)', () => {
     expect(a[0].sizinTaraf === 'esas' ? a[0].esasDeger : a[0].dalDeger).toBe('Tamamlandı')
   })
 
+  it('F2-32: Geri alma yeni bir kayıt olarak yazılıyor; eski kayıtlar duruyor, iki değişiklik de geçmişte', async () => {
+    await yaz(A, h('durum', null, 'Beklemede'), h('hedef_bitis_tarihi', null, '2027-03-15'))
+    await bitene(A)
+    const once = new Map((await oku()).kayitlar)
+    expect(await yaz(A, h('durum', 'Beklemede', null), h('hedef_bitis_tarihi', '2027-03-15', null))).toEqual(ALINDI)
+    await bitene(A)
+    const s = await oku()
+    expect(s.kayitlar.size).toBe(once.size + 1)
+    for (const [ad, k] of once) expect(s.kayitlar.get(ad)).toEqual(k)
+    expect([await deger('durum'), await deger('hedef_bitis_tarihi')]).toEqual([null, null])
+    expect((await gecmisiOku(klasor, 2026)).filter((g) => g.bolum === 'genel' && [g.onceki, g.yeni].includes('Beklemede')).map((g) => g.yeni)).toEqual(['Beklemede', null])
+  })
+
   it('D12: arada kendi başka kaydı olsa da (o kayıt başkasının değerini taşıyor) geri alma başkasının değerini ezmiyor', async () => {
     await yaz(A, h('durum', null, 'Devam ediyor'))
     await bitene(A)

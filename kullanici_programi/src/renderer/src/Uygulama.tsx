@@ -22,11 +22,11 @@ export function Uygulama() {
     oku()
     return window.arge.ozetlerDegisti(oku)
   }, [])
-  const { satirlar, yaz } = useTabloSatirlari(ozetler, durum)
+  const { satirlar, yaz, gecmis } = useTabloSatirlari(ozetler, durum)
   return (
     <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} />}>
       <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
-      <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} />
+      <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} />
     </ProgramCercevesi>
   )
 }
