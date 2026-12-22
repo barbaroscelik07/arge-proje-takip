@@ -153,11 +153,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Denetleme, 22.12.2026 20:24; DEN-120) F2-P10 birleşti (PR #81). F2-29 için açık nokta: Sorumlular sütununda iki ad (F ve A) tek hücrede; hücre içi düzenlemenin görünüşü tasarımda yazılı değilse Kullanıcı programı ajanı kodlamadan önce Mimar'a sorar.
-
-- (Denetleme, 22.12.2026 18:56; DEN-119) F2-P4e birleşti (PR #80); F2-26, F2-27 ve F2-28 artık onu beklemiyor. Kapandı.
-
-- (Mimar, 22.12.2026; KP-98 → BT-030, BT-031 → MIM-57) F2-P10 cevaplandı ve güncellendi (Barbaros onaylı 17:46); Kullanıcı programı ajanı kodluyor.
+- (Mimar, 22.12.2026; DEN-120, KP-101 → MIM-60) F2-P10 birleşti (PR #81). F2-P11 "Önce sor" ile bekliyor: Sorumlular sütununun ikiye ayrılması, toplu değiştirme satırı, yapıştırma ve Ctrl+Z'de onayın kapsamı, Tür sütununun düzenlenmesi Baş tasarımcıya soruldu. Cevap gelince F2-29 – F2-32'nin yeni metni Barbaros onayına sunulur.
+- (Mimar, 22.12.2026) F2-P11a ve F2-P11b kritik pakettir; Denetleme ajanı bunları vermeden önce Mimar adımların altına "durum → beklenen sonuç" tablosunu yazar (KARARLAR.md 22.12.2026 17:18). Tablo F2-P11'in yeni metniyle birlikte Barbaros'a sunulur.
 
 - (Denetleme, 22.12.2026 17:36; DEN-118) F2-P9 birleşti (PR #79); DEN-110 – DEN-117 sapması kapandı. Zamanlama bulgusu yok.
 - (Mimar, 22.12.2026) Süreç önlemleri yürürlükte (KARARLAR.md 17:18): yeniden denetim aynı Denetleme sohbetinde; Basit paketlerde hafif denetim; kritik adımlardan önce kural tablosu. PR #79'un MIM-55 düzeltmesi, DEN-117'yi yazan mevcut Denetleme sohbetine yapıştırılır.
@@ -217,5 +214,3 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 Denetleme ajanının RET sebebi saymadığı, iki ya da daha fazla nadir durumun aynı ana denk gelmesini gerektiren zamanlama açıkları (KARARLAR.md 22.12.2026 16:47; DENETIM.md D14). F2-46a'da değerlendirilir.
 
 - (henüz yok)
-- (Baş tasarımcı, 22.12.2026) MIM-56 cevaplandı (BT-030): Projeler ekranı halleri, arama özete etkin madde eklenerek.
-- (Baş tasarımcı, 22.12.2026) BT-031: Proje türü alanı (Barbaros onaylı) F2-P10'a eklenecek.
