@@ -115,7 +115,7 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 **Paket F2-P4e** · ARY · Basit · Ret 0 · Projeler ekranı için bileşen ekleri (KP-99): F2-11g
 
-- [ ] **F2-11g** · ARY · PR — · Ortak bileşenlere isteğe bağlı üç ek; verilmezse bileşenler bugünkü gibi kalır. (1) Kenar menü: ağ durumu satırının hemen üstünde, aynı biçimde tek satırlık kayıt satırı; yazıyı program verir, sığmayan metin "…" ile kısalır ve tamamı ipucunda görünür. (2) Düğme: kapalı hali (basılamaz, soluk). (3) Onay penceresi: onay düğmesi kapalı olabilir; içerikte odak için işaretlenmiş bir giriş varsa pencere açılınca odak "Vazgeç" yerine ona gider. F2-12a ve F2-20a ile paralel yürür; F2-26, F2-27 ve F2-28'den önce birleşmelidir. — *Bitti:* Bileşen testinde üç ek çalışıyor (kapalı düğme fareyle ve klavyeyle tetiklenmiyor); ekler verilmeyince eski görünüm ve davranış değişmiyor.
+- [~] **F2-11g** · ARY · PR — · Ortak bileşenlere isteğe bağlı üç ek; verilmezse bileşenler bugünkü gibi kalır. (1) Kenar menü: ağ durumu satırının hemen üstünde, aynı biçimde tek satırlık kayıt satırı; yazıyı program verir, sığmayan metin "…" ile kısalır ve tamamı ipucunda görünür. (2) Düğme: kapalı hali (basılamaz, soluk). (3) Onay penceresi: onay düğmesi kapalı olabilir; içerikte odak için işaretlenmiş bir giriş varsa pencere açılınca odak "Vazgeç" yerine ona gider. F2-12a ve F2-20a ile paralel yürür; F2-26, F2-27 ve F2-28'den önce birleşmelidir. — *Bitti:* Bileşen testinde üç ek çalışıyor (kapalı düğme fareyle ve klavyeyle tetiklenmiyor); ekler verilmeyince eski görünüm ve davranış değişmiyor.
 
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 
