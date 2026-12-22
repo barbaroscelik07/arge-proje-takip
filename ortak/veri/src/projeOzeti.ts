@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { farkliAlanlar } from './birlestirme'
 import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
 import { cakismalariBul } from './cakismaBulma'
-import { kayitAdiCoz, VERI_SEMA_SURUMU } from './kayitDosyasi'
+import { kayitAdiCoz } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
 import { bolumAdlari, projeyiOku, type ProjeOkumaSonucu } from './projeOkuma'
 import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
@@ -23,6 +23,12 @@ import { projeNumarasi } from './projeNumarasi'
 //   kalıcı olmaz.
 // - Aynı program içinde aynı projenin özet güncellemeleri sırayla yapılır (OzetKuyrugu); aynı anda iki güncelleme
 //   çalışmaz.
+
+// F2-20a: Özetin kendi şema sürümü vardır; özetin içeriği (ozetIcerigi.ts) değişince artar. Proje bölümlerinin şema
+// sürümü (VERI_SEMA_SURUMU) bundan etkilenmez: özet proje verisinden üretildiği için dönüşüm gerekmez, eski şemalı özet
+// yeniden üretilir (KARARLAR.md 21.12.2026 10:05).
+// 1: F2-20. 2: etkin madde adları, Analist ve Proje türü eklendi (F2-20a).
+export const OZET_SEMA_SURUMU = 2
 
 export type OzetUretici = (proje: ProjeOkumaSonucu) => unknown
 export type OzetKaynaklari = Record<string, string | null> // bölüm → özetin üretildiği esas kaydın adı (esas yoksa null)
@@ -67,7 +73,7 @@ export const varsayilanOzetKuyrugu = new OzetKuyrugu()
 
 export interface OzetAyarlari extends KayitYazmaAyarlari {
   tarih?: Date
-  programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU)
+  programSemasi?: number // testte değiştirilebilir (varsayılan OZET_SEMA_SURUMU)
   kuyruk?: OzetKuyrugu // varsayılan: varsayilanOzetKuyrugu
 }
 
@@ -118,14 +124,14 @@ async function guncelle(ozetlerKlasoru: string, projeKlasoru: string, kimlik: st
   const bakim = await bakimDenetimi(ayar)
   if (bakim !== null) return bakim
   const s = await bolumuOku(ozetlerKlasoru, kimlik)
-  const guncelleme = semaDenetimi(s, ayar.programSemasi)
+  const guncelleme = semaDenetimi(s, ayar.programSemasi ?? OZET_SEMA_SURUMU)
   if (guncelleme !== null) return guncelleme
   const proje = await projeyiOku(projeKlasoru, kimlik)
   if (proje.hata !== undefined) return { durum: 'proje okunamadı', hata: proje.hata }
   const veri: OzetKaydiVerisi = { ozet: uretici(proje), kaynaklar: ozetKaynaklari(proje) }
   const c = cakismalariBul(s)
   const esas = s.esas
-  const programSemasi = ayar.programSemasi ?? VERI_SEMA_SURUMU
+  const programSemasi = ayar.programSemasi ?? OZET_SEMA_SURUMU
   // F2-20: eski şemalı özet, verisi aynı olsa da yeniden yazılır (KARARLAR.md 21.12.2026 10:05)
   if (c.dalUclari.length === 0 && esas !== null && esas.kayit.sema >= programSemasi && isDeepStrictEqual(esas.kayit.veri, veri)) return { durum: 'aynı', ...veri }
   const tarih = (ayar.tarih ?? new Date()).toISOString()
@@ -212,7 +218,7 @@ export async function guncelOzetiOku(
   ayar: OzetAyarlari = {}
 ): Promise<GuncelOzetOkumaSonucu> {
   const { okuma: ilk, sema } = await ozetiSemasiylaOku(ozetlerKlasoru, kimlik)
-  let gerekli = ilk.cakismaVar || ilk.kaynaklar === null || (sema !== null && sema < (ayar.programSemasi ?? VERI_SEMA_SURUMU))
+  let gerekli = ilk.cakismaVar || ilk.kaynaklar === null || (sema !== null && sema < (ayar.programSemasi ?? OZET_SEMA_SURUMU))
   if (!gerekli) {
     try {
       gerekli = !(await ozetGuncelMi(projeKlasoru, ilk.kaynaklar!))

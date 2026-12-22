@@ -26,6 +26,7 @@ export async function yerelOzetListesi(yerelKok: string): Promise<OzetSatiri[]> 
 
 export interface OzetOkuyucuAyarlari {
   degisti?: () => void // liste değişti (arayüze bildirilir)
+  yenilendi?: () => void // F2-26: ozetler\ klasörü ağdan başarıyla yenilendi
   guncelOku?: (kimlik: string) => Promise<{ yenidenUretildi: boolean }> // testte değiştirilebilir (F1-19a denetimi)
   esitle?: (ag: string, yerel: string) => Promise<EsitlemeSonucu> // testte değiştirilebilir
 }
@@ -55,6 +56,7 @@ export class OzetOkuyucu {
     this.yenileniyor ??= (async () => {
       try {
         const e = await (this.ayar.esitle ?? yerelKopyayiEsitle)(this.agOzetler, this.yerelOzetler)
+        this.ayar.yenilendi?.()
         if (e.agdanOkunanlar.length > 0 || e.silinenler.length > 0) this.ayar.degisti?.()
       } catch {
         // ağa ulaşılamadı ya da yerel kopya yazılamadı: liste yerel kopyadan
@@ -64,6 +66,13 @@ export class OzetOkuyucu {
       this.yenileniyor = null
     })
     return this.yenileniyor
+  }
+
+  // F2-28: Az önce ağa yazılmış bir özet için yenileme: süren yenileme klasörü daha önce listelemiş olabilir, bitince
+  // bir kez daha yenilenir.
+  async simdiYenile(): Promise<void> {
+    if (this.yenileniyor !== null) await this.yenileniyor
+    await this.yenile()
   }
 
   private guncelOku(kimlik: string): Promise<{ yenidenUretildi: boolean }> {

@@ -35,6 +35,7 @@ import {
   ustuneBirlestir,
   type Kayit
 } from '@arge/veri'
+import { filtreSecenekleri, projeAyrintisiniGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
 import { OtomatikKayit } from './otomatikKayit'
 import { yazilanKayitEkle } from './yazilanKayitlar'
@@ -578,9 +579,10 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
 
 // Yeni proje: kapanış işaretinden geçer (kapanış başladıysa oluşturulmaz; süren oluşturma kapanışta beklenir). Proje
 // yalnızca ağ klasöründe oluşturulur (bekletilmez; F1-18); ilk kayıtların geçmişi yoktur.
-export async function yeniProje(o: VeriOrtami): Promise<ArayuzYeniProjeSonucu> {
+// F2-28: urunAdi verilirse ilk kayda yazılır.
+export async function yeniProje(o: VeriOrtami, urunAdi?: string): Promise<ArayuzYeniProjeSonucu> {
   const is = yazmaIsi(o, async () => {
-    const sonuc = await yeniProjeOlustur(o.agYolu, { bakimKoku: o.agYolu, tarih: o.simdi?.() })
+    const sonuc = await yeniProjeOlustur(o.agYolu, { urunAdi, bakimKoku: o.agYolu, tarih: o.simdi?.() })
     if (sonuc.durum === 'oluşturuldu') await ozetiYenile(o, sonuc.kimlik)
     return sonuc
   })
@@ -627,10 +629,19 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
       izleyici?.projeOkundu(p)
       return p
     },
+    projeAyrintisi: (kimlik: string) => projeAyrintisiniGetir(o, kimlik), // F2-27
+    filtreSecenekleri: () => filtreSecenekleri(o),
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
     cakismalar: (kimlik: string): Promise<CakismaSorusu[]> => cakismalariGetir(o, kimlik), // F2-25
     cakismaYanitla: (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> => cakismaYanitla(o, yanit),
-    yeniProje: () => yeniProje(o)
+    // F2-28: Ürün adı zorunludur. Yeni projenin özeti listeye hemen gelsin diye özetler yenilenir.
+    yeniProje: async (urunAdi: string): Promise<ArayuzYeniProjeSonucu> => {
+      const ad = typeof urunAdi === 'string' ? urunAdi.trim() : ''
+      if (ad === '') return { durum: 'geçersiz istek', hata: 'URUN_ADI_BOS' }
+      const sonuc = await yeniProje(o, ad)
+      if (sonuc.durum === 'oluşturuldu') await okuyucu?.simdiYenile()
+      return sonuc
+    }
   }
 }
 
@@ -650,6 +661,8 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     ozetler: async (): Promise<OzetSatiri[]> => [],
     projeAcildi: async (): Promise<void> => undefined,
     projeOku: async (kimlik: string): Promise<ArayuzProje> => ({ kimlik, bolumler: {}, okunamayanBolumler: [], yereldenOkundu: false, hata: 'BAGLANTI_YOK' }),
+    projeAyrintisi: async () => ({ hata: 'BAGLANTI_YOK' }),
+    filtreSecenekleri: async () => varsayilanFiltreSecenekleri(),
     degisiklik: async (): Promise<DegisiklikSonucu> => hata,
     cakismalar: async (): Promise<CakismaSorusu[]> => [],
     cakismaYanitla: async (): Promise<CakismaYanitSonucu> => hata,

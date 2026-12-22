@@ -1,4 +1,6 @@
-import type { GuncellemeGerekiyor, KayitYazmaSonucu, YeniProjeSonucu } from '@arge/veri'
+import type { GuncellemeGerekiyor, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, YeniProjeSonucu } from '@arge/veri'
+
+export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
 
 // F2-02: Ana süreç ile arayüz arasındaki köprü (kanal adları ve türler). Arayüz dosyalara doğrudan erişmez; her şey
 // bu köprüdeki işlevlerle ana süreçte yapılır. Bu dosya arayüz ve preload tarafından da kullanıldığı için yalnızca
@@ -16,6 +18,8 @@ export const KOPRU_KANALLARI = {
   yeniProje: 'arge:yeni-proje',
   ozetler: 'arge:ozetler', // F2-22
   projeAcildi: 'arge:proje-acildi', // F2-22
+  projeAyrintisi: 'arge:proje-ayrintisi', // F2-27
+  filtreSecenekleri: 'arge:filtre-secenekleri', // F2-27
   programDurumu: 'arge:program-durumu', // F2-23
   degisiklik: 'arge:degisiklik', // F2-24
   cakismalar: 'arge:cakismalar', // F2-25
@@ -38,14 +42,25 @@ export interface ProgramDurumu {
   bozukDosyaOlanProjeler: string[] // F1-16: açılan projelerde bozuk dosya var
   bekleyenProjeler: string[] // F2-24: ağa yazılamayıp bekleyen kaydı olan projeler ("kaydedilmeyi bekliyor")
   kaydediliyor: boolean // F2-24 (MIM-53): program kapanıyor; ekran düzenlemeye kapalı, "Kaydediliyor…"
+  sonYenileme: string | null // F2-26: özetlerin ağdan son başarılı yenilenmesi (ISO 8601); henüz yenilenmediyse null
 }
 
 // F2-22: Projeler listesinin (genel bakış) bir satırı: projenin özeti (F2-20).
 export interface OzetSatiri {
   kimlik: string
-  ozet: unknown | null // geçerli özet yoksa null
+  ozet: unknown | null // ProjeOzeti; geçerli özet yoksa null. Eski şemalı özette yeni alanlar yoktur
   cakismaVar: boolean
   bozukDosyaVar: boolean
+}
+
+// F2-27: Seçilen projenin tablonun altındaki özeti (ana süreçte hazırlanır); proje okunamadıysa hata.
+export type ArayuzProjeAyrintisi = ProjeAyrintisi | { hata: string }
+
+// F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
+// türleri ve adları ekran özetlerden ekler.
+export interface FiltreSecenekleri {
+  turler: string[]
+  kisiler: string[]
 }
 
 // F2-21: Arayüze giden proje okuması (ağ yolu ve dosya adları dışında; kayıt adları dayanak olarak geri gönderilir).
@@ -134,9 +149,11 @@ export type ArayuzYeniProjeSonucu = YeniProjeSonucu | { durum: 'geçersiz istek'
 export interface ArgeKopru {
   baglantiDurumu: () => Promise<ArayuzBaglantiDurumu>
   projeOku: (kimlik: string) => Promise<ArayuzProje>
-  yeniProje: () => Promise<ArayuzYeniProjeSonucu>
+  yeniProje: (urunAdi: string) => Promise<ArayuzYeniProjeSonucu> // F2-28: ürün adı ilk kayda yazılır
   ozetler: () => Promise<OzetSatiri[]> // F2-22: yerel kopyadaki özetler (hemen)
   projeAcildi: (kimlik: string) => Promise<void> // F2-22: açılan projenin özeti hemen denetlenir
+  projeAyrintisi: (kimlik: string) => Promise<ArayuzProjeAyrintisi> // F2-27
+  filtreSecenekleri: () => Promise<FiltreSecenekleri> // F2-27
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
   programDurumu: () => Promise<ProgramDurumu> // F2-23
   durumDegisti: (dinleyici: () => void) => () => void // F2-23

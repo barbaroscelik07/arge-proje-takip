@@ -27,8 +27,8 @@ describe('program iskeleti (F2-02)', () => {
     expect(oturum.setSpellCheckerEnabled).toHaveBeenCalledWith(false)
   })
 
-  it('boş pencere ortak arayüz paketini (@arge/arayuz) kullanıyor', () => {
-    expect(renderToStaticMarkup(<Uygulama />)).toContain('Design by Barbaros ÇELİK')
+  it('pencere ortak arayüz paketini (@arge/arayuz) kullanıyor', () => {
+    expect(renderToStaticMarkup(<Uygulama />).replace(/<[^>]+>/g, '')).toContain('Design by Barbaros ÇELİK')
   })
 
   it('paketler programa gömülür: package.json da çalışma zamanı bağımlılığı yok; ortak paketler bağlı', () => {

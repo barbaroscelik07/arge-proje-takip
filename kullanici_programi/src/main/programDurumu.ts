@@ -38,7 +38,7 @@ export class ProgramDurumuIzleyici {
     private readonly degisti?: () => void,
     private readonly ayar: IzleyiciAyari = {}
   ) {
-    this.d = { baglanti, bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false }
+    this.d = { baglanti, bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false, sonYenileme: null }
   }
 
   durum(): ProgramDurumu {
@@ -108,6 +108,11 @@ export class ProgramDurumuIzleyici {
     }
     this.yerelDiskDurumunuGuncelle()
     await this.bekleyenProjeleriGuncelle()
+  }
+
+  // F2-26: Özetler ağdan yenilendi (kenar menüdeki "N sn önce yenilendi").
+  ozetlerYenilendi(): void {
+    this.guncelle({ sonYenileme: (this.o?.simdi?.() ?? new Date()).toISOString() })
   }
 
   // F2-24 (MIM-53): Program kapanmaya başladı: ekran düzenlemeye kapanır, "Kaydediliyor…" gösterilir.

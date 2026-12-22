@@ -12,6 +12,7 @@ import {
   ozetiOku,
   ozetleriOku,
   OzetKuyrugu,
+  OZET_SEMA_SURUMU,
   VERI_SEMA_SURUMU,
   type Kayit,
   type OzetUretici
@@ -139,7 +140,7 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     expect(await ozetiOku(ozetler, 'P-0001')).toEqual({ kimlik: 'P-0001', ozet: null, kaynaklar: null, cakismaVar: false, bozukDosyaVar: false })
     const yok = await ozetiGuncelle(ozetler, join(kok, 'projeler', 'P-0009'), 'P-0009', uretici)
     expect(yok).toMatchObject({ durum: 'proje okunamadı', hata: expect.stringMatching(/ENOENT/) })
-    await kayitYaz(ozetler, kayit('P-0001', 1, [], { ad: 'gelecek' }, VERI_SEMA_SURUMU + 1))
+    await kayitYaz(ozetler, kayit('P-0001', 1, [], { ad: 'gelecek' }, OZET_SEMA_SURUMU + 1))
     const g = await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)
     expect(g.durum).toBe('güncelleme gerekiyor')
     expect(ozetDosyalari().length).toBe(1)

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bolumuOku, klasorYapisiniKur, PROJE_BOLUMLERI, projeKimligi, projeleriOku, yeniProjeOlustur } from '../../../ortak/veri/src/index'
+import { bolumuOku, klasorYapisiniKur, PROJE_BOLUMLERI, projeKimligi, projeleriOku, yeniProjeOlustur, type BilgiDosyasiVerisi } from '../../../ortak/veri/src/index'
 import { projeOlustur } from './yardimci/proje'
 
 describe('yeni proje (F1-18; yerel geçici klasör)', () => {
@@ -80,6 +80,16 @@ describe('yeni proje (F1-18; yerel geçici klasör)', () => {
     const s = await projeOlustur(kok)
     expect(s.kimlik).toBe('P-0002')
     expect(readdirSync(join(projeler, 'P-0001'))).toEqual(['genel_r1_aaaaaaaa.dat'])
+  })
+
+  it('F2-28: verilen ürün adı ilk kayda yazılıyor; öteki alanlar şablondaki gibi boş', async () => {
+    const s = await projeOlustur(kok, { urunAdi: 'Ürün X' })
+    const bos = await projeOlustur(kok)
+    const genel = async (p: typeof s) => (await bolumuOku(p.klasor, 'genel')).esas!.kayit
+    const beklenen = structuredClone((await genel(bos)).veri) as BilgiDosyasiVerisi
+    beklenen.bilgiBolumleri.genel.alanlar.urun_adi.deger = 'Ürün X'
+    expect(await genel(s)).toMatchObject({ n: 1, dayanak: [], veri: beklenen })
+    expect(readdirSync(s.klasor).filter((d) => d.startsWith('genel_'))).toHaveLength(1)
   })
 
   it('Proje kimliği biçimi', () => {

@@ -1,0 +1,385 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ArayuzProjeAyrintisi, ArayuzYeniProjeSonucu, ArgeKopru, OzetSatiri, ProgramDurumu, ProjeOzeti } from '../../../kullanici_programi/src/kopru'
+import { gecikti, projeSatiri, sirala } from '../../../kullanici_programi/src/renderer/src/projelerListesi'
+import { YENI_PROJE_UYARILARI } from '../../../kullanici_programi/src/renderer/src/YeniProjePenceresi'
+import { Uygulama } from '../../../kullanici_programi/src/renderer/src/Uygulama'
+
+// F2-26: Projeler ekranı; köprü taklit edilir, projeler uydurmadır.
+
+const DURUMLAR = ['Başlamadı', 'Devam ediyor', 'Beklemede', 'Yarım kaldı', 'Tamamlandı', 'İptal edildi']
+const TURLER = ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün', null]
+
+function ozet(i: number, ek: Partial<ProjeOzeti> = {}): OzetSatiri {
+  return {
+    kimlik: `P-${String(i).padStart(4, '0')}`,
+    cakismaVar: false,
+    bozukDosyaVar: false,
+    ozet: {
+      urun_adi: `Ürün ${String.fromCharCode(64 + i)}`,
+      farmasotik_form: i % 2 === 0 ? 'Film tablet' : 'Kapsül',
+      etkin_maddeler: [`Madde ${i}`],
+      durum: DURUMLAR[i % 6],
+      oncelik: i % 6 === 0 ? null : i % 6,
+      proje_turu: TURLER[i % 5],
+      genel_ilerleme: { tamamlanan: i, uygulanabilir: 20, yuzde: i * 5 },
+      pm_ilerlemesi: { tamamlanan: i % 17, uygulanabilir: 16, yuzde: Math.round(((i % 17) / 16) * 100) },
+      formulasyon_sorumlusu: `Kişi F${i % 3}`,
+      analitik_sorumlusu: `Kişi A${i % 4}`,
+      analist: `Kişi N${i % 2}`,
+      hedef_bitis_tarihi: `2099-01-${String(i).padStart(2, '0')}`,
+      ...ek
+    } satisfies ProjeOzeti
+  }
+}
+const YIRMI = Array.from({ length: 20 }, (_, i) => ozet(i + 1))
+
+const DURUM: ProgramDurumu = { baglanti: 'hazır', bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false, sonYenileme: null }
+
+let ozetler: OzetSatiri[]
+let durum: ProgramDurumu
+let ozetlerDegisti: () => void
+let durumDegisti: () => void
+let yeniProje: ReturnType<typeof vi.fn<(urunAdi: string) => Promise<ArayuzYeniProjeSonucu>>>
+let projeAyrintisi: ReturnType<typeof vi.fn<(kimlik: string) => Promise<ArayuzProjeAyrintisi>>>
+
+const AYRINTI: ArayuzProjeAyrintisi = {
+  etkinMaddeler: ['Rupatadin fumarat', 'Montelukast sodyum'],
+  doz: '10 mg',
+  farmasotikForm: 'film tablet',
+  baslangicTarihi: '2025-09-10',
+  hedefBitisTarihi: null,
+  oncelik: null,
+  fazlar: [
+    { no: 1, ad: 'Hazırlık / Tedarik', tamamlanan: 4, uygulanabilir: 4, yuzde: 100 },
+    { no: 4, ad: 'Klinik çalışmalar', tamamlanan: 2, uygulanabilir: 3, yuzde: 67 },
+    { no: 5, ad: 'Ruhsat', tamamlanan: 0, uygulanabilir: 0, yuzde: null }
+  ],
+  siradakiAdimlar: [
+    { no: 15, ad: 'CTD hazırlanması', planlananBitis: '2026-12-14', gecikmeli: true },
+    { no: 16, ad: 'Bakanlık başvurusu', planlananBitis: null, gecikmeli: false }
+  ]
+}
+
+beforeEach(() => {
+  ozetler = YIRMI
+  durum = DURUM
+  yeniProje = vi.fn()
+  projeAyrintisi = vi.fn(async () => AYRINTI)
+  ;(window as unknown as { arge: Partial<ArgeKopru> }).arge = {
+    ozetler: vi.fn(async () => ozetler),
+    programDurumu: vi.fn(async () => durum),
+    projeAyrintisi,
+    yeniProje,
+    filtreSecenekleri: vi.fn(async () => ({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Barbaros Çelik', 'Kişi F1'] })),
+    ozetlerDegisti: (f) => ((ozetlerDegisti = f), () => undefined),
+    durumDegisti: (f) => ((durumDegisti = f), () => undefined)
+  }
+})
+afterEach(cleanup)
+
+async function ac(): Promise<void> {
+  render(<Uygulama />)
+  await act(async () => undefined)
+}
+const satirlar = (): HTMLElement[] => within(screen.getByRole('grid', { name: 'Projeler' })).getAllByRole('row').slice(1)
+const adlar = (): string[] => screen.queryAllByRole('rowheader').map((h) => h.querySelector('span')!.textContent!)
+const kartlar = (): Record<string, number> =>
+  Object.fromEntries([...screen.getByRole('region', { name: 'Durum özeti' }).children].map((k) => [k.children[0].textContent!, Number(k.children[1].textContent)]))
+const araYaz = (metin: string): void => void fireEvent.change(screen.getByRole('searchbox', { name: 'Ara' }), { target: { value: metin } })
+
+describe('Projeler ekranı (F2-26)', () => {
+  it('Bitti: uydurma 20 projede kart sayıları ve tablo satırları özetlerle aynı', async () => {
+    await ac()
+    const say = (...d: string[]): number => YIRMI.filter((s) => d.includes((s.ozet as ProjeOzeti).durum as string)).length
+    expect(kartlar()).toEqual({
+      'Toplam proje': 20,
+      Başlamadı: say('Başlamadı'),
+      'Devam ediyor': say('Devam ediyor'),
+      Beklemede: say('Beklemede'),
+      Tamamlandı: say('Tamamlandı'),
+      'Yarım kaldı / İptal': say('Yarım kaldı', 'İptal edildi')
+    })
+    expect(satirlar()).toHaveLength(20)
+    satirlar().forEach((satir, i) => {
+      const o = YIRMI[i].ozet as ProjeOzeti
+      const hucreler = [...satir.children].map((h) => h.textContent)
+      const pm = o.pm_ilerlemesi!
+      expect(hucreler).toEqual([
+        `${o.urun_adi}${o.farmasotik_form}`,
+        o.durum,
+        o.oncelik === null ? 'Belirlenmedi' : String(o.oncelik),
+        o.proje_turu ?? '—',
+        `%${o.genel_ilerleme.yuzde}`,
+        `${pm.tamamlanan}/${pm.uygulanabilir}`,
+        `F: ${o.formulasyon_sorumlusu}A: ${o.analitik_sorumlusu}`,
+        `${String(i + 1).padStart(2, '0')}.01.2099`
+      ])
+    })
+  })
+
+  it('Başlık, alt yazı, menü ve sütunlar; sonraki fazların öğeleri, satır çoğaltma ve sürükleme yok', async () => {
+    await ac()
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projeler')
+    expect(screen.getByText('Ar-Ge projelerinin güncel durumu')).toBeTruthy()
+    expect(within(screen.getByRole('navigation')).getAllByRole('button').map((d) => d.textContent)).toEqual(['Projeler'])
+    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'PM ilerleme', 'Sorumlular', 'Hedef bitiş'])
+    expect(screen.queryByRole('tab')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Satırı|Rapor|Excel/ })).toBeNull()
+    expect(document.body.textContent).toContain('Design by Barbaros ÇELİK')
+  })
+
+  it('Bitti: arama ürün adı, etkin madde, form ve üç sorumluya göre süzüyor (Türkçe büyük/küçük harf); kartlar değişmiyor', async () => {
+    ozetler = [...YIRMI, ozet(21, { urun_adi: 'İbuprofen 400 mg', etkin_maddeler: ['ibuprofen lizin'], farmasotik_form: 'Şurup', formulasyon_sorumlusu: 'Işık Öz', analitik_sorumlusu: 'Umut Er', analist: 'Çınar Ak' })]
+    await ac()
+    expect(screen.getByRole('searchbox').getAttribute('placeholder')).toBe('Proje, etkin madde veya sorumlu ara')
+    for (const aranan of ['ibuprofen 400', 'LİZİN', 'şurup', 'IŞIK', 'umut', 'çınar']) {
+      araYaz(aranan)
+      expect(adlar(), aranan).toEqual(['İbuprofen 400 mg'])
+    }
+    expect(kartlar()['Toplam proje']).toBe(21)
+    araYaz('Madde 7')
+    expect(adlar()).toEqual(['Ürün G'])
+    araYaz('yok böyle')
+    expect(adlar()).toEqual([])
+    araYaz('')
+    expect(adlar()).toHaveLength(21)
+  })
+
+  it('Bitti: sütun başlığına tıklayınca sıralama değişiyor, yeniden tıklayınca ters dönüyor', async () => {
+    await ac()
+    const artan = adlar()
+    const baslik = (ad: string): void => void fireEvent.click(screen.getByRole('button', { name: ad }))
+    baslik('Proje')
+    expect(adlar()).toEqual(artan)
+    baslik('Proje')
+    expect(adlar()).toEqual([...artan].reverse())
+    baslik('Durum')
+    const durumlar = satirlar().map((s) => DURUMLAR.indexOf(s.children[1].textContent!))
+    expect(durumlar).toEqual([...durumlar].sort((a, b) => a - b))
+  })
+
+  it('Sıralamada boş değerler iki yönde de sonda; numara sırası sayısal', () => {
+    const s = [ozet(1, { oncelik: null }), ozet(2, { oncelik: 3 }), ozet(3, { oncelik: 1 })].map(projeSatiri)
+    const sira = (yon: 'artan' | 'azalan'): string[] => sirala(s, { sutun: 'oncelik', yon }).map((x) => x.kimlik)
+    expect(sira('artan')).toEqual(['P-0003', 'P-0002', 'P-0001'])
+    expect(sira('azalan')).toEqual(['P-0002', 'P-0003', 'P-0001'])
+    expect(sirala([{ ...s[0], kimlik: 'P-10000' }, { ...s[1], kimlik: 'P-9999' }], null).map((x) => x.kimlik)).toEqual(['P-9999', 'P-10000'])
+  })
+
+  it('Geçerli özeti olmayan proje numarasıyla, öteki hücreler "—"; yalnızca Toplam\'da sayılıyor', async () => {
+    ozetler = [{ kimlik: 'P-0007', ozet: null, cakismaVar: false, bozukDosyaVar: true }]
+    await ac()
+    expect([...satirlar()[0].children].map((h) => h.textContent)).toEqual(['P-0007', '—', '—', '—', '—', '—', '—', '—'])
+    expect(Object.values(kartlar())).toEqual([1, 0, 0, 0, 0, 0])
+  })
+
+  it('Eski şemalı özet (yeni alanlar yok) hata vermeden görünüyor; durumu girilmemiş proje Başlamadı sayılıyor', async () => {
+    const { etkin_maddeler: _e, proje_turu: _t, analist: _a, ...eski } = ozet(1, { durum: null }).ozet as ProjeOzeti
+    ozetler = [{ ...ozet(1), ozet: eski }]
+    await ac()
+    expect(satirlar()[0].children[1].textContent).toBe('Başlamadı')
+    expect(satirlar()[0].children[3].textContent).toBe('—')
+    expect(kartlar()['Başlamadı']).toBe(1)
+  })
+
+  it('Geciken hedef bitiş: tamamlanan ve iptal edilen projede işaretlenmiyor', () => {
+    const s = (d: string): ReturnType<typeof projeSatiri> => projeSatiri(ozet(1, { durum: d, hedef_bitis_tarihi: '2026-10-31' }))
+    expect(DURUMLAR.filter((d) => gecikti(s(d), '2026-12-22'))).toEqual(['Başlamadı', 'Devam ediyor', 'Beklemede', 'Yarım kaldı'])
+    expect(gecikti(s('Devam ediyor'), '2026-10-31')).toBe(false)
+  })
+
+  it('Bitti: bekleyen kayıt varken menünün altında, ağ durumunun üstünde ürün adıyla satır; kapanışta "Kaydediliyor…"', async () => {
+    durum = { ...DURUM, bekleyenProjeler: ['P-0002'], sonYenileme: new Date(Date.now() - 12_000).toISOString() }
+    await ac()
+    const menu = screen.getByRole('navigation')
+    const satir = within(menu).getByRole('status')
+    expect(satir.textContent).toBe('Kaydedilmeyi bekliyor · Ürün B')
+    expect(satir.nextElementSibling!.textContent).toMatch(/^Ağ klasörü bağlı · 1[23] sn önce yenilendi$/)
+    durum = { ...durum, kaydediliyor: true }
+    await act(async () => durumDegisti())
+    expect(within(menu).getByRole('status').textContent).toBe('Kaydediliyor…')
+    durum = { ...DURUM, baglanti: 'ulaşılamıyor' }
+    await act(async () => durumDegisti())
+    expect(within(menu).queryByRole('status')).toBeNull()
+    expect(menu.textContent).toContain('Ağ klasörüne ulaşılamıyor')
+  })
+
+  it('Özetler değişince liste yenileniyor', async () => {
+    await ac()
+    ozetler = YIRMI.slice(0, 3)
+    await act(async () => ozetlerDegisti())
+    expect(adlar()).toEqual(['Ürün A', 'Ürün B', 'Ürün C'])
+  })
+})
+
+describe('filtre (F2-27)', () => {
+  const filtreyiAc = async (): Promise<HTMLElement> => {
+    fireEvent.click(screen.getByRole('button', { name: 'Filtrele' }))
+    await act(async () => undefined)
+    return screen.getByRole('region', { name: 'Filtre' })
+  }
+  // Alanın değerine tıklar, seçenekleri işaretler (ya da işareti kaldırır), Enter ile bitirir.
+  const sec = (alan: string, ...degerler: string[]): void => {
+    fireEvent.click(within(screen.getByRole('region', { name: 'Filtre' })).getByRole('button', { name: new RegExp(`^${alan}`) }))
+    const grup = screen.getByRole('group', { name: alan })
+    for (const d of degerler) fireEvent.click(within(grup).getByRole('checkbox', { name: d }))
+    fireEvent.keyDown(grup, { key: 'Enter' })
+  }
+  const beklenen = (kosul: (o: ProjeOzeti) => boolean): string[] => ozetler.filter((s) => kosul(s.ozet as ProjeOzeti)).map((s) => (s.ozet as ProjeOzeti).urun_adi as string)
+
+  it('Bitti: durum, öncelik, tür ve sorumlu (Analist dahil) doğru süzüyor; ölçütler birlikte; Temizle', async () => {
+    await ac()
+    expect(screen.queryByRole('region', { name: 'Filtre' })).toBeNull()
+    await filtreyiAc()
+    const temizle = (): void => void fireEvent.click(screen.getByRole('button', { name: 'Temizle' }))
+
+    sec('Durum', 'Beklemede', 'Tamamlandı')
+    expect(adlar()).toEqual(beklenen((o) => ['Beklemede', 'Tamamlandı'].includes(o.durum as string)))
+    expect(kartlar()['Toplam proje']).toBe(20) // kartlar süzülmez
+    sec('Sorumlu', 'Kişi N1') // Analist
+    expect(adlar()).toEqual(beklenen((o) => ['Beklemede', 'Tamamlandı'].includes(o.durum as string) && o.analist === 'Kişi N1'))
+    temizle()
+    expect(adlar()).toHaveLength(20)
+
+    sec('Öncelik', '1', 'Belirlenmedi')
+    expect(adlar()).toEqual(beklenen((o) => o.oncelik === 1 || o.oncelik === null))
+    temizle()
+    sec('Tür', 'Jenerik')
+    expect(adlar()).toEqual(beklenen((o) => o.proje_turu === 'Jenerik'))
+    temizle()
+    sec('Sorumlu', 'Kişi F1', 'Kişi A2')
+    expect(adlar()).toEqual(beklenen((o) => o.formulasyon_sorumlusu === 'Kişi F1' || o.analitik_sorumlusu === 'Kişi A2'))
+    araYaz('Ürün A') // arama ve filtre birlikte
+    expect(adlar()).toEqual(['Ürün A'])
+  })
+
+  it('Seçenekler: altı durum; 1–5 ve Belirlenmedi; listedeki ve yazılmış türler; kişi listesi ve üç rolden adlar', async () => {
+    ozetler = [...YIRMI, ozet(21, { proje_turu: 'Ortak geliştirme' })]
+    await ac()
+    await filtreyiAc()
+    const secenekler = (alan: string): string[] => {
+      fireEvent.click(within(screen.getByRole('region', { name: 'Filtre' })).getByRole('button', { name: new RegExp(`^${alan}`) }))
+      const grup = screen.getByRole('group', { name: alan })
+      const s = within(grup).getAllByRole('checkbox').map((k) => k.parentElement!.textContent!)
+      fireEvent.keyDown(grup, { key: 'Escape' })
+      return s
+    }
+    expect(secenekler('Durum')).toEqual(DURUMLAR)
+    expect(secenekler('Öncelik')).toEqual(['1', '2', '3', '4', '5', 'Belirlenmedi'])
+    expect(secenekler('Tür')).toEqual(['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün', 'Ortak geliştirme'])
+    expect(secenekler('Sorumlu')).toEqual(['Barbaros Çelik', 'Kişi A0', 'Kişi A1', 'Kişi A2', 'Kişi A3', 'Kişi F0', 'Kişi F1', 'Kişi F2', 'Kişi N0', 'Kişi N1'])
+  })
+})
+
+describe('seçilen projenin özeti (F2-27)', () => {
+  const satiraTikla = async (ad: string): Promise<void> => {
+    fireEvent.mouseDown(screen.getByText(ad))
+    await act(async () => undefined)
+  }
+  const panel = (): HTMLElement | null => screen.queryByRole('region', { name: 'Seçilen proje' })
+  const blok = (ad: string): string[] => [...within(panel()!).getByRole('region', { name: ad }).querySelectorAll('dl > div, :scope > div')].map((d) => d.textContent!)
+
+  it('Bitti: satır seçilince üç blok ana süreçten gelen bilgilerle; kart düğmesi görünür ama kapalı', async () => {
+    await ac()
+    expect(panel()).toBeNull()
+    await satiraTikla('Ürün B')
+    expect(projeAyrintisi).toHaveBeenLastCalledWith('P-0002')
+    expect(within(panel()!).getByRole('heading', { level: 2 }).textContent).toBe('Ürün B')
+    expect(panel()!.textContent).toContain('Genel %10 · PM %13')
+    expect(blok('Genel bilgiler')).toEqual(['Etkin maddeRupatadin fumarat, Montelukast sodyum', 'Doz / form10 mg film tablet', 'Başlangıç10.09.2025', 'Hedef bitiş—', 'Öncelik grubuBelirlenmedi'])
+    expect(blok('Milestone fazları')).toEqual(['1 · Hazırlık / Tedarik✔ 4/4', '4 · Klinik çalışmalar2/3', '5 · Ruhsat—'])
+    expect(blok('Sıradaki adımlar')).toEqual(['CTD hazırlanmasıPlanlanan bitiş 14.12.2026', 'Bakanlık başvurusuPlanlanan bitiş —'])
+    expect(within(panel()!).getByRole('button', { name: /Proje kartını aç/ }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('Başka proje seçilince geç gelen eski yanıt kullanılmıyor; liste değişince yeniden alınıyor; okunamazsa uyarı', async () => {
+    let eskiYanit: (a: ArayuzProjeAyrintisi) => void = () => undefined
+    projeAyrintisi.mockImplementationOnce(() => new Promise((r) => (eskiYanit = r)))
+    await ac()
+    await satiraTikla('Ürün B')
+    await satiraTikla('Ürün C')
+    await act(async () => eskiYanit({ ...(AYRINTI as object), doz: 'ESKİ' } as ArayuzProjeAyrintisi))
+    expect(panel()!.textContent).not.toContain('ESKİ')
+    const once = projeAyrintisi.mock.calls.length
+    projeAyrintisi.mockResolvedValue({ hata: 'ENOENT' })
+    ozetler = [...YIRMI]
+    await act(async () => ozetlerDegisti())
+    expect(projeAyrintisi).toHaveBeenCalledTimes(once + 1)
+    expect(within(panel()!).getByRole('alert').textContent).toContain('okunamadı')
+  })
+})
+
+describe('yeni proje (F2-28)', () => {
+  const dugme = (): HTMLButtonElement => screen.getByRole('button', { name: 'Yeni Proje' })
+  const olustur = (): HTMLButtonElement => screen.getByRole('button', { name: 'Oluştur' })
+  const adYaz = (ad: string): void => void fireEvent.change(screen.getByRole('textbox', { name: /Ürün adı/ }), { target: { value: ad } })
+  const pencereAc = async (): Promise<void> => {
+    await ac()
+    fireEvent.click(dugme())
+  }
+  const OLUSTU = { durum: 'oluşturuldu', kimlik: 'P-0021', klasor: '', kayitlar: {} } as unknown as ArayuzYeniProjeSonucu
+
+  it('Bitti: ürün adıyla oluşan proje tabloda seçili geliyor ve özeti açılıyor (arama ve filtre onu gizlemiyor)', async () => {
+    yeniProje.mockImplementation(async (ad) => {
+      ozetler = [...YIRMI, ozet(21, { urun_adi: ad })]
+      ozetlerDegisti()
+      return OLUSTU
+    })
+    await ac()
+    araYaz('Ürün A')
+    fireEvent.click(dugme())
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: /Ürün adı/ }))
+    expect(olustur().disabled).toBe(true)
+    adYaz('   ')
+    expect(olustur().disabled).toBe(true)
+    adYaz(' Yeni Ürün X ')
+    fireEvent.click(olustur())
+    fireEvent.click(olustur()) // oluşturma sürerken ikinci tıklama
+    await act(async () => undefined)
+    expect(yeniProje.mock.calls).toEqual([['Yeni Ürün X']])
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(adlar()).toHaveLength(21)
+    expect(satirlar().filter((s) => s.getAttribute('aria-selected') === 'true').map((s) => s.querySelector('span')!.textContent)).toEqual(['Yeni Ürün X'])
+    expect(within(screen.getByRole('region', { name: 'Seçilen proje' })).getByRole('heading', { level: 2 }).textContent).toBe('Yeni Ürün X')
+  })
+
+  it('Bitti: numara verilemezse uyarı çıkıyor, proje oluşmuyor; yazılan ad kaybolmuyor', async () => {
+    yeniProje.mockResolvedValue({ durum: 'okunamadı', kaynaklar: [{ kaynak: 'cop_kutusu', hata: 'EIO' }] })
+    await pencereAc()
+    adYaz('Ürün X')
+    fireEvent.click(olustur())
+    await act(async () => undefined)
+    const p = screen.getByRole('dialog')
+    expect(within(p).getByRole('alert').textContent).toBe(YENI_PROJE_UYARILARI.okunamadı)
+    expect((within(p).getByRole('textbox') as HTMLInputElement).value).toBe('Ürün X')
+    expect(adlar()).toHaveLength(20)
+    yeniProje.mockResolvedValue({ durum: 'bakım modu' })
+    fireEvent.click(olustur())
+    await act(async () => undefined)
+    expect(within(p).getByRole('alert').textContent).toBe(YENI_PROJE_UYARILARI['bakım modu'])
+    yeniProje.mockRejectedValue(new Error('ENOENT'))
+    fireEvent.click(olustur())
+    await act(async () => undefined)
+    expect(within(p).getByRole('alert').textContent).toBe(YENI_PROJE_UYARILARI.hata)
+    fireEvent.click(within(p).getByRole('button', { name: 'Vazgeç' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('Bitti: bakımda ve kapanışta "Yeni Proje" kapalı; pencere açıkken bakım başlarsa Oluştur da kapanıyor', async () => {
+    await pencereAc()
+    adYaz('Ürün X')
+    expect(olustur().disabled).toBe(false)
+    durum = { ...DURUM, bakim: 'açık' }
+    await act(async () => durumDegisti())
+    expect(dugme().disabled).toBe(true)
+    expect(olustur().disabled).toBe(true)
+    durum = { ...DURUM, kaydediliyor: true }
+    await act(async () => durumDegisti())
+    expect(dugme().disabled).toBe(true)
+    durum = DURUM
+    await act(async () => durumDegisti())
+    expect(dugme().disabled).toBe(false)
+  })
+})

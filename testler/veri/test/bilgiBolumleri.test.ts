@@ -2,13 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { BILGI_DOSYALARI, bilgiBolumleriniOku, bolumuOku, klasorYapisiniKur, sonSablonuOku, VARSAYILAN_SABLON_V1, varsayilanSablonuKur } from '../../../ortak/veri/src/index'
+import { BILGI_DOSYALARI, bilgiAlaniDegeri, bilgiBolumleriniOku, bolumuOku, kayitYaz, klasorYapisiniKur, PROJE_TURLERI, projeTurunuDegistir, sonSablonuOku, VARSAYILAN_SABLON_V1, varsayilanSablonuKur, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi } from '../../../ortak/veri/src/index'
 import { projeOlustur } from './yardimci/proje'
 
 // Tasarım sayfasındaki "Proje kartı · Bilgiler" ekranı (bölüm adları, alanlar, tablo sütunları) ve TASARIM.md
 // "Proje kartı sekmeleri"; testte ayrıca yazıldı, kodla karşılaştırılır.
 const BEKLENEN: { ad: string; dosya: string; alanlar: string[]; tablolar: string[][] }[] = [
-  { ad: 'Genel Proje Bilgileri', dosya: 'genel', alanlar: ['Ürün adı', 'Proje kodu', 'Doz', 'Farmasötik form', 'Proje başlangıç tarihi', 'Hedef bitiş tarihi', 'Durum', 'Öncelik', 'Ana proje'], tablolar: [] },
+  { ad: 'Genel Proje Bilgileri', dosya: 'genel', alanlar: ['Ürün adı', 'Proje kodu', 'Doz', 'Farmasötik form', 'Proje başlangıç tarihi', 'Hedef bitiş tarihi', 'Durum', 'Öncelik', 'Proje türü', 'Ana proje'], tablolar: [] },
   { ad: 'Proje Sorumluları', dosya: 'genel', alanlar: ['Formülasyon sorumlusu', 'Analitik sorumlusu', 'Analist'], tablolar: [] },
   { ad: 'Referans Ürün Bilgileri', dosya: 'referans', alanlar: [], tablolar: [['Referans ürün', 'Doz / form', "Sipariş durumu (Tedarik'ten)", 'Açıklama']] },
   { ad: 'Patent Bilgileri', dosya: 'patent', alanlar: [], tablolar: [['Patent türü', 'Patent no', 'Talep tarihi', 'Cevaplanma tarihi', 'İnceleme durumu']] },
@@ -101,5 +101,44 @@ describe('şablon v1: Bilgiler sekmesinin bölümleri (F2-12)', () => {
     })
     expect(okunan).toHaveLength(1)
     expect(okunan[0].alanlar.map((a) => a.kimlik)).toEqual(['b', 'a'])
+  })
+
+  // F2-12a (BT-031)
+  describe('Proje türü', () => {
+    const projeTuru = (veri: unknown) => bilgiBolumleriniOku({ genel: veri }).find((b) => b.kimlik === 'genel')!.alanlar.find((a) => a.kimlik === 'proje_turu')
+
+    async function kaydet(klasor: string, veri: BilgiDosyasiVerisi): Promise<unknown> {
+      const { ad, kayit } = (await bolumuOku(klasor, 'genel')).esas!
+      await kayitYaz(klasor, { sema: VERI_SEMA_SURUMU, bolum: 'genel', n: kayit.n + 1, dayanak: [ad], tarih: '2026-12-22T15:00:00.000Z', veri, degisenAlanlar: [] })
+      return (await bolumuOku(klasor, 'genel')).esas!.kayit.veri
+    }
+
+    it("Bitti: yeni projede alan Öncelik'ten sonra, boş; dört seçenek; serbest yazılan tür kaydediliyor", async () => {
+      const p = await projeOlustur(kok)
+      const ilk = (await bolumuOku(p.klasor, 'genel')).esas!.kayit.veri as BilgiDosyasiVerisi
+      expect(projeTuru(ilk)).toMatchObject({ ad: 'Proje türü', tur: 'proje_turu', sablondan: true, deger: null })
+      expect(PROJE_TURLERI).toEqual(['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'])
+      const son = await kaydet(p.klasor, projeTurunuDegistir(ilk, ' Ortak geliştirme '))
+      expect(projeTuru(son)!.deger).toBe('Ortak geliştirme')
+      expect(ilk.bilgiBolumleri.genel.alanlar.proje_turu.deger).toBeNull() // girdi değişmedi
+      expect(projeTuru(projeTurunuDegistir(son as BilgiDosyasiVerisi, ''))!.deger).toBeNull()
+    })
+
+    it('Bitti: alanı olmayan eski projede alan boş görünüyor, hata yok; tür yazılınca alan aynı yerde oluşuyor', async () => {
+      const p = await projeOlustur(kok)
+      const eski = structuredClone((await bolumuOku(p.klasor, 'genel')).esas!.kayit.veri) as BilgiDosyasiVerisi
+      const g = eski.bilgiBolumleri.genel
+      delete g.alanlar.proje_turu
+      g.alanSirasi = g.alanSirasi.filter((k) => k !== 'proje_turu')
+      const okunan = await kaydet(p.klasor, eski)
+      expect(okunan).toEqual(eski) // okuma dosyaya alan eklemiyor
+      expect(bilgiAlaniDegeri(okunan, 'genel', 'proje_turu')).toBeNull()
+      const sira = (v: unknown): string[] => bilgiBolumleriniOku({ genel: v }).find((b) => b.kimlik === 'genel')!.alanlar.map((a) => a.kimlik)
+      expect(projeTuru(okunan)).toMatchObject({ ad: 'Proje türü', deger: null })
+      expect(sira(okunan).slice(-3)).toEqual(['oncelik', 'proje_turu', 'ana_proje'])
+      const son = await kaydet(p.klasor, projeTurunuDegistir(okunan as BilgiDosyasiVerisi, 'Jenerik'))
+      expect(bilgiAlaniDegeri(son, 'genel', 'proje_turu')).toBe('Jenerik')
+      expect(sira(son)).toEqual(sira(okunan))
+    })
   })
 })

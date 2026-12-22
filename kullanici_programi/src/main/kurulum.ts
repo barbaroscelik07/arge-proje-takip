@@ -12,7 +12,7 @@ import { baglantisizIsleyiciler, izlenenKayit, kanallariKaydet, kapanisiBaslat, 
 // bağımsızdır, hemen döner. Ağ yoluna gereken işlevler bağlantı hazır olunca çalışır (o zamana kadar bekler).
 
 // Bağlantı hazır olunca çalışan işlevler.
-const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'programDurumu', 'degisiklik', 'cakismalar', 'cakismaYanitla']
+const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'cakismalar', 'cakismaYanitla']
 
 export interface Kurulum {
   okuyucu: OzetOkuyucu | null // ağ yolu varsa özet okuyucusu (başlatılmamış)
@@ -97,8 +97,8 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
       return { okuyucu: null, izleyici, otomatik: null, ortam: null, isleyiciler: { ...baglantisizIsleyiciler(), programDurumu: async () => izleyici.durum() } }
     }
     const ortam = { agYolu: b.agYolu, yerelKok }
-    const okuyucu = new OzetOkuyucu(ortam, { degisti: bildir.ozetlerDegisti })
     const izleyici = new ProgramDurumuIzleyici(ortam, b.durum, bildir.durumDegisti)
+    const okuyucu = new OzetOkuyucu(ortam, { degisti: bildir.ozetlerDegisti, yenilendi: () => izleyici.ozetlerYenilendi() })
     const otomatik = new OtomatikKayit(izlenenKayit(ortam, izleyici))
     return { okuyucu, izleyici, otomatik, ortam, isleyiciler: veriIsleyicileri(ortam, okuyucu, izleyici, otomatik) }
   })

@@ -6,8 +6,12 @@
 // (TASARIM.md "Proje durumları, öncelik ve menü"); öteki alanlar ve sütunlar serbest metin ya da tarihtir.
 
 // Alan türleri: metin; tarih; kisi (kişi adı; kişi listesinden önerilir, F2-14); proje (ana proje); proje_durumu ve
-// oncelik (TASARIM'daki listeler); aciklama (Proje Durumu kutuları: güncel metin, tarih ve önceki haller, F2-13).
-export type BilgiAlanTuru = 'metin' | 'tarih' | 'kisi' | 'proje' | 'proje_durumu' | 'oncelik' | 'aciklama'
+// oncelik (TASARIM'daki listeler); proje_turu (serbest yazılabilen liste: PROJE_TURLERI ya da kullanıcının yazdığı tür;
+// F2-12a); aciklama (Proje Durumu kutuları: güncel metin, tarih ve önceki haller, F2-13).
+export type BilgiAlanTuru = 'metin' | 'tarih' | 'kisi' | 'proje' | 'proje_durumu' | 'oncelik' | 'proje_turu' | 'aciklama'
+
+// F2-12a: "Proje türü" listesinin seçenekleri (TASARIM.md "Bilgiler sekmesi" → Proje türü; BT-031).
+export const PROJE_TURLERI = ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'] as const
 // Sütun türleri: metin; tarih; var_yok_belge (DMF ve CEP: Var/Yok ve belge/versiyon no); tedarikten (Tedarik
 // sekmesinden okunarak gösterilir, girilmez: referans ürünün sipariş durumu).
 export type BilgiSutunTuru = 'metin' | 'tarih' | 'var_yok_belge' | 'tedarikten'
@@ -59,6 +63,7 @@ export const VARSAYILAN_BILGI_BOLUMLERI: SablonBilgiBolumu[] = [
       alan('hedef_bitis_tarihi', 'Hedef bitiş tarihi', 'tarih'),
       alan('durum', 'Durum', 'proje_durumu'),
       alan('oncelik', 'Öncelik', 'oncelik'),
+      alan('proje_turu', 'Proje türü', 'proje_turu'),
       alan('ana_proje', 'Ana proje', 'proje')
     ],
     tablolar: []
@@ -213,6 +218,13 @@ export function yeniProjeBilgiVerileri(bolumler: SablonBilgiBolumu[]): Record<Bi
   return veriler
 }
 
+// Dosyanın verisindeki bir Bilgiler alanının değeri. Bölüm ya da alan yoksa (ör. alan şablona sonradan eklendi: eski
+// projede "Proje türü", F2-12a) boş sayılır: null.
+export function bilgiAlaniDegeri(dosyaVerisi: unknown, bolum: string, alan: string): unknown {
+  const alt = (v: unknown, k: string): unknown => (nesneMi(v) && Object.hasOwn(v, k) ? v[k] : undefined)
+  return alt(alt(alt(alt(alt(dosyaVerisi, 'bilgiBolumleri'), bolum), 'alanlar'), alan), 'deger') ?? null
+}
+
 // Okuma için sıralı görünüm.
 export interface BilgiBolumuGorunumu {
   kimlik: string
@@ -226,8 +238,34 @@ export interface BilgiBolumuGorunumu {
 
 const nesneMi = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
+const PROJE_TURU_ALANI = { ad: 'Proje türü', tur: 'proje_turu', sablondan: true, deger: null } as const
+const onceliktenSonra = <T>(liste: T[], oncelikMi: (x: T) => boolean, yeni: T): T[] => {
+  const yer = liste.findIndex(oncelikMi) + 1 || liste.length
+  return [...liste.slice(0, yer), yeni, ...liste.slice(yer)]
+}
+
+type AlanGorunumu = BilgiBolumuGorunumu['alanlar'][number]
+function projeTuruyle(bolum: string, alanlar: AlanGorunumu[]): AlanGorunumu[] {
+  if (bolum !== 'genel' || alanlar.some((a) => a.kimlik === 'proje_turu')) return alanlar
+  return onceliktenSonra(alanlar, (a) => a.kimlik === 'oncelik', { kimlik: 'proje_turu', ...PROJE_TURU_ALANI })
+}
+
+// F2-12a: genel dosyasının verisinde proje türünü değiştirir (boş metin: null). Alan eski projede yoksa sıraya
+// Öncelik'ten sonra eklenerek oluşturulur. Girdi değişmez; yeni veri döner (diske yazma çağıranın işidir).
+export function projeTurunuDegistir(genel: BilgiDosyasiVerisi, tur: string | null): BilgiDosyasiVerisi {
+  const yeni = structuredClone(genel)
+  const b = yeni.bilgiBolumleri.genel
+  if (b === undefined) throw new Error('Genel Proje Bilgileri bölümü yok')
+  b.alanlar.proje_turu ??= { ...PROJE_TURU_ALANI }
+  if (!b.alanSirasi.includes('proje_turu')) b.alanSirasi = onceliktenSonra(b.alanSirasi, (k) => k === 'oncelik', 'proje_turu')
+  b.alanlar.proje_turu.deger = tur?.trim() || null
+  return yeni
+}
+
 // Proje dosyalarının verilerinden Bilgiler bölümlerini sırasıyla döndürür. Biçime uymayan bölümler atlanır; sıra
 // listesinde olmayan bölüm (dosya sırasıyla, sonra kimliğe göre), alan, sütun ya da satır sona eklenir.
+// F2-12a: "Proje türü" alanı, alan şablona eklenmeden oluşturulmuş projede de görünür: boş değerle, Öncelik'ten hemen
+// sonra (Öncelik yoksa sonda). Dosyaya bir şey yazılmaz.
 export function bilgiBolumleriniOku(dosyaVerileri: Partial<Record<string, unknown>>): BilgiBolumuGorunumu[] {
   const sonuc: BilgiBolumuGorunumu[] = []
   const sirali = <T>(sira: unknown, nesne: Record<string, T>): [string, T][] => {
@@ -245,7 +283,7 @@ export function bilgiBolumleriniOku(dosyaVerileri: Partial<Record<string, unknow
         dosya,
         sira: 0,
         sablondan: bolum.sablondan === true,
-        alanlar: sirali(bolum.alanSirasi, nesneMi(bolum.alanlar) ? bolum.alanlar : {}).map(([k, a]) => ({ kimlik: k, ...a })),
+        alanlar: projeTuruyle(kimlik, sirali(bolum.alanSirasi, nesneMi(bolum.alanlar) ? bolum.alanlar : {}).map(([k, a]) => ({ kimlik: k, ...a }))),
         tablolar: sirali(bolum.tabloSirasi, nesneMi(bolum.tablolar) ? bolum.tablolar : {}).map(([k, t]) => ({
           kimlik: k,
           ad: t.ad,
