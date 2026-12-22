@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 17:45 (Baş tasarımcı, MIM-56 üzerine)
+
+- F2-P10 Projeler ekranının çizilmemiş halleri kabul edildi: kenar menüde ağ durumunun üstünde kayıt satırı (proje kodu yerine ürün adıyla, ör. "Kaydedilmeyi bekliyor · Rupatadin 10 mg Tablet"); Faz 2'de menü ve başlık "Projeler"; filtre satırı (Durum, Öncelik, Sorumlu — Sorumlu listesinde üç rol de bulunur, Temizle); yalnızca ürün adı soran Yeni proje penceresi.
+- Arama: Proje özetine etkin madde adları eklenir; arama ürün adı, etkin madde, farmasötik form ve sorumlularda yapılır; ipucu A4'teki gibi kalır.
+
 ## 22.12.2026 17:36 (Kullanıcı programı ajanının önerisi, PR #79; Denetleme ajanı ekledi)
 
 - Otomatik kayıt ana süreçte: 2 sn bekleme, kayıt saklanamazsa 15 sn sonra yeniden deneme, kapanışta bekletme (en fazla 15 sn).
