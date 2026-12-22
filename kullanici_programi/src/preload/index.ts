@@ -1,8 +1,24 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { BAGLANTI_DURUMU_KANALI, type ArgeKopru } from '../kopru'
+import { KOPRU_KANALLARI as K, OLAY_KANALLARI, type ArgeKopru } from '../kopru'
 
-// F2-02: Arayüze açılan köprü. F2-04: bağlantı durumu.
+// F2-02: Arayüze açılan köprü. F2-04: bağlantı durumu. F2-21: veri işlevleri. F2-22: özetler ve değişiklik bildirimi. F2-23: program durumu (uyarılar). Preload korumalı alanda (sandbox) çalışır;
+// arayüze yalnızca bu işlevler açılır, Node.js ya da ipcRenderer açılmaz. Her işlev ana süreçteki karşılığını çağırır.
+// Ana süreçten gelen bildirimi dinler; olay nesnesi arayüze geçirilmez. Dönen işlev dinlemeyi bırakır.
+function dinle(kanal: string, dinleyici: () => void): () => void {
+  const f = (): void => dinleyici()
+  ipcRenderer.on(kanal, f)
+  return () => ipcRenderer.removeListener(kanal, f)
+}
+
 const kopru: ArgeKopru = {
-  baglantiDurumu: () => ipcRenderer.invoke(BAGLANTI_DURUMU_KANALI)
+  baglantiDurumu: () => ipcRenderer.invoke(K.baglantiDurumu),
+  projeOku: (kimlik) => ipcRenderer.invoke(K.projeOku, kimlik),
+  kaydet: (istek) => ipcRenderer.invoke(K.kaydet, istek),
+  yeniProje: () => ipcRenderer.invoke(K.yeniProje),
+  ozetler: () => ipcRenderer.invoke(K.ozetler),
+  projeAcildi: (kimlik) => ipcRenderer.invoke(K.projeAcildi, kimlik),
+  ozetlerDegisti: (dinleyici) => dinle(OLAY_KANALLARI.ozetlerDegisti, dinleyici),
+  programDurumu: () => ipcRenderer.invoke(K.programDurumu),
+  durumDegisti: (dinleyici) => dinle(OLAY_KANALLARI.durumDegisti, dinleyici)
 }
 contextBridge.exposeInMainWorld('arge', kopru)

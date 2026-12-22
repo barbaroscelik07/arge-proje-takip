@@ -1,7 +1,9 @@
 import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import { BAGLANTI_DURUMU_KANALI, type ArayuzBaglantiDurumu } from '../kopru'
-import { baglantiAyariniHazirla, type BaglantiDurumu } from './baglantiAyari'
+import { OLAY_KANALLARI } from '../kopru'
+import { baglantiAyariniHazirla, YEREL_KOK } from './baglantiAyari'
+import { kopruyuKur } from './kurulum'
+import { OZET_YENILEME_ARALIGI_MS } from './ozetOkuyucu'
 import { pencereAyarlari } from './pencereAyarlari'
 import { yazimDenetiminiKapat } from './yazimDenetimi'
 
@@ -17,8 +19,6 @@ async function yoluSor(): Promise<string | null> {
   return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
 }
 
-let baglanti: Promise<BaglantiDurumu> | null = null
-
 function pencereAc(): void {
   const pencere = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js')))
   pencere.once('ready-to-show', () => pencere.show())
@@ -26,11 +26,20 @@ function pencereAc(): void {
   else void pencere.loadFile(join(__dirname, '../renderer/index.html'))
 }
 
-app.whenReady().then(async () => {
-  baglanti = baglantiAyariniHazirla(programKlasoru(), yoluSor)
-  ipcMain.handle(BAGLANTI_DURUMU_KANALI, async (): Promise<ArayuzBaglantiDurumu> => (await baglanti!).durum)
-  await baglanti
+app.whenReady().then(() => {
+  // F2-21: Veri işlevleri ana süreçte çalışır. F2-22: Köprü hemen kurulur ve pencere hemen açılır; bağlantı ayarının
+  // hazırlanması (ağ klasörünün denetimi) beklenmez. Yerel özet listesi hemen gelir; ozetler\ klasörü düzenli
+  // yenilenir; açılış denetimi arkada ve sırayla.
+  const baglanti = baglantiAyariniHazirla(programKlasoru(), yoluSor)
+  // F2-23: Uyarıların kaynağı olan durumlar izlenir (açılışta ve düzenli); değişince arayüze bildirilir.
+  const bildir = (kanal: string) => () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(kanal))
+  const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti) })
   pencereAc()
+  void kurulum.then(({ okuyucu, izleyici }) => {
+    okuyucu?.baslat()
+    void izleyici.denetle()
+    setInterval(() => void izleyici.denetle(), OZET_YENILEME_ARALIGI_MS)
+  })
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) pencereAc()
   })

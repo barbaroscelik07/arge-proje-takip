@@ -10,7 +10,9 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
     alias: {
       '@arge/arayuz': fileURLToPath(new URL('../../ortak/arayuz/src/index.ts', import.meta.url)),
-      '@arge/veri': fileURLToPath(new URL('../../ortak/veri/src/index.ts', import.meta.url))
+      '@arge/veri': fileURLToPath(new URL('../../ortak/veri/src/index.ts', import.meta.url)),
+      // F2-21: Programın kaynağı da electron'u bu klasörden alır (testte vi.mock ile taklit edilen modül aynı olsun)
+      electron: fileURLToPath(new URL('./node_modules/electron/index.js', import.meta.url))
     }
   },
   test: {
