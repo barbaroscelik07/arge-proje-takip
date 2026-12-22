@@ -10,8 +10,11 @@ export interface IlerlemeDegeri {
   yuzde: number | null
 }
 
+export const BELIRLENMEDI = 'Belirlenmedi' // önceliği girilmemiş proje
+
 export interface ProjeSatiri {
   kimlik: string
+  ozet: unknown // özet kaydındaki hali (F2-29)
   ozetVar: boolean // geçerli özet yoksa proje numarasıyla görünür, yalnızca Toplam'da sayılır
   ad: string // ürün adı; yazılmamışsa proje numarası
   form: string
@@ -49,6 +52,7 @@ export function projeSatiri({ kimlik, ozet }: OzetSatiri): ProjeSatiri {
   const o = (ozetVar ? ozet : {}) as Partial<ProjeOzeti>
   return {
     kimlik,
+    ozet,
     ozetVar,
     ad: metin(o.urun_adi) || kimlik,
     form: metin(o.farmasotik_form),
@@ -95,11 +99,12 @@ const SIRALAMA_DEGERI: Record<string, (s: ProjeSatiri) => string | number | null
   proje: (s) => (s.ozetVar ? s.ad : null),
   durum: (s) => (s.durum === null ? null : DURUM_SIRASI.indexOf(s.durum)),
   oncelik: (s) => s.oncelik,
-  tur: (s) => s.tur || null,
+  proje_turu: (s) => s.tur || null,
   genel: (s) => s.genel?.yuzde ?? null,
   pm: (s) => s.pm?.yuzde ?? null,
-  sorumlular: (s) => s.formulasyon || s.analitik || null,
-  hedef: (s) => s.hedefBitis
+  formulasyon_sorumlusu: (s) => s.formulasyon || null,
+  analitik_sorumlusu: (s) => s.analitik || null,
+  hedef_bitis_tarihi: (s) => s.hedefBitis
 }
 
 // Sıralama seçilmemişse proje numarasına göre. Boş değerler iki yönde de sonda; eşitlikte proje numarası.

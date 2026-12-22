@@ -1,6 +1,6 @@
 import { ONCELIKLER, PROJE_DURUMLARI } from '@arge/arayuz'
 import type { FiltreSecenekleri } from '../../kopru'
-import type { ProjeSatiri } from './projelerListesi'
+import { BELIRLENMEDI, type ProjeSatiri } from './projelerListesi'
 
 // F2-27: Projeler tablosunun filtresi (BT-030, BT-031). Bir ölçütte birden fazla değer seçilirse biri yeter; seçim
 // yapılan ölçütlerin hepsi sağlanmalıdır. Sorumlu ölçütü üç rolde de arar.
@@ -9,7 +9,6 @@ export type Olcut = (typeof OLCUTLER)[number]
 export type Filtre = Readonly<Record<Olcut, readonly string[]>>
 export const BOS_FILTRE: Filtre = { Durum: [], Öncelik: [], Tür: [], Sorumlu: [] }
 
-const BELIRLENMEDI = 'Belirlenmedi'
 const sorumlular = (s: ProjeSatiri): string[] => [s.formulasyon, s.analitik, s.analist].filter((k) => k !== '')
 
 const DEGERLER: Record<Olcut, (s: ProjeSatiri) => string[]> = {

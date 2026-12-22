@@ -35,13 +35,14 @@ import {
   ustuneBirlestir,
   type Kayit
 } from '@arge/veri'
+import { hucreDuzenleyici } from './hucreDuzenleme'
 import { filtreSecenekleri, projeAyrintisiniGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
 import { OtomatikKayit } from './otomatikKayit'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
-import { KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
+import { hicbiriYazilmadi, KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
 
 // F2-21: Köprünün ana süreçteki karşılıkları. Veri katmanının okuma, kayıt, yeni proje ve özet işlevleri burada, ana
 // süreçte çalışır; arayüz yalnızca sonuçları alır. Arayüzden gelen proje kimliği ve bölüm adı denetlenir (yol
@@ -117,7 +118,7 @@ export async function projeOku(o: VeriOrtami, kimlik: string): Promise<ArayuzPro
 }
 
 // Bölümü yerel kopya üzerinden okur; ağa ulaşılamıyorsa yerel kopyadan; o da okunamazsa null.
-async function bolumuBul(o: VeriOrtami, kimlik: string, bolum: string): Promise<BolumOkumaSonucu | null> {
+export async function bolumuBul(o: VeriOrtami, kimlik: string, bolum: string): Promise<BolumOkumaSonucu | null> {
   const yerel = join(yerelKopyaKlasoru(o), 'projeler', kimlik)
   try {
     return await bolumuYereldenOku(join(o.agYolu, 'projeler', kimlik), yerel, bolum)
@@ -176,7 +177,7 @@ function zincirde(o: VeriOrtami, kimlik: string, bolum: string, uc: string, ata:
 }
 
 // Programın son kaydı, verilen kaydın (ya da yeni bölümde null) devamıysa o son kayıt; değilse undefined.
-async function devamEdenKendiKaydi(o: VeriOrtami, kimlik: string, bolum: string, dayanak: string | null): Promise<{ ad: string; kayit: Kayit } | undefined> {
+export async function devamEdenKendiKaydi(o: VeriOrtami, kimlik: string, bolum: string, dayanak: string | null): Promise<{ ad: string; kayit: Kayit } | undefined> {
   const son = kendiSonKaydi(o, kimlik, bolum)
   if (son === undefined || son.ad === dayanak) return undefined
   const eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru(o)).catch(() => new Map<string, string>())
@@ -551,7 +552,7 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
   let veri = istek.veri
   const oncekiVar = typeof istek === 'object' && Object.hasOwn(istek, 'onceki')
   const taban = oncekiVar ? istek.onceki : onceki === null ? {} : onceki.veri // yeni bölümde ortak taban boş
-  const son = await devamEdenKendiKaydi(o, istek.kimlik, istek.bolum, istek.dayanak)
+  const son = istek.dalda ? undefined : await devamEdenKendiKaydi(o, istek.kimlik, istek.bolum, istek.dayanak)
   if (son !== undefined) {
     veri = ustuneBirlestir(taban, son.kayit.veri, istek.veri)
     dayanak = son.ad
@@ -629,8 +630,9 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
       izleyici?.projeOkundu(p)
       return p
     },
-    projeAyrintisi: (kimlik: string) => projeAyrintisiniGetir(o, kimlik), // F2-27
+    projeAyrintisi: (kimlik: string) => projeAyrintisiniGetir(o, kimlik, oto), // F2-27
     filtreSecenekleri: () => filtreSecenekleri(o),
+    hucreleriDegistir: hucreDuzenleyici(o, oto), // F2-29
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
     cakismalar: (kimlik: string): Promise<CakismaSorusu[]> => cakismalariGetir(o, kimlik), // F2-25
     cakismaYanitla: (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> => cakismaYanitla(o, yanit),
@@ -663,6 +665,7 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     projeOku: async (kimlik: string): Promise<ArayuzProje> => ({ kimlik, bolumler: {}, okunamayanBolumler: [], yereldenOkundu: false, hata: 'BAGLANTI_YOK' }),
     projeAyrintisi: async () => ({ hata: 'BAGLANTI_YOK' }),
     filtreSecenekleri: async () => varsayilanFiltreSecenekleri(),
+    hucreleriDegistir: async (istek: HucreIstegi): Promise<HucreSonucu> => hicbiriYazilmadi(istek.hucreler, 'BAGLANTI_YOK'),
     degisiklik: async (): Promise<DegisiklikSonucu> => hata,
     cakismalar: async (): Promise<CakismaSorusu[]> => [],
     cakismaYanitla: async (): Promise<CakismaYanitSonucu> => hata,

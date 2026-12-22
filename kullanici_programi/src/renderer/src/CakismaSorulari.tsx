@@ -7,15 +7,21 @@ import { pencereYazilari, soldakiTaraf } from './cakismaYazilari'
 // alan alan sırayla açılır. Bütün alanlar seçilince birleşik kayıt yazılır ve sorular yeniden alınır. Kullanıcı
 // "Sonra karar ver" derse (aradaki bir alanda da) hiçbir şey yazılmaz; sorular bu açılışta bir daha sorulmaz, sonraki
 // açılışta baştan sorulur. Bu arada başka bir kayıt geldiyse ("soru değişti") sorular yeniden alınır.
-export function CakismaSorulari({ kimlik }: { kimlik: string }) {
+// F2-29: projeAdi verilirse pencerede tablodaki alanlar "Ürün X · Durum" diye yazılır. onBitti: sorulacak bir şey kalmadı.
+export function CakismaSorulari({ kimlik, projeAdi, onBitti }: { kimlik: string; projeAdi?: string; onBitti?: () => void }) {
   const [sorular, setSorular] = useState<CakismaSorusu[]>([])
   const [alanNo, setAlanNo] = useState(0)
+  const bitti = useRef(onBitti)
+  bitti.current = onBitti
   const secimler = useRef<Record<string, 'esas' | 'dal'>>({})
 
   const getir = useCallback(() => {
     secimler.current = {}
     setAlanNo(0)
-    void window.arge.cakismalar(kimlik).then(setSorular)
+    void window.arge.cakismalar(kimlik).then((s) => {
+      setSorular(s)
+      if (s.length === 0) bitti.current?.()
+    })
   }, [kimlik])
   useEffect(getir, [getir])
 
@@ -31,13 +37,14 @@ export function CakismaSorulari({ kimlik }: { kimlik: string }) {
     }
     const r = await window.arge.cakismaYanitla({ kimlik, bolum: s.bolum, esas: s.esas, dal: s.dal, secimler: secimler.current })
     if (r.durum === 'birleştirildi' || r.durum === 'soru değişti') getir()
-    else setSorular([]) // bakım, yeni şema ya da yazılamadı: soru sonraki açılışta
+    else kapat() // bakım, yeni şema ya da yazılamadı: soru sonraki açılışta
   }
 
   const kapat = (): void => {
     secimler.current = {}
     setSorular([])
+    bitti.current?.()
   }
 
-  return <CakismaPenceresi key={`${s.bolum}|${s.esas}|${s.dal}|${alanNo}`} {...pencereYazilari(s, alanNo)} onSec={(x) => void sec(x)} onKapat={kapat} />
+  return <CakismaPenceresi key={`${s.bolum}|${s.esas}|${s.dal}|${alanNo}`} {...pencereYazilari(s, alanNo, projeAdi)} onSec={(x) => void sec(x)} onKapat={kapat} />
 }

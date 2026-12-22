@@ -21,6 +21,7 @@ const kopru: ArgeKopru = {
   ozetlerDegisti: (dinleyici) => dinle(OLAY_KANALLARI.ozetlerDegisti, dinleyici),
   programDurumu: () => ipcRenderer.invoke(K.programDurumu),
   durumDegisti: (dinleyici) => dinle(OLAY_KANALLARI.durumDegisti, dinleyici),
+  hucreleriDegistir: (istek) => ipcRenderer.invoke(K.hucreleriDegistir, istek),
   degisiklik: (istek) => ipcRenderer.invoke(K.degisiklik, istek),
   cakismalar: (kimlik) => ipcRenderer.invoke(K.cakismalar, kimlik),
   cakismaYanitla: (yanit) => ipcRenderer.invoke(K.cakismaYanitla, yanit)

@@ -1,0 +1,208 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ArgeKopru, CakismaSorusu, HucreIstegi, HucreSonucu, OzetSatiri, ProgramDurumu, ProjeOzeti } from '../../../kullanici_programi/src/kopru'
+import { Uygulama } from '../../../kullanici_programi/src/renderer/src/Uygulama'
+import { usttekileriSuz, USTTE_KALMA_MS } from '../../../kullanici_programi/src/renderer/src/tabloAlanlari'
+
+// F2-P11: Projeler tablosunda Excel benzeri kullanımın ekran tarafı; köprü taklit edilir, projeler uydurmadır.
+
+const SUTUNLAR = ['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'PM ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş']
+const DURUM: ProgramDurumu = { baglanti: 'hazır', bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false, sonYenileme: null }
+
+function ozet(i: number, ek: Partial<ProjeOzeti> = {}): OzetSatiri {
+  return {
+    kimlik: `P-000${i}`,
+    cakismaVar: false,
+    bozukDosyaVar: false,
+    ozet: {
+      urun_adi: `Ürün ${i}`,
+      farmasotik_form: null,
+      etkin_maddeler: [],
+      durum: 'Devam ediyor',
+      oncelik: i,
+      proje_turu: 'Lansman',
+      genel_ilerleme: { tamamlanan: 1, uygulanabilir: 4, yuzde: 25 },
+      pm_ilerlemesi: { tamamlanan: 1, uygulanabilir: 16, yuzde: 6 },
+      formulasyon_sorumlusu: 'Kişi F1',
+      analitik_sorumlusu: 'Kişi A1',
+      analist: null,
+      hedef_bitis_tarihi: '2099-01-01',
+      ...ek
+    } satisfies ProjeOzeti
+  }
+}
+
+let ozetler: OzetSatiri[]
+let durum: ProgramDurumu
+let ozetlerDegisti: () => void
+let durumDegisti: () => void
+let hucreleriDegistir: ReturnType<typeof vi.fn<(istek: HucreIstegi) => Promise<HucreSonucu>>>
+let cakismalar: ReturnType<typeof vi.fn<(kimlik: string) => Promise<CakismaSorusu[]>>>
+
+beforeEach(() => {
+  ozetler = [1, 2, 3, 4].map((i) => ozet(i))
+  durum = DURUM
+  hucreleriDegistir = vi.fn(async () => ({ cakisma: [], yazilmayan: [] }))
+  cakismalar = vi.fn(async () => [])
+  ;(window as unknown as { arge: Partial<ArgeKopru> }).arge = {
+    ozetler: vi.fn(async () => ozetler),
+    programDurumu: vi.fn(async () => durum),
+    projeAyrintisi: vi.fn(async () => ({ etkinMaddeler: [], doz: null, farmasotikForm: null, baslangicTarihi: null, hedefBitisTarihi: null, oncelik: null, fazlar: null, siradakiAdimlar: null })),
+    filtreSecenekleri: vi.fn(async () => ({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Kişi A1', 'Kaan Örnek', 'Deneme Kişi', 'Işıl Örnek'] })),
+    hucreleriDegistir,
+    cakismalar,
+    ozetlerDegisti: (f) => ((ozetlerDegisti = f), () => undefined),
+    durumDegisti: (f) => ((durumDegisti = f), () => undefined)
+  }
+})
+afterEach(cleanup)
+
+const bosta = (): Promise<void> => act(async () => undefined)
+async function ac(): Promise<void> {
+  render(<Uygulama />)
+  await bosta()
+}
+const hucre = (satir: number, sutun: string): HTMLElement => {
+  const s = within(screen.getByRole('grid', { name: 'Projeler' })).getAllByRole('row')[satir]
+  return s.children[SUTUNLAR.indexOf(sutun)] as HTMLElement
+}
+const yazisi = (satir: number, sutun: string): string => hucre(satir, sutun).textContent!
+// Hücreyi çift tıklamayla açar, yazar ve Enter ile bitirir.
+async function duzenle(satir: number, sutun: string, metin: string): Promise<void> {
+  fireEvent.mouseDown(hucre(satir, sutun))
+  fireEvent.doubleClick(hucre(satir, sutun))
+  const kutu = within(hucre(satir, sutun)).getByRole(sutun === 'Hedef bitiş' ? 'textbox' : 'combobox')
+  fireEvent.change(kutu, { target: { value: metin } })
+  fireEvent.keyDown(kutu, { key: 'Enter' })
+  await bosta()
+}
+const istekler = (): HucreIstegi[] => hucreleriDegistir.mock.calls.map(([i]) => i)
+
+describe('tabloda hücre düzenleme (F2-29)', () => {
+  it('Bitti: altı sütunun her birinde yazılan değer kayda gidiyor ve özet yenilenmeden tabloda görünüyor', async () => {
+    await ac()
+    const beklenen: [string, string, string, unknown, unknown, string][] = [
+      ['Durum', 'beklemede', 'durum', 'Devam ediyor', 'Beklemede', 'Beklemede'],
+      ['Öncelik', 'Belirlenmedi', 'oncelik', 1, null, 'Belirlenmedi'],
+      ['Tür', 'Ortak geliştirme', 'proje_turu', 'Lansman', 'Ortak geliştirme', 'Ortak geliştirme'],
+      ['Formülasyon', 'Yeni Ad', 'formulasyon_sorumlusu', 'Kişi F1', 'Yeni Ad', 'Yeni Ad'],
+      ['Analitik', '', 'analitik_sorumlusu', 'Kişi A1', null, '—'],
+      ['Hedef bitiş', '15.03.2027', 'hedef_bitis_tarihi', '2099-01-01', '2027-03-15', '15.03.2027']
+    ]
+    for (const [sutun, metin, alan, gorulen, yeni, gorunen] of beklenen) {
+      await duzenle(1, sutun, metin)
+      expect(istekler().at(-1)).toEqual({ kimlik: 'P-0001', hucreler: [{ alan, gorulen, yeni }] })
+      expect(yazisi(1, sutun)).toBe(gorunen)
+    }
+    expect(istekler()).toHaveLength(6)
+    await duzenle(2, 'Öncelik', '5')
+    expect(istekler().at(-1)!.hucreler).toEqual([{ alan: 'oncelik', gorulen: 2, yeni: 5 }]) // sayı olarak
+  })
+
+  it('Bitti: sorumlu hücresinde "Ka" yazınca kişi listesinden öneri geliyor; seçilen öneri yazılıyor', async () => {
+    await ac()
+    for (const sutun of ['Formülasyon', 'Analitik']) {
+      fireEvent.doubleClick(hucre(1, sutun))
+      fireEvent.change(within(hucre(1, sutun)).getByRole('combobox'), { target: { value: 'Ka' } })
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Kaan Örnek'])
+      fireEvent.click(screen.getByRole('option'))
+      await bosta()
+      expect(istekler().at(-1)!.hucreler[0].yeni).toBe('Kaan Örnek')
+    }
+  })
+
+  it('Bitti: Proje ve iki ilerleme düzenlenmiyor; bakımda ve kapanışta hiçbir hücre düzenlenmiyor', async () => {
+    await ac()
+    const saltOkunur = (): string[] => SUTUNLAR.filter((s) => hucre(1, s).getAttribute('aria-readonly') === 'true')
+    expect(saltOkunur()).toEqual(['Proje', 'Genel ilerleme', 'PM ilerleme'])
+    for (const s of saltOkunur()) {
+      fireEvent.doubleClick(hucre(1, s))
+      fireEvent.keyDown(hucre(1, s), { key: 'x' })
+      expect(within(hucre(1, s)).queryByRole('textbox') ?? within(hucre(1, s)).queryByRole('combobox')).toBeNull()
+    }
+    for (const d of [{ ...DURUM, bakim: 'açık' as const }, { ...DURUM, kaydediliyor: true }]) {
+      durum = d
+      durumDegisti()
+      await bosta()
+      expect(saltOkunur()).toEqual(SUTUNLAR)
+      fireEvent.doubleClick(hucre(1, 'Durum'))
+      expect(within(hucre(1, 'Durum')).queryByRole('combobox')).toBeNull()
+    }
+  })
+
+  it('Listede olmayan durum ve geçersiz tarih yazılamıyor; değer değişmeden kapatılan hücre yazılmıyor', async () => {
+    await ac()
+    await duzenle(1, 'Durum', 'Bitti')
+    expect(within(hucre(1, 'Durum')).getByRole('combobox').getAttribute('aria-invalid')).toBe('true')
+    fireEvent.keyDown(within(hucre(1, 'Durum')).getByRole('combobox'), { key: 'Escape' })
+    await duzenle(1, 'Hedef bitiş', '32.01.2027')
+    fireEvent.keyDown(within(hucre(1, 'Hedef bitiş')).getByRole('textbox'), { key: 'Escape' })
+    await duzenle(1, 'Durum', 'Devam ediyor')
+    expect(hucreleriDegistir).not.toHaveBeenCalled()
+  })
+
+  it('Geçerli özeti olmayan projenin hücresi düzenlenmiyor; durumu girilmemiş projede görülen değer boş gönderiliyor', async () => {
+    ozetler = [{ ...ozet(1), ozet: null }, ozet(2, { durum: null, oncelik: null })]
+    await ac()
+    fireEvent.doubleClick(hucre(1, 'Durum'))
+    await bosta()
+    expect(within(hucre(1, 'Durum')).queryByRole('combobox')).toBeNull()
+    await duzenle(2, 'Durum', 'Tamamlandı')
+    expect(istekler()).toEqual([{ kimlik: 'P-0002', hucreler: [{ alan: 'durum', gorulen: null, yeni: 'Tamamlandı' }] }])
+  })
+
+  it('Özet yenilenince özetteki değere geçiliyor; bu değer başkasınınsa o görünüyor', async () => {
+    await ac()
+    await duzenle(1, 'Durum', 'Beklemede')
+    ozetler = [...ozetler] // kayıt özete henüz yansımadı
+    ozetlerDegisti()
+    await bosta()
+    expect(yazisi(1, 'Durum')).toBe('Beklemede')
+    ozetler = [ozet(1, { durum: 'Tamamlandı' }), ...ozetler.slice(1)]
+    ozetlerDegisti()
+    await bosta()
+    expect(yazisi(1, 'Durum')).toBe('Tamamlandı')
+  })
+
+  it('Özete hiç yansımayan değer tabloda sonsuza dek kalmıyor; kaydı bekleyen projede kalıyor', () => {
+    const u = { kimlik: 'P-0001', alan: 'durum' as const, taban: 'Devam ediyor', deger: 'Beklemede', zaman: 1000 }
+    const sur = (yenileme: number, bekliyor: boolean): number => usttekileriSuz([u], ozetler, yenileme, () => bekliyor).length
+    expect([sur(1000, false), sur(1000 + USTTE_KALMA_MS, false), sur(1000 + USTTE_KALMA_MS, true)]).toEqual([1, 0, 1])
+  })
+
+  it('Yazılamayan değer tablodan geri alınıyor; proje, sütun ve değerle uyarı şeridinde; sonraki işlemde uyarı kalkıyor', async () => {
+    await ac()
+    hucreleriDegistir.mockResolvedValueOnce({ cakisma: [], yazilmayan: [{ alan: 'hedef_bitis_tarihi', hata: 'DEGISTI' }] })
+    await duzenle(1, 'Hedef bitiş', '15.03.2027')
+    expect(yazisi(1, 'Hedef bitiş')).toBe('01.01.2099')
+    expect(screen.getByRole('alert').querySelector('li')!.textContent).toBe('Ürün 1 · Hedef bitiş · 15.03.2027 (bu arada başkası değiştirdi)')
+    hucreleriDegistir.mockRejectedValueOnce(new Error('x'))
+    await duzenle(1, 'Durum', 'Beklemede')
+    expect(screen.getByRole('alert').querySelector('li')!.textContent).toBe('Ürün 1 · Durum · Beklemede')
+    await duzenle(1, 'Durum', 'Beklemede')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('D12: Değeri başkası değiştirmişse çakışma penceresi bu ekranda, proje ve sütun adıyla açılıyor', async () => {
+    const soru: CakismaSorusu = {
+      kimlik: 'P-0001',
+      bolum: 'genel',
+      esas: 'genel_r3_aaaaaaaa.dat',
+      dal: 'genel_r3_bbbbbbbb.dat',
+      zamanlar: { esas: null, dal: null } as never,
+      alanlar: [{ alan: 'bilgiBolumleri.genel.alanlar.hedef_bitis_tarihi.deger', esasDeger: '2027-05-01', dalDeger: '2027-03-15', sizinTaraf: 'dal' }]
+    }
+    cakismalar.mockResolvedValueOnce([soru])
+    await ac()
+    hucreleriDegistir.mockResolvedValueOnce({ cakisma: ['hedef_bitis_tarihi'], yazilmayan: [] })
+    await duzenle(1, 'Hedef bitiş', '15.03.2027')
+    const pencere = screen.getByRole('dialog')
+    expect(pencere.textContent).toContain('Ürün 1 · Hedef bitiş alanı')
+    expect(within(pencere).getAllByRole('button').slice(0, 2).map((d) => d.textContent)).toEqual(['Sizin değeriniz15.03.2027', 'Diğer değer01.05.2027'])
+    fireEvent.click(within(pencere).getByRole('button', { name: 'Sonra karar ver' }))
+    await bosta()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(yazisi(1, 'Hedef bitiş')).toBe('01.01.2099')
+  })
+})
