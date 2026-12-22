@@ -1,10 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type MutableRefObject } from 'react'
 import { AramaKutusu, ArtiIkonu, Dugme, DurumOzeti, DurumOzetKarti, FiltreDugmesi, UstAlan, type TabloSirasi } from '@arge/arayuz'
-import type { FiltreSecenekleri } from '../../kopru'
+import type { FiltreSecenekleri, HucreSonucu } from '../../kopru'
 import { FiltreSatiri } from './FiltreSatiri'
 import { BOS_FILTRE, filtrele, filtreListeleri } from './projeFiltresi'
+import type { GeriAlinabilir } from './geriAlma'
 import { ProjelerTablosu } from './ProjelerTablosu'
 import { ProjeOzetPaneli } from './ProjeOzetPaneli'
+import { hucreDegisikligi, sutunAdlari, type ProjeDegisikligi } from './tabloAlanlari'
+import type { YapistirmaPlani } from './tabloPanosu'
+import { TopluDegistirme, useFareBekle } from './TopluDegistirme'
+import { useTabloIslemleri } from './useTabloIslemleri'
 import { YeniProjePenceresi } from './YeniProjePenceresi'
 import { ara, durumKartlari, sirala, type ProjeSatiri } from './projelerListesi'
 
@@ -12,7 +17,18 @@ import { ara, durumKartlari, sirala, type ProjeSatiri } from './projelerListesi'
 // F2-27: Tek proje seçiliyken özeti tablonun altında açılır.
 // F2-28: Yeni proje oluşunca tabloda seçilir ve özeti açılır; arama ve filtre onu gizlemesin diye temizlenir. Bakımda ve
 // kapanışta (duzenlemeAcik false) yeni proje açılamaz.
-export function ProjelerEkrani({ satirlar, duzenlemeAcik }: { satirlar: readonly ProjeSatiri[]; duzenlemeAcik: boolean }) {
+// F2-29: Tabloda düzenlenen hücre otomatik kaydedilir. Alanı bu arada başkası değiştirdiyse çakışma penceresi açılır;
+// yazılamayan değer tablonun üstünde listelenir. F2-30: Birden çok hücre kopyalanıp yapıştırılabilir (tabloPanosu.ts).
+// F2-31: En az iki proje seçilince durum ve öncelik toplu değiştirilebilir. F2-32: Ctrl+Z kendi son
+// işlemini geri alır.
+export interface ProjelerEkraniOzellikleri {
+  satirlar: readonly ProjeSatiri[]
+  duzenlemeAcik: boolean
+  yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu>
+  gecmis: MutableRefObject<GeriAlinabilir[]>
+}
+
+export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis }: ProjelerEkraniOzellikleri) {
   const [aranan, setAranan] = useState('')
   const [siralama, setSiralama] = useState<TabloSirasi | null>(null)
   const [secili, setSecili] = useState<string[]>([])
@@ -22,11 +38,24 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik }: { satirlar: readonly
   const [yeniProjeAcik, setYeniProjeAcik] = useState(false)
   const gorunen = useMemo(() => sirala(filtrele(ara(satirlar, aranan), filtre), siralama), [satirlar, aranan, filtre, siralama])
   const secilen = secili.length === 1 ? gorunen.find((s) => s.kimlik === secili[0]) : undefined
+  const secilenler = gorunen.filter((s) => secili.includes(s.kimlik)) // arama ve filtrenin gizlediği proje toplu değiştirilmez
+  const topluAcik = useFareBekle(duzenlemeAcik && secilenler.length > 1)
 
-  // Seçenekler satır açıldıkça alınır (kişi listesi Kontrol Paneli'nden değişebilir).
+  // Seçenekler ekran açılınca ve filtre satırı açıldıkça alınır (kişi listesi Kontrol Paneli'nden değişebilir).
   useEffect(() => {
-    if (filtreAcik) void window.arge.filtreSecenekleri().then(setSecenekler)
+    void window.arge.filtreSecenekleri().then(setSecenekler)
   }, [filtreAcik])
+
+  const { baslat, uyarilar, pencereler } = useTabloIslemleri(satirlar, duzenlemeAcik, yaz, gecmis)
+
+  const hucreDuzenlendi: NonNullable<Parameters<typeof ProjelerTablosu>[0]['onDuzenle']> = (kimlik, alan, deger) => {
+    const s = satirlar.find((x) => x.kimlik === kimlik)
+    const h = s === undefined ? null : hucreDegisikligi(s, alan, deger)
+    if (h !== null) baslat({ degisiklikler: [{ kimlik, hucreler: [h] }] })
+  }
+
+  const yapistirildi = ({ degisiklikler, yazilmayan }: YapistirmaPlani): void =>
+    baslat({ degisiklikler, yazilmayan, onay: { baslik: 'Yapıştırılan değerler yazılsın mı?', metin: `${degisiklikler.length} projede değişecek sütunlar: ${sutunAdlari(degisiklikler)}.` } })
 
   const olusturuldu = (kimlik: string): void => {
     setYeniProjeAcik(false)
@@ -50,8 +79,11 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik }: { satirlar: readonly
           <DurumOzetKarti key={k.ad} {...k} />
         ))}
       </DurumOzeti>
-      <ProjelerTablosu satirlar={gorunen} siralama={siralama} onSirala={setSiralama} secili={secili} onSec={setSecili} />
+      {uyarilar}
+      {topluAcik && duzenlemeAcik && secilenler.length > 0 && <TopluDegistirme secilen={secilenler} onIslem={baslat} />}
+      <ProjelerTablosu satirlar={gorunen} siralama={siralama} onSirala={setSiralama} secili={secili} onSec={setSecili} secenekler={secenekler} onDuzenle={duzenlemeAcik ? hucreDuzenlendi : undefined} onYapistir={duzenlemeAcik ? yapistirildi : undefined} />
       {secilen && <ProjeOzetPaneli satir={secilen} surum={satirlar} />}
+      {pencereler}
       {yeniProjeAcik && <YeniProjePenceresi duzenlemeAcik={duzenlemeAcik} onOlustu={olusturuldu} onVazgec={() => setYeniProjeAcik(false)} />}
     </>
   )

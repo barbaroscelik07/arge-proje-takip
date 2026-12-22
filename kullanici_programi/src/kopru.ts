@@ -1,5 +1,6 @@
-import type { GuncellemeGerekiyor, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, YeniProjeSonucu } from '@arge/veri'
+import type { GuncellemeGerekiyor, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, TabloAlani, TabloDegeri, YeniProjeSonucu } from '@arge/veri'
 
+export type { TabloAlani, TabloDegeri } // F2-29
 export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
 
 // F2-02: Ana süreç ile arayüz arasındaki köprü (kanal adları ve türler). Arayüz dosyalara doğrudan erişmez; her şey
@@ -22,6 +23,7 @@ export const KOPRU_KANALLARI = {
   filtreSecenekleri: 'arge:filtre-secenekleri', // F2-27
   programDurumu: 'arge:program-durumu', // F2-23
   degisiklik: 'arge:degisiklik', // F2-24
+  hucreleriDegistir: 'arge:hucreleri-degistir', // F2-29
   cakismalar: 'arge:cakismalar', // F2-25
   cakismaYanitla: 'arge:cakisma-yanitla' // F2-25
 } as const
@@ -90,9 +92,30 @@ export interface KaydetIstegi {
   // değişikliği (fark) buna göre hesaplar: kullanıcının değiştirmediği alanlara dokunulmaz, eski değere dönüş de bir
   // değişikliktir. Verilmezse dayanak kaydın verisi kullanılır.
   onceki?: unknown
+  // F2-29 (D12): kayıt, dayanağından dallanır: programın o bölüme sonradan yazdığı kaydın üstüne taşınmaz. Başkasının
+  // değiştirdiği alan böyle ezilmez, çakışma sorusu çıkar.
+  dalda?: true
 }
 
 // F2-24: Otomatik kayıt isteği; ekran değişiklikten önce gösterdiği veriyi her istekte gönderir.
+// F2-29: Projeler tablosunda bir projenin düzenlenen hücreleri (bir işlemde değişenlerin hepsi tek kayıtta). gorulen:
+// değişiklikten önce ekranda duran değer (özetteki haliyle); program başkasının değişikliğini bununla fark eder.
+export interface HucreDegisikligi {
+  alan: TabloAlani
+  gorulen: unknown
+  yeni: TabloDegeri
+}
+export interface HucreIstegi {
+  kimlik: string
+  hucreler: HucreDegisikligi[]
+}
+// Listelerde olmayan hücreler otomatik kayda (F2-24) alınmıştır.
+export interface HucreSonucu {
+  cakisma: TabloAlani[] // bu arada başkası değiştirmiş: değer dal olarak yazıldı, çakışma sorusu sorulur (F2-25)
+  yazilmayan: { alan: TabloAlani; hata: string }[]
+}
+export const hicbiriYazilmadi = (hucreler: readonly { alan: TabloAlani }[], hata: string): HucreSonucu => ({ cakisma: [], yazilmayan: hucreler.map(({ alan }) => ({ alan, hata })) })
+
 export type DegisiklikIstegi = KaydetIstegi & { onceki: unknown }
 
 export type KaydetSonucu =
@@ -157,6 +180,7 @@ export interface ArgeKopru {
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
   programDurumu: () => Promise<ProgramDurumu> // F2-23
   durumDegisti: (dinleyici: () => void) => () => void // F2-23
+  hucreleriDegistir: (istek: HucreIstegi) => Promise<HucreSonucu> // F2-29: tabloda düzenleme (otomatik kayıtla)
   degisiklik: (istek: DegisiklikIstegi) => Promise<DegisiklikSonucu> // F2-24: otomatik kayıt
   cakismalar: (kimlik: string) => Promise<CakismaSorusu[]> // F2-25: proje açılınca; otomatik birleştirilebilenler birleştirilir
   cakismaYanitla: (yanit: CakismaYaniti) => Promise<CakismaYanitSonucu> // F2-25: seçimle birleşik kayıt

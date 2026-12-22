@@ -33,11 +33,11 @@ export interface OtomatikKayitAyari {
   yenidenDeneme?: number // testte değiştirilebilir
 }
 
-const anahtar = (i: KaydetIstegi): string => `${i.kimlik}|${i.bolum}`
+const anahtar = (i: Pick<KaydetIstegi, 'kimlik' | 'bolum'>): string => `${i.kimlik}|${i.bolum}`
 
 // İki değişikliği birleştirir: ikincinin farkı birincinin üstüne uygulanır; öncesi birincinin öncesidir.
 function birlestir(ilk: DegisiklikIstegi, sonra: DegisiklikIstegi): DegisiklikIstegi {
-  return { kimlik: ilk.kimlik, bolum: ilk.bolum, dayanak: ilk.dayanak, onceki: ilk.onceki, veri: ustuneBirlestir(sonra.onceki, ilk.veri, sonra.veri) }
+  return { kimlik: ilk.kimlik, bolum: ilk.bolum, dayanak: ilk.dayanak, onceki: ilk.onceki, veri: ustuneBirlestir(sonra.onceki, ilk.veri, sonra.veri), ...(ilk.dalda ? { dalda: true } : {}) }
 }
 
 // Kaydı süren değişiklik; merkezde = kaydı merkezi yazma işlevine girdi (bekleme süresi dolarsa kapanış onu orada
@@ -62,21 +62,38 @@ export class OtomatikKayit {
     return this.yaziliyor || this.ayar.kapanisBasladi()
   }
 
-  degisiklik(istek: DegisiklikIstegi): DegisiklikSonucu {
+  // surenIsten (F2-29): kapanıştan önce başlamış, kapanışın beklediği bir işten gelen değişiklik. Kapanışın yazma adımına
+  // kadar alınır; o adımda yazılır.
+  degisiklik(istek: DegisiklikIstegi, surenIsten = false): DegisiklikSonucu {
     const hata = istekHatasi(istek) ?? (typeof istek === 'object' && istek !== null && 'onceki' in istek ? null : 'ONCEKI_YOK')
     if (hata !== null) return { durum: 'geçersiz istek', hata }
-    if (this.kapaniyor) return { durum: 'geçersiz istek', hata: 'KAPANIS' } // kapanış başladı: yeni değişiklik alınmaz (MIM-53)
+    if (surenIsten ? this.yaziliyor : this.kapaniyor) return { durum: 'geçersiz istek', hata: 'KAPANIS' } // kapanış başladı: yeni değişiklik alınmaz (MIM-53)
     const k = anahtar(istek)
-    const yeni: DegisiklikIstegi = { kimlik: istek.kimlik, bolum: istek.bolum, dayanak: istek.dayanak, onceki: istek.onceki, veri: istek.veri }
+    const yeni: DegisiklikIstegi = { kimlik: istek.kimlik, bolum: istek.bolum, dayanak: istek.dayanak, onceki: istek.onceki, veri: istek.veri, ...(istek.dalda ? { dalda: true } : {}) }
     const onceki = this.bekleyen.get(k)
     this.bekleyen.set(k, onceki === undefined ? yeni : birlestir(onceki, yeni))
-    this.zamanla(k, this.ayar.gecikme ?? OTOMATIK_KAYIT_GECIKMESI_MS)
+    if (!this.kapaniyor) this.zamanla(k, this.ayar.gecikme ?? OTOMATIK_KAYIT_GECIKMESI_MS)
     return { durum: 'alındı' }
   }
 
   // Henüz saklanmamış değişiklik var mı.
   bekleyenDegisiklikVar(): boolean {
     return this.bekleyen.size > 0 || this.suren.size > 0 || this.kalan.size > 0 || (this.yazilacak?.size ?? 0) > 0
+  }
+
+  // F2-29: Bölümün henüz saklanmamış son verisi; yoksa undefined.
+  tutulanVeri(kimlik: string, bolum: string): unknown {
+    const k = anahtar({ kimlik, bolum })
+    return (this.bekleyen.get(k) ?? this.suren.get(k)?.istek)?.veri
+  }
+
+  // F2-29: Bölümün bekleyen değişikliğini süreyi beklemeden kaydeder; kayıt bitince döner. Saklanamadıysa (ör. bakım) ya
+  // da kapanış başladıysa değişiklik tutulmaya devam eder (tutulanVeri).
+  async hemenKaydet(kimlik: string, bolum: string): Promise<void> {
+    const k = anahtar({ kimlik, bolum })
+    clearTimeout(this.zamanlayici.get(k))
+    this.zamanlayici.delete(k)
+    await this.calistir(k)
   }
 
   // Kapanışın 1. adımı (dur): zamanlayıcılar durur; yeni kayıt başlamaz (kapanış işareti merkezde konur).

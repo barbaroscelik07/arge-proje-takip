@@ -113,7 +113,8 @@ describe('Projeler ekranı (F2-26)', () => {
         o.proje_turu ?? '—',
         `%${o.genel_ilerleme.yuzde}`,
         `${pm.tamamlanan}/${pm.uygulanabilir}`,
-        `F: ${o.formulasyon_sorumlusu}A: ${o.analitik_sorumlusu}`,
+        o.formulasyon_sorumlusu,
+        o.analitik_sorumlusu,
         `${String(i + 1).padStart(2, '0')}.01.2099`
       ])
     })
@@ -124,7 +125,7 @@ describe('Projeler ekranı (F2-26)', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projeler')
     expect(screen.getByText('Ar-Ge projelerinin güncel durumu')).toBeTruthy()
     expect(within(screen.getByRole('navigation')).getAllByRole('button').map((d) => d.textContent)).toEqual(['Projeler'])
-    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'PM ilerleme', 'Sorumlular', 'Hedef bitiş'])
+    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'PM ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş'])
     expect(screen.queryByRole('tab')).toBeNull()
     expect(screen.queryByRole('button', { name: /Satırı|Rapor|Excel/ })).toBeNull()
     expect(document.body.textContent).toContain('Design by Barbaros ÇELİK')
@@ -171,7 +172,7 @@ describe('Projeler ekranı (F2-26)', () => {
   it('Geçerli özeti olmayan proje numarasıyla, öteki hücreler "—"; yalnızca Toplam\'da sayılıyor', async () => {
     ozetler = [{ kimlik: 'P-0007', ozet: null, cakismaVar: false, bozukDosyaVar: true }]
     await ac()
-    expect([...satirlar()[0].children].map((h) => h.textContent)).toEqual(['P-0007', '—', '—', '—', '—', '—', '—', '—'])
+    expect([...satirlar()[0].children].map((h) => h.textContent)).toEqual(['P-0007', '—', '—', '—', '—', '—', '—', '—', '—'])
     expect(Object.values(kartlar())).toEqual([1, 0, 0, 0, 0, 0])
   })
 
