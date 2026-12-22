@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { BAKIM_BOLUMU, bekleyenleriGonder, bekleyenleriListele, bolumuOku, kaydiBeklet, kayitYaz, VERI_SEMA_SURUMU, yerelKopyayaEkle, type Kayit } from '../../../ortak/veri/src/index'
+import { ustuneBirlestir, BAKIM_BOLUMU, bekleyenleriGonder, bekleyenleriListele, bolumuOku, kaydiBeklet, kayitYaz, VERI_SEMA_SURUMU, yerelKopyayaEkle, type Kayit } from '../../../ortak/veri/src/index'
 
 // F2-24: Kaydı ağa yazmadan bekletme, bekleyen geçmiş kaydında adların çevrilmesi ve yerel kopyaya ekleme.
 
@@ -59,5 +59,20 @@ describe('kaydı bekletme ve geçmiş adları (F2-24)', () => {
     expect(readFileSync(join(yerel, ad), 'utf8')).toBe(readFileSync(join(klasor, ad), 'utf8'))
     writeFileSync(join(tmp, 'dosya'), 'x')
     expect(await yerelKopyayaEkle(join(tmp, 'dosya', 'alt'), ad, k)).toBe(false)
+  })
+
+  it('ustuneBirlestir (DEN-110): eski kayda dayanan değişiklik son kaydın üstüne alan alan uygulanıyor; aynı alanda yeni değer kalıyor', () => {
+    expect(ustuneBirlestir({ a: 0, b: 0, c: 0 }, { a: 1, b: 0, c: 0 }, { a: 0, b: 2, c: 0 })).toEqual({ a: 1, b: 2, c: 0 })
+    expect(ustuneBirlestir({ a: 0 }, { a: 1 }, { a: 2 })).toEqual({ a: 2 })
+    expect(ustuneBirlestir({ a: 0, b: 0 }, { a: 1, b: 0 }, { b: 0 })).toEqual({ b: 0 }) // yeni değişiklik alanı sildi
+    expect(ustuneBirlestir({}, { a: 1 }, { b: 2 })).toEqual({ a: 1, b: 2 }) // yeni bölüm: ortak taban boş
+    // Satır listeleri (F2-16a): iki tarafın eklediği satırlar kalıyor
+    const ortak = { satirSirasi: ['r1'], satirlar: { r1: { x: 1 } } }
+    const son = { satirSirasi: ['r1', 'r2'], satirlar: { r1: { x: 1 }, r2: { x: 2 } } }
+    const yeni = { satirSirasi: ['r1', 'r3'], satirlar: { r1: { x: 9 }, r3: { x: 3 } } }
+    const v = ustuneBirlestir(ortak, son, yeni) as typeof son & { satirlar: Record<string, { x: number }> }
+    expect(Object.keys(v.satirlar).sort()).toEqual(['r1', 'r2', 'r3'])
+    expect(v.satirlar.r1).toEqual({ x: 9 })
+    expect([...v.satirSirasi].sort()).toEqual(['r1', 'r2', 'r3'])
   })
 })

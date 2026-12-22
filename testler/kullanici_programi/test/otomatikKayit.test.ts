@@ -256,4 +256,69 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
     expect(cakismalariBul(s).dalUclari).toEqual([])
     expect(s.esas!.kayit).toMatchObject({ n: 4, veri: { a: 'A2' } })
   })
+
+  describe('DEN-110 (1): eski veriye dayanan değişiklik önceki değişikliği geri almıyor', () => {
+    type Okunan = { bolumler: Record<string, { esas: { ad: string; veri: Record<string, unknown> } }> }
+    const oku = async (): Promise<Okunan> => (await veriIsleyicileri(ortam).projeOku!('P-0001')) as Okunan
+    const geriAlmaYok = async (): Promise<void> => {
+      const g = await gecmis()
+      expect(g.filter((x) => x.alan === 'a' && x.yeni === 'A0' && x.onceki === 'A1')).toEqual([]) // A1 → A0 yok
+      expect(g.filter((x) => x.alan === 'a' && x.yeni === 'A1').map((x) => x.onceki)).toEqual(['A0'])
+      expect(g.filter((x) => x.alan === 'b' && x.yeni === 'B1').map((x) => x.onceki)).toEqual(['B0'])
+    }
+
+    it('ağ yok → A değişir → proje yeniden okunur → dönen veri ve dayanakla B değişir → ağ gelir → A ve B duruyor', async () => {
+      const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
+      const oto = otomatik(izleyici)
+      agKoptu()
+      oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+      await bitene(oto)
+      const p = await oku()
+      expect(p.bolumler.tedarik.esas.veri).toEqual({ a: 'A1', b: 'B0', c: 'C0' }) // okuma bekleyen değişikliği gösteriyor
+      oto.degisiklik(istek(p.bolumler.tedarik.esas.ad, { ...p.bolumler.tedarik.esas.veri, b: 'B1' }))
+      await bitene(oto)
+      agGeldi()
+      await izleyici.denetle()
+      const s = await bolumuOku(klasor, 'tedarik')
+      expect(cakismalariBul(s).dalUclari).toEqual([])
+      expect(s.esas!.kayit.veri).toEqual({ a: 'A1', b: 'B1', c: 'C0' })
+      await geriAlmaYok()
+    })
+
+    it('aynısı, arayüz eski okumayı (eski veri ve eski dayanak) kullanırsa: değişiklik son kaydın üstüne uygulanıyor', async () => {
+      const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
+      const oto = otomatik(izleyici)
+      agKoptu()
+      oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+      await bitene(oto)
+      oto.degisiklik(istek(esas, { a: 'A0', b: 'B1', c: 'C0' })) // ekranda eski değerler vardı
+      await bitene(oto)
+      agGeldi()
+      await izleyici.denetle()
+      const s = await bolumuOku(klasor, 'tedarik')
+      expect(cakismalariBul(s).dalUclari).toEqual([])
+      expect(s.esas!.kayit.veri).toEqual({ a: 'A1', b: 'B1', c: 'C0' })
+      await geriAlmaYok()
+    })
+
+    it('aynısı, ağa yeni yazılan dosya klasör listesinde geç görününce (dosya geçici olarak saklandı)', async () => {
+      const oto = otomatik()
+      oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+      await bitene(oto)
+      const x = (await bolumuOku(klasor, 'tedarik')).esas!.ad
+      expect((await bolumuOku(klasor, 'tedarik')).esas!.kayit.veri).toMatchObject({ a: 'A1' })
+      const sakli = join(tmp, 'sakli')
+      mkdirSync(sakli)
+      renameSync(join(klasor, x), join(sakli, x)) // yeni dosya listede henüz yok
+      const p = await oku()
+      expect(p.bolumler.tedarik.esas).toEqual({ ad: x, veri: { a: 'A1', b: 'B0', c: 'C0' } })
+      oto.degisiklik(istek(esas, { a: 'A0', b: 'B1', c: 'C0' })) // eski okumayla
+      await bitene(oto)
+      renameSync(join(sakli, x), join(klasor, x)) // dosya listede göründü
+      const s = await bolumuOku(klasor, 'tedarik')
+      expect(cakismalariBul(s).dalUclari).toEqual([])
+      expect(s.esas!.kayit).toMatchObject({ dayanak: [x], veri: { a: 'A1', b: 'B1', c: 'C0' } })
+      await geriAlmaYok()
+    })
+  })
 })

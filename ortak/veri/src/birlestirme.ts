@@ -308,6 +308,17 @@ function eklemeZamaniBul(sonuc: BolumOkumaSonucu, uclar: { esas: string; dal: st
   }
 }
 
+// F2-24 (DEN-110): Aynı programın eski bir kayda (ortak) dayanarak yaptığı değişikliği (yeni), o kaydın üzerine aynı
+// programın sonradan yazdığı ya da beklettiği kaydın (esas) üstüne uygular. Alan alan üç yönlü birleştirilir:
+// yeni'nin değiştirmediği alanlarda esas'taki değişiklik kalır; ikisi aynı alanı farklı değiştirdiyse yeni'nin değeri
+// alınır (aynı kullanıcının son değişikliği). Liste kuralları (F2-16a) aynen geçerlidir; sonunda sıra listeleri
+// kayıtlarla eşitlenir. Başka bir bilgisayarın kaydı için kullanılmaz (orada çakışma ve soru kuralları geçerlidir).
+export function ustuneBirlestir(ortak: unknown, esas: unknown, yeni: unknown): unknown {
+  let { birlesik, cakismalar } = adaylarlaBirlestir([ortak], esas, yeni)
+  for (const c of cakismalar) birlesik = alanaYaz(birlesik, c.yol, c.dalDeger)
+  return siraListeleriniDuzelt(birlesik)
+}
+
 // F1-12: Kullanıcı seçimiyle yapılan birleştirmede seçilmeyen değerler (geçmişe yazılır).
 export interface SecilmeyenDeger {
   alan: string

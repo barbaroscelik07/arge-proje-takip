@@ -7,9 +7,12 @@ import { istekHatasi, saklandi } from './veriIsleyicileri'
 // - Değişiklik, bir yere (ağa, bekleyen\ klasörüne ya da belleğe) saklanana kadar burada, bellekte tutulur. Kayıt
 //   saklanamadıysa (ör. dayanak bilinemedi, bakım açık, beklenmeyen hata) YENIDEN_DENEME_MS sonra yeniden denenir;
 //   değişiklik kaybolmaz.
-// - Aynı bölümün kayıtları sırayla yapılır. Bu programın yazdığı bir kayda dayanan arayüz isteği (arayüz projeyi
-//   yeniden okumadıysa) programın bu bölüme yazdığı son kayda dayandırılır; böylece art arda kayıtlar zincir olur.
-// - Program kapanırken (kapat) bekleyen değişiklikler ağa yazılmayı denemeden bekleyen\ klasörüne yazılır.
+// - Aynı bölümün kayıtları sırayla yapılır. Arayüz projeyi yeniden okumadan eski bir kayda dayanırsa değişiklik,
+//   kaydetmede programın o bölüme yazdığı son kaydın üstüne alan alan uygulanır (veriIsleyicileri.ts → kaydet;
+//   DEN-110); böylece art arda kayıtlar zincir olur ve eski veri önceki değişikliği geri almaz.
+// - Program kapanırken (kapat) bekleyen değişiklikler ağa yazılmayı denemeden ve ağdan bir şey okumadan bekleyen\
+//   klasörüne yazılır. Süren bir ağ kaydı beklenmez (ağ yavaş yanıt verebilir; DEN-110). O kayıt da sonradan ağa
+//   yazılırsa aynı değişiklik iki kayıt olabilir; içerikleri aynı olduğu için soru sormadan birleşir (F2-25).
 export const OTOMATIK_KAYIT_GECIKMESI_MS = 2000
 export const YENIDEN_DENEME_MS = 15_000
 
@@ -20,14 +23,12 @@ export interface OtomatikKayitAyari {
   yenidenDeneme?: number // testte değiştirilebilir
 }
 
-const YENI_BOLUM = '\u0000' // dayanağı olmayan (yeni) bölüm
 const anahtar = (i: KaydetIstegi): string => `${i.kimlik}|${i.bolum}`
 
 export class OtomatikKayit {
   private readonly bekleyen = new Map<string, KaydetIstegi>() // henüz saklanmamış son değişiklik
   private readonly zamanlayici = new Map<string, ReturnType<typeof setTimeout>>()
   private readonly calisan = new Map<string, Promise<void>>()
-  private readonly son = new Map<string, { eskiler: Set<string>; ad: string }>() // bu programın yazdığı son kayıt ve onun eskittiği adlar
   private kapaniyor = false
 
   constructor(private readonly ayar: OtomatikKayitAyari) {}
@@ -37,7 +38,7 @@ export class OtomatikKayit {
     if (hata !== null) return { durum: 'geçersiz istek', hata }
     const k = anahtar(istek)
     this.bekleyen.set(k, { kimlik: istek.kimlik, bolum: istek.bolum, dayanak: istek.dayanak, veri: istek.veri })
-    if (this.kapaniyor) void this.calistir(k, true)
+    if (this.kapaniyor) void this.kaydetBir(k, true)
     else this.zamanla(k, this.ayar.gecikme ?? OTOMATIK_KAYIT_GECIKMESI_MS)
     return { durum: 'alındı' }
   }
@@ -53,8 +54,7 @@ export class OtomatikKayit {
     this.kapaniyor = true
     for (const z of this.zamanlayici.values()) clearTimeout(z)
     this.zamanlayici.clear()
-    await Promise.all([...this.bekleyen.keys()].map((k) => this.calistir(k, true)))
-    await Promise.all([...this.calisan.values()])
+    await Promise.all([...this.bekleyen.keys()].map((k) => this.kaydetBir(k, true)))
     return this.bekleyen.size
   }
 
@@ -64,13 +64,13 @@ export class OtomatikKayit {
       k,
       setTimeout(() => {
         this.zamanlayici.delete(k)
-        void this.calistir(k, false)
+        void this.calistir(k)
       }, ms)
     )
   }
 
-  private calistir(k: string, beklet: boolean): Promise<void> {
-    const bu = (this.calisan.get(k) ?? Promise.resolve()).then(() => this.kaydetBir(k, beklet))
+  private calistir(k: string): Promise<void> {
+    const bu = (this.calisan.get(k) ?? Promise.resolve()).then(() => this.kaydetBir(k, false))
     this.calisan.set(k, bu)
     void bu.then(() => {
       if (this.calisan.get(k) === bu) this.calisan.delete(k)
@@ -78,26 +78,16 @@ export class OtomatikKayit {
     return bu
   }
 
-  // Arayüzün dayanağı bu programın eskittiği bir adsa programın bu bölüme yazdığı son kayıt kullanılır.
-  private dayanak(k: string, d: string | null): string | null {
-    const s = this.son.get(k)
-    return s !== undefined && s.eskiler.has(d ?? YENI_BOLUM) ? s.ad : d
-  }
-
   private async kaydetBir(k: string, beklet: boolean): Promise<void> {
     const istek = this.bekleyen.get(k)
     if (istek === undefined) return
-    const dayanak = this.dayanak(k, istek.dayanak)
     let s: KaydetSonucu | null = null
     try {
-      s = await (beklet ? this.ayar.beklet : this.ayar.kaydet)({ ...istek, dayanak })
+      s = await (beklet ? this.ayar.beklet : this.ayar.kaydet)(istek)
     } catch {
       // beklenmeyen hata: değişiklik bekler, yeniden denenir
     }
     if (s !== null && saklandi(s)) {
-      const eskiler = new Set(this.son.get(k)?.eskiler ?? [])
-      eskiler.add(dayanak ?? YENI_BOLUM).add(istek.dayanak ?? YENI_BOLUM)
-      this.son.set(k, { eskiler, ad: s.ad })
       if (this.bekleyen.get(k) === istek) this.bekleyen.delete(k)
       return
     }
