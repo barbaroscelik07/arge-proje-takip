@@ -81,16 +81,24 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - Kart alanı ekleme, satır silme, sıralama ve çoğaltma işlevleri henüz yok; ekran adımlarının işi.
 - Doğrulanmadı: gerçek ağ klasöründe davranış.
 
+**F2-P6a · Liste birleştirmesi ve bileşik değerler (F2-16a, F2-16b) · PR #74 · 22.12.2026**
+
+- Satır, bölüm, alan ve görev listeleri kalıcı kimlikle birleşir (`ortak/veri/src/birlestirme.ts`). `{sayi, birim}` ve `{metin, elle}` birleştirmede ve geçmişte tek değerdir.
+- KP (F2-35, F2-41b): Bölüm sırası `genel` dosyasındaki `bolumSirasi` listesindedir; bölümün kendisi kendi dosyasındadır, bu yüzden bölüm eklemek iki dosyaya yazılır. Listede olmayan bölüm okumada sona gelir.
+- KP (F2-17 – F2-19, F2-39 – F2-41): Görevler `gorevler[<kimlik>]` ve `gorevSirasi` biçimindedir; bir grubun görevleri sıra listesinden `grup` alanına göre süzülür. Şablondan gelen görevin kimliği numarasıdır.
+- KP (F2-40): Yeni görev rastgele kimlik almalı, numarası kimlik olarak kullanılmamalı.
+- KP (çakışma ekranı): Sıra sorusunda (`tur: 'sira'`) `esasDeger` ve `dalDeger` iki tam sıradır; "Satır sırası iki yerde değiştirildi" metniyle yan yana gösterilir.
+- Doğrulanmadı: gerçek ağ klasöründe davranış; iki bilgisayarın saati farklıysa aynı yere eklenen satırların sırası (satır kaybı olmaz).
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 da (PR #73) birleşti. Sıradaki paket F2-P6a (F2-16a, F2-16b, Liste birleştirmesi ve bileşik değerler, kritik) Kullanıcı programı ajanına DEN-95 ile verildi. Dal: `adim/f2-16a-liste-birlestirmesi`. Ondan sonra F2-P7 gelir.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (PR #73) ve F2-P6a (PR #74) da birleşti. Sıradaki paket F2-P7 (F2-17 – F2-20, Hesaplar ve özet, basit) Kullanıcı programı ajanına DEN-96 ile verildi. Dal: `adim/f2-17-hesaplar-ve-ozet`. Ondan sonra F2-P8 gelir.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
 
-- (Denetleme, 22.12.2026) DEN-93 (aynı anda satır ekleme) F2-16a'ya, DEN-94'ün ikinci sorusu (miktar ve durumun tek alan sayılması) F2-16b'ye alındı. İkisi de F2-P6a birleşince kapanır. DEN-94'ün birinci sorusu BT-026 ile kapandı.
-
-- (Mimar, 22.12.2026; DEN-93 → BT-025; DEN-94) F2-P6a (kritik, KP) önerildi: F2-16a liste birleştirmesi (TASARIM.md Kayıt kuralları 6. madde), F2-16b bileşik değerlerin (sayı+birim, sipariş durumu+elle işareti) tek alan sayılması. Barbaros onaylı (22.12.2026 07:05), yol haritasında F2-P7'den önce; PR #73 birleşince Denetleme ajanı verir. F2-P12 ve sonrası F2-P6a birleşmeden verilmez.
+- (Denetleme, 22.12.2026) F2-P6a birleşti (PR #74); DEN-93 ve DEN-94'ün soruları kapandı, F2-P12 ve sonrasının kapısı (F2-P6a) açıldı.
+- (Denetleme, 22.12.2026; DEN-97) Mimar'a soruldu: (1) Durum açıklaması kutularının metni ve tarihi birleştirmede tek değer sayılsın mı? F2-36'dan önce karar gerekir. (2) Aynı anda eklenen iki görev aynı numarayı alabilir; yeni görevin numarası nasıl verilecek? F2-40'tan önce karar gerekir. (3) Bölüm sırası ile bölüm içeriği farklı dosyalarda; silme + içerik değişikliği sorusunda bölüm tutulursa sona gelebilir (içerik kaybolmaz). Bölüm silme adımından (F2-35) önce değerlendirilmeli.
 - (Mimar, 22.12.2026; BT-026) PR #73'ün sorusu cevaplandı; Denetleme ajanına MIM-38 yazıldı. F2-36 – F2-38'in BT-026'ya göre değişen metni Barbaros onaylı (07:18).
 
 - (Mimar, 21.12.2026; ARY-5 → BT-024 → MIM-34) F2-P4b soruları cevaplandı (1–3 uygun; "Sırala" yerine "Yukarı taşı/Aşağı taşı"). F2-11d ve F2-35 metin değişikliği Barbaros onaylı (23:32). Küçük ayrıntılar kuralı ajan dosyalarına ve DENETIM A8'e yazıldı.

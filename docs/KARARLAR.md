@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 08:04 (Kullanıcı programı ajanının önerisi, PR #74; Denetleme ajanı ekledi)
+
+- Liste birleştirmesi, veri katmanındaki `SIRA_LISTELERI` eşleşmesiyle yapılır (sıra listesi ↔ kayıtlar). Yeni bir sıralı liste eklenecekse bu adlandırmaya uyulur ya da listeye eklenir.
+- Bilgiler bölümlerinin sırası `genel` dosyasındaki `bolumSirasi` listesindedir; bölümlerde `sira` alanı yoktur. Bu, 22.12.2026 00:35'teki biçimi değiştirir.
+- Projenin görevler verisi `{sablonSurumu, grupSirasi, gruplar, gorevSirasi, gorevler}` biçimindedir; şablondan gelen grup ve görevlerin kimliği numarasıdır.
+- Bileşik değerler `{sayi, birim}` ve `{metin, elle}` anahtarlarıyla tanınır; değişen alanlar listesinde (geçmişte) de tek alandır.
+
 ## 22.12.2026 07:20 (Kullanıcı programı ajanının önerisi, PR #73; Denetleme ajanı ekledi)
 
 - Etkin madde verisi: `{etkinMaddeSirasi, etkinMaddeler: {<kimlik>: {alanSirasi, alanlar, menseiSirasi, menseiler: {<kimlik>: {uretici, ulke, satirSirasi, satirlar}}}}}`.
