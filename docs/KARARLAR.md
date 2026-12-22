@@ -2,7 +2,7 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
-## 22.12.2026 07:05 (Mimar, BT-025 ve DEN-94 üzerine)
+## 22.12.2026 07:04 (Mimar, BT-025 ve DEN-94 üzerine)
 
 - Bileşik değerler birleştirmede tek alandır (DEN-94 2. soru; teknik karar, TASARIM.md'deki alan türüne uyar): "sayı+birim" alanının sayısı ve birimi; sipariş durumunun metni ve "elle girildi" işareti. İki taraf aynı bileşik değeri farklı değiştirirse kullanıcıya sorulur; kimsenin girmediği bir karışım oluşmaz. F2-P6a'ya alındı.
 - Yeni paket önerisi F2-P6a (KP, Kritik): F2-16a liste birleştirmesi (TASARIM.md Kayıt kuralları 6. madde, BT-025), F2-16b bileşik değerler. Barbaros onayına bağlı.
