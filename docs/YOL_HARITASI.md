@@ -110,7 +110,7 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 **Paket F2-P4d** · ARY · Basit · Ret 0 · Çakışma penceresinin etiketleri (KP-89, BT-029): F2-11f
 
-- [ ] **F2-11f** · ARY · PR — · Çakışma penceresi (F2-11) etiketleri programdan verilir: iki değerin başlığı (ör. "Sizin değeriniz / Diğer değer" ya da "Değer 1 / Değer 2") ve her değerin altında isteğe bağlı "kaydedildi GG.AA.YYYY SS:DD" satırı (TASARIM.md "Çakışma sorusunun etiketleri"). Etiket verilmezse bugünkü etiketler kalır. Alan alan sırayla sorulduğunda pencerede "Alan 2 / 3" gibi sıra bilgisi gösterilebilir. F2-P9 ile paralel yürür; F2-25'ten önce birleşmelidir. — *Bitti:* Bileşen testinde verilen etiketler ve kayıt tarihi satırları görünüyor; etiket verilmeyince eski etiketler görünüyor; sıra bilgisi verildiğinde görünüyor.
+- [~] **F2-11f** · ARY · PR — · Çakışma penceresi (F2-11) etiketleri programdan verilir: iki değerin başlığı (ör. "Sizin değeriniz / Diğer değer" ya da "Değer 1 / Değer 2") ve her değerin altında isteğe bağlı "kaydedildi GG.AA.YYYY SS:DD" satırı (TASARIM.md "Çakışma sorusunun etiketleri"). Etiket verilmezse bugünkü etiketler kalır. Alan alan sırayla sorulduğunda pencerede "Alan 2 / 3" gibi sıra bilgisi gösterilebilir. F2-P9 ile paralel yürür; F2-25'ten önce birleşmelidir. — *Bitti:* Bileşen testinde verilen etiketler ve kayıt tarihi satırları görünüyor; etiket verilmeyince eski etiketler görünüyor; sıra bilgisi verildiğinde görünüyor.
 
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 
