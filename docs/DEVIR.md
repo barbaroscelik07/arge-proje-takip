@@ -153,8 +153,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Mimar, 22.12.2026; DEN-120, KP-101 → MIM-60) F2-P10 birleşti (PR #81). F2-P11 "Önce sor" ile bekliyor: Sorumlular sütununun ikiye ayrılması, toplu değiştirme satırı, yapıştırma ve Ctrl+Z'de onayın kapsamı, Tür sütununun düzenlenmesi Baş tasarımcıya soruldu. Cevap gelince F2-29 – F2-32'nin yeni metni Barbaros onayına sunulur.
-- (Mimar, 22.12.2026) F2-P11a ve F2-P11b kritik pakettir; Denetleme ajanı bunları vermeden önce Mimar adımların altına "durum → beklenen sonuç" tablosunu yazar (KARARLAR.md 22.12.2026 17:18). Tablo F2-P11'in yeni metniyle birlikte Barbaros'a sunulur.
+- (Mimar, 22.12.2026; KP-101 → BT-032 → MIM-61) F2-P11'in güncel metni Barbaros onaylı (23:40); Kullanıcı programı ajanına verildi.
+- (Mimar, 22.12.2026) F2-P11a ve F2-P11b'nin kural tabloları yol haritasında (Barbaros onaylı 23:40); Denetleme ajanı sırası gelince verebilir.
 
 - (Denetleme, 22.12.2026 17:36; DEN-118) F2-P9 birleşti (PR #79); DEN-110 – DEN-117 sapması kapandı. Zamanlama bulgusu yok.
 - (Mimar, 22.12.2026) Süreç önlemleri yürürlükte (KARARLAR.md 17:18): yeniden denetim aynı Denetleme sohbetinde; Basit paketlerde hafif denetim; kritik adımlardan önce kural tablosu. PR #79'un MIM-55 düzeltmesi, DEN-117'yi yazan mevcut Denetleme sohbetine yapıştırılır.

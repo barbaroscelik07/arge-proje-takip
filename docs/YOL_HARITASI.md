@@ -165,20 +165,57 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 **Paket F2-P11** · KP · Basit · Ret 0 · Tabloda Excel benzeri kullanım: F2-29, F2-30, F2-31, F2-32
 
-- [ ] **F2-29** · KP · PR — · Tabloda hücre içi düzenleme (durum, öncelik, sorumlular, hedef bitiş) ve otomatik kayıt; sorumlu hücresinde kişi listesinden ad önerme (F2-14). — *Bitti:* Testte düzenlenen hücre kaydediliyor; "Ka" yazılınca kişi listesinden öneri geliyor.
-- [ ] **F2-30** · KP · PR — · Çoklu hücre kopyala/yapıştır (tablo içinde ve Excel'den metin olarak). — *Bitti:* Testte 2×3 hücrelik yapıştırma doğru hücrelere yazılıyor; uygun olmayan değer (ör. tarih sütununa metin) yazılmıyor ve kullanıcıya gösteriliyor.
-- [ ] **F2-31** · KP · PR — · Toplu durum ya da öncelik değiştirme: birden fazla proje seçilince önce onay penceresi, onaydan sonra her proje ayrı kaydedilir. — *Bitti:* Testte onaysız hiçbir proje değişmiyor; onaydan sonra seçilen projelerin hepsi değişiyor.
-- [ ] **F2-32** · KP · PR — · Ctrl+Z: yalnızca kullanıcının bu oturumdaki kendi değişikliğini geri alır; geri alma yeni bir kayıt olarak yazılır; alan bu arada başkası tarafından değiştirildiyse ezilmez, çakışma sorusu çıkar (D12). — *Bitti:* Testte kendi değişikliği geri alınıyor; başkasının sonradan yaptığı değişiklik ezilmiyor.
+Tasarım: TASARIM.md "Projeler tablosunda düzenleme (22.12.2026, MIM-60)" (BT-032). Onay: KARARLAR.md 22.12.2026 23:40.
+
+- [ ] **F2-29** · KP · PR — · Tabloda hücre içi düzenleme ve otomatik kayıt: "Sorumlular" sütunu "Formülasyon" ve "Analitik" olarak ikiye ayrılır; sütun sırası Proje, Durum, Öncelik, Tür, Genel ilerleme, PM ilerleme, Formülasyon, Analitik, Hedef bitiş. Durum, Öncelik, Tür, Formülasyon, Analitik ve Hedef bitiş düzenlenir; Proje ve iki ilerleme salt okunur. Tür dört seçenekli, iki sorumlu kişi listesinden (F2-14) öneren, serbest yazılabilen açılır listedir. Bakımda ve kapanışta tablo salt okunur. — *Bitti:* Testte altı sütunda düzenlenen hücre kaydediliyor; "Ka" yazılınca kişi listesinden öneri geliyor; salt okunur sütunlar düzenlenemiyor; tablonun 1280 px pencereye sığıp sığmadığı ölçülüp PR'a yazıldı.
+- [ ] **F2-30** · KP · PR — · Çoklu hücre kopyala/yapıştır (tablo içinde ve Excel'den metin olarak). Yapıştırma birden fazla projenin durumunu ya da önceliğini değiştirecekse onay penceresi çıkar; onaylanmazsa hiçbir hücre yazılmaz. Yalnızca başka sütunlar yapıştırılıyorsa onay istenmez. Uygun olmayan değerler yazılmaz, uygun olanlar yazılır; yazılmayanlar tablonun üstündeki uyarı şeridinde listelenir (proje, sütun, değer). — *Bitti:* Testte 2×3 hücrelik yapıştırma doğru hücrelere yazılıyor; uygun olmayan değer yazılmıyor ve şeritte listeleniyor; iki projenin durumunu değiştiren yapıştırma onay istiyor, vazgeçilince hiçbir hücre değişmiyor.
+- [ ] **F2-31** · KP · PR — · Toplu durum ya da öncelik değiştirme: En az iki proje seçilince tablonun üstünde, filtre satırıyla aynı biçimde "N proje seçili" yazısı ile Durum ve Öncelik alanlarını taşıyan bir satır açılır; seçim tek projeye inince kapanır. Değer seçilince onay penceresi çıkar; penceredeki sayı yalnızca değeri gerçekten değişecek projeleri sayar (F2-30 ve F2-32'nin onayında da böyle). Onaydan sonra her proje ayrı kaydedilir. — *Bitti:* Testte onaysız hiçbir proje değişmiyor; onaydan sonra seçilen projelerin hepsi değişiyor; zaten o değerde olan proje sayıya girmiyor.
+- [ ] **F2-32** · KP · PR — · Ctrl+Z: yalnızca kullanıcının bu oturumdaki kendi değişikliğini geri alır; geri alma yeni bir kayıt olarak yazılır. Toplu değişiklik ve yapıştırma tek işlemdir, bir Ctrl+Z hepsini geri alır; birden fazla projenin durumu ya da önceliği geri dönecekse onay istenir. Alan bu arada başkası tarafından değiştirildiyse ezilmez, çakışma sorusu çıkar (D12). — *Bitti:* Testte kendi değişikliği geri alınıyor; üç projelik toplu değişiklik tek Ctrl+Z ve onayla geri dönüyor; başkasının sonradan yaptığı değişiklik ezilmiyor.
 
 **Paket F2-P11a** · KP · Kritik · Ret 0 · Açıklama kutusu ve tutulan satırın yeri (DEN-97): F2-16c, F2-16e
 
 - [ ] **F2-16c** · KP · PR — · Durum açıklaması kutusunun (Formülasyon, Analitik) metni ve son güncelleme tarihi birleştirmede tek değerdir (KARARLAR.md 22.12.2026 08:16; F2-16b ile aynı kural). İki taraf aynı kutuyu farklı değiştirirse "soru gerekiyor" döner; yalnızca bir taraf değiştirdiyse o değer alınır; kutunun "Önceki açıklamalar" geçmişi birleşimle korunur. — *Bitti:* Testte iki taraf aynı kutuyu değiştirince birinin metni ile ötekinin tarihi birlikte seçilemiyor, soru dönüyor; tek taraflı değişiklik sorusuz alınıyor; iki tarafın eski açıklamaları geçmişte duruyor.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Kutuyu yalnızca bir taraf değiştirdi | O tarafın metni ve tarihi birlikte alınır, soru yok |
+  | İki taraf farklı metin yazdı | "Soru gerekiyor"; seçilen metin kendi tarihiyle gelir, seçilmeyen geçmişte kalır |
+  | İki taraf aynı metni yazdı, yalnızca tarih farklı | Soru yok, yeni olan tarih kalır |
+  | Bir taraf Formülasyon'u, öteki Analitik'i değiştirdi | İkisi de alınır, soru yok |
+  | Birleşme sonrası "Önceki açıklamalar" | İki tarafın eski halleri de durur, aynı kayıt iki kez yazılmaz |
+
 - [ ] **F2-16e** · KP · PR — · Silme–değiştirme sorusunda (TASARIM.md Kayıt kuralları 6. madde, 4. durum) kullanıcı satırın, bölümün ya da alanın tutulmasını seçerse o öğe ortak dayanaktaki yerine döner; sona eklenmez. — *Bitti:* Testte bölüm, alan ve tablo satırı için "tut" seçilince öğe eski sırasında; içerik kaybı yok.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | "Tut" seçildi, eski komşuları duruyor | Öğe ortak dayanaktaki yerine döner |
+  | "Tut" seçildi, eski komşuları silinmiş ya da taşınmış | Kendinden önce gelen ve hâlâ duran en yakın öğenin altına döner; öyle bir öğe yoksa başa gelir |
+  | "Sil" seçildi | Öğe silinir, içeriği geçmişte durur |
+  | Aynı yere başkası yeni öğe eklemiş | İkisi de kalır; yeni öğe tutulan öğeden sonra gelir |
+
 
 **Paket F2-P11b** · KP · Kritik · Ret 0 · Yeni görev numarası ve özetin Milestone tanımı (DEN-97, DEN-99): F2-16d, F2-16f
 
 - [ ] **F2-16d** · KP · PR — · Yeni görevin numarası, projedeki en büyük görev numarasının bir fazlasıdır. Aynı anda eklenen iki görev aynı numarayı alırsa birleştirmede sonra eklenen (ekleme zamanına göre) bir sonraki boş numarayı alır; soru sorulmaz. Şablon görevlerinin (1–32) numaraları hiçbir durumda değişmez; Milestone bağlantıları etkilenmez. Satır çoğaltmayla (F2-41a) oluşan görev de bu kuralla numara alır. — *Bitti:* Testte iki yazar aynı anda görev ekleyince numaralar tekil; şablon görevlerinin numaraları ve Milestone bağlantıları değişmiyor.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Tek taraf görev ekledi | En büyük numaranın bir fazlası, en az 33 |
+  | Şablonun son görevi (32) silindi, yeni görev eklendi | Yeni görev en az 33 alır; silinen görevin Milestone bağlantısını devralmaz |
+  | İki taraf aynı anda ekledi, numara aynı | Önce eklenen numarasını korur, sonra eklenen bir sonraki boş numarayı alır; soru yok |
+  | Numarası değişen görevi öncül gösteren görevler var | Aynı görevi göstermeye devam ederler |
+  | Kayıtlar başka bilgisayarda farklı sırayla görülüyor | Her bilgisayarda aynı numaralar çıkar |
+
 - [ ] **F2-16f** · KP · PR — · Özetin Milestone tanımına dayanması (DEN-99; KARARLAR.md 22.12.2026 08:35): Özet, PM ilerlemesini hesaplarken kullandığı Milestone tanımı kaydının adını taşır. Özetin güncellik kontrolünde (F1-19a, F2-22) Milestone tanımının en son kaydı bundan farklıysa özet proje verisinden yeniden üretilir. Milestone tanımı okunamazsa özet PM ilerlemesi boş ve "güncel değil" işaretli yazılır; sonraki okumada tanım okunabiliyorsa yeniden üretilir. — *Bitti:* Testte Milestone tanımı değişince özetin PM yüzdesi yeni tanıma göre güncelleniyor ve proje kartının hesabıyla aynı; tanım okunamazken özet "güncel değil" işaretli, tanım yeniden okunabilince düzeliyor.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Milestone tanımı değişti | Özet yeni tanıma göre yeniden üretilir |
+  | Tanım okunamıyor | PM ilerlemesi boş ve özet "güncel değil" işaretli |
+  | Tanım yeniden okunabiliyor | Özet sonraki okumada yeniden üretilir, işaret kalkar |
+  | Tanım değişmedi | Özet yeniden üretilmez, ağa gereksiz kayıt yazılmaz |
+  | Bakım açıkken tanım değişti | Ağa yazılmaz; özet bakım bitince yenilenir |
+
 
 **Paket F2-P12** · KP · Basit · Ret 0 · Proje kartı ve Bilgiler: F2-33, F2-34, F2-35
 

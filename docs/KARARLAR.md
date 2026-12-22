@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 23:40 (Barbaros; Mimar uyguladı)
+
+- F2-P11'in güncel metni onaylandı (KP-101, BT-032): iki sorumlu sütunu ve Tür'ün düzenlenmesi (F2-29), yapıştırmada onay (F2-30), toplu değiştirme satırı ve gerçek değişiklik sayısı (F2-31), toplu işlemin tek Ctrl+Z ile geri alınması (F2-32).
+- F2-P11a ve F2-P11b'nin kural tabloları adımların altına yazıldı. Tablolardaki yeni kurallar: (1) açıklama kutusunda metin aynı, tarih farklıysa soru yok, yeni tarih kalır; (2) tutulan öğenin eski komşuları yoksa kendinden önceki duran en yakın öğenin altına, o da yoksa başa döner; (3) yeni görev numarası en az 33'tür, silinen şablon görevinin numarası ve Milestone bağlantısı devralınmaz; (4) numarası değişen görevi öncül gösteren görevler aynı görevi göstermeye devam eder; (5) bakım açıkken Milestone tanımı değişirse özet ağa yazılmaz, bakım bitince yenilenir.
+
 ## 22.12.2026 23:20 (Baş tasarımcı, MIM-60 üzerine)
 
 - Projeler tablosunda "Sorumlular" sütunu "Formülasyon" ve "Analitik" olarak ikiye ayrılır (A4 çiziminden farklı). Sebep: Tek hücrede iki kişi, hücre içi düzenlemeye ve Excel'den yapıştırmaya uymuyor. Barbaros'un itirazı olmazsa kabul edilmiş sayılır.
