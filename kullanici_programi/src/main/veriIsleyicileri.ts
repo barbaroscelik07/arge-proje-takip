@@ -274,7 +274,9 @@ export function istekHatasi(istek: KaydetIstegi): string | null {
 }
 
 // F2-24: beklet: true ise kayıt ağa yazılmayı denemeden bekletilir (program kapanırken). Bu durumda ağdan hiçbir şey
-// okunmaz (DEN-110): bölüm yerel kopyadan, dayanak bu oturumun kayıtlarından ve bekleyen kayıtlardan bulunur.
+// okunmaz (DEN-110): bölüm yerel kopyadan, dayanak bu oturumun kayıtlarından ve bekleyen kayıtlardan bulunur. Bakım
+// durumu da okunmaz: bakım kuralı yalnızca ortak klasöre yazmayı kapsar; bakım açıkken de değişiklik yerel bekleyen\
+// klasörüne yazılır, gönderim bakım bitince yapılır (F1-22; KARARLAR.md 22.12.2026 12:16).
 // F2-24 (DEN-110): İsteğin dayanağı programın bu bölüme sonradan yazdığı ya da beklettiği kaydın atasıysa (arayüz
 // projeyi yeniden okumadı, okuma bekleyen kaydı göstermedi ya da yeni dosya listede görünmedi) değişiklik o son kaydın
 // üstüne alan alan uygulanır (ustuneBirlestir); böylece eski veri, kullanıcının önceki değişikliğini geri almaz.

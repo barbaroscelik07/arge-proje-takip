@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bolumuOku, cakismalariBul, gecmisiOku, klasorYapisiniKur, type GecmisGirisi } from '@arge/veri'
+import { BAKIM_BOLUMU, bekleyenleriGonder, bekleyenleriListele, kayitYaz, VERI_SEMA_SURUMU, bellektekiBekleyenler, bolumuOku, cakismalariBul, gecmisiOku, klasorYapisiniKur, type GecmisGirisi } from '@arge/veri'
 import { kapanistaKaydet, kopruyuKur } from '../../../kullanici_programi/src/main/kurulum'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
@@ -320,5 +320,31 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
       expect(s.esas!.kayit).toMatchObject({ dayanak: [x], veri: { a: 'A1', b: 'B1', c: 'C0' } })
       await geriAlmaYok()
     })
+  })
+
+  it('MIM-48 · Bitti: değişiklik kaydedilmeden bakım açılıp program kapanınca değişiklik bekleyen\\ klasöründe; bakım sürerken ağa hiçbir dosya yazılmıyor; bakım kapanınca ağa gönderiliyor', async () => {
+    const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
+    const oto = new OtomatikKayit({ ...izlenenKayit(ortam, izleyici), gecikme: 10_000, yenidenDeneme: 10_000 })
+    const sistem = join(ortam.agYolu, 'sistem')
+    oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' })) // henüz kaydedilmedi
+    const bakim = await kayitYaz(sistem, { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n: 1, dayanak: [], tarih: '2026-12-22T10:00:00.000Z', veri: { acik: true }, degisenAlanlar: [] })
+    const agDosyalari = (): string[] => readdirSync(ortam.agYolu, { recursive: true }).map(String).sort()
+    const once = agDosyalari()
+    expect(await oto.kapat()).toBe(0) // program kapandı
+    const b = (await bekleyenleriListele(bekleyen)).bekleyenler
+    expect(b.filter((x) => x.kayit.bolum === 'tedarik').map((x) => x.kayit.veri)).toEqual([{ a: 'A1', b: 'B0', c: 'C0' }])
+    expect(b.filter((x) => x.kayit.bolum === 'gecmis_2026')).toHaveLength(1)
+    // Program yeniden açıldı; bakım sürüyor: denetim hiçbir şey göndermiyor
+    sonKayitlariUnut()
+    await izleyici.denetle()
+    await izleyici.denetle()
+    expect(agDosyalari()).toEqual(once)
+    expect((await bekleyenleriListele(bekleyen)).bekleyenler).toHaveLength(2)
+    // Bakım kapandı: gönderiliyor
+    await kayitYaz(sistem, { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n: 2, dayanak: [bakim], tarih: '2026-12-22T11:00:00.000Z', veri: { acik: false }, degisenAlanlar: [] })
+    await izleyici.denetle()
+    expect((await bekleyenleriListele(bekleyen)).bekleyenler).toEqual([])
+    expect((await bolumuOku(klasor, 'tedarik')).esas!.kayit.veri).toEqual({ a: 'A1', b: 'B0', c: 'C0' })
+    expect((await aGecmisi()).map((x) => [x.onceki, x.yeni])).toEqual([['A0', 'A1']])
   })
 })
