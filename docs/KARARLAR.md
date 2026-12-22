@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 07:20 (Kullanıcı programı ajanının önerisi, PR #73; Denetleme ajanı ekledi)
+
+- Etkin madde verisi: `{etkinMaddeSirasi, etkinMaddeler: {<kimlik>: {alanSirasi, alanlar, menseiSirasi, menseiler: {<kimlik>: {uretici, ulke, satirSirasi, satirlar}}}}}`.
+- Tedarik verisi: `{kategoriSirasi, kategoriler, satirSirasi, satirlar}`. Tasarımdaki yedi kategori sabittir ve veride tutulmaz.
+- Miktar `{sayi, birim}`, sipariş durumu `{metin, elle}` biçimindedir.
+
 ## 22.12.2026 07:18 (Barbaros)
 
 - F2-36, F2-37 ve F2-38'in BT-026'ya göre değişen metni onaylandı.

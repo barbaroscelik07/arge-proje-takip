@@ -71,22 +71,27 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - KP: Durum açıklaması `durumAciklamasiniDegistir(genelVeri, kutu, metin, tarih)` ve `durumAciklamasiOku(genelVeri, kutu)`; kişi listesi `kisiListesiniOku(kok)`, `kisiyiBul`, `isimdenRol`.
 - Doğrulanmadı: gerçek ağ klasöründe davranış.
 
+**F2-P6 · Etkin madde ve sipariş (F2-15, F2-16) · PR #73 · 22.12.2026**
+
+- `ortak/veri/src/siparis.ts`: `etkin_madde` (etkin madde → menşei → sipariş/lot satırı) ve `tedarik` (satırlar, kategoriler) veri yapıları ile sipariş durumu kuralı. Yeni projede iki bölüm `{}` ile açılır; okuma işlevleri bunu boş veri sayar.
+- KP (F2-37): `etkinMaddeleriOku` sıralı görünümü ve menşei başına `toplamGelen` listesini verir (birim birim, dönüştürülmez; BT-026). Değiştirme: `etkinMaddeEkle`, `menseiEkle`, `lotSatiriEkle`, `lotSatiriniDegistir`. Menşei ile DMF/CEP satırı arasındaki bağ henüz yok; F2-37'de eklenecek.
+- KP (F2-38): `tedarikOku`, `tedarikKategorileri`, `tedarikKategorisiEkle`, `tedarikSatiriEkle`, `tedarikSatiriniDegistir`. Tedarik satırı ile referans ürün arasındaki bağ henüz yok; F2-38'de eklenecek.
+- KP: Durum metin olarak verilirse elle girilmiş sayılır ve tarihlerle değişmez; boş verilirse durum yeniden tarihlerden bulunur.
+- KP (F2-P6a): Sıra listeleri `etkinMaddeSirasi`, `menseiSirasi`, `satirSirasi`, `kategoriSirasi`, `alanSirasi`. Sıra listesinde olmayan kayıt okumada sona gelir.
+- Kart alanı ekleme, satır silme, sıralama ve çoğaltma işlevleri henüz yok; ekran adımlarının işi.
+- Doğrulanmadı: gerçek ağ klasöründe davranış.
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (F2-15, F2-16, Etkin madde ve sipariş; PR #73, dal `adim/f2-15-etkin-madde-siparis`) denetlendi: BEKLET (22.12.2026, DEN-94). Kodda hata yok; farklı birimli toplam sorusunun cevabı bekleniyor ("Açık noktalar"). PR birleşene kadar sıradaki paket (F2-P7) verilmez.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 da (PR #73) birleşti. Sıradaki paket F2-P6a (F2-16a, F2-16b, Liste birleştirmesi ve bileşik değerler, kritik) Kullanıcı programı ajanına DEN-95 ile verildi. Dal: `adim/f2-16a-liste-birlestirmesi`. Ondan sonra F2-P7 gelir.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
 
-- (Denetleme, 22.12.2026; DEN-94) **F2-P6 BEKLET (PR #73).** Soru: Bir menşeinin lotları farklı birimlerle girilmişse (ör. 15 kg ve 500 g) kartta "Toplam gelen" nasıl gösterilir? Etkilenen adım: F2-15 (toplam hesabı); ekranı F2-37. Kodlama ajanının seçimi: birimler dönüştürülmüyor, ayrı toplanıyor ("15 kg + 500 g"). Öteki seçenek: mg/g/kg dönüştürülüp tek toplam. Mimar'ın cevabı bekleniyor.
-
-- (Denetleme, 22.12.2026; DEN-94) Aynı satır iki yerde aynı anda değişince ortak birleştirme işlevi miktarın sayısı ile birimini, sipariş durumunun metni ile "elle" işaretini ayrı alan sayıyor. Denendi: 5 kg → "5 g" ile "6 kg" soru sorulmadan "6 g" oluyor; elle yeniden seçilen "Sipariş edildi" ile geliş tarihi birleşince durum elle girilmiş "Temin edildi" oluyor. Bu değerlerin tek alan sayılıp sayılmayacağı ve F2-P6a'ya eklenip eklenmeyeceği Mimar'a soruldu; F2-P6'yı bekletmiyor.
+- (Denetleme, 22.12.2026) DEN-93 (aynı anda satır ekleme) F2-16a'ya, DEN-94'ün ikinci sorusu (miktar ve durumun tek alan sayılması) F2-16b'ye alındı. İkisi de F2-P6a birleşince kapanır. DEN-94'ün birinci sorusu BT-026 ile kapandı.
 
 - (Mimar, 22.12.2026; DEN-93 → BT-025; DEN-94) F2-P6a (kritik, KP) önerildi: F2-16a liste birleştirmesi (TASARIM.md Kayıt kuralları 6. madde), F2-16b bileşik değerlerin (sayı+birim, sipariş durumu+elle işareti) tek alan sayılması. Barbaros onaylı (22.12.2026 07:05), yol haritasında F2-P7'den önce; PR #73 birleşince Denetleme ajanı verir. F2-P12 ve sonrası F2-P6a birleşmeden verilmez.
 - (Mimar, 22.12.2026; BT-026) PR #73'ün sorusu cevaplandı; Denetleme ajanına MIM-38 yazıldı. F2-36 – F2-38'in BT-026'ya göre değişen metni Barbaros onaylı (07:18).
-
-- (Denetleme, 22.12.2026; DEN-93) İki kişi aynı tabloya aynı anda birer satır (ya da aynı bölüme birer alan) eklerse program kendiliğinden birleştirmiyor, sıra listesi için kullanıcıya soru soruyor; satırların ikisi de korunuyor (PR #72 denetiminde denendi). Farklı satırların kendiliğinden birleşip birleşmeyeceği ve hangi adımda yapılacağı Mimar'a soruldu. Satır ekleme adımlarından (F2-35, F2-37, F2-38) önce cevaplanmalı.
-
 
 - (Mimar, 21.12.2026; ARY-5 → BT-024 → MIM-34) F2-P4b soruları cevaplandı (1–3 uygun; "Sırala" yerine "Yukarı taşı/Aşağı taşı"). F2-11d ve F2-35 metin değişikliği Barbaros onaylı (23:32). Küçük ayrıntılar kuralı ajan dosyalarına ve DENETIM A8'e yazıldı.
 
