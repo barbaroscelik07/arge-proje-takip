@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 10:02 (Kullanıcı programı ajanının önerisi, PR #76; Denetleme ajanı ekledi)
+
+- Arayüz ile ana süreç arasındaki kanallar `KOPRU_KANALLARI` (istek–yanıt) ve `OLAY_KANALLARI` (ana süreçten bildirim) listelerindedir.
+- Yerel kopya `C:\ARGE_Takip\yerel_kopya\` altındadır (`projeler\<kimlik>`, `ozetler\`); bekleyen kayıtlar `C:\ARGE_Takip\bekleyen\` klasöründedir.
+- Program durumu `{baglanti, bakim, yerelDiskHatasi, guncellemeGerekiyor, bozukDosyaOlanProjeler}` biçimindedir; uyarı metinleri arayüzdedir.
+
 ## 22.12.2026 09:51 (Barbaros)
 
 - Yeni paket F2-P8a onaylandı (KP, Kritik): F2-23a, bekleyen kayıt yazması başarısız olunca yarım dosyanın silinmesi; açılışta ve gönderimden önce 0 baytlık bekleyen dosyaların silinmesi; bozuk içerikli dosyaların silinmeyip atlanması. F2-P8'den sonra, F2-P9'dan önce.

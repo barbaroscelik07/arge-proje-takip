@@ -98,22 +98,27 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - Özet, üretildiği şemayı kaydın `sema` alanında taşır; eski şemalı özet yeniden üretilir, daha yeni şemalıya dokunulmaz.
 - Doğrulanmadı: Gerçekleşen sürenin +1 günle sayılması ve sapmanın işareti (artı = gecikme) şirketin Timeline dosyasıyla karşılaştırılmadı (dosya repoda yok).
 
+**F2-P8 · Program çekirdeği (F2-21, F2-22, F2-23) · PR #76 · 22.12.2026**
+
+- KP (F2-24 ve sonrası): Ekranlar veriye yalnızca `window.arge` ile erişir. Kayıt `kaydet({kimlik, bolum, dayanak, veri})`; `dayanak` okunan bölümün `esas.ad` değeridir. Projeler listesi `ozetler()` ve `ozetlerDegisti` ile gelir; proje açılınca `projeAcildi(kimlik)` çağrılır.
+- KP: `duzenlemeAcik(programDurumu)` false iken (bakım modu) düzenleme kapalı gösterilir. Uyarılar düz kutudur; tasarıma göre görünüş ekran adımlarında yapılır.
+- KP (F2-25): Okunan bölümde `cakismaVar` true ise birleştirme ve soru ekranı henüz yok.
+- Kayıtla birlikte geçmiş bölümüne (`gecmis_<yıl>`) yazma bu pakette yapılmadı (TASARIM.md "Kayıt kuralları" 5; açık nokta, DEN-105).
+- Kayıttan sonra yazılan özet, listeye en geç 15 saniyede gelir.
+- Doğrulanmadı: Windows'ta disk dolu olduğunda verilen hata kodu ve davranış (dolu disk Linux'ta denendi); proje başına klasör listesinin WebDAV'daki süresi; ilk iki commit'in Windows'ta tek başına çalışması.
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (PR #73), F2-P6a (PR #74) ve F2-P7 (PR #75) de birleşti. Sıradaki paket F2-P8 (F2-21 – F2-23, Program çekirdeği, basit) Kullanıcı programı ajanına DEN-98 ile verildi. Dal: `adim/f2-21-program-cekirdegi`. PR #76 ilk denetimde RET aldı (22.12.2026, Ret 1; üç adım da hatalı, rapor PR'da). Düzeltme (DEN-100, KP-82) ikinci denetimde de RET aldı (22.12.2026, Ret 2): F2-21 ve F2-22 uygun, yalnızca F2-23 hatalı (yerel disk uyarısı). Sapma işareti olduğu için DEN-101 Mimar'a yazıldı. Mimar'ın yönlendirmesiyle (MIM-41) yapılan düzeltme (KP-83) üçüncü denetimde RET aldı (22.12.2026, Ret 3): önceki hata düzelmiş, F2-23'te iki yeni bulgu var. DEN-102 Mimar'a yazıldı. Mimar'ın yönlendirmesiyle (MIM-42) yapılan düzeltme (KP-84) dördüncü denetimde RET aldı (22.12.2026, Ret 4): önceki iki bulgu düzelmiş, F2-23'te dar bir zamanlama durumu kaldı. DEN-103 Mimar'a yazıldı; Mimar'ın yönlendirmesi bekleniyor. PR açık, sıradaki paket verilmedi.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (PR #73), F2-P6a (PR #74), F2-P7 (PR #75) ve F2-P8 (PR #76, beşinci denetimde ONAY) de birleşti. Sıradaki paket F2-P8a (F2-23a, Bekleyen klasöründe boş dosya, kritik) Kullanıcı programı ajanına DEN-104 ile verildi. Dal: `adim/f2-23a-bekleyen-bos-dosya`. Ondan sonra F2-P9 gelir.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
 
-- (Denetleme, 22.12.2026; DEN-103) F2-P8 (PR #76) dördüncü kez RET aldı; sapma işareti, Mimar'ın yönlendirmesi bekleniyor. F2-21 ve F2-22 uygun; DEN-102'nin iki bulgusu düzelmiş. F2-23'te kalan tek bulgu: yerel disk uyarısı açıkken, deneme yazması sürerken başarısız olan kaydın uyarısı siliniyor (denemede yalnızca diskte 64–68 KB boş yer varken görüldü; 72 KB'ta ve tam dolu diskte görülmedi).
-- (Denetleme, 22.12.2026; DEN-103) Mimar'a soruldu (F2-24'ten önce karar gerekir): Dolu diske yazılamayan her kayıt `bekleyen\` klasöründe boş bir dosya bırakıyor ve bu dosya sonradan silinmiyor (Faz 1'deki bekleyen kayıt işlevi). Otomatik kayıtla bu dosyalar birikebilir.
-
-- (Denetleme, 22.12.2026; DEN-102) F2-P8 (PR #76) üçüncü kez RET aldı; sapma işareti, Mimar'ın yönlendirmesi bekleniyor. F2-21 ve F2-22 uygun; DEN-101'deki hata düzelmiş. F2-23'te kalan iki bulgu: (1) disk doluyken deneme dosyaları silinmeden birikiyor; (2) denetim sürerken çıkan yerel disk uyarısı denetim bitince kaybolabiliyor. Doğrulanmadı: Windows'ta dolu diske çok küçük bir dosya yine de yazılabiliyorsa uyarı erken kalkabilir.
+- (Denetleme, 22.12.2026; DEN-105) Mimar'a soruldu: Program kayıt yaparken değişiklik geçmişine yazma (TASARIM.md "Kayıt kuralları" 5) yol haritasında hiçbir adımda açıkça yazmıyor; F2-43 yalnızca Geçmiş sekmesini gösteriyor. Hangi adımda bağlanacak? İlk düzenleme ekranından (F2-28, F2-29) önce karar gerekir; o zamana kadar yapılan değişiklikler geçmişe girmez.
+- (Denetleme, 22.12.2026) F2-P8 birleşti (PR #76); DEN-101, DEN-102 ve DEN-103'ün F2-23 bulguları kapandı. Boş bekleyen dosyalar F2-P8a'da.
 
 - (Mimar, 22.12.2026; DEN-103 sapma → MIM-43) F2-P8 Ret 4: F2-23'te deneme yazması sürerken gelen yeni yerel yazma hatası uyarıyı kaldırmamalı (mevcut kurala aykırı kodlama hatası). Kullanıcı programı ajanı yalnızca bunu düzeltip PR #76'yı yeni Denetleme sohbetine gönderir. Beşinci denetimde aynı düzenekte yeni bulgu çıkarsa F2-23 ayrılır ya da bilinen sınır kabul edilir (Barbaros'a sunulur).
 - (Mimar, 22.12.2026; DEN-103 2. karar) Dolu diske yazılamayan bekleyen kayıt `bekleyen\` klasöründe boş dosya bırakıyor ve silinmiyor (Faz 1 işlevi). Düzeltme paketi F2-P8a (F2-23a, Kritik) Barbaros onaylı (09:51), yol haritasında F2-P9'dan önce; F2-P8 birleşince Denetleme ajanı verir.
-
-- (Denetleme, 22.12.2026; DEN-101) F2-P8 (PR #76) ikinci kez RET aldı; sapma işareti, Mimar'ın yönlendirmesi bekleniyor. Kalan tek hata F2-23'te: yerel disk uyarısı, disk hâlâ doluyken kalkabiliyor (ağ geri gelip bekleyen kayıt yokken ya da bakım açıkken).
 
 - (Mimar, 22.12.2026) DEN-99: F2-16f F2-P11b'ye eklendi; eşleştirilmemiş adım uyarısı F2-33 ve F2-41'de (BT-027, BT-028; Barbaros onaylı 08:35). Timeline karşılaştırması Faz 3 dikkat notunda.
 
