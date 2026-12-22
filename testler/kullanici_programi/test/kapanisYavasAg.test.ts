@@ -69,7 +69,7 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
     yavas.ms = YAVAS_MS // ağ artık yavaş
     oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: { a: 'A0' }, veri: { a: 'A1' } })
     await bekle(50) // otomatik kayıt başladı, ağın yanıtını bekliyor
-    const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto } satisfies Kurulum)
+    const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto, ortam } satisfies Kurulum)
     const t0 = Date.now()
     await kapanistaKaydet(kurulum, ortam.yerelKok, KAPANIS_MS)
     expect(Date.now() - t0).toBeLessThan(KAPANIS_MS)
@@ -91,7 +91,7 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
     oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: { a: 'A0' }, veri: { a: 'A1' } })
     await bekle(60) // A1'in ağ kaydı sürüyor
     oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: { a: 'A1' }, veri: { a: 'A2' } })
-    const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto } satisfies Kurulum)
+    const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto, ortam } satisfies Kurulum)
     await kapanistaKaydet(kurulum, ortam.yerelKok, KAPANIS_MS)
     // Kapanışta sırayla, her biri bir öncekinin üstüne ayrı kayıt (MIM-51): önce süren A1, sonra A2
     const tedarik = (await bekleyenleriListele(bekleyen)).bekleyenler.filter((x) => x.kayit.bolum === 'tedarik')
@@ -134,7 +134,7 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
     expect((await bolumuOku(klasor, 'tedarik')).esas!.kayit.veri).toEqual(ara) // ara değer ağa yazıldı
     expect(oto.bekleyenDegisiklikVar()).toBe(true) // geçmiş ve özet işleri sürüyor
     oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: ara, veri: onceki }) // geri alındı
-    const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto } satisfies Kurulum)
+    const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto, ortam } satisfies Kurulum)
     await kapanistaKaydet(kurulum, ortam.yerelKok, KAPANIS_MS)
     for (let i = 0; i < 200 && oto.bekleyenDegisiklikVar(); i++) await bekle(50)
     await bekle(SIRA_MS * 4)

@@ -100,7 +100,7 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     if (d.kapanisAni !== undefined) await bekle(d.kapanisAni)
     else for (let i = 0; i < 300 && agdakiler() === once; i++) await bekle(2) // ara değerin dosyası ağa ulaştı
     if (d.son !== undefined) oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: d.ara, veri: d.son })
-    const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto } satisfies Kurulum)
+    const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto, ortam } satisfies Kurulum)
     await kapanistaKaydet(kurulum, ortam.yerelKok, 5_000)
     let yeniden: VeriOrtami = ortam
     if (d.olum) {
@@ -205,7 +205,7 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     const e = p.bolumler.tedarik.esas
     expect(oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: e.veri, veri: { a: 'A1' } })).toEqual({ durum: 'alındı' })
     expect(izleyici.durum().kaydediliyor).toBe(false)
-    const kapanis = kapanistaKaydet(Promise.resolve({ okuyucu: null, izleyici, otomatik: oto } satisfies Kurulum), ortam.yerelKok)
+    const kapanis = kapanistaKaydet(Promise.resolve({ okuyucu: null, izleyici, otomatik: oto, ortam } satisfies Kurulum), ortam.yerelKok)
     await bekle(0)
     expect(izleyici.durum().kaydediliyor).toBe(true) // ekran düzenlemeye kapandı
     expect(oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: { a: 'A1' }, veri: { a: 'A2' } })).toEqual({ durum: 'geçersiz istek', hata: 'KAPANIS' })

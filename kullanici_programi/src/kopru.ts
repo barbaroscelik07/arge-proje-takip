@@ -86,7 +86,6 @@ export type KaydetSonucu =
   | GuncellemeGerekiyor
   | { durum: 'geçersiz istek'; hata: string }
   | { durum: 'kaydedilemedi'; hata: string } // F2-23: kaydedilemedi: bekleyen\ klasörüne de yazılamadı
-  | { durum: 'bırakıldı' } // F2-24 (MIM-50): program kapanmaya başladı; bu eski kayıt yazılmadı (yeni değişiklik bekletildi)
 
 // F2-24: Otomatik kayıt. Arayüz her değişiklikte bölümün yeni verisini ve dayandığı kaydın adını gönderir; kayıt yaklaşık
 // 2 sn sonra ana süreçte yapılır (art arda değişiklikler tek kayıtta toplanır).

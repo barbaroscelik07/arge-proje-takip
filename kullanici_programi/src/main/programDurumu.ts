@@ -76,7 +76,7 @@ export class ProgramDurumuIzleyici {
   // Ağa ulaşılabilirlik, bakım durumu, bellekteki kayıtların bekleyen\ klasörüne yazılması ve gönderim. Her sonuç
   // bulunduğu anda yazılır; başlangıçtaki durum sonunda geri yazılmaz.
   async denetle(): Promise<void> {
-    if (this.o === null) return
+    if (this.o === null || this.d.kaydediliyor) return // F2-24 (MIM-54): kapanışta gönderim de durur (yazma kilidi)
     const bekleyen = bekleyenKlasoru(this.o)
     const ulasilamiyor = (await agKlasoruneUlasilamiyor(this.o.agYolu)) !== null
     this.guncelle({ baglanti: ulasilamiyor ? 'ulaşılamıyor' : 'hazır' })
