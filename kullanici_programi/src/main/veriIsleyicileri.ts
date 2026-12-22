@@ -284,7 +284,12 @@ export function istekHatasi(istek: KaydetIstegi): string | null {
 // almaz; kullanıcının eski değere dönmesi ya da yeni eklediği satırı silmesi de kaybolmaz. "onceki" verilmezse
 // (doğrudan kaydet) fark dayanak kaydın verisine göre hesaplanır.
 // iptal() true dönerse (program kapanmaya başladı; otomatik kayıt) kayıt yazılmadan "bırakıldı" döner (MIM-50).
-export async function kaydet(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: true; iptal?: () => boolean } = {}): Promise<KaydetSonucu> {
+// saklandi(ad): kayıt bir yere saklanır saklanmaz (geçmiş ve özetten önce) çağrılır (MIM-51).
+export async function kaydet(
+  o: VeriOrtami,
+  istek: KaydetIstegi,
+  ayar: { beklet?: true; iptal?: () => boolean; saklandi?: (ad: string) => void } = {}
+): Promise<KaydetSonucu> {
   const hata = istekHatasi(istek)
   if (hata !== null) return { durum: 'geçersiz istek', hata }
   const s = ayar.beklet
@@ -335,6 +340,7 @@ export async function kaydet(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?
   }
   if (!saklandi(sonuc)) return sonuc
   sonKayitEkle(o, istek.kimlik, sonuc.ad, kayit)
+  ayar.saklandi?.(sonuc.ad)
   if (sonuc.durum === 'yazıldı') await yazilanKayitEkle(o.yerelKok, istek.kimlik, sonuc.ad) // F2-25: bu bilgisayarın kaydı
   // Ağa yazılan kayıt yerel kopyaya da eklenir; dayanağı ağdaki adla çevrildiyse (ağdaki içerik farklıdır) eklenmez.
   if (sonuc.durum === 'yazıldı' && kayit.dayanak.every((d) => s?.kayitlar.has(d) === true)) {
@@ -387,7 +393,7 @@ export function izlenenKayit(
   o: VeriOrtami,
   izleyici?: ProgramDurumuIzleyici
 ): {
-  kaydet: (istek: KaydetIstegi, iptal?: () => boolean) => Promise<KaydetSonucu>
+  kaydet: (istek: KaydetIstegi, iptal?: () => boolean, saklandi?: (ad: string) => void) => Promise<KaydetSonucu>
   beklet: (istek: KaydetIstegi) => Promise<KaydetSonucu>
   sirayiKoru: (kimlik: string, bolum: string, eskiAd: string, yeniAd: string) => Promise<void>
 } {
@@ -399,7 +405,7 @@ export function izlenenKayit(
     return s
   }
   return {
-    kaydet: async (istek, iptal) => bildir(await kaydet(o, istek, { iptal })),
+    kaydet: async (istek, iptal, saklandi) => bildir(await kaydet(o, istek, { iptal, saklandi })),
     beklet: async (istek) => bildir(await kaydet(o, istek, { beklet: true })),
     sirayiKoru: (kimlik, bolum, eskiAd, yeniAd) => sirayiKoru(o, kimlik, bolum, eskiAd, yeniAd)
   }
