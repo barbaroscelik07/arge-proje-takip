@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -8,6 +8,7 @@ import { bolumuOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU } from '@arge/
 import type { ProgramDurumu } from '../../../kullanici_programi/src/kopru'
 import { ProgramDurumuIzleyici, YAZMA_DENEMESI_BOYUTU, yerelYazmaDenemesi } from '../../../kullanici_programi/src/main/programDurumu'
 import { veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { kopruyuKur } from '../../../kullanici_programi/src/main/kurulum'
 import { BAGLANTI_UYARILARI } from '../../../kullanici_programi/src/renderer/src/BaglantiUyarisi'
 import { Uyarilar } from '../../../kullanici_programi/src/renderer/src/Uyarilar'
 import { duzenlemeAcik, UYARI_METINLERI, uyarilar } from '../../../kullanici_programi/src/renderer/src/uyariKurallari'
@@ -200,7 +201,7 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
       yazilamaz(bekleyen, true)
       expect(await yerelYazmaDenemesi(bekleyen)).not.toBeNull()
       renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
-      expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })).durum).toBe('kaydedilemedi')
+      expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })).durum).toBe('bellekte') // F2-23a: klasöre yazılamadı, bellekte bekliyor
       expect(readdirSync(bekleyen)).toEqual([]) // klasör okunabiliyor; kayıt yazılamadı
       renameSync(`${ortam.agYolu}_x`, ortam.agYolu) // ağ geldi; gönderilecek kayıt yok
       await izleyici.denetle()
@@ -210,7 +211,29 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
       yazilamaz(bekleyen, false)
       await izleyici.denetle()
       expect(kimlikler(await durum())).toEqual([])
-      expect(readdirSync(bekleyen)).toEqual([]) // deneme dosyası silindi
+      expect(readdirSync(bekleyen).filter((a) => a.startsWith('yazma_denemesi_'))).toEqual([]) // deneme dosyası silindi
+      // F2-23a: bellekte bekleyen kayıt da disk düzelince kayıpsız ağa geçti
+      expect((await bolumuOku(join(ortam.agYolu, 'projeler', 'P-0001'), 'tedarik')).esas!.kayit.veri).toEqual({ x: 1 })
+    })
+
+    it.skipIf(izneEngelYok)('F2-23a: klasöre yazılamayan kayıt bellekte bekliyor, ona dayanan kayıt da; disk düzelince ikisi sırayla gönderiliyor, boş dosya kalmıyor', async () => {
+      const p = await projeOku()
+      yazilamaz(bekleyen, true)
+      renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
+      const a = await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { adim: 1 } })
+      expect(a.durum).toBe('bellekte')
+      expect(kimlikler(await durum())).toContain('yerel-disk')
+      const b = await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: (a as unknown as { ad: string }).ad, veri: { adim: 2 } }) // arayüz bellekteki kaydın adını biliyor
+      expect(b.durum).toBe('bellekte')
+      expect(readdirSync(bekleyen)).toEqual([])
+      yazilamaz(bekleyen, false)
+      renameSync(`${ortam.agYolu}_x`, ortam.agYolu)
+      await izleyici.denetle()
+      const s = await bolumuOku(join(ortam.agYolu, 'projeler', 'P-0001'), 'tedarik')
+      expect(s.esas!.kayit).toMatchObject({ n: 3, veri: { adim: 2 } })
+      expect(s.kayitlar.get(s.esas!.kayit.dayanak[0])!.kayit.veri).toEqual({ adim: 1 })
+      expect(kimlikler(await durum())).toEqual([])
+      expect(readdirSync(bekleyen).filter((d) => d.startsWith('bekleyen_') || d.startsWith('yazma_denemesi_'))).toEqual([])
     })
 
     it.skipIf(izneEngelYok)('Bitti: kayıt beklerken bakım açılınca uyarı kalıyor; yazılabilir olunca bir sonraki denetimde kalkıyor', async () => {
@@ -219,7 +242,7 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
       const b = await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })
       expect(b.durum).toBe('bekliyor') // bir kayıt bekliyor
       yazilamaz(bekleyen, true)
-      expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: (b as unknown as { ad: string }).ad, veri: { x: 2 } })).durum).toBe('kaydedilemedi')
+      expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: (b as unknown as { ad: string }).ad, veri: { x: 2 } })).durum).toBe('bellekte') // F2-23a
       renameSync(`${ortam.agYolu}_x`, ortam.agYolu)
       await kayitYaz(join(ortam.agYolu, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: 'bakim', n: 1, dayanak: [], tarih: '2026-12-22T08:00:00.000Z', veri: { acik: true }, degisenAlanlar: [] })
       const agOnce = readdirSync(join(ortam.agYolu, 'projeler', 'P-0001')).sort()
@@ -299,5 +322,16 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
     araHata = false
     await iz.denetle() // araya yeni hata girmeyen başarılı deneme
     expect(iz.durum().yerelDiskHatasi).toBeNull()
+  })
+
+  it('F2-23a · Bitti: açılışta bekleyen\\ klasöründe önceden kalmış 0 baytlık dosyalar siliniyor; bozuk içerikli dosya silinmiyor', async () => {
+    const bekleyen = join(ortam.yerelKok, 'bekleyen')
+    mkdirSync(bekleyen, { recursive: true })
+    const eski = new Date(Date.now() - 10 * 60_000)
+    writeFileSync(join(bekleyen, 'bekleyen_000000000000001_0001_aaaaaaaa.dat'), '')
+    writeFileSync(join(bekleyen, 'bekleyen_000000000000002_0002_bbbbbbbb.dat'), '{yarım')
+    for (const d of readdirSync(bekleyen)) utimesSync(join(bekleyen, d), eski, eski)
+    await kopruyuKur({ handle: () => undefined }, Promise.resolve({ durum: 'yol girilmedi' as const }), ortam.yerelKok, { ozetlerDegisti: () => {} })
+    expect(readdirSync(bekleyen)).toEqual(['bekleyen_000000000000002_0002_bbbbbbbb.dat'])
   })
 })

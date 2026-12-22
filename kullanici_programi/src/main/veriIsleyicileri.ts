@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   bekleyenEslesmeAnahtari,
+  bellektekiBekleyenler,
   bekleyenEslesmeleri,
   bekleyenleriListele,
   bolumAdlari,
@@ -97,13 +98,16 @@ async function bolumuBul(o: VeriOrtami, kimlik: string, bolum: string): Promise<
   }
 }
 
-// Dayanak kaydı: ağdaki (yerel kopyadaki) kayıtlarda, yoksa bekleyen kayıtlarda, yoksa ağa gönderilmiş bekleyen
-// kayıtların eşleşmelerinde (eski ad → ağdaki ad) aranır. Önce bekleyen listesi, sonra eşleşmeler okunur: gönderim
-// aradaki herhangi bir anda olursa eski ad ikisinden birinde görülür (KARARLAR 21.12.2026 10:38).
+// Dayanak kaydı: ağdaki (yerel kopyadaki) kayıtlarda, yoksa bellekte bekleyen kayıtlarda (F2-23a), yoksa bekleyen
+// kayıtlarda, yoksa ağa gönderilmiş bekleyen kayıtların eşleşmelerinde (eski ad → ağdaki ad) aranır. Bu sırayla
+// okununca geçiş aradaki herhangi bir anda olursa da eski ad birinde görülür (KARARLAR 21.12.2026 10:38).
 async function dayanakKaydi(o: VeriOrtami, kimlik: string, bolum: string, dayanak: string, s: BolumOkumaSonucu | null): Promise<Kayit | null> {
   const k = s?.kayitlar.get(dayanak)?.kayit
   if (k !== undefined) return k
   const hedef = `projeler/${kimlik}`
+  // F2-23a: Okuma sırası bellek → bekleyen listesi → eşleşmeler (veri katmanıyla aynı; geçişte ad kaybolmaz).
+  const m = bellektekiBekleyenler(bekleyenKlasoru(o)).find((x) => x.hedef === hedef && x.ad === dayanak)
+  if (m !== undefined) return m.kayit
   const b = (await bekleyenleriListele(bekleyenKlasoru(o))).bekleyenler.find((x) => x.hedef === hedef && x.ad === dayanak)
   if (b !== undefined) return b.kayit
   const agAdi = (await bekleyenEslesmeleri(bekleyenKlasoru(o))).get(bekleyenEslesmeAnahtari(hedef, dayanak))
@@ -175,7 +179,7 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     },
     kaydet: async (istek: KaydetIstegi) => {
       const s = await kaydet(o, istek)
-      if (s.durum === 'kaydedilemedi') izleyici?.yerelDiskYazilamadi(s.hata)
+      if (s.durum === 'kaydedilemedi' || s.durum === 'bellekte') izleyici?.yerelDiskYazilamadi(s.hata) // F2-23a: bellekte bekliyor
       if (s.durum === 'güncelleme gerekiyor') izleyici?.guncellemeGerekiyorGoruldu()
       return s
     },
