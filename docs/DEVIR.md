@@ -100,10 +100,12 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (PR #73), F2-P6a (PR #74) ve F2-P7 (PR #75) de birleşti. Sıradaki paket F2-P8 (F2-21 – F2-23, Program çekirdeği, basit) Kullanıcı programı ajanına DEN-98 ile verildi. Dal: `adim/f2-21-program-cekirdegi`. PR #76 ilk denetimde RET aldı (22.12.2026, Ret 1; üç adım da hatalı, rapor PR'da). Düzeltme DEN-100 ile Kullanıcı programı ajanında; düzelince yeni bir Denetleme oturumu açılır. Sıradaki paket verilmedi.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (PR #73), F2-P6a (PR #74) ve F2-P7 (PR #75) de birleşti. Sıradaki paket F2-P8 (F2-21 – F2-23, Program çekirdeği, basit) Kullanıcı programı ajanına DEN-98 ile verildi. Dal: `adim/f2-21-program-cekirdegi`. PR #76 ilk denetimde RET aldı (22.12.2026, Ret 1; üç adım da hatalı, rapor PR'da). Düzeltme (DEN-100, KP-82) ikinci denetimde de RET aldı (22.12.2026, Ret 2): F2-21 ve F2-22 uygun, yalnızca F2-23 hatalı (yerel disk uyarısı). Sapma işareti olduğu için DEN-101 Mimar'a yazıldı; Mimar'ın yönlendirmesi bekleniyor. PR açık, sıradaki paket verilmedi.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
+
+- (Denetleme, 22.12.2026; DEN-101) F2-P8 (PR #76) ikinci kez RET aldı; sapma işareti, Mimar'ın yönlendirmesi bekleniyor. Kalan tek hata F2-23'te: yerel disk uyarısı, disk hâlâ doluyken kalkabiliyor (ağ geri gelip bekleyen kayıt yokken ya da bakım açıkken).
 
 - (Mimar, 22.12.2026) DEN-99: F2-16f F2-P11b'ye eklendi; eşleştirilmemiş adım uyarısı F2-33 ve F2-41'de (BT-027, BT-028; Barbaros onaylı 08:35). Timeline karşılaştırması Faz 3 dikkat notunda.
 
