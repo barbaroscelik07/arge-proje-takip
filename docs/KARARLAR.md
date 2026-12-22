@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 09:51 (Barbaros)
+
+- Yeni paket F2-P8a onaylandı (KP, Kritik): F2-23a, bekleyen kayıt yazması başarısız olunca yarım dosyanın silinmesi; açılışta ve gönderimden önce 0 baytlık bekleyen dosyaların silinmesi; bozuk içerikli dosyaların silinmeyip atlanması. F2-P8'den sonra, F2-P9'dan önce.
+
 ## 22.12.2026 09:50 (Mimar, DEN-103 sapması)
 
 - F2-P8 dördüncü RET (Ret 4): DEN-103'teki (a) yolu seçildi. Kalan bulgu mevcut kurala (09:31, "denetim sürerken çıkan uyarı denetimin sonunda silinmez") aykırı bir kodlama hatasıdır; adımın içeriği değişmez. Deneme yazması başladıktan sonra yeni bir yerel yazma hatası geldiyse uyarı o denetimde kalkmaz. Düzeltme yalnızca F2-23, aynı PR (#76) (MIM-43).

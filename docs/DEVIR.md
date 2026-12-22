@@ -111,7 +111,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - (Denetleme, 22.12.2026; DEN-102) F2-P8 (PR #76) üçüncü kez RET aldı; sapma işareti, Mimar'ın yönlendirmesi bekleniyor. F2-21 ve F2-22 uygun; DEN-101'deki hata düzelmiş. F2-23'te kalan iki bulgu: (1) disk doluyken deneme dosyaları silinmeden birikiyor; (2) denetim sürerken çıkan yerel disk uyarısı denetim bitince kaybolabiliyor. Doğrulanmadı: Windows'ta dolu diske çok küçük bir dosya yine de yazılabiliyorsa uyarı erken kalkabilir.
 
 - (Mimar, 22.12.2026; DEN-103 sapma → MIM-43) F2-P8 Ret 4: F2-23'te deneme yazması sürerken gelen yeni yerel yazma hatası uyarıyı kaldırmamalı (mevcut kurala aykırı kodlama hatası). Kullanıcı programı ajanı yalnızca bunu düzeltip PR #76'yı yeni Denetleme sohbetine gönderir. Beşinci denetimde aynı düzenekte yeni bulgu çıkarsa F2-23 ayrılır ya da bilinen sınır kabul edilir (Barbaros'a sunulur).
-- (Mimar, 22.12.2026; DEN-103 2. karar) Dolu diske yazılamayan bekleyen kayıt `bekleyen\` klasöründe boş dosya bırakıyor ve silinmiyor (Faz 1 işlevi). Düzeltme paketi F2-P8a (F2-23a, Kritik) Barbaros onayı bekliyor; F2-P9'dan önce.
+- (Mimar, 22.12.2026; DEN-103 2. karar) Dolu diske yazılamayan bekleyen kayıt `bekleyen\` klasöründe boş dosya bırakıyor ve silinmiyor (Faz 1 işlevi). Düzeltme paketi F2-P8a (F2-23a, Kritik) Barbaros onaylı (09:51), yol haritasında F2-P9'dan önce; F2-P8 birleşince Denetleme ajanı verir.
 
 - (Denetleme, 22.12.2026; DEN-101) F2-P8 (PR #76) ikinci kez RET aldı; sapma işareti, Mimar'ın yönlendirmesi bekleniyor. Kalan tek hata F2-23'te: yerel disk uyarısı, disk hâlâ doluyken kalkabiliyor (ağ geri gelip bekleyen kayıt yokken ya da bakım açıkken).
 
