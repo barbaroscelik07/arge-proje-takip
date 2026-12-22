@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import {
   IlerlemeCubugu,
   ListeGirisi,
@@ -18,6 +18,7 @@ import {
 import type { FiltreSecenekleri, TabloAlani, TabloDegeri } from '../../kopru'
 import { bugunTarihi, gecikti, type IlerlemeDegeri, type ProjeSatiri } from './projelerListesi'
 import { DURUM_SECENEKLERI, DUZENLENEN_SUTUNLAR, duzenlenenMi, ONCELIK_SECENEKLERI, oncelikDegeri, oncelikYazisi } from './tabloAlanlari'
+import { hucreMetni, panoOku, panoYaz, yapistirmaPlani, type YapistirmaPlani } from './tabloPanosu'
 
 // F2-26: Proje tablosu (A4; sütunlar TASARIM.md "Projeler tablosunda düzenleme"). Proje satırı çoğaltılmaz ve
 // sürüklenmez (BT-021). F2-29: Proje ve iki ilerleme salt okunurdur, diğer sütunlar hücre içinde düzenlenir.
@@ -134,18 +135,54 @@ export interface ProjelerTablosuOzellikleri {
   onSec: (kimlikler: string[]) => void
   secenekler: FiltreSecenekleri // düzenleme kutularının önerileri: türler ve kişi listesi (F2-14)
   onDuzenle?: (kimlik: string, alan: TabloAlani, deger: TabloDegeri) => void // verilmezse tablo salt okunurdur
+  onYapistir?: (plan: YapistirmaPlani) => void // F2-30; verilmezse yapıştırılamaz
 }
 
-export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, secenekler, onDuzenle }: ProjelerTablosuOzellikleri) {
+// Tabloda o an seçili görünen hücrelerin satır ve sütun numaraları. Seçimi Tablo bileşeni tutar; sıralama ve filtre
+// değişince seçilen aralık da değişebildiği için ekranda görünen seçim okunur.
+function seciliHucreler(kutu: HTMLElement): { satirlar: number[]; sutunlar: number[] } {
+  const secim = [...kutu.querySelectorAll<HTMLTableRowElement>('tbody tr')].map((tr) => [...tr.cells].flatMap((h, c) => (h.getAttribute('aria-selected') === 'true' ? [c] : [])))
+  return { satirlar: secim.flatMap((c, r) => (c.length > 0 ? [r] : [])), sutunlar: secim.find((c) => c.length > 0) ?? [] }
+}
+
+export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, secenekler, onDuzenle, onYapistir }: ProjelerTablosuOzellikleri) {
+  const liste = sutunlar(bugunTarihi(), secenekler)
   const duzenlendi = (kimlik: string, sutun: string, deger: unknown): void => {
     if (!duzenlenenMi(sutun)) return
     onDuzenle?.(kimlik, sutun, sutun === 'oncelik' ? oncelikDegeri(deger as string) : ((deger as string | null) || null))
   }
+  // Kopyalama ve yapıştırma olayı, odak bir hücredeyken hücreye değil sayfaya gelir; bu yüzden belgede dinlenir ve yalnızca
+  // odak tablonun bir hücresindeyse işlenir. Hücre düzenleniyorsa olay düzenleme kutusunundur.
+  const kutu = useRef<HTMLDivElement>(null)
+  const panoda = useRef<(olay: ClipboardEvent) => void>(() => undefined)
+  panoda.current = (olay) => {
+    const odak = document.activeElement
+    if (kutu.current === null || olay.clipboardData === null || !kutu.current.contains(odak) || !odak?.matches('td, th')) return
+    const secim = seciliHucreler(kutu.current)
+    if (secim.satirlar.length === 0) return
+    if (olay.type === 'copy') {
+      olay.clipboardData.setData('text/plain', panoYaz(secim.satirlar.map((r) => secim.sutunlar.map((c) => hucreMetni(satirlar[r], liste[c].kimlik)))))
+    } else {
+      const metin = olay.clipboardData.getData('text/plain')
+      if (metin === '') return
+      onYapistir?.(yapistirmaPlani(panoOku(metin), secim, satirlar, liste, secenekler))
+    }
+    olay.preventDefault()
+  }
+  useEffect(() => {
+    const dinle = (olay: ClipboardEvent): void => panoda.current(olay)
+    document.addEventListener('copy', dinle)
+    document.addEventListener('paste', dinle)
+    return () => {
+      document.removeEventListener('copy', dinle)
+      document.removeEventListener('paste', dinle)
+    }
+  }, [])
   return (
-    <div style={{ background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14, overflow: 'hidden', flexShrink: 0 }}>
+    <div ref={kutu} style={{ background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14, overflow: 'hidden', flexShrink: 0 }}>
       <Tablo
         ad="Projeler"
-        sutunlar={sutunlar(bugunTarihi(), secenekler)}
+        sutunlar={liste}
         satirlar={satirlar}
         satirKimligi={(s) => s.kimlik}
         siralama={siralama}

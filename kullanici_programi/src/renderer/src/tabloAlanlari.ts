@@ -21,6 +21,13 @@ export interface ProjeDegisikligi {
   hucreler: HucreDegisikligi[]
 }
 
+// Değişen sütunların adları, tablodaki sırayla (onay yazısı için).
+export const sutunAdlari = (degisiklikler: readonly ProjeDegisikligi[]): string =>
+  Object.entries(DUZENLENEN_SUTUNLAR)
+    .filter(([alan]) => degisiklikler.some((d) => d.hucreler.some((h) => h.alan === alan)))
+    .map(([, ad]) => ad)
+    .join(', ')
+
 export const DURUM_SECENEKLERI = Object.keys(PROJE_DURUMLARI)
 export const ONCELIK_SECENEKLERI = ['1', '2', '3', '4', '5', BELIRLENMEDI]
 

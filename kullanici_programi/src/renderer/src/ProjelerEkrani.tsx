@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AramaKutusu, ArtiIkonu, Dugme, DurumOzeti, DurumOzetKarti, FiltreDugmesi, UstAlan, type TabloSirasi } from '@arge/arayuz'
 import type { FiltreSecenekleri, HucreSonucu } from '../../kopru'
-import { CakismaSorulari } from './CakismaSorulari'
 import { FiltreSatiri } from './FiltreSatiri'
 import { BOS_FILTRE, filtrele, filtreListeleri } from './projeFiltresi'
 import { ProjelerTablosu } from './ProjelerTablosu'
 import { ProjeOzetPaneli } from './ProjeOzetPaneli'
-import { hucreDegisikligi, type ProjeDegisikligi } from './tabloAlanlari'
-import { YazilmayanHucreler, yazilmayanlar, type YazilmayanHucre } from './YazilmayanHucreler'
+import { hucreDegisikligi, sutunAdlari, type ProjeDegisikligi } from './tabloAlanlari'
+import type { YapistirmaPlani } from './tabloPanosu'
+import { useTabloIslemleri } from './useTabloIslemleri'
 import { YeniProjePenceresi } from './YeniProjePenceresi'
 import { ara, durumKartlari, sirala, type ProjeSatiri } from './projelerListesi'
 
@@ -16,7 +16,7 @@ import { ara, durumKartlari, sirala, type ProjeSatiri } from './projelerListesi'
 // F2-28: Yeni proje oluşunca tabloda seçilir ve özeti açılır; arama ve filtre onu gizlemesin diye temizlenir. Bakımda ve
 // kapanışta (duzenlemeAcik false) yeni proje açılamaz.
 // F2-29: Tabloda düzenlenen hücre otomatik kaydedilir. Alanı bu arada başkası değiştirdiyse çakışma penceresi açılır;
-// yazılamayan değer tablonun üstünde listelenir.
+// yazılamayan değer tablonun üstünde listelenir. F2-30: Birden çok hücre kopyalanıp yapıştırılabilir (tabloPanosu.ts).
 export interface ProjelerEkraniOzellikleri {
   satirlar: readonly ProjeSatiri[]
   duzenlemeAcik: boolean
@@ -30,8 +30,6 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz }: ProjelerEkraniO
   const [filtreAcik, setFiltreAcik] = useState(false)
   const [filtre, setFiltre] = useState(BOS_FILTRE)
   const [secenekler, setSecenekler] = useState<FiltreSecenekleri>({ turler: [], kisiler: [] })
-  const [yazilmayan, setYazilmayan] = useState<YazilmayanHucre[]>([])
-  const [cakismali, setCakismali] = useState<string[]>([]) // çakışma sorusu sorulacak projeler, sırayla
   const [yeniProjeAcik, setYeniProjeAcik] = useState(false)
   const gorunen = useMemo(() => sirala(filtrele(ara(satirlar, aranan), filtre), siralama), [satirlar, aranan, filtre, siralama])
   const secilen = secili.length === 1 ? gorunen.find((s) => s.kimlik === secili[0]) : undefined
@@ -41,23 +39,16 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz }: ProjelerEkraniO
     void window.arge.filtreSecenekleri().then(setSecenekler)
   }, [filtreAcik])
 
-  const adi = (kimlik: string): string => satirlar.find((s) => s.kimlik === kimlik)?.ad ?? kimlik
-
-  // Bir işlemin değişikliklerini yazar (her proje ayrı kayıt).
-  const uygula = async (degisiklikler: ProjeDegisikligi[]): Promise<void> => {
-    setYazilmayan([])
-    const sonuclar = await Promise.all(degisiklikler.map(async (d) => ({ d, s: await yaz(d) })))
-    const yazilamadi = sonuclar.flatMap(({ d, s }) => yazilmayanlar(adi(d.kimlik), d, s))
-    if (yazilamadi.length > 0) setYazilmayan((y) => [...y, ...yazilamadi])
-    const sorulacak = sonuclar.filter(({ s }) => s.cakisma.length > 0).map(({ d }) => d.kimlik)
-    if (sorulacak.length > 0) setCakismali((c) => [...c, ...sorulacak.filter((k) => !c.includes(k))])
-  }
+  const { baslat, uyarilar, pencereler } = useTabloIslemleri(satirlar, duzenlemeAcik, yaz)
 
   const hucreDuzenlendi: NonNullable<Parameters<typeof ProjelerTablosu>[0]['onDuzenle']> = (kimlik, alan, deger) => {
     const s = satirlar.find((x) => x.kimlik === kimlik)
     const h = s === undefined ? null : hucreDegisikligi(s, alan, deger)
-    if (h !== null) void uygula([{ kimlik, hucreler: [h] }])
+    if (h !== null) baslat({ degisiklikler: [{ kimlik, hucreler: [h] }] })
   }
+
+  const yapistirildi = ({ degisiklikler, yazilmayan }: YapistirmaPlani): void =>
+    baslat({ degisiklikler, yazilmayan, onay: { baslik: 'Yapıştırılan değerler yazılsın mı?', metin: `${degisiklikler.length} projede değişecek sütunlar: ${sutunAdlari(degisiklikler)}.` } })
 
   const olusturuldu = (kimlik: string): void => {
     setYeniProjeAcik(false)
@@ -81,10 +72,10 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz }: ProjelerEkraniO
           <DurumOzetKarti key={k.ad} {...k} />
         ))}
       </DurumOzeti>
-      <YazilmayanHucreler liste={yazilmayan} onKapat={() => setYazilmayan([])} />
-      <ProjelerTablosu satirlar={gorunen} siralama={siralama} onSirala={setSiralama} secili={secili} onSec={setSecili} secenekler={secenekler} onDuzenle={duzenlemeAcik ? hucreDuzenlendi : undefined} />
+      {uyarilar}
+      <ProjelerTablosu satirlar={gorunen} siralama={siralama} onSirala={setSiralama} secili={secili} onSec={setSecili} secenekler={secenekler} onDuzenle={duzenlemeAcik ? hucreDuzenlendi : undefined} onYapistir={duzenlemeAcik ? yapistirildi : undefined} />
       {secilen && <ProjeOzetPaneli satir={secilen} surum={satirlar} />}
-      {cakismali.length > 0 && <CakismaSorulari key={cakismali[0]} kimlik={cakismali[0]} projeAdi={adi(cakismali[0])} onBitti={() => setCakismali((c) => c.filter((k) => k !== cakismali[0]))} />}
+      {pencereler}
       {yeniProjeAcik && <YeniProjePenceresi duzenlemeAcik={duzenlemeAcik} onOlustu={olusturuldu} onVazgec={() => setYeniProjeAcik(false)} />}
     </>
   )

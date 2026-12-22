@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArgeKopru, CakismaSorusu, HucreIstegi, HucreSonucu, OzetSatiri, ProgramDurumu, ProjeOzeti } from '../../../kullanici_programi/src/kopru'
 import { Uygulama } from '../../../kullanici_programi/src/renderer/src/Uygulama'
+import { degerOku, panoOku, panoYaz } from '../../../kullanici_programi/src/renderer/src/tabloPanosu'
 import { usttekileriSuz, USTTE_KALMA_MS } from '../../../kullanici_programi/src/renderer/src/tabloAlanlari'
 
 // F2-P11: Projeler tablosunda Excel benzeri kullanımın ekran tarafı; köprü taklit edilir, projeler uydurmadır.
@@ -204,5 +205,151 @@ describe('tabloda hücre düzenleme (F2-29)', () => {
     await bosta()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(yazisi(1, 'Hedef bitiş')).toBe('01.01.2099')
+  })
+})
+
+// Fareyle sürükleyerek seçim.
+function sec(r1: number, s1: string, r2 = r1, s2 = s1): void {
+  fireEvent.mouseDown(hucre(r1, s1))
+  if (r1 !== r2 || s1 !== s2) fireEvent.mouseEnter(hucre(r2, s2), { buttons: 1 })
+  fireEvent.mouseUp(hucre(r2, s2))
+}
+const panoOlayi = (veri: Record<string, string>) => ({ clipboardData: { getData: (t: string) => veri[t] ?? '', setData: (t: string, m: string) => void (veri[t] = m) } })
+// Chromium'da olay, odak bir giriş kutusunda değilse sayfanın gövdesine gelir (Electron'da denendi).
+const panoHedefi = (): Element => (document.activeElement instanceof HTMLInputElement ? document.activeElement : document.body)
+function kopyala(): string {
+  const veri: Record<string, string> = {}
+  fireEvent.copy(panoHedefi(), panoOlayi(veri))
+  return veri['text/plain']
+}
+async function yapistir(metin: string): Promise<void> {
+  fireEvent.paste(panoHedefi(), panoOlayi({ 'text/plain': metin }))
+  await bosta()
+}
+const listelenen = (): string[] => [...(screen.queryByRole('alert')?.querySelectorAll('li') ?? [])].map((l) => l.textContent!)
+const yazilanlar = (): unknown[] => istekler().map((i) => [i.kimlik, ...i.hucreler.map((h) => `${h.alan}=${h.yeni}`)])
+
+describe('kopyala ve yapıştır (F2-30)', () => {
+  it('Bitti: 2×3 hücre doğru yerlere yazılıyor; her proje ayrı istek; değişmeyen hücre gönderilmiyor', async () => {
+    await ac()
+    sec(2, 'Formülasyon')
+    await yapistir('Ad 1\tAd 2\t01.02.2027\r\nAd 3\tKişi A1\t3.4.2028\r\n')
+    expect(yazilanlar()).toEqual([
+      ['P-0002', 'formulasyon_sorumlusu=Ad 1', 'analitik_sorumlusu=Ad 2', 'hedef_bitis_tarihi=2027-02-01'],
+      ['P-0003', 'formulasyon_sorumlusu=Ad 3', 'hedef_bitis_tarihi=2028-04-03']
+    ])
+    expect(screen.queryByRole('dialog')).toBeNull() // durum ve öncelik değişmiyor
+    expect([yazisi(2, 'Formülasyon'), yazisi(3, 'Hedef bitiş'), yazisi(1, 'Formülasyon'), yazisi(4, 'Formülasyon')]).toEqual(['Ad 1', '03.04.2028', 'Kişi F1', 'Kişi F1'])
+    expect(listelenen()).toEqual([])
+  })
+
+  it('Kopyalanan aralık görünen yazılarla, Excel biçiminde; tablonun içine yapıştırılınca aynı değerler', async () => {
+    ozetler = [ozet(1, { oncelik: null, hedef_bitis_tarihi: null }), ozet(2)]
+    await ac()
+    sec(1, 'Proje', 2, 'Hedef bitiş')
+    expect(panoOku(kopyala())).toEqual([
+      ['Ürün 1', 'Devam ediyor', 'Belirlenmedi', 'Lansman', '%25', '1/16', 'Kişi F1', 'Kişi A1', ''],
+      ['Ürün 2', 'Devam ediyor', '2', 'Lansman', '%25', '1/16', 'Kişi F1', 'Kişi A1', '01.01.2099']
+    ])
+    sec(1, 'Öncelik', 1, 'Hedef bitiş')
+    const metin = kopyala()
+    sec(2, 'Öncelik')
+    await yapistir(metin)
+    expect(yazilanlar()).toEqual([['P-0002', 'oncelik=null', 'hedef_bitis_tarihi=null']])
+    expect(listelenen()).toEqual([]) // salt okunur sütunlardaki yazılar aynıydı
+  })
+
+  it('Bitti: uygun olmayan değer yazılmıyor ve proje, sütun, değerle listeleniyor; uygun olanlar yazılıyor', async () => {
+    ozetler = [...ozetler.slice(0, 3), { ...ozet(4), ozet: null }]
+    await ac()
+    sec(3, 'Durum')
+    await yapistir('Bitti\t9\tortak\t%50\nbeklemede\t1\tpasif\nTamamlandı')
+    expect(yazilanlar()).toEqual([['P-0003', 'proje_turu=ortak']])
+    expect(listelenen()).toEqual([
+      'Ürün 3 · Durum · Bitti (uygun değer değil)',
+      'Ürün 3 · Öncelik · 9 (uygun değer değil)',
+      'Ürün 3 · Genel ilerleme · %50 (salt okunur sütun)',
+      'P-0004 · Durum · beklemede (proje okunamadı)',
+      'P-0004 · Öncelik · 1 (proje okunamadı)',
+      'P-0004 · Tür · pasif (proje okunamadı)',
+      '— · Durum · Tamamlandı (tablonun dışında)'
+    ])
+  })
+
+  it('Bitti: iki projenin durumunu değiştiren yapıştırma onay istiyor; Vazgeç denince hiçbir şey değişmiyor, onaylanınca hepsi yazılıyor', async () => {
+    await ac()
+    const metin = 'Beklemede\t7\r\nTamamlandı\t3\r\nDevam ediyor\t3'
+    sec(1, 'Durum')
+    await yapistir(metin)
+    const pencere = screen.getByRole('dialog')
+    expect(pencere.textContent).toContain('2 projede değişecek sütunlar: Durum, Öncelik.') // üçüncü proje zaten öyle
+    fireEvent.click(within(pencere).getByRole('button', { name: 'Vazgeç' }))
+    await bosta()
+    expect(hucreleriDegistir).not.toHaveBeenCalled()
+    expect([yazisi(1, 'Durum'), yazisi(2, 'Durum'), listelenen()]).toEqual(['Devam ediyor', 'Devam ediyor', []])
+    sec(1, 'Durum') // jsdom'da pencere kapanınca odak hücreye dönmez
+    await yapistir(metin)
+    fireEvent.click(screen.getByRole('button', { name: '2 projeyi değiştir' }))
+    await bosta()
+    expect(yazilanlar()).toEqual([
+      ['P-0001', 'durum=Beklemede'],
+      ['P-0002', 'durum=Tamamlandı', 'oncelik=3']
+    ])
+    expect(listelenen()).toEqual(['Ürün 1 · Öncelik · 7 (uygun değer değil)'])
+  })
+
+  it('Tek projenin durumu değişiyorsa onay yok; tek değer seçili bütün hücrelere yazılıyor', async () => {
+    await ac()
+    sec(1, 'Durum')
+    await yapistir('Beklemede\nDevam ediyor')
+    expect(yazilanlar()).toEqual([['P-0001', 'durum=Beklemede']])
+    sec(2, 'Formülasyon', 3, 'Analitik')
+    await yapistir('kaan örnek')
+    expect(yazilanlar().slice(1)).toEqual([
+      ['P-0002', 'formulasyon_sorumlusu=Kaan Örnek', 'analitik_sorumlusu=Kaan Örnek'],
+      ['P-0003', 'formulasyon_sorumlusu=Kaan Örnek', 'analitik_sorumlusu=Kaan Örnek']
+    ])
+  })
+
+  it('Sıralama değişince ekranda seçili görünen hücreye yapıştırılıyor; arama kutusuna yapıştırma tabloyu değiştirmiyor', async () => {
+    await ac()
+    sec(1, 'Formülasyon')
+    fireEvent.click(screen.getByRole('button', { name: 'Öncelik' }))
+    fireEvent.click(screen.getByRole('button', { name: /Öncelik/ }))
+    expect(yazisi(4, 'Proje')).toBe('Ürün 1')
+    hucre(4, 'Formülasyon').focus()
+    await yapistir('Ad 1')
+    expect(yazilanlar()).toEqual([['P-0001', 'formulasyon_sorumlusu=Ad 1']])
+    screen.getByRole('searchbox', { name: 'Ara' }).focus()
+    await yapistir('Ad 2')
+    fireEvent.doubleClick(hucre(4, 'Tür'))
+    await yapistir('Ad 3') // düzenleme kutusuna
+    expect(hucreleriDegistir).toHaveBeenCalledTimes(1)
+  })
+
+  it('Bakımda ve kapanışta yapıştırılamıyor, kopyalanabiliyor; onay penceresi açıkken bakım başlarsa onaylanamıyor', async () => {
+    await ac()
+    sec(1, 'Durum')
+    await yapistir('Beklemede\nBeklemede')
+    durum = { ...DURUM, bakim: 'açık' }
+    durumDegisti()
+    await bosta()
+    expect((screen.getByRole('button', { name: '2 projeyi değiştir' }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Vazgeç' }))
+    sec(1, 'Durum')
+    await yapistir('Beklemede')
+    expect(hucreleriDegistir).not.toHaveBeenCalled()
+    expect(kopyala()).toBe('Devam ediyor')
+  })
+
+  it('Pano biçimi: sekme, satır sonu ve tırnak içeren hücreler; Excel ve düz metin satır sonları', () => {
+    const h = [['a\tb', 'c "d"', ''], ['"x"', 'iki\r\nsatır', ' son ']]
+    expect(panoOku(panoYaz(h))).toEqual(h)
+    expect(panoOku('a\tb\r\nc\td\r\n')).toEqual([['a', 'b'], ['c', 'd']])
+    expect(panoOku('a\n\nb')).toEqual([['a'], [''], ['b']])
+    expect(panoOku('"A" Projesi\t"yarım')).toEqual([['"A" Projesi', '"yarım']])
+    expect(panoOku('a\t')).toEqual([['a', '']])
+    const s = { turler: ['Yeni Ürün'], kisiler: ['Işıl Örnek'] }
+    expect([degerOku('formulasyon_sorumlusu', 'ışıl örnek', s), degerOku('proje_turu', 'yeni\nürün', s), degerOku('oncelik', '', s), degerOku('durum', '', s), degerOku('hedef_bitis_tarihi', '2027-01-01', s)]).toEqual(['Işıl Örnek', 'Yeni Ürün', null, undefined, undefined])
   })
 })
