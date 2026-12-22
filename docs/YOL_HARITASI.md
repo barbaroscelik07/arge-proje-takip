@@ -139,7 +139,7 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 **Paket F2-P8a** · KP · Kritik · Ret 1 · Bekleyen klasöründe boş dosya (DEN-103): F2-23a
 
-- [d] **F2-23a** · KP · PR #77 · Bekleyen kayıtlarda yarım dosya (Faz 1 bekleyen kayıt işlevinin düzeltmesi; KARARLAR.md 22.12.2026 09:51): Bir kaydın `bekleyen\` klasörüne yazılması başarısız olursa oluşan yarım ya da boş dosya hemen silinir; kayıt bellekte bekler ve yeniden denenir. Program açılışta ve gönderimden önce `bekleyen\` klasöründeki 0 baytlık dosyaları siler (veri içermezler). İçeriği bozuk olan dosyalar silinmez; atlanır ve hata yalıtımı kuralı (F1-16) uygulanır. — *Bitti:* Testte dolu diskte üç başarısız kayıttan sonra `bekleyen\` klasöründe boş dosya kalmıyor; disk düzelince kayıtlar kayıpsız gönderiliyor; önceden kalmış 0 baytlık dosyalar açılışta siliniyor; bozuk içerikli dosya silinmiyor.
+- [~] **F2-23a** · KP · PR #77 · Bekleyen kayıtlarda yarım dosya (Faz 1 bekleyen kayıt işlevinin düzeltmesi; KARARLAR.md 22.12.2026 09:51): Bir kaydın `bekleyen\` klasörüne yazılması başarısız olursa oluşan yarım ya da boş dosya hemen silinir; kayıt bellekte bekler ve yeniden denenir. Program açılışta ve gönderimden önce `bekleyen\` klasöründeki 0 baytlık dosyaları siler (veri içermezler). İçeriği bozuk olan dosyalar silinmez; atlanır ve hata yalıtımı kuralı (F1-16) uygulanır. — *Bitti:* Testte dolu diskte üç başarısız kayıttan sonra `bekleyen\` klasöründe boş dosya kalmıyor; disk düzelince kayıtlar kayıpsız gönderiliyor; önceden kalmış 0 baytlık dosyalar açılışta siliniyor; bozuk içerikli dosya silinmiyor.
 
 **Paket F2-P9** · KP · Kritik · Ret 0 · Kayıt ve çakışma ekranı: F2-24, F2-25
 
