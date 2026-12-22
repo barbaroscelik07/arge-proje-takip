@@ -39,9 +39,10 @@ describe('kaydı bekletme ve geçmiş adları (F2-24)', () => {
     const giris = { kimlik: `${veriAdi}|a`, tarih: '2026-12-22T09:00:00.000Z', bolum: 'tedarik', kayit: veriAdi, alan: 'a', yeni: 1 }
     const baska = { kimlik: 'tedarik_r9_aaaaaaaa.dat|b', tarih: '2026-12-22T08:00:00.000Z', bolum: 'tedarik', kayit: 'tedarik_r9_aaaaaaaa.dat', alan: 'b', yeni: 2 }
     await kaydiBeklet('projeler/P-0001', kayit('gecmis_2026', 1, [], { girisler: [baska, giris] }), bekleyen, 'X')
+    const klasor = join(ag, 'projeler', 'P-0001')
+    writeFileSync(join(klasor, veriAdi), 'bozuk') // bekleyen adı ağda dolu: veri kaydı başka bir adla yazılacak (MIM-52)
     const g = await bekleyenleriGonder(ag, bekleyen)
     expect(g.gonderilenler).toHaveLength(2)
-    const klasor = join(ag, 'projeler', 'P-0001')
     const agAdi = (await bolumuOku(klasor, 'tedarik')).esas!.ad
     expect(agAdi).not.toBe(veriAdi)
     const girisler = ((await bolumuOku(klasor, 'gecmis_2026')).esas!.kayit.veri as { girisler: { kimlik: string; kayit: string }[] }).girisler
@@ -74,5 +75,19 @@ describe('kaydı bekletme ve geçmiş adları (F2-24)', () => {
     expect(Object.keys(v.satirlar).sort()).toEqual(['r1', 'r2', 'r3'])
     expect(v.satirlar.r1).toEqual({ x: 9 })
     expect([...v.satirSirasi].sort()).toEqual(['r1', 'r2', 'r3'])
+  })
+
+  it('MIM-52: önceden verilen adla bekletilen kaydın birebir aynısı ağda varsa gönderim ikinci kez yazmıyor; ad aynı', async () => {
+    const klasor = join(ag, 'projeler', 'P-0001')
+    const k = kayit('tedarik', 1, [], { a: 1 })
+    const ad = await kayitYaz(klasor, k) // ağa yazıldı (yanıt gelmeden program kapandı)
+    const b = await kaydiBeklet('projeler/P-0001', k, bekleyen, 'KAPANIS', { ad }) // kapanışta birebir aynısı bekletildi
+    expect(b).toEqual({ durum: 'bekliyor', ad, hata: 'KAPANIS' })
+    const g = await bekleyenleriGonder(ag, bekleyen)
+    expect(g.gonderilenler).toMatchObject([{ bekleyenAd: ad, agAdi: ad, zatenVardi: true }])
+    expect(readdirSync(klasor)).toEqual([ad]) // ikinci dosya yok
+    // Ad geçersizse (bölüm ya da n uymuyor) kayıt rastgele bir adla bekletilir
+    const b2 = (await kaydiBeklet('projeler/P-0001', kayit('tedarik', 2, [ad], {}), bekleyen, 'KAPANIS', { ad: 'genel_r2_aaaaaaaa.dat' })) as { ad: string }
+    expect(b2.ad).toMatch(/^tedarik_r2_[0-9a-f]{8}\.dat$/)
   })
 })

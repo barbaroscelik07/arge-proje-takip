@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { bolumuOku } from './bolumOkuma'
 import { cakismalariBul } from './cakismaBulma'
-import { kayitAdiUret, kayitBicimHatasi, kayitMetni, yeniRastgeleEk, type Kayit } from './kayitDosyasi'
+import { kayitAdiCoz, kayitAdiUret, kayitBicimHatasi, kayitMetni, yeniRastgeleEk, type Kayit } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
 import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 
@@ -42,6 +42,9 @@ import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 //   ve ayrı listede döner (F1-16).
 // F2-24: Program kapanırken bellekteki değişiklik ve bekleyen bir veri kaydının geçmiş kaydı ağa yazılmayı denemeden
 // bekletilir (kaydiBeklet). Bekleyen geçmiş kayıtlarındaki kayıt adları gönderimde ağdaki adlara çevrilir.
+// F2-24 (MIM-52): Kaydın adı önceden verilebilir (ad): ağa önce bu adla yazılır, bekletilirse bekleyen adı da budur;
+// gönderim de önce bekleyen adını dener. Ağa yazılmakta olan bir kaydın birebir aynısı (ad, içerik, tarih) bekletilirse
+// gönderim onu ağda bulur ve ikinci kez yazmaz (içerik aynıysa var olan ad kullanılır); ikinci dal oluşmaz.
 
 export interface BekleyenKayit {
   dosya: string // bekleyen\ içindeki dosya adı (sıra adın başındadır)
@@ -68,6 +71,9 @@ export interface BekleyenAyarlari extends KayitYazmaAyarlari {
   programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU)
   tarih?: Date // eklenme tarihi (testte)
   yerelYazici?: (dosya: FileHandle, metin: string) => Promise<void> // F2-23a: testte değiştirilebilir (ör. disk dolu taklidi)
+  // F2-24 (MIM-52): Kaydın önceden seçilmiş adı. Ağa önce bu adla yazılır (doluysa yeni bir adla); bekletilirse bekleyen
+  // adı da budur. Böylece ağa yazılmakta olan kaydın kapanışta bekletilen kopyası ağdakiyle aynı ad ve içeriği taşır.
+  ad?: string
 }
 
 // F2-23a: Bu süreden yeni 0 baytlık dosyalar temizlikte silinmez (başka bir program o an yazıyor olabilir).
@@ -84,6 +90,18 @@ function hedefParcalari(hedef: string): string[] {
   const parcalar = hedef.split('/')
   if (parcalar.length === 0 || parcalar.some((p) => p === '' || p === '.' || p === '..' || /[\\:]/.test(p))) throw new Error(`Geçersiz hedef: "${hedef}"`)
   return parcalar
+}
+
+// F2-24 (MIM-52): Önce verilen adın rastgele ekini, sonra (ad doluysa) yeni rastgele ekler üreten ek üretici.
+function adlaEkUret(ad: string | undefined, kayit: Kayit): (() => string) | undefined {
+  const c = ad === undefined ? null : kayitAdiCoz(ad)
+  if (c === null || c.bolum !== kayit.bolum || c.n !== kayit.n) return undefined
+  let ilk = true
+  return () => {
+    if (!ilk) return yeniRastgeleEk()
+    ilk = false
+    return c.rastgele
+  }
 }
 
 let sayac = 0
@@ -256,7 +274,8 @@ function bellektekileriYaz(bekleyenKlasoru: string, ayar: BekleyenAyarlari): Pro
 // eklenme sırasıyla klasöre yazılır. Kayıt klasöre yazıldıysa "bekliyor", yazılamadıysa (ya da önündeki bir kayıt
 // yazılamadığı için sırası gelmediyse) "bellekte" döner.
 function beklet(bekleyenKlasoru: string, hedef: string, kayit: Kayit, ayar: BekleyenAyarlari, hata: string): Promise<KayitYazmaSonucu> {
-  const b: BellektekiKayit = { hedef, ad: kayitAdiUret(kayit.bolum, kayit.n), kayit, eklendi: (ayar.tarih ?? new Date()).toISOString() }
+  const verilen = ayar.ad !== undefined && adlaEkUret(ayar.ad, kayit) !== undefined ? ayar.ad : undefined
+  const b: BellektekiKayit = { hedef, ad: verilen ?? kayitAdiUret(kayit.bolum, kayit.n), kayit, eklendi: (ayar.tarih ?? new Date()).toISOString() }
   const k = resolve(bekleyenKlasoru)
   return bellekIsi(k, async (): Promise<KayitYazmaSonucu> => {
     let liste = bellek.get(k)
@@ -278,9 +297,16 @@ function beklet(bekleyenKlasoru: string, hedef: string, kayit: Kayit, ayar: Bekl
 }
 
 // Dayanakları kalıcı eşleşmeye göre ağdaki adlara çevirir; hâlâ bekleyen bir ada dayanıyorsa bekliyor: true.
+// F2-24 (MIM-52): Ağdaki ad bekleyen adla aynı olabilir; eşleşmesi olan dayanak ağa geçmiştir, beklemez.
 function dayanakCevir(hedef: string, dayanak: string[], eslesmeler: Map<string, string>, bekleyenAdlar: Set<string>): { dayanak: string[]; bekliyor: boolean } {
-  const cevrilmis = dayanak.map((d) => eslesmeler.get(anahtar(hedef, d)) ?? d)
-  return { dayanak: cevrilmis, bekliyor: cevrilmis.some((d) => bekleyenAdlar.has(anahtar(hedef, d))) }
+  let bekliyor = false
+  const cevrilmis = dayanak.map((d) => {
+    const agAdi = eslesmeler.get(anahtar(hedef, d))
+    if (agAdi !== undefined) return agAdi
+    if (bekleyenAdlar.has(anahtar(hedef, d))) bekliyor = true
+    return d
+  })
+  return { dayanak: cevrilmis, bekliyor }
 }
 
 // Kaydı ağa yazar; ağa yazma bir dosya sistemi hatasıyla başarısız olursa bekleyen\ klasörüne yazar. Dayanağı ağa
@@ -322,7 +348,7 @@ export async function kayitYazVeyaBeklet(kok: string, hedef: string, kayit: Kayi
   if (c.bekliyor) return beklet(bekleyenKlasoru, hedef, yazilacak, ayar, 'DAYANAK_BEKLIYOR')
   if (bakimBilinmiyor !== null) return beklet(bekleyenKlasoru, hedef, yazilacak, ayar, bakimBilinmiyor)
   try {
-    return { durum: 'yazıldı', ad: await kayitYaz(join(kok, ...parcalar), yazilacak, ayar) }
+    return { durum: 'yazıldı', ad: await kayitYaz(join(kok, ...parcalar), yazilacak, { ...ayar, ekUret: adlaEkUret(ayar.ad, yazilacak) ?? ayar.ekUret }) }
   } catch (e) {
     const kod = hataKodu(e)
     if (kod === undefined) throw e
@@ -447,7 +473,7 @@ async function gonder(kok: string, bekleyenKlasoru: string, ayar: BekleyenAyarla
         continue
       }
       const varOlan = [...s.kayitlar.values()].find((o) => isDeepStrictEqual(o.kayit, kayit))
-      agAdi = varOlan?.ad ?? (await kayitYaz(klasor, kayit, ayar))
+      agAdi = varOlan?.ad ?? (await kayitYaz(klasor, kayit, { ...ayar, ekUret: adlaEkUret(b.ad, kayit) ?? ayar.ekUret })) // önce bekleyen adıyla (MIM-52)
       zatenVardi = varOlan !== undefined
     } catch (e) {
       const kod = hataKodu(e)

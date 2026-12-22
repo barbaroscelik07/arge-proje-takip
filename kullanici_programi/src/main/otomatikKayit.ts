@@ -1,6 +1,6 @@
 import { ustuneBirlestir } from '@arge/veri'
 import type { DegisiklikIstegi, DegisiklikSonucu, KaydetIstegi, KaydetSonucu } from '../kopru'
-import { istekHatasi, saklandi } from './veriIsleyicileri'
+import { istekHatasi, saklandi, type HazirKayit } from './veriIsleyicileri'
 
 // F2-24: Otomatik kayıt (TASARIM.md "Kayıt kuralları" 1). Kaydet düğmesi yoktur. Arayüz her değişiklikte bölümün yeni
 // verisini, değişiklikten önce gösterdiği veriyi (onceki; MIM-50) ve dayandığı kaydın adını gönderir (degisiklik).
@@ -16,7 +16,9 @@ import { istekHatasi, saklandi } from './veriIsleyicileri'
 // - Program kapanırken (kapat) süren kayıt beklenmez (ağ yavaş yanıt verebilir; DEN-110). Değişiklikler ağdan bir şey
 //   okunmadan, sırayla, her biri bir öncekinin üstüne ayrı kayıt olarak bekleyen\ klasörüne yazılır (MIM-51): süren
 //   kayıt henüz bir yere saklanmadıysa önce o, sonra bekleyen değişiklik; süren kayıt zaten saklandıysa (geçmiş ve
-//   özet işleri sürse de) yalnızca bekleyen değişiklik, onun üstüne. Ara değişiklikler tek farkta birleştirilmez
+//   özet işleri sürse de) yalnızca bekleyen değişiklik, onun üstüne. Süren kayıt yazılmakta idiyse (adı ve içeriği
+//   hazırlanmış, sonucu henüz gelmemiş) bekleyen\ klasörüne onun birebir aynısı (ad, içerik, tarih) yazılır; ağa da
+//   ulaştıysa gönderim onu ağda bulur, ikinci kez yazmaz ve ikinci dal oluşmaz (MIM-52). Ara değişiklikler tek farkta birleştirilmez
 //   (A0 → A1 ile A1 → A0 "değişiklik yok" sayılmaz). Kapanış başladıktan sonra süren eski kayıt artık yazılmaz; yazma
 //   aşamasını geçmiş ve sonradan saklanmışsa, kapanışta bekletilen son kaydın verisini taşıyan ve ikisine dayanan bir
 //   kayıt daha bekletilir. Böylece en yeni değişiklik kalır, sıra korunur (MIM-50).
@@ -25,8 +27,10 @@ export const YENIDEN_DENEME_MS = 15_000
 
 export interface OtomatikKayitAyari {
   // iptal(): kapanış başladı mı; saklandi(ad): kayıt bir yere saklandı (geçmiş ve özetten önce)
-  kaydet: (istek: KaydetIstegi, iptal?: () => boolean, saklandi?: (ad: string) => void) => Promise<KaydetSonucu>
+  // hazirlandi(h): kaydın adı ve içeriği hazırlandı, yazma başlıyor
+  kaydet: (istek: KaydetIstegi, iptal?: () => boolean, saklandi?: (ad: string) => void, hazirlandi?: (h: HazirKayit) => void) => Promise<KaydetSonucu>
   beklet: (istek: KaydetIstegi) => Promise<KaydetSonucu> // kapanışta: ağa yazmayı denemeden bekletir
+  aynisiniBeklet?: (kimlik: string, h: HazirKayit) => Promise<KaydetSonucu> // kapanışta: yazılmakta olan kaydın birebir aynısı
   // Kapanıştan sonra saklanan eski kaydın (eskiAd) üstüne kapanışta bekletilen kaydın (yeniAd) verisini bekletir.
   sirayiKoru?: (kimlik: string, bolum: string, eskiAd: string, yeniAd: string) => Promise<void>
   gecikme?: number // testte değiştirilebilir
@@ -35,6 +39,13 @@ export interface OtomatikKayitAyari {
 
 const anahtar = (i: KaydetIstegi): string => `${i.kimlik}|${i.bolum}`
 
+// Kaydı süren değişiklik: hazir = yazılmakta olan kayıt (adı ve içeriği), ad = saklandıysa adı.
+interface Suren {
+  istek: DegisiklikIstegi
+  hazir?: HazirKayit
+  ad?: string
+}
+
 // İki değişikliği birleştirir: ikincinin farkı birincinin üstüne uygulanır; öncesi birincinin öncesidir.
 function birlestir(ilk: DegisiklikIstegi, sonra: DegisiklikIstegi): DegisiklikIstegi {
   return { kimlik: ilk.kimlik, bolum: ilk.bolum, dayanak: ilk.dayanak, onceki: ilk.onceki, veri: ustuneBirlestir(sonra.onceki, ilk.veri, sonra.veri) }
@@ -42,7 +53,7 @@ function birlestir(ilk: DegisiklikIstegi, sonra: DegisiklikIstegi): DegisiklikIs
 
 export class OtomatikKayit {
   private readonly bekleyen = new Map<string, DegisiklikIstegi>() // kaydı henüz başlamamış değişiklik
-  private readonly suren = new Map<string, { istek: DegisiklikIstegi; ad?: string }>() // kaydı süren değişiklik (saklandıysa adı)
+  private readonly suren = new Map<string, Suren>() // kaydı süren değişiklik
   private readonly zamanlayici = new Map<string, ReturnType<typeof setTimeout>>()
   private readonly calisan = new Map<string, Promise<void>>()
   private readonly kapanisKaydi = new Map<string, string>() // kapanışta bekletilen kaydın adı
@@ -96,7 +107,9 @@ export class OtomatikKayit {
     for (const istek of sira) {
       let s: KaydetSonucu | null = null
       try {
-        s = await this.ayar.beklet(istek)
+        // Süren kayıt yazılmakta idiyse birebir aynısı; değilse (kaydı başlamamış) yeni kayıt
+        const hazir = istek === suren?.istek ? suren.hazir : undefined
+        s = hazir !== undefined && this.ayar.aynisiniBeklet !== undefined ? await this.ayar.aynisiniBeklet(istek.kimlik, hazir) : await this.ayar.beklet(istek)
       } catch {
         // beklenmeyen hata: değişiklik saklanamadı
       }
@@ -133,14 +146,15 @@ export class OtomatikKayit {
     const istek = this.bekleyen.get(k)
     if (istek === undefined || this.kapaniyor) return
     this.bekleyen.delete(k)
-    const suren: { istek: DegisiklikIstegi; ad?: string } = { istek }
+    const suren: Suren = { istek }
     this.suren.set(k, suren)
     let s: KaydetSonucu | null = null
     try {
       s = await this.ayar.kaydet(
         istek,
         () => this.kapaniyor,
-        (ad) => (suren.ad = ad)
+        (ad) => (suren.ad = ad),
+        (h) => (suren.hazir = h)
       )
     } catch {
       // beklenmeyen hata: değişiklik bekler, yeniden denenir

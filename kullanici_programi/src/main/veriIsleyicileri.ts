@@ -16,6 +16,7 @@ import {
   gecmiseYaz,
   gecmisGirisleriUret,
   kaydiBeklet,
+  kayitAdiUret,
   kayitYazVeyaBeklet,
   milestoneTanimiOku,
   ozetiGuncelle,
@@ -285,10 +286,18 @@ export function istekHatasi(istek: KaydetIstegi): string | null {
 // (doğrudan kaydet) fark dayanak kaydın verisine göre hesaplanır.
 // iptal() true dönerse (program kapanmaya başladı; otomatik kayıt) kayıt yazılmadan "bırakıldı" döner (MIM-50).
 // saklandi(ad): kayıt bir yere saklanır saklanmaz (geçmiş ve özetten önce) çağrılır (MIM-51).
+// hazirlandi(h): kaydın adı önceden seçilir; yazma başlamadan hemen önce ad, kayıt ve dayanağın verisi bildirilir
+// (MIM-52). Kayıt ağa da bekleyen\ klasörüne de bu adla yazılır.
+export interface HazirKayit {
+  ad: string
+  kayit: Kayit
+  oncekiVeri: unknown // dayanağın verisi (geçmiş için; yeni bölümde undefined)
+}
+
 export async function kaydet(
   o: VeriOrtami,
   istek: KaydetIstegi,
-  ayar: { beklet?: true; iptal?: () => boolean; saklandi?: (ad: string) => void } = {}
+  ayar: { beklet?: true; iptal?: () => boolean; saklandi?: (ad: string) => void; hazirlandi?: (h: HazirKayit) => void } = {}
 ): Promise<KaydetSonucu> {
   const hata = istekHatasi(istek)
   if (hata !== null) return { durum: 'geçersiz istek', hata }
@@ -328,11 +337,13 @@ export async function kaydet(
   }
   const hedef = `projeler/${istek.kimlik}`
   if (ayar.iptal?.() === true) return { durum: 'bırakıldı' }
+  const ad = kayitAdiUret(kayit.bolum, kayit.n)
+  ayar.hazirlandi?.({ ad, kayit, oncekiVeri: onceki?.veri }) // iptal denetimiyle arasında bekleme yok
   let sonuc: KaydetSonucu
   try {
     sonuc = ayar.beklet
-      ? await kaydiBeklet(hedef, kayit, bekleyenKlasoru(o), 'KAPANIS')
-      : await kayitYazVeyaBeklet(o.agYolu, hedef, kayit, bekleyenKlasoru(o), { bakimKoku: o.agYolu })
+      ? await kaydiBeklet(hedef, kayit, bekleyenKlasoru(o), 'KAPANIS', { ad })
+      : await kayitYazVeyaBeklet(o.agYolu, hedef, kayit, bekleyenKlasoru(o), { bakimKoku: o.agYolu, ad })
   } catch (e) {
     const kod = (e as NodeJS.ErrnoException).code
     if (kod === undefined) throw e
@@ -389,12 +400,31 @@ export async function sirayiKoru(o: VeriOrtami, kimlik: string, bolum: string, e
   await gecmisiKaydet(o, kimlik, gecmisGirisleriUret(s.ad, kayit, eski.kayit.veri), false).catch(() => undefined)
 }
 
+// F2-24 (MIM-52): Kapanışta, ağa yazılmakta olan kaydın birebir aynısını (ad, içerik, tarih) bekleyen\ klasörüne yazar;
+// geçmişi de bekletilir (girişlerin kimliği kayıt adından türediği için ağa da yazılırsa birleşimde bir kez kalır).
+// Ağdan bir şey okunmaz. Gönderim aynı kaydı ağda bulursa ikinci kez yazmaz; ikinci dal oluşmaz.
+export async function aynisiniBeklet(o: VeriOrtami, kimlik: string, h: HazirKayit): Promise<KaydetSonucu> {
+  let s: KaydetSonucu
+  try {
+    s = await kaydiBeklet(`projeler/${kimlik}`, h.kayit, bekleyenKlasoru(o), 'KAPANIS', { ad: h.ad })
+  } catch (e) {
+    const kod = (e as NodeJS.ErrnoException).code
+    if (kod === undefined) throw e
+    return { durum: 'kaydedilemedi', hata: kod }
+  }
+  if (!saklandi(s)) return s
+  sonKayitEkle(o, kimlik, s.ad, h.kayit)
+  if (h.oncekiVeri !== undefined) await gecmisiKaydet(o, kimlik, gecmisGirisleriUret(s.ad, h.kayit, h.oncekiVeri), false).catch(() => undefined)
+  return s
+}
+
 export function izlenenKayit(
   o: VeriOrtami,
   izleyici?: ProgramDurumuIzleyici
 ): {
-  kaydet: (istek: KaydetIstegi, iptal?: () => boolean, saklandi?: (ad: string) => void) => Promise<KaydetSonucu>
+  kaydet: (istek: KaydetIstegi, iptal?: () => boolean, saklandi?: (ad: string) => void, hazirlandi?: (h: HazirKayit) => void) => Promise<KaydetSonucu>
   beklet: (istek: KaydetIstegi) => Promise<KaydetSonucu>
+  aynisiniBeklet: (kimlik: string, h: HazirKayit) => Promise<KaydetSonucu>
   sirayiKoru: (kimlik: string, bolum: string, eskiAd: string, yeniAd: string) => Promise<void>
 } {
   const bildir = (s: KaydetSonucu): KaydetSonucu => {
@@ -405,8 +435,9 @@ export function izlenenKayit(
     return s
   }
   return {
-    kaydet: async (istek, iptal, saklandi) => bildir(await kaydet(o, istek, { iptal, saklandi })),
+    kaydet: async (istek, iptal, saklandi, hazirlandi) => bildir(await kaydet(o, istek, { iptal, saklandi, hazirlandi })),
     beklet: async (istek) => bildir(await kaydet(o, istek, { beklet: true })),
+    aynisiniBeklet: async (kimlik, h) => bildir(await aynisiniBeklet(o, kimlik, h)),
     sirayiKoru: (kimlik, bolum, eskiAd, yeniAd) => sirayiKoru(o, kimlik, bolum, eskiAd, yeniAd)
   }
 }
