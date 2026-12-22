@@ -1,17 +1,26 @@
-import { mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bolumuOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU } from '@arge/veri'
 import type { ProgramDurumu } from '../../../kullanici_programi/src/kopru'
-import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
+import { ProgramDurumuIzleyici, yerelYazmaDenemesi } from '../../../kullanici_programi/src/main/programDurumu'
 import { veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { BAGLANTI_UYARILARI } from '../../../kullanici_programi/src/renderer/src/BaglantiUyarisi'
 import { Uyarilar } from '../../../kullanici_programi/src/renderer/src/Uyarilar'
 import { duzenlemeAcik, UYARI_METINLERI, uyarilar } from '../../../kullanici_programi/src/renderer/src/uyariKurallari'
 
 // F2-23: Uyarılar.
+
+// Klasörü okunabilir ama yazılamaz yapar (ya da geri açar): Windows'ta herkese dosya ve alt klasör ekleme yasağı, öteki
+// sistemlerde salt okunur izin. Linux'ta root kullanıcıya izin engel olmadığı için o durumda bu testler atlanır.
+function yazilamaz(klasor: string, kapali: boolean): void {
+  if (process.platform === 'win32') execFileSync('icacls', kapali ? [klasor, '/deny', '*S-1-1-0:(WD,AD)'] : [klasor, '/remove:d', '*S-1-1-0'])
+  else chmodSync(klasor, kapali ? 0o555 : 0o755)
+}
+const izneEngelYok = process.platform !== 'win32' && process.getuid?.() === 0
 const SORUNSUZ: ProgramDurumu = { baglanti: 'hazır', bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [] }
 const kimlikler = (d: ProgramDurumu) => uyarilar(d).map((u) => u.kimlik)
 
@@ -174,5 +183,51 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
     expect(kimlikler(await durum())).toEqual([]) // proje yeni kayıttan önce okunmuştu
     expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })).durum).toBe('güncelleme gerekiyor')
     expect(kimlikler(await durum())).toEqual(['guncelleme-gerekiyor'])
+  })
+
+  describe('MIM-41: yerel klasör okunabiliyor ama yazılamıyor', () => {
+    let bekleyen: string
+    beforeEach(() => {
+      bekleyen = join(ortam.yerelKok, 'bekleyen')
+      mkdirSync(bekleyen, { recursive: true })
+    })
+    afterEach(() => yazilamaz(bekleyen, false))
+
+    it.skipIf(izneEngelYok)('Bitti: ağ geri gelip gönderilecek kayıt yokken uyarı kalıyor; yazılabilir olunca bir sonraki denetimde kalkıyor', async () => {
+      const p = await projeOku()
+      yazilamaz(bekleyen, true)
+      expect(await yerelYazmaDenemesi(bekleyen)).not.toBeNull()
+      renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
+      expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })).durum).toBe('kaydedilemedi')
+      expect(readdirSync(bekleyen)).toEqual([]) // klasör okunabiliyor; kayıt yazılamadı
+      renameSync(`${ortam.agYolu}_x`, ortam.agYolu) // ağ geldi; gönderilecek kayıt yok
+      await izleyici.denetle()
+      expect(kimlikler(await durum())).toEqual(['yerel-disk'])
+      await izleyici.denetle()
+      expect(kimlikler(await durum())).toEqual(['yerel-disk'])
+      yazilamaz(bekleyen, false)
+      await izleyici.denetle()
+      expect(kimlikler(await durum())).toEqual([])
+      expect(readdirSync(bekleyen)).toEqual([]) // deneme dosyası silindi
+    })
+
+    it.skipIf(izneEngelYok)('Bitti: kayıt beklerken bakım açılınca uyarı kalıyor; yazılabilir olunca bir sonraki denetimde kalkıyor', async () => {
+      const p = await projeOku()
+      renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
+      const b = await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })
+      expect(b.durum).toBe('bekliyor') // bir kayıt bekliyor
+      yazilamaz(bekleyen, true)
+      expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: (b as unknown as { ad: string }).ad, veri: { x: 2 } })).durum).toBe('kaydedilemedi')
+      renameSync(`${ortam.agYolu}_x`, ortam.agYolu)
+      await kayitYaz(join(ortam.agYolu, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: 'bakim', n: 1, dayanak: [], tarih: '2026-12-22T08:00:00.000Z', veri: { acik: true }, degisenAlanlar: [] })
+      const agOnce = readdirSync(join(ortam.agYolu, 'projeler', 'P-0001')).sort()
+      await izleyici.denetle() // bakım açık: gönderim hiçbir şey yazmadan bitiyor
+      expect(kimlikler(await durum())).toEqual(['yerel-disk', 'bakim-modu'])
+      yazilamaz(bekleyen, false)
+      await izleyici.denetle()
+      expect(kimlikler(await durum())).toEqual(['bakim-modu'])
+      expect(readdirSync(join(ortam.agYolu, 'projeler', 'P-0001')).sort()).toEqual(agOnce) // ağa hiçbir şey yazılmadı
+      expect(readdirSync(bekleyen).filter((a) => a.startsWith('yazma_denemesi_'))).toEqual([])
+    })
   })
 })
