@@ -121,6 +121,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 22.12.2026; KP-89 → MIM-45) F2-25 "Önce sor": çakışma sorusunda "Sizin değeriniz" hangi dal, ve dalları yazmamış bilgisayarda soru sorulur mu? Baş tasarımcıya soruldu. F2-24 sürüyor; F2-25 cevaba kadar kodlanmıyor.
+
 - (Denetleme, 22.12.2026; DEN-108) F2-P8a birleşti (PR #77); DEN-107 sapması kapandı. Denetimde görülen ve F2-24'te giderilmesi istenen iki eski durum (F2-24'ün "Ağa yazılamazsa kayıt bekler" kuralı kapsamında): (1) kayıt ağa yazıldıktan hemen sonra ağ koparsa, proje yeniden okunmadıysa sonraki kaydetme "dayanak bulunamadı" diye geri çevriliyor ve beklemeye alınmıyor; (2) `bekleyen\` klasörü okunamaz hale gelirse oradaki bir kayda dayanan kaydetme hatayla bitiyor, kayıt belleğe alınmıyor ve uyarı açılmıyor. Ayrıca bilgi olarak: ağ yazma sırasında koparsa aynı içerikli kayıt ağda iki kez oluşabiliyor (çok sık kopan ağ taklidinde seyrek görüldü; veri kaybı yok).
 
 - (Mimar, 22.12.2026; DEN-105) Geçmişe yazma F2-24'e eklendi (Barbaros onaylı 10:05).
