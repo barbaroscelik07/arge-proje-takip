@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bekleyenleriGonder, bolumuOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi } from '@arge/veri'
+import { bekleyenleriGonder, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimiOku, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
 import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru } from '../../../kullanici_programi/src/kopru'
 import { kaydet, kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
@@ -105,6 +105,27 @@ describe('köprü (F2-21)', () => {
     expect(await kaydet(ortam, { kimlik: 'P-0001', bolum: '../../sistem/bakim', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_BOLUM' })
     expect(await kaydet(ortam, { kimlik: '..', bolum: 'genel', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' })
     expect(await kaydet(ortam, { kimlik: 'P-0001', bolum: 'genel', dayanak: 'genel_r9_deadbeef.dat', veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'DAYANAK_BULUNAMADI' })
+  })
+
+  it('F2-27: seçilen projenin özeti ve filtre seçenekleri ana süreçte hazırlanıyor; ağ yokken yerel kopyadan', async () => {
+    const { kimlik } = (await arge.yeniProje()) as { kimlik: string }
+    await milestoneTanimiKur(ortam.agYolu)
+    const p = await arge.projeOku(kimlik)
+    const g = p.bolumler.gorevler.esas!
+    const gorevler = structuredClone(g.veri) as ProjeGorevleriVerisi
+    gorevler.gorevler['1'].durum = 'Tamamlandı'
+    gorevler.gorevler['2'].planlanan_bitis = '2026-12-21'
+    await kaydet(ortam, { kimlik, bolum: 'gorevler', dayanak: g.ad, veri: gorevler })
+    const a = (await arge.projeAyrintisi(kimlik)) as ProjeAyrintisi
+    const h = milestoneHesabi((await milestoneTanimiOku(ortam.agYolu))!, gorevler, '2026-12-22')
+    expect(a.fazlar![0]).toMatchObject({ tamamlanan: 1, uygulanabilir: 4 })
+    expect(a.siradakiAdimlar).toHaveLength(3)
+    expect(a.siradakiAdimlar![0]).toEqual({ ...h.siradakiAdim, gecikmeli: true })
+    expect(await arge.projeAyrintisi('../sistem')).toEqual({ hata: 'GECERSIZ_PROJE' })
+    expect(await arge.filtreSecenekleri()).toEqual({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: expect.arrayContaining(['Barbaros Çelik', 'Nalan Kandemir']) })
+    renameSync(ortam.agYolu, `${ortam.agYolu}_x`) // ağ koptu
+    expect(await arge.projeAyrintisi(kimlik)).toMatchObject({ etkinMaddeler: [], fazlar: null, siradakiAdimlar: null })
+    expect((await arge.filtreSecenekleri()).kisiler).toContain('Barbaros Çelik')
   })
 
   it('Ağ klasörüne ulaşılamıyorsa proje yerel kopyadan okunuyor, kayıt bekletiliyor', async () => {

@@ -1,4 +1,4 @@
-import type { GuncellemeGerekiyor, KayitYazmaSonucu, ProjeOzeti, YeniProjeSonucu } from '@arge/veri'
+import type { GuncellemeGerekiyor, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, YeniProjeSonucu } from '@arge/veri'
 
 export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
 
@@ -18,6 +18,8 @@ export const KOPRU_KANALLARI = {
   yeniProje: 'arge:yeni-proje',
   ozetler: 'arge:ozetler', // F2-22
   projeAcildi: 'arge:proje-acildi', // F2-22
+  projeAyrintisi: 'arge:proje-ayrintisi', // F2-27
+  filtreSecenekleri: 'arge:filtre-secenekleri', // F2-27
   programDurumu: 'arge:program-durumu', // F2-23
   degisiklik: 'arge:degisiklik', // F2-24
   cakismalar: 'arge:cakismalar', // F2-25
@@ -49,6 +51,16 @@ export interface OzetSatiri {
   ozet: unknown | null // ProjeOzeti; geçerli özet yoksa null. Eski şemalı özette yeni alanlar yoktur
   cakismaVar: boolean
   bozukDosyaVar: boolean
+}
+
+// F2-27: Seçilen projenin tablonun altındaki özeti (ana süreçte hazırlanır); proje okunamadıysa hata.
+export type ArayuzProjeAyrintisi = ProjeAyrintisi | { hata: string }
+
+// F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
+// türleri ve adları ekran özetlerden ekler.
+export interface FiltreSecenekleri {
+  turler: string[]
+  kisiler: string[]
 }
 
 // F2-21: Arayüze giden proje okuması (ağ yolu ve dosya adları dışında; kayıt adları dayanak olarak geri gönderilir).
@@ -140,6 +152,8 @@ export interface ArgeKopru {
   yeniProje: () => Promise<ArayuzYeniProjeSonucu>
   ozetler: () => Promise<OzetSatiri[]> // F2-22: yerel kopyadaki özetler (hemen)
   projeAcildi: (kimlik: string) => Promise<void> // F2-22: açılan projenin özeti hemen denetlenir
+  projeAyrintisi: (kimlik: string) => Promise<ArayuzProjeAyrintisi> // F2-27
+  filtreSecenekleri: () => Promise<FiltreSecenekleri> // F2-27
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
   programDurumu: () => Promise<ProgramDurumu> // F2-23
   durumDegisti: (dinleyici: () => void) => () => void // F2-23

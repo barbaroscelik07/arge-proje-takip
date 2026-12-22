@@ -27,7 +27,7 @@ export interface ProjeSatiri {
   hedefBitis: string | null
 }
 
-const metin = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
+export const metin = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
 const ilerleme = (v: unknown): IlerlemeDegeri | null => {
   const i = v as Partial<IlerlemeDegeri> | null | undefined
   return typeof i?.tamamlanan === 'number' && typeof i.uygulanabilir === 'number' ? { tamamlanan: i.tamamlanan, uygulanabilir: i.uygulanabilir, yuzde: i.yuzde ?? null } : null

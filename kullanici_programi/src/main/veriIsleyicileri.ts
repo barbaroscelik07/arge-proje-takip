@@ -35,6 +35,7 @@ import {
   ustuneBirlestir,
   type Kayit
 } from '@arge/veri'
+import { filtreSecenekleri, projeAyrintisiniGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
 import { OtomatikKayit } from './otomatikKayit'
 import { yazilanKayitEkle } from './yazilanKayitlar'
@@ -627,6 +628,8 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
       izleyici?.projeOkundu(p)
       return p
     },
+    projeAyrintisi: (kimlik: string) => projeAyrintisiniGetir(o, kimlik), // F2-27
+    filtreSecenekleri: () => filtreSecenekleri(o),
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
     cakismalar: (kimlik: string): Promise<CakismaSorusu[]> => cakismalariGetir(o, kimlik), // F2-25
     cakismaYanitla: (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> => cakismaYanitla(o, yanit),
@@ -650,6 +653,8 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     ozetler: async (): Promise<OzetSatiri[]> => [],
     projeAcildi: async (): Promise<void> => undefined,
     projeOku: async (kimlik: string): Promise<ArayuzProje> => ({ kimlik, bolumler: {}, okunamayanBolumler: [], yereldenOkundu: false, hata: 'BAGLANTI_YOK' }),
+    projeAyrintisi: async () => ({ hata: 'BAGLANTI_YOK' }),
+    filtreSecenekleri: async () => varsayilanFiltreSecenekleri(),
     degisiklik: async (): Promise<DegisiklikSonucu> => hata,
     cakismalar: async (): Promise<CakismaSorusu[]> => [],
     cakismaYanitla: async (): Promise<CakismaYanitSonucu> => hata,

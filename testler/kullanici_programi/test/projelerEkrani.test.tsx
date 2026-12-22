@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ArgeKopru, OzetSatiri, ProgramDurumu, ProjeOzeti } from '../../../kullanici_programi/src/kopru'
+import type { ArayuzProjeAyrintisi, ArgeKopru, OzetSatiri, ProgramDurumu, ProjeOzeti } from '../../../kullanici_programi/src/kopru'
 import { gecikti, projeSatiri, sirala } from '../../../kullanici_programi/src/renderer/src/projelerListesi'
 import { Uygulama } from '../../../kullanici_programi/src/renderer/src/Uygulama'
 
@@ -40,13 +40,35 @@ let ozetler: OzetSatiri[]
 let durum: ProgramDurumu
 let ozetlerDegisti: () => void
 let durumDegisti: () => void
+let projeAyrintisi: ReturnType<typeof vi.fn<(kimlik: string) => Promise<ArayuzProjeAyrintisi>>>
+
+const AYRINTI: ArayuzProjeAyrintisi = {
+  etkinMaddeler: ['Rupatadin fumarat', 'Montelukast sodyum'],
+  doz: '10 mg',
+  farmasotikForm: 'film tablet',
+  baslangicTarihi: '2025-09-10',
+  hedefBitisTarihi: null,
+  oncelik: null,
+  fazlar: [
+    { no: 1, ad: 'Hazırlık / Tedarik', tamamlanan: 4, uygulanabilir: 4, yuzde: 100 },
+    { no: 4, ad: 'Klinik çalışmalar', tamamlanan: 2, uygulanabilir: 3, yuzde: 67 },
+    { no: 5, ad: 'Ruhsat', tamamlanan: 0, uygulanabilir: 0, yuzde: null }
+  ],
+  siradakiAdimlar: [
+    { no: 15, ad: 'CTD hazırlanması', planlananBitis: '2026-12-14', gecikmeli: true },
+    { no: 16, ad: 'Bakanlık başvurusu', planlananBitis: null, gecikmeli: false }
+  ]
+}
 
 beforeEach(() => {
   ozetler = YIRMI
   durum = DURUM
+  projeAyrintisi = vi.fn(async () => AYRINTI)
   ;(window as unknown as { arge: Partial<ArgeKopru> }).arge = {
     ozetler: vi.fn(async () => ozetler),
     programDurumu: vi.fn(async () => durum),
+    projeAyrintisi,
+    filtreSecenekleri: vi.fn(async () => ({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Barbaros Çelik', 'Kişi F1'] })),
     ozetlerDegisti: (f) => ((ozetlerDegisti = f), () => undefined),
     durumDegisti: (f) => ((durumDegisti = f), () => undefined)
   }
@@ -185,5 +207,102 @@ describe('Projeler ekranı (F2-26)', () => {
     ozetler = YIRMI.slice(0, 3)
     await act(async () => ozetlerDegisti())
     expect(adlar()).toEqual(['Ürün A', 'Ürün B', 'Ürün C'])
+  })
+})
+
+describe('filtre (F2-27)', () => {
+  const filtreyiAc = async (): Promise<HTMLElement> => {
+    fireEvent.click(screen.getByRole('button', { name: 'Filtrele' }))
+    await act(async () => undefined)
+    return screen.getByRole('region', { name: 'Filtre' })
+  }
+  // Alanın değerine tıklar, seçenekleri işaretler (ya da işareti kaldırır), Enter ile bitirir.
+  const sec = (alan: string, ...degerler: string[]): void => {
+    fireEvent.click(within(screen.getByRole('region', { name: 'Filtre' })).getByRole('button', { name: new RegExp(`^${alan}`) }))
+    const grup = screen.getByRole('group', { name: alan })
+    for (const d of degerler) fireEvent.click(within(grup).getByRole('checkbox', { name: d }))
+    fireEvent.keyDown(grup, { key: 'Enter' })
+  }
+  const beklenen = (kosul: (o: ProjeOzeti) => boolean): string[] => ozetler.filter((s) => kosul(s.ozet as ProjeOzeti)).map((s) => (s.ozet as ProjeOzeti).urun_adi as string)
+
+  it('Bitti: durum, öncelik, tür ve sorumlu (Analist dahil) doğru süzüyor; ölçütler birlikte; Temizle', async () => {
+    await ac()
+    expect(screen.queryByRole('region', { name: 'Filtre' })).toBeNull()
+    await filtreyiAc()
+    const temizle = (): void => void fireEvent.click(screen.getByRole('button', { name: 'Temizle' }))
+
+    sec('Durum', 'Beklemede', 'Tamamlandı')
+    expect(adlar()).toEqual(beklenen((o) => ['Beklemede', 'Tamamlandı'].includes(o.durum as string)))
+    expect(kartlar()['Toplam proje']).toBe(20) // kartlar süzülmez
+    sec('Sorumlu', 'Kişi N1') // Analist
+    expect(adlar()).toEqual(beklenen((o) => ['Beklemede', 'Tamamlandı'].includes(o.durum as string) && o.analist === 'Kişi N1'))
+    temizle()
+    expect(adlar()).toHaveLength(20)
+
+    sec('Öncelik', '1', 'Belirlenmedi')
+    expect(adlar()).toEqual(beklenen((o) => o.oncelik === 1 || o.oncelik === null))
+    temizle()
+    sec('Tür', 'Jenerik')
+    expect(adlar()).toEqual(beklenen((o) => o.proje_turu === 'Jenerik'))
+    temizle()
+    sec('Sorumlu', 'Kişi F1', 'Kişi A2')
+    expect(adlar()).toEqual(beklenen((o) => o.formulasyon_sorumlusu === 'Kişi F1' || o.analitik_sorumlusu === 'Kişi A2'))
+    araYaz('Ürün A') // arama ve filtre birlikte
+    expect(adlar()).toEqual(['Ürün A'])
+  })
+
+  it('Seçenekler: altı durum; 1–5 ve Belirlenmedi; listedeki ve yazılmış türler; kişi listesi ve üç rolden adlar', async () => {
+    ozetler = [...YIRMI, ozet(21, { proje_turu: 'Ortak geliştirme' })]
+    await ac()
+    await filtreyiAc()
+    const secenekler = (alan: string): string[] => {
+      fireEvent.click(within(screen.getByRole('region', { name: 'Filtre' })).getByRole('button', { name: new RegExp(`^${alan}`) }))
+      const grup = screen.getByRole('group', { name: alan })
+      const s = within(grup).getAllByRole('checkbox').map((k) => k.parentElement!.textContent!)
+      fireEvent.keyDown(grup, { key: 'Escape' })
+      return s
+    }
+    expect(secenekler('Durum')).toEqual(DURUMLAR)
+    expect(secenekler('Öncelik')).toEqual(['1', '2', '3', '4', '5', 'Belirlenmedi'])
+    expect(secenekler('Tür')).toEqual(['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün', 'Ortak geliştirme'])
+    expect(secenekler('Sorumlu')).toEqual(['Barbaros Çelik', 'Kişi A0', 'Kişi A1', 'Kişi A2', 'Kişi A3', 'Kişi F0', 'Kişi F1', 'Kişi F2', 'Kişi N0', 'Kişi N1'])
+  })
+})
+
+describe('seçilen projenin özeti (F2-27)', () => {
+  const satiraTikla = async (ad: string): Promise<void> => {
+    fireEvent.mouseDown(screen.getByText(ad))
+    await act(async () => undefined)
+  }
+  const panel = (): HTMLElement | null => screen.queryByRole('region', { name: 'Seçilen proje' })
+  const blok = (ad: string): string[] => [...within(panel()!).getByRole('region', { name: ad }).querySelectorAll('dl > div, :scope > div')].map((d) => d.textContent!)
+
+  it('Bitti: satır seçilince üç blok ana süreçten gelen bilgilerle; kart düğmesi görünür ama kapalı', async () => {
+    await ac()
+    expect(panel()).toBeNull()
+    await satiraTikla('Ürün B')
+    expect(projeAyrintisi).toHaveBeenLastCalledWith('P-0002')
+    expect(within(panel()!).getByRole('heading', { level: 2 }).textContent).toBe('Ürün B')
+    expect(panel()!.textContent).toContain('Genel %10 · PM %13')
+    expect(blok('Genel bilgiler')).toEqual(['Etkin maddeRupatadin fumarat, Montelukast sodyum', 'Doz / form10 mg film tablet', 'Başlangıç10.09.2025', 'Hedef bitiş—', 'Öncelik grubuBelirlenmedi'])
+    expect(blok('Milestone fazları')).toEqual(['1 · Hazırlık / Tedarik✔ 4/4', '4 · Klinik çalışmalar2/3', '5 · Ruhsat—'])
+    expect(blok('Sıradaki adımlar')).toEqual(['CTD hazırlanmasıPlanlanan bitiş 14.12.2026', 'Bakanlık başvurusuPlanlanan bitiş —'])
+    expect(within(panel()!).getByRole('button', { name: /Proje kartını aç/ }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('Başka proje seçilince geç gelen eski yanıt kullanılmıyor; liste değişince yeniden alınıyor; okunamazsa uyarı', async () => {
+    let eskiYanit: (a: ArayuzProjeAyrintisi) => void = () => undefined
+    projeAyrintisi.mockImplementationOnce(() => new Promise((r) => (eskiYanit = r)))
+    await ac()
+    await satiraTikla('Ürün B')
+    await satiraTikla('Ürün C')
+    await act(async () => eskiYanit({ ...(AYRINTI as object), doz: 'ESKİ' } as ArayuzProjeAyrintisi))
+    expect(panel()!.textContent).not.toContain('ESKİ')
+    const once = projeAyrintisi.mock.calls.length
+    projeAyrintisi.mockResolvedValue({ hata: 'ENOENT' })
+    ozetler = [...YIRMI]
+    await act(async () => ozetlerDegisti())
+    expect(projeAyrintisi).toHaveBeenCalledTimes(once + 1)
+    expect(within(panel()!).getByRole('alert').textContent).toContain('okunamadı')
   })
 })

@@ -42,6 +42,50 @@ export interface MilestoneHesabi {
 const enGec = (tarihler: (string | null | undefined)[]): string | null =>
   tarihler.filter((t): t is string => typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t)).reduce<string | null>((a, t) => (a === null || t > a ? t : a), null)
 
+// PM ilerlemesinin sayıları: Uygulanamaz olmayan bütün adımlar uygulanabilirdir.
+const adimSayilari = (adimlar: MilestoneAdimHesabi[]): { tamamlanan: number; uygulanabilir: number } => ({
+  tamamlanan: adimlar.filter((a) => a.durum === 'Tamamlandı').length,
+  uygulanabilir: adimlar.filter((a) => a.durum !== 'Uygulanamaz').length
+})
+
+export interface SiradakiAdim {
+  no: number
+  ad: string
+  planlananBitis: string | null
+  gecikmeli: boolean
+}
+
+// Tamamlanmamış uygulanabilir adımlar, sıradaki adım kuralının sırasıyla (ilki "sıradaki adım"dır).
+export function siradakiAdimlar(adimlar: MilestoneAdimHesabi[]): SiradakiAdim[] {
+  return adimlar
+    .filter((a) => a.durum === 'Başlamadı' || a.durum === 'Devam ediyor')
+    .sort((a, b) => {
+      if (a.planlananBitis !== b.planlananBitis) {
+        if (a.planlananBitis === null) return 1
+        if (b.planlananBitis === null) return -1
+        return a.planlananBitis < b.planlananBitis ? -1 : 1
+      }
+      return a.no - b.no
+    })
+    .map(({ no, ad, planlananBitis, gecikmeli }) => ({ no, ad, planlananBitis, gecikmeli }))
+}
+
+export interface FazIlerlemesi {
+  no: number
+  ad: string
+  tamamlanan: number
+  uygulanabilir: number
+  yuzde: number | null // uygulanabilir adım yoksa null ("—")
+}
+
+// F2-27: Faz başına PM ilerlemesi (sayılar bütün projedekiyle aynı kuralla).
+export function fazIlerlemeleri(tanim: MilestoneTanimi, hesap: Pick<MilestoneHesabi, 'adimlar'>): FazIlerlemesi[] {
+  return tanim.fazlar.map(({ no, ad }) => {
+    const { tamamlanan, uygulanabilir } = adimSayilari(hesap.adimlar.filter((a) => a.faz === no))
+    return { no, ad, tamamlanan, uygulanabilir, yuzde: oranVeYuzde(tamamlanan, uygulanabilir).yuzde }
+  })
+}
+
 // bugun: "YYYY-AA-GG" (gecikme denetimi için).
 export function milestoneHesabi(tanim: MilestoneTanimi, gorevVerisi: Partial<ProjeGorevleriVerisi> | null | undefined, bugun: string): MilestoneHesabi {
   const gorevler = (gorevVerisi?.gorevler ?? {}) as Record<string, ProjeGorevi>
@@ -62,19 +106,8 @@ export function milestoneHesabi(tanim: MilestoneTanimi, gorevVerisi: Partial<Pro
     return { ...ortak, durum: basladi ? 'Devam ediyor' : 'Başlamadı', tamamlanmaTarihi: null, planlananBitis, gecikmeli: planlananBitis !== null && planlananBitis < bugun }
   })
 
-  const uygulanabilir = adimlar.filter((a) => a.durum !== 'Uygulanamaz').length
-  const tamamlanan = adimlar.filter((a) => a.durum === 'Tamamlandı').length
-  const bekleyen = adimlar
-    .filter((a) => a.durum === 'Başlamadı' || a.durum === 'Devam ediyor')
-    .sort((a, b) => {
-      if (a.planlananBitis !== b.planlananBitis) {
-        if (a.planlananBitis === null) return 1
-        if (b.planlananBitis === null) return -1
-        return a.planlananBitis < b.planlananBitis ? -1 : 1
-      }
-      return a.no - b.no
-    })
-  const sira = bekleyen[0]
+  const { tamamlanan, uygulanabilir } = adimSayilari(adimlar)
+  const sira = siradakiAdimlar(adimlar)[0]
   return {
     adimlar,
     tamamlanan,
