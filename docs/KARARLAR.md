@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 14:46 (Mimar, DEN-115 sapması; Barbaros onayladı)
+
+- F2-P9 beşinci RET (Ret 5). F2-24: Bir değişikliğin veri kaydı ile geçmiş kaydı tek birimdir; kapanışta birlikte `bekleyen\` klasörüne yazılır ve birlikte gönderilir. Kapanış başlayınca ekran düzenlemeye kapanır ve "Kaydediliyor…" gösterilir; kapanış sırasında yeni değişiklik alınmaz (DEN-115'in 2. bulgusu ve benzerleri kökten kapanır; S2'den taviz yok). Bitti koşuluna geçmişin tam bir kez durduğu test eklendi.
+- Sonraki denetim 14:35 kuralına göre yalnızca bu düzeltmeleri ve önceki bulguları kapsar.
+
 ## 22.12.2026 14:35 (Barbaros; Mimar uyguladı)
 
 - Denetleme süresini kısaltma (Barbaros: denetimler yarım saati aşıyor): (1) İkinci ve sonraki denetimler yalnızca düzeltme commit'lerini ve önceki raporun bulgularını kapsar; değişmeyen kısım yeniden incelenmez, yeni deneme kurulmaz. (2) Kritik veri adımlarında Denetleme ajanı önce kodlama ajanının altı durum testlerine (D13) bakar; kendi ek denemelerine bir denetimde en fazla yaklaşık 15 dakika ayırır ve bütün bulguları tek raporda toplar. Bedeli: çok nadir bir açığın gözden kaçma olasılığı biraz artar. Yazıldığı yerler: `ajanlar/denetleme.md` "Oturumun başında" 3 ve 5, `docs/DENETIM.md` D13.
