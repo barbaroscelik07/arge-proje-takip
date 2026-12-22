@@ -13,7 +13,6 @@ function dinle(kanal: string, dinleyici: () => void): () => void {
 const kopru: ArgeKopru = {
   baglantiDurumu: () => ipcRenderer.invoke(K.baglantiDurumu),
   projeOku: (kimlik) => ipcRenderer.invoke(K.projeOku, kimlik),
-  kaydet: (istek) => ipcRenderer.invoke(K.kaydet, istek),
   yeniProje: () => ipcRenderer.invoke(K.yeniProje),
   ozetler: () => ipcRenderer.invoke(K.ozetler),
   projeAcildi: (kimlik) => ipcRenderer.invoke(K.projeAcildi, kimlik),

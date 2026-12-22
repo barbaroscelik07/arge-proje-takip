@@ -5,14 +5,14 @@ import type { BaglantiDurumu } from './baglantiAyari'
 import { OzetOkuyucu, yerelOzetListesi } from './ozetOkuyucu'
 import { OtomatikKayit } from './otomatikKayit'
 import { ProgramDurumuIzleyici } from './programDurumu'
-import { baglantisizIsleyiciler, izlenenKayit, kanallariKaydet, kapanistaSurenleriBeklet, veriIsleyicileri, type IpcKaydi, type Isleyici, type VeriOrtami } from './veriIsleyicileri'
+import { baglantisizIsleyiciler, izlenenKayit, kanallariKaydet, kapanisiBaslat, kapanistaSurenleriDevral, surenIsleriBekle, veriIsleyicileri, type IpcKaydi, type Isleyici, type VeriOrtami } from './veriIsleyicileri'
 
 // F2-22: Köprü işlevleri program açılırken hemen kaydedilir; bağlantı ayarının hazırlanması (ağ klasörünün denetimi)
 // beklenmez (TASARIM.md "Genel bakış ekranının okuma yöntemi" 1). Yerel özet listesi ağdan ve bağlantı ayarından
 // bağımsızdır, hemen döner. Ağ yoluna gereken işlevler bağlantı hazır olunca çalışır (o zamana kadar bekler).
 
 // Bağlantı hazır olunca çalışan işlevler.
-const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'kaydet', 'yeniProje', 'projeAcildi', 'programDurumu', 'degisiklik', 'cakismalar', 'cakismaYanitla']
+const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'programDurumu', 'degisiklik', 'cakismalar', 'cakismaYanitla']
 
 export interface Kurulum {
   okuyucu: OzetOkuyucu | null // ağ yolu varsa özet okuyucusu (başlatılmamış)
@@ -21,21 +21,43 @@ export interface Kurulum {
   ortam?: VeriOrtami | null // F2-24 (MIM-54): merkezi yazma işlevinin ortamı (ağ yolu yoksa null)
 }
 
-// F2-24: Program kapanırken bekleyen değişiklikler bekleyen\ klasörüne, sonra bellekteki kayıtlar da klasöre yazılır.
-// En fazla KAPANIS_SURESI_MS beklenir (ör. bağlantı ayarı hiç hazırlanamadıysa kapanış takılmaz). Kapanış başlayınca
-// ekran düzenlemeye kapanır ve "Kaydediliyor…" gösterilir; yeni değişiklik alınmaz (MIM-53).
+// F2-24 (MIM-55; KARARLAR.md 22.12.2026 16:47): Program kapanırken kapanış üç adımda ve hep bu sırayla yürür:
+// (1) dur: ekran düzenlemeye kapanır ve "Kaydediliyor…" gösterilir (MIM-53); tek kapanış işareti konur, yeni yazma
+//     isteği ve yeni iş alınmaz; otomatik kaydın zamanlayıcıları durur.
+// (2) bekle: süren bütün işler (ağa yazma, geçmiş, özet, bakım denetimi ve gönderim, çakışma birleştirmesi) biter; en
+//     fazla sure (15 sn).
+// (3) bir kez yaz: bekleme süresi dolduysa süren yazmaların saklanmamış kısımları, sonra otomatik kaydın kalan
+//     değişiklikleri sırayla bekleyen\ klasörüne, sonra bellekteki kayıtlar klasöre yazılır. Bu adım yalnızca yerel diske
+//     yazar; yerel disk takılırsa diye o da en fazla yazmaSuresi (15 sn) beklenir.
+// Bağlantı ayarı hiç hazırlanamadıysa en fazla sure beklenir, kapanış takılmaz.
 export const KAPANIS_SURESI_MS = 15_000
-export async function kapanistaKaydet(kurulum: Promise<Kurulum>, yerelKok: string, sure = KAPANIS_SURESI_MS): Promise<void> {
-  const is = (async () => {
-    const { otomatik, izleyici, ortam } = await kurulum
-    izleyici.kapanisBasladi()
-    if (ortam != null) await kapanistaSurenleriBeklet(ortam) // yazma kilidi; süren yazmalar (bütün yollar) bekletilir
-    await otomatik?.kapat()
-    await bellektekileriKlasoreYaz(join(yerelKok, 'bekleyen'))
-  })()
+const enFazla = async <T>(is: Promise<T>, sure: number, yedek: T): Promise<T> => {
   let z: ReturnType<typeof setTimeout> | undefined
-  await Promise.race([is.catch(() => undefined), new Promise<void>((r) => (z = setTimeout(r, sure)))])
+  const r = await Promise.race([is.catch(() => yedek), new Promise<T>((c) => (z = setTimeout(() => c(yedek), sure)))])
   clearTimeout(z)
+  return r
+}
+export async function kapanistaKaydet(kurulum: Promise<Kurulum>, yerelKok: string, sure = KAPANIS_SURESI_MS, yazmaSuresi = KAPANIS_SURESI_MS): Promise<void> {
+  const k = await enFazla<Kurulum | null>(kurulum, sure, null)
+  if (k === null) return
+  const { otomatik, izleyici, ortam } = k
+  // (1) Dur
+  izleyici.kapanisBasladi()
+  if (ortam != null) kapanisiBaslat(ortam)
+  otomatik?.dur()
+  // (2) Bekle
+  if (ortam != null) await surenIsleriBekle(ortam, otomatik?.surenIsler() ?? Promise.resolve(), sure)
+  // (3) Bir kez yaz
+  await enFazla(
+    (async () => {
+      otomatik?.yazmayaBasla() // devralmayla aynı anda: yazılacaklar belirlenir
+      if (ortam != null) await kapanistaSurenleriDevral(ortam)
+      await otomatik?.kapat()
+      await bellektekileriKlasoreYaz(join(yerelKok, 'bekleyen'))
+    })(),
+    yazmaSuresi,
+    undefined
+  )
 }
 
 // F2-23a: Açılışta bekleyen\ klasöründeki 0 baytlık dosyalar silinir (ağa ve bağlantı ayarına bağlı değildir).

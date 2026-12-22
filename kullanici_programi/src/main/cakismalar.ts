@@ -22,7 +22,7 @@ import {
   type SecilmeyenDeger
 } from '@arge/veri'
 import type { CakismaSorusu, CakismaYaniti, CakismaYanitSonucu } from '../kopru'
-import { bekleyenKlasoru, kapanisBasladi, merkeziYaz, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
+import { bekleyenKlasoru, kapanisBasladi, merkeziYaz, yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 import { yazilanKayitlar } from './yazilanKayitlar'
 
 // F2-25: Çakışma sorusu (TASARIM.md "Kilitsiz kayıt yöntemi" 5, "Çakışma sorusunun etiketleri"; BT-029).
@@ -107,8 +107,13 @@ async function bekleyenKaydiVar(o: VeriOrtami, kimlik: string, bolum: string): P
 
 const klasorler = (o: VeriOrtami, kimlik: string): { ag: string; yerel: string } => ({ ag: join(o.agYolu, 'projeler', kimlik), yerel: join(yerelKopyaKlasoru(o), 'projeler', kimlik) })
 
+// Kapanış başladıysa soru dönmez, birleştirme yapılmaz; süren iş kapanışta beklenir (MIM-55).
 export async function cakismalariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSorusu[]> {
-  if (typeof kimlik !== 'string' || projeNumarasi(kimlik) === null || kapanisBasladi(o)) return []
+  if (typeof kimlik !== 'string' || projeNumarasi(kimlik) === null) return []
+  return (await yazmaIsi(o, () => sorulariGetir(o, kimlik))) ?? []
+}
+
+async function sorulariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSorusu[]> {
   const { ag, yerel } = klasorler(o, kimlik)
   let adlar: string[]
   try {
@@ -121,7 +126,7 @@ export async function cakismalariGetir(o: VeriOrtami, kimlik: string): Promise<C
   const sorular: CakismaSorusu[] = []
   for (const bolum of bolumAdlari(adlar)) {
     try {
-      if (kapanisBasladi(o)) return sorular // kapanış başladı: yazılmaz
+      if (kapanisBasladi(o)) return sorular // kapanış başladı: sonraki bölümler yazılmaz (iş erken biter)
       if (await bekleyenKaydiVar(o, kimlik, bolum)) continue
       if (GECMIS_BOLUMU.test(bolum)) {
         await gecmisBolumunuBirlestir(ag, bolum, ayar())
@@ -161,7 +166,10 @@ export async function cakismaYanitla(o: VeriOrtami, y: CakismaYaniti): Promise<C
   if (typeof y?.kimlik !== 'string' || projeNumarasi(y.kimlik) === null) return { durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' }
   if (!(PROJE_BOLUMLERI as readonly string[]).includes(y.bolum)) return { durum: 'geçersiz istek', hata: 'GECERSIZ_BOLUM' }
   if (typeof y.secimler !== 'object' || y.secimler === null || Object.values(y.secimler).some((v) => v !== 'esas' && v !== 'dal')) return { durum: 'geçersiz istek', hata: 'GECERSIZ_SECIM' }
-  if (kapanisBasladi(o)) return { durum: 'geçersiz istek', hata: 'KAPANIS' } // kapanış kilidi (MIM-54)
+  return (await yazmaIsi(o, () => yanitiYaz(o, y))) ?? { durum: 'geçersiz istek', hata: 'KAPANIS' } // kapanış işareti (MIM-55)
+}
+
+async function yanitiYaz(o: VeriOrtami, y: CakismaYaniti): Promise<CakismaYanitSonucu> {
   const { ag, yerel } = klasorler(o, y.kimlik)
   try {
     const s = await bolumuYereldenOku(ag, yerel, y.bolum)

@@ -9,10 +9,10 @@ import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/prog
 import { izlenenKayit, kapanisBasladi, sonKayitlariUnut, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import type { CakismaSorusu, KaydetIstegi, KaydetSonucu } from '../../../kullanici_programi/src/kopru'
 
-// F2-24, F2-25 (MIM-54; DENETIM D13): Ağa ya da bekleyen\ klasörüne yazan yollar merkezi yazma işlevinden geçer. Bu
-// dosya, otomatik kayıt dışındaki yolları (doğrudan kaydetme, çakışma yanıtı, sorusuz birleştirme, yeni proje) altı
-// durum ve kapanış kilidi için dener; otomatik kayıt: otomatikKayit.test.ts, kapanisYavasAg.test.ts,
-// kapanisTaramasi.test.ts. Dosya işlemleri yol kalıplarına göre geciktirilir ya da hata verir ("sonra": işlem yapılır,
+// F2-24, F2-25 (MIM-54, MIM-55; DENETIM D13): Ağa ya da bekleyen\ klasörüne yazan yollar merkezi yazma işlevinden
+// geçer. Bu dosya, otomatik kaydın kaydetme işlevini (doğrudan çağrı; köprüde doğrudan kaydetme yolu yok) ve otomatik
+// kayıt dışındaki yolları (çakışma yanıtı, sorusuz birleştirme, yeni proje) altı durum ve kapanış işareti için dener;
+// otomatik kayıt: otomatikKayit.test.ts, kapanisYavasAg.test.ts, kapanisTaramasi.test.ts. Dosya işlemleri yol kalıplarına göre geciktirilir ya da hata verir ("sonra": işlem yapılır,
 // yanıt geç gelir). Programın kesilmesi, kapanış biter bitmez klasörlerin kopyası alınarak taklit edilir.
 
 const { kurallar } = vi.hoisted(() => ({ kurallar: [] as { kalip: RegExp; ms: number; sonra?: boolean; hata?: string }[] }))
@@ -78,7 +78,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
   }
 
   const istek = (dayanak: string | null, veri: unknown, onceki?: unknown): KaydetIstegi => ({ kimlik: 'P-0001', bolum: 'tedarik', dayanak, veri, ...(onceki === undefined ? {} : { onceki }) })
-  const kaydet = (o: VeriOrtami, i: KaydetIstegi): Promise<KaydetSonucu> => veriIsleyicileri(o).kaydet!(i) as Promise<KaydetSonucu> // köprüdeki doğrudan kaydetme
+  const kaydet = (o: VeriOrtami, i: KaydetIstegi): Promise<KaydetSonucu> => izlenenKayit(o).kaydet(i) // otomatik kaydın kaydetme işlevi (doğrudan çağrı)
 
   // Kapanış: kapanistaKaydet; olum ise kapanış biter bitmez program kesilir (klasörlerin kopyası). Yeniden açılan
   // programın ortamını döndürür (bekleyenler gönderilmiş).
@@ -130,8 +130,8 @@ describe('yazma yolları (MIM-54, D13)', () => {
     kayitYaz(join(p.ortam.agYolu, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n: dayanak.length + 1, dayanak, tarih: '2026-12-22T10:00:00.000Z', veri: { acik }, degisenAlanlar: [] } satisfies Kayit)
   const agDosyalari = (p: Proje): string[] => readdirSync(p.ortam.agYolu, { recursive: true }).map(String).sort()
 
-  // ─── Doğrudan kaydetme ────────────────────────────────────────────────────────────────────────────────────────
-  describe('doğrudan kaydetme (köprü kaydet)', () => {
+  // ─── Otomatik kaydın kaydetme işlevi ────────────────────────────────────────────────────────────────────────────────────────
+  describe('otomatik kaydın kaydetme işlevi (doğrudan çağrı)', () => {
     for (const olum of [true, false]) {
       for (const kapanisAni of [5, 30, 60, 110]) {
         it(`(1)(2) kapanış kaydın ${kapanisAni} ms sonrasında; program ${olum ? 'kesiliyor' : 'kapanıyor'} → değer duruyor, ikinci dal yok, geçmiş tam bir kez`, async () => {
@@ -182,7 +182,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
       expect(await gecmisDurumu(p.ortam, [p.esas])).toMatchObject(TAM)
     })
 
-    it('(5) bakım açıkken: "bakım modu", hiçbir yere yazılmıyor (doğrudan kaydetme beklemez; ekran o sırada salt okunur)', async () => {
+    it('(5) bakım açıkken: "bakım modu", hiçbir yere yazılmıyor (otomatik kayıt değişikliği tutar ve yeniden dener: otomatikKayit.test.ts MIM-48; kapanış: kapanisTaramasi.test.ts MIM-55)', async () => {
       const p = await proje()
       await bakimAc(p, true)
       const once = agDosyalari(p)
@@ -208,7 +208,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
       expect(sorular.map((q) => q.alanlar.map((a) => a.alan))).toEqual([['a']])
     })
 
-    it('kapanış kilidi: kapanış başladıktan sonra doğrudan kaydetme kabul edilmiyor, hiçbir şey yazılmıyor', async () => {
+    it('kapanış işareti: kapanış başladıktan sonra kaydetme kabul edilmiyor, hiçbir şey yazılmıyor', async () => {
       const p = await proje()
       await kapanistaKaydet(Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(p.ortam, 'hazır'), otomatik: null, ortam: p.ortam } satisfies Kurulum), p.ortam.yerelKok)
       expect(kapanisBasladi(p.ortam)).toBe(true)
@@ -249,7 +249,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
       }
     }
 
-    it('(1) yanıt merkezi işleve girmeden kapanış başladı: hiçbir şey yazılmıyor, soru yeniden soruluyor', async () => {
+    it('(1) kapanış yanıttan önce başladı: yanıt kabul edilmiyor, hiçbir şey yazılmıyor, soru yeniden soruluyor', async () => {
       const { p, q } = await cakisma()
       const once = agDosyalari(p)
       await kapanistaKaydet(Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(p.ortam, 'hazır'), otomatik: null, ortam: p.ortam } satisfies Kurulum), p.ortam.yerelKok)
@@ -392,17 +392,34 @@ describe('yazma yolları (MIM-54, D13)', () => {
 
   // ─── Yeni proje ──────────────────────────────────────────────────────────────────────────────────────────────
   describe('yeni proje', () => {
-    it('(1)(2) yeni proje oluşturulurken program kesiliyor: yarım proje okunabiliyor, eksik bölüme kayıt yazılabiliyor, numarası yeniden verilmiyor', async () => {
+    it('(1) yeni proje oluşturulurken program kesiliyor (kapanış yok): yarım proje okunabiliyor, eksik bölüme kayıt yazılabiliyor, numarası yeniden verilmiyor', async () => {
       const p = await proje()
       kurallar.push({ kalip: new RegExp(`^${kacis(p.kok)}${AYIRAC}ag${AYIRAC}projeler${AYIRAC}P-0002${AYIRAC}`), ms: 40 })
       const suren = yeniProje(p.ortam)
       await bekle(150) // birkaç bölüm yazıldı
-      const o = await kapan(p, true, suren)
+      const kopya = join(tmp, `kopya${++no}`) // program burada kesildi
+      cpSync(p.kok, kopya, { recursive: true })
+      kurallar.length = 0
+      await suren.catch(() => undefined)
+      sonKayitlariUnut() // program yeniden açıldı
+      const o: VeriOrtami = { ...p.ortam, agYolu: join(kopya, 'ag'), yerelKok: join(kopya, 'A') }
       const yarim = readdirSync(join(o.agYolu, 'projeler', 'P-0002')).filter((d) => d.endsWith('.dat'))
       expect(yarim.length).toBeLessThan(9)
       const okunan = (await veriIsleyicileri(o).projeOku!('P-0002')) as { hata?: string; bolumler: Record<string, unknown> }
       expect(okunan.hata).toBeUndefined()
       expect((await kaydet(o, { kimlik: 'P-0002', bolum: 'gorevler', dayanak: okunan.bolumler.gorevler === undefined ? null : (okunan.bolumler.gorevler as { esas: { ad: string } }).esas.ad, veri: { x: 1 } })).durum).toBe('yazıldı')
+      expect(await yeniProje(o)).toMatchObject({ durum: 'oluşturuldu', kimlik: 'P-0003' })
+    }, 30_000)
+
+    it('(2) kapanış, yeni proje oluşturulurken başlıyor (MIM-55): kapanış oluşturmanın bitmesini bekliyor; proje tam, özeti var', async () => {
+      const p = await proje()
+      kurallar.push({ kalip: new RegExp(`^${kacis(p.kok)}${AYIRAC}ag${AYIRAC}projeler${AYIRAC}P-0002${AYIRAC}`), ms: 40 })
+      const suren = yeniProje(p.ortam)
+      await bekle(150) // birkaç bölüm yazıldı
+      const o = await kapan(p, true, suren) // kapanış biter bitmez program kesiliyor
+      expect(await suren).toMatchObject({ durum: 'oluşturuldu', kimlik: 'P-0002' })
+      expect(readdirSync(join(o.agYolu, 'projeler', 'P-0002')).filter((d) => d.endsWith('.dat'))).toHaveLength(9)
+      expect(readdirSync(join(o.agYolu, 'ozetler')).some((d) => d.startsWith('P-0002_'))).toBe(true)
       expect(await yeniProje(o)).toMatchObject({ durum: 'oluşturuldu', kimlik: 'P-0003' })
     }, 30_000)
 

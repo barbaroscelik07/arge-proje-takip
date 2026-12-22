@@ -13,7 +13,6 @@ export type ArayuzBaglantiDurumu = 'hazır' | 'ulaşılamıyor' | 'yol girilmedi
 export const KOPRU_KANALLARI = {
   baglantiDurumu: BAGLANTI_DURUMU_KANALI,
   projeOku: 'arge:proje-oku',
-  kaydet: 'arge:kaydet',
   yeniProje: 'arge:yeni-proje',
   ozetler: 'arge:ozetler', // F2-22
   projeAcildi: 'arge:proje-acildi', // F2-22
@@ -65,7 +64,7 @@ export interface ArayuzProje {
   hata?: string // proje hiç okunamadı (hata kodu)
 }
 
-// F2-21: Kaydetme isteği. dayanak: arayüzün düzenlediği kaydın adı (yeni bölümde null). Kayıt numarası, tarih, şema ve
+// F2-21: Kaydetme isteği (ana süreçte; köprüde doğrudan kaydetme yoktur, ekran degisiklik kullanır: MIM-55). dayanak: arayüzün düzenlediği kaydın adı (yeni bölümde null). Kayıt numarası, tarih, şema ve
 // değişen alanlar ana süreçte üretilir.
 export interface KaydetIstegi {
   kimlik: string // proje (P-0001)
@@ -74,7 +73,7 @@ export interface KaydetIstegi {
   veri: unknown
   // F2-24 (MIM-50; KARARLAR.md 22.12.2026 12:35): bölümün, değişiklikten hemen önce ekranda gösterilen verisi. Program
   // değişikliği (fark) buna göre hesaplar: kullanıcının değiştirmediği alanlara dokunulmaz, eski değere dönüş de bir
-  // değişikliktir. Verilmezse dayanak kaydın verisi kullanılır (doğrudan kaydet).
+  // değişikliktir. Verilmezse dayanak kaydın verisi kullanılır.
   onceki?: unknown
 }
 
@@ -135,7 +134,6 @@ export type ArayuzYeniProjeSonucu = YeniProjeSonucu | { durum: 'geçersiz istek'
 export interface ArgeKopru {
   baglantiDurumu: () => Promise<ArayuzBaglantiDurumu>
   projeOku: (kimlik: string) => Promise<ArayuzProje>
-  kaydet: (istek: KaydetIstegi) => Promise<KaydetSonucu>
   yeniProje: () => Promise<ArayuzYeniProjeSonucu>
   ozetler: () => Promise<OzetSatiri[]> // F2-22: yerel kopyadaki özetler (hemen)
   projeAcildi: (kimlik: string) => Promise<void> // F2-22: açılan projenin özeti hemen denetlenir

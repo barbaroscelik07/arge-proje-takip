@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bekleyenleriListele, bellektekiBekleyenler, bolumuOku, kayitYaz, kayitYazVeyaBeklet, klasorYapisiniKur, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
-import type { ProgramDurumu } from '../../../kullanici_programi/src/kopru'
+import type { KaydetIstegi, ProgramDurumu } from '../../../kullanici_programi/src/kopru'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
-import { veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { izlenenKayit, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { kopruyuKur } from '../../../kullanici_programi/src/main/kurulum'
 import { BAGLANTI_UYARILARI } from '../../../kullanici_programi/src/renderer/src/BaglantiUyarisi'
 import { KAYDEDILIYOR, KAYDEDILMEYI_BEKLIYOR, KayitDurumu } from '../../../kullanici_programi/src/renderer/src/KayitDurumu'
@@ -72,7 +72,7 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
   afterEach(() => rmSync(tmp, { recursive: true, force: true }))
 
   const projeOku = () => isleyiciler.projeOku!('P-0001') as Promise<{ bolumler: Record<string, { esas: { ad: string } | null }> }>
-  const kaydet = (istek: unknown) => isleyiciler.kaydet!(istek) as Promise<{ durum: string }>
+  const kaydet = (istek: unknown) => izlenenKayit(ortam, izleyici).kaydet(istek as KaydetIstegi) as Promise<{ durum: string }> // otomatik kaydın kaydetme işlevi
   const durum = async () => (await isleyiciler.programDurumu!()) as ProgramDurumu
 
   it('Sorun yoksa uyarı yok', async () => {

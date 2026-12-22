@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bekleyenleriListele, bolumuOku, cakismalariBul, gecmisiOku, klasorYapisiniKur } from '@arge/veri'
+import { BAKIM_BOLUMU, bekleyenleriListele, bolumuOku, cakismalariBul, gecmisiOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU } from '@arge/veri'
 import { kapanistaKaydet, type Kurulum } from '../../../kullanici_programi/src/main/kurulum'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
@@ -64,6 +64,8 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     kapanisAni?: number // ilk değişiklikten kaç ms sonra ikinci değişiklik ve kapanış (verilmezse: dosya ağa ulaşınca)
     yerelMs?: number // kapanıştaki yerel bekleyen yazmalarının her biri
     olum: boolean // kapanış biter bitmez program kesiliyor (klasörlerin o anki kopyası)
+    bakimMs?: number // MIM-55: bakım açık; bakım denetiminin yanıtı bu kadar geç gelir (program yeniden açılınca bakım kapanır)
+    sure?: number // kapanışın bekleme adımının süresi (varsayılan 5 sn; yazma adımının süresi 15 sn)
   }
 
   // Bir deneme; programın yeniden açıldıktan sonraki son durumunu döndürür.
@@ -91,6 +93,8 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     const e = (await kayit.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e0, veri: d.onceki })) as { ad: string }
     const oto = new OtomatikKayit({ ...kayit, gecikme: 5, yenidenDeneme: 60_000 })
     const k = kacis(kok)
+    const bakim = d.bakimMs === undefined ? null : await bakimYaz(ag, true, [])
+    if (d.bakimMs !== undefined) kurallar.push({ kalip: new RegExp(`^${k}.*ag.*sistem`), ms: d.bakimMs, sonra: true }) // bakım yanıtı geç
     kurallar.push({ kalip: new RegExp(`^${k}.*ag.*tedarik_r\\d+_`), ms: d.yanitMs, sonra: true }) // veri kaydının yanıtı geç
     kurallar.push({ kalip: new RegExp(`^${k}.*(gecmis_|ozetler)`), ms: d.gecmisMs ?? 60, sonra: d.gecmisYanitGec }) // geçmiş ve özet işleri yavaş
     if (d.yerelMs !== undefined) kurallar.push({ kalip: new RegExp(`^${k}.*yerel.*bekleyen_\\d`), ms: d.yerelMs })
@@ -101,7 +105,7 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     else for (let i = 0; i < 300 && agdakiler() === once; i++) await bekle(2) // ara değerin dosyası ağa ulaştı
     if (d.son !== undefined) oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: d.ara, veri: d.son })
     const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto, ortam } satisfies Kurulum)
-    await kapanistaKaydet(kurulum, ortam.yerelKok, 5_000)
+    await kapanistaKaydet(kurulum, ortam.yerelKok, d.sure ?? 5_000)
     let yeniden: VeriOrtami = ortam
     if (d.olum) {
       const kopya = join(tmp, `d${no}_kopya`) // program burada kesildi
@@ -110,6 +114,12 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     } else {
       for (let i = 0; i < 400 && oto.bekleyenDegisiklikVar(); i++) await bekle(10)
       await bekle(d.yanitMs + 300) // süren geçmiş, özet ve sıra işleri bitsin
+    }
+    if (bakim !== null) {
+      kurallar.length = 0
+      const yeni = readdirSync(join(yeniden.agYolu, 'projeler', 'P-0001')).filter((a) => a.startsWith('tedarik_r')).length
+      expect(yeni).toBe(once) // bakım sürerken ağa veri kaydı yazılmadı
+      await bakimYaz(yeniden.agYolu, false, [bakim]) // bakım bitti
     }
     sonKayitlariUnut() // program yeniden açıldı
     await new ProgramDurumuIzleyici(yeniden, 'hazır').denetle()
@@ -135,6 +145,9 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
       beklenenGecmis: beklenen.length
     }
   }
+
+  const bakimYaz = (ag: string, acik: boolean, dayanak: string[]): Promise<string> =>
+    kayitYaz(join(ag, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n: dayanak.length + 1, dayanak, tarih: '2026-12-22T10:00:00.000Z', veri: { acik }, degisenAlanlar: [] })
 
   const A = { a: 'A0' }
   const bos = { a: 'A0', satirSirasi: [], satirlar: {} }
@@ -192,6 +205,55 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     }
     expect(sonuclar).toEqual([])
   }, 300_000)
+
+  // MIM-55 (DEN-117 2. bulgu): Bakım açık; A0 → A1 kaydı sürerken (bakım denetiminin yanıtı bekleniyor) A0'a dönülüp
+  // program kapanıyor ve "bakım" yanıtı kapanış sırasında geliyor. Bekleme süresi uzunsa yanıt bekleme adımında,
+  // kısaysa (15 ms) yazma adımında gelir. Yerel yazmalar ayrıca geciktirilir.
+  it('MIM-55 · Bitti: bakım açıkken A0 → A1 kaydı sürerken A0\'a dönülüp program kapanıyor, "bakım" yanıtı kapanış sırasında geliyor → A0 kalıyor; satır ekle → sil için de aynısı; bakım sürerken ağa veri kaydı yazılmıyor', async () => {
+    const sonuclar: string[] = []
+    let no = 300
+    for (const o of [ORNEKLER[0], ORNEKLER[1]]) {
+      for (const sure of [5_000, 15]) {
+        for (const [bakimMs, kapanisAni, yerelMs] of [
+          [40, 10, undefined],
+          [40, 25, 5],
+          [80, 30, 30],
+          [120, 60, 5],
+          [120, 100, 30]
+        ] as const) {
+          for (const olum of [true, false]) {
+            const r = await dene({ ...o, yanitMs: 10, bakimMs, kapanisAni, yerelMs, sure, olum }, ++no)
+            if (!dogruMu(o, r)) sonuclar.push(`${o.ad} · süre ${sure} · bakım ${bakimMs} · kapanış ${kapanisAni} · yerel ${yerelMs} · ${olum ? 'kesildi' : 'kapandı'} → ${JSON.stringify(r)}`)
+          }
+        }
+      }
+    }
+    expect(sonuclar).toEqual([])
+  }, 300_000)
+
+  it('MIM-55: kapanış süren ağ kaydını, geçmişini ve özetini bekliyor (bekleme süresi içinde); sonra yazacak bir şey kalmıyor', async () => {
+    const ag = join(tmp, 'ag')
+    mkdirSync(ag)
+    await klasorYapisiniKur(ag)
+    const ortam: VeriOrtami = { agYolu: ag, yerelKok: join(tmp, 'yerel') }
+    await yeniProje(ortam)
+    const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
+    const oto = new OtomatikKayit({ ...izlenenKayit(ortam, izleyici), gecikme: 5 })
+    const p = (await veriIsleyicileri(ortam).projeOku!('P-0001')) as { bolumler: Record<string, { esas: { ad: string; veri: unknown } }> }
+    const e = p.bolumler.tedarik.esas
+    const k = kacis(tmp)
+    kurallar.push({ kalip: new RegExp(`^${k}.*ag.*(tedarik_r\\d+_|gecmis_|ozetler)`), ms: 80 }) // veri, geçmiş ve özet işleri yavaş
+    oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: e.veri, veri: { a: 'A1' } })
+    await bekle(30) // kayıt sürüyor
+    await kapanistaKaydet(Promise.resolve({ okuyucu: null, izleyici, otomatik: oto, ortam } satisfies Kurulum), ortam.yerelKok)
+    kurallar.length = 0
+    const bekleyen = join(ortam.yerelKok, 'bekleyen')
+    expect(existsSync(bekleyen) ? (await bekleyenleriListele(bekleyen)).bekleyenler : []).toEqual([]) // hepsi ağda
+    const proje = join(ag, 'projeler', 'P-0001')
+    expect((await bolumuOku(proje, 'tedarik')).esas!.kayit.veri).toEqual({ a: 'A1' })
+    expect((await gecmisiOku(proje, 2026)).filter((x) => x.alan === 'a').map((x) => x.yeni)).toEqual(['A1'])
+    expect(oto.bekleyenDegisiklikVar()).toBe(false)
+  })
 
   it('MIM-53 · Bitti: kapanış başladıktan sonra ekranda değişiklik yapılamıyor (yeni değişiklik alınmıyor, "Kaydediliyor…")', async () => {
     const ag = join(tmp, 'ag')

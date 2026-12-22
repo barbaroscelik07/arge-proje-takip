@@ -1,7 +1,7 @@
 import { agKlasoruneUlasilamiyor } from './baglantiAyari'
 import { bakimDurumu, bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
 import type { ArayuzBaglantiDurumu, ArayuzProje, ProgramDurumu } from '../kopru'
-import { bekleyenKlasoru, ozetiYenile, type VeriOrtami } from './veriIsleyicileri'
+import { bekleyenKlasoru, ozetiYenile, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 
 // F2-23: Uyarıların kaynağı olan durumları izler (Faz 2 dikkat notları). Ana süreçte tutulur; değişince arayüze
@@ -75,8 +75,14 @@ export class ProgramDurumuIzleyici {
 
   // Ağa ulaşılabilirlik, bakım durumu, bellekteki kayıtların bekleyen\ klasörüne yazılması ve gönderim. Her sonuç
   // bulunduğu anda yazılır; başlangıçtaki durum sonunda geri yazılmaz.
+  // F2-24 (MIM-55): Denetim kapanış işaretinden geçer: kapanış başladıysa başlamaz; süren denetim kapanışta beklenir.
   async denetle(): Promise<void> {
-    if (this.o === null || this.d.kaydediliyor) return // F2-24 (MIM-54): kapanışta gönderim de durur (yazma kilidi)
+    if (this.o === null) return
+    await yazmaIsi(this.o, () => this.denetimiYap())
+  }
+
+  private async denetimiYap(): Promise<void> {
+    if (this.o === null) return
     const bekleyen = bekleyenKlasoru(this.o)
     const ulasilamiyor = (await agKlasoruneUlasilamiyor(this.o.agYolu)) !== null
     this.guncelle({ baglanti: ulasilamiyor ? 'ulaşılamıyor' : 'hazır' })

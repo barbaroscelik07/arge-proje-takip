@@ -9,8 +9,9 @@ import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayi
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
 import { izlenenKayit, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
-// F2-24 (DEN-110 (3), D6): Kapanışta değişikliğin yerel klasöre yazılması ağın yanıtını beklemiyor. Ağ klasörü
-// altındaki dosya işlemleri yavaş (kapanış süresinden uzun) yanıt veren bir ağ gibi geciktirilir.
+// F2-24 (DEN-110 (3), D6; MIM-55): Kapanış süren ağ kaydını en fazla bekleme süresi kadar bekler; süre dolarsa
+// değişiklik yerel klasöre yazılır. Ağ klasörü altındaki dosya işlemleri yavaş (bekleme süresinden uzun) yanıt veren bir
+// ağ gibi geciktirilir.
 
 const { yavas } = vi.hoisted(() => ({ yavas: { kok: '', ms: 0, yalnizYazma: false, kalip: null as RegExp | null } }))
 vi.mock('node:fs/promises', async (orijinal) => {
@@ -59,7 +60,7 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
     rmSync(tmp, { recursive: true, force: true })
   })
 
-  it('ağ okumaları kapanış süresinden uzun sürerken değişiklik ve geçmişi bekleyen\\ klasöründe (süren ağ kaydı beklenmiyor)', async () => {
+  it('ağ okumaları bekleme süresinden uzun sürerken değişiklik ve geçmişi bekleyen\\ klasöründe (süren ağ kaydı en fazla bekleme süresi kadar bekleniyor)', async () => {
     const klasor = join(ortam.agYolu, 'projeler', 'P-0001')
     const kayit = izlenenKayit(ortam)
     // Başlangıç değerleri (ağ hızlıyken); yerel kopyada da var
@@ -72,7 +73,8 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
     const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto, ortam } satisfies Kurulum)
     const t0 = Date.now()
     await kapanistaKaydet(kurulum, ortam.yerelKok, KAPANIS_MS)
-    expect(Date.now() - t0).toBeLessThan(KAPANIS_MS)
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(KAPANIS_MS - 20) // bekleme süresi doldu (ağ kaydı bitmedi)
+    expect(Date.now() - t0).toBeLessThan(KAPANIS_MS + 500) // sonra yalnızca yerel yazma
     const b = (await bekleyenleriListele(join(ortam.yerelKok, 'bekleyen'))).bekleyenler
     expect(b.filter((x) => x.kayit.bolum === 'tedarik').map((x) => x.kayit)).toMatchObject([{ dayanak: [e.ad], veri: { a: 'A1' } }])
     expect(b.flatMap((x) => x.ekler ?? []).filter((x) => x.kayit.bolum === 'gecmis_2026').map((x) => (x.kayit.veri as { girisler: { alan: string; onceki: unknown; yeni: unknown }[] }).girisler.at(-1))).toMatchObject([{ alan: 'a', onceki: 'A0', yeni: 'A1' }])
@@ -93,10 +95,19 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
     oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: { a: 'A1' }, veri: { a: 'A2' } })
     const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto, ortam } satisfies Kurulum)
     await kapanistaKaydet(kurulum, ortam.yerelKok, KAPANIS_MS)
-    // Kapanışta sırayla, her biri bir öncekinin üstüne ayrı kayıt (MIM-51): önce süren A1, sonra A2
+    // Kapanışta sırayla, her biri bir öncekinin üstüne ayrı kayıt (MIM-51): A2, A1'in üstüne. Bekleme süresi dolarken
+    // A1'in veri kaydı ağa yazılmamışsa A1 de (birebir aynısı ya da kendisi) bekleyen\ klasöründe, A2'den önce; yazılmışsa
+    // A2 ağdaki A1'in üstüne.
     const tedarik = (await bekleyenleriListele(bekleyen)).bekleyenler.filter((x) => x.kayit.bolum === 'tedarik')
-    expect(tedarik.map((x) => x.kayit.veri)).toEqual([{ a: 'A1' }, { a: 'A2' }])
-    expect(tedarik[1].kayit.dayanak).toEqual([tedarik[0].ad])
+    expect(tedarik.at(-1)!.kayit.veri).toEqual({ a: 'A2' })
+    if (tedarik.length === 2) {
+      expect(tedarik[0].kayit.veri).toEqual({ a: 'A1' })
+      expect(tedarik[1].kayit.dayanak).toEqual([tedarik[0].ad])
+    } else {
+      expect(tedarik).toHaveLength(1)
+      const agdaki = (await bolumuOku(klasor, 'tedarik')).kayitlar.get(tedarik[0].kayit.dayanak[0])
+      expect(agdaki?.kayit.veri).toEqual({ a: 'A1' })
+    }
     // Süren A1 kaydı bitsin (program henüz tamamen kapanmadı)
     for (let i = 0; i < 100 && oto.bekleyenDegisiklikVar(); i++) await bekle(50)
     await bekle(SIRA_MS * 10)

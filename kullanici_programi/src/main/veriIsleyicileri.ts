@@ -352,21 +352,27 @@ export function istekHatasi(istek: KaydetIstegi): string | null {
   return null
 }
 
-// ─── Merkezi yazma işlevi (F2-24, F2-25; MIM-54; KARARLAR.md 22.12.2026 15:32) ─────────────────────────────────────
-// Ağa ya da bekleyen\ klasörüne veri kaydı yazan bütün yollar kaydı hazırlar ve merkeziYaz'a verir:
-//   otomatik kayıt (otomatikKayit.ts → kaydet), doğrudan kaydetme (köprü kaydet → kaydet), çakışma yanıtı ve sorusuz
-//   birleştirme (cakismalar.ts). Yeni proje de kilitten ve kayıttan geçer (yeniProje). Yazma kuralları yalnızca burada
-//   uygulanır; böylece bütün yollara kendiliğinden uygulanır:
+// ─── Merkezi yazma işlevi (F2-24, F2-25; MIM-54, MIM-55; KARARLAR.md 22.12.2026 15:32 ve 16:47) ─────────────────
+// Ağa ya da bekleyen\ klasörüne veri kaydı yazan bütün yollar kaydı hazırlar ve merkeziYaz'a verir: otomatik kayıt
+// (otomatikKayit.ts → kaydet), çakışma yanıtı ve sorusuz birleştirme (cakismalar.ts). Yeni proje de kapanış
+// işaretinden geçer (yeniProje). Köprüde doğrudan kaydetme yolu yoktur (MIM-55). Yazma kuralları yalnızca burada
+// uygulanır; böylece bütün yollara kendiliğinden uygulanır:
 // - Veri kaydı ile geçmiş kaydı tek birimdir (MIM-53): kayıt bekletilirse geçmiş kaydı aynı bekleyen birime (aynı
 //   dosyaya) ek olarak konur; ağa yazıldıysa geçmiş de ağa yazılır (gecmisiAgaYaz).
 // - Birebir aynısı (MIM-52): kaydın adı önceden seçilir; ağa da bekleyen\ klasörüne de bu adla yazılır.
-// - Kapanış kilidi (MIM-53, MIM-54): kapanış başlayınca hiçbir yazma isteği kabul edilmez ("geçersiz istek" / KAPANIS).
-//   Kapanış (kapanistaSurenleriBeklet) o anda süren bütün yazmaları bilir: veri kaydı henüz saklanmamışsa birebir
-//   aynısını geçmişiyle tek birim olarak, saklanmış ama geçmişi saklanmamışsa geçmişini (ağa yazılmakta idiyse birebir
-//   aynısını) bekleyen\ klasörüne yazar; ağdan bir şey okumaz, süren yazmayı beklemez. Süren yazma kapanıştan sonra
-//   geçmişini ağa yazmaz. Her değişiklik geçmişte tam bir kez durur.
-// - Bakım açıkken (kapanış dışında) ağa yazılmaz, kayıt bekletilmez ("bakım modu"; F1-22); kapanışta bakım okunmaz,
-//   kayıt yerel bekleyen\ klasörüne yazılır (KARARLAR.md 22.12.2026 12:16).
+// - Kapanış üç adımda ve hep bu sırayla yürür (MIM-55; kurulum.ts → kapanistaKaydet):
+//   (1) dur: tek kapanış işareti burada konur (kapanisiBaslat). Bütün yazma istekleri ve işler (kaydetme, çakışma
+//       soruları ve yanıtı, yeni proje, bakım denetimi ve gönderim) yazmaIsi'nden geçer; işaret konduktan sonra yeni
+//       iş başlamaz ("geçersiz istek" / KAPANIS). Otomatik kayıt da aynı işareti okur.
+//   (2) bekle: süren işler kendi akışlarıyla biter (ağa yazma, geçmiş, özet, bakım denetimi); en fazla verilen süre
+//       (surenIsleriBekle).
+//   (3) bir kez yaz: kalan değişiklikler sırayla bekleyen\ klasörüne yazılır (kapanistaSurenleriDevral, sonra otomatik
+//       kayıt). Bekleme süresi dolduysa hâlâ süren yazmaların henüz saklanmamış kısımları burada devralınır: veri kaydı
+//       saklanmamışsa birebir aynısı geçmişiyle tek birim olarak, saklanmış ama geçmişi saklanmamışsa geçmişi (ağa
+//       yazılmakta idiyse birebir aynısı) bekletilir; devralınan yazma geçmişini artık ağa yazmaz, devralmadan sonra
+//       merkezi işleve giren yazma reddedilir. Her değişiklik geçmişte tam bir kez durur.
+// - Bakım açıkken (kapanış dışında) ağa yazılmaz, kayıt bekletilmez ("bakım modu"; F1-22); kapanışın yazma adımında
+//   bakım okunmaz, kayıt yerel bekleyen\ klasörüne yazılır (KARARLAR.md 22.12.2026 12:16).
 export interface HazirKayit {
   ad: string
   kayit: Kayit
@@ -393,33 +399,66 @@ interface SurenYazma {
 }
 
 interface YazmaDurumu {
-  kapaniyor: boolean
+  kapaniyor: boolean // tek kapanış işareti (1. adım)
+  devralindi: boolean // bekleme bitti, yazma adımı başladı (3. adım)
+  isler: Set<Promise<unknown>> // kapanıştan önce başlamış işler
   surenler: Set<SurenYazma>
 }
 const yazmaDurumlari = new Map<string, YazmaDurumu>()
 function yazmaDurumu(o: VeriOrtami): YazmaDurumu {
   const k = `${o.agYolu}|${o.yerelKok}`
   let d = yazmaDurumlari.get(k)
-  if (d === undefined) yazmaDurumlari.set(k, (d = { kapaniyor: false, surenler: new Set() }))
+  if (d === undefined) yazmaDurumlari.set(k, (d = { kapaniyor: false, devralindi: false, isler: new Set(), surenler: new Set() }))
   return d
 }
 const KAPANIS: KaydetSonucu = { durum: 'geçersiz istek', hata: 'KAPANIS' }
 
-// Kapanış başladı mı (yazma kilidi).
+// Kapanış başladı mı (tek kapanış işareti).
 export const kapanisBasladi = (o: VeriOrtami): boolean => yazmaDurumu(o).kapaniyor
+
+// Kapanışın 1. adımı (dur): işaret konur; bundan sonra yeni iş başlamaz.
+export function kapanisiBaslat(o: VeriOrtami): void {
+  yazmaDurumu(o).kapaniyor = true
+}
+
+// Yazma isteğinin ya da işin kapısı: kapanış başladıysa iş başlatılmaz (null); başladıysa kapanış onu bekler.
+export function yazmaIsi<T>(o: VeriOrtami, is: () => Promise<T>): Promise<T> | null {
+  const d = yazmaDurumu(o)
+  if (d.kapaniyor) return null
+  const p = is()
+  d.isler.add(p)
+  p.then(
+    () => d.isler.delete(p),
+    () => d.isler.delete(p)
+  )
+  return p
+}
+
+// Kapanışın 2. adımı (bekle): kapanıştan önce başlamış işler (ve verilen ek işler) biter; en fazla sure ms. Hepsi
+// bittiyse true.
+export async function surenIsleriBekle(o: VeriOrtami, ek: Promise<unknown>, sure: number): Promise<boolean> {
+  const d = yazmaDurumu(o)
+  let z: ReturnType<typeof setTimeout> | undefined
+  const bitti = await Promise.race([
+    Promise.allSettled([...d.isler, ek]).then(() => true),
+    new Promise<boolean>((r) => (z = setTimeout(() => r(false), sure)))
+  ])
+  clearTimeout(z)
+  return bitti
+}
 
 export async function merkeziYaz(o: VeriOrtami, b: YazmaBirimi, ayar: { kapanis?: true; kancalar?: KayitKancalari } = {}): Promise<KaydetSonucu> {
   const d = yazmaDurumu(o)
-  if (d.kapaniyor && ayar.kapanis !== true) return KAPANIS
+  if (d.devralindi && ayar.kapanis !== true) return KAPANIS // yazma adımı başladı (bekleme süresi doldu)
   const suren: SurenYazma = { b, veriSaklandi: false, gecmisTamam: b.girisler.length === 0 }
   if (ayar.kapanis !== true) d.surenler.add(suren)
   ayar.kancalar?.hazirlandi?.({ ad: b.ad, kayit: b.kayit, girisler: b.girisler })
   try {
     const hedef = `projeler/${b.kimlik}`
-    const kapanistaDegil = (): boolean => ayar.kapanis !== true && d.kapaniyor // süren yazma: kapanış başladı
+    const devralindi = (): boolean => ayar.kapanis !== true && d.devralindi // süren yazmayı kapanış devraldı
     let gecmisEki: EkKayit | undefined
     const bekletmeEkleri = async (): Promise<EkKayit[]> => {
-      if (b.girisler.length === 0 || kapanistaDegil()) return [] // kapanış bu yazmanın geçmişini kendisi bekletir
+      if (b.girisler.length === 0 || devralindi()) return [] // kapanış bu yazmanın geçmişini kendisi bekletir
       gecmisEki = await gecmisKaydiHazirla(o, b.kimlik, b.girisler, o.simdi?.() ?? new Date())
       return [gecmisEki]
     }
@@ -448,7 +487,7 @@ export async function merkeziYaz(o: VeriOrtami, b: YazmaBirimi, ayar: { kapanis?
     if (b.yerelKopyaya === true) await yerelKopyayaEkle(join(yerelKopyaKlasoru(o), 'projeler', b.kimlik), sonuc.ad, b.kayit)
     // Veri kaydı saklandı: geçmişin bir hatası kaydı geçersiz kılmaz (kayıt ikinci kez yazılmasın diye hata fırlatılmaz).
     await gecmisiAgaYaz(o, b.kimlik, b.girisler, {
-      iptal: kapanistaDegil,
+      iptal: devralindi,
       hazirlandi: (h) => (suren.gecmisHazir = h),
       tamam: () => (suren.gecmisTamam = true)
     }).catch(() => undefined)
@@ -459,10 +498,12 @@ export async function merkeziYaz(o: VeriOrtami, b: YazmaBirimi, ayar: { kapanis?
   }
 }
 
-// Kapanış: yazma kilidi kapanır; süren yazmaların henüz saklanmamış kısımları bekleyen\ klasörüne yazılır.
-export async function kapanistaSurenleriBeklet(o: VeriOrtami): Promise<void> {
+// Kapanışın 3. adımının başı: bekleme süresi dolduysa hâlâ süren yazmaların henüz saklanmamış kısımları bekleyen\
+// klasörüne yazılır (bekleme bittiyse süren yazma yoktur).
+export async function kapanistaSurenleriDevral(o: VeriOrtami): Promise<void> {
   const d = yazmaDurumu(o)
   d.kapaniyor = true
+  d.devralindi = true
   for (const s of [...d.surenler]) {
     if (!s.veriSaklandi) {
       await merkeziYaz(o, s.b, { kapanis: true }).catch(() => undefined) // birebir aynısı, geçmişiyle tek birim
@@ -474,7 +515,7 @@ export async function kapanistaSurenleriBeklet(o: VeriOrtami): Promise<void> {
   }
 }
 
-// F2-24: Kaydetme (otomatik kayıt ve doğrudan kaydetme): kaydı hazırlar, merkeziYaz ile yazar.
+// F2-24: Kaydetme (otomatik kaydın kaydı): kaydı hazırlar, merkeziYaz ile yazar.
 // beklet: true ise kayıt ağa yazılmayı denemeden bekletilir (program kapanırken). Bu durumda ağdan hiçbir şey okunmaz
 // (DEN-110): bölüm yerel kopyadan, dayanak bu oturumun kayıtlarından ve bekleyen kayıtlardan bulunur.
 // F2-24 (DEN-110, MIM-50): Değişiklik, isteğin "onceki" verisinden (ekranın değişiklikten önce gösterdiği) "veri"ye
@@ -483,10 +524,15 @@ export async function kapanistaSurenleriBeklet(o: VeriOrtami): Promise<void> {
 // dayanak kaydın üstüne alan alan uygulanır (ustuneBirlestir). Böylece eski veri kullanıcının önceki değişikliğini geri
 // almaz; kullanıcının eski değere dönmesi ya da yeni eklediği satırı silmesi de kaybolmaz. "onceki" verilmezse
 // (doğrudan kaydet) fark dayanak kaydın verisine göre hesaplanır.
-export async function kaydet(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: true; kancalar?: KayitKancalari } = {}): Promise<KaydetSonucu> {
+// Kapanış başladıktan sonra yalnızca yazma adımında (beklet) çağrılabilir; önce başlamış kayıt kapanışta beklenir.
+export function kaydet(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: true; kancalar?: KayitKancalari } = {}): Promise<KaydetSonucu> {
+  if (ayar.beklet === true) return kaydetIc(o, istek, ayar)
+  return yazmaIsi(o, () => kaydetIc(o, istek, ayar)) ?? Promise.resolve(KAPANIS)
+}
+
+async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: true; kancalar?: KayitKancalari }): Promise<KaydetSonucu> {
   const hata = istekHatasi(istek)
   if (hata !== null) return { durum: 'geçersiz istek', hata }
-  if (ayar.beklet !== true && kapanisBasladi(o)) return KAPANIS
   const s = ayar.beklet
     ? await bolumuOku(join(yerelKopyaKlasoru(o), 'projeler', istek.kimlik), istek.bolum).catch(() => null)
     : await bolumuBul(o, istek.kimlik, istek.bolum)
@@ -530,13 +576,15 @@ export async function kaydet(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?
   )
 }
 
-// Yeni proje: merkezi yazma kilidinden geçer (kapanış başladıysa oluşturulmaz). Proje yalnızca ağ klasöründe oluşturulur
-// (bekletilmez; F1-18); ilk kayıtların geçmişi yoktur.
+// Yeni proje: kapanış işaretinden geçer (kapanış başladıysa oluşturulmaz; süren oluşturma kapanışta beklenir). Proje
+// yalnızca ağ klasöründe oluşturulur (bekletilmez; F1-18); ilk kayıtların geçmişi yoktur.
 export async function yeniProje(o: VeriOrtami): Promise<ArayuzYeniProjeSonucu> {
-  if (kapanisBasladi(o)) return { durum: 'geçersiz istek', hata: 'KAPANIS' }
-  const sonuc = await yeniProjeOlustur(o.agYolu, { bakimKoku: o.agYolu, tarih: o.simdi?.() })
-  if (sonuc.durum === 'oluşturuldu') await ozetiYenile(o, sonuc.kimlik)
-  return sonuc
+  const is = yazmaIsi(o, async () => {
+    const sonuc = await yeniProjeOlustur(o.agYolu, { bakimKoku: o.agYolu, tarih: o.simdi?.() })
+    if (sonuc.durum === 'oluşturuldu') await ozetiYenile(o, sonuc.kimlik)
+    return sonuc
+  })
+  return is ?? { durum: 'geçersiz istek', hata: 'KAPANIS' }
 }
 
 export type Isleyici = (...argumanlar: any[]) => Promise<unknown>
@@ -544,13 +592,15 @@ export type Isleyici = (...argumanlar: any[]) => Promise<unknown>
 // Köprü işlevlerinin ana süreçteki karşılıkları (baglantiDurumu ana süreçte ayrıca kaydedilir). F2-22: özetler ve
 // açılan projenin denetimi özet okuyucusundan (verilmişse).
 // F2-23: Program durumu izleyicisi verilmişse okunan projeler ve kaydedilemeyen kayıtlar ona bildirilir.
-// F2-24: Kaydetme ve kapanışta bekletme; sonuçları izleyiciye bildirilir. Otomatik kayıt bunları kullanır.
+// F2-24: Kaydetme, kapanışta bekletme ve tek kapanış işareti; sonuçları izleyiciye bildirilir. Otomatik kayıt bunları
+// kullanır.
 export function izlenenKayit(
   o: VeriOrtami,
   izleyici?: ProgramDurumuIzleyici
 ): {
   kaydet: (istek: KaydetIstegi, kancalar?: KayitKancalari) => Promise<KaydetSonucu>
   beklet: (istek: KaydetIstegi) => Promise<KaydetSonucu>
+  kapanisBasladi: () => boolean
 } {
   const bildir = (s: KaydetSonucu): KaydetSonucu => {
     if (s.durum === 'bellekte') izleyici?.kayitBellekte(s.hata) // F2-23a: bellekte bekliyor
@@ -561,7 +611,8 @@ export function izlenenKayit(
   }
   return {
     kaydet: async (istek, kancalar) => bildir(await kaydet(o, istek, { kancalar })),
-    beklet: async (istek) => bildir(await kaydet(o, istek, { beklet: true }))
+    beklet: async (istek) => bildir(await kaydet(o, istek, { beklet: true })),
+    kapanisBasladi: () => kapanisBasladi(o)
   }
 }
 
@@ -576,7 +627,6 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
       izleyici?.projeOkundu(p)
       return p
     },
-    kaydet: (istek: KaydetIstegi) => kayit.kaydet(istek),
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
     cakismalar: (kimlik: string): Promise<CakismaSorusu[]> => cakismalariGetir(o, kimlik), // F2-25
     cakismaYanitla: (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> => cakismaYanitla(o, yanit),
@@ -600,7 +650,6 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     ozetler: async (): Promise<OzetSatiri[]> => [],
     projeAcildi: async (): Promise<void> => undefined,
     projeOku: async (kimlik: string): Promise<ArayuzProje> => ({ kimlik, bolumler: {}, okunamayanBolumler: [], yereldenOkundu: false, hata: 'BAGLANTI_YOK' }),
-    kaydet: async (): Promise<KaydetSonucu> => hata,
     degisiklik: async (): Promise<DegisiklikSonucu> => hata,
     cakismalar: async (): Promise<CakismaSorusu[]> => [],
     cakismaYanitla: async (): Promise<CakismaYanitSonucu> => hata,
