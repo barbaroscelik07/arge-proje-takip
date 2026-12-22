@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { AgDurumu, type AgDurumuBilgisi } from './AgDurumu'
 import { Imza } from './Imza'
+import { KayitDurumu } from './KayitDurumu'
 import { Logo } from './Logo'
 import { RENKLER, TEMEL_STIL, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
@@ -16,6 +17,8 @@ export interface KenarMenuOzellikleri {
   onSec: (kimlik: string) => void
   // İmzanın üstündeki ağ durumu satırı (F2-08); verilmezse görünmez.
   agDurumu?: AgDurumuBilgisi
+  // Ağ durumunun hemen üstündeki kayıt satırı (F2-11g), ör. "Kaydediliyor…"; verilmezse ya da boşsa görünmez.
+  kayitDurumu?: string
 }
 
 const dugmeStili = (secili: boolean): CSSProperties => ({
@@ -38,7 +41,7 @@ const dugmeStili = (secili: boolean): CSSProperties => ({
 
 // Kenar menü (A4). Girişleri program verir. Her ekranda grafittir; kapalı (dar) hali yoktur (TASARIM.md "Proje
 // durumları, öncelik ve menü").
-export function KenarMenu({ girisler, secili, onSec, agDurumu }: KenarMenuOzellikleri) {
+export function KenarMenu({ girisler, secili, onSec, agDurumu, kayitDurumu }: KenarMenuOzellikleri) {
   return (
     <nav
       aria-label="Ana menü"
@@ -71,7 +74,14 @@ export function KenarMenu({ girisler, secili, onSec, agDurumu }: KenarMenuOzelli
         })}
       </ul>
       <div style={{ marginTop: 'auto', padding: '0 8px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {agDurumu && <AgDurumu durum={agDurumu} />}
+        {kayitDurumu ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <KayitDurumu metin={kayitDurumu} />
+            {agDurumu && <AgDurumu durum={agDurumu} />}
+          </div>
+        ) : (
+          agDurumu && <AgDurumu durum={agDurumu} />
+        )}
         <div style={{ borderTop: `1px solid ${RENKLER.menuCizgisi}`, paddingTop: 16, fontSize: YAZI_BOYUTU.govde }}>
           <Imza vurgulu />
         </div>

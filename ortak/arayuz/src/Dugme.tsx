@@ -12,9 +12,16 @@ export interface DugmeOzellikleri {
   // Düğme bir bölümü açıp kapatıyorsa bölümün açık olup olmadığı.
   acik?: boolean
   odaklan?: boolean
+  // Kapalı düğme soluktur; fareyle ve klavyeyle basılamaz (F2-11g).
+  kapali?: boolean
 }
 
-export function Dugme({ children, onTikla, ikon, tur = 'ikincil', buyuk = false, acik, odaklan }: DugmeOzellikleri) {
+const KAPALI_RENKLER: Readonly<Record<'ana' | 'ikincil', CSSProperties>> = {
+  ana: { background: RENKLER.pasifFaz, color: RENKLER.yaziIkincil },
+  ikincil: { color: RENKLER.soluk }
+}
+
+export function Dugme({ children, onTikla, ikon, tur = 'ikincil', buyuk = false, acik, odaklan, kapali = false }: DugmeOzellikleri) {
   const renkler: CSSProperties =
     tur === 'ana'
       ? { background: RENKLER.grafit, border: 'none', color: RENKLER.beyaz, fontWeight: YAZI_KALINLIGI.yariKalin }
@@ -22,6 +29,7 @@ export function Dugme({ children, onTikla, ikon, tur = 'ikincil', buyuk = false,
   return (
     <button
       type="button"
+      disabled={kapali}
       aria-expanded={acik}
       autoFocus={odaklan}
       data-odaklan={odaklan}
@@ -36,8 +44,9 @@ export function Dugme({ children, onTikla, ikon, tur = 'ikincil', buyuk = false,
         font: 'inherit',
         fontSize: buyuk ? YAZI_BOYUTU.govde : YAZI_BOYUTU.yardimci,
         whiteSpace: 'nowrap',
-        cursor: 'pointer',
-        ...renkler
+        cursor: kapali ? 'default' : 'pointer',
+        ...renkler,
+        ...(kapali ? KAPALI_RENKLER[tur] : {})
       }}
     >
       {ikon}
