@@ -2,7 +2,7 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
-## 22.12.2026 07:08 (Mimar, BT-026 üzerine)
+## 22.12.2026 07:07 (Mimar, BT-026 üzerine)
 
 - PR #73'ün BEKLET sorusu cevaplandı (birimler dönüştürülmez); Denetleme ajanına PR #73'ün sohbetinde değerlendirmeye devam etmesi yazıldı (MIM-38).
 - F2-36, F2-37 ve F2-38'in metni BT-026'ya göre değişti (menşei ↔ DMF/CEP bağı, referans ürün siparişi bağı ve "+ Yeni referans ürün", toplam gelen birim birim). Barbaros onayına bağlı.
