@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 07:05 (Mimar, BT-025 ve DEN-94 üzerine)
+
+- Bileşik değerler birleştirmede tek alandır (DEN-94 2. soru; teknik karar, TASARIM.md'deki alan türüne uyar): "sayı+birim" alanının sayısı ve birimi; sipariş durumunun metni ve "elle girildi" işareti. İki taraf aynı bileşik değeri farklı değiştirirse kullanıcıya sorulur; kimsenin girmediği bir karışım oluşmaz. F2-P6a'ya alındı.
+- Yeni paket önerisi F2-P6a (KP, Kritik): F2-16a liste birleştirmesi (TASARIM.md Kayıt kuralları 6. madde, BT-025), F2-16b bileşik değerler. Barbaros onayına bağlı.
+- PR #73'ün BEKLET sorusu (farklı birimlerin toplamı) ile F2-37 ve F2-38'in bağ soruları Baş tasarımcıya iletildi (MIM-37).
+
 ## 22.12.2026 06:50 (Baş tasarımcı, MIM-36 üzerine)
 
 - Satır, bölüm ve alan listeleri kalıcı kimlikle birleştirilir; liste sırası tek alan sayılmaz. Eklemeler, taşıma + ekleme/değiştirme kendiliğinden birleşir. Silme + içerik değişikliği sorulur; silme + yalnızca taşıma için silme geçerli olur. Aynı satırların iki farklı sıralanması "Satır sırası iki yerde değiştirildi" metniyle sorulur. Ayrıntı: TASARIM.md "Kayıt kuralları" 6. madde. Yeni F2-P6a adımı Barbaros onayına bağlıdır.

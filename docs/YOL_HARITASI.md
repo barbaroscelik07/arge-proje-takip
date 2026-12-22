@@ -65,7 +65,7 @@ Giriş notu:
 - Henüz gerçek veri yazılmadığı için varsayılan şablon v1 yerinde değişir; şema sürümü artmaz ve dönüşüm adımı gerekmez (KARARLAR.md, 21.12.2026).
 - Plan içi kapı (BT-021): F2-42 ve F2-43'ten (Dokümanlar ve Geçmiş sekmeleri) önce Baş tasarımcı bu iki sekmenin görünümünü çizer. F2-P14a birleşince Mimar Barbaros'a hatırlatır ve Baş tasarımcıyı başlatmasını ister; F2-P15 görünüm TASARIM.md'ye yazılmadan verilmez.
 - Proje durumları, öncelik ve kenar menü (BT-022): TASARIM.md "Proje durumları, öncelik ve menü" bölümü esas alınır. Durumlar: Başlamadı, Devam ediyor, Beklemede, Yarım kaldı, Tamamlandı, İptal edildi. Öncelik: 1–5 ya da "Belirlenmedi". F2-12, F2-20, F2-26 ve F2-27 bu listeleri kullanır. Arşiv Faz 6'da geldiği için Faz 2'de arşivlenmiş proje yoktur.
-- Plan içi kapı (DEN-93, MIM-36): Aynı tabloya ya da bölüme aynı anda satır veya alan eklemenin birleştirilmesi kararlaştırılıp gerekirse veri katmanı adımı yapılmadan F2-P12 ve sonrası (satır, alan, sıra değiştiren adımlar: F2-35 – F2-41b) verilmez. F2-P7 – F2-P11 bu kapıya bağlı değildir.
+- Plan içi kapı (DEN-93, BT-025): F2-P6a birleşmeden F2-P12 ve sonrası (satır, alan, sıra değiştiren adımlar: F2-35 – F2-41b) verilmez. F2-P7 – F2-P11 bu kapıya bağlı değildir. F2-P13 ayrıca MIM-37'nin 2. ve 3. sorularının cevabını bekler.
 - Ağ yolu (BT-021): Şirketin ağ yolu repoya ve sürüm zip'ine konmaz. Kontrol Paneli gelene kadar program, bağlantı ayarı dosyası yoksa yolu bir kez sorar (F2-04).
 - Barbaros'tan iki bilgisayar testi ya da ayrı test istenmez. WebDAV davranışları (yeni dosyanın listede görünme süresi, proje başına klasör listesinin süresi, var olan klasörü oluşturmanın hata vermesi) doğrulanmadı; F2-46 denemesinde normal kullanımda gözlenir.
 

@@ -82,7 +82,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 - (Denetleme, 22.12.2026; DEN-94) Aynı satır iki yerde aynı anda değişince ortak birleştirme işlevi miktarın sayısı ile birimini, sipariş durumunun metni ile "elle" işaretini ayrı alan sayıyor. Denendi: 5 kg → "5 g" ile "6 kg" soru sorulmadan "6 g" oluyor; elle yeniden seçilen "Sipariş edildi" ile geliş tarihi birleşince durum elle girilmiş "Temin edildi" oluyor. Bu değerlerin tek alan sayılıp sayılmayacağı ve F2-P6a'ya eklenip eklenmeyeceği Mimar'a soruldu; F2-P6'yı bekletmiyor.
 
-- (Mimar, 22.12.2026; DEN-93 → MIM-36) Aynı tabloya aynı anda eklenen farklı satırlar (ve alanlar) sıra listesi yüzünden "aynı alan" sayılıp soru soruluyor. Baş tasarımcıya kural soruldu; önerilen çözüm F2-P6'dan sonra tek adımlık kritik paket (F2-P6a, KP). Cevap ve Barbaros onayı gelmeden F2-P12 ve sonrası verilmez (yol haritası plan içi kapı).
+- (Mimar, 22.12.2026; DEN-93 → BT-025; DEN-94) F2-P6a (kritik, KP) önerildi: F2-16a liste birleştirmesi (TASARIM.md Kayıt kuralları 6. madde), F2-16b bileşik değerlerin (sayı+birim, sipariş durumu+elle işareti) tek alan sayılması. Barbaros onayı bekliyor; F2-P12 ve sonrası F2-P6a birleşmeden verilmez.
+- (Mimar, 22.12.2026; DEN-94 → MIM-37) F2-P6 (PR #73) BEKLET: menşei toplamında farklı birimler Baş tasarımcıya soruldu. Ayrıca F2-37 (menşei ↔ DMF/CEP satırı eşleşmesi) ve F2-38 (Tedarik referans ürün satırı ↔ Referans Ürün bölümü bağı) soruldu. Cevap gelince Mimar, PR #73'ün Denetleme sohbetine yazar.
 
 - (Denetleme, 22.12.2026; DEN-93) İki kişi aynı tabloya aynı anda birer satır (ya da aynı bölüme birer alan) eklerse program kendiliğinden birleştirmiyor, sıra listesi için kullanıcıya soru soruyor; satırların ikisi de korunuyor (PR #72 denetiminde denendi). Farklı satırların kendiliğinden birleşip birleşmeyeceği ve hangi adımda yapılacağı Mimar'a soruldu. Satır ekleme adımlarından (F2-35, F2-37, F2-38) önce cevaplanmalı.
 
@@ -100,4 +101,3 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - (Baş tasarımcı, 21.12.2026) MIM-29 cevaplandı (BT-022): proje durumları, öncelik, kenar menü rengi; kapalı menü yapılmaz. F2-P7 ve F2-P10 verilebilir.
 - (Baş tasarımcı, 21.12.2026) MIM-31 cevaplandı (BT-023): F2-P4 halleri uygun; sipariş durumu açılır liste, satır altı panel yok.
 - (Baş tasarımcı, 21.12.2026) MIM-33 cevaplandı (BT-024): F2-P4b halleri uygun; "Sırala" yerine Yukarı/Aşağı taşı; küçük ayrıntılar kuralı kabul edildi.
-- (Baş tasarımcı, 22.12.2026) MIM-36 cevaplandı (BT-025): satır/alan listesi birleştirme kuralı TASARIM.md Kayıt kuralları 6. madde.
