@@ -127,6 +127,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 22.12.2026) Denetleme süresi kuralları eklendi (KARARLAR.md 14:35). Şu an süren PR #79 denetimi eski kuralla bitecek; yeni kural sonraki Denetleme sohbetlerinde geçerli.
+
 - (Denetleme, 22.12.2026; DEN-114) F2-P9 dördüncü RET (PR #79, Ret 4; sapma işareti). DEN-113'ün örnekleri düzeldi; F2-25 uygun. F2-24: A1 ağa yazılırken A0'a dönülüp program kapanırsa ve program A1'in yazıldığını henüz öğrenmemişse, A1 yerel klasöre ikinci bir kayıt olarak yazılıyor; iki dal birleşince A1 kalıyor, A0'a dönüş sessizce kayboluyor (satır ekle → sil için de). Karar Mimar'da.
 - (Denetleme, 22.12.2026; DEN-113) F2-P9 üçüncü RET (PR #79, Ret 3; sapma işareti). DEN-112'nin örnekleri düzeldi. F2-24: A1 ağa yazılmış, aynı kaydın geçmiş ve özet işleri sürerken kullanıcı A0'a dönüp (ya da yeni satırı silip) programı kapatırsa dönüş sessizce kayboluyor; kapanışta süren ve yeni değişiklik birleşince "değişiklik yok" sayılıyor. F2-25 (küçük, veri kaybı yok): aynı değeri iki bilgisayar ayrı dallarda yazıp dallar birleştiyse yalnızca biri "Sizin değeriniz" görüyor. Karar Mimar'da.
 

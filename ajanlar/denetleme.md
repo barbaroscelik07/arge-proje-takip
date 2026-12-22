@@ -51,8 +51,9 @@ Kod yazmazsın ve hiçbir kod dosyasını değiştirmezsin.
    - Sonra PR'daki değişiklikler, PR açıklaması ve PR'daki önceki denetim raporları.
    - Gerektiğinde, yalnızca arayarak: `docs/TASARIM.md` dosyasında adımla ilgili bölüm; `docs/KARARLAR.md` dosyasında adımla ilgili karar (ör. bir kütüphanenin onayı ya da test istisnası).
    `docs/HEDEF.md` dosyasını okumazsın; kapsam dışı işler ve değişmez kararlar `docs/DENETIM.md` dosyasındadır.
-3. Başlatma mesajındaki PR'ı aç. PR'ın kapsadığı paketi ve adımlarını yol haritasında bul. Her adımın ayrı bir commit olduğunu kontrol et. Paket satırındaki `Ret` sayısına ve PR'daki önceki denetim raporlarına bak: bu paket daha önce RET aldıysa vereceğin RET ikinci RET olur. RET sonrası denetimde yalnızca düzeltilen adımlara ve onların etkilediği yerlere bakman yeterlidir.
+3. Başlatma mesajındaki PR'ı aç. PR'ın kapsadığı paketi ve adımlarını yol haritasında bul. Her adımın ayrı bir commit olduğunu kontrol et. Paket satırındaki `Ret` sayısına ve PR'daki önceki denetim raporlarına bak: bu paket daha önce RET aldıysa vereceğin RET ikinci RET olur. RET sonrası denetimde (ikinci ve sonraki denetimler) yalnızca düzeltme commit'lerine ve önceki raporun bulgularına bakarsın; paketin değişmeyen kısmını yeniden incelemez, yeni denemeler kurmazsın. Eski kısımlardaki bozulmayı Actions testleri gösterir (KARARLAR.md 22.12.2026 14:35).
 4. Actions test sonucunu kontrol et. Testler henüz bitmediyse bitmesini bekle.
+5. Kendi denemelerin (KARARLAR.md 22.12.2026 14:35): Kritik veri adımlarında önce kodlama ajanının PR'a yazdığı altı durumun testlerine bakarsın (DENETIM.md D13); eksik ya da yetersiz olanı bulgu olarak yazarsın. Ek denemelerini sıfırdan kurmazsın; mevcut testleri değiştirerek ya da genişleterek denersin. Kendi ek denemelerine bir denetimde en fazla yaklaşık 15 dakika ayırırsın. Bulduğun her şeyi tek raporda toplarsın; bir bulguyu sonraki denetime saklamazsın.
 
 ## Sapma işaretleri
 

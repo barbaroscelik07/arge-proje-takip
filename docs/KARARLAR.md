@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 14:35 (Barbaros; Mimar uyguladı)
+
+- Denetleme süresini kısaltma (Barbaros: denetimler yarım saati aşıyor): (1) İkinci ve sonraki denetimler yalnızca düzeltme commit'lerini ve önceki raporun bulgularını kapsar; değişmeyen kısım yeniden incelenmez, yeni deneme kurulmaz. (2) Kritik veri adımlarında Denetleme ajanı önce kodlama ajanının altı durum testlerine (D13) bakar; kendi ek denemelerine bir denetimde en fazla yaklaşık 15 dakika ayırır ve bütün bulguları tek raporda toplar. Bedeli: çok nadir bir açığın gözden kaçma olasılığı biraz artar. Yazıldığı yerler: `ajanlar/denetleme.md` "Oturumun başında" 3 ve 5, `docs/DENETIM.md` D13.
+
 ## 22.12.2026 13:44 (Mimar, DEN-114 sapması; Barbaros onayladı)
 
 - F2-P9 dördüncü RET (Ret 4). F2-24: Kapanışta ağa yazılmakta olan kayıt yerel `bekleyen\` klasörüne birebir aynısı (aynı dosya adı, içerik ve tarih) olarak yazılır; gönderim ağda aynısını bulursa ikinci kez yazmaz. Bitti koşuluna DEN-114'ün (a) ve (b) durumları eklendi.
