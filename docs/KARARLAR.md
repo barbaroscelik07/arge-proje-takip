@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 07:08 (Mimar, BT-026 üzerine)
+
+- PR #73'ün BEKLET sorusu cevaplandı (birimler dönüştürülmez); Denetleme ajanına PR #73'ün sohbetinde değerlendirmeye devam etmesi yazıldı (MIM-38).
+- F2-36, F2-37 ve F2-38'in metni BT-026'ya göre değişti (menşei ↔ DMF/CEP bağı, referans ürün siparişi bağı ve "+ Yeni referans ürün", toplam gelen birim birim). Barbaros onayına bağlı.
+
 ## 22.12.2026 07:05 (Barbaros)
 
 - Yeni paket F2-P6a onaylandı (KP, Kritik): F2-16a liste birleştirmesi (BT-025'in altı durumu, her biri testte), F2-16b bileşik değerler tek alan. PR #73 birleşince Denetleme ajanı Kullanıcı programı ajanına verir (F2-P7'den önce).
