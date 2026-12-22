@@ -109,10 +109,12 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (PR #73), F2-P6a (PR #74), F2-P7 (PR #75) ve F2-P8 (PR #76, beşinci denetimde ONAY) de birleşti. Sıradaki paket F2-P8a (F2-23a, Bekleyen klasöründe boş dosya, kritik) Kullanıcı programı ajanına DEN-104 ile verildi. Dal: `adim/f2-23a-bekleyen-bos-dosya`. (Denetleme, 22.12.2026 10:22) F2-P8a 1. denetimde RET aldı (PR #77, Ret 1; testler geçti). Bulgular: (1) bellek boşaltılırken belleğe eklenen kayıt kaybolabiliyor; (2) kayıt bellekten klasöre geçerken ona dayanan kaydetme gereksiz çakışma oluşturabiliyor. Düzeltme Kullanıcı programı ajanına DEN-106 ile verildi; aynı PR ve dal. Birleşince F2-P9 gelir.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (PR #73), F2-P6a (PR #74), F2-P7 (PR #75) ve F2-P8 (PR #76, beşinci denetimde ONAY) de birleşti. Sıradaki paket F2-P8a (F2-23a, Bekleyen klasöründe boş dosya, kritik) Kullanıcı programı ajanına DEN-104 ile verildi. Dal: `adim/f2-23a-bekleyen-bos-dosya`. (Denetleme, 22.12.2026 10:22) F2-P8a 1. denetimde RET aldı (PR #77, Ret 1; testler geçti). Bulgular: (1) bellek boşaltılırken belleğe eklenen kayıt kaybolabiliyor; (2) kayıt bellekten klasöre geçerken ona dayanan kaydetme gereksiz çakışma oluşturabiliyor. Düzeltme Kullanıcı programı ajanına DEN-106 ile verildi; aynı PR ve dal. (Denetleme, 22.12.2026 10:32) F2-P8a 2. denetimde de RET aldı (PR #77, Ret 2, sapma; testler geçti). İlk iki bulgu giderildi. Yeni bulgu: kayıt yalnızca bellekteyken yerel disk uyarısı kalkabiliyor. Karar Mimar'da (DEN-107). Birleşince F2-P9 gelir.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
+
+- (Denetleme, 22.12.2026; DEN-107) Sapma: F2-P8a ikinci RET (PR #77). Klasöre yazılamayıp bellekte bekleyen kayıt varken yerel disk uyarısı iki durumda kalkıyor: (1) disk düzelip ağ hâlâ yokken kayıt klasöre yazılmıyor; (2) 64 KB'lık deneme dosyası sığıp daha büyük kayıt sığmıyor. Program o sırada kapanırsa değişiklik uyarısız kaybolur (TASARIM.md: bekleyen değişiklik diske de yazılır). Mimar'a soruldu: F2-23a'da mı düzeltilsin, F2-24'e mi alınsın, bilinen sınır mı sayılsın?
 
 - (Mimar, 22.12.2026; DEN-105) Geçmişe yazma F2-24'e eklendi (Barbaros onaylı 10:05).
 
