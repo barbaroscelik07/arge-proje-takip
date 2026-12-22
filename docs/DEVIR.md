@@ -196,3 +196,4 @@ Denetleme ajanının RET sebebi saymadığı, iki ya da daha fazla nadir durumun
 
 - (henüz yok)
 - (Baş tasarımcı, 22.12.2026) MIM-56 cevaplandı (BT-030): Projeler ekranı halleri, arama özete etkin madde eklenerek.
+- (Baş tasarımcı, 22.12.2026) BT-031: Proje türü alanı (Barbaros onaylı) F2-P10'a eklenecek.

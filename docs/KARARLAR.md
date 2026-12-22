@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 17:50 (Baş tasarımcı, Barbaros'un isteği ve onayıyla)
+
+- Yeni alan "Proje türü": Genel Proje Bilgileri'nde; serbest yazılabilen açılır liste (Pasif, Lansman, Jenerik, Yeni Ürün veya başka). Projeler tablosunda Öncelik'ten sonra renksiz "Tür" sütunu; filtrede "Tür" seçeneği; özete eklenir; Excel aktarımında boş. F2-P10'a eklenecek. Ayrıntı: TASARIM.md "Proje türü".
+
 ## 22.12.2026 17:45 (Baş tasarımcı, MIM-56 üzerine)
 
 - F2-P10 Projeler ekranının çizilmemiş halleri kabul edildi: kenar menüde ağ durumunun üstünde kayıt satırı (proje kodu yerine ürün adıyla, ör. "Kaydedilmeyi bekliyor · Rupatadin 10 mg Tablet"); Faz 2'de menü ve başlık "Projeler"; filtre satırı (Durum, Öncelik, Sorumlu — Sorumlu listesinde üç rol de bulunur, Temizle); yalnızca ürün adı soran Yeni proje penceresi.
