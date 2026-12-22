@@ -73,10 +73,14 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. Sıradaki paket F2-P6 (F2-15, F2-16, Etkin madde ve sipariş) Kullanıcı programı ajanına DEN-92 ile verildi. Dal: `adim/f2-15-etkin-madde-siparis`.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (F2-15, F2-16, Etkin madde ve sipariş; PR #73, dal `adim/f2-15-etkin-madde-siparis`) denetlendi: BEKLET (22.12.2026, DEN-94). Kodda hata yok; farklı birimli toplam sorusunun cevabı bekleniyor ("Açık noktalar"). PR birleşene kadar sıradaki paket (F2-P7) verilmez.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
+
+- (Denetleme, 22.12.2026; DEN-94) **F2-P6 BEKLET (PR #73).** Soru: Bir menşeinin lotları farklı birimlerle girilmişse (ör. 15 kg ve 500 g) kartta "Toplam gelen" nasıl gösterilir? Etkilenen adım: F2-15 (toplam hesabı); ekranı F2-37. Kodlama ajanının seçimi: birimler dönüştürülmüyor, ayrı toplanıyor ("15 kg + 500 g"). Öteki seçenek: mg/g/kg dönüştürülüp tek toplam. Mimar'ın cevabı bekleniyor.
+
+- (Denetleme, 22.12.2026; DEN-94) Aynı satır iki yerde aynı anda değişince ortak birleştirme işlevi miktarın sayısı ile birimini, sipariş durumunun metni ile "elle" işaretini ayrı alan sayıyor. Denendi: 5 kg → "5 g" ile "6 kg" soru sorulmadan "6 g" oluyor; elle yeniden seçilen "Sipariş edildi" ile geliş tarihi birleşince durum elle girilmiş "Temin edildi" oluyor. Bu değerlerin tek alan sayılıp sayılmayacağı ve F2-P6a'ya eklenip eklenmeyeceği Mimar'a soruldu; F2-P6'yı bekletmiyor.
 
 - (Mimar, 22.12.2026; DEN-93 → MIM-36) Aynı tabloya aynı anda eklenen farklı satırlar (ve alanlar) sıra listesi yüzünden "aynı alan" sayılıp soru soruluyor. Baş tasarımcıya kural soruldu; önerilen çözüm F2-P6'dan sonra tek adımlık kritik paket (F2-P6a, KP). Cevap ve Barbaros onayı gelmeden F2-P12 ve sonrası verilmez (yol haritası plan içi kapı).
 
