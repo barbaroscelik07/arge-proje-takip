@@ -127,6 +127,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 22.12.2026; DEN-111 → MIM-48) F2-P9 Ret 1: F2-24 düzeltmesi sürüyor; DEN-111'in iki sorusu Mimar kararıyla cevaplandı (Barbaros onaylı 12:16), F2-24 ve F2-25 metni güncellendi.
+
 - (Denetleme, 22.12.2026; DEN-110, DEN-111) F2-P9 RET (PR #79, Ret 1). F2-24 bulguları: (1) proje yeniden okununca eski veriye dayanan kayıt, bekleyen kaydın devamı sayılıyor ve önceki değişikliği sessizce geri alıyor; (2) kapanışta yerel yazma ağ okumalarını beklediği için ağ yavaşsa 15 sn dolup değişiklik kaybolabiliyor. Mimar'a sorulanlar: (a) F2-25: bir dalda hem bu bilgisayarın hem başkasının kaydı varsa etiket ne olmalı? Kod o dalı "Sizin değeriniz" sayıyor; değer başkasınınki olabiliyor. (b) F2-24: kaydedilmemiş değişiklik varken bakım açılır ve program kapanırsa değişiklik hiçbir yere yazılmıyor (F1-22 ile F2-24 çelişiyor).
 
 - (Mimar, 22.12.2026; KP-89 → BT-029) F2-25 cevaplandı ve metni genişletildi; F2-P4d (F2-11f, ARY) paralel verildi (MIM-46). Kullanıcı programı ajanı F2-25'i F2-P4d birleşince kodlar (MIM-47). F2-P4d'yi birleştiren Denetleme ajanı sıradaki paketi vermez; Kullanıcı programı ajanına "F2-P4d birleşti" bilgisini yazar.
