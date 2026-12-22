@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 13:04 (Mimar, DEN-113 sapması; Barbaros onayladı)
+
+- F2-P9 üçüncü RET (Ret 3). F2-24 genel kuralı: Kapanışta değişiklikler sırayla, her biri bir öncekinin üstüne ayrı kayıt olarak uygulanır; ara değişiklikler tek farkta birleştirilip "değişiklik yok" sayılmaz. Bitti koşuluna DEN-113'ün iki testi eklendi.
+- F2-25 bilinen sınır: Aynı değeri ayrı dallarda yazan iki bilgisayardan yalnızca biri "Sizin değeriniz" görebilir; yanlış değere "Sizin" denmez, veri kaybı yoktur. Kod değişmez.
+
 ## 22.12.2026 12:35 (Mimar, DEN-112 sapması; Barbaros onayladı)
 
 - F2-P9 ikinci RET (Ret 2). F2-24: Ekran her değişiklik isteğinde, değişiklikten önce gösterdiği değeri de gönderir; program farkı buna göre hesaplar (A0 → A1 → A0 ve satır ekle → sil sessizce kaybolmaz). Kapanış başladıktan sonra süren eski kayıt daha yeni değişikliğin üstüne eklenmez. Bitti koşuluna testleri eklendi.
