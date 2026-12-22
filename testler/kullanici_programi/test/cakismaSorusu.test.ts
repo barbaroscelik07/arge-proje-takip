@@ -221,4 +221,25 @@ describe('çakışma sorusu (F2-25; üç bilgisayar)', () => {
       ['b', null] // değeri C yazdı
     ])
   })
+
+  it('MIM-50 (3): A ve C\'nin otomatik birleşmesinden sonra D, A\'nın yazdığı alanı değiştirirse A\'da "Sizin değeriniz" (DEN-112 örneği)', async () => {
+    const D = bilgisayar('D')
+    const ra = adi(await kaydet(A, esas, { a: 'A-A', b: 'B0' })) // A, A alanını yazdı
+    adi(await kaydet(C, esas, { a: 'A0', b: 'B-C' })) // C ayrı dalda B alanını yazdı
+    expect(await cakismalariGetir(C, 'P-0001')).toEqual([]) // sorusuz birleşti
+    const m = (await bolumuOku(klasor, 'tedarik')).esas!
+    expect(m.kayit.dayanak).toHaveLength(2)
+    expect(m.kayit.veri).toEqual({ a: 'A-A', b: 'B-C' })
+    const rd = adi(await kaydet(D, esas, { a: 'A-D', b: 'B0' })) // D eski kayda dayanarak A alanını değiştirdi
+    for (const yeniden of [false, true]) {
+      if (yeniden) yenidenAcildi()
+      const [sa] = await cakismalariGetir(A, 'P-0001')
+      expect(sa.alanlar.map((x) => x.alan)).toEqual(['a'])
+      expect(sizinAdi(sa)).toBe(m.ad) // birleşik kayıttaki değeri A yazdı
+      expect(sa.alanlar[0].sizinTaraf === 'esas' ? sa.alanlar[0].esasDeger : sa.alanlar[0].dalDeger).toBe('A-A')
+      expect((await cakismalariGetir(C, 'P-0001'))[0].alanlar[0].sizinTaraf).toBeNull() // C'nin değeri değil
+      expect(sizinAdi((await cakismalariGetir(D, 'P-0001'))[0])).toBe(rd)
+    }
+    expect(ra).not.toBe(m.ad)
+  })
 })

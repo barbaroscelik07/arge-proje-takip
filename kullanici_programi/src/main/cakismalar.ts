@@ -28,8 +28,8 @@ import { yazilanKayitEkle, yazilanKayitlar } from './yazilanKayitlar'
 //   alanlar ve içeriği aynı iki dal sorusuz birleşir. Aynı alan iki dalda farklıysa kayıt yazılmaz, soru döner.
 // - Ağ klasörüne ulaşılamıyorsa soru dönmez (birleşik kayıt yazılamaz); soru bir sonraki açılışta sorulur.
 // - Değerin tarafı (alan başına; KARARLAR.md 22.12.2026 12:16): Her taraf için alanın o taraftaki değerini yazan kayıt
-//   bulunur: uçtan ortak dayanağa doğru (ilk dayanak üzerinden) inilir; değer, değeri farklı olan ilk kayda kadar aynı
-//   kalır; o kaydın üstündeki kayıt değeri yazandır. Yalnızca bir taraftaki değeri bu bilgisayar yazdıysa o taraf
+//   bulunur: uçtan ortak dayanağa doğru inilir; her kayıtta, dayanaklarından (birleştirme kaydının iki dayanağı da
+//   izlenir; MIM-50) alanda aynı değeri taşıyana geçilir. Hiçbir dayanağı aynı değeri taşımayan kayıt değeri yazandır. Yalnızca bir taraftaki değeri bu bilgisayar yazdıysa o taraf
 //   "sizin" taraftır; ikisini de ya da hiçbirini yazmadıysa tarafsızdır. Dalda bu bilgisayarın başka bir alanı yazan
 //   kaydı olması yetmez (yazilanKayitlar.ts).
 // - Yanıt (cakismaYanitla) her alan için seçimi taşır. Bölüm yeniden okunur; esas ve dal ucu değiştiyse ya da çakışan
@@ -52,9 +52,8 @@ function degeriYazan(s: BolumOkumaSonucu, uc: string, ortak: Set<string>, yol: s
   const deger = degerAl(s.kayitlar.get(uc)!.kayit.veri, yol)
   let ad = uc
   for (;;) {
-    const ust = s.kayitlar.get(ad)!.kayit.dayanak[0]
-    if (ust === undefined || ortak.has(ust) || !s.kayitlar.has(ust)) return ad
-    if (!isDeepStrictEqual(degerAl(s.kayitlar.get(ust)!.kayit.veri, yol), deger)) return ad
+    const ust = s.kayitlar.get(ad)!.kayit.dayanak.find((d) => s.kayitlar.has(d) && !ortak.has(d) && isDeepStrictEqual(degerAl(s.kayitlar.get(d)!.kayit.veri, yol), deger))
+    if (ust === undefined) return ad
     ad = ust
   }
 }
