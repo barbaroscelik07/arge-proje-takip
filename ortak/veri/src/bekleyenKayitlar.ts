@@ -40,6 +40,8 @@ import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 //   veri içermezler. O anda bu programda yazılmakta olan dosyalar ve son BOS_DOSYA_KORUMA_SURESI_MS içinde değişmiş
 //   dosyalar (başka bir program o an yazıyor olabilir) silinmez. İçeriği bozuk (boş olmayan) dosyalar silinmez; atlanır
 //   ve ayrı listede döner (F1-16).
+// F2-24: Program kapanırken bellekteki değişiklik ve bekleyen bir veri kaydının geçmiş kaydı ağa yazılmayı denemeden
+// bekletilir (kaydiBeklet). Bekleyen geçmiş kayıtlarındaki kayıt adları gönderimde ağdaki adlara çevrilir.
 
 export interface BekleyenKayit {
   dosya: string // bekleyen\ içindeki dosya adı (sıra adın başındadır)
@@ -328,6 +330,38 @@ export async function kayitYazVeyaBeklet(kok: string, hedef: string, kayit: Kayi
   }
 }
 
+// F2-24: Kaydı ağa yazmayı denemeden bekletir (ör. program kapanırken bellekteki değişiklik ya da bekleyen bir veri
+// kaydının geçmiş kaydı). Biçimi geçersiz kayıt bekletilmez, hata verir. bakimKoku verilmişse bakım açıkken hiçbir
+// yere yazılmaz (kayitYazVeyaBeklet ile aynı kural). Dayanak gönderimde eşleşmeye göre çevrilir.
+export async function kaydiBeklet(hedef: string, kayit: Kayit, bekleyenKlasoru: string, neden: string, ayar: BekleyenAyarlari = {}): Promise<KayitYazmaSonucu> {
+  hedefParcalari(hedef)
+  kayitMetni(kayit)
+  if (ayar.bakimKoku !== undefined && (await bakimDurumu(ayar.bakimKoku)).durum === 'açık') return BAKIM_MODU
+  return beklet(bekleyenKlasoru, hedef, kayit, ayar, neden)
+}
+
+// F2-24: Bekleyen bir geçmiş kaydının (gecmis_<yıl>) girişleri, değişikliği yapan veri kaydını bekleyen adıyla anar.
+// Gönderimde o veri kaydı ağa geçtiyse girişlerin kayıt adı (ve girişin kimliğindeki ad) ağdaki adla değiştirilir;
+// böylece ağdaki geçmiş, ağdaki kayıtları anar. Çeviri eşleşmeye göre yapıldığı için her gönderimde aynı sonucu verir.
+const GECMIS_BOLUMU = /^gecmis_\d+$/
+function gecmisAdlariniCevir(hedef: string, kayit: Kayit, eslesmeler: Map<string, string>): Kayit {
+  const v = kayit.veri as { girisler?: unknown } | null
+  if (!GECMIS_BOLUMU.test(kayit.bolum) || typeof v !== 'object' || v === null || !Array.isArray(v.girisler)) return kayit
+  let degisti = false
+  const girisler = v.girisler.map((g: unknown) => {
+    if (typeof g !== 'object' || g === null) return g
+    const x = g as Record<string, unknown>
+    if (typeof x.kayit !== 'string') return g
+    const agAdi = eslesmeler.get(anahtar(hedef, x.kayit))
+    if (agAdi === undefined) return g
+    degisti = true
+    const onek = `${x.kayit}|`
+    const kimlik = typeof x.kimlik === 'string' && x.kimlik.startsWith(onek) ? `${agAdi}|${x.kimlik.slice(onek.length)}` : x.kimlik
+    return { ...x, kayit: agAdi, kimlik }
+  })
+  return degisti ? { ...kayit, veri: { ...v, girisler } } : kayit
+}
+
 export interface GonderilenKayit {
   bekleyenAd: string
   agAdi: string // ağdaki adı
@@ -400,7 +434,7 @@ async function gonder(kok: string, bekleyenKlasoru: string, ayar: BekleyenAyarla
       sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: 'dayanağı hâlâ bekliyor' })
       continue
     }
-    const kayit: Kayit = { ...b.kayit, dayanak: c.dayanak }
+    const kayit: Kayit = gecmisAdlariniCevir(b.hedef, { ...b.kayit, dayanak: c.dayanak }, eslesmeler)
     const klasor = join(kok, ...hedefParcalari(b.hedef))
     let agAdi: string
     let zatenVardi: boolean

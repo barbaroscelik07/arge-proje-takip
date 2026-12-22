@@ -17,7 +17,8 @@ export const KOPRU_KANALLARI = {
   yeniProje: 'arge:yeni-proje',
   ozetler: 'arge:ozetler', // F2-22
   projeAcildi: 'arge:proje-acildi', // F2-22
-  programDurumu: 'arge:program-durumu' // F2-23
+  programDurumu: 'arge:program-durumu', // F2-23
+  degisiklik: 'arge:degisiklik' // F2-24
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
@@ -34,6 +35,7 @@ export interface ProgramDurumu {
   yerelDiskHatasi: string | null // bekleyen kayıtlar yerel diske yazılamadığı için duruyor (hata kodu)
   guncellemeGerekiyor: boolean // daha yeni şemalı veri görüldü (F1-13)
   bozukDosyaOlanProjeler: string[] // F1-16: açılan projelerde bozuk dosya var
+  bekleyenProjeler: string[] // F2-24: ağa yazılamayıp bekleyen kaydı olan projeler ("kaydedilmeyi bekliyor")
 }
 
 // F2-22: Projeler listesinin (genel bakış) bir satırı: projenin özeti (F2-20).
@@ -71,6 +73,10 @@ export interface KaydetIstegi {
 
 export type KaydetSonucu = KayitYazmaSonucu | GuncellemeGerekiyor | { durum: 'geçersiz istek'; hata: string } | { durum: 'kaydedilemedi'; hata: string } // F2-23: kaydedilemedi: bekleyen\ klasörüne de yazılamadı
 
+// F2-24: Otomatik kayıt. Arayüz her değişiklikte bölümün yeni verisini ve dayandığı kaydın adını gönderir; kayıt yaklaşık
+// 2 sn sonra ana süreçte yapılır (art arda değişiklikler tek kayıtta toplanır).
+export type DegisiklikSonucu = { durum: 'alındı' } | { durum: 'geçersiz istek'; hata: string }
+
 export type ArayuzYeniProjeSonucu = YeniProjeSonucu | { durum: 'geçersiz istek'; hata: string }
 
 // Arayüze açılan işlevler (window.arge).
@@ -84,4 +90,5 @@ export interface ArgeKopru {
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
   programDurumu: () => Promise<ProgramDurumu> // F2-23
   durumDegisti: (dinleyici: () => void) => () => void // F2-23
+  degisiklik: (istek: KaydetIstegi) => Promise<DegisiklikSonucu> // F2-24: otomatik kayıt
 }

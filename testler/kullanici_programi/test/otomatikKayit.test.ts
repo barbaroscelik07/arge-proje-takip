@@ -1,0 +1,259 @@
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bolumuOku, cakismalariBul, gecmisiOku, klasorYapisiniKur, type GecmisGirisi } from '@arge/veri'
+import { kapanistaKaydet, kopruyuKur } from '../../../kullanici_programi/src/main/kurulum'
+import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
+import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
+import { izlenenKayit, sonKayitlariUnut, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import type { KaydetIstegi } from '../../../kullanici_programi/src/kopru'
+
+// F2-24: Otomatik kayıt ve geçmiş. Gerçek dosya işlemleriyle, geçici klasörde. Ağın kopması, ağ klasörünün adı geçici
+// olarak değiştirilerek taklit edilir. Gecikmeler testte kısaltılır (gerçekte 2 sn ve 15 sn).
+
+const GECIKME = 40
+const bekle = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
+
+async function bitene(oto: OtomatikKayit): Promise<void> {
+  for (let i = 0; i < 200 && oto.bekleyenDegisiklikVar(); i++) await bekle(10)
+  await bekle(GECIKME) // son kaydın geçmişi ve özeti de bitsin
+}
+
+describe('otomatik kayıt (F2-24; geçici klasör)', () => {
+  let tmp: string
+  let ortam: VeriOrtami
+  let klasor: string
+  let bekleyen: string
+  let saat: number
+  let esas: string
+
+  const agKoptu = (): void => renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
+  const agGeldi = (): void => renameSync(`${ortam.agYolu}_x`, ortam.agYolu)
+  const otomatik = (izleyici?: ProgramDurumuIzleyici): OtomatikKayit => new OtomatikKayit({ ...izlenenKayit(ortam, izleyici), gecikme: GECIKME, yenidenDeneme: GECIKME })
+  const istek = (dayanak: string | null, veri: unknown): KaydetIstegi => ({ kimlik: 'P-0001', bolum: 'tedarik', dayanak, veri })
+  const gecmis = (): Promise<GecmisGirisi[]> => gecmisiOku(klasor, 2026)
+  // "a" alanının geçmişi (kurulumdaki başlangıç kaydının girişi hariç)
+  const aGecmisi = async (): Promise<GecmisGirisi[]> => (await gecmis()).filter((x) => x.alan === 'a' && x.yeni !== 'A0')
+  const veriKayitlari = async (): Promise<number> => (await bolumuOku(klasor, 'tedarik')).kayitlar.size
+
+  beforeEach(async () => {
+    sonKayitlariUnut()
+    tmp = mkdtempSync(join(tmpdir(), 'arge-oto-'))
+    const ag = join(tmp, 'ag')
+    mkdirSync(ag)
+    await klasorYapisiniKur(ag)
+    saat = Date.parse('2026-12-22T09:00:00.000Z')
+    ortam = { agYolu: ag, yerelKok: join(tmp, 'yerel'), simdi: () => new Date((saat += 1000)) }
+    await yeniProje(ortam)
+    klasor = join(ag, 'projeler', 'P-0001')
+    bekleyen = join(ortam.yerelKok, 'bekleyen')
+    // Başlangıç değerleri olan bir kayıt (önceki değerler)
+    const s = await izlenenKayit(ortam).kaydet(istek((await bolumuOku(klasor, 'tedarik')).esas!.ad, { a: 'A0', b: 'B0', c: 'C0' }))
+    esas = (s as { ad: string }).ad
+  })
+
+  afterEach(() => {
+    if (existsSync(`${ortam.agYolu}_x`)) agGeldi()
+    rmSync(tmp, { recursive: true, force: true })
+  })
+
+  it('Bitti: art arda üç değişiklik tek kayıt oluyor; geçmişte üç giriş (önceki, yeni değer, tarih)', async () => {
+    const oto = otomatik()
+    const once = await veriKayitlari()
+    oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+    await bekle(GECIKME / 4)
+    oto.degisiklik(istek(esas, { a: 'A1', b: 'B1', c: 'C0' }))
+    await bekle(GECIKME / 4)
+    oto.degisiklik(istek(esas, { a: 'A1', b: 'B1', c: 'C1' }))
+    expect(await veriKayitlari()).toBe(once) // süre dolmadan kaydedilmiyor
+    await bitene(oto)
+    const s = await bolumuOku(klasor, 'tedarik')
+    expect(s.kayitlar.size).toBe(once + 1) // tek kayıt
+    expect(s.esas!.kayit).toMatchObject({ n: 3, dayanak: [esas], veri: { a: 'A1', b: 'B1', c: 'C1' } })
+    const g = (await gecmis()).filter((x) => x.kayit === s.esas!.ad)
+    expect(g.map((x) => [x.alan, x.onceki, x.yeni])).toEqual([
+      ['a', 'A0', 'A1'],
+      ['b', 'B0', 'B1'],
+      ['c', 'C0', 'C1']
+    ])
+    for (const x of g) expect(x.tarih).toBe(s.esas!.kayit.tarih)
+    expect(JSON.stringify(await gecmis())).not.toMatch(/kisi|bilgisayar|kullanici/i) // kimlik yazılmıyor (S5)
+  })
+
+  it('Bitti: üç ayrı değişiklikten sonra geçmişte üç kayıt var, her biri önceki değer, yeni değer ve tarihi taşıyor (zincir)', async () => {
+    const oto = otomatik()
+    // Arayüz projeyi yeniden okumuyor: her değişiklik ilk okuduğu kayda dayanıyor; kayıtlar zincir oluyor
+    for (const deger of ['A1', 'A2', 'A3']) {
+      oto.degisiklik(istek(esas, { a: deger, b: 'B0', c: 'C0' }))
+      await bitene(oto)
+    }
+    const s = await bolumuOku(klasor, 'tedarik')
+    expect(cakismalariBul(s).dalUclari).toEqual([])
+    expect(s.esas!.kayit).toMatchObject({ n: 5, veri: { a: 'A3' } })
+    const g = (await aGecmisi())
+    expect(g.map((x) => [x.onceki, x.yeni])).toEqual([
+      ['A0', 'A1'],
+      ['A1', 'A2'],
+      ['A2', 'A3']
+    ])
+    expect(new Set(g.map((x) => x.tarih)).size).toBe(3)
+    expect(new Set(g.map((x) => x.kayit)).size).toBe(3)
+  })
+
+  it('Bitti: ağ yazması başarısızken değişiklik bekliyor ve sonra kayıpsız yazılıyor; kayıtlar beklerken geçmiş kaybolmuyor', async () => {
+    const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
+    const oto = otomatik(izleyici)
+    agKoptu()
+    for (const deger of ['A1', 'A2', 'A3']) {
+      oto.degisiklik(istek(esas, { a: deger, b: 'B0', c: 'C0' }))
+      await bitene(oto)
+    }
+    const b = (await bekleyenleriListele(bekleyen)).bekleyenler
+    expect(b.filter((x) => x.kayit.bolum === 'tedarik').map((x) => (x.kayit.veri as { a: string }).a)).toEqual(['A1', 'A2', 'A3'])
+    expect(b.filter((x) => x.kayit.bolum === 'gecmis_2026')).toHaveLength(3) // geçmiş de bekliyor
+    expect(izleyici.durum().bekleyenProjeler).toEqual(['P-0001']) // "kaydedilmeyi bekliyor"
+    agGeldi()
+    await izleyici.denetle() // bekleyenler gönderildi
+    expect((await bekleyenleriListele(bekleyen)).bekleyenler).toEqual([])
+    expect(izleyici.durum().bekleyenProjeler).toEqual([])
+    const s = await bolumuOku(klasor, 'tedarik')
+    expect(cakismalariBul(s).dalUclari).toEqual([])
+    expect(s.esas!.kayit).toMatchObject({ n: 5, veri: { a: 'A3' } })
+    // Geçmiş: üç giriş; her biri ağdaki veri kaydını anıyor (bekleyen adı ağdaki adla değişti)
+    const g = (await aGecmisi())
+    expect(g.map((x) => [x.onceki, x.yeni])).toEqual([
+      ['A0', 'A1'],
+      ['A1', 'A2'],
+      ['A2', 'A3']
+    ])
+    for (const x of g) {
+      expect(s.kayitlar.has(x.kayit)).toBe(true)
+      expect(x.kimlik.startsWith(`${x.kayit}|`)).toBe(true)
+    }
+  })
+
+  it('Bitti: kapanışta bellekteki değişiklik bekleyen\\ klasörüne yazılmış (süre dolmadan kapandı)', async () => {
+    const oto = otomatik()
+    oto.degisiklik(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+    expect(await oto.kapat()).toBe(0)
+    const b = (await bekleyenleriListele(bekleyen)).bekleyenler
+    expect(b.filter((x) => x.kayit.bolum === 'tedarik').map((x) => x.kayit)).toMatchObject([{ n: 3, dayanak: [esas], veri: { a: 'A1' } }])
+    expect(b.filter((x) => x.kayit.bolum === 'gecmis_2026')).toHaveLength(1)
+    // Program yeniden açıldı: bekleyen kayıt gönderiliyor
+    sonKayitlariUnut()
+    await new ProgramDurumuIzleyici(ortam, 'hazır').denetle()
+    expect((await bolumuOku(klasor, 'tedarik')).esas!.kayit.veri).toEqual({ a: 'A1', b: 'B0', c: 'C0' })
+    expect((await aGecmisi()).map((x) => [x.onceki, x.yeni])).toEqual([['A0', 'A1']])
+  })
+
+  it('Kapanış: köprüden gelen değişiklik ve bellekteki kayıtlar klasöre yazılıyor (kapanistaKaydet)', async () => {
+    const ipc = new Map<string, (olay: unknown, ...a: unknown[]) => unknown>()
+    const kurulum = kopruyuKur({ handle: (k, f) => ipc.set(k, f) }, Promise.resolve({ durum: 'hazır' as const, agYolu: ortam.agYolu, soruldu: false }), ortam.yerelKok, { ozetlerDegisti: () => undefined })
+    await kurulum
+    expect(await ipc.get('arge:degisiklik')!({}, istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))).toEqual({ durum: 'alındı' })
+    await kapanistaKaydet(kurulum, ortam.yerelKok)
+    expect((await bekleyenleriListele(bekleyen)).bekleyenler.filter((x) => x.kayit.bolum === 'tedarik').map((x) => (x.kayit.veri as { a: string }).a)).toEqual(['A1'])
+    // Bağlantı ayarı hiç hazırlanmazsa kapanış takılmıyor
+    const t0 = Date.now()
+    await kapanistaKaydet(new Promise(() => undefined), ortam.yerelKok, 50)
+    expect(Date.now() - t0).toBeLessThan(1000)
+  })
+
+  it('Geçersiz istek hemen bildiriliyor; kaydedilmiyor', async () => {
+    const oto = otomatik()
+    expect(oto.degisiklik({ kimlik: '../x', bolum: 'tedarik', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' })
+    expect(oto.degisiklik({ kimlik: 'P-0001', bolum: 'gecmis_2026', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_BOLUM' })
+    expect(oto.bekleyenDegisiklikVar()).toBe(false)
+    expect(await veriIsleyicileri(ortam).degisiklik!(istek(esas, { a: 'A1' }))).toEqual({ durum: 'alındı' })
+  })
+
+  it('DEN-108 (1): kayıt ağa yazıldıktan hemen sonra ağ koparsa (proje yeniden okunmadan) sonraki değişiklik bekliyor; ağ gelince doğru zincirle, kayıpsız yazılıyor', async () => {
+    const kaydet = izlenenKayit(ortam).kaydet
+    const k1 = await kaydet(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+    expect(k1.durum).toBe('yazıldı')
+    const x = (k1 as { ad: string }).ad
+    agKoptu()
+    // Doğrudan kaydetme (arayüz az önce yazılan kayda dayanıyor) ve otomatik kayıt
+    const k2 = await kaydet(istek(x, { a: 'A2', b: 'B0', c: 'C0' }))
+    expect(k2.durum).toBe('bekliyor')
+    const oto = otomatik()
+    oto.degisiklik(istek((k2 as { ad: string }).ad, { a: 'A3', b: 'B0', c: 'C0' }))
+    await bitene(oto)
+    agGeldi()
+    await new ProgramDurumuIzleyici(ortam, 'hazır').denetle()
+    const s = await bolumuOku(klasor, 'tedarik')
+    expect(cakismalariBul(s).dalUclari).toEqual([])
+    expect(s.esas!.kayit).toMatchObject({ n: 5, veri: { a: 'A3' } })
+    const k2Ag = s.kayitlar.get(s.esas!.kayit.dayanak[0])!.kayit
+    expect(k2Ag).toMatchObject({ n: 4, dayanak: [x], veri: { a: 'A2' } })
+    expect((await aGecmisi()).map((g) => [g.onceki, g.yeni])).toEqual([
+      ['A0', 'A1'],
+      ['A1', 'A2'],
+      ['A2', 'A3']
+    ])
+  })
+
+  it('DEN-108 (1): ağa yazılan kayıt yerel kopyaya da ekleniyor (program yeniden açılınca ağ yoksa da görünüyor)', async () => {
+    const k1 = await izlenenKayit(ortam).kaydet(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+    agKoptu()
+    sonKayitlariUnut() // program yeniden açıldı
+    const p = (await veriIsleyicileri(ortam).projeOku!('P-0001')) as { yereldenOkundu: boolean; bolumler: Record<string, { esas: { ad: string; veri: unknown } }> }
+    expect(p.yereldenOkundu).toBe(true)
+    expect(p.bolumler.tedarik.esas).toEqual({ ad: (k1 as { ad: string }).ad, veri: { a: 'A1', b: 'B0', c: 'C0' } })
+    const k2 = await izlenenKayit(ortam).kaydet(istek(p.bolumler.tedarik.esas.ad, { a: 'A2', b: 'B0', c: 'C0' }))
+    expect(k2.durum).toBe('bekliyor')
+  })
+
+  it('DEN-108 (2): dayanak bekleyen\\ klasöründeyken klasör okunamaz olursa kayıt kaybolmuyor (bellekte), yerel disk uyarısı açılıyor; disk düzelince doğru zincirle yazılıyor', async () => {
+    const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
+    const kayit = izlenenKayit(ortam, izleyici)
+    agKoptu()
+    const k1 = await kayit.kaydet(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+    expect(k1.durum).toBe('bekliyor')
+    renameSync(bekleyen, `${bekleyen}_x`)
+    writeFileSync(bekleyen, 'klasör değil') // klasör okunamıyor (ENOTDIR)
+    const k2 = await kayit.kaydet(istek((k1 as { ad: string }).ad, { a: 'A2', b: 'B0', c: 'C0' }))
+    expect(k2.durum).toBe('bellekte')
+    expect(izleyici.durum().yerelDiskHatasi).not.toBeNull()
+    // Disk düzeldi, ağ geldi
+    rmSync(bekleyen)
+    renameSync(`${bekleyen}_x`, bekleyen)
+    agGeldi()
+    await izleyici.denetle()
+    expect(bellektekiBekleyenler(bekleyen)).toEqual([])
+    expect(izleyici.durum().yerelDiskHatasi).toBeNull()
+    const s = await bolumuOku(klasor, 'tedarik')
+    expect(cakismalariBul(s).dalUclari).toEqual([])
+    expect(s.esas!.kayit).toMatchObject({ n: 4, veri: { a: 'A2' } })
+    expect((await aGecmisi()).map((g) => [g.onceki, g.yeni])).toEqual([
+      ['A0', 'A1'],
+      ['A1', 'A2']
+    ])
+  })
+
+  it('DEN-108 (2): dayanak bu oturumda bilinmiyor ve bekleyen\\ klasörü okunamıyorsa hata fırlatılmıyor; uyarı açılıyor, değişiklik otomatik kayıtta bekleyip disk düzelince yazılıyor', async () => {
+    const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
+    agKoptu()
+    const k1 = await izlenenKayit(ortam).kaydet(istek(esas, { a: 'A1', b: 'B0', c: 'C0' }))
+    sonKayitlariUnut() // program yeniden açıldı; arayüz bekleyen kaydın adını biliyor
+    renameSync(bekleyen, `${bekleyen}_x`)
+    writeFileSync(bekleyen, 'klasör değil')
+    const kayit = izlenenKayit(ortam, izleyici)
+    expect(await kayit.kaydet(istek((k1 as { ad: string }).ad, { a: 'A2', b: 'B0', c: 'C0' }))).toEqual({ durum: 'kaydedilemedi', hata: 'ENOTDIR' })
+    expect(izleyici.durum().yerelDiskHatasi).toBe('ENOTDIR')
+    const oto = otomatik(izleyici)
+    oto.degisiklik(istek((k1 as { ad: string }).ad, { a: 'A2', b: 'B0', c: 'C0' }))
+    await bekle(GECIKME * 4)
+    expect(oto.bekleyenDegisiklikVar()).toBe(true) // kaybolmadı, yeniden deneniyor
+    rmSync(bekleyen)
+    renameSync(`${bekleyen}_x`, bekleyen)
+    await bitene(oto)
+    expect(izleyici.durum().yerelDiskHatasi).toBeNull()
+    agGeldi()
+    await izleyici.denetle()
+    const s = await bolumuOku(klasor, 'tedarik')
+    expect(cakismalariBul(s).dalUclari).toEqual([])
+    expect(s.esas!.kayit).toMatchObject({ n: 4, veri: { a: 'A2' } })
+  })
+})

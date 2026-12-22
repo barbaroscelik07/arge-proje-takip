@@ -152,8 +152,9 @@ describe('köprü (F2-21)', () => {
     const eskiAd = (b as { ad: string }).ad
     renameSync(`${ortam.agYolu}_x`, ortam.agYolu) // ağ geldi; bekleyen kayıt arkada gönderildi
     const g = await bekleyenleriGonder(ortam.agYolu, join(ortam.yerelKok, 'bekleyen'))
-    expect(g.gonderilenler).toHaveLength(1)
-    const agAdi = g.gonderilenler[0].agAdi
+    const veriKayitlari = g.gonderilenler.filter((x) => x.agAdi.startsWith('tedarik_')) // F2-24: geçmiş kaydı da gönderildi
+    expect(veriKayitlari).toHaveLength(1)
+    const agAdi = veriKayitlari[0].agAdi
     // Arayüz hâlâ eski bekleyen adı biliyor
     const k = await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: eskiAd, veri: { adim: 2 } })
     expect(k.durum).toBe('yazıldı')

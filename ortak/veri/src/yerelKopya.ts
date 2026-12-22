@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
-import { kayitAdiCoz, kayitIceriginiCoz } from './kayitDosyasi'
+import { kayitAdiCoz, kayitIceriginiCoz, kayitMetni, type Kayit } from './kayitDosyasi'
 
 // F1-20: Yerel kopya ve değişiklik bulma (TASARIM.md "Faz 0 sonrası kararlar" 4 ve 7). Ağdan okunan kayıt dosyaları
 // yerel bir klasörde saklanır. Sonraki okumada ağ klasörünün listesi alınır ve yalnızca adı yerelde olmayan (yeni)
@@ -161,5 +161,22 @@ export function bolumuYereldenOku(agKlasoru: string, yerelKlasor: string, bolum:
     if (okumaHatasi !== null) return { ...(await bolumuOku(agKlasoru, bolum)), esitleme, yerelKopyaHatasi: okumaHatasi }
     const bozuklar = [...new Set([...s.bozuklar, ...esitleme.agdanOkunamayanlar])].sort()
     return { ...s, bozuklar, bozukDosyaVar: bozuklar.length > 0, esitleme }
+  })
+}
+
+// F2-24: Programın ağa az önce yazdığı kaydı yerel kopyaya ekler (ağ hemen koparsa sonraki kayıt bu kayda dayanabilsin
+// ve yeniden açılışta yerel kopyada görünsün). Dosya ağdakiyle aynı içerikle, yalnızca yoksa yazılır (wx). Yerel diske
+// yazılamazsa false döner; kayıt ağda olduğu için başka bir şey yapılmaz. Sonraki eşitleme yerel kopyayı yine ağın
+// aynası yapar. Aynı yerel klasörün işleriyle sırayla çalışır.
+export function yerelKopyayaEkle(yerelKlasor: string, ad: string, kayit: Kayit): Promise<boolean> {
+  return sirayla(yerelKlasor, async () => {
+    try {
+      const metin = kayitMetni(kayit)
+      await mkdir(yerelKlasor, { recursive: true })
+      await writeFile(join(yerelKlasor, ad), metin, { encoding: 'utf8', flag: 'wx' })
+      return true
+    } catch {
+      return false
+    }
   })
 }

@@ -2,7 +2,7 @@ import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { OLAY_KANALLARI } from '../kopru'
 import { baglantiAyariniHazirla, YEREL_KOK } from './baglantiAyari'
-import { kopruyuKur } from './kurulum'
+import { kapanistaKaydet, kopruyuKur } from './kurulum'
 import { OZET_YENILEME_ARALIGI_MS } from './ozetOkuyucu'
 import { pencereAyarlari } from './pencereAyarlari'
 import { yazimDenetiminiKapat } from './yazimDenetimi'
@@ -39,6 +39,16 @@ app.whenReady().then(() => {
     okuyucu?.baslat()
     void izleyici.denetle()
     setInterval(() => void izleyici.denetle(), OZET_YENILEME_ARALIGI_MS)
+  })
+  // F2-24: Kapanırken bekleyen değişiklikler kaybolmaz (bekleyen\ klasörüne yazılır); sonra program kapanır.
+  let kapanisBitti = false
+  app.on('before-quit', (olay) => {
+    if (kapanisBitti) return
+    olay.preventDefault()
+    void kapanistaKaydet(kurulum, YEREL_KOK).finally(() => {
+      kapanisBitti = true
+      app.quit()
+    })
   })
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) pencereAc()

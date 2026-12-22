@@ -1,5 +1,5 @@
 import { agKlasoruneUlasilamiyor } from './baglantiAyari'
-import { bakimDurumu, bekleyenleriGonder, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
+import { bakimDurumu, bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
 import type { ArayuzBaglantiDurumu, ArayuzProje, ProgramDurumu } from '../kopru'
 import { bekleyenKlasoru, ozetiYenile, type VeriOrtami } from './veriIsleyicileri'
 
@@ -17,6 +17,8 @@ import { bekleyenKlasoru, ozetiYenile, type VeriOrtami } from './veriIsleyiciler
 //     hatasız bitince bu neden kalkar.
 //   - Uyarı her seferinde bellekteki kayıtlara bakılarak bulunur: denetim sürerken belleğe giren kayıt uyarıyı açık tutar.
 // - Açılan projede bozuk dosya ya da daha yeni şemalı bölüm varsa ilgili uyarı (projeOkundu).
+// - F2-24: Bekleyen (ağa yazılamamış) kaydı olan projeler ("kaydedilmeyi bekliyor"): bellekteki ve bekleyen\ klasöründeki
+//   kayıtların hedeflerinden bulunur; her denetimde ve her kayıttan sonra yenilenir. Klasör okunamazsa önceki liste kalır.
 
 export interface IzleyiciAyari {
   gonder?: typeof bekleyenleriGonder // testte değiştirilebilir
@@ -35,7 +37,7 @@ export class ProgramDurumuIzleyici {
     private readonly degisti?: () => void,
     private readonly ayar: IzleyiciAyari = {}
   ) {
-    this.d = { baglanti, bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [] }
+    this.d = { baglanti, bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [] }
   }
 
   durum(): ProgramDurumu {
@@ -56,6 +58,20 @@ export class ProgramDurumuIzleyici {
     this.guncelle({ yerelDiskHatasi: bellekte ? (this.bellekHatasi ?? 'BELLEKTE') : (this.gonderimHatasi ?? this.kayitHatasi) })
   }
 
+  // F2-24: Bekleyen kaydı olan projeleri yeniden bulur.
+  async bekleyenProjeleriGuncelle(): Promise<void> {
+    if (this.o === null) return
+    const klasor = bekleyenKlasoru(this.o)
+    let hedefler: string[]
+    try {
+      hedefler = [...bellektekiBekleyenler(klasor), ...(await bekleyenleriListele(klasor)).bekleyenler].map((b) => b.hedef)
+    } catch {
+      return // bekleyen\ klasörü okunamadı: önceki liste kalır
+    }
+    const projeler = new Set(hedefler.map((h) => h.split('/')).filter((p) => p.length === 2 && p[0] === 'projeler').map((p) => p[1]))
+    this.guncelle({ bekleyenProjeler: [...projeler].sort() })
+  }
+
   // Ağa ulaşılabilirlik, bakım durumu, bellekteki kayıtların bekleyen\ klasörüne yazılması ve gönderim. Her sonuç
   // bulunduğu anda yazılır; başlangıçtaki durum sonunda geri yazılmaz.
   async denetle(): Promise<void> {
@@ -68,7 +84,7 @@ export class ProgramDurumuIzleyici {
     const bellekHatasi = await bellektekileriKlasoreYaz(bekleyen, { yerelYazici: this.ayar.yerelYazici })
     if (bellekHatasi !== null) this.bellekHatasi = bellekHatasi
     this.yerelDiskDurumunuGuncelle()
-    if (ulasilamiyor) return
+    if (ulasilamiyor) return this.bekleyenProjeleriGuncelle()
     try {
       const g = await (this.ayar.gonder ?? bekleyenleriGonder)(this.o.agYolu, bekleyen, { bakimKoku: this.o.agYolu, yerelYazici: this.ayar.yerelYazici })
       this.gonderimHatasi = null
@@ -79,12 +95,14 @@ export class ProgramDurumuIzleyici {
       this.gonderimHatasi = (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
     }
     this.yerelDiskDurumunuGuncelle()
+    await this.bekleyenProjeleriGuncelle()
   }
 
   // Kayıt bellekte bekliyor (ne bekleyen\ klasörüne ne ağa yazılabildi).
   kayitBellekte(kod: string): void {
     this.bellekHatasi = kod
     this.yerelDiskDurumunuGuncelle()
+    void this.bekleyenProjeleriGuncelle()
   }
 
   // Kayıt hiçbir yere saklanamadı (beklenmeyen hata); sonraki başarılı kayıtta kalkar.
@@ -97,6 +115,7 @@ export class ProgramDurumuIzleyici {
   kayitYazildi(): void {
     this.kayitHatasi = null
     this.yerelDiskDurumunuGuncelle()
+    void this.bekleyenProjeleriGuncelle()
   }
 
   // Kaydetme daha yeni şemalı bölüm yüzünden yapılmadı (D10).
