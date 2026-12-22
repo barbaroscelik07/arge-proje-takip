@@ -33,3 +33,11 @@ export function tarihOku(metin: string): Okunan<string | null> {
   }
   return { hata: 'Tarihi GG.AA.YYYY olarak yazın (ör. 15.03.2027).' }
 }
+
+// Kayıt zamanı (ISO 8601) bilgisayarın saatine göre GG.AA.YYYY SS:DD yazılır. Okunamayan metin olduğu gibi gösterilir.
+export function zamanYaz(zaman: string): string {
+  const t = new Date(zaman)
+  if (Number.isNaN(t.getTime())) return zaman
+  const iki = (n: number) => String(n).padStart(2, '0')
+  return `${iki(t.getDate())}.${iki(t.getMonth() + 1)}.${t.getFullYear()} ${iki(t.getHours())}:${iki(t.getMinutes())}`
+}
