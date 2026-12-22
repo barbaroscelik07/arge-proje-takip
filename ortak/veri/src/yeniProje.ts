@@ -31,15 +31,33 @@ export type YeniProjeSonucu =
   | { durum: 'okunamadı'; kaynaklar: { kaynak: NumaraKaynagi | 'sablon'; hata: string }[] } // numara verilmedi ya da şablon okunamadı; hiçbir şey yazılmadı
   | BakimModu // F1-22: bakım açık (bakimKoku verildiyse); hiçbir şey yazılmadı
 
-// Yeni projenin gorevler bölümünün ilk verisi: şablonun sürümü, grupları ve görevleri (kopya).
+// Yeni projenin gorevler bölümünün ilk verisi: şablonun sürümü, grupları ve görevleri (kopya). F2-16a: Gruplar ve
+// görevler kalıcı kimlikle tutulur (kimlik → kayıt, sıra ayrı listede), böylece iki kişinin aynı anda eklediği ya da
+// değiştirdiği görevler birleşir (TASARIM.md "Kayıt kuralları" 6). Şablondan gelen grup ve görevlerin kimliği
+// numarasıdır (metin olarak); görevin grubu "grup" alanındadır, gruptaki sırası gorevSirasi'ndaki sırasıdır.
+export interface ProjeGorevi {
+  no: number
+  ad: string
+  grup: number
+}
+
 export interface ProjeGorevleriVerisi {
   sablonSurumu: number
-  gruplar: Sablon['gruplar']
-  gorevler: Sablon['gorevler']
+  grupSirasi: string[]
+  gruplar: Record<string, { no: number; ad: string }>
+  gorevSirasi: string[]
+  gorevler: Record<string, ProjeGorevi>
 }
 
 export function projeGorevleri(sablon: Sablon): ProjeGorevleriVerisi {
-  return structuredClone({ sablonSurumu: sablon.surum, gruplar: sablon.gruplar, gorevler: sablon.gorevler })
+  const s = structuredClone(sablon)
+  return {
+    sablonSurumu: s.surum,
+    grupSirasi: s.gruplar.map((g) => String(g.no)),
+    gruplar: Object.fromEntries(s.gruplar.map((g) => [String(g.no), { no: g.no, ad: g.ad }])),
+    gorevSirasi: s.gorevler.map((g) => String(g.no)),
+    gorevler: Object.fromEntries(s.gorevler.map((g) => [String(g.no), { no: g.no, ad: g.ad, grup: g.grup }]))
+  }
 }
 
 // kok: ortak klasörün kökü (projeler\, cop_kutusu\, ozetler\ ve sistem\ burada).

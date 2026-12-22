@@ -141,7 +141,8 @@ export const VARSAYILAN_BILGI_BOLUMLERI: SablonBilgiBolumu[] = [
 // ---- Projedeki hali (proje dosyalarının verisi) ----
 // Bir dosyanın verisi: { bilgiBolumleri: { <bölüm kimliği>: ProjeBilgiBolumu } }. Bölümler, alanlar, sütunlar ve satırlar
 // kimliklerine göre nesne olarak tutulur, sıraları ayrı listelerdedir: böylece iki kişinin farklı alanlardaki
-// değişiklikleri birleştirmede (F1-08) ayrı alanlar olarak görülür.
+// değişiklikleri birleştirmede (F1-08) ayrı alanlar olarak görülür. F2-16a: Bölümlerin Bilgiler sekmesindeki sırası
+// (dosyalar arası) genel dosyasındaki bolumSirasi listesindedir; listeler kalıcı kimlikle birleşir (birlestirme.ts).
 
 export interface ProjeBilgiAlani {
   ad: string
@@ -169,7 +170,6 @@ export interface ProjeBilgiTablosu {
 
 export interface ProjeBilgiBolumu {
   ad: string
-  sira: number // Bilgiler sekmesindeki sırası (dosyalar arası)
   sablondan: boolean
   alanSirasi: string[]
   alanlar: Record<string, ProjeBilgiAlani>
@@ -179,15 +179,16 @@ export interface ProjeBilgiBolumu {
 
 export interface BilgiDosyasiVerisi {
   bilgiBolumleri: Record<string, ProjeBilgiBolumu>
+  bolumSirasi?: string[] // yalnızca genel dosyasında: bütün bölümlerin sırası (F2-16a)
 }
 
 // Şablonun bölümlerinden yeni projenin dosya verilerini üretir (değerler boş, tablolar satırsız).
 export function yeniProjeBilgiVerileri(bolumler: SablonBilgiBolumu[]): Record<BilgiDosyasi, BilgiDosyasiVerisi> {
   const veriler = Object.fromEntries(BILGI_DOSYALARI.map((d) => [d, { bilgiBolumleri: {} }])) as Record<BilgiDosyasi, BilgiDosyasiVerisi>
-  bolumler.forEach((b, i) => {
+  veriler.genel.bolumSirasi = bolumler.map((b) => b.kimlik)
+  bolumler.forEach((b) => {
     veriler[b.dosya].bilgiBolumleri[b.kimlik] = {
       ad: b.ad,
-      sira: i + 1,
       sablondan: true,
       alanSirasi: b.alanlar.map((a) => a.kimlik),
       alanlar: Object.fromEntries(
@@ -217,7 +218,7 @@ export interface BilgiBolumuGorunumu {
   kimlik: string
   ad: string
   dosya: string
-  sira: number
+  sira: number // 1'den başlayan sırası (genel dosyasındaki bolumSirasi'ndan)
   sablondan: boolean
   alanlar: (ProjeBilgiAlani & { kimlik: string })[]
   tablolar: (Omit<ProjeBilgiTablosu, 'sutunlar' | 'satirlar'> & { kimlik: string; sutunlar: (ProjeBilgiSutunu & { kimlik: string })[]; satirlar: (Record<string, unknown> & { kimlik: string })[] })[]
@@ -226,7 +227,7 @@ export interface BilgiBolumuGorunumu {
 const nesneMi = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 // Proje dosyalarının verilerinden Bilgiler bölümlerini sırasıyla döndürür. Biçime uymayan bölümler atlanır; sıra
-// listesinde olmayan alan, sütun ya da satır sona eklenir.
+// listesinde olmayan bölüm (dosya sırasıyla, sonra kimliğe göre), alan, sütun ya da satır sona eklenir.
 export function bilgiBolumleriniOku(dosyaVerileri: Partial<Record<string, unknown>>): BilgiBolumuGorunumu[] {
   const sonuc: BilgiBolumuGorunumu[] = []
   const sirali = <T>(sira: unknown, nesne: Record<string, T>): [string, T][] => {
@@ -242,7 +243,7 @@ export function bilgiBolumleriniOku(dosyaVerileri: Partial<Record<string, unknow
         kimlik,
         ad: bolum.ad,
         dosya,
-        sira: typeof bolum.sira === 'number' ? bolum.sira : Number.MAX_SAFE_INTEGER,
+        sira: 0,
         sablondan: bolum.sablondan === true,
         alanlar: sirali(bolum.alanSirasi, nesneMi(bolum.alanlar) ? bolum.alanlar : {}).map(([k, a]) => ({ kimlik: k, ...a })),
         tablolar: sirali(bolum.tabloSirasi, nesneMi(bolum.tablolar) ? bolum.tablolar : {}).map(([k, t]) => ({
@@ -257,5 +258,14 @@ export function bilgiBolumleriniOku(dosyaVerileri: Partial<Record<string, unknow
       })
     }
   }
-  return sonuc.sort((a, b) => a.sira - b.sira || (a.kimlik < b.kimlik ? -1 : 1))
+  const genel = dosyaVerileri.genel
+  const liste = nesneMi(genel) && Array.isArray(genel.bolumSirasi) ? genel.bolumSirasi.filter((k): k is string => typeof k === 'string') : []
+  const yer = (b: BilgiBolumuGorunumu): number => (liste.includes(b.kimlik) ? liste.indexOf(b.kimlik) : liste.length)
+  const dosyaYeri = (b: BilgiBolumuGorunumu): number => {
+    const i = (BILGI_DOSYALARI as readonly string[]).indexOf(b.dosya)
+    return i < 0 ? BILGI_DOSYALARI.length : i
+  }
+  sonuc.sort((a, b) => yer(a) - yer(b) || dosyaYeri(a) - dosyaYeri(b) || (a.kimlik < b.kimlik ? -1 : a.kimlik > b.kimlik ? 1 : 0))
+  sonuc.forEach((b, i) => (b.sira = i + 1))
+  return sonuc
 }

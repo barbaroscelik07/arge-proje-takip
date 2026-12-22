@@ -51,6 +51,8 @@ const GRUPLAR: [no: number, ad: string, gorevler: number[]][] = [
   [8, 'Ruhsatlandırma', [21, 24]],
   [9, 'Lansman hazırlıkları ve proje kapanışı', [23, 25, 26, 27, 28, 29, 30]]
 ]
+// Projedeki görevler sırasıyla (F2-16a: kimlik → görev ve gorevSirasi).
+const projeGorevListesi = (g: ProjeGorevleriVerisi): { no: number; ad: string; grup: number }[] => g.gorevSirasi.map((k) => g.gorevler[k])
 const BEKLENEN_GOREVLER = GRUPLAR.flatMap(([grup, , gorevler]) => gorevler.map((no) => ({ no, ad: GOREVLER[no], grup })))
 
 describe('varsayılan şablon v1 (F1-25)', () => {
@@ -83,9 +85,12 @@ describe('varsayılan şablon v1 (F1-25)', () => {
     const p = await projeOlustur(kok)
     const gorevler = (await bolumuOku(p.klasor, 'gorevler')).esas!.kayit.veri as ProjeGorevleriVerisi
     expect(gorevler.sablonSurumu).toBe(1)
-    expect(gorevler.gorevler).toHaveLength(32)
-    expect(gorevler.gorevler).toEqual(BEKLENEN_GOREVLER)
-    expect(gorevler.gruplar).toHaveLength(9)
+    expect(projeGorevListesi(gorevler)).toHaveLength(32)
+    expect(projeGorevListesi(gorevler)).toEqual(BEKLENEN_GOREVLER)
+    expect(gorevler.grupSirasi.map((k) => gorevler.gruplar[k])).toEqual(GRUPLAR.map(([no, ad]) => ({ no, ad })))
+    // F2-16a: kalıcı kimlik görev numarası; gruptaki sıra gorevSirasi'ndan
+    expect(Object.keys(gorevler.gorevler).sort()).toEqual(Array.from({ length: 32 }, (_, i) => String(i + 1)).sort())
+    expect(gorevler.gorevSirasi.filter((k) => gorevler.gorevler[k].grup === 6)).toEqual(['16', '20', '11'])
   })
 
   it('Şablon zaten varsa yazılmıyor', async () => {
@@ -97,7 +102,7 @@ describe('varsayılan şablon v1 (F1-25)', () => {
   it('Şablon kurulmamışsa yeni projeye varsayılan şablon v1 kopyalanıyor', async () => {
     expect(await sonSablonuOku(kok)).toBeNull()
     const p = await projeOlustur(kok)
-    expect(((await bolumuOku(p.klasor, 'gorevler')).esas!.kayit.veri as ProjeGorevleriVerisi).gorevler).toEqual(BEKLENEN_GOREVLER)
+    expect(projeGorevListesi((await bolumuOku(p.klasor, 'gorevler')).esas!.kayit.veri as ProjeGorevleriVerisi)).toEqual(BEKLENEN_GOREVLER)
   })
 
   it('Yeni proje en son şablon sürümünü kullanıyor', async () => {
@@ -107,7 +112,7 @@ describe('varsayılan şablon v1 (F1-25)', () => {
     const p = await projeOlustur(kok)
     const g = (await bolumuOku(p.klasor, 'gorevler')).esas!.kayit.veri as ProjeGorevleriVerisi
     expect(g.sablonSurumu).toBe(2)
-    expect(g.gorevler).toHaveLength(33)
+    expect(projeGorevListesi(g)).toHaveLength(33)
   })
 
   it('En son şablon sürümü okunamıyorsa proje oluşturulmuyor (eski sürüme sessizce dönülmüyor)', async () => {
