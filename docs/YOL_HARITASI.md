@@ -116,8 +116,8 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 **Paket F2-P6** · KP · Basit · Ret 0 · Etkin madde ve sipariş: F2-15, F2-16
 
-- [~] **F2-15** · KP · PR — · Veri yapıları: `etkin_madde` bölümünde etkin madde → menşei (üretici, ülke) → sipariş/lot satırı; `tedarik` bölümünde etkin madde dışı sipariş satırları ve kategoriler (yeni kategori eklenebilir). Sütunlar TASARIM.md "Proje kartı sekmeleri" bölümündeki gibidir. Menşei kartının toplam gelen miktarı satırlardan hesaplanır. — *Bitti:* Testte iki etkin madde, iki menşei ve lot satırları yazılıp okunuyor; tedarik satırı yeni kategoriyle yazılıp okunuyor; toplam miktar doğru.
-- [~] **F2-16** · KP · PR — · Sipariş durumu kuralı (Etkin Madde ve Tedarik için tek işlev): Durumlar Sipariş edilecek, Sipariş edildi, Temin edildi, İptal ya da serbest metin. Sipariş tarihi girilince "Sipariş edildi", geliş tarihi girilince "Temin edildi" olur. Elle seçilen ya da yazılan durum kendiliğinden ezilmez. — *Bitti:* Testte tarihler girilince durum değişiyor; elle "İptal" ya da serbest yazılmış bir durum tarih girilince değişmiyor.
+- [d] **F2-15** · KP · PR #73 · Veri yapıları: `etkin_madde` bölümünde etkin madde → menşei (üretici, ülke) → sipariş/lot satırı; `tedarik` bölümünde etkin madde dışı sipariş satırları ve kategoriler (yeni kategori eklenebilir). Sütunlar TASARIM.md "Proje kartı sekmeleri" bölümündeki gibidir. Menşei kartının toplam gelen miktarı satırlardan hesaplanır. — *Bitti:* Testte iki etkin madde, iki menşei ve lot satırları yazılıp okunuyor; tedarik satırı yeni kategoriyle yazılıp okunuyor; toplam miktar doğru.
+- [d] **F2-16** · KP · PR #73 · Sipariş durumu kuralı (Etkin Madde ve Tedarik için tek işlev): Durumlar Sipariş edilecek, Sipariş edildi, Temin edildi, İptal ya da serbest metin. Sipariş tarihi girilince "Sipariş edildi", geliş tarihi girilince "Temin edildi" olur. Elle seçilen ya da yazılan durum kendiliğinden ezilmez. — *Bitti:* Testte tarihler girilince durum değişiyor; elle "İptal" ya da serbest yazılmış bir durum tarih girilince değişmiyor.
 
 **Paket F2-P7** · KP · Basit · Ret 0 · Hesaplar ve özet: F2-17, F2-18, F2-19, F2-20
 
