@@ -1,9 +1,9 @@
 import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import { BAGLANTI_DURUMU_KANALI, type ArayuzBaglantiDurumu } from '../kopru'
-import { baglantiAyariniHazirla, YEREL_KOK, type BaglantiDurumu } from './baglantiAyari'
+import { OLAY_KANALLARI } from '../kopru'
+import { baglantiAyariniHazirla, YEREL_KOK } from './baglantiAyari'
+import { kopruyuKur } from './kurulum'
 import { pencereAyarlari } from './pencereAyarlari'
-import { baglantisizIsleyiciler, kanallariKaydet, veriIsleyicileri } from './veriIsleyicileri'
 import { yazimDenetiminiKapat } from './yazimDenetimi'
 
 // F2-02: Kullanıcı programının ana süreci. Tek pencere açar.
@@ -18,8 +18,6 @@ async function yoluSor(): Promise<string | null> {
   return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
 }
 
-let baglanti: Promise<BaglantiDurumu> | null = null
-
 function pencereAc(): void {
   const pencere = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js')))
   pencere.once('ready-to-show', () => pencere.show())
@@ -27,13 +25,16 @@ function pencereAc(): void {
   else void pencere.loadFile(join(__dirname, '../renderer/index.html'))
 }
 
-app.whenReady().then(async () => {
-  baglanti = baglantiAyariniHazirla(programKlasoru(), yoluSor)
-  ipcMain.handle(BAGLANTI_DURUMU_KANALI, async (): Promise<ArayuzBaglantiDurumu> => (await baglanti!).durum)
-  const b = await baglanti
-  // F2-21: Veri işlevleri ana süreçte çalışır. Ağ yolu yoksa (girilmedi ya da ayar okunamadı) işlevler çalışmaz.
-  kanallariKaydet(ipcMain, 'agYolu' in b ? veriIsleyicileri({ agYolu: b.agYolu, yerelKok: YEREL_KOK }) : baglantisizIsleyiciler())
+app.whenReady().then(() => {
+  // F2-21: Veri işlevleri ana süreçte çalışır. F2-22: Köprü hemen kurulur ve pencere hemen açılır; bağlantı ayarının
+  // hazırlanması (ağ klasörünün denetimi) beklenmez. Yerel özet listesi hemen gelir; ozetler\ klasörü düzenli
+  // yenilenir; açılış denetimi arkada ve sırayla.
+  const baglanti = baglantiAyariniHazirla(programKlasoru(), yoluSor)
+  const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, {
+    ozetlerDegisti: () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(OLAY_KANALLARI.ozetlerDegisti))
+  })
   pencereAc()
+  void kurulum.then(({ okuyucu }) => okuyucu?.baslat())
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) pencereAc()
   })

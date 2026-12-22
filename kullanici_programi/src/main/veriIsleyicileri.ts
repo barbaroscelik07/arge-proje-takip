@@ -21,7 +21,8 @@ import {
   type BolumOkumaSonucu,
   type Kayit
 } from '@arge/veri'
-import { KOPRU_KANALLARI, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
+import type { OzetOkuyucu } from './ozetOkuyucu'
+import { KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
 
 // F2-21: Köprünün ana süreçteki karşılıkları. Veri katmanının okuma, kayıt, yeni proje ve özet işlevleri burada, ana
 // süreçte çalışır; arayüz yalnızca sonuçları alır. Arayüzden gelen proje kimliği ve bölüm adı denetlenir (yol
@@ -39,7 +40,7 @@ export interface VeriOrtami {
   simdi?: () => Date
 }
 
-export const yerelKopyaKlasoru = (o: VeriOrtami): string => join(o.yerelKok, 'yerel_kopya')
+export const yerelKopyaKlasoru = (o: Pick<VeriOrtami, 'yerelKok'>): string => join(o.yerelKok, 'yerel_kopya')
 export const bekleyenKlasoru = (o: VeriOrtami): string => join(o.yerelKok, 'bekleyen')
 
 const hataKodu = (e: unknown): string => (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
@@ -150,11 +151,13 @@ export async function yeniProje(o: VeriOrtami): Promise<ArayuzYeniProjeSonucu> {
   return sonuc
 }
 
-type Isleyici = (...argumanlar: any[]) => Promise<unknown>
+export type Isleyici = (...argumanlar: any[]) => Promise<unknown>
 
-// Köprü işlevlerinin ana süreçteki karşılıkları (baglantiDurumu ana süreçte ayrıca kaydedilir).
-export function veriIsleyicileri(o: VeriOrtami): Partial<Record<KopruIslevi, Isleyici>> {
+// Köprü işlevlerinin ana süreçteki karşılıkları (baglantiDurumu ana süreçte ayrıca kaydedilir). F2-22: özetler ve
+// açılan projenin denetimi özet okuyucusundan (verilmişse).
+export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu): Partial<Record<KopruIslevi, Isleyici>> {
   return {
+    ...(okuyucu === undefined ? {} : { ozetler: () => okuyucu.yereldenListe(), projeAcildi: (kimlik: string) => okuyucu.projeyiDenetle(kimlik) }),
     projeOku: (kimlik: string) => projeOku(o, kimlik),
     kaydet: (istek: KaydetIstegi) => kaydet(o, istek),
     yeniProje: () => yeniProje(o)
@@ -162,7 +165,11 @@ export function veriIsleyicileri(o: VeriOrtami): Partial<Record<KopruIslevi, Isl
 }
 
 // Karşılıkları köprünün kanallarına kaydeder (ipcMain.handle). Arayüzden gelen olay nesnesi işlevlere geçirilmez.
-export function kanallariKaydet(ipc: { handle: (kanal: string, isleyici: (olay: any, ...argumanlar: any[]) => unknown) => void }, isleyiciler: Partial<Record<KopruIslevi, Isleyici>>): void {
+export interface IpcKaydi {
+  handle: (kanal: string, isleyici: (olay: any, ...argumanlar: any[]) => unknown) => void
+}
+
+export function kanallariKaydet(ipc: IpcKaydi, isleyiciler: Partial<Record<KopruIslevi, Isleyici>>): void {
   for (const [ad, f] of Object.entries(isleyiciler) as [KopruIslevi, Isleyici][]) ipc.handle(KOPRU_KANALLARI[ad], (_olay, ...a) => f(...a))
 }
 
@@ -170,6 +177,8 @@ export function kanallariKaydet(ipc: { handle: (kanal: string, isleyici: (olay: 
 export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>> {
   const hata = { durum: 'geçersiz istek' as const, hata: 'BAGLANTI_YOK' }
   return {
+    ozetler: async (): Promise<OzetSatiri[]> => [],
+    projeAcildi: async (): Promise<void> => undefined,
     projeOku: async (kimlik: string): Promise<ArayuzProje> => ({ kimlik, bolumler: {}, okunamayanBolumler: [], yereldenOkundu: false, hata: 'BAGLANTI_YOK' }),
     kaydet: async (): Promise<KaydetSonucu> => hata,
     yeniProje: async (): Promise<ArayuzYeniProjeSonucu> => hata

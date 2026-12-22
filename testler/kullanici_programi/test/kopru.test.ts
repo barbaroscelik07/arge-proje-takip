@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bekleyenleriGonder, bolumuOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi } from '@arge/veri'
-import { KOPRU_KANALLARI, type ArgeKopru } from '../../../kullanici_programi/src/kopru'
+import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru } from '../../../kullanici_programi/src/kopru'
 import { kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
 // F2-21: Ana süreç ile arayüz arasındaki köprü. Electron'un ipcMain ve ipcRenderer'ı taklit edilir: preload'un açtığı
@@ -17,7 +17,7 @@ const { anaSurec, invoke, exposeInMainWorld } = vi.hoisted(() => {
     exposeInMainWorld: vi.fn()
   }
 })
-vi.mock('electron', () => ({ contextBridge: { exposeInMainWorld }, ipcRenderer: { invoke } }))
+vi.mock('electron', () => ({ contextBridge: { exposeInMainWorld }, ipcRenderer: { invoke, on: vi.fn(), removeListener: vi.fn() } }))
 
 const programKlasoru = join(__dirname, '../../../kullanici_programi')
 
@@ -76,7 +76,7 @@ describe('köprü (F2-21)', () => {
   })
 
   it('Bitti: arayüzde Node.js erişimi kapalı; arayüze yalnızca köprü işlevleri açılıyor', () => {
-    expect(Object.keys(arge).sort()).toEqual(Object.keys(KOPRU_KANALLARI).sort())
+    expect(Object.keys(arge).sort()).toEqual([...Object.keys(KOPRU_KANALLARI), ...Object.keys(OLAY_KANALLARI)].sort())
     expect(Object.values(arge).every((f) => typeof f === 'function')).toBe(true)
     // Preload yalnızca electron'un köprü parçalarını ve köprü tanımını kullanıyor; köprü tanımı veri katmanından yalnızca tür alıyor
     const preload = readFileSync(join(programKlasoru, 'src/preload/index.ts'), 'utf8')

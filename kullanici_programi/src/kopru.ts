@@ -14,9 +14,24 @@ export const KOPRU_KANALLARI = {
   baglantiDurumu: BAGLANTI_DURUMU_KANALI,
   projeOku: 'arge:proje-oku',
   kaydet: 'arge:kaydet',
-  yeniProje: 'arge:yeni-proje'
+  yeniProje: 'arge:yeni-proje',
+  ozetler: 'arge:ozetler', // F2-22
+  projeAcildi: 'arge:proje-acildi' // F2-22
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
+
+// F2-22: Ana süreçten arayüze giden bildirimler.
+export const OLAY_KANALLARI = {
+  ozetlerDegisti: 'arge:ozetler-degisti'
+} as const
+
+// F2-22: Projeler listesinin (genel bakış) bir satırı: projenin özeti (F2-20).
+export interface OzetSatiri {
+  kimlik: string
+  ozet: unknown | null // geçerli özet yoksa null
+  cakismaVar: boolean
+  bozukDosyaVar: boolean
+}
 
 // F2-21: Arayüze giden proje okuması (ağ yolu ve dosya adları dışında; kayıt adları dayanak olarak geri gönderilir).
 export interface ArayuzBolumu {
@@ -53,4 +68,7 @@ export interface ArgeKopru {
   projeOku: (kimlik: string) => Promise<ArayuzProje>
   kaydet: (istek: KaydetIstegi) => Promise<KaydetSonucu>
   yeniProje: () => Promise<ArayuzYeniProjeSonucu>
+  ozetler: () => Promise<OzetSatiri[]> // F2-22: yerel kopyadaki özetler (hemen)
+  projeAcildi: (kimlik: string) => Promise<void> // F2-22: açılan projenin özeti hemen denetlenir
+  ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
 }
