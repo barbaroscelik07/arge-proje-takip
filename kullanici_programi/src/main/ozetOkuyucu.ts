@@ -68,6 +68,13 @@ export class OzetOkuyucu {
     return this.yenileniyor
   }
 
+  // F2-28: Az önce ağa yazılmış bir özet için yenileme: süren yenileme klasörü daha önce listelemiş olabilir, bitince
+  // bir kez daha yenilenir.
+  async simdiYenile(): Promise<void> {
+    if (this.yenileniyor !== null) await this.yenileniyor
+    await this.yenile()
+  }
+
   private guncelOku(kimlik: string): Promise<{ yenidenUretildi: boolean }> {
     if (this.ayar.guncelOku !== undefined) return this.ayar.guncelOku(kimlik)
     return (async () => {

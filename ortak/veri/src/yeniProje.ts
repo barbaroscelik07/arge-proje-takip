@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { VERI_SEMA_SURUMU } from './kayitDosyasi'
 import { kayitYaz } from './kayitYazma'
 import { projeKimligi, siradakiProjeNumarasi, type NumaraKaynagi } from './projeNumarasi'
-import { BILGI_DOSYALARI, yeniProjeBilgiVerileri } from './bilgiBolumleri'
+import { BILGI_DOSYALARI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from './bilgiBolumleri'
 import { sonSablonuOku, VARSAYILAN_SABLON_V1, type Sablon } from './sablon'
 
 // F1-18: Yeni proje. projeler\P-<no>\ klasörü, dokumanlar\ alt klasörü ve her bölümün ilk kaydı (n=1, dayanaksız)
@@ -22,6 +22,7 @@ export const PROJE_NUMARASI_DENEME_SAYISI = 100
 
 export interface YeniProjeAyarlari extends BakimAyari {
   veriler?: Partial<Record<ProjeBolumu, unknown>> // bölümlerin ilk kayıt verisi; verilmezse {} (gorevler için şablondan)
+  urunAdi?: string // F2-28: ürün adı; genel bölümünün ilk kaydına yazılır
   tarih?: Date
   denemeSayisi?: number
 }
@@ -87,6 +88,13 @@ export async function yeniProjeOlustur(kok: string, ayar: YeniProjeAyarlari = {}
   }
   const sablonVerileri: Partial<Record<ProjeBolumu, unknown>> = { gorevler: projeGorevleri(sablon), ...yeniProjeBilgiVerileri(sablon.bilgiler) }
   const ilkVeri = (bolum: ProjeBolumu): unknown => ayar.veriler?.[bolum] ?? sablonVerileri[bolum] ?? {}
+  if (ayar.urunAdi !== undefined) {
+    const genel = structuredClone(ilkVeri('genel')) as BilgiDosyasiVerisi
+    const alan = genel.bilgiBolumleri?.genel?.alanlar?.urun_adi
+    if (alan === undefined) throw new Error('Şablonda ürün adı alanı yok') // hiçbir şey yazılmadan
+    alan.deger = ayar.urunAdi
+    ayar = { ...ayar, veriler: { ...ayar.veriler, genel } }
+  }
   const projelerKlasoru = join(kok, 'projeler')
   const denemeSayisi = ayar.denemeSayisi ?? PROJE_NUMARASI_DENEME_SAYISI
   let ilk = await siradakiProjeNumarasi(kok)

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ArayuzProjeAyrintisi, ArgeKopru, OzetSatiri, ProgramDurumu, ProjeOzeti } from '../../../kullanici_programi/src/kopru'
+import type { ArayuzProjeAyrintisi, ArayuzYeniProjeSonucu, ArgeKopru, OzetSatiri, ProgramDurumu, ProjeOzeti } from '../../../kullanici_programi/src/kopru'
 import { gecikti, projeSatiri, sirala } from '../../../kullanici_programi/src/renderer/src/projelerListesi'
+import { YENI_PROJE_UYARILARI } from '../../../kullanici_programi/src/renderer/src/YeniProjePenceresi'
 import { Uygulama } from '../../../kullanici_programi/src/renderer/src/Uygulama'
 
 // F2-26: Projeler ekranı; köprü taklit edilir, projeler uydurmadır.
@@ -40,6 +41,7 @@ let ozetler: OzetSatiri[]
 let durum: ProgramDurumu
 let ozetlerDegisti: () => void
 let durumDegisti: () => void
+let yeniProje: ReturnType<typeof vi.fn<(urunAdi: string) => Promise<ArayuzYeniProjeSonucu>>>
 let projeAyrintisi: ReturnType<typeof vi.fn<(kimlik: string) => Promise<ArayuzProjeAyrintisi>>>
 
 const AYRINTI: ArayuzProjeAyrintisi = {
@@ -63,11 +65,13 @@ const AYRINTI: ArayuzProjeAyrintisi = {
 beforeEach(() => {
   ozetler = YIRMI
   durum = DURUM
+  yeniProje = vi.fn()
   projeAyrintisi = vi.fn(async () => AYRINTI)
   ;(window as unknown as { arge: Partial<ArgeKopru> }).arge = {
     ozetler: vi.fn(async () => ozetler),
     programDurumu: vi.fn(async () => durum),
     projeAyrintisi,
+    yeniProje,
     filtreSecenekleri: vi.fn(async () => ({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Barbaros Çelik', 'Kişi F1'] })),
     ozetlerDegisti: (f) => ((ozetlerDegisti = f), () => undefined),
     durumDegisti: (f) => ((durumDegisti = f), () => undefined)
@@ -304,5 +308,78 @@ describe('seçilen projenin özeti (F2-27)', () => {
     await act(async () => ozetlerDegisti())
     expect(projeAyrintisi).toHaveBeenCalledTimes(once + 1)
     expect(within(panel()!).getByRole('alert').textContent).toContain('okunamadı')
+  })
+})
+
+describe('yeni proje (F2-28)', () => {
+  const dugme = (): HTMLButtonElement => screen.getByRole('button', { name: 'Yeni Proje' })
+  const olustur = (): HTMLButtonElement => screen.getByRole('button', { name: 'Oluştur' })
+  const adYaz = (ad: string): void => void fireEvent.change(screen.getByRole('textbox', { name: /Ürün adı/ }), { target: { value: ad } })
+  const pencereAc = async (): Promise<void> => {
+    await ac()
+    fireEvent.click(dugme())
+  }
+  const OLUSTU = { durum: 'oluşturuldu', kimlik: 'P-0021', klasor: '', kayitlar: {} } as unknown as ArayuzYeniProjeSonucu
+
+  it('Bitti: ürün adıyla oluşan proje tabloda seçili geliyor ve özeti açılıyor (arama ve filtre onu gizlemiyor)', async () => {
+    yeniProje.mockImplementation(async (ad) => {
+      ozetler = [...YIRMI, ozet(21, { urun_adi: ad })]
+      ozetlerDegisti()
+      return OLUSTU
+    })
+    await ac()
+    araYaz('Ürün A')
+    fireEvent.click(dugme())
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: /Ürün adı/ }))
+    expect(olustur().disabled).toBe(true)
+    adYaz('   ')
+    expect(olustur().disabled).toBe(true)
+    adYaz(' Yeni Ürün X ')
+    fireEvent.click(olustur())
+    fireEvent.click(olustur()) // oluşturma sürerken ikinci tıklama
+    await act(async () => undefined)
+    expect(yeniProje.mock.calls).toEqual([['Yeni Ürün X']])
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(adlar()).toHaveLength(21)
+    expect(satirlar().filter((s) => s.getAttribute('aria-selected') === 'true').map((s) => s.querySelector('span')!.textContent)).toEqual(['Yeni Ürün X'])
+    expect(within(screen.getByRole('region', { name: 'Seçilen proje' })).getByRole('heading', { level: 2 }).textContent).toBe('Yeni Ürün X')
+  })
+
+  it('Bitti: numara verilemezse uyarı çıkıyor, proje oluşmuyor; yazılan ad kaybolmuyor', async () => {
+    yeniProje.mockResolvedValue({ durum: 'okunamadı', kaynaklar: [{ kaynak: 'cop_kutusu', hata: 'EIO' }] })
+    await pencereAc()
+    adYaz('Ürün X')
+    fireEvent.click(olustur())
+    await act(async () => undefined)
+    const p = screen.getByRole('dialog')
+    expect(within(p).getByRole('alert').textContent).toBe(YENI_PROJE_UYARILARI.okunamadı)
+    expect((within(p).getByRole('textbox') as HTMLInputElement).value).toBe('Ürün X')
+    expect(adlar()).toHaveLength(20)
+    yeniProje.mockResolvedValue({ durum: 'bakım modu' })
+    fireEvent.click(olustur())
+    await act(async () => undefined)
+    expect(within(p).getByRole('alert').textContent).toBe(YENI_PROJE_UYARILARI['bakım modu'])
+    yeniProje.mockRejectedValue(new Error('ENOENT'))
+    fireEvent.click(olustur())
+    await act(async () => undefined)
+    expect(within(p).getByRole('alert').textContent).toBe(YENI_PROJE_UYARILARI.hata)
+    fireEvent.click(within(p).getByRole('button', { name: 'Vazgeç' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('Bitti: bakımda ve kapanışta "Yeni Proje" kapalı; pencere açıkken bakım başlarsa Oluştur da kapanıyor', async () => {
+    await pencereAc()
+    adYaz('Ürün X')
+    expect(olustur().disabled).toBe(false)
+    durum = { ...DURUM, bakim: 'açık' }
+    await act(async () => durumDegisti())
+    expect(dugme().disabled).toBe(true)
+    expect(olustur().disabled).toBe(true)
+    durum = { ...DURUM, kaydediliyor: true }
+    await act(async () => durumDegisti())
+    expect(dugme().disabled).toBe(true)
+    durum = DURUM
+    await act(async () => durumDegisti())
+    expect(dugme().disabled).toBe(false)
   })
 })

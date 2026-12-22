@@ -5,7 +5,7 @@ import { Menu } from './Menu'
 import { ProjelerEkrani } from './ProjelerEkrani'
 import { projeSatiri } from './projelerListesi'
 import { Uyarilar } from './Uyarilar'
-import { uyarilar } from './uyariKurallari'
+import { duzenlemeAcik, uyarilar } from './uyariKurallari'
 
 // F2-26: Programın çerçevesi: solda kenar menü (logo, imza, kayıt ve ağ durumu), sağda uyarılar ve Projeler ekranı.
 // Program durumu (F2-23) ve özetler (F2-22) ana süreçten gelir; değişince yenilenir.
@@ -26,7 +26,7 @@ export function Uygulama() {
   return (
     <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} />}>
       <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
-      <ProjelerEkrani satirlar={satirlar} />
+      <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} />
     </ProgramCercevesi>
   )
 }

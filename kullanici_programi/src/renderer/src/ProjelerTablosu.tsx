@@ -26,7 +26,7 @@ function sutunlar(bugun: string): TabloSutunu<ProjeSatiri>[] {
     {
       kimlik: 'proje',
       baslik: 'Proje',
-      genislik: '25%',
+      genislik: '22%',
       siralanir: true,
       satirBasligi: true,
       hucre: (s) => (
@@ -36,15 +36,15 @@ function sutunlar(bugun: string): TabloSutunu<ProjeSatiri>[] {
         </div>
       )
     },
-    { kimlik: 'durum', baslik: 'Durum', genislik: '12%', siralanir: true, hucre: (s, secili) => (s.durum === null ? YOK : <ProjeDurumuEtiketi durum={s.durum} seciliSatirda={secili} />) },
-    { kimlik: 'oncelik', baslik: 'Öncelik', genislik: '8%', siralanir: true, hucre: (s) => (s.ozetVar ? <OncelikIsareti oncelik={s.oncelik} soluk={soluk(s)} /> : YOK) },
+    { kimlik: 'durum', baslik: 'Durum', genislik: '13%', siralanir: true, hucre: (s, secili) => (s.durum === null ? YOK : <ProjeDurumuEtiketi durum={s.durum} seciliSatirda={secili} />) },
+    { kimlik: 'oncelik', baslik: 'Öncelik', genislik: '12%', siralanir: true, hucre: (s) => (s.ozetVar ? <OncelikIsareti oncelik={s.oncelik} soluk={soluk(s)} /> : YOK) },
     { kimlik: 'tur', baslik: 'Tür', genislik: '9%', siralanir: true, hucre: (s) => s.tur || YOK },
-    { kimlik: 'genel', baslik: 'Genel ilerleme', genislik: '13%', siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="genel" deger={s.genel} secili={secili} /> },
-    { kimlik: 'pm', baslik: 'PM ilerleme', genislik: '13%', siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="pm" deger={s.pm} secili={secili} /> },
+    { kimlik: 'genel', baslik: 'Genel ilerleme', genislik: '11%', siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="genel" deger={s.genel} secili={secili} /> },
+    { kimlik: 'pm', baslik: 'PM ilerleme', genislik: '11%', siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="pm" deger={s.pm} secili={secili} /> },
     {
       kimlik: 'sorumlular',
       baslik: 'Sorumlular',
-      genislik: '12%',
+      genislik: '13%',
       siralanir: true,
       hucre: (s) =>
         !s.ozetVar ? (
@@ -59,10 +59,10 @@ function sutunlar(bugun: string): TabloSutunu<ProjeSatiri>[] {
     {
       kimlik: 'hedef',
       baslik: 'Hedef bitiş',
-      genislik: '8%',
+      genislik: '9%',
       siralanir: true,
       hucre: (s) =>
-        s.hedefBitis === null ? YOK : <span style={gecikti(s, bugun) ? { fontWeight: YAZI_KALINLIGI.yariKalin, color: RENKLER.gecikmeKirmizi } : { color: soluk(s) ? RENKLER.yaziIkincil : undefined }}>{tarihYaz(s.hedefBitis)}</span>
+        s.hedefBitis === null ? YOK : <span style={gecikti(s, bugun) ? { whiteSpace: 'nowrap', fontWeight: YAZI_KALINLIGI.yariKalin, color: RENKLER.gecikmeKirmizi } : { whiteSpace: 'nowrap', color: soluk(s) ? RENKLER.yaziIkincil : undefined }}>{tarihYaz(s.hedefBitis)}</span>
     }
   ]
 }
@@ -78,7 +78,7 @@ export interface ProjelerTablosuOzellikleri {
 export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec }: ProjelerTablosuOzellikleri) {
   return (
     <div style={{ background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14, overflow: 'hidden', flexShrink: 0 }}>
-      <Tablo ad="Projeler" sutunlar={sutunlar(bugunTarihi())} satirlar={satirlar} satirKimligi={(s) => s.kimlik} siralama={siralama} onSirala={onSirala} seciliSatirlar={secili} onSatirSec={onSec} enAzGenislik={1000} />
+      <Tablo ad="Projeler" sutunlar={sutunlar(bugunTarihi())} satirlar={satirlar} satirKimligi={(s) => s.kimlik} siralama={siralama} onSirala={onSirala} seciliSatirlar={secili} onSatirSec={onSec} enAzGenislik={940} />
     </div>
   )
 }

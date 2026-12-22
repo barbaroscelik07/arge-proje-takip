@@ -1,9 +1,10 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bekleyenleriGonder, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimiOku, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
+import { bekleyenleriGonder, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimiOku, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
 import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru } from '../../../kullanici_programi/src/kopru'
+import { OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
 import { kaydet, kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
 // F2-21: Ana süreç ile arayüz arasındaki köprü. Electron'un ipcMain ve ipcRenderer'ı taklit edilir: preload'un açtığı
@@ -52,9 +53,9 @@ describe('köprü (F2-21)', () => {
   afterEach(() => rmSync(tmp, { recursive: true, force: true }))
 
   it('Bitti: arayüz tarafından çağrılan işlevler ana süreçte çalışıyor (yeni proje, okuma, kayıt, özet)', async () => {
-    const y = await arge.yeniProje()
+    const y = await arge.yeniProje('Ürün')
     expect(y).toMatchObject({ durum: 'oluşturuldu', kimlik: 'P-0001' })
-    expect(invoke).toHaveBeenCalledWith(KOPRU_KANALLARI.yeniProje)
+    expect(invoke).toHaveBeenCalledWith(KOPRU_KANALLARI.yeniProje, 'Ürün')
     expect(existsSync(join(ortam.agYolu, 'projeler', 'P-0001'))).toBe(true) // dosyayı ana süreç yazdı
 
     const p = await arge.projeOku('P-0001')
@@ -100,15 +101,42 @@ describe('köprü (F2-21)', () => {
   })
 
   it('Arayüzden gelen kimlik ve bölüm denetleniyor: P-<no> olmayan kimlik ve proje bölümü olmayan ad kabul edilmiyor', async () => {
-    await arge.yeniProje()
+    await arge.yeniProje('Ürün')
     expect((await arge.projeOku('../sistem')).hata).toBe('GECERSIZ_PROJE')
     expect(await kaydet(ortam, { kimlik: 'P-0001', bolum: '../../sistem/bakim', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_BOLUM' })
     expect(await kaydet(ortam, { kimlik: '..', bolum: 'genel', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' })
     expect(await kaydet(ortam, { kimlik: 'P-0001', bolum: 'genel', dayanak: 'genel_r9_deadbeef.dat', veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'DAYANAK_BULUNAMADI' })
   })
 
+  it('F2-28: ürün adı projenin ilk kaydında ve özette; boş ad kabul edilmiyor, hiçbir şey yazılmıyor', async () => {
+    for (const ad of ['', '   ', undefined]) expect(await arge.yeniProje(ad as string)).toEqual({ durum: 'geçersiz istek', hata: 'URUN_ADI_BOS' })
+    expect(readdirSync(join(ortam.agYolu, 'projeler'))).toEqual([])
+    const y = (await arge.yeniProje(' Rupatadin 10 mg Tablet ')) as { kimlik: string }
+    const s = await bolumuOku(join(ortam.agYolu, 'projeler', y.kimlik), 'genel')
+    expect(s.kayitlar.size).toBe(1)
+    expect(s.esas!.kayit.n).toBe(1)
+    expect(bilgiAlaniDegeri(s.esas!.kayit.veri, 'genel', 'urun_adi')).toBe('Rupatadin 10 mg Tablet')
+    const ozet = await bolumuOku(join(ortam.agYolu, 'ozetler'), y.kimlik)
+    expect((ozet.esas!.kayit.veri as { ozet: { urun_adi: string } }).ozet.urun_adi).toBe('Rupatadin 10 mg Tablet')
+  })
+
+  it('F2-28: numara kaynağı okunamıyorsa ("okunamadı") proje oluşmuyor', async () => {
+    rmSync(join(ortam.agYolu, 'cop_kutusu'), { recursive: true })
+    writeFileSync(join(ortam.agYolu, 'cop_kutusu'), 'klasör değil')
+    expect(await arge.yeniProje('Ürün')).toMatchObject({ durum: 'okunamadı', kaynaklar: [{ kaynak: 'cop_kutusu' }] })
+    expect(readdirSync(join(ortam.agYolu, 'projeler'))).toEqual([])
+  })
+
+  it('F2-28: yeni proje, süren yenileme bitmemiş olsa da dönmeden önce yerel özet listesinde', async () => {
+    const okuyucu = new OzetOkuyucu(ortam)
+    const isleyiciler = veriIsleyicileri(ortam, okuyucu)
+    void okuyucu.yenile()
+    const y = (await isleyiciler.yeniProje!('Ürün Z')) as { kimlik: string }
+    expect(await okuyucu.yereldenListe()).toMatchObject([{ kimlik: y.kimlik, ozet: { urun_adi: 'Ürün Z' } }])
+  })
+
   it('F2-27: seçilen projenin özeti ve filtre seçenekleri ana süreçte hazırlanıyor; ağ yokken yerel kopyadan', async () => {
-    const { kimlik } = (await arge.yeniProje()) as { kimlik: string }
+    const { kimlik } = (await arge.yeniProje('Ürün')) as { kimlik: string }
     await milestoneTanimiKur(ortam.agYolu)
     const p = await arge.projeOku(kimlik)
     const g = p.bolumler.gorevler.esas!
@@ -129,7 +157,7 @@ describe('köprü (F2-21)', () => {
   })
 
   it('Ağ klasörüne ulaşılamıyorsa proje yerel kopyadan okunuyor, kayıt bekletiliyor', async () => {
-    await arge.yeniProje()
+    await arge.yeniProje('Ürün')
     const ilk = await arge.projeOku('P-0001') // yerel kopya oluştu
     const ag = ortam.agYolu
     rmSync(ag, { recursive: true, force: true }) // ağ koptu
@@ -142,18 +170,18 @@ describe('köprü (F2-21)', () => {
   })
 
   it('Bakım açıkken kayıt ve yeni proje hiçbir şey yazmıyor', async () => {
-    await arge.yeniProje()
+    await arge.yeniProje('Ürün')
     const p = await arge.projeOku('P-0001')
     await kayitYaz(join(ortam.agYolu, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: 'bakim', n: 1, dayanak: [], tarih: '2026-12-22T08:00:00.000Z', veri: { acik: true }, degisenAlanlar: [] })
     const once = readdirSync(join(ortam.agYolu, 'projeler', 'P-0001')).sort()
     expect(await kaydet(ortam, { kimlik: 'P-0001', bolum: 'genel', dayanak: p.bolumler.genel.esas!.ad, veri: {} })).toEqual({ durum: 'bakım modu' })
-    expect(await arge.yeniProje()).toEqual({ durum: 'bakım modu' })
+    expect(await arge.yeniProje('Ürün')).toEqual({ durum: 'bakım modu' })
     expect(readdirSync(join(ortam.agYolu, 'projeler', 'P-0001')).sort()).toEqual(once)
     expect(readdirSync(join(ortam.agYolu, 'projeler'))).toEqual(['P-0001'])
   })
 
   it('RET 1 (D10): bölüm daha yeni şemalıysa kayıt eski şemayla hiçbir yere yazılmıyor, "güncelleme gerekiyor" dönüyor', async () => {
-    await arge.yeniProje()
+    await arge.yeniProje('Ürün')
     const p = await arge.projeOku('P-0001')
     const klasor = join(ortam.agYolu, 'projeler', 'P-0001')
     const yeni = await kayitYaz(klasor, { sema: VERI_SEMA_SURUMU + 1, bolum: 'tedarik', n: 2, dayanak: [p.bolumler.tedarik.esas!.ad], tarih: '2026-12-22T08:00:00.000Z', veri: { gelecek: true }, degisenAlanlar: [] })
@@ -172,7 +200,7 @@ describe('köprü (F2-21)', () => {
   })
 
   it('RET 1 (D6): bekleyen kayıt arkada gönderildikten sonra eski bekleyen ada dayanan kayıt ağdaki adla yazılıyor', async () => {
-    await arge.yeniProje()
+    await arge.yeniProje('Ürün')
     const p = await arge.projeOku('P-0001')
     const klasor = join(ortam.agYolu, 'projeler', 'P-0001')
     renameSync(ortam.agYolu, `${ortam.agYolu}_x`) // ağ koptu

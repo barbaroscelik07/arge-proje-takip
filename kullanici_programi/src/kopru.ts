@@ -149,7 +149,7 @@ export type ArayuzYeniProjeSonucu = YeniProjeSonucu | { durum: 'geçersiz istek'
 export interface ArgeKopru {
   baglantiDurumu: () => Promise<ArayuzBaglantiDurumu>
   projeOku: (kimlik: string) => Promise<ArayuzProje>
-  yeniProje: () => Promise<ArayuzYeniProjeSonucu>
+  yeniProje: (urunAdi: string) => Promise<ArayuzYeniProjeSonucu> // F2-28: ürün adı ilk kayda yazılır
   ozetler: () => Promise<OzetSatiri[]> // F2-22: yerel kopyadaki özetler (hemen)
   projeAcildi: (kimlik: string) => Promise<void> // F2-22: açılan projenin özeti hemen denetlenir
   projeAyrintisi: (kimlik: string) => Promise<ArayuzProjeAyrintisi> // F2-27
