@@ -10,16 +10,15 @@ import { degerYazisi, pencereYazilari, TARAFSIZ_ETIKETLER } from '../../../kulla
 const ZAMAN_E = new Date(2026, 11, 22, 9, 5).toISOString()
 const ZAMAN_D = new Date(2026, 11, 22, 10, 40).toISOString()
 
-const soru = (sizinTaraf: CakismaSorusu['sizinTaraf']): CakismaSorusu => ({
+const soru = (sizinTaraf: CakismaSorusu['alanlar'][number]['sizinTaraf']): CakismaSorusu => ({
   kimlik: 'P-0001',
   bolum: 'tedarik',
   esas: 'tedarik_r3_aaaaaaaa.dat',
   dal: 'tedarik_r3_bbbbbbbb.dat',
-  sizinTaraf,
   zamanlar: { esas: ZAMAN_E, dal: ZAMAN_D },
   alanlar: [
-    { alan: 'a', esasDeger: 'E-a', dalDeger: 'D-a' },
-    { alan: 'b', esasDeger: { sayi: 15, birim: 'kg' }, dalDeger: null }
+    { alan: 'a', esasDeger: 'E-a', dalDeger: 'D-a', sizinTaraf },
+    { alan: 'b', esasDeger: { sayi: 15, birim: 'kg' }, dalDeger: null, sizinTaraf }
   ]
 })
 
@@ -89,7 +88,27 @@ describe('çakışma soruları (F2-25)', () => {
     expect(degerYazisi({ metin: 'Sipariş edildi', elle: false })).toBe('Sipariş edildi')
     expect(degerYazisi(['r1', 'r2'])).toBe('r1\nr2')
     expect(degerYazisi({ ad: 'X', miktar: { sayi: 2, birim: 'g' } })).toBe('ad: X\nmiktar: 2 g')
-    const p = pencereYazilari({ ...soru(null), alanlar: [{ alan: 'satirSirasi', esasDeger: ['r1', 'r2'], dalDeger: ['r2', 'r1'], tur: 'sira' }] }, 0)
+    const p = pencereYazilari({ ...soru(null), alanlar: [{ alan: 'satirSirasi', esasDeger: ['r1', 'r2'], dalDeger: ['r2', 'r1'], sizinTaraf: null, tur: 'sira' }] }, 0)
     expect(p).toEqual({ alan: 'tedarik · Satır sırası', sizinDegeriniz: 'r1\nr2', digerDeger: 'r2\nr1', etiketler: TARAFSIZ_ETIKETLER, kayitZamanlari: [ZAMAN_E, ZAMAN_D] })
+  })
+
+  it('MIM-48: etiket alan başına: bir alanda "Sizin değeriniz", ötekinde tarafsız', async () => {
+    const s = soru('dal')
+    s.alanlar[1] = { ...s.alanlar[1], sizinTaraf: null }
+    arge.cakismalar.mockResolvedValueOnce([s]).mockResolvedValueOnce([])
+    render(<CakismaSorulari kimlik="P-0001" />)
+    await screen.findByText('Alan 1 / 2')
+    expect(secenekler()).toEqual([
+      ['Sizin değeriniz', 'D-a'],
+      ['Diğer değer', 'E-a']
+    ])
+    fireEvent.click(screen.getByRole('button', { name: /^Diğer değer/ }))
+    await screen.findByText('Alan 2 / 2')
+    expect(secenekler()).toEqual([
+      ['Değer 1', '15 kg', 'kaydedildi 22.12.2026 09:05'],
+      ['Değer 2', '(boş)', 'kaydedildi 22.12.2026 10:40']
+    ])
+    fireEvent.click(screen.getByRole('button', { name: /^Değer 2/ }))
+    await waitFor(() => expect(arge.cakismaYanitla).toHaveBeenCalledWith(expect.objectContaining({ secimler: { a: 'esas', b: 'dal' } })))
   })
 })

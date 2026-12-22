@@ -2,9 +2,9 @@ import type { CakismaPenceresiOzellikleri } from '@arge/arayuz'
 import type { CakismaSorusu } from '../../kopru'
 
 // F2-25: Çakışma sorusunun pencereye verilen yazıları (TASARIM.md "Çakışma sorusunun etiketleri").
-// - Dallardan birini bu bilgisayar yazdıysa o dalın değeri solda "Sizin değeriniz", öteki "Diğer değer" olur (pencerenin
-//   kendi etiketleri). Bilinmiyorsa etiketler tarafsızdır ("Değer 1 / Değer 2") ve her değerin altında kayıt zamanı
-//   yazar; esasın değeri soldadır. "Önce / sonra" sözcükleri kullanılmaz.
+// - Alanın değerlerinden birini bu bilgisayar yazdıysa o değer solda "Sizin değeriniz", öteki "Diğer değer" olur
+//   (pencerenin kendi etiketleri; alan başına, KARARLAR.md 22.12.2026 12:16). Bilinmiyorsa etiketler tarafsızdır
+//   ("Değer 1 / Değer 2") ve her değerin altında kayıt zamanı yazar; esasın değeri soldadır. "Önce / sonra" yok.
 // - Birden fazla alan varsa sıra bilgisi ("Alan 2 / 3") verilir.
 export const TARAFSIZ_ETIKETLER = ['Değer 1', 'Değer 2'] as const
 export const SIRA_ALANI = 'Satır sırası'
@@ -29,18 +29,18 @@ export function degerYazisi(v: unknown): string {
   return String(v)
 }
 
-// Soldaki değer ("sizin") hangi tarafın değeri.
-export const soldakiTaraf = (s: CakismaSorusu): 'esas' | 'dal' => (s.sizinTaraf === 'dal' ? 'dal' : 'esas')
+// Alanın soldaki değeri ("sizin") hangi tarafın değeri.
+export const soldakiTaraf = (s: CakismaSorusu, alanNo: number): 'esas' | 'dal' => (s.alanlar[alanNo].sizinTaraf === 'dal' ? 'dal' : 'esas')
 
 export function pencereYazilari(s: CakismaSorusu, alanNo: number): Omit<CakismaPenceresiOzellikleri, 'onSec' | 'onKapat'> {
   const a = s.alanlar[alanNo]
-  const sol = soldakiTaraf(s)
+  const sol = soldakiTaraf(s, alanNo)
   const deger = (taraf: 'esas' | 'dal'): string => degerYazisi(taraf === 'esas' ? a.esasDeger : a.dalDeger)
   return {
     alan: `${s.bolum} · ${a.tur === 'sira' ? SIRA_ALANI : a.alan}`,
     sizinDegeriniz: deger(sol),
     digerDeger: deger(sol === 'esas' ? 'dal' : 'esas'),
-    ...(s.sizinTaraf === null ? { etiketler: TARAFSIZ_ETIKETLER, kayitZamanlari: [s.zamanlar.esas, s.zamanlar.dal] as const } : {}),
+    ...(a.sizinTaraf === null ? { etiketler: TARAFSIZ_ETIKETLER, kayitZamanlari: [s.zamanlar.esas, s.zamanlar.dal] as const } : {}),
     ...(s.alanlar.length > 1 ? { sira: { no: alanNo + 1, toplam: s.alanlar.length } } : {})
   }
 }

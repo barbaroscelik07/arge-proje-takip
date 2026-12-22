@@ -81,11 +81,13 @@ export type DegisiklikSonucu = { durum: 'alındı' } | { durum: 'geçersiz istek
 
 // F2-25: Çakışma sorusu (TASARIM.md "Çakışma sorusunun etiketleri"). Proje açılınca otomatik birleştirilemeyen her
 // çakışma için bir soru döner: esas (en yüksek n) ile bir dal ucunun aynı alanlarda farklı değerleri.
-// sizinTaraf: dallardan yalnızca birini bu bilgisayar yazdıysa o taraf; bilinmiyorsa null (tarafsız etiketler).
+// sizinTaraf (alan başına; KARARLAR.md 22.12.2026 12:16): alanın iki değerinden yalnızca birini bu bilgisayar yazdıysa
+// o değerin tarafı; bilinmiyorsa null (tarafsız etiketler). Dalda bu bilgisayarın başka bir kaydı olması yetmez.
 export interface CakismaAlani {
   alan: string // alanın yolu (ör. "sorumlu.ad")
   esasDeger: unknown
   dalDeger: unknown
+  sizinTaraf: 'esas' | 'dal' | null
   tur?: 'sira' // iki satır sırası (Satır sırası iki yerde değiştirildi)
 }
 
@@ -94,7 +96,6 @@ export interface CakismaSorusu {
   bolum: string
   esas: string // esas kaydın adı
   dal: string // dal ucunun adı
-  sizinTaraf: 'esas' | 'dal' | null
   zamanlar: { esas: string; dal: string } // iki kaydın kayıt zamanı (ISO 8601)
   alanlar: CakismaAlani[]
 }

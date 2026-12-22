@@ -1,5 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import {
   atalar,
   bolumAdlari,
@@ -26,32 +27,53 @@ import { yazilanKayitEkle, yazilanKayitlar } from './yazilanKayitlar'
 //   soru sormadan birleşir (F1-12). Diğer bölümlerde esas ile her dal ucu otomatik birleştirilmeye çalışılır; farklı
 //   alanlar ve içeriği aynı iki dal sorusuz birleşir. Aynı alan iki dalda farklıysa kayıt yazılmaz, soru döner.
 // - Ağ klasörüne ulaşılamıyorsa soru dönmez (birleşik kayıt yazılamaz); soru bir sonraki açılışta sorulur.
-// - Sorunun tarafı: Esas ve dal ucunun ortak dayanaktan sonraki kayıtlarından yalnızca birinde bu bilgisayarda yazılmış
-//   bir kayıt varsa o taraf "sizin" taraftır; ikisinde de varsa ya da hiçbirinde yoksa tarafsızdır (yazilanKayitlar.ts).
+// - Değerin tarafı (alan başına; KARARLAR.md 22.12.2026 12:16): Her taraf için alanın o taraftaki değerini yazan kayıt
+//   bulunur: uçtan ortak dayanağa doğru (ilk dayanak üzerinden) inilir; değer, değeri farklı olan ilk kayda kadar aynı
+//   kalır; o kaydın üstündeki kayıt değeri yazandır. Yalnızca bir taraftaki değeri bu bilgisayar yazdıysa o taraf
+//   "sizin" taraftır; ikisini de ya da hiçbirini yazmadıysa tarafsızdır. Dalda bu bilgisayarın başka bir alanı yazan
+//   kaydı olması yetmez (yazilanKayitlar.ts).
 // - Yanıt (cakismaYanitla) her alan için seçimi taşır. Bölüm yeniden okunur; esas ve dal ucu değiştiyse ya da çakışan
 //   alanlar artık aynı değilse hiçbir şey yazılmaz ("soru değişti"). Birleşik kayıt iki dayanak taşır; seçilmeyen
 //   değerler geçmişe yazılır (F1-12). Kullanıcı seçmezse hiçbir şey yazılmaz, iki kayıt da kalır.
 
 const GECMIS_BOLUMU = /^gecmis_\d+$/
 
-function sizinTaraf(s: BolumOkumaSonucu, esas: string, dal: string, yazilan: Set<string>): CakismaSorusu['sizinTaraf'] {
-  const ortak = new Set<string>()
-  for (const a of ortakDayanak(s, esas, dal).adaylar) for (const x of [a, ...atalar(s, a)]) ortak.add(x)
-  const yan = (uc: string): boolean => [uc, ...atalar(s, uc)].some((ad) => !ortak.has(ad) && yazilan.has(ad))
-  const e = yan(esas)
-  const d = yan(dal)
-  return e === d ? null : e ? 'esas' : 'dal'
+function degerAl(veri: unknown, yol: string[]): unknown {
+  let x = veri
+  for (const k of yol) {
+    if (typeof x !== 'object' || x === null || Array.isArray(x) || !Object.hasOwn(x, k)) return undefined
+    x = (x as Record<string, unknown>)[k]
+  }
+  return x
+}
+
+// Alanın "uc" tarafındaki değerini yazan kayıt (ortak dayanaklar ve ataları "ortak" kümesinde).
+function degeriYazan(s: BolumOkumaSonucu, uc: string, ortak: Set<string>, yol: string[]): string {
+  const deger = degerAl(s.kayitlar.get(uc)!.kayit.veri, yol)
+  let ad = uc
+  for (;;) {
+    const ust = s.kayitlar.get(ad)!.kayit.dayanak[0]
+    if (ust === undefined || ortak.has(ust) || !s.kayitlar.has(ust)) return ad
+    if (!isDeepStrictEqual(degerAl(s.kayitlar.get(ust)!.kayit.veri, yol), deger)) return ad
+    ad = ust
+  }
 }
 
 function soru(kimlik: string, s: BolumOkumaSonucu, esas: string, dal: string, cakismalar: AyniAlanCakismasi[], yazilan: Set<string>): CakismaSorusu {
+  const ortak = new Set<string>()
+  for (const a of ortakDayanak(s, esas, dal).adaylar) for (const x of [a, ...atalar(s, a)]) ortak.add(x)
+  const taraf = (yol: string[]): 'esas' | 'dal' | null => {
+    const e = yazilan.has(degeriYazan(s, esas, ortak, yol))
+    const d = yazilan.has(degeriYazan(s, dal, ortak, yol))
+    return e === d ? null : e ? 'esas' : 'dal'
+  }
   return {
     kimlik,
     bolum: s.bolum,
     esas,
     dal,
-    sizinTaraf: sizinTaraf(s, esas, dal, yazilan),
     zamanlar: { esas: s.kayitlar.get(esas)!.kayit.tarih, dal: s.kayitlar.get(dal)!.kayit.tarih },
-    alanlar: cakismalar.map((c) => ({ alan: c.alan, esasDeger: c.esasDeger, dalDeger: c.dalDeger, ...(c.tur === undefined ? {} : { tur: c.tur }) }))
+    alanlar: cakismalar.map((c) => ({ alan: c.alan, esasDeger: c.esasDeger, dalDeger: c.dalDeger, sizinTaraf: taraf(c.yol), ...(c.tur === undefined ? {} : { tur: c.tur }) }))
   }
 }
 

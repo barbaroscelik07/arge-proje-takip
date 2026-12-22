@@ -12,8 +12,8 @@ import type { CakismaSorusu, KaydetSonucu } from '../../../kullanici_programi/sr
 // F2-25: Çakışma sorusu. Üç bilgisayar aynı ortak klasörü kullanır (ayrı yerel klasörler). Gerçek dosya işlemleriyle.
 
 const adi = (s: KaydetSonucu): string => (s as { ad: string }).ad
-// Sorunun "sizin" (soldaki) tarafının kayıt adı; tarafsızsa null.
-const sizinAdi = (s: CakismaSorusu): string | null => (s.sizinTaraf === null ? null : s.sizinTaraf === 'esas' ? s.esas : s.dal)
+// Sorunun ilk alanında "sizin" (soldaki) değerin tarafının kayıt ucu; tarafsızsa null.
+const sizinAdi = (s: CakismaSorusu, i = 0): string | null => (s.alanlar[i].sizinTaraf === null ? null : s.alanlar[i].sizinTaraf === 'esas' ? s.esas : s.dal)
 
 describe('çakışma sorusu (F2-25; üç bilgisayar)', () => {
   let tmp: string
@@ -57,7 +57,7 @@ describe('çakışma sorusu (F2-25; üç bilgisayar)', () => {
     return { xa, xb }
   }
 
-  it('Bitti: iki yazar aynı alanı değiştirince soru çıkıyor; dalı yazan bilgisayarda "Sizin değeriniz" doğru dalda, üçüncü bilgisayarda tarafsız etiketler ve kayıt tarihleri', async () => {
+  it('Bitti: iki yazar aynı alanı değiştirince soru çıkıyor; değeri yazan bilgisayarda "Sizin değeriniz" doğru değerde, üçüncü bilgisayarda tarafsız etiketler ve kayıt tarihleri', async () => {
     const { xa, xb } = await ikiYazar({ a: 'A-A', b: 'B0' }, { a: 'A-B', b: 'B0' })
     const sa = await cakismalariGetir(A, 'P-0001')
     expect(sa).toHaveLength(1)
@@ -65,13 +65,13 @@ describe('çakışma sorusu (F2-25; üç bilgisayar)', () => {
     expect(sa[0].alanlar.map((x) => x.alan)).toEqual(['a'])
     expect([sa[0].esas, sa[0].dal].sort()).toEqual([xa, xb].sort())
     expect(sizinAdi(sa[0])).toBe(xa)
-    const sizinDegeri = (s: CakismaSorusu): unknown => (s.sizinTaraf === 'esas' ? s.alanlar[0].esasDeger : s.alanlar[0].dalDeger)
+    const sizinDegeri = (s: CakismaSorusu): unknown => (s.alanlar[0].sizinTaraf === 'esas' ? s.alanlar[0].esasDeger : s.alanlar[0].dalDeger)
     expect(sizinDegeri(sa[0])).toBe('A-A')
     const sb = await cakismalariGetir(B, 'P-0001')
     expect(sizinAdi(sb[0])).toBe(xb)
     expect(sizinDegeri(sb[0])).toBe('A-B')
     const sc = await cakismalariGetir(C, 'P-0001')
-    expect(sc[0].sizinTaraf).toBeNull()
+    expect(sc[0].alanlar[0].sizinTaraf).toBeNull()
     const s = await bolumuOku(klasor, 'tedarik')
     expect(sc[0].zamanlar).toEqual({ esas: s.kayitlar.get(sc[0].esas)!.kayit.tarih, dal: s.kayitlar.get(sc[0].dal)!.kayit.tarih })
     expect(sc[0].zamanlar.esas).not.toBe(sc[0].zamanlar.dal)
@@ -86,7 +86,7 @@ describe('çakışma sorusu (F2-25; üç bilgisayar)', () => {
     expect(readdirSync(yazilanKayitlarKlasoru(A.yerelKok, 'P-0001'))).toContain(xa) // yalnızca yerelde
     expect(JSON.stringify(readdirSync(klasor))).not.toMatch(/yazilan/)
     rmSync(join(A.yerelKok, 'yerel_kopya', 'yazilan_kayitlar'), { recursive: true })
-    expect((await cakismalariGetir(A, 'P-0001'))[0].sizinTaraf).toBeNull()
+    expect((await cakismalariGetir(A, 'P-0001'))[0].alanlar[0].sizinTaraf).toBeNull()
   })
 
   it('Bekleyen kaydı sonradan gönderilen bilgisayar da kendi dalını biliyor (ağdaki adıyla)', async () => {
@@ -118,7 +118,7 @@ describe('çakışma sorusu (F2-25; üç bilgisayar)', () => {
     expect(await cakismaYanitla(A, { kimlik: 'P-0001', bolum: 'tedarik', esas: sa.esas, dal: sa.dal, secimler: { a: 'x' as 'esas' } })).toMatchObject({ durum: 'geçersiz istek' })
     expect(dosyalar()).toEqual(once)
     // A, diğer değeri (B'ninkini) seçti
-    const digerTaraf = sa.sizinTaraf === 'esas' ? 'dal' : 'esas'
+    const digerTaraf = sa.alanlar[0].sizinTaraf === 'esas' ? 'dal' : 'esas'
     const r = await cakismaYanitla(A, { kimlik: 'P-0001', bolum: 'tedarik', esas: sa.esas, dal: sa.dal, secimler: { a: digerTaraf } })
     expect(r.durum).toBe('birleştirildi')
     const s = await bolumuOku(klasor, 'tedarik')
@@ -176,5 +176,49 @@ describe('çakışma sorusu (F2-25; üç bilgisayar)', () => {
     renameSync(`${ag}_x`, ag)
     expect(await cakismalariGetir(A, '../x')).toEqual([])
     expect(await cakismaYanitla(A, { kimlik: '../x', bolum: 'tedarik', esas: 'a', dal: 'b', secimler: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' })
+  })
+
+  it('MIM-48 · Bitti: karma dalda (bu bilgisayar başka alanı, başka bilgisayar sorulan alanı yazmış) tarafsız etiketler (DEN-111 örneği)', async () => {
+    const D = bilgisayar('D')
+    const ra = adi(await kaydet(A, esas, { a: 'A0', b: 'B-A' })) // A bilgisayarı B alanını yazdı
+    const rc = adi(await kaydet(C, ra, { a: 'A-C', b: 'B-A' })) // C onun üzerine A alanını yazdı
+    const rd = adi(await kaydet(D, esas, { a: 'A-D', b: 'B0' })) // D ayrı dalda A alanını yazdı
+    for (const yeniden of [false, true]) {
+      if (yeniden) yenidenAcildi()
+      const [sa] = await cakismalariGetir(A, 'P-0001')
+      expect([sa.esas, sa.dal].sort()).toEqual([rc, rd].sort())
+      expect(sa.alanlar.map((x) => [x.alan, x.sizinTaraf])).toEqual([['a', null]]) // A'da tarafsız
+      const [sc] = await cakismalariGetir(C, 'P-0001')
+      expect(sizinAdi(sc)).toBe(rc) // C kendi değerini görüyor
+      const [sd] = await cakismalariGetir(D, 'P-0001')
+      expect(sizinAdi(sd)).toBe(rd)
+    }
+    // Alan başına: aynı soruda bir alanın değerini bu bilgisayar yazdı, ötekini yazmadı
+    const rc2 = adi(await kaydet(C, rc, { a: 'A-C', b: 'B-C' })) // C şimdi B alanını da yazdı
+    const rd2 = adi(await kaydet(D, rd, { a: 'A-D', b: 'B-D' })) // D de B alanını yazdı
+    const [sa2] = await cakismalariGetir(A, 'P-0001')
+    expect([sa2.esas, sa2.dal].sort()).toEqual([rc2, rd2].sort())
+    expect(sa2.alanlar.map((x) => [x.alan, x.sizinTaraf])).toEqual([
+      ['a', null],
+      ['b', null]
+    ])
+    const [sc2] = await cakismalariGetir(C, 'P-0001')
+    const cTarafi = sc2.esas === rc2 ? 'esas' : 'dal'
+    expect(sc2.alanlar.map((x) => [x.alan, x.sizinTaraf])).toEqual([
+      ['a', cTarafi],
+      ['b', cTarafi]
+    ])
+  })
+
+  it('MIM-48: aynı soruda bu bilgisayar bir alanın değerini yazdı, öteki alanın değerini başka bilgisayar yazdı: etiket alan başına', async () => {
+    const ra = adi(await kaydet(A, esas, { a: 'A-A', b: 'B0' })) // A, A alanını yazdı
+    const rc = adi(await kaydet(C, ra, { a: 'A-A', b: 'B-C' })) // C, aynı dalda B alanını yazdı
+    await kaydet(B, esas, { a: 'A-B', b: 'B-B' }) // B ayrı dalda ikisini de yazdı
+    const [sa] = await cakismalariGetir(A, 'P-0001')
+    const aTarafi = sa.esas === rc ? 'esas' : 'dal'
+    expect(sa.alanlar.map((x) => [x.alan, x.sizinTaraf])).toEqual([
+      ['a', aTarafi], // değeri A yazdı
+      ['b', null] // değeri C yazdı
+    ])
   })
 })

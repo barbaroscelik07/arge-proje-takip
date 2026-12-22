@@ -23,7 +23,7 @@ export function CakismaSorulari({ kimlik }: { kimlik: string }) {
   if (s === undefined) return null
 
   const sec = async (secim: 'sizin' | 'diger'): Promise<void> => {
-    const sol = soldakiTaraf(s)
+    const sol = soldakiTaraf(s, alanNo)
     secimler.current[s.alanlar[alanNo].alan] = secim === 'sizin' ? sol : sol === 'esas' ? 'dal' : 'esas'
     if (alanNo + 1 < s.alanlar.length) {
       setAlanNo(alanNo + 1)
