@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 07:05 (Barbaros)
+
+- Yeni paket F2-P6a onaylandı (KP, Kritik): F2-16a liste birleştirmesi (BT-025'in altı durumu, her biri testte), F2-16b bileşik değerler tek alan. PR #73 birleşince Denetleme ajanı Kullanıcı programı ajanına verir (F2-P7'den önce).
+
 ## 22.12.2026 07:10 (Baş tasarımcı, MIM-37 üzerine)
 
 - Menşei kartındaki "Toplam gelen" birimler dönüştürülmeden birim birim toplanır ("15 kg + 500 g"). PR #73 değişmeden birleşebilir.
