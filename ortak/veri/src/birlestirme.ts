@@ -8,8 +8,8 @@ import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 
 // F1-08: Otomatik birleştirme (TASARIM.md "Kilitsiz kayıt yöntemi" 5, "Faz 1 öncesi kararlar" 5 ve 6; DENETIM D3–D4).
 // Çakışan iki kayıt (esas ve bir dal ucu) en yakın ortak dayanaklarına göre alan alan karşılaştırılır (üç yönlü).
-// Alan: veri nesnesinin içindeki her yol (ör. "sorumlu.ad"); düz nesnelerin içine inilir, diziler (tablolar) ve düz
-// değerler tek alan sayılır. Bir alanı yalnızca bir taraf değiştirdiyse o değişiklik alınır; iki taraf aynı değeri
+// Alan: veri nesnesinin içindeki her yol (ör. "sorumlu.ad"); düz nesnelerin içine inilir, diziler (tablolar), düz
+// değerler ve bileşik değerler (F2-16b) tek alan sayılır. Bir alanı yalnızca bir taraf değiştirdiyse o değişiklik alınır; iki taraf aynı değeri
 // verdiyse o alınır. İki taraf aynı alanı farklı değiştirdiyse otomatik birleştirme yapılmaz.
 // F1-09: Bu durumda "soru gerekiyor" sonucu her çakışan alan için iki değeri (esas ve dal) ve ortak değeri taşır;
 // kayıt yazılmaz. Seçim verilince (secimleBirlestir) birleşik kayıt yazılır.
@@ -71,6 +71,20 @@ export const SIRA_LISTELERI: Readonly<Record<string, string | null>> = {
 }
 
 export const SIRA_SORUSU = 'Satır sırası iki yerde değiştirildi'
+
+// F2-16b: Bileşik değerler birleştirmede tek alandır (KARARLAR.md 22.12.2026 07:04): "sayı+birim" ({sayi, birim}) ve
+// sipariş durumu ({metin, elle}). İçlerine inilmez: yalnızca bir taraf değiştirdiyse o değer alınır, iki taraf farklı
+// değiştirdiyse "soru gerekiyor" döner; kimsenin girmediği bir karışım oluşmaz. Tanıma, nesnenin anahtarlarıyla yapılır.
+export const BILESIK_DEGERLER: readonly (readonly string[])[] = [
+  ['birim', 'sayi'],
+  ['elle', 'metin']
+]
+
+export function bilesikDeger(x: unknown): boolean {
+  if (!duzNesne(x)) return false
+  const anahtarlar = Object.keys(x).sort()
+  return BILESIK_DEGERLER.some((b) => b.length === anahtarlar.length && b.every((k, i) => k === anahtarlar[i]))
+}
 
 // F2-16a: Bir kaydın ekleme zamanı (aynı yere eklenenlerin sırası için). taraf: kaydı ekleyen taraf; listeYolu: sıra
 // listesinin yolu; nesneYolu: kayıt nesnesinin yolu (liste bir nesneyle eşleşmiyorsa null). Bilinmiyorsa undefined.
@@ -174,7 +188,8 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
       if (e === YOK) return d // alan yalnızca dalda var
       if (d === YOK) return e // alan yalnızca esasta var
     }
-    if (duzNesne(e) && duzNesne(d) && (bilinen ? duzNesne(o) : true)) {
+    const ic = (x: Deger): x is Record<string, unknown> => duzNesne(x) && !bilesikDeger(x) // F2-16b: bileşik değerin içine inilmez
+    if (ic(e) && ic(d) && (bilinen ? ic(o) : true)) {
       const anahtarlar = new Set([...Object.keys(e), ...Object.keys(d), ...os.flatMap((x) => (duzNesne(x) ? Object.keys(x) : []))])
       const al = (k: string) => (x: Deger): Deger => (duzNesne(x) && Object.hasOwn(x, k) ? x[k] : YOK)
       // F2-16a: Bu düzeydeki sıra listeleri ve eşleştikleri kayıt nesneleri.
@@ -224,7 +239,8 @@ export function farkliAlanlar(once: unknown, sonra: unknown): string[] {
   const alanlar: string[] = []
   function gez(a: Deger, b: Deger, yol: string[]): void {
     if (esit(a, b)) return
-    if (duzNesne(a) && duzNesne(b)) {
+    if (duzNesne(a) && duzNesne(b) && !bilesikDeger(a) && !bilesikDeger(b)) {
+      // F2-16b: bileşik değer değişen alanlar listesinde (ve geçmişte) tek alandır
       for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
         gez(Object.hasOwn(a, k) ? a[k] : YOK, Object.hasOwn(b, k) ? b[k] : YOK, [...yol, k])
       }
