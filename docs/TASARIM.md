@@ -132,6 +132,14 @@ Açık sorular:
 - Sağ üstte kullanıcı adı yer alıyor. Programda giriş yok ve kimlik kaydedilmiyor. Bu ad, kişisel ayarlardan girilen ve yalnızca o bilgisayarda görünen bir etiket olabilir.
 - Örnekteki menüde Görevler, Raporlar, Kaynaklar, Patent / Fikri Mülkiyet, DMF / CEP, Analiz ve Stabilite ekranları var. Bunlar bütün projeleri kapsayan ayrı ekranlar olarak mı yapılacak?
 
+### Projeler tablosunda düzenleme (22.12.2026, MIM-60)
+
+1. **Sütunlar:** Proje, Durum, Öncelik, Tür, Genel ilerleme, PM ilerleme, Formülasyon, Analitik, Hedef bitiş. A4 çizimindeki tek "Sorumlular" sütununun yerine iki ayrı sütun gelir. Proje, Genel ilerleme ve PM ilerleme salt okunurdur; diğerleri tabloda düzenlenir. Formülasyon ve Analitik hücreleri kişi listesinden öneren, Tür hücresi dört seçeneği gösteren, serbest yazılabilen açılır listedir.
+2. **Toplu değiştirme:** En az iki proje seçilince tablonun üstünde "N proje seçili" yazısı, Durum ve Öncelik alanlarıyla bir satır açılır. Değer seçilince onay penceresi çıkar. Seçim tek projeye inince satır kapanır.
+3. **Yapıştırma:** Birden fazla projenin durumunu ya da önceliğini değiştirecek yapıştırma aynı onayı ister; onaylanmazsa hiçbir hücre yazılmaz. Yalnızca başka sütunlar yapıştırılıyorsa onay istenmez. Uygun olmayan değerler yazılmaz ve tablonun üstündeki uyarı şeridinde listelenir (proje, sütun, değer).
+4. **Onaydaki sayı:** Onay penceresinde yalnızca değeri gerçekten değişecek projeler sayılır.
+5. **Geri alma:** Toplu değişiklik ve yapıştırma tek işlemdir; bir Ctrl+Z hepsini geri alır. Birden fazla projenin durumu ya da önceliği geri dönecekse onay istenir. Alanı bu arada başkası değiştirmişse çakışma penceresi açılır; başkasının değeri sessizce ezilmez.
+
 ### Proje durumları, öncelik ve menü (21.12.2026, MIM-29)
 
 **Proje durumları (kesin liste):** Başlamadı, Devam ediyor, Beklemede, Yarım kaldı, Tamamlandı, İptal edildi. Durum elle değiştirilir; ilerleme yüzdesinden bağımsızdır.

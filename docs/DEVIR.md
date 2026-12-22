@@ -214,3 +214,4 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 Denetleme ajanının RET sebebi saymadığı, iki ya da daha fazla nadir durumun aynı ana denk gelmesini gerektiren zamanlama açıkları (KARARLAR.md 22.12.2026 16:47; DENETIM.md D14). F2-46a'da değerlendirilir.
 
 - (henüz yok)
+- (Baş tasarımcı, 22.12.2026) MIM-60 cevaplandı (BT-032): Projeler tablosunda düzenleme; sorumlular iki sütun. F2-P11 başlayabilir.

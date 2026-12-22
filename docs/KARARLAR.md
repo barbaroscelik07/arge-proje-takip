@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 23:20 (Baş tasarımcı, MIM-60 üzerine)
+
+- Projeler tablosunda "Sorumlular" sütunu "Formülasyon" ve "Analitik" olarak ikiye ayrılır (A4 çiziminden farklı). Sebep: Tek hücrede iki kişi, hücre içi düzenlemeye ve Excel'den yapıştırmaya uymuyor. Barbaros'un itirazı olmazsa kabul edilmiş sayılır.
+- Toplu durum/öncelik satırı, yapıştırmada onay, tek Ctrl+Z ile geri alma ve "Tür" hücresinin düzenlenmesi kabul edildi. Onay penceresinde yalnızca değeri gerçekten değişecek projeler sayılır. Ayrıntı: TASARIM.md "Projeler tablosunda düzenleme".
+
 ## 22.12.2026 20:24 (Denetleme; PR #81 karar önerisi)
 
 - Özetin şema sürümü proje kayıtlarının şema sürümünden ayrıdır; özetin içeriği değişince yalnızca özetin sürümü artar (F2-20a).
