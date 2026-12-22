@@ -85,6 +85,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **D11** Bir projenin bozuk dosyası diğer projelerin açılmasını ve çalışmasını engellemez. Bozuk verinin üzerine otomatik yazılmaz.
 - **D12** Geri alma (Ctrl+Z) yalnızca kullanıcının kendi değişikliğini geri alır; başkasının değişikliğini ezmez.
 - **D13** Kritik veri adımlarında PR açıklaması, kodlama ajanı talimatındaki altı durumun (yanıt gelmeden kapanma, kapanışta süren iş, eski değere dönüş, dolu/yazılamayan disk, bakım açılması, iki yazar ve geç görülen dosyalar) her biri için test sonucunu ya da "ilgisiz" gerekçesini içerir. Denetleme ajanı bu testleri yeterlilik açısından inceler ve gerekirse süre sınırı içinde ek deneme yapar (ajanlar/denetleme.md "Oturumun başında" 5). Ağa ya da yerel bekleyen klasörüne yazan bütün yollar PR'da listelenir; yazma kuralları tek bir merkezi işlevde uygulanır ve altı durum her yol için ayrı denenir.
+- **D14** Yalnızca testte zorlanarak bulunan ve iki ya da daha fazla nadir durumun aynı ana denk gelmesini gerektiren zamanlama açıkları RET sebebi değildir; "Zamanlama bulguları" listesine yazılır (ajanlar/denetleme.md). Normal kullanımda olabilecek hata ve veri kaybı RET sebebidir.
 
 ## E · Hesaplar
 

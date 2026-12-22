@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 16:47 (Barbaros; Mimar uyguladı)
+
+- F2-P9 yedinci RET (Ret 7, DEN-117). F2-24 kapanışı üç adıma sadeleşti: dur (tek kapanış işareti, yeni istek yok), bekle (süren işler biter, en fazla 15 sn), bir kez yaz (kalanlar sırayla `bekleyen\` klasörüne; yeniden sıraya alma yok). Kullanılmayan "doğrudan kaydetme" yolu köprüden kaldırılır.
+- Denetimin sadeleşmesi (Barbaros'un isteği): Yalnızca testte zorlanarak bulunan ve iki ya da daha fazla nadir durumun aynı ana denk gelmesini gerektiren zamanlama açıkları RET sebebi değildir; "Zamanlama bulguları" listesine yazılır, paket birleşir. Liste F2-46 denemesinden sonra F2-46a'da tek seferde ele alınır. Normal kullanımda olabilecek hata ve veri kaybı RET sebebi olmaya devam eder. S2 kaldırılmadı; bu dar açıkların çözümü Faz 2 sonuna ertelendi (bilinen bedel). Yazıldığı yerler: `ajanlar/denetleme.md`, `docs/DENETIM.md` D14, yol haritası giriş notu ve F2-46a.
+
 ## 22.12.2026 15:32 (Barbaros; Mimar uyguladı)
 
 - F2-P9 altıncı RET (Ret 6, DEN-116). Kök sebep: Kurallar yazma yollarına tek tek uygulanıyordu. Karar: Ağa ya da `bekleyen\` klasörüne yazan bütün yollar (otomatik kayıt, doğrudan kaydetme, çakışma yanıtı, sorusuz birleştirme, yeni proje) tek bir merkezi yazma işlevinden geçer; veri+geçmiş tek birim, birebir aynısı ve kapanış kilidi yalnızca orada uygulanır. Pencere çarpıyla kapatılınca kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir. F2-24 ve F2-25 metni güncellendi. Kodlama ajanları yazma yollarını PR'da listeler ve altı durumu her yol için dener (D13 genişletildi).
