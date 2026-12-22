@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 10:36 (Mimar, DEN-107 sapması; Barbaros onayladı)
+
+- Yerel disk uyarısının kuralı kökten değişti: Uyarı, bellekte yalnızca bellekte duran (ne `bekleyen\` klasörüne ne ağa yazılabilmiş) bir kayıt olduğu sürece açık kalır; bu kayıtların hepsi gerçekten bir yere yazılınca kalkar. Bellekte kayıt varken her düzenli denetimde, ağ olmasa da, `bekleyen\` klasörüne yazma denenir. Bu kural, F2-23'teki "deneme dosyası tam yazılırsa uyarı kalkar" kuralının (09:18, 09:31) yerine geçer. Sebep: Deneme dosyası gerçek durumu (kaydedilmemiş değişiklik) göstermiyordu; F2-P8'in dört reddi ve F2-P8a'nın ikinci reddi bu ayrışmadan çıktı. Mimar'ın ilk kuralı eksikti.
+- Düzeltme F2-23a'da, aynı PR'da (#77) yapılır (DEN-107 (a) seçeneği). F2-P8a Ret 2 olarak kalır.
+
 ## 22.12.2026 10:05 (Barbaros; Mimar uyguladı)
 
 - F2-P8 beşinci denetimde birleşti; DEN-101 – DEN-103 sapması kapandı.

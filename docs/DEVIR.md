@@ -114,6 +114,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 22.12.2026; DEN-107 sapma → MIM-44) F2-P8a Ret 2: Yerel disk uyarısı artık bellekteki kaydedilmemiş kayda bağlı (Barbaros onaylı 10:36). Kullanıcı programı ajanı F2-23a'yı aynı PR'da (#77) düzeltip yeni Denetleme sohbetine gönderir. F2-P9 bekliyor.
+
 - (Denetleme, 22.12.2026; DEN-107) Sapma: F2-P8a ikinci RET (PR #77). Klasöre yazılamayıp bellekte bekleyen kayıt varken yerel disk uyarısı iki durumda kalkıyor: (1) disk düzelip ağ hâlâ yokken kayıt klasöre yazılmıyor; (2) 64 KB'lık deneme dosyası sığıp daha büyük kayıt sığmıyor. Program o sırada kapanırsa değişiklik uyarısız kaybolur (TASARIM.md: bekleyen değişiklik diske de yazılır). Mimar'a soruldu: F2-23a'da mı düzeltilsin, F2-24'e mi alınsın, bilinen sınır mı sayılsın?
 
 - (Mimar, 22.12.2026; DEN-105) Geçmişe yazma F2-24'e eklendi (Barbaros onaylı 10:05).
