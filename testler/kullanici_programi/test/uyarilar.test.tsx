@@ -1,13 +1,14 @@
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bolumuOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU } from '@arge/veri'
+import { bellektekiBekleyenler, bolumuOku, kayitYaz, kayitYazVeyaBeklet, klasorYapisiniKur, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
 import type { ProgramDurumu } from '../../../kullanici_programi/src/kopru'
-import { ProgramDurumuIzleyici, YAZMA_DENEMESI_BOYUTU, yerelYazmaDenemesi } from '../../../kullanici_programi/src/main/programDurumu'
+import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
 import { veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { kopruyuKur } from '../../../kullanici_programi/src/main/kurulum'
 import { BAGLANTI_UYARILARI } from '../../../kullanici_programi/src/renderer/src/BaglantiUyarisi'
 import { Uyarilar } from '../../../kullanici_programi/src/renderer/src/Uyarilar'
 import { duzenlemeAcik, UYARI_METINLERI, uyarilar } from '../../../kullanici_programi/src/renderer/src/uyariKurallari'
@@ -105,16 +106,17 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
     writeFileSync(join(ortam.yerelKok, 'bekleyen'), 'klasör değil') // bekleyen\ yazılamıyor
     renameSync(ortam.agYolu, `${ortam.agYolu}_x`) // ağ koptu: kayıt bekletilmek isteniyor
     const k = await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })
-    expect(k.durum).toBe('kaydedilemedi')
+    expect(k.durum).toBe('bellekte') // MIM-44: bekleyen\ okunamıyor ve yazılamıyor: kayıt bellekte
     expect(kimlikler(await durum())).toContain('yerel-disk')
     // Bağlantı gelince gönderim de yerel diski okuyamıyor: uyarı sürüyor
     renameSync(`${ortam.agYolu}_x`, ortam.agYolu)
     await izleyici.denetle()
     expect(kimlikler(await durum())).toEqual(['yerel-disk'])
-    // Disk düzelince uyarı kalkıyor
+    // Disk düzelince bellekteki kayıt klasöre yazılıp gönderiliyor, uyarı kalkıyor
     rmSync(join(ortam.yerelKok, 'bekleyen'))
     await izleyici.denetle()
     expect(kimlikler(await durum())).toEqual([])
+    expect((await bolumuOku(join(ortam.agYolu, 'projeler', 'P-0001'), 'tedarik')).esas!.kayit.veri).toEqual({ x: 1 })
   })
 
   it('Bitti: bakım modu: uyarı veriliyor, düzenleme kapalı, kayıt yazılmıyor', async () => {
@@ -148,21 +150,56 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
     expect(kimlikler(await durum())).toEqual([])
   })
 
-  it('RET 1: ağ yokken yapılan denetim yerel disk uyarısını kaldırmıyor; deneme yazması başarılı olunca kalkıyor', async () => {
+  it('RET 1 / MIM-44: ağ yokken yapılan denetim yerel disk uyarısını kaldırmıyor; bellekteki kayıt bir yere yazılınca kalkıyor', async () => {
     const p = await projeOku()
     writeFileSync(join(ortam.yerelKok, 'bekleyen'), 'klasör değil')
     renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
-    expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })).durum).toBe('kaydedilemedi')
-    await izleyici.denetle() // ağ yok: disk denenmedi
+    expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })).durum).toBe('bellekte')
+    await izleyici.denetle() // ağ yok; disk hâlâ yazılamıyor
     expect(kimlikler(await durum())).toEqual(['baglanti', 'yerel-disk'])
     await izleyici.denetle()
     expect(kimlikler(await durum())).toContain('yerel-disk')
-    // Disk düzeldi; ağ hâlâ yok: kayıt bekletilebildi ama uyarıyı yalnızca deneme yazması kaldırıyor (MIM-42)
+    // Disk düzeldi; ağ hâlâ yok: yeni kayıt bekletilirken bellekteki de klasöre yazılıyor, uyarı kalkıyor
     rmSync(join(ortam.yerelKok, 'bekleyen'))
     expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 2 } })).durum).toBe('bekliyor')
-    expect(kimlikler(await durum())).toEqual(['baglanti', 'yerel-disk'])
-    await izleyici.denetle() // ağ yok; deneme yazması başarılı
     expect(kimlikler(await durum())).toEqual(['baglanti'])
+    expect(readdirSync(join(ortam.yerelKok, 'bekleyen')).filter((d) => d.startsWith('bekleyen_'))).toHaveLength(2)
+  })
+
+  it('MIM-44 · Bitti: ağ yok, disk düzelmiş: bir sonraki denetimde kayıt bekleyen\\ klasörüne yazılıyor; uyarı ancak o zaman kalkıyor', async () => {
+    const p = await projeOku()
+    const bekleyen = join(ortam.yerelKok, 'bekleyen')
+    writeFileSync(bekleyen, 'klasör değil')
+    renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
+    expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })).durum).toBe('bellekte')
+    rmSync(bekleyen) // disk düzeldi; henüz denetim yok
+    expect(kimlikler(await durum())).toEqual(['yerel-disk'])
+    expect(bellektekiBekleyenler(bekleyen)).toHaveLength(1)
+    await izleyici.denetle() // ağ yok
+    expect(readdirSync(bekleyen).filter((d) => d.startsWith('bekleyen_'))).toHaveLength(1) // kayıt klasöre yazıldı
+    expect(bellektekiBekleyenler(bekleyen)).toEqual([])
+    expect(kimlikler(await durum())).toEqual(['baglanti']) // uyarı ancak şimdi kalktı
+  })
+
+  it('MIM-44 · Bitti: ağ var, diskte deneme dosyası (64 KB) kadar yer var ama kayıt sığmıyor: uyarı kalkmıyor', async () => {
+    const p = await projeOku()
+    const bekleyen = join(ortam.yerelKok, 'bekleyen')
+    let bosYer = 64 * 1024 // diskte 64 KB yer var
+    const sinirli: BekleyenAyarlari['yerelYazici'] = async (f, metin) => {
+      if (Buffer.byteLength(metin) > bosYer) throw Object.assign(new Error('ENOSPC (test)'), { code: 'ENOSPC' })
+      await f.writeFile(metin, 'utf8')
+    }
+    // Yaklaşık 200 KB'lık kayıt bekletilmek istendi (ağ o an yoktu); diske sığmadı, bellekte
+    const r = await kayitYazVeyaBeklet(join(tmp, 'ag_yok'), 'projeler/P-0001', { sema: VERI_SEMA_SURUMU, bolum: 'tedarik', n: 2, dayanak: [p.bolumler.tedarik.esas!.ad], tarih: '2026-12-22T09:00:00.000Z', veri: { not: 'x'.repeat(200 * 1024) }, degisenAlanlar: [] }, bekleyen, { yerelYazici: sinirli })
+    expect(r.durum).toBe('bellekte')
+    const iz = new ProgramDurumuIzleyici(ortam, 'hazır', undefined, { yerelYazici: sinirli })
+    await iz.denetle() // ağ var; kayıt yine sığmıyor
+    await iz.denetle()
+    expect(iz.durum().yerelDiskHatasi).toBe('ENOSPC')
+    bosYer = 1024 * 1024 // yer açıldı
+    await iz.denetle()
+    expect(iz.durum().yerelDiskHatasi).toBeNull()
+    expect(((await bolumuOku(join(ortam.agYolu, 'projeler', 'P-0001'), 'tedarik')).esas!.kayit.veri as { not: string }).not).toHaveLength(200 * 1024)
   })
 
   it('RET 1: arkada gönderilen bekleyen kayıtların projesinin özeti yeniden üretiliyor', async () => {
@@ -198,9 +235,8 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
     it.skipIf(izneEngelYok)('Bitti: ağ geri gelip gönderilecek kayıt yokken uyarı kalıyor; yazılabilir olunca bir sonraki denetimde kalkıyor', async () => {
       const p = await projeOku()
       yazilamaz(bekleyen, true)
-      expect(await yerelYazmaDenemesi(bekleyen)).not.toBeNull()
       renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
-      expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })).durum).toBe('kaydedilemedi')
+      expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })).durum).toBe('bellekte') // F2-23a: klasöre yazılamadı, bellekte bekliyor
       expect(readdirSync(bekleyen)).toEqual([]) // klasör okunabiliyor; kayıt yazılamadı
       renameSync(`${ortam.agYolu}_x`, ortam.agYolu) // ağ geldi; gönderilecek kayıt yok
       await izleyici.denetle()
@@ -210,7 +246,29 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
       yazilamaz(bekleyen, false)
       await izleyici.denetle()
       expect(kimlikler(await durum())).toEqual([])
-      expect(readdirSync(bekleyen)).toEqual([]) // deneme dosyası silindi
+      expect(readdirSync(bekleyen).filter((a) => a.startsWith('yazma_denemesi_'))).toEqual([]) // deneme dosyası silindi
+      // F2-23a: bellekte bekleyen kayıt da disk düzelince kayıpsız ağa geçti
+      expect((await bolumuOku(join(ortam.agYolu, 'projeler', 'P-0001'), 'tedarik')).esas!.kayit.veri).toEqual({ x: 1 })
+    })
+
+    it.skipIf(izneEngelYok)('F2-23a: klasöre yazılamayan kayıt bellekte bekliyor, ona dayanan kayıt da; disk düzelince ikisi sırayla gönderiliyor, boş dosya kalmıyor', async () => {
+      const p = await projeOku()
+      yazilamaz(bekleyen, true)
+      renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
+      const a = await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { adim: 1 } })
+      expect(a.durum).toBe('bellekte')
+      expect(kimlikler(await durum())).toContain('yerel-disk')
+      const b = await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: (a as unknown as { ad: string }).ad, veri: { adim: 2 } }) // arayüz bellekteki kaydın adını biliyor
+      expect(b.durum).toBe('bellekte')
+      expect(readdirSync(bekleyen)).toEqual([])
+      yazilamaz(bekleyen, false)
+      renameSync(`${ortam.agYolu}_x`, ortam.agYolu)
+      await izleyici.denetle()
+      const s = await bolumuOku(join(ortam.agYolu, 'projeler', 'P-0001'), 'tedarik')
+      expect(s.esas!.kayit).toMatchObject({ n: 3, veri: { adim: 2 } })
+      expect(s.kayitlar.get(s.esas!.kayit.dayanak[0])!.kayit.veri).toEqual({ adim: 1 })
+      expect(kimlikler(await durum())).toEqual([])
+      expect(readdirSync(bekleyen).filter((d) => d.startsWith('bekleyen_') || d.startsWith('yazma_denemesi_'))).toEqual([])
     })
 
     it.skipIf(izneEngelYok)('Bitti: kayıt beklerken bakım açılınca uyarı kalıyor; yazılabilir olunca bir sonraki denetimde kalkıyor', async () => {
@@ -219,7 +277,7 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
       const b = await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })
       expect(b.durum).toBe('bekliyor') // bir kayıt bekliyor
       yazilamaz(bekleyen, true)
-      expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: (b as unknown as { ad: string }).ad, veri: { x: 2 } })).durum).toBe('kaydedilemedi')
+      expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: (b as unknown as { ad: string }).ad, veri: { x: 2 } })).durum).toBe('bellekte') // F2-23a
       renameSync(`${ortam.agYolu}_x`, ortam.agYolu)
       await kayitYaz(join(ortam.agYolu, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: 'bakim', n: 1, dayanak: [], tarih: '2026-12-22T08:00:00.000Z', veri: { acik: true }, degisenAlanlar: [] })
       const agOnce = readdirSync(join(ortam.agYolu, 'projeler', 'P-0001')).sort()
@@ -233,30 +291,19 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
     })
   })
 
-  describe('MIM-42', () => {
-    const DISK_DOLU = Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' })
+  describe('MIM-42 / MIM-43 (MIM-44 kuralıyla)', () => {
+    const DOLU: BekleyenAyarlari['yerelYazici'] = async () => Promise.reject(Object.assign(new Error('ENOSPC (test)'), { code: 'ENOSPC' }))
+    const bos = { gonderilenler: [], bekleyenler: [], guncellemeGerekiyor: [], bozuklar: [] }
+    const belleğeAl = async (veri: unknown) => {
+      const r = await kayitYazVeyaBeklet(join(tmp, 'ag_yok'), 'projeler/P-0001', { sema: VERI_SEMA_SURUMU, bolum: 'tedarik', n: 1, dayanak: [], tarih: '2026-12-22T09:00:00.000Z', veri, degisenAlanlar: [] }, join(ortam.yerelKok, 'bekleyen'), { yerelYazici: DOLU })
+      expect(r.durum).toBe('bellekte')
+    }
 
-    it('Bitti: dosya oluşup içi yazılamıyorken birkaç denetim sonunda klasörde deneme dosyası kalmıyor', async () => {
-      const bekleyen = join(ortam.yerelKok, 'bekleyen')
-      const dolu = new ProgramDurumuIzleyici(ortam, 'hazır', undefined, {
-        yazmaDenemesi: (k) => yerelYazmaDenemesi(k, { icerikYaz: async () => Promise.reject(DISK_DOLU) }) // dosya oluştu, içi yazılamadı
-      })
-      dolu.yerelDiskYazilamadi('ENOSPC')
-      for (let i = 0; i < 4; i++) await dolu.denetle()
-      expect(dolu.durum().yerelDiskHatasi).toBe('ENOSPC') // uyarı kalıyor
-      expect(readdirSync(bekleyen).filter((a) => a.startsWith('yazma_denemesi_'))).toEqual([])
-      // Yazma denemesi işlevi tek başına da: hata kodu döner, dosya kalmaz
-      expect(await yerelYazmaDenemesi(bekleyen, { icerikYaz: async () => Promise.reject(DISK_DOLU) })).toBe('ENOSPC')
-      expect(readdirSync(bekleyen)).toEqual([])
-    })
-
-    it('Bitti: denetim sürerken yerel disk uyarısı çıkınca denetim bittiğinde uyarı duruyor (başka uyarılar da)', async () => {
-      const bos = { gonderilenler: [], bekleyenler: [], guncellemeGerekiyor: [], bozuklar: [] }
+    it('Denetim sürerken yerel disk uyarısı çıkınca (kayıt belleğe girince) denetim bittiğinde uyarı duruyor (başka uyarılar da)', async () => {
       let iz: ProgramDurumuIzleyici
       iz = new ProgramDurumuIzleyici(ortam, 'hazır', undefined, {
         gonder: async () => {
-          // denetim sürerken: kaydetme yerel diske yazamadı, açılan projede yeni şemalı bölüm görüldü
-          iz.yerelDiskYazilamadi('ENOSPC')
+          await belleğeAl({ ara: 1 }) // denetim sürerken bir kayıt diske yazılamadı
           iz.guncellemeGerekiyorGoruldu()
           return bos
         }
@@ -266,38 +313,35 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
       expect(kimlikler(iz.durum())).toEqual(['yerel-disk', 'guncelleme-gerekiyor'])
     })
 
-    it('Bitti: deneme dosyasının boyutu en az 64 KB', async () => {
-      const bekleyen = join(ortam.yerelKok, 'bekleyen')
-      const boyutlar: number[] = []
-      const sonuc = await yerelYazmaDenemesi(bekleyen, {
-        icerikYaz: async (f, veri) => {
-          await f.writeFile(veri)
-          boyutlar.push((await f.stat()).size) // diske yazılan gerçek boyut
+    it('Uyarı açıkken, bellektekiler yazılırken yeni kayıt belleğe girerse denetim bitince uyarı duruyor; o da yazılınca kalkıyor', async () => {
+      await belleğeAl({ ilk: 1 }) // uyarı zaten açık
+      let araKayit = true
+      const iz = new ProgramDurumuIzleyici(ortam, 'hazır', undefined, {
+        gonder: async (kok, klasor, ayar) => {
+          const { bekleyenleriGonder } = await import('@arge/veri')
+          if (!araKayit) return bekleyenleriGonder(kok, klasor, ayar)
+          await belleğeAl({ ara: 1 }) // bellektekiler yazıldıktan sonra yeni kayıt belleğe girdi; disk yine doldu
+          return bekleyenleriGonder(kok, klasor, { ...ayar, yerelYazici: DOLU })
         }
       })
-      expect(sonuc).toBeNull()
-      expect(YAZMA_DENEMESI_BOYUTU).toBeGreaterThanOrEqual(64 * 1024)
-      expect(boyutlar).toHaveLength(1)
-      expect(boyutlar[0]).toBeGreaterThanOrEqual(64 * 1024)
-      expect(readdirSync(bekleyen)).toEqual([]) // başarılı yazmadan sonra da silindi
+      iz.kayitBellekte('ENOSPC')
+      expect(iz.durum().yerelDiskHatasi).toBe('ENOSPC')
+      await iz.denetle()
+      expect(iz.durum().yerelDiskHatasi).not.toBeNull()
+      araKayit = false
+      await iz.denetle() // bellekteki son kayıt da yazıldı
+      expect(iz.durum().yerelDiskHatasi).toBeNull()
     })
   })
 
-  it('MIM-43 · Bitti: uyarı açıkken deneme sürerken yeni bir yerel yazma hatası gelirse denetim bitince uyarı duruyor; sonraki başarılı denemede kalkıyor', async () => {
-    let iz: ProgramDurumuIzleyici
-    let araHata = true
-    iz = new ProgramDurumuIzleyici(ortam, 'hazır', undefined, {
-      yazmaDenemesi: async (k) => {
-        const sonuc = await yerelYazmaDenemesi(k) // deneme başarılı
-        if (araHata) iz.yerelDiskYazilamadi('ENOSPC') // deneme sürerken bir kayıt yerel diske yazılamadı
-        return sonuc
-      }
-    })
-    iz.yerelDiskYazilamadi('ENOSPC') // uyarı zaten açık
-    await iz.denetle()
-    expect(iz.durum().yerelDiskHatasi).toBe('ENOSPC')
-    araHata = false
-    await iz.denetle() // araya yeni hata girmeyen başarılı deneme
-    expect(iz.durum().yerelDiskHatasi).toBeNull()
+  it('F2-23a · Bitti: açılışta bekleyen\\ klasöründe önceden kalmış 0 baytlık dosyalar siliniyor; bozuk içerikli dosya silinmiyor', async () => {
+    const bekleyen = join(ortam.yerelKok, 'bekleyen')
+    mkdirSync(bekleyen, { recursive: true })
+    const eski = new Date(Date.now() - 10 * 60_000)
+    writeFileSync(join(bekleyen, 'bekleyen_000000000000001_0001_aaaaaaaa.dat'), '')
+    writeFileSync(join(bekleyen, 'bekleyen_000000000000002_0002_bbbbbbbb.dat'), '{yarım')
+    for (const d of readdirSync(bekleyen)) utimesSync(join(bekleyen, d), eski, eski)
+    await kopruyuKur({ handle: () => undefined }, Promise.resolve({ durum: 'yol girilmedi' as const }), ortam.yerelKok, { ozetlerDegisti: () => {} })
+    expect(readdirSync(bekleyen)).toEqual(['bekleyen_000000000000002_0002_bbbbbbbb.dat'])
   })
 })

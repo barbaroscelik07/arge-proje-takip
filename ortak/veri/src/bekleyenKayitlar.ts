@@ -1,5 +1,5 @@
 import { BAKIM_MODU, bakimDurumu, type BakimModu } from './bakimModu'
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, open, readdir, readFile, rm, stat, type FileHandle } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { bolumuOku } from './bolumOkuma'
@@ -29,6 +29,17 @@ import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 // - Bozuk bekleyen dosyası (okunamayan ya da biçimi geçersiz) gönderilmez ve otomatik silinmez; ayrı listede döner.
 //   Bozuk bir bekleyen dosyaya dayanan sonraki kayıt eski adla ağa yazılır ve çakışma olarak bildirilir; eşleşme dosyası
 //   yerel diske yazılamazsa gönderim hata verip durur (ikisi de KARARLAR 21.12.2026 10:38 ile kabul edildi).
+// F2-23a: Yarım dosya (KARARLAR 22.12.2026 09:51).
+// - bekleyen\ klasörüne bir dosyanın (bekleyen kayıt ya da eşleşme) yazılması dosya oluştuktan sonra başarısız olursa
+//   (ör. disk dolu) oluşan yarım ya da boş dosya hemen silinir.
+// - Bekleyen kaydın kendisi yazılamazsa kayıt bellekte bekler ("bellekte" sonucu) ve yeniden denenir: her kaydetmede
+//   ve gönderimden önce bellekteki kayıtlar, eklenme sırasıyla ve ilk eklendikleri tarihle bekleyen\ klasörüne
+//   yazılmaya çalışılır. Bellekteki kayıtların adları da bekleyen ad sayılır (onlara dayanan kayıt ağa yazılmaz, bekler).
+//   Bellek program kapanınca kaybolur (diske yazılamadığı için başka yol yoktur; kullanıcı uyarılır).
+// - Gönderimden önce (ve program açılışta, bosBekleyenDosyalariniSil) bekleyen\ klasöründeki 0 baytlık dosyalar silinir;
+//   veri içermezler. O anda bu programda yazılmakta olan dosyalar ve son BOS_DOSYA_KORUMA_SURESI_MS içinde değişmiş
+//   dosyalar (başka bir program o an yazıyor olabilir) silinmez. İçeriği bozuk (boş olmayan) dosyalar silinmez; atlanır
+//   ve ayrı listede döner (F1-16).
 
 export interface BekleyenKayit {
   dosya: string // bekleyen\ içindeki dosya adı (sıra adın başındadır)
@@ -48,12 +59,17 @@ export interface BekleyenEslesmesi {
 export type KayitYazmaSonucu =
   | { durum: 'yazıldı'; ad: string } // ağa yazıldı
   | { durum: 'bekliyor'; ad: string; hata: string } // ağa yazılmadı, bekleyen\ klasörüne yazıldı (hata: kod ya da DAYANAK_BEKLIYOR)
+  | { durum: 'bellekte'; ad: string; hata: string } // F2-23a: bekleyen\ klasörüne de yazılamadı (hata: yerel kod); bellekte bekliyor, yeniden denenecek
   | BakimModu // F1-22: bakım açık (bakimKoku verildiyse); ne ağa ne bekleyen\ klasörüne yazıldı
 
 export interface BekleyenAyarlari extends KayitYazmaAyarlari {
   programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU)
   tarih?: Date // eklenme tarihi (testte)
+  yerelYazici?: (dosya: FileHandle, metin: string) => Promise<void> // F2-23a: testte değiştirilebilir (ör. disk dolu taklidi)
 }
+
+// F2-23a: Bu süreden yeni 0 baytlık dosyalar temizlikte silinmez (başka bir program o an yazıyor olabilir).
+export const BOS_DOSYA_KORUMA_SURESI_MS = 60_000
 
 const BEKLEYEN_KALIBI = /^bekleyen_.*\.dat$/
 const ESLESME_ONEKI = 'eslesme_'
@@ -97,9 +113,52 @@ export async function bekleyenEslesmeleri(bekleyenKlasoru: string): Promise<Map<
   return harita
 }
 
-async function eslesmeYaz(bekleyenKlasoru: string, e: BekleyenEslesmesi): Promise<void> {
+// F2-23a: bu programda o anda yazılmakta olan yerel dosyalar (temizlik bunlara dokunmaz).
+const yaziliyor = new Set<string>()
+
+// Yerel bekleyen\ klasörüne yeni bir dosya yazar. Dosya oluştuktan sonra yazma başarısız olursa yarım ya da boş dosya
+// hemen silinir ve hata fırlatılır. Var olan bir dosyanın üzerine yazılmaz (wx).
+async function yerelDosyaYaz(yol: string, metin: string, ayar: Pick<BekleyenAyarlari, 'yerelYazici'>): Promise<void> {
+  const tam = resolve(yol)
+  yaziliyor.add(tam)
+  try {
+    const fh = await open(yol, 'wx')
+    try {
+      await (ayar.yerelYazici ?? ((f, m) => f.writeFile(m, 'utf8')))(fh, metin)
+      await fh.close()
+    } catch (e) {
+      await fh.close().catch(() => undefined)
+      await rm(yol, { force: true }).catch(() => undefined)
+      throw e
+    }
+  } finally {
+    yaziliyor.delete(tam)
+  }
+}
+
+async function eslesmeYaz(bekleyenKlasoru: string, e: BekleyenEslesmesi, ayar: Pick<BekleyenAyarlari, 'yerelYazici'>): Promise<void> {
   const dosya = `${ESLESME_ONEKI}${yeniRastgeleEk()}_${e.bekleyenAd}`
-  await writeFile(join(bekleyenKlasoru, dosya), JSON.stringify(e), { encoding: 'utf8', flag: 'wx' })
+  await yerelDosyaYaz(join(bekleyenKlasoru, dosya), JSON.stringify(e), ayar)
+}
+
+// F2-23a: bekleyen\ klasöründeki 0 baytlık dosyaları siler (veri içermezler). Bu programda o anda yazılmakta olan ve
+// son BOS_DOSYA_KORUMA_SURESI_MS içinde değişmiş dosyalar silinmez. Boş olmayan (bozuk içerikli) dosyalara dokunulmaz.
+// Silinenlerin adlarını döndürür. Klasör yoksa boş liste.
+export async function bosBekleyenDosyalariniSil(bekleyenKlasoru: string, simdi: Date = new Date()): Promise<string[]> {
+  const silinenler: string[] = []
+  for (const ad of (await klasorAdlari(bekleyenKlasoru)).sort()) {
+    const yol = join(bekleyenKlasoru, ad)
+    if (yaziliyor.has(resolve(yol))) continue
+    try {
+      const b = await stat(yol)
+      if (!b.isFile() || b.size !== 0 || simdi.getTime() - b.mtimeMs < BOS_DOSYA_KORUMA_SURESI_MS || yaziliyor.has(resolve(yol))) continue
+      await rm(yol)
+      silinenler.push(ad)
+    } catch {
+      // okunamadı ya da silinemedi: sonraki temizlikte yeniden denenir
+    }
+  }
+  return silinenler
 }
 
 function bekleyenGecerliMi(v: unknown): v is Omit<BekleyenKayit, 'dosya'> {
@@ -130,12 +189,90 @@ export async function bekleyenleriListele(bekleyenKlasoru: string): Promise<{ be
   return { bekleyenler, bozuklar }
 }
 
-async function bekleyeneYaz(bekleyenKlasoru: string, hedef: string, kayit: Kayit, ayar: BekleyenAyarlari): Promise<string> {
-  const ad = kayitAdiUret(kayit.bolum, kayit.n)
-  const tarih = ayar.tarih ?? new Date()
+// Bellekte bekleyen kayıt (F2-23a): bekleyen\ klasörüne yazılamadı.
+export interface BellektekiKayit {
+  hedef: string
+  ad: string
+  kayit: Kayit
+  eklendi: string // ISO 8601; klasöre yazılınca dosya adının tarihi bu olur (eklenme sırası korunur)
+}
+
+const bellek = new Map<string, BellektekiKayit[]>() // bekleyen klasörü → bellekteki kayıtlar (eklenme sırasıyla)
+const bellekZinciri = new Map<string, Promise<unknown>>()
+
+// Bellekte bekleyen kayıtlar (kopya).
+export function bellektekiBekleyenler(bekleyenKlasoru: string): BellektekiKayit[] {
+  return structuredClone(bellek.get(resolve(bekleyenKlasoru)) ?? [])
+}
+
+async function dosyayaYaz(bekleyenKlasoru: string, b: BellektekiKayit, ayar: BekleyenAyarlari): Promise<void> {
   await mkdir(bekleyenKlasoru, { recursive: true })
-  await writeFile(join(bekleyenKlasoru, bekleyenDosyaAdi(tarih)), JSON.stringify({ hedef, ad, kayit, eklendi: tarih.toISOString() }), { encoding: 'utf8', flag: 'wx' })
-  return ad
+  await yerelDosyaYaz(join(bekleyenKlasoru, bekleyenDosyaAdi(new Date(b.eklendi))), JSON.stringify(b), ayar)
+}
+
+// Aynı bekleyen klasörünün bellek işleri sırayla çalışır: bellekteki liste yalnızca bu işlerin içinde değişir.
+function bellekIsi<T>(k: string, is: () => Promise<T>): Promise<T> {
+  const bu = (bellekZinciri.get(k) ?? Promise.resolve()).then(is, is)
+  bellekZinciri.set(k, bu.catch(() => undefined))
+  return bu
+}
+
+// Listedeki kayıtları baştan başlayarak klasöre yazar; bir kayıt listeden yalnızca klasöre yazıldıktan sonra çıkar
+// (her kayıt bir kez yazılır). İlk hatada durur (sıra korunur) ve hata kodunu döndürür; hepsi yazıldıysa null.
+async function listeyiYaz(bekleyenKlasoru: string, liste: BellektekiKayit[], ayar: BekleyenAyarlari): Promise<string | null> {
+  while (liste.length > 0) {
+    try {
+      await dosyayaYaz(bekleyenKlasoru, liste[0], ayar)
+    } catch (e) {
+      const kod = hataKodu(e)
+      if (kod === undefined) throw e
+      return kod // disk hâlâ yazılamıyor: bellekte kalır
+    }
+    liste.shift()
+  }
+  return null
+}
+
+// Bellekteki kayıtları eklenme sırasıyla bekleyen\ klasörüne yazar; ilk hatada durur ve hata kodunu döndürür (hepsi
+// yazıldıysa ya da bellek boşsa null). MIM-44: Program bellekte kayıt varken her düzenli denetimde (ağ olmasa da) çağırır.
+export function bellektekileriKlasoreYaz(bekleyenKlasoru: string, ayar: Pick<BekleyenAyarlari, 'yerelYazici'> = {}): Promise<string | null> {
+  return bellektekileriYaz(bekleyenKlasoru, ayar)
+}
+
+function bellektekileriYaz(bekleyenKlasoru: string, ayar: BekleyenAyarlari): Promise<string | null> {
+  const k = resolve(bekleyenKlasoru)
+  return bellekIsi(k, async () => {
+    const liste = bellek.get(k)
+    if (liste === undefined) return null
+    const hata = await listeyiYaz(bekleyenKlasoru, liste, ayar)
+    if (liste.length === 0) bellek.delete(k)
+    return hata
+  })
+}
+
+// Kaydı bekletir. Kayıt önce bellekteki listenin sonuna eklenir (klasöre yazılana kadar bellekte görünür), sonra liste
+// eklenme sırasıyla klasöre yazılır. Kayıt klasöre yazıldıysa "bekliyor", yazılamadıysa (ya da önündeki bir kayıt
+// yazılamadığı için sırası gelmediyse) "bellekte" döner.
+function beklet(bekleyenKlasoru: string, hedef: string, kayit: Kayit, ayar: BekleyenAyarlari, hata: string): Promise<KayitYazmaSonucu> {
+  const b: BellektekiKayit = { hedef, ad: kayitAdiUret(kayit.bolum, kayit.n), kayit, eklendi: (ayar.tarih ?? new Date()).toISOString() }
+  const k = resolve(bekleyenKlasoru)
+  return bellekIsi(k, async (): Promise<KayitYazmaSonucu> => {
+    let liste = bellek.get(k)
+    if (liste === undefined) bellek.set(k, (liste = []))
+    liste.push(b)
+    let yerelHata: string | null
+    try {
+      yerelHata = await listeyiYaz(bekleyenKlasoru, liste, ayar)
+    } catch (e) {
+      const i = liste.indexOf(b) // beklenmeyen (kodsuz) hata: bu kayıt saklanmadı sayılır
+      if (i >= 0) liste.splice(i, 1)
+      throw e
+    } finally {
+      if (liste.length === 0) bellek.delete(k)
+    }
+    if (!liste.includes(b)) return { durum: 'bekliyor', ad: b.ad, hata }
+    return { durum: 'bellekte', ad: b.ad, hata: yerelHata ?? 'bilinmeyen hata' }
+  })
 }
 
 // Dayanakları kalıcı eşleşmeye göre ağdaki adlara çevirir; hâlâ bekleyen bir ada dayanıyorsa bekliyor: true.
@@ -146,7 +283,8 @@ function dayanakCevir(hedef: string, dayanak: string[], eslesmeler: Map<string, 
 
 // Kaydı ağa yazar; ağa yazma bir dosya sistemi hatasıyla başarısız olursa bekleyen\ klasörüne yazar. Dayanağı ağa
 // geçmiş bir bekleyen kaydın eski adıysa ağdaki adla yazılır; dayanağı hâlâ bekliyorsa kayıt ağa yazılmaz, bekler.
-// bekleyen\ klasörüne de yazılamazsa hata fırlatılır (kayıt hiçbir yerde saklanamadı).
+// F2-23a: bekleyen\ klasörüne de yazılamazsa kayıt bellekte bekler ve "bellekte" döner (yeniden denenir). bekleyen\
+// klasörü okunamazsa da kayıt bekletilir (MIM-44). Yalnızca beklenmeyen (kodsuz) hatalar fırlatılır.
 export async function kayitYazVeyaBeklet(kok: string, hedef: string, kayit: Kayit, bekleyenKlasoru: string, ayar: BekleyenAyarlari = {}): Promise<KayitYazmaSonucu> {
   const parcalar = hedefParcalari(hedef)
   kayitMetni(kayit) // biçim geçersizse burada hata verir; bekletilmez
@@ -161,18 +299,32 @@ export async function kayitYazVeyaBeklet(kok: string, hedef: string, kayit: Kayi
   // Önce bekleyen listesi, sonra eşleşmeler okunur (KARARLAR 21.12.2026 10:38). Gönderim bir kaydı ağa yazınca önce
   // eşleşmesini yazar, sonra bekleyen dosyasını siler. Bu sırayla okununca gönderim aradaki herhangi bir anda olursa da
   // eski ad ya bekleyen listesinde ya da eşleşmelerde görülür; kayıt ağda bulunmayan bir ada dayanarak yazılmaz.
-  const bekleyenAdlar = new Set((await bekleyenleriListele(bekleyenKlasoru)).bekleyenler.map((b) => anahtar(b.hedef, b.ad)))
-  const eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru)
+  // F2-23a: Okuma sırası bellek → bekleyen listesi → eşleşmeler. Bir kayıt bellekten çıkmadan önce klasöre, klasörden
+  // silinmeden önce eşleşmesi yazıldığı için geçiş aradaki herhangi bir anda olursa da ad üçünden birinde görülür.
+  // MIM-44: bekleyen\ klasörü okunamazsa (ör. yerel disk) dayanağın durumu bilinemez; kayıt ağa yazılmaz, bekletilir
+  // (klasöre de yazılamazsa bellekte bekler). Dayanak gönderimde eşleşmeye göre çevrilir.
+  const bellektekiler = bellektekiBekleyenler(bekleyenKlasoru)
+  let bekleyenAdlar: Set<string>
+  let eslesmeler: Map<string, string>
+  try {
+    bekleyenAdlar = new Set((await bekleyenleriListele(bekleyenKlasoru)).bekleyenler.map((b) => anahtar(b.hedef, b.ad)))
+    eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru)
+  } catch (e) {
+    const kod = hataKodu(e)
+    if (kod === undefined) throw e
+    return beklet(bekleyenKlasoru, hedef, kayit, ayar, kod)
+  }
+  for (const b of bellektekiler) bekleyenAdlar.add(anahtar(b.hedef, b.ad))
   const c = dayanakCevir(hedef, kayit.dayanak, eslesmeler, bekleyenAdlar)
   const yazilacak: Kayit = { ...kayit, dayanak: c.dayanak }
-  if (c.bekliyor) return { durum: 'bekliyor', ad: await bekleyeneYaz(bekleyenKlasoru, hedef, yazilacak, ayar), hata: 'DAYANAK_BEKLIYOR' }
-  if (bakimBilinmiyor !== null) return { durum: 'bekliyor', ad: await bekleyeneYaz(bekleyenKlasoru, hedef, yazilacak, ayar), hata: bakimBilinmiyor }
+  if (c.bekliyor) return beklet(bekleyenKlasoru, hedef, yazilacak, ayar, 'DAYANAK_BEKLIYOR')
+  if (bakimBilinmiyor !== null) return beklet(bekleyenKlasoru, hedef, yazilacak, ayar, bakimBilinmiyor)
   try {
     return { durum: 'yazıldı', ad: await kayitYaz(join(kok, ...parcalar), yazilacak, ayar) }
   } catch (e) {
     const kod = hataKodu(e)
     if (kod === undefined) throw e
-    return { durum: 'bekliyor', ad: await bekleyeneYaz(bekleyenKlasoru, hedef, yazilacak, ayar), hata: kod }
+    return beklet(bekleyenKlasoru, hedef, yazilacak, ayar, kod)
   }
 }
 
@@ -216,6 +368,9 @@ export function bekleyenleriGonder(kok: string, bekleyenKlasoru: string, ayar: B
 }
 
 async function gonder(kok: string, bekleyenKlasoru: string, ayar: BekleyenAyarlari): Promise<GonderimSonucu> {
+  // F2-23a: Önce bellekteki kayıtlar klasöre yazılmaya çalışılır, sonra 0 baytlık dosyalar silinir.
+  await bellektekileriYaz(bekleyenKlasoru, ayar)
+  await bosBekleyenDosyalariniSil(bekleyenKlasoru)
   const { bekleyenler, bozuklar } = await bekleyenleriListele(bekleyenKlasoru)
   const eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru)
   const sonuc: GonderimSonucu = { gonderilenler: [], bekleyenler: [], guncellemeGerekiyor: [], bozuklar }
@@ -271,7 +426,7 @@ async function gonder(kok: string, bekleyenKlasoru: string, ayar: BekleyenAyarla
     // kaydı ağda bulur (zatenVardi) ve eşleşmeyi yeniden yazar.
     eslesmeler.set(anahtar(b.hedef, b.ad), agAdi)
     kalanAdlar.delete(anahtar(b.hedef, b.ad))
-    await eslesmeYaz(bekleyenKlasoru, { hedef: b.hedef, bekleyenAd: b.ad, agAdi })
+    await eslesmeYaz(bekleyenKlasoru, { hedef: b.hedef, bekleyenAd: b.ad, agAdi }, ayar)
     let yereldenSilindi = true
     try {
       await rm(join(bekleyenKlasoru, b.dosya), { force: true })

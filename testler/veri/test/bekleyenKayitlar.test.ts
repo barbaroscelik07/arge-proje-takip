@@ -39,6 +39,18 @@ vi.mock('node:fs/promises', async (gercek) => {
       await (m.writeFile as (...a: unknown[]) => Promise<void>)(yol, ...geri)
       if (ag.bekleyenKlasoru !== '' && typeof yol === 'string' && yol.startsWith(ag.bekleyenKlasoru) && /eslesme_[^\\/]*$/.test(yol)) await kancayiCalistir('eslesmeYazilinca')
     }) as typeof m.writeFile,
+    // F2-23a: bekleyen\ dosyaları açılıp (wx) yazılır; eşleşme dosyasının kancası dosya kapanınca çalışır
+    open: (async (yol: unknown, ...geri: unknown[]) => {
+      const fh = (await (m.open as (...a: unknown[]) => Promise<import('node:fs/promises').FileHandle>)(yol, ...geri))
+      if (ag.bekleyenKlasoru !== '' && typeof yol === 'string' && yol.startsWith(ag.bekleyenKlasoru) && /eslesme_[^\\/]*$/.test(yol)) {
+        const kapat = fh.close.bind(fh)
+        fh.close = async () => {
+          await kapat()
+          await kancayiCalistir('eslesmeYazilinca')
+        }
+      }
+      return fh
+    }) as typeof m.open,
     readdir: (async (yol: unknown, ...geri: unknown[]) => {
       const sonuc = await (m.readdir as (...a: unknown[]) => Promise<unknown>)(yol, ...geri)
       if (ag.bekleyenKlasoru !== '' && yol === ag.bekleyenKlasoru) await kancayiCalistir('bekleyenListelenince')

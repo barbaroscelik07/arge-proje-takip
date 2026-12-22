@@ -1,3 +1,5 @@
+import { join } from 'node:path'
+import { bosBekleyenDosyalariniSil } from '@arge/veri'
 import type { KopruIslevi } from '../kopru'
 import type { BaglantiDurumu } from './baglantiAyari'
 import { OzetOkuyucu, yerelOzetListesi } from './ozetOkuyucu'
@@ -14,6 +16,14 @@ const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'kaydet', 'yeniProje'
 export interface Kurulum {
   okuyucu: OzetOkuyucu | null // ağ yolu varsa özet okuyucusu (başlatılmamış)
   izleyici: ProgramDurumuIzleyici // F2-23: uyarıların kaynağı olan durumlar
+}
+
+// F2-23a: Açılışta bekleyen\ klasöründeki 0 baytlık dosyalar silinir (ağa ve bağlantı ayarına bağlı değildir).
+export function acilisTemizligi(yerelKok: string): Promise<void> {
+  return bosBekleyenDosyalariniSil(join(yerelKok, 'bekleyen')).then(
+    () => undefined,
+    () => undefined
+  )
 }
 
 export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yerelKok: string, bildir: { ozetlerDegisti: () => void; durumDegisti?: () => void }): Promise<Kurulum> {
@@ -33,5 +43,6 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     ozetler: () => yerelOzetListesi(yerelKok),
     ...Object.fromEntries(BAGLANTIYI_BEKLEYENLER.map((ad) => [ad, bekleyen(ad)]))
   })
-  return hazir.then(({ okuyucu, izleyici }) => ({ okuyucu, izleyici }))
+  const temizlik = acilisTemizligi(yerelKok)
+  return Promise.all([hazir, temizlik]).then(([{ okuyucu, izleyici }]) => ({ okuyucu, izleyici }))
 }
