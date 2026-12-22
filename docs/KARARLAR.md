@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 08:29 (Kullanıcı programı ajanının önerisi, PR #75; Denetleme ajanı ekledi)
+
+- Görevin girilen alanları: `durum`, `planlanan_baslangic`, `sure` (gün), `planlanan_bitis` (elle), `gerceklesen_baslangic`, `gerceklesen_bitis`, `oncul` (görev kimliği). Hesaplanan tarihler saklanmaz.
+- Özetin verisi: `{urun_adi, farmasotik_form, durum, oncelik, genel_ilerleme, pm_ilerlemesi, formulasyon_sorumlusu, analitik_sorumlusu, hedef_bitis_tarihi}`.
+- Özetin şeması, özet kaydının `sema` alanıdır.
+
 ## 22.12.2026 08:16 (Mimar teknik kararları, DEN-97; Barbaros onayladı)
 
 - Durum açıklaması kutusunun metni ve son güncelleme tarihi birleştirmede tek değerdir (F2-16c).

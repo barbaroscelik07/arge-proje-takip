@@ -90,13 +90,22 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - KP (çakışma ekranı): Sıra sorusunda (`tur: 'sira'`) `esasDeger` ve `dalDeger` iki tam sıradır; "Satır sırası iki yerde değiştirildi" metniyle yan yana gösterilir.
 - Doğrulanmadı: gerçek ağ klasöründe davranış; iki bilgisayarın saati farklıysa aynı yere eklenen satırların sırası (satır kaybı olmaz).
 
+**F2-P7 · Hesaplar ve özet (F2-17, F2-18, F2-19, F2-20) · PR #75 · 22.12.2026**
+
+- Hesaplar `ortak/veri/` içinde: `gorevTarihHesaplari` (planlanan başlangıç/bitiş, gerçekleşen süre, sapma), `projeIlerlemesi` (proje ve grup sayıları), `milestoneHesabi` (16 adım, PM ilerlemesi, sıradaki adım; `bugun` "YYYY-AA-GG" olarak verilir).
+- KP (F2-33, F2-34, F2-39, F2-41): Ekranlar hesapları bu işlevlerden alır, kendisi hesaplamaz. Projeler tablosu özetin alanlarını kullanır (`projeOzetiUreticisi`). Tarih yalnızca `gecikmeli: true` ise kırmızı gösterilir.
+- Milestone tanımı yoksa özetteki PM ilerlemesi boştur (`null`, "—").
+- Özet, üretildiği şemayı kaydın `sema` alanında taşır; eski şemalı özet yeniden üretilir, daha yeni şemalıya dokunulmaz.
+- Doğrulanmadı: Gerçekleşen sürenin +1 günle sayılması ve sapmanın işareti (artı = gecikme) şirketin Timeline dosyasıyla karşılaştırılmadı (dosya repoda yok).
+
 ## Sıradaki adım
 
-1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (PR #73) ve F2-P6a (PR #74) da birleşti. Sıradaki paket F2-P7 (F2-17 – F2-20, Hesaplar ve özet, basit) Kullanıcı programı ajanına DEN-96 ile verildi. Dal: `adim/f2-17-hesaplar-ve-ozet`. Ondan sonra F2-P8 gelir.
+1. Faz 2 KODLA onayı 21.12.2026 16:32'de verildi. F2-P1 (PR #66), F2-P2 (PR #67), F2-P3 (PR #68), F2-P4 (F2-P4a ile birlikte, PR #69), F2-P4b (PR #70), F2-P4c (PR #71) ve F2-P5 (PR #72) birleşti. F2-P6 (PR #73), F2-P6a (PR #74) ve F2-P7 (PR #75) de birleşti. Sıradaki paket F2-P8 (F2-21 – F2-23, Program çekirdeği, basit) Kullanıcı programı ajanına DEN-98 ile verildi. Dal: `adim/f2-21-program-cekirdegi`.
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir. F2-P14a birleşince Mimar, Barbaros'a Dokümanlar ve Geçmiş sekmelerinin tasarımını hatırlatır.
 
 ## Açık noktalar
 
+- (Denetleme, 22.12.2026; DEN-99) Mimar'a soruldu: (1) Eşleştirilmemiş Milestone adımı PM ilerlemesinin paydasına girsin mi? Kod, TASARIM.md metnine uyarak paydada sayıyor; Faz 2'de bağlı görev silinince (F2-40) PM %100'e ulaşamaz. F2-P14'ten önce karar gerekir. (2) Özetin güncellik kontrolü yalnızca projenin kayıtlarına bakıyor; Milestone tanımı değişirse ya da okunamadan özet yazılırsa özetteki PM ilerlemesi eski ya da boş kalabilir.
 - (Mimar, 22.12.2026) DEN-97'nin üç konusu F2-P11a ve F2-P11b ile çözülecek (Barbaros onaylı, 08:16); bu paketler F2-P12'den önce.
 
 - (Denetleme, 22.12.2026) F2-P6a birleşti (PR #74); DEN-93 ve DEN-94'ün soruları kapandı, F2-P12 ve sonrasının kapısı (F2-P6a) açıldı.
