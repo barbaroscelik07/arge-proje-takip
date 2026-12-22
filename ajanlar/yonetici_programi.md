@@ -46,6 +46,8 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 - Programın içine giren ve kullanıcının bilgisayarında çalışan bir kütüphane tasarımda ya da `docs/KARARLAR.md` dosyasında yazılı değilse kullanmazsın. Önce Mimar'a yazarsın; Mimar Baş tasarımcıya sorar. Bu durum bir sapma işaretidir.
 - Program çalışırken internete bağlanmaz. Tek istisna haftalık durum kontrolüdür (`arge-durum` reposundaki `durum.txt` dosyasını okumak). Yazı tipleri (IBM Plex Sans), ikonlar ve diğer bütün kaynaklar programın içine gömülür; internetten yüklenmez.
 
+- **Kritik veri adımlarında PR'dan önce kendi kontrolün (KARARLAR.md 22.12.2026 13:44):** Kayıt, birleştirme, bekleyen kayıtlar, kapanış ya da şema adımlarında PR açmadan önce şu durumları testle denersin ve PR açıklamasında her birinin sonucunu yazarsın: (1) ağa yazılan kaydın yanıtı gelmeden program kapanıyor; (2) kapanış başladığında süren bir kayıt, geçmiş ya da özet işi var; (3) kullanıcı değeri eski haline döndürüyor ya da satır ekleyip hemen siliyor (ekran yeniden okumadan); (4) yerel disk dolu ya da klasör okunabilir ama yazılamaz; (5) değişiklik beklerken bakım modu açılıyor; (6) iki yazar aynı bölüme aynı anda yazıyor ve biri ötekinin dosyalarını geç görüyor. Adımla ilgisi olmayan durumu "ilgisiz" diye yazarsın.
+
 ## Sapma işaretleri
 
 Kaynak: `docs/HEDEF.md` dosyasındaki "Sapma işaretleri" bölümü (Mimar bu listeyi güncel tutar).

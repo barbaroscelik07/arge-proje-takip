@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 13:44 (Mimar, DEN-114 sapması; Barbaros onayladı)
+
+- F2-P9 dördüncü RET (Ret 4). F2-24: Kapanışta ağa yazılmakta olan kayıt yerel `bekleyen\` klasörüne birebir aynısı (aynı dosya adı, içerik ve tarih) olarak yazılır; gönderim ağda aynısını bulursa ikinci kez yazmaz. Bitti koşuluna DEN-114'ün (a) ve (b) durumları eklendi.
+- Ret turlarını azaltma önlemi: Kullanıcı programı ve Yönetici programı ajanları kritik veri adımlarında PR'dan önce altı durumu (yanıt gelmeden kapanma, kapanışta süren iş, eski değere dönüş, dolu/yazılamayan disk, bakım açılması, iki yazar ve geç görülen dosyalar) testle dener ve sonuçlarını PR'a yazar. Yazıldığı yerler: `ajanlar/kullanici_programi.md`, `ajanlar/yonetici_programi.md` ("Teknik kurallar"), `docs/DENETIM.md` D13.
+
 ## 22.12.2026 13:04 (Mimar, DEN-113 sapması; Barbaros onayladı)
 
 - F2-P9 üçüncü RET (Ret 3). F2-24 genel kuralı: Kapanışta değişiklikler sırayla, her biri bir öncekinin üstüne ayrı kayıt olarak uygulanır; ara değişiklikler tek farkta birleştirilip "değişiklik yok" sayılmaz. Bitti koşuluna DEN-113'ün iki testi eklendi.

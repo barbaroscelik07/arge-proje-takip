@@ -84,6 +84,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 - **D10** Her veri dosyası bir şema sürümü taşır. Şema dönüştürülmeden önce yedek alınır; dönüşüm başarısız olursa eski veri olduğu gibi kalır. Eski sürüm bir program kendisinden yeni şemalı veriye yazmaz, kullanıcıya güncelleme gerektiğini söyler.
 - **D11** Bir projenin bozuk dosyası diğer projelerin açılmasını ve çalışmasını engellemez. Bozuk verinin üzerine otomatik yazılmaz.
 - **D12** Geri alma (Ctrl+Z) yalnızca kullanıcının kendi değişikliğini geri alır; başkasının değişikliğini ezmez.
+- **D13** Kritik veri adımlarında PR açıklaması, kodlama ajanı talimatındaki altı durumun (yanıt gelmeden kapanma, kapanışta süren iş, eski değere dönüş, dolu/yazılamayan disk, bakım açılması, iki yazar ve geç görülen dosyalar) her biri için test sonucunu ya da "ilgisiz" gerekçesini içerir. Denetleme ajanı bu durumları yine kendisi de dener.
 
 ## E · Hesaplar
 
