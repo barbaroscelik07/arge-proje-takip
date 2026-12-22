@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 09:31 (Mimar, DEN-102 sapması; Barbaros onayladı)
+
+- F2-P8 üçüncü RET (Ret 3). F2-23 kuralına eklenenler: Deneme dosyası en az 64 KB'tır (Windows'ta dolu diske çok küçük bir dosyanın yazılabilmesi ihtimali; doğrulanmadı); yazma başarısız olsa da hemen silinir; denetim sürerken çıkan uyarı denetimin sonunda silinmez (eski durum geri yazılmaz). Düzeltme yalnızca F2-23, aynı PR (#76). İki hata için ayrı testler istenir.
+
 ## 22.12.2026 09:18 (Mimar, DEN-101 sapması; Barbaros onayladı)
 
 - F2-P8 ikinci RET (sapma) çözümü: Yerel disk uyarısı, uyarı açıkken her düzenli denetimde yerel klasöre yazılıp hemen silinen küçük bir deneme dosyasıyla denetlenir; yazma başarılıysa uyarı kalkar. Gönderimin hata vermeden bitmesi diskin düzeldiği anlamına gelmez. Deneme dosyası yalnızca yerel klasördedir, ağa yazılmaz. F2-23'ün metni ve Bitti koşulu buna göre genişletildi. Düzeltme yalnızca F2-23'ü kapsar; aynı PR (#76) ve aynı dalda yapılır; yeniden denetim yeni Denetleme sohbetinde. Ret sayısı 2 olarak kalır.

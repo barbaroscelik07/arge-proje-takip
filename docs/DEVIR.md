@@ -107,7 +107,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 - (Denetleme, 22.12.2026; DEN-102) F2-P8 (PR #76) üçüncü kez RET aldı; sapma işareti, Mimar'ın yönlendirmesi bekleniyor. F2-21 ve F2-22 uygun; DEN-101'deki hata düzelmiş. F2-23'te kalan iki bulgu: (1) disk doluyken deneme dosyaları silinmeden birikiyor; (2) denetim sürerken çıkan yerel disk uyarısı denetim bitince kaybolabiliyor. Doğrulanmadı: Windows'ta dolu diske çok küçük bir dosya yine de yazılabiliyorsa uyarı erken kalkabilir.
 
-- (Mimar, 22.12.2026; DEN-101 sapma → MIM-41) F2-P8 ikinci RET: F2-23 yerel disk uyarısının kalkma koşulu netleştirildi (deneme yazması), Barbaros onaylı. Kullanıcı programı ajanı yalnızca F2-23'ü düzeltip PR #76'yı yeni Denetleme sohbetine gönderir. F2-P9 bu PR birleşmeden verilmez.
+- (Mimar, 22.12.2026; DEN-101, DEN-102 sapma → MIM-42) F2-P8 Ret 3: F2-23'te deneme dosyasının silinmemesi ve denetim sırasında çıkan uyarının kaybolması; 64 KB kuralı eklendi (Barbaros onaylı). Kullanıcı programı ajanı yalnızca F2-23'ü düzeltip PR #76'yı yeni Denetleme sohbetine gönderir. F2-P9 bu PR birleşmeden verilmez. Bir RET daha gelirse Mimar F2-23'ü ayrı pakete alıp bölmeyi değerlendirir.
 
 - (Denetleme, 22.12.2026; DEN-101) F2-P8 (PR #76) ikinci kez RET aldı; sapma işareti, Mimar'ın yönlendirmesi bekleniyor. Kalan tek hata F2-23'te: yerel disk uyarısı, disk hâlâ doluyken kalkabiliyor (ağ geri gelip bekleyen kayıt yokken ya da bakım açıkken).
 
