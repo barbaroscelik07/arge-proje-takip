@@ -153,9 +153,9 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 **Paket F2-P10** · KP · Basit · Ret 0 · Projeler ekranı: F2-26, F2-27, F2-28
 
-- [ ] **F2-26** · KP · PR — · Projeler ekranı (A4): durum özet kartları (toplam ve durumlara göre sayılar), proje tablosu (sütunlar F2-20), arama, sütun başlığıyla sıralama. Proje satırı çoğaltılmaz ve sürüklenmez (BT-021). — *Bitti:* Testte uydurma 20 projede kart sayıları ve tablo satırları özetlerle aynı; arama ürün adına göre süzüyor; sütun başlığına tıklayınca sıralama değişiyor.
-- [ ] **F2-27** · KP · PR — · Filtre (durum, öncelik, sorumlu) ve seçilen projenin tablonun altında açılan özeti (A4 ekranındaki gibi) ile "Proje kartını aç". — *Bitti:* Testte filtreler doğru süzüyor; seçilen projenin özeti doğru proje bilgilerini gösteriyor.
-- [ ] **F2-28** · KP · PR — · Yeni proje: "Yeni Proje" düğmesi; yalnızca ürün adı zorunlu; numara kuralı (F1-18a). Numara verilemezse ("okunamadı") proje oluşturulmaz ve kullanıcı uyarılır. Oluşan proje tabloda görünür ve kartı açılır. — *Bitti:* Testte yeni proje oluşuyor ve tabloya geliyor; okunamayan kaynak varken uyarı çıkıyor ve proje oluşmuyor.
+- [~] **F2-26** · KP · PR — · Projeler ekranı (A4): durum özet kartları (toplam ve durumlara göre sayılar), proje tablosu (sütunlar F2-20), arama, sütun başlığıyla sıralama. Proje satırı çoğaltılmaz ve sürüklenmez (BT-021). — *Bitti:* Testte uydurma 20 projede kart sayıları ve tablo satırları özetlerle aynı; arama ürün adına göre süzüyor; sütun başlığına tıklayınca sıralama değişiyor.
+- [~] **F2-27** · KP · PR — · Filtre (durum, öncelik, sorumlu) ve seçilen projenin tablonun altında açılan özeti (A4 ekranındaki gibi) ile "Proje kartını aç". — *Bitti:* Testte filtreler doğru süzüyor; seçilen projenin özeti doğru proje bilgilerini gösteriyor.
+- [~] **F2-28** · KP · PR — · Yeni proje: "Yeni Proje" düğmesi; yalnızca ürün adı zorunlu; numara kuralı (F1-18a). Numara verilemezse ("okunamadı") proje oluşturulmaz ve kullanıcı uyarılır. Oluşan proje tabloda görünür ve kartı açılır. — *Bitti:* Testte yeni proje oluşuyor ve tabloya geliyor; okunamayan kaynak varken uyarı çıkıyor ve proje oluşmuyor.
 
 **Paket F2-P11** · KP · Basit · Ret 0 · Tabloda Excel benzeri kullanım: F2-29, F2-30, F2-31, F2-32
 
