@@ -20,6 +20,19 @@ import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 // Ortak değeri bilinmeyen alanda iki taraf aynıysa o değer alınır; alan yalnızca bir tarafta varsa olan alınır; iki
 // taraf farklıysa "soru gerekiyor" döner (ortakBilinmiyor: true). Bilinen bedel: bir tarafta silinmiş alan geri gelebilir.
 // Birleşik kayıt iki dayanak taşır: [esas, dal ucu]. Bozuk kayda dokunulmaz.
+// F2-16a: Satır ve alan listeleri (TASARIM.md "Kayıt kuralları" 6; BT-025). Satırlar, bölümler ve alanlar kalıcı
+// kimlikle tutulur: kimlik → kayıt nesnesi ile ayrı bir sıra listesi (ör. satirSirasi ↔ satirlar; SIRA_LISTELERI).
+// Nesnedeki kayıtlar kimlik kimlik birleşir (yukarıdaki alan kuralıyla). Sıra listesi tek alan sayılmaz:
+// (1) iki tarafın eklediği kayıtlar eklendikleri yerde kalır (eklendikleri yerden önceki ilk ortak kaydın arkasında);
+//     aynı yere eklenenler ekleme zamanına göre sıralanır; satır çoğaltma da eklemedir;
+// (2) bir taraf sıralamayı değiştirdi, diğeri eklediyse ya da içerik değiştirdiyse ikisi birleşir;
+// (3) bir taraf sildi, diğeri yalnızca taşıdıysa silme geçerli olur (silinen satır geçmişte durur);
+// (4) bir taraf sildi, diğeri içeriği değiştirdiyse kaydın kendisi için "soru gerekiyor" döner (alan kuralı);
+// (5) iki taraf ortak kayıtları farklı sıraya dizdiyse "Satır sırası iki yerde değiştirildi" sorusu döner; iki sıra da
+//     bütün eklemeleri taşır;
+// (6) hiçbir kayıt kaybolmaz: seçimden sonra sıra listesi nesneyle eşitlenir (siraListeleriniDuzelt).
+// Ortak değeri bilinmeyen sıra listesinde (F1-09a) listeler bu kuralla birleştirilemez: iki liste farklıysa soru döner;
+// kayıtlar yine kaybolmaz.
 
 const YOK = Symbol('yok') // alan bu tarafta yok (silinmiş ya da hiç eklenmemiş)
 type Deger = unknown
@@ -37,7 +50,31 @@ export interface AyniAlanCakismasi {
   esasDeger: unknown
   dalDeger: unknown
   ortakBilinmiyor?: true // ortak değer bilinmiyor (F1-09a)
+  tur?: 'sira' // F2-16a: iki taraf aynı kayıtları farklı sıraya dizdi; esasDeger ve dalDeger iki sıradır
+  soru?: string // F2-16a: kullanıcıya gösterilecek metin (SIRA_SORUSU)
 }
+
+// F2-16a: Sıra listeleri ve kayıt nesneleri. Değer null ise liste bir nesneyle eşleşmez; kayıtlar başka dosyalardadır
+// (bolumSirasi: Bilgiler bölümlerinin sırası genel dosyasında, bölümler kendi dosyalarında). Eşleşme yalnızca liste
+// metin dizisi, nesne düz nesne olduğunda kullanılır.
+export const SIRA_LISTELERI: Readonly<Record<string, string | null>> = {
+  satirSirasi: 'satirlar',
+  alanSirasi: 'alanlar',
+  tabloSirasi: 'tablolar',
+  sutunSirasi: 'sutunlar',
+  etkinMaddeSirasi: 'etkinMaddeler',
+  menseiSirasi: 'menseiler',
+  kategoriSirasi: 'kategoriler',
+  grupSirasi: 'gruplar',
+  gorevSirasi: 'gorevler',
+  bolumSirasi: null
+}
+
+export const SIRA_SORUSU = 'Satır sırası iki yerde değiştirildi'
+
+// F2-16a: Bir kaydın ekleme zamanı (aynı yere eklenenlerin sırası için). taraf: kaydı ekleyen taraf; listeYolu: sıra
+// listesinin yolu; nesneYolu: kayıt nesnesinin yolu (liste bir nesneyle eşleşmiyorsa null). Bilinmiyorsa undefined.
+export type EklemeZamani = (taraf: 'esas' | 'dal', listeYolu: string[], nesneYolu: string[] | null, kimlik: string) => string | undefined
 
 export interface UcYonluSonuc {
   birlesik: unknown // çakışma yoksa birleşik veri; varsa çakışan alanlarda esasın değeri durur
@@ -51,9 +88,80 @@ export function ucYonluBirlestir(ortak: unknown, esas: unknown, dal: unknown): U
 
 // F1-09a: Ortak dayanak adaylarıyla birleştirme. "ortaklar" en yakın ortak dayanakların verileridir; boş liste ortak
 // dayanak yok demektir. Her alan için adaylar aynı değeri taşıyorsa ortak değer odur, değilse bilinmez.
-export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unknown): UcYonluSonuc {
+export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unknown, zaman?: EklemeZamani): UcYonluSonuc {
   const cakismalar: AyniAlanCakismasi[] = []
   const disari = (x: Deger): unknown => (x === YOK ? undefined : x)
+
+  // F2-16a: Sıra listesinin birleştirilmesi. Değerler yoksa (YOK) boş liste ve boş nesne sayılır.
+  function listeyiBirlestir(osListe: Deger[], osNesne: Deger[] | null, eListe: Deger, eNesne: Deger, dListe: Deger, dNesne: Deger, yol: string[], nesneYolu: string[] | null): Deger {
+    if (esit(eListe, dListe)) return eListe
+    const liste = (x: Deger): string[] => (Array.isArray(x) ? x.filter((k): k is string => typeof k === 'string') : [])
+    const nesne = (x: Deger): Record<string, unknown> => (duzNesne(x) ? x : {})
+    // Bir tarafın kayıtları: liste bir nesneyle eşleşiyorsa nesnedeki kimlikler, eşleşmiyorsa listedekiler.
+    const uyeler = (l: Deger, n: Deger | undefined): Set<string> => new Set(osNesne === null ? liste(l) : Object.keys(nesne(n)))
+    // Listeyi kayıtlarla eşitler: olmayanlar çıkar, tekrarlar atılır, listede olmayan kayıtlar sona eklenir.
+    const duzelt = (l: Deger, u: Set<string>): string[] => {
+      const s = [...new Set(liste(l).filter((k) => u.has(k)))]
+      return [...s, ...[...u].filter((k) => !s.includes(k)).sort()]
+    }
+    const bilinen =
+      osListe.length > 0 && osListe.every((o) => esit(liste(o), liste(osListe[0]))) && (osNesne === null || osNesne.every((o) => esit(Object.keys(nesne(o)).sort(), Object.keys(nesne(osNesne[0])).sort())))
+    if (!bilinen) {
+      // F1-09a: ortak sıra bilinmiyor; iki liste farklıysa soru (kayıtlar nesne birleşiminden ve düzeltmeden korunur).
+      if (eListe === YOK) return dListe
+      if (dListe === YOK) return eListe
+      cakismalar.push({ alan: yol.join('.'), yol, ortakDeger: undefined, esasDeger: disari(eListe), dalDeger: disari(dListe), ortakBilinmiyor: true, tur: 'sira', soru: SIRA_SORUSU })
+      return eListe
+    }
+    const oU = uyeler(osListe[0], osNesne?.[0])
+    const eU = uyeler(eListe, eNesne)
+    const dU = uyeler(dListe, dNesne)
+    const O = duzelt(osListe[0], oU)
+    const E = duzelt(eListe, eU)
+    const D = duzelt(dListe, dU)
+    const degisti = (n: Deger, k: string): boolean => osNesne !== null && !esit(nesne(n)[k], nesne(osNesne[0])[k])
+    // Ortak kayıtlar: iki tarafta da duranlar. Bir tarafın sildiği, diğerinin içeriğini değiştirdiği kayıt soru
+    // bekler (nesne birleştirmesinde); seçime kadar listede, değiştiren tarafın yerinde durur.
+    const ortak = new Set(O.filter((k) => eU.has(k) && dU.has(k)))
+    const eEk = new Set(E.filter((k) => !oU.has(k) || (!dU.has(k) && degisti(eNesne, k))))
+    const dEk = new Set(D.filter((k) => (!oU.has(k) && !eEk.has(k)) || (oU.has(k) && !eU.has(k) && degisti(dNesne, k))))
+    const Oo = O.filter((k) => ortak.has(k))
+    const Eo = E.filter((k) => ortak.has(k))
+    const Do = D.filter((k) => ortak.has(k))
+    // Eklenenler: eklendikleri yerden önceki ilk ortak kaydın arkasına ('' = başa).
+    const gruplar = (L: string[], ek: Set<string>): Map<string, string[]> => {
+      const g = new Map<string, string[]>()
+      let capa = ''
+      for (const k of L) {
+        if (ortak.has(k)) capa = k
+        else if (ek.has(k)) g.set(capa, [...(g.get(capa) ?? []), k])
+      }
+      return g
+    }
+    const eG = gruplar(E, eEk)
+    const dG = gruplar(D, dEk)
+    const zamani = (taraf: 'esas' | 'dal', k: string): string => zaman?.(taraf, yol, nesneYolu, k) ?? ''
+    // Aynı yere eklenenler: her tarafın kendi sırası korunur, iki taraf ekleme zamanına göre (eşitse esas önce) dizilir.
+    const zamanaGore = (a: string[], b: string[]): string[] => {
+      const s: string[] = []
+      let i = 0
+      let j = 0
+      while (i < a.length || j < b.length) {
+        if (j >= b.length || (i < a.length && zamani('esas', a[i]) <= zamani('dal', b[j]))) s.push(a[i++])
+        else s.push(b[j++])
+      }
+      return s
+    }
+    const kur = (sira: string[]): string[] => {
+      const ekler = (capa: string): string[] => zamanaGore(eG.get(capa) ?? [], dG.get(capa) ?? [])
+      return [...ekler(''), ...sira.flatMap((k) => [k, ...ekler(k)])]
+    }
+    if (esit(Eo, Do)) return kur(Eo)
+    if (esit(Eo, Oo)) return kur(Do)
+    if (esit(Do, Oo)) return kur(Eo)
+    cakismalar.push({ alan: yol.join('.'), yol, ortakDeger: O, esasDeger: kur(Eo), dalDeger: kur(Do), tur: 'sira', soru: SIRA_SORUSU })
+    return kur(Eo)
+  }
 
   function birlestir(os: Deger[], e: Deger, d: Deger, yol: string[]): Deger {
     if (esit(e, d)) return e
@@ -67,12 +175,38 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
       if (d === YOK) return e // alan yalnızca esasta var
     }
     if (duzNesne(e) && duzNesne(d) && (bilinen ? duzNesne(o) : true)) {
-      const sonuc: Record<string, unknown> = {}
       const anahtarlar = new Set([...Object.keys(e), ...Object.keys(d), ...os.flatMap((x) => (duzNesne(x) ? Object.keys(x) : []))])
+      const al = (k: string) => (x: Deger): Deger => (duzNesne(x) && Object.hasOwn(x, k) ? x[k] : YOK)
+      // F2-16a: Bu düzeydeki sıra listeleri ve eşleştikleri kayıt nesneleri.
+      const listeMi = (x: Deger): boolean => x === YOK || (Array.isArray(x) && x.every((v) => typeof v === 'string'))
+      const listeler = new Map<string, string | null>()
       for (const k of anahtarlar) {
-        const al = (x: Deger): Deger => (duzNesne(x) && Object.hasOwn(x, k) ? x[k] : YOK)
-        const v = birlestir(os.map(al), al(e), al(d), [...yol, k])
-        if (v !== YOK) sonuc[k] = v
+        if (!Object.hasOwn(SIRA_LISTELERI, k)) continue
+        const n = SIRA_LISTELERI[k]
+        const hepsi = (f: (x: Deger) => Deger, kosul: (x: Deger) => boolean): boolean => [...os.map(f), f(e), f(d)].every(kosul)
+        if (hepsi(al(k), listeMi) && (n === null || hepsi(al(n), (x) => x === YOK || duzNesne(x)))) listeler.set(k, n)
+      }
+      const nesneler = new Set([...listeler.values()].filter((n): n is string => n !== null))
+      // Eşleşen kayıt nesnesi bir tarafta yoksa boş nesne sayılır (ör. yeni projede {}: iki taraf da satır ekledi).
+      const nesneAl = (k: string) => (x: Deger): Deger => (duzNesne(x) ? (Object.hasOwn(x, k) ? x[k] : {}) : YOK)
+      const sonuclar = new Map<string, Deger>()
+      for (const k of anahtarlar) {
+        if (listeler.has(k)) continue
+        const f = nesneler.has(k) ? nesneAl(k) : al(k)
+        const v = birlestir(os.map(f), f(e), f(d), [...yol, k])
+        if (nesneler.has(k) && !Object.hasOwn(e, k) && !Object.hasOwn(d, k)) continue
+        sonuclar.set(k, v)
+      }
+      for (const [k, n] of listeler) {
+        const f = al(k)
+        const g = n === null ? null : nesneAl(n)
+        const v = listeyiBirlestir(os.map(f), g === null ? null : os.map(g), f(e), g === null ? undefined : g(e), f(d), g === null ? undefined : g(d), [...yol, k], n === null ? null : [...yol, n])
+        sonuclar.set(k, v)
+      }
+      const sonuc: Record<string, unknown> = {}
+      for (const k of anahtarlar) {
+        const v = sonuclar.get(k)
+        if (v !== undefined && v !== YOK) sonuc[k] = v
       }
       return sonuc
     }
@@ -100,6 +234,62 @@ export function farkliAlanlar(once: unknown, sonra: unknown): string[] {
   }
   gez(once, sonra, [])
   return alanlar.sort()
+}
+
+// F2-16a: Sıra listelerini kayıt nesneleriyle eşitler (birleştirme ve seçimden sonra): nesnede olmayan kimlik çıkar,
+// tekrarlar atılır, listede olmayan kayıt sona eklenir (hiçbir kayıt kaybolmaz). Nesneyle eşleşmeyen listede yalnızca
+// tekrarlar atılır. Girdiyi değiştirmez.
+export function siraListeleriniDuzelt(veri: unknown): unknown {
+  if (Array.isArray(veri)) return veri.map(siraListeleriniDuzelt)
+  if (!duzNesne(veri)) return veri
+  const sonuc: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(veri)) sonuc[k] = siraListeleriniDuzelt(v)
+  for (const [k, n] of Object.entries(SIRA_LISTELERI)) {
+    const l = sonuc[k]
+    if (!Array.isArray(l) || !l.every((x) => typeof x === 'string')) continue
+    if (n === null) {
+      sonuc[k] = [...new Set(l as string[])]
+      continue
+    }
+    const nesne = sonuc[n]
+    if (!duzNesne(nesne)) continue
+    const s = [...new Set((l as string[]).filter((x) => Object.hasOwn(nesne, x)))]
+    sonuc[k] = [...s, ...Object.keys(nesne).filter((x) => !s.includes(x)).sort()]
+  }
+  return sonuc
+}
+
+// F2-16a: Bir kayıt ucunun atalarından (kendisi dahil) ekleme zamanları: kimliğin listede ya da nesnede göründüğü en
+// erken kaydın tarihi.
+function eklemeZamaniBul(sonuc: BolumOkumaSonucu, uclar: { esas: string; dal: string }): EklemeZamani {
+  const atalar = (ad: string): Kayit[] => {
+    const gorulen = new Set<string>()
+    const sira = [ad]
+    const kayitlar: Kayit[] = []
+    while (sira.length > 0) {
+      const a = sira.pop()!
+      if (gorulen.has(a)) continue
+      gorulen.add(a)
+      const k = sonuc.kayitlar.get(a)?.kayit
+      if (k === undefined) continue
+      kayitlar.push(k)
+      sira.push(...k.dayanak)
+    }
+    return kayitlar
+  }
+  const ata = { esas: atalar(uclar.esas), dal: atalar(uclar.dal) }
+  const degerAl = (veri: unknown, yol: string[]): unknown => yol.reduce<unknown>((x, k) => (duzNesne(x) && Object.hasOwn(x, k) ? x[k] : undefined), veri)
+  return (taraf, listeYolu, nesneYolu, kimlik) => {
+    let enErken: string | undefined
+    for (const k of ata[taraf]) {
+      const var_ = nesneYolu === null ? (degerAl(k.veri, listeYolu) as unknown[] | undefined)?.includes?.(kimlik) === true : (() => {
+        const n = degerAl(k.veri, nesneYolu)
+        return duzNesne(n) && Object.hasOwn(n, kimlik)
+      })()
+      if (var_ && (enErken === undefined || k.tarih < enErken)) enErken = k.tarih
+    }
+    return enErken
+  }
 }
 
 // F1-12: Kullanıcı seçimiyle yapılan birleştirmede seçilmeyen değerler (geçmişe yazılır).
@@ -151,7 +341,7 @@ async function birlestirVeYaz(
   const esas = sonuc.kayitlar.get(esasAd)!.kayit
   const dal = sonuc.kayitlar.get(dalAd)!.kayit
   const ortaklar = adaylar.map((a) => sonuc.kayitlar.get(a)!.kayit.veri)
-  let { birlesik, cakismalar } = adaylarlaBirlestir(ortaklar, esas.veri, dal.veri)
+  let { birlesik, cakismalar } = adaylarlaBirlestir(ortaklar, esas.veri, dal.veri, eklemeZamaniBul(sonuc, { esas: esasAd, dal: dalAd }))
   const secilmeyenler: SecilmeyenDeger[] = []
 
   if (cakismalar.length > 0) {
@@ -172,6 +362,7 @@ async function birlestirVeYaz(
     }
   }
 
+  birlesik = siraListeleriniDuzelt(birlesik) // F2-16a: seçimden sonra listeler kayıtlarla eşitlenir
   const enYuksekN = Math.max(...[...sonuc.kayitlar.values()].map((o) => o.kayit.n))
   const kayit: Kayit = {
     sema: VERI_SEMA_SURUMU,

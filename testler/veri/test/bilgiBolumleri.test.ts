@@ -96,7 +96,7 @@ describe('şablon v1: Bilgiler sekmesinin bölümleri (F2-12)', () => {
 
   it('Okuma: sıra listesinde olmayan alan sona ekleniyor; biçime uymayan bölüm atlanıyor', () => {
     const okunan = bilgiBolumleriniOku({
-      genel: { bilgiBolumleri: { x: { ad: 'X', sira: 1, sablondan: false, alanSirasi: ['b'], alanlar: { a: { ad: 'A', tur: 'metin', sablondan: false, deger: 1 }, b: { ad: 'B', tur: 'metin', sablondan: false, deger: 2 } }, tabloSirasi: [], tablolar: {} }, bozuk: 5 } },
+      genel: { bilgiBolumleri: { x: { ad: 'X', sablondan: false, alanSirasi: ['b'], alanlar: { a: { ad: 'A', tur: 'metin', sablondan: false, deger: 1 }, b: { ad: 'B', tur: 'metin', sablondan: false, deger: 2 } }, tabloSirasi: [], tablolar: {} }, bozuk: 5 } },
       referans: null
     })
     expect(okunan).toHaveLength(1)
