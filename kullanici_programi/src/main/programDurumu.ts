@@ -18,7 +18,9 @@ import { bekleyenKlasoru, ozetiYenile, type VeriOrtami } from './veriIsleyiciler
 //   dosyası yazılır ve yazma başarılı da olsa başarısız da olsa hemen silinir; uyarı yalnızca yazma tam olarak
 //   başarılıysa kalkar. Ağa hiçbir şey yazılmaz (KARARLAR.md 22.12.2026 09:18 ve 09:31).
 // - Denetim bulduğu her sonucu bulduğu anda yazar; başladığı andaki durumu sonunda geri yazmaz. Böylece denetim
-//   sürerken başka yerden gelen uyarı (ör. kaydetmede yerel disk, açılan projede yeni şema) kaybolmaz.
+//   sürerken başka yerden gelen uyarı (ör. kaydetmede yerel disk, açılan projede yeni şema) kaybolmaz. Deneme yazması
+//   başladıktan sonra yeni bir yerel yazma hatası geldiyse uyarı o denetimde kalkmaz; ancak araya yeni hata girmeyen
+//   sonraki başarılı denemede kalkar (KARARLAR.md 22.12.2026 09:50).
 // - Açılan projede bozuk dosya ya da daha yeni şemalı bölüm varsa ilgili uyarı (projeOkundu).
 
 // Deneme dosyasının boyutu: en az 64 KB (Windows'ta dolu diske çok küçük bir dosyanın yazılabilmesi ihtimali;
@@ -61,6 +63,7 @@ export interface IzleyiciAyari {
 
 export class ProgramDurumuIzleyici {
   private d: ProgramDurumu
+  private yerelHataSayisi = 0 // gelen yerel yazma hatalarının sayısı (deneme sürerken yeni hata geldi mi?)
 
   constructor(
     private readonly o: VeriOrtami | null,
@@ -90,8 +93,10 @@ export class ProgramDurumuIzleyici {
     this.guncelle({ baglanti: ulasilamiyor ? 'ulaşılamıyor' : 'hazır' })
     if (!ulasilamiyor) this.guncelle({ bakim: (await bakimDurumu(this.o.agYolu)).durum })
     // Uyarı açıksa: yalnızca deneme yazması tam olarak başarılıysa kalkar; başarısızsa olduğu gibi kalır.
-    if (this.d.yerelDiskHatasi !== null && (await (this.ayar.yazmaDenemesi ?? yerelYazmaDenemesi)(bekleyenKlasoru(this.o))) === null) {
-      this.guncelle({ yerelDiskHatasi: null })
+    if (this.d.yerelDiskHatasi !== null) {
+      const once = this.yerelHataSayisi
+      const basarili = (await (this.ayar.yazmaDenemesi ?? yerelYazmaDenemesi)(bekleyenKlasoru(this.o))) === null
+      if (basarili && this.yerelHataSayisi === once) this.guncelle({ yerelDiskHatasi: null }) // deneme sürerken yeni hata gelmedi
     }
     if (ulasilamiyor) return
     try {
@@ -100,12 +105,13 @@ export class ProgramDurumuIzleyici {
       const projeler = new Set(g.gonderilenler.map((k) => k.hedef.split('/')).filter((p) => p.length === 2 && p[0] === 'projeler').map((p) => p[1]))
       for (const kimlik of [...projeler].sort()) await ozetiYenile(this.o, kimlik)
     } catch (e) {
-      this.guncelle({ yerelDiskHatasi: (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata' })
+      this.yerelDiskYazilamadi((e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata')
     }
   }
 
   // Kayıt bekleyen\ klasörüne de yazılamadı (yerel disk).
   yerelDiskYazilamadi(kod: string): void {
+    this.yerelHataSayisi++
     this.guncelle({ yerelDiskHatasi: kod })
   }
 

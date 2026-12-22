@@ -282,4 +282,22 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
       expect(readdirSync(bekleyen)).toEqual([]) // başarılı yazmadan sonra da silindi
     })
   })
+
+  it('MIM-43 · Bitti: uyarı açıkken deneme sürerken yeni bir yerel yazma hatası gelirse denetim bitince uyarı duruyor; sonraki başarılı denemede kalkıyor', async () => {
+    let iz: ProgramDurumuIzleyici
+    let araHata = true
+    iz = new ProgramDurumuIzleyici(ortam, 'hazır', undefined, {
+      yazmaDenemesi: async (k) => {
+        const sonuc = await yerelYazmaDenemesi(k) // deneme başarılı
+        if (araHata) iz.yerelDiskYazilamadi('ENOSPC') // deneme sürerken bir kayıt yerel diske yazılamadı
+        return sonuc
+      }
+    })
+    iz.yerelDiskYazilamadi('ENOSPC') // uyarı zaten açık
+    await iz.denetle()
+    expect(iz.durum().yerelDiskHatasi).toBe('ENOSPC')
+    araHata = false
+    await iz.denetle() // araya yeni hata girmeyen başarılı deneme
+    expect(iz.durum().yerelDiskHatasi).toBeNull()
+  })
 })
