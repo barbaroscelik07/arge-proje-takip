@@ -65,7 +65,7 @@ Giriş notu:
 - Henüz gerçek veri yazılmadığı için varsayılan şablon v1 yerinde değişir; şema sürümü artmaz ve dönüşüm adımı gerekmez (KARARLAR.md, 21.12.2026).
 - Plan içi kapı (BT-021): F2-42 ve F2-43'ten (Dokümanlar ve Geçmiş sekmeleri) önce Baş tasarımcı bu iki sekmenin görünümünü çizer. F2-P14a birleşince Mimar Barbaros'a hatırlatır ve Baş tasarımcıyı başlatmasını ister; F2-P15 görünüm TASARIM.md'ye yazılmadan verilmez.
 - Proje durumları, öncelik ve kenar menü (BT-022): TASARIM.md "Proje durumları, öncelik ve menü" bölümü esas alınır. Durumlar: Başlamadı, Devam ediyor, Beklemede, Yarım kaldı, Tamamlandı, İptal edildi. Öncelik: 1–5 ya da "Belirlenmedi". F2-12, F2-20, F2-26 ve F2-27 bu listeleri kullanır. Arşiv Faz 6'da geldiği için Faz 2'de arşivlenmiş proje yoktur.
-- Sıra (DEN-97): F2-P11a ve F2-P11b, F2-P12'den önce birleşir (açıklama kutuları F2-36, tutulan öğenin yeri F2-35, görev numarası F2-40 bunlara dayanır).
+- Sıra (DEN-97): F2-P11a ve F2-P11b, F2-P12'den önce birleşir (açıklama kutuları F2-36, tutulan öğenin yeri F2-35, görev numarası F2-40, özetteki PM yüzdesi F2-26 bunlara dayanır).
 - Ağ yolu (BT-021): Şirketin ağ yolu repoya ve sürüm zip'ine konmaz. Kontrol Paneli gelene kadar program, bağlantı ayarı dosyası yoksa yolu bir kez sorar (F2-04).
 - Barbaros'tan iki bilgisayar testi ya da ayrı test istenmez. WebDAV davranışları (yeni dosyanın listede görünme süresi, proje başına klasör listesinin süresi, var olan klasörü oluşturmanın hata vermesi) doğrulanmadı; F2-46 denemesinde normal kullanımda gözlenir.
 
@@ -160,13 +160,14 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 - [ ] **F2-16c** · KP · PR — · Durum açıklaması kutusunun (Formülasyon, Analitik) metni ve son güncelleme tarihi birleştirmede tek değerdir (KARARLAR.md 22.12.2026 08:16; F2-16b ile aynı kural). İki taraf aynı kutuyu farklı değiştirirse "soru gerekiyor" döner; yalnızca bir taraf değiştirdiyse o değer alınır; kutunun "Önceki açıklamalar" geçmişi birleşimle korunur. — *Bitti:* Testte iki taraf aynı kutuyu değiştirince birinin metni ile ötekinin tarihi birlikte seçilemiyor, soru dönüyor; tek taraflı değişiklik sorusuz alınıyor; iki tarafın eski açıklamaları geçmişte duruyor.
 - [ ] **F2-16e** · KP · PR — · Silme–değiştirme sorusunda (TASARIM.md Kayıt kuralları 6. madde, 4. durum) kullanıcı satırın, bölümün ya da alanın tutulmasını seçerse o öğe ortak dayanaktaki yerine döner; sona eklenmez. — *Bitti:* Testte bölüm, alan ve tablo satırı için "tut" seçilince öğe eski sırasında; içerik kaybı yok.
 
-**Paket F2-P11b** · KP · Kritik · Ret 0 · Yeni görev numarası (DEN-97): F2-16d
+**Paket F2-P11b** · KP · Kritik · Ret 0 · Yeni görev numarası ve özetin Milestone tanımı (DEN-97, DEN-99): F2-16d, F2-16f
 
 - [ ] **F2-16d** · KP · PR — · Yeni görevin numarası, projedeki en büyük görev numarasının bir fazlasıdır. Aynı anda eklenen iki görev aynı numarayı alırsa birleştirmede sonra eklenen (ekleme zamanına göre) bir sonraki boş numarayı alır; soru sorulmaz. Şablon görevlerinin (1–32) numaraları hiçbir durumda değişmez; Milestone bağlantıları etkilenmez. Satır çoğaltmayla (F2-41a) oluşan görev de bu kuralla numara alır. — *Bitti:* Testte iki yazar aynı anda görev ekleyince numaralar tekil; şablon görevlerinin numaraları ve Milestone bağlantıları değişmiyor.
+- [ ] **F2-16f** · KP · PR — · Özetin Milestone tanımına dayanması (DEN-99; KARARLAR.md 22.12.2026 08:35): Özet, PM ilerlemesini hesaplarken kullandığı Milestone tanımı kaydının adını taşır. Özetin güncellik kontrolünde (F1-19a, F2-22) Milestone tanımının en son kaydı bundan farklıysa özet proje verisinden yeniden üretilir. Milestone tanımı okunamazsa özet PM ilerlemesi boş ve "güncel değil" işaretli yazılır; sonraki okumada tanım okunabiliyorsa yeniden üretilir. — *Bitti:* Testte Milestone tanımı değişince özetin PM yüzdesi yeni tanıma göre güncelleniyor ve proje kartının hesabıyla aynı; tanım okunamazken özet "güncel değil" işaretli, tanım yeniden okunabilince düzeliyor.
 
 **Paket F2-P12** · KP · Basit · Ret 0 · Proje kartı ve Bilgiler: F2-33, F2-34, F2-35
 
-- [ ] **F2-33** · KP · PR — · Proje kartının üst bölümü (ürün adı, durum, öncelik, özet satırı, genel ilerleme, PM ilerlemesi, sıradaki adım) ve sekmeler: Bilgiler, Etkin Madde, Görevler, Milestone, Tedarik, Dokümanlar, Geçmiş. Henüz yapılmamış sekmeler boş durum gösterir. — *Bitti:* Testte üst bölümdeki değerler F2-18/F2-19 sonuçlarıyla aynı; sekmeler arasında geçiliyor.
+- [ ] **F2-33** · KP · PR — · Proje kartının üst bölümü (ürün adı, durum, öncelik, özet satırı, genel ilerleme, PM ilerlemesi, sıradaki adım) ve sekmeler: Bilgiler, Etkin Madde, Görevler, Milestone, Tedarik, Dokümanlar, Geçmiş. Bağlı görevi olmayan (Eşleştirilmemiş) Milestone adımı varsa PM ilerleme kartının alt yazısında "N adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar" görünür (BT-027, BT-028). Henüz yapılmamış sekmeler boş durum gösterir. — *Bitti:* Testte eşleştirilmemiş adım varken alt yazı doğru sayıyla görünüyor; Testte üst bölümdeki değerler F2-18/F2-19 sonuçlarıyla aynı; sekmeler arasında geçiliyor.
 - [ ] **F2-34** · KP · PR — · Bilgiler sekmesi: solda bölüm listesi, sağda bölüm kartları; listeden seçilen bölüm ekranın ortasına kaydırılır ve listede vurgulanır; değere tıklanınca yerinde düzenlenir; yalnızca ürün adı zorunlu. — *Bitti:* Testte seçilen bölüm ortalanıyor (en alttakiler sayfa sonuna kadar); düzenlenen değer kaydediliyor; ürün adı boş bırakılamıyor.
 - [ ] **F2-35** · KP · PR — · Bilgiler özelleştirme: bölüm başlığında "+" (alan ya da satır ekle) ve "⋯" (yeniden adlandır, yukarı taşı, aşağı taşı, sil; BT-024); "+ Bölüm ekle"; eklenen alanlarda "Bu projeye özel" etiketi; alan türleri F2-10'daki gibi. Silmeden önce onay sorulur. Değişiklik yalnızca o projeyi etkiler. — *Bitti:* Testte eklenen alan, satır ve bölüm kaydediliyor ve yalnızca o projede görünüyor; silme onaysız yapılmıyor.
 
@@ -180,7 +181,7 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 - [ ] **F2-39** · KP · PR — · Görevler sekmesi (A4): 9 grup, grup başlığında tamamlanan / uygulanabilir ve uygulanamaz sayısı; satırlar (No, Görev, Durum, Sorumlu, Planlanan bitiş, Gerçekleşen bitiş, Sapma). Göreve tıklayınca ayrıntı açılır: sorumlu, planlanan başlangıç/süre/bitiş, gerçekleşen başlangıç/bitiş, durum, açıklama, öncül görev; alanlar F2-10 bileşenleriyle. Tarih hesapları F2-17'den. — *Bitti:* Testte yeni projede 32 görev 9 grupta; süre girilince planlanan bitiş hesaplanıyor; uygulanamaz görev grup sayısına doğru yansıyor.
 - [ ] **F2-40** · KP · PR — · Görev ekleme ve silme: "+ Görev ekle"; silmeden önce onay; Milestone'a bağlı bir görev silinirken ayrıca uyarı. — *Bitti:* Testte eklenen görev kaydediliyor; bağlı görev silinirken uyarı çıkıyor; onaysız silme yapılmıyor.
-- [ ] **F2-41** · KP · PR — · Milestone sekmesi (A4): 5 faz şeridi ve 16 adım; ✔ ve tarih, bekleyen adımda planlanan tarih, gecikmeli planlanan tarih kırmızı, U.Y. adımlar; her adımda bağlı görev numaraları. Hesaplar F2-19'dan. — *Bitti:* Testte örnek projede adım durumları ve PM yüzdesi F2-19 sonucuyla aynı; kırmızı tarih yanında sarı yok (G2).
+- [ ] **F2-41** · KP · PR — · Milestone sekmesi (A4): 5 faz şeridi ve 16 adım; ✔ ve tarih, bekleyen adımda planlanan tarih, gecikmeli planlanan tarih kırmızı, U.Y. adımlar; her adımda bağlı görev numaraları. Eşleştirilmemiş adım varsa sekmenin üstünde "N adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar" yazar; adım paydada kalır (BT-027, BT-028). Hesaplar F2-19'dan. — *Bitti:* Testte örnek projede adım durumları ve PM yüzdesi F2-19 sonucuyla aynı; eşleştirilmemiş adımda üst yazı görünüyor; kırmızı tarih yanında sarı yok (G2).
 
 **Paket F2-P14a** · KP · Basit · Ret 0 · Satır çoğaltma ve sürükle-bırak: F2-41a, F2-41b
 
@@ -204,6 +205,10 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 ## Faz 3 – Excel aktarımı `[ ]`
 Bu fazda tek dosya, çift dosya ve toplu aktarım yapılır.
+
+Dikkat (Mimar bu fazı adımlara bölerken kullanır):
+
+- F2-17'deki gerçekleşen süre (+1 gün sayımı) ve sapma işareti (artı = gecikme) şirketin Timeline dosyasındaki formüllerle karşılaştırılır; Barbaros örnek dosyaları bu fazda ajana yükler (KARARLAR.md 21.12.2026 13:38; DEN-99).
 
 ## Faz 4 – Raporlar `[ ]`
 Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve Durum PDF'i.

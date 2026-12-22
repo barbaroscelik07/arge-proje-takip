@@ -105,6 +105,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 22.12.2026) DEN-99: F2-16f F2-P11b'ye eklendi; eşleştirilmemiş adım uyarısı F2-33 ve F2-41'de (BT-027, BT-028; Barbaros onaylı 08:35). Timeline karşılaştırması Faz 3 dikkat notunda.
+
 - (Denetleme, 22.12.2026; DEN-99) Mimar'a soruldu: (1) Eşleştirilmemiş Milestone adımı PM ilerlemesinin paydasına girsin mi? Kod, TASARIM.md metnine uyarak paydada sayıyor; Faz 2'de bağlı görev silinince (F2-40) PM %100'e ulaşamaz. F2-P14'ten önce karar gerekir. (2) Özetin güncellik kontrolü yalnızca projenin kayıtlarına bakıyor; Milestone tanımı değişirse ya da okunamadan özet yazılırsa özetteki PM ilerlemesi eski ya da boş kalabilir.
 - (Mimar, 22.12.2026) DEN-97'nin üç konusu F2-P11a ve F2-P11b ile çözülecek (Barbaros onaylı, 08:16); bu paketler F2-P12'den önce.
 

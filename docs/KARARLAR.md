@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 08:35 (Barbaros; Mimar uyguladı)
+
+- F2-16f onaylandı ve F2-P11b'ye eklendi (DEN-99, teknik karar): Özet, kullandığı Milestone tanımı kaydının adını taşır; tanım değişince yeniden üretilir; tanım okunamazsa PM boş ve "güncel değil" işaretli yazılır.
+- F2-33 ve F2-41'e uyarı yazısı eklendi (BT-027, BT-028): "N adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar". Eşleştirilmemiş adım paydada kalır; Faz 2'de bağlama ya da elle durum işlemi yok.
+- Gerçekleşen süre (+1 gün) ve sapma işaretinin şirketin Timeline dosyasıyla karşılaştırılması Faz 3'e bırakıldı (DEN-99 "Doğrulanmadı"); Faz 3 dikkat notuna yazıldı.
+
 ## 22.12.2026 08:45 (Baş tasarımcı, MIM-40 üzerine)
 
 - BT-027'deki "kullanıcı adımı bir göreve bağlar ya da elle Uygulanamaz yapar" cümlesi düzeltildi: Kullanıcı programına yeni işlem eklenmez, Milestone adımına elle durum verilmez. Uyarı yazısı: "N adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar". Eşleştirilmemiş adımın çözümü yöneticinin bağlantı düzenlemesidir.
