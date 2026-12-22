@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 09:50 (Mimar, DEN-103 sapması)
+
+- F2-P8 dördüncü RET (Ret 4): DEN-103'teki (a) yolu seçildi. Kalan bulgu mevcut kurala (09:31, "denetim sürerken çıkan uyarı denetimin sonunda silinmez") aykırı bir kodlama hatasıdır; adımın içeriği değişmez. Deneme yazması başladıktan sonra yeni bir yerel yazma hatası geldiyse uyarı o denetimde kalkmaz. Düzeltme yalnızca F2-23, aynı PR (#76) (MIM-43).
+- Beşinci denetimde bu uyarı düzeneğinde yeni bir bulgu çıkarsa Mimar F2-23'ü F2-P8'den ayırmayı ya da bulguyu bilinen sınır olarak kabul etmeyi Barbaros'a sunar; F2-P9 süresiz beklemez.
+- Bekleyen kayıtlarda boş dosya kalması (DEN-103 2. karar, Faz 1'den gelen kusur) için yeni kritik paket F2-P8a önerildi (F2-23a); Barbaros onayına bağlı.
+
 ## 22.12.2026 09:31 (Mimar, DEN-102 sapması; Barbaros onayladı)
 
 - F2-P8 üçüncü RET (Ret 3). F2-23 kuralına eklenenler: Deneme dosyası en az 64 KB'tır (Windows'ta dolu diske çok küçük bir dosyanın yazılabilmesi ihtimali; doğrulanmadı); yazma başarısız olsa da hemen silinir; denetim sürerken çıkan uyarı denetimin sonunda silinmez (eski durum geri yazılmaz). Düzeltme yalnızca F2-23, aynı PR (#76). İki hata için ayrı testler istenir.
