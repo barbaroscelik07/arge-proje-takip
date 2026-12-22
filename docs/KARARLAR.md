@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 07:18 (Barbaros)
+
+- F2-36, F2-37 ve F2-38'in BT-026'ya göre değişen metni onaylandı.
+
 ## 22.12.2026 07:07 (Mimar, BT-026 üzerine)
 
 - PR #73'ün BEKLET sorusu cevaplandı (birimler dönüştürülmez); Denetleme ajanına PR #73'ün sohbetinde değerlendirmeye devam etmesi yazıldı (MIM-38).

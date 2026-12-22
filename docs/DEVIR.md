@@ -83,7 +83,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - (Denetleme, 22.12.2026; DEN-94) Aynı satır iki yerde aynı anda değişince ortak birleştirme işlevi miktarın sayısı ile birimini, sipariş durumunun metni ile "elle" işaretini ayrı alan sayıyor. Denendi: 5 kg → "5 g" ile "6 kg" soru sorulmadan "6 g" oluyor; elle yeniden seçilen "Sipariş edildi" ile geliş tarihi birleşince durum elle girilmiş "Temin edildi" oluyor. Bu değerlerin tek alan sayılıp sayılmayacağı ve F2-P6a'ya eklenip eklenmeyeceği Mimar'a soruldu; F2-P6'yı bekletmiyor.
 
 - (Mimar, 22.12.2026; DEN-93 → BT-025; DEN-94) F2-P6a (kritik, KP) önerildi: F2-16a liste birleştirmesi (TASARIM.md Kayıt kuralları 6. madde), F2-16b bileşik değerlerin (sayı+birim, sipariş durumu+elle işareti) tek alan sayılması. Barbaros onaylı (22.12.2026 07:05), yol haritasında F2-P7'den önce; PR #73 birleşince Denetleme ajanı verir. F2-P12 ve sonrası F2-P6a birleşmeden verilmez.
-- (Mimar, 22.12.2026; BT-026) PR #73'ün sorusu cevaplandı; Denetleme ajanına MIM-38 yazıldı. F2-36 – F2-38'in BT-026'ya göre değişen metni Barbaros onayı bekliyor.
+- (Mimar, 22.12.2026; BT-026) PR #73'ün sorusu cevaplandı; Denetleme ajanına MIM-38 yazıldı. F2-36 – F2-38'in BT-026'ya göre değişen metni Barbaros onaylı (07:18).
 
 - (Denetleme, 22.12.2026; DEN-93) İki kişi aynı tabloya aynı anda birer satır (ya da aynı bölüme birer alan) eklerse program kendiliğinden birleştirmiyor, sıra listesi için kullanıcıya soru soruyor; satırların ikisi de korunuyor (PR #72 denetiminde denendi). Farklı satırların kendiliğinden birleşip birleşmeyeceği ve hangi adımda yapılacağı Mimar'a soruldu. Satır ekleme adımlarından (F2-35, F2-37, F2-38) önce cevaplanmalı.
 
