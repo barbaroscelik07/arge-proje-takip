@@ -4,12 +4,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bellektekiBekleyenler, bolumuOku, kayitYaz, kayitYazVeyaBeklet, klasorYapisiniKur, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
-import type { ProgramDurumu } from '../../../kullanici_programi/src/kopru'
+import { bekleyenleriListele, bellektekiBekleyenler, bolumuOku, kayitYaz, kayitYazVeyaBeklet, klasorYapisiniKur, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
+import type { KaydetIstegi, ProgramDurumu } from '../../../kullanici_programi/src/kopru'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
-import { veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { izlenenKayit, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { kopruyuKur } from '../../../kullanici_programi/src/main/kurulum'
 import { BAGLANTI_UYARILARI } from '../../../kullanici_programi/src/renderer/src/BaglantiUyarisi'
+import { KAYDEDILIYOR, KAYDEDILMEYI_BEKLIYOR, KayitDurumu } from '../../../kullanici_programi/src/renderer/src/KayitDurumu'
 import { Uyarilar } from '../../../kullanici_programi/src/renderer/src/Uyarilar'
 import { duzenlemeAcik, UYARI_METINLERI, uyarilar } from '../../../kullanici_programi/src/renderer/src/uyariKurallari'
 
@@ -22,7 +23,7 @@ function yazilamaz(klasor: string, kapali: boolean): void {
   else chmodSync(klasor, kapali ? 0o555 : 0o755)
 }
 const izneEngelYok = process.platform !== 'win32' && process.getuid?.() === 0
-const SORUNSUZ: ProgramDurumu = { baglanti: 'hazır', bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [] }
+const SORUNSUZ: ProgramDurumu = { baglanti: 'hazır', bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false }
 const kimlikler = (d: ProgramDurumu) => uyarilar(d).map((u) => u.kimlik)
 
 describe('uyarılar (F2-23)', () => {
@@ -37,7 +38,7 @@ describe('uyarılar (F2-23)', () => {
     // Ağa ulaşılamıyorsa sistem\ uyarısı ayrıca gösterilmiyor (aynı nedenden)
     expect(kimlikler({ ...SORUNSUZ, baglanti: 'ulaşılamıyor', bakim: 'bilinmiyor' })).toEqual(['baglanti'])
     // Birden çok durum birlikte
-    expect(kimlikler({ baglanti: 'hazır', bakim: 'açık', yerelDiskHatasi: 'EIO', guncellemeGerekiyor: true, bozukDosyaOlanProjeler: ['P-0002'] })).toEqual(['yerel-disk', 'bakim-modu', 'guncelleme-gerekiyor', 'bozuk-dosya'])
+    expect(kimlikler({ baglanti: 'hazır', bakim: 'açık', yerelDiskHatasi: 'EIO', guncellemeGerekiyor: true, bozukDosyaOlanProjeler: ['P-0002'], bekleyenProjeler: [], kaydediliyor: false })).toEqual(['yerel-disk', 'bakim-modu', 'guncelleme-gerekiyor', 'bozuk-dosya'])
     expect(renderToStaticMarkup(<Uyarilar liste={uyarilar({ ...SORUNSUZ, bakim: 'açık' })} />)).toBe(`<div><div role="alert" data-uyari="bakim-modu">${UYARI_METINLERI['bakim-modu']}</div></div>`)
     expect(renderToStaticMarkup(<Uyarilar liste={[]} />)).toBe('')
   })
@@ -71,7 +72,7 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
   afterEach(() => rmSync(tmp, { recursive: true, force: true }))
 
   const projeOku = () => isleyiciler.projeOku!('P-0001') as Promise<{ bolumler: Record<string, { esas: { ad: string } | null }> }>
-  const kaydet = (istek: unknown) => isleyiciler.kaydet!(istek) as Promise<{ durum: string }>
+  const kaydet = (istek: unknown) => izlenenKayit(ortam, izleyici).kaydet(istek as KaydetIstegi) as Promise<{ durum: string }> // otomatik kaydın kaydetme işlevi
   const durum = async () => (await isleyiciler.programDurumu!()) as ProgramDurumu
 
   it('Sorun yoksa uyarı yok', async () => {
@@ -163,7 +164,7 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
     rmSync(join(ortam.yerelKok, 'bekleyen'))
     expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 2 } })).durum).toBe('bekliyor')
     expect(kimlikler(await durum())).toEqual(['baglanti'])
-    expect(readdirSync(join(ortam.yerelKok, 'bekleyen')).filter((d) => d.startsWith('bekleyen_'))).toHaveLength(2)
+    expect((await bekleyenleriListele(join(ortam.yerelKok, 'bekleyen'))).bekleyenler.filter((x) => x.kayit.bolum === 'tedarik')).toHaveLength(2) // F2-24: geçmiş kayıtları ayrıca bekliyor
   })
 
   it('MIM-44 · Bitti: ağ yok, disk düzelmiş: bir sonraki denetimde kayıt bekleyen\\ klasörüne yazılıyor; uyarı ancak o zaman kalkıyor', async () => {
@@ -174,9 +175,9 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
     expect((await kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { x: 1 } })).durum).toBe('bellekte')
     rmSync(bekleyen) // disk düzeldi; henüz denetim yok
     expect(kimlikler(await durum())).toEqual(['yerel-disk'])
-    expect(bellektekiBekleyenler(bekleyen)).toHaveLength(1)
+    expect(bellektekiBekleyenler(bekleyen).filter((x) => x.kayit.bolum === 'tedarik')).toHaveLength(1) // F2-24: geçmiş kaydı da bellekte
     await izleyici.denetle() // ağ yok
-    expect(readdirSync(bekleyen).filter((d) => d.startsWith('bekleyen_'))).toHaveLength(1) // kayıt klasöre yazıldı
+    expect((await bekleyenleriListele(bekleyen)).bekleyenler.filter((x) => x.kayit.bolum === 'tedarik')).toHaveLength(1) // kayıt klasöre yazıldı
     expect(bellektekiBekleyenler(bekleyen)).toEqual([])
     expect(kimlikler(await durum())).toEqual(['baglanti']) // uyarı ancak şimdi kalktı
   })
@@ -343,5 +344,20 @@ describe('uyarıların kaynağı: program durumu (F2-23; geçici klasör)', () =
     for (const d of readdirSync(bekleyen)) utimesSync(join(bekleyen, d), eski, eski)
     await kopruyuKur({ handle: () => undefined }, Promise.resolve({ durum: 'yol girilmedi' as const }), ortam.yerelKok, { ozetlerDegisti: () => {} })
     expect(readdirSync(bekleyen)).toEqual(['bekleyen_000000000000002_0002_bbbbbbbb.dat'])
+  })
+})
+
+describe('kaydedilmeyi bekliyor (F2-24)', () => {
+  it('bekleyen kaydı olan proje varsa yazı görünüyor, yoksa görünmüyor', () => {
+    expect(renderToStaticMarkup(<KayitDurumu bekleyenProjeler={[]} />)).toBe('')
+    expect(renderToStaticMarkup(<KayitDurumu bekleyenProjeler={['P-0001']} />)).toBe(`<div role="status" data-kayit-durumu="bekliyor">${KAYDEDILMEYI_BEKLIYOR}</div>`)
+    expect(KAYDEDILMEYI_BEKLIYOR).toBe('Kaydedilmeyi bekliyor')
+  })
+
+  it('MIM-53: program kapanırken "Kaydediliyor…" görünüyor ve düzenleme kapalı', () => {
+    expect(renderToStaticMarkup(<KayitDurumu bekleyenProjeler={['P-0001']} kaydediliyor />)).toBe(`<div role="status" data-kayit-durumu="kaydediliyor">${KAYDEDILIYOR}</div>`)
+    expect(KAYDEDILIYOR).toBe('Kaydediliyor…')
+    expect(duzenlemeAcik(SORUNSUZ)).toBe(true)
+    expect(duzenlemeAcik({ ...SORUNSUZ, kaydediliyor: true })).toBe(false)
   })
 })

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bekleyenleriGonder, bolumuOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi } from '@arge/veri'
 import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru } from '../../../kullanici_programi/src/kopru'
-import { kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { kaydet, kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
 // F2-21: Ana süreç ile arayüz arasındaki köprü. Electron'un ipcMain ve ipcRenderer'ı taklit edilir: preload'un açtığı
 // işlevler, ana süreçte kaydedilen karşılıkları çağırır (gerçek dosya işlemleriyle, geçici klasörde).
@@ -63,9 +63,10 @@ describe('köprü (F2-21)', () => {
     expect(p).toMatchObject({ yereldenOkundu: false, okunamayanBolumler: [] })
     const genel = p.bolumler.genel
 
+    // Kayıt ana süreçteki kaydetme işleviyle (köprüde doğrudan kaydetme yok; ekran otomatik kaydı kullanır: MIM-55)
     const veri = structuredClone(genel.esas!.veri) as BilgiDosyasiVerisi
     veri.bilgiBolumleri.genel.alanlar.urun_adi.deger = 'Ürün X'
-    const k = await arge.kaydet({ kimlik: 'P-0001', bolum: 'genel', dayanak: genel.esas!.ad, veri })
+    const k = await kaydet(ortam, { kimlik: 'P-0001', bolum: 'genel', dayanak: genel.esas!.ad, veri })
     expect(k.durum).toBe('yazıldı')
     const s = await bolumuOku(join(ortam.agYolu, 'projeler', 'P-0001'), 'genel')
     expect(s.esas!.kayit).toMatchObject({ n: 2, dayanak: [genel.esas!.ad], tarih: '2026-12-22T09:00:00.000Z', degisenAlanlar: ['bilgiBolumleri.genel.alanlar.urun_adi.deger'] })
@@ -91,12 +92,19 @@ describe('köprü (F2-21)', () => {
     }
   })
 
+  it('MIM-55: köprüde doğrudan kaydetme yolu yok (kanal, preload ve ana süreç karşılığı)', () => {
+    expect('kaydet' in arge).toBe(false)
+    expect(Object.values(KOPRU_KANALLARI)).not.toContain('arge:kaydet')
+    expect([...anaSurec.keys()]).not.toContain('arge:kaydet')
+    expect(Object.keys(veriIsleyicileri(ortam))).not.toContain('kaydet')
+  })
+
   it('Arayüzden gelen kimlik ve bölüm denetleniyor: P-<no> olmayan kimlik ve proje bölümü olmayan ad kabul edilmiyor', async () => {
     await arge.yeniProje()
     expect((await arge.projeOku('../sistem')).hata).toBe('GECERSIZ_PROJE')
-    expect(await arge.kaydet({ kimlik: 'P-0001', bolum: '../../sistem/bakim', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_BOLUM' })
-    expect(await arge.kaydet({ kimlik: '..', bolum: 'genel', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' })
-    expect(await arge.kaydet({ kimlik: 'P-0001', bolum: 'genel', dayanak: 'genel_r9_deadbeef.dat', veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'DAYANAK_BULUNAMADI' })
+    expect(await kaydet(ortam, { kimlik: 'P-0001', bolum: '../../sistem/bakim', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_BOLUM' })
+    expect(await kaydet(ortam, { kimlik: '..', bolum: 'genel', dayanak: null, veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'GECERSIZ_PROJE' })
+    expect(await kaydet(ortam, { kimlik: 'P-0001', bolum: 'genel', dayanak: 'genel_r9_deadbeef.dat', veri: {} })).toEqual({ durum: 'geçersiz istek', hata: 'DAYANAK_BULUNAMADI' })
   })
 
   it('Ağ klasörüne ulaşılamıyorsa proje yerel kopyadan okunuyor, kayıt bekletiliyor', async () => {
@@ -107,7 +115,7 @@ describe('köprü (F2-21)', () => {
     const p = await arge.projeOku('P-0001')
     expect(p.yereldenOkundu).toBe(true)
     expect(p.bolumler.genel.esas!.ad).toBe(ilk.bolumler.genel.esas!.ad)
-    const k = await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: ilk.bolumler.tedarik.esas!.ad, veri: { not: 1 } })
+    const k = await kaydet(ortam, { kimlik: 'P-0001', bolum: 'tedarik', dayanak: ilk.bolumler.tedarik.esas!.ad, veri: { not: 1 } })
     expect(k.durum).toBe('bekliyor')
     expect(readdirSync(join(ortam.yerelKok, 'bekleyen')).some((a) => a.startsWith('bekleyen_'))).toBe(true)
   })
@@ -117,7 +125,7 @@ describe('köprü (F2-21)', () => {
     const p = await arge.projeOku('P-0001')
     await kayitYaz(join(ortam.agYolu, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: 'bakim', n: 1, dayanak: [], tarih: '2026-12-22T08:00:00.000Z', veri: { acik: true }, degisenAlanlar: [] })
     const once = readdirSync(join(ortam.agYolu, 'projeler', 'P-0001')).sort()
-    expect(await arge.kaydet({ kimlik: 'P-0001', bolum: 'genel', dayanak: p.bolumler.genel.esas!.ad, veri: {} })).toEqual({ durum: 'bakım modu' })
+    expect(await kaydet(ortam, { kimlik: 'P-0001', bolum: 'genel', dayanak: p.bolumler.genel.esas!.ad, veri: {} })).toEqual({ durum: 'bakım modu' })
     expect(await arge.yeniProje()).toEqual({ durum: 'bakım modu' })
     expect(readdirSync(join(ortam.agYolu, 'projeler', 'P-0001')).sort()).toEqual(once)
     expect(readdirSync(join(ortam.agYolu, 'projeler'))).toEqual(['P-0001'])
@@ -130,7 +138,7 @@ describe('köprü (F2-21)', () => {
     const yeni = await kayitYaz(klasor, { sema: VERI_SEMA_SURUMU + 1, bolum: 'tedarik', n: 2, dayanak: [p.bolumler.tedarik.esas!.ad], tarih: '2026-12-22T08:00:00.000Z', veri: { gelecek: true }, degisenAlanlar: [] })
     const once = readdirSync(klasor).sort()
     for (const dayanak of [p.bolumler.tedarik.esas!.ad, yeni]) {
-      expect(await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak, veri: { x: 1 } })).toEqual({ durum: 'güncelleme gerekiyor', bolum: 'tedarik', bolumSemasi: VERI_SEMA_SURUMU + 1, programSemasi: VERI_SEMA_SURUMU })
+      expect(await kaydet(ortam, { kimlik: 'P-0001', bolum: 'tedarik', dayanak, veri: { x: 1 } })).toEqual({ durum: 'güncelleme gerekiyor', bolum: 'tedarik', bolumSemasi: VERI_SEMA_SURUMU + 1, programSemasi: VERI_SEMA_SURUMU })
     }
     expect(readdirSync(klasor).sort()).toEqual(once)
     expect(existsSync(join(ortam.yerelKok, 'bekleyen')) ? readdirSync(join(ortam.yerelKok, 'bekleyen')) : []).toEqual([])
@@ -138,7 +146,7 @@ describe('köprü (F2-21)', () => {
     // Ağa ulaşılamıyorken de (yerel kopyada yeni şemalı kayıt varsa) bekleyen\ klasörüne yazılmıyor
     await arge.projeOku('P-0001') // yerel kopya yeni kaydı aldı
     renameSync(ortam.agYolu, `${ortam.agYolu}_x`)
-    expect((await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: yeni, veri: { x: 2 } })).durum).toBe('güncelleme gerekiyor')
+    expect((await kaydet(ortam, { kimlik: 'P-0001', bolum: 'tedarik', dayanak: yeni, veri: { x: 2 } })).durum).toBe('güncelleme gerekiyor')
     expect(existsSync(join(ortam.yerelKok, 'bekleyen')) ? readdirSync(join(ortam.yerelKok, 'bekleyen')) : []).toEqual([])
   })
 
@@ -147,15 +155,16 @@ describe('köprü (F2-21)', () => {
     const p = await arge.projeOku('P-0001')
     const klasor = join(ortam.agYolu, 'projeler', 'P-0001')
     renameSync(ortam.agYolu, `${ortam.agYolu}_x`) // ağ koptu
-    const b = await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { adim: 1 } })
+    const b = await kaydet(ortam, { kimlik: 'P-0001', bolum: 'tedarik', dayanak: p.bolumler.tedarik.esas!.ad, veri: { adim: 1 } })
     expect(b.durum).toBe('bekliyor')
     const eskiAd = (b as { ad: string }).ad
     renameSync(`${ortam.agYolu}_x`, ortam.agYolu) // ağ geldi; bekleyen kayıt arkada gönderildi
     const g = await bekleyenleriGonder(ortam.agYolu, join(ortam.yerelKok, 'bekleyen'))
-    expect(g.gonderilenler).toHaveLength(1)
-    const agAdi = g.gonderilenler[0].agAdi
+    const veriKayitlari = g.gonderilenler.filter((x) => x.agAdi.startsWith('tedarik_')) // F2-24: geçmiş kaydı da gönderildi
+    expect(veriKayitlari).toHaveLength(1)
+    const agAdi = veriKayitlari[0].agAdi
     // Arayüz hâlâ eski bekleyen adı biliyor
-    const k = await arge.kaydet({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: eskiAd, veri: { adim: 2 } })
+    const k = await kaydet(ortam, { kimlik: 'P-0001', bolum: 'tedarik', dayanak: eskiAd, veri: { adim: 2 } })
     expect(k.durum).toBe('yazıldı')
     const s = await bolumuOku(klasor, 'tedarik')
     expect(s.esas!.kayit).toMatchObject({ n: 3, dayanak: [agAdi], veri: { adim: 2 }, degisenAlanlar: ['adim'] })

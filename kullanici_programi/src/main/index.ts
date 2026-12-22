@@ -2,7 +2,7 @@ import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { OLAY_KANALLARI } from '../kopru'
 import { baglantiAyariniHazirla, YEREL_KOK } from './baglantiAyari'
-import { kopruyuKur } from './kurulum'
+import { kapanisDenetimi, kapanistaKaydet, kopruyuKur } from './kurulum'
 import { OZET_YENILEME_ARALIGI_MS } from './ozetOkuyucu'
 import { pencereAyarlari } from './pencereAyarlari'
 import { yazimDenetiminiKapat } from './yazimDenetimi'
@@ -19,8 +19,12 @@ async function yoluSor(): Promise<string | null> {
   return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
 }
 
+// F2-24 (MIM-54): Kapanma istekleri (pencerenin çarpısı ve programın kapatılması) kapanış kaydından geçer.
+let kapanmaIstegi: (olay: { preventDefault: () => void }) => void = () => undefined
+
 function pencereAc(): void {
   const pencere = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js')))
+  pencere.on('close', (olay) => kapanmaIstegi(olay)) // pencere kayıt bitene kadar açık kalır ("Kaydediliyor…")
   pencere.once('ready-to-show', () => pencere.show())
   if (process.env.ELECTRON_RENDERER_URL) void pencere.loadURL(process.env.ELECTRON_RENDERER_URL)
   else void pencere.loadFile(join(__dirname, '../renderer/index.html'))
@@ -34,6 +38,13 @@ app.whenReady().then(() => {
   // F2-23: Uyarıların kaynağı olan durumlar izlenir (açılışta ve düzenli); değişince arayüze bildirilir.
   const bildir = (kanal: string) => () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(kanal))
   const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti) })
+  // F2-24: Kapanırken bekleyen değişiklikler kaybolmaz (bekleyen\ klasörüne yazılır); sonra program kapanır. MIM-54:
+  // pencere çarpıyla kapatılınca da kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir.
+  kapanmaIstegi = kapanisDenetimi(
+    () => kapanistaKaydet(kurulum, YEREL_KOK),
+    () => app.quit()
+  )
+  app.on('before-quit', (olay) => kapanmaIstegi(olay))
   pencereAc()
   void kurulum.then(({ okuyucu, izleyici }) => {
     okuyucu?.baslat()

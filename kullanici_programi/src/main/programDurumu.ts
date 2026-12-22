@@ -1,7 +1,8 @@
 import { agKlasoruneUlasilamiyor } from './baglantiAyari'
-import { bakimDurumu, bekleyenleriGonder, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
+import { bakimDurumu, bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
 import type { ArayuzBaglantiDurumu, ArayuzProje, ProgramDurumu } from '../kopru'
-import { bekleyenKlasoru, ozetiYenile, type VeriOrtami } from './veriIsleyicileri'
+import { bekleyenKlasoru, ozetiYenile, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
+import { yazilanKayitEkle } from './yazilanKayitlar'
 
 // F2-23: Uyarıların kaynağı olan durumları izler (Faz 2 dikkat notları). Ana süreçte tutulur; değişince arayüze
 // bildirilir, arayüz uyarıları gösterir (renderer/src/uyariKurallari.ts).
@@ -17,6 +18,8 @@ import { bekleyenKlasoru, ozetiYenile, type VeriOrtami } from './veriIsleyiciler
 //     hatasız bitince bu neden kalkar.
 //   - Uyarı her seferinde bellekteki kayıtlara bakılarak bulunur: denetim sürerken belleğe giren kayıt uyarıyı açık tutar.
 // - Açılan projede bozuk dosya ya da daha yeni şemalı bölüm varsa ilgili uyarı (projeOkundu).
+// - F2-24: Bekleyen (ağa yazılamamış) kaydı olan projeler ("kaydedilmeyi bekliyor"): bellekteki ve bekleyen\ klasöründeki
+//   kayıtların hedeflerinden bulunur; her denetimde ve her kayıttan sonra yenilenir. Klasör okunamazsa önceki liste kalır.
 
 export interface IzleyiciAyari {
   gonder?: typeof bekleyenleriGonder // testte değiştirilebilir
@@ -35,7 +38,7 @@ export class ProgramDurumuIzleyici {
     private readonly degisti?: () => void,
     private readonly ayar: IzleyiciAyari = {}
   ) {
-    this.d = { baglanti, bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [] }
+    this.d = { baglanti, bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false }
   }
 
   durum(): ProgramDurumu {
@@ -56,9 +59,29 @@ export class ProgramDurumuIzleyici {
     this.guncelle({ yerelDiskHatasi: bellekte ? (this.bellekHatasi ?? 'BELLEKTE') : (this.gonderimHatasi ?? this.kayitHatasi) })
   }
 
+  // F2-24: Bekleyen kaydı olan projeleri yeniden bulur.
+  async bekleyenProjeleriGuncelle(): Promise<void> {
+    if (this.o === null) return
+    const klasor = bekleyenKlasoru(this.o)
+    let hedefler: string[]
+    try {
+      hedefler = [...bellektekiBekleyenler(klasor), ...(await bekleyenleriListele(klasor)).bekleyenler].map((b) => b.hedef)
+    } catch {
+      return // bekleyen\ klasörü okunamadı: önceki liste kalır
+    }
+    const projeler = new Set(hedefler.map((h) => h.split('/')).filter((p) => p.length === 2 && p[0] === 'projeler').map((p) => p[1]))
+    this.guncelle({ bekleyenProjeler: [...projeler].sort() })
+  }
+
   // Ağa ulaşılabilirlik, bakım durumu, bellekteki kayıtların bekleyen\ klasörüne yazılması ve gönderim. Her sonuç
   // bulunduğu anda yazılır; başlangıçtaki durum sonunda geri yazılmaz.
+  // F2-24 (MIM-55): Denetim kapanış işaretinden geçer: kapanış başladıysa başlamaz; süren denetim kapanışta beklenir.
   async denetle(): Promise<void> {
+    if (this.o === null) return
+    await yazmaIsi(this.o, () => this.denetimiYap())
+  }
+
+  private async denetimiYap(): Promise<void> {
     if (this.o === null) return
     const bekleyen = bekleyenKlasoru(this.o)
     const ulasilamiyor = (await agKlasoruneUlasilamiyor(this.o.agYolu)) !== null
@@ -68,23 +91,35 @@ export class ProgramDurumuIzleyici {
     const bellekHatasi = await bellektekileriKlasoreYaz(bekleyen, { yerelYazici: this.ayar.yerelYazici })
     if (bellekHatasi !== null) this.bellekHatasi = bellekHatasi
     this.yerelDiskDurumunuGuncelle()
-    if (ulasilamiyor) return
+    if (ulasilamiyor) return this.bekleyenProjeleriGuncelle()
     try {
       const g = await (this.ayar.gonder ?? bekleyenleriGonder)(this.o.agYolu, bekleyen, { bakimKoku: this.o.agYolu, yerelYazici: this.ayar.yerelYazici })
       this.gonderimHatasi = null
       if (g.guncellemeGerekiyor.length > 0) this.guncelle({ guncellemeGerekiyor: true })
+      // F2-25: Gönderilen bekleyen kayıtların ağdaki adları bu bilgisayarın kayıtlarıdır.
+      for (const k of g.gonderilenler) {
+        const p = k.hedef.split('/')
+        if (p.length === 2 && p[0] === 'projeler') await yazilanKayitEkle(this.o.yerelKok, p[1], k.agAdi)
+      }
       const projeler = new Set(g.gonderilenler.map((k) => k.hedef.split('/')).filter((p) => p.length === 2 && p[0] === 'projeler').map((p) => p[1]))
       for (const kimlik of [...projeler].sort()) await ozetiYenile(this.o, kimlik)
     } catch (e) {
       this.gonderimHatasi = (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
     }
     this.yerelDiskDurumunuGuncelle()
+    await this.bekleyenProjeleriGuncelle()
+  }
+
+  // F2-24 (MIM-53): Program kapanmaya başladı: ekran düzenlemeye kapanır, "Kaydediliyor…" gösterilir.
+  kapanisBasladi(): void {
+    this.guncelle({ kaydediliyor: true })
   }
 
   // Kayıt bellekte bekliyor (ne bekleyen\ klasörüne ne ağa yazılabildi).
   kayitBellekte(kod: string): void {
     this.bellekHatasi = kod
     this.yerelDiskDurumunuGuncelle()
+    void this.bekleyenProjeleriGuncelle()
   }
 
   // Kayıt hiçbir yere saklanamadı (beklenmeyen hata); sonraki başarılı kayıtta kalkar.
@@ -97,6 +132,7 @@ export class ProgramDurumuIzleyici {
   kayitYazildi(): void {
     this.kayitHatasi = null
     this.yerelDiskDurumunuGuncelle()
+    void this.bekleyenProjeleriGuncelle()
   }
 
   // Kaydetme daha yeni şemalı bölüm yüzünden yapılmadı (D10).

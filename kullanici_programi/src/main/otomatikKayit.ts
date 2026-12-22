@@ -1,0 +1,185 @@
+import { ustuneBirlestir } from '@arge/veri'
+import type { DegisiklikIstegi, DegisiklikSonucu, KaydetIstegi, KaydetSonucu } from '../kopru'
+import { istekHatasi, saklandi, type KayitKancalari } from './veriIsleyicileri'
+
+// F2-24: Otomatik kayıt (TASARIM.md "Kayıt kuralları" 1). Kaydet düğmesi yoktur. Arayüz her değişiklikte bölümün yeni
+// verisini, değişiklikten önce gösterdiği veriyi (onceki; MIM-50) ve dayandığı kaydın adını gönderir (degisiklik).
+// Kayıt son değişiklikten OTOMATIK_KAYIT_GECIKMESI_MS sonra arkada yapılır; bu süre içinde gelen her değişiklik süreyi
+// yeniden başlatır ve hepsi tek kayıt olarak yazılır. Kayıt merkezi yazma işlevinden geçer (veriIsleyicileri.ts →
+// kaydet → merkeziYaz; MIM-54): veri+geçmiş tek birim, birebir aynısı ve kapanış kilidi orada uygulanır.
+// - Değişiklik "önceki → yeni" farkıdır. Bekleyen (henüz kaydı başlamamış) bir değişiklik varken gelen değişikliğin
+//   farkı onun üstüne uygulanır; birleşik değişikliğin öncesi ilk değişikliğin öncesidir. Kaydetmede fark, programın o
+//   bölüme yazdığı son kaydın üstüne uygulanır: eski veri önceki değişikliği geri almaz, kullanıcının eski değere
+//   dönmesi ya da yeni eklediği satırı silmesi de kaybolmaz (DEN-110, DEN-112).
+// - Değişiklik, bir yere (ağa, bekleyen\ klasörüne ya da belleğe) saklanana kadar programda tutulur. Saklanamadıysa
+//   (ör. dayanak bilinemedi, bakım açık, beklenmeyen hata) YENIDEN_DENEME_MS sonra yeniden denenir; kaybolmaz.
+// - Aynı bölümün kayıtları sırayla yapılır.
+// - Kapanış üç adımda yürür (kurulum.ts → kapanistaKaydet; MIM-55): (1) dur: tek kapanış işareti merkezi yazma
+//   işlevindedir (kapanisBasladi); otomatik kayıt aynı işareti okur, zamanlayıcılar durur (dur), yeni değişiklik ve yeni
+//   kayıt başlamaz; (2) bekle: süren kayıtlar biter (surenIsler); (3) bir kez yaz (kapat): kalan değişiklikler sırayla,
+//   her biri bir öncekinin üstüne ayrı kayıt olarak bekleyen\ klasörüne yazılır. Kalan = süren kaydı kapanış başladıktan
+//   sonra saklanamadan biten değişiklik (ör. "bakım modu" yanıtı), bekleme süresi dolduysa hâlâ süren ve merkezi işleve
+//   girmemiş değişiklik, sonra bekleyen değişiklik. Bunlar tek farkta birleştirilmez (MIM-51); yazma adımı başladıktan
+//   sonra biten bir kayıt yeniden sıraya alınmaz (DEN-117).
+// - Kapanış başlayınca yeni değişiklik alınmaz (ekran düzenlemeye kapanır, "Kaydediliyor…"; MIM-53).
+export const OTOMATIK_KAYIT_GECIKMESI_MS = 2000
+export const YENIDEN_DENEME_MS = 15_000
+
+export interface OtomatikKayitAyari {
+  kaydet: (istek: KaydetIstegi, kancalar?: KayitKancalari) => Promise<KaydetSonucu>
+  beklet: (istek: KaydetIstegi) => Promise<KaydetSonucu> // kapanışta: ağa yazmayı denemeden bekletir
+  kapanisBasladi: () => boolean // tek kapanış işareti (merkezi yazma işlevi; MIM-55)
+  gecikme?: number // testte değiştirilebilir
+  yenidenDeneme?: number // testte değiştirilebilir
+}
+
+const anahtar = (i: KaydetIstegi): string => `${i.kimlik}|${i.bolum}`
+
+// İki değişikliği birleştirir: ikincinin farkı birincinin üstüne uygulanır; öncesi birincinin öncesidir.
+function birlestir(ilk: DegisiklikIstegi, sonra: DegisiklikIstegi): DegisiklikIstegi {
+  return { kimlik: ilk.kimlik, bolum: ilk.bolum, dayanak: ilk.dayanak, onceki: ilk.onceki, veri: ustuneBirlestir(sonra.onceki, ilk.veri, sonra.veri) }
+}
+
+// Kaydı süren değişiklik; merkezde = kaydı merkezi yazma işlevine girdi (bekleme süresi dolarsa kapanış onu orada
+// bekletir).
+interface Suren {
+  istek: DegisiklikIstegi
+  merkezde: boolean
+}
+
+export class OtomatikKayit {
+  private readonly bekleyen = new Map<string, DegisiklikIstegi>() // kaydı henüz başlamamış değişiklik
+  private readonly suren = new Map<string, Suren>() // kaydı süren değişiklik
+  private readonly zamanlayici = new Map<string, ReturnType<typeof setTimeout>>()
+  private readonly calisan = new Map<string, Promise<void>>()
+  private readonly kalan = new Map<string, DegisiklikIstegi>() // kapanış başladıktan sonra saklanamadan biten kayıt
+  private yaziliyor = false // kapanışın yazma adımı başladı
+  private yazilacak: Map<string, DegisiklikIstegi[]> | null = null // yazma adımında yazılacaklar
+
+  constructor(private readonly ayar: OtomatikKayitAyari) {}
+
+  private get kapaniyor(): boolean {
+    return this.yaziliyor || this.ayar.kapanisBasladi()
+  }
+
+  degisiklik(istek: DegisiklikIstegi): DegisiklikSonucu {
+    const hata = istekHatasi(istek) ?? (typeof istek === 'object' && istek !== null && 'onceki' in istek ? null : 'ONCEKI_YOK')
+    if (hata !== null) return { durum: 'geçersiz istek', hata }
+    if (this.kapaniyor) return { durum: 'geçersiz istek', hata: 'KAPANIS' } // kapanış başladı: yeni değişiklik alınmaz (MIM-53)
+    const k = anahtar(istek)
+    const yeni: DegisiklikIstegi = { kimlik: istek.kimlik, bolum: istek.bolum, dayanak: istek.dayanak, onceki: istek.onceki, veri: istek.veri }
+    const onceki = this.bekleyen.get(k)
+    this.bekleyen.set(k, onceki === undefined ? yeni : birlestir(onceki, yeni))
+    this.zamanla(k, this.ayar.gecikme ?? OTOMATIK_KAYIT_GECIKMESI_MS)
+    return { durum: 'alındı' }
+  }
+
+  // Henüz saklanmamış değişiklik var mı.
+  bekleyenDegisiklikVar(): boolean {
+    return this.bekleyen.size > 0 || this.suren.size > 0 || this.kalan.size > 0 || (this.yazilacak?.size ?? 0) > 0
+  }
+
+  // Kapanışın 1. adımı (dur): zamanlayıcılar durur; yeni kayıt başlamaz (kapanış işareti merkezde konur).
+  dur(): void {
+    for (const z of this.zamanlayici.values()) clearTimeout(z)
+    this.zamanlayici.clear()
+  }
+
+  // Kapanışın 2. adımı (bekle) için: süren kayıtların bitişi.
+  surenIsler(): Promise<unknown> {
+    return Promise.allSettled([...this.calisan.values()])
+  }
+
+  // Kapanışın 3. adımının başı: yazılacaklar o anki duruma göre belirlenir; bundan sonra biten kayıt yeniden sıraya
+  // alınmaz. Merkezi işlevin devralmasıyla aynı anda (arada bekleme olmadan) çağrılır: merkezi işleve girmiş süren
+  // kaydı merkez, girmemişi burası bekletir.
+  yazmayaBasla(): void {
+    if (this.yazilacak !== null) return
+    this.dur()
+    this.yaziliyor = true
+    this.yazilacak = new Map()
+    for (const k of new Set([...this.kalan.keys(), ...this.suren.keys(), ...this.bekleyen.keys()])) {
+      const sira: DegisiklikIstegi[] = []
+      const kalan = this.kalan.get(k)
+      if (kalan !== undefined) sira.push(kalan)
+      const suren = this.suren.get(k)
+      if (suren !== undefined && !suren.merkezde) sira.push(suren.istek)
+      const bekleyen = this.bekleyen.get(k)
+      if (bekleyen !== undefined) sira.push(bekleyen)
+      if (sira.length > 0) this.yazilacak.set(k, sira)
+    }
+    this.kalan.clear()
+    this.bekleyen.clear()
+  }
+
+  // Kapanışın 3. adımı (bir kez yaz): her bölümün kalan değişiklikleri sırayla bekleyen\ klasörüne yazılır: kapanışta
+  // saklanamadan biten kayıt, merkezi işleve girmemiş süren kayıt, sonra bekleyen değişiklik; her biri ayrı kayıt
+  // (geçmişiyle tek birim), bir öncekinin üstüne. Biri saklanamazsa o bölümün sonrakileri yazılmaz (sıra bozulmasın).
+  // Saklanamayan değişikliklerin sayısını döndürür.
+  async kapat(): Promise<number> {
+    this.yazmayaBasla()
+    const yazilacak = this.yazilacak ?? new Map<string, DegisiklikIstegi[]>()
+    let saklanamayan = 0
+    for (const sira of yazilacak.values()) {
+      for (let i = 0; i < sira.length; i++) {
+        let s: KaydetSonucu | null = null
+        try {
+          s = await this.ayar.beklet(sira[i])
+        } catch {
+          // beklenmeyen hata: değişiklik saklanamadı
+        }
+        if (s === null || !saklandi(s)) {
+          saklanamayan += sira.length - i
+          break
+        }
+      }
+    }
+    yazilacak.clear()
+    return saklanamayan
+  }
+
+  private zamanla(k: string, ms: number): void {
+    clearTimeout(this.zamanlayici.get(k))
+    this.zamanlayici.set(
+      k,
+      setTimeout(() => {
+        this.zamanlayici.delete(k)
+        void this.calistir(k)
+      }, ms)
+    )
+  }
+
+  private calistir(k: string): Promise<void> {
+    const bu = (this.calisan.get(k) ?? Promise.resolve()).then(() => this.kaydetBir(k))
+    this.calisan.set(k, bu)
+    void bu.then(() => {
+      if (this.calisan.get(k) === bu) this.calisan.delete(k)
+    })
+    return bu
+  }
+
+  private async kaydetBir(k: string): Promise<void> {
+    const istek = this.bekleyen.get(k)
+    if (istek === undefined || this.kapaniyor) return
+    this.bekleyen.delete(k)
+    const suren: Suren = { istek, merkezde: false }
+    this.suren.set(k, suren)
+    let s: KaydetSonucu | null = null
+    try {
+      s = await this.ayar.kaydet(istek, { hazirlandi: () => (suren.merkezde = true) })
+    } catch {
+      // beklenmeyen hata: değişiklik bekler, yeniden denenir
+    }
+    this.suren.delete(k)
+    if (s !== null && saklandi(s)) return
+    if (this.yaziliyor) return // yazma adımı bu kaydı zaten aldı: yeniden sıraya alınmaz (DEN-117)
+    if (this.ayar.kapanisBasladi()) {
+      this.kalan.set(k, istek) // kapanış başladı: yazma adımında ayrı kayıt olarak bekletilir, birleştirilmez
+      return
+    }
+    // Saklanamadı: değişiklik yeniden bekler; bu arada gelen değişiklik onun üstüne uygulanır.
+    const sonra = this.bekleyen.get(k)
+    this.bekleyen.set(k, sonra === undefined ? istek : birlestir(istek, sonra))
+    if (!this.zamanlayici.has(k)) this.zamanla(k, this.ayar.yenidenDeneme ?? YENIDEN_DENEME_MS)
+  }
+}

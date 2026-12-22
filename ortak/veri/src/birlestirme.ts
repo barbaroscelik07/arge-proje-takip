@@ -308,6 +308,17 @@ function eklemeZamaniBul(sonuc: BolumOkumaSonucu, uclar: { esas: string; dal: st
   }
 }
 
+// F2-24 (DEN-110): Aynı programın eski bir kayda (ortak) dayanarak yaptığı değişikliği (yeni), o kaydın üzerine aynı
+// programın sonradan yazdığı ya da beklettiği kaydın (esas) üstüne uygular. Alan alan üç yönlü birleştirilir:
+// yeni'nin değiştirmediği alanlarda esas'taki değişiklik kalır; ikisi aynı alanı farklı değiştirdiyse yeni'nin değeri
+// alınır (aynı kullanıcının son değişikliği). Liste kuralları (F2-16a) aynen geçerlidir; sonunda sıra listeleri
+// kayıtlarla eşitlenir. Başka bir bilgisayarın kaydı için kullanılmaz (orada çakışma ve soru kuralları geçerlidir).
+export function ustuneBirlestir(ortak: unknown, esas: unknown, yeni: unknown): unknown {
+  let { birlesik, cakismalar } = adaylarlaBirlestir([ortak], esas, yeni)
+  for (const c of cakismalar) birlesik = alanaYaz(birlesik, c.yol, c.dalDeger)
+  return siraListeleriniDuzelt(birlesik)
+}
+
 // F1-12: Kullanıcı seçimiyle yapılan birleştirmede seçilmeyen değerler (geçmişe yazılır).
 export interface SecilmeyenDeger {
   alan: string
@@ -340,17 +351,15 @@ function alanaYaz(veri: unknown, yol: string[], deger: unknown): unknown {
   return kopya
 }
 
-// Ortak işlem: üç yönlü birleştirir; çakışmalar varsa ve seçim verilmediyse kayıt yazmadan "soru gerekiyor" döner.
-async function birlestirVeYaz(
-  klasor: string,
-  sonuc: BolumOkumaSonucu,
-  esasAd: string,
-  dalAd: string,
-  secimler: Secimler | null,
-  ayar: BirlestirmeAyarlari
-): Promise<BirlestirmeSonucu> {
-  const bakim = await bakimDenetimi(ayar)
-  if (bakim !== null) return bakim
+// F2-25 (MIM-54): Birleştirmeyi hazırlar, yazmaz: birleşik kaydı ve seçilmeyen değerleri döndürür (program kaydı kendi
+// merkezi yazma işleviyle yazar). Çakışma varsa ve seçim verilmediyse "soru gerekiyor"; eksik, fazla ya da geçersiz
+// seçimde hata verir. Bakım denetimi yapılmaz (yazan taraf yapar).
+export type BirlestirmeHazirligi =
+  | { durum: 'hazır'; kayit: Kayit; secilmeyenler: SecilmeyenDeger[] }
+  | { durum: 'soru gerekiyor'; cakismalar: AyniAlanCakismasi[] }
+  | GuncellemeGerekiyor
+
+export function birlestirmeyiHazirla(sonuc: BolumOkumaSonucu, esasAd: string, dalAd: string, secimler: Secimler | null, ayar: Omit<BirlestirmeAyarlari, keyof KayitYazmaAyarlari> = {}): BirlestirmeHazirligi {
   const guncelleme = semaDenetimi(sonuc, ayar.programSemasi)
   if (guncelleme !== null) return guncelleme
   const { adaylar } = ortakDayanak(sonuc, esasAd, dalAd) // ad bölümde yoksa hata verir; aday yoksa ortak değer bilinmez
@@ -389,8 +398,24 @@ async function birlestirVeYaz(
     veri: birlesik,
     degisenAlanlar: farkliAlanlar(esas.veri, birlesik) // esasa göre; dal ucundan gelen değişiklikler
   }
-  const ad = await kayitYaz(klasor, kayit, ayar)
-  return { durum: 'birleştirildi', ad, kayit, secilmeyenler }
+  return { durum: 'hazır', kayit, secilmeyenler }
+}
+
+// Ortak işlem: üç yönlü birleştirir; çakışmalar varsa ve seçim verilmediyse kayıt yazmadan "soru gerekiyor" döner.
+async function birlestirVeYaz(
+  klasor: string,
+  sonuc: BolumOkumaSonucu,
+  esasAd: string,
+  dalAd: string,
+  secimler: Secimler | null,
+  ayar: BirlestirmeAyarlari
+): Promise<BirlestirmeSonucu> {
+  const bakim = await bakimDenetimi(ayar)
+  if (bakim !== null) return bakim
+  const h = birlestirmeyiHazirla(sonuc, esasAd, dalAd, secimler, ayar)
+  if (h.durum !== 'hazır') return h
+  const ad = await kayitYaz(klasor, h.kayit, ayar)
+  return { durum: 'birleştirildi', ad, kayit: h.kayit, secilmeyenler: h.secilmeyenler }
 }
 
 // Esas ile dal ucunu birleştirir. Farklı alanlar değiştiyse birleşik kaydı yazar ve adını döndürür. Aynı alan

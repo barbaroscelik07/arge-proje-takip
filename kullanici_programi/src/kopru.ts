@@ -13,11 +13,13 @@ export type ArayuzBaglantiDurumu = 'hazır' | 'ulaşılamıyor' | 'yol girilmedi
 export const KOPRU_KANALLARI = {
   baglantiDurumu: BAGLANTI_DURUMU_KANALI,
   projeOku: 'arge:proje-oku',
-  kaydet: 'arge:kaydet',
   yeniProje: 'arge:yeni-proje',
   ozetler: 'arge:ozetler', // F2-22
   projeAcildi: 'arge:proje-acildi', // F2-22
-  programDurumu: 'arge:program-durumu' // F2-23
+  programDurumu: 'arge:program-durumu', // F2-23
+  degisiklik: 'arge:degisiklik', // F2-24
+  cakismalar: 'arge:cakismalar', // F2-25
+  cakismaYanitla: 'arge:cakisma-yanitla' // F2-25
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
@@ -34,6 +36,8 @@ export interface ProgramDurumu {
   yerelDiskHatasi: string | null // bekleyen kayıtlar yerel diske yazılamadığı için duruyor (hata kodu)
   guncellemeGerekiyor: boolean // daha yeni şemalı veri görüldü (F1-13)
   bozukDosyaOlanProjeler: string[] // F1-16: açılan projelerde bozuk dosya var
+  bekleyenProjeler: string[] // F2-24: ağa yazılamayıp bekleyen kaydı olan projeler ("kaydedilmeyi bekliyor")
+  kaydediliyor: boolean // F2-24 (MIM-53): program kapanıyor; ekran düzenlemeye kapalı, "Kaydediliyor…"
 }
 
 // F2-22: Projeler listesinin (genel bakış) bir satırı: projenin özeti (F2-20).
@@ -60,16 +64,69 @@ export interface ArayuzProje {
   hata?: string // proje hiç okunamadı (hata kodu)
 }
 
-// F2-21: Kaydetme isteği. dayanak: arayüzün düzenlediği kaydın adı (yeni bölümde null). Kayıt numarası, tarih, şema ve
+// F2-21: Kaydetme isteği (ana süreçte; köprüde doğrudan kaydetme yoktur, ekran degisiklik kullanır: MIM-55). dayanak: arayüzün düzenlediği kaydın adı (yeni bölümde null). Kayıt numarası, tarih, şema ve
 // değişen alanlar ana süreçte üretilir.
 export interface KaydetIstegi {
   kimlik: string // proje (P-0001)
   bolum: string
   dayanak: string | null
   veri: unknown
+  // F2-24 (MIM-50; KARARLAR.md 22.12.2026 12:35): bölümün, değişiklikten hemen önce ekranda gösterilen verisi. Program
+  // değişikliği (fark) buna göre hesaplar: kullanıcının değiştirmediği alanlara dokunulmaz, eski değere dönüş de bir
+  // değişikliktir. Verilmezse dayanak kaydın verisi kullanılır.
+  onceki?: unknown
 }
 
-export type KaydetSonucu = KayitYazmaSonucu | GuncellemeGerekiyor | { durum: 'geçersiz istek'; hata: string } | { durum: 'kaydedilemedi'; hata: string } // F2-23: kaydedilemedi: bekleyen\ klasörüne de yazılamadı
+// F2-24: Otomatik kayıt isteği; ekran değişiklikten önce gösterdiği veriyi her istekte gönderir.
+export type DegisiklikIstegi = KaydetIstegi & { onceki: unknown }
+
+export type KaydetSonucu =
+  | KayitYazmaSonucu
+  | GuncellemeGerekiyor
+  | { durum: 'geçersiz istek'; hata: string }
+  | { durum: 'kaydedilemedi'; hata: string } // F2-23: kaydedilemedi: bekleyen\ klasörüne de yazılamadı
+
+// F2-24: Otomatik kayıt. Arayüz her değişiklikte bölümün yeni verisini ve dayandığı kaydın adını gönderir; kayıt yaklaşık
+// 2 sn sonra ana süreçte yapılır (art arda değişiklikler tek kayıtta toplanır).
+export type DegisiklikSonucu = { durum: 'alındı' } | { durum: 'geçersiz istek'; hata: string }
+
+// F2-25: Çakışma sorusu (TASARIM.md "Çakışma sorusunun etiketleri"). Proje açılınca otomatik birleştirilemeyen her
+// çakışma için bir soru döner: esas (en yüksek n) ile bir dal ucunun aynı alanlarda farklı değerleri.
+// sizinTaraf (alan başına; KARARLAR.md 22.12.2026 12:16): alanın iki değerinden yalnızca birini bu bilgisayar yazdıysa
+// o değerin tarafı; bilinmiyorsa null (tarafsız etiketler). Dalda bu bilgisayarın başka bir kaydı olması yetmez.
+export interface CakismaAlani {
+  alan: string // alanın yolu (ör. "sorumlu.ad")
+  esasDeger: unknown
+  dalDeger: unknown
+  sizinTaraf: 'esas' | 'dal' | null
+  tur?: 'sira' // iki satır sırası (Satır sırası iki yerde değiştirildi)
+}
+
+export interface CakismaSorusu {
+  kimlik: string
+  bolum: string
+  esas: string // esas kaydın adı
+  dal: string // dal ucunun adı
+  zamanlar: { esas: string; dal: string } // iki kaydın kayıt zamanı (ISO 8601)
+  alanlar: CakismaAlani[]
+}
+
+// Kullanıcının seçimi: her alan için hangi tarafın değeri kalacak.
+export interface CakismaYaniti {
+  kimlik: string
+  bolum: string
+  esas: string
+  dal: string
+  secimler: Record<string, 'esas' | 'dal'>
+}
+
+export type CakismaYanitSonucu =
+  | { durum: 'birleştirildi'; ad: string }
+  | { durum: 'soru değişti' } // bu arada başka bir kayıt geldi ya da çakışma çözüldü: soru yeniden alınmalı
+  | GuncellemeGerekiyor
+  | { durum: 'bakım modu' }
+  | { durum: 'geçersiz istek'; hata: string }
+  | { durum: 'kaydedilemedi'; hata: string }
 
 export type ArayuzYeniProjeSonucu = YeniProjeSonucu | { durum: 'geçersiz istek'; hata: string }
 
@@ -77,11 +134,13 @@ export type ArayuzYeniProjeSonucu = YeniProjeSonucu | { durum: 'geçersiz istek'
 export interface ArgeKopru {
   baglantiDurumu: () => Promise<ArayuzBaglantiDurumu>
   projeOku: (kimlik: string) => Promise<ArayuzProje>
-  kaydet: (istek: KaydetIstegi) => Promise<KaydetSonucu>
   yeniProje: () => Promise<ArayuzYeniProjeSonucu>
   ozetler: () => Promise<OzetSatiri[]> // F2-22: yerel kopyadaki özetler (hemen)
   projeAcildi: (kimlik: string) => Promise<void> // F2-22: açılan projenin özeti hemen denetlenir
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
   programDurumu: () => Promise<ProgramDurumu> // F2-23
   durumDegisti: (dinleyici: () => void) => () => void // F2-23
+  degisiklik: (istek: DegisiklikIstegi) => Promise<DegisiklikSonucu> // F2-24: otomatik kayıt
+  cakismalar: (kimlik: string) => Promise<CakismaSorusu[]> // F2-25: proje açılınca; otomatik birleştirilebilenler birleştirilir
+  cakismaYanitla: (yanit: CakismaYaniti) => Promise<CakismaYanitSonucu> // F2-25: seçimle birleşik kayıt
 }

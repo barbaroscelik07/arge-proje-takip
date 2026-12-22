@@ -31,4 +31,5 @@ export function uyarilar(d: ProgramDurumu): Uyari[] {
 }
 
 // Bakım modunda düzenleme kapalıdır (ekranlar alanları salt okunur gösterir; kayıt da veri katmanında engellenir).
-export const duzenlemeAcik = (d: ProgramDurumu | null): boolean => d?.bakim !== 'açık'
+// F2-24 (MIM-53): Program kapanırken de düzenleme kapalıdır ("Kaydediliyor…"; yeni değişiklik alınmaz).
+export const duzenlemeAcik = (d: ProgramDurumu | null): boolean => d?.bakim !== 'açık' && d?.kaydediliyor !== true

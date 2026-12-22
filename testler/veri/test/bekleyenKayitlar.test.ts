@@ -140,7 +140,7 @@ describe('bekleyen kayıtlar (F1-21; yerel geçici klasörler)', () => {
     expect(g.bekleyenler).toEqual([])
     expect(g.gonderilenler.length).toBe(2)
     const [g1, g2] = g.gonderilenler
-    expect(g1.agAdi).not.toBe(a.ad) // yeni ad
+    expect(g1.agAdi).toBe(a.ad) // F2-24 (MIM-52): ağa önce bekleyen adıyla yazılır
     expect(g.gonderilenler.every((x) => x.cakismaVar === false && x.zatenVardi === false && x.yereldenSilindi)).toBe(true)
     expect(bekleyenDosyalari()).toEqual([]) // yerelden silindi
 
