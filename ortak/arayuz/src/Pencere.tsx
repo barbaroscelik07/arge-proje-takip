@@ -12,14 +12,13 @@ function Pencere({ baslik, onKapat, children }: { baslik: string; onKapat: () =>
     const p = pencere.current
     if (!p) return
     // Testlerin çalıştığı jsdom'da showModal yoktur; orada pencere yalnızca görünür yapılır.
-    if (typeof p.showModal !== 'function') {
-      p.setAttribute('open', '')
-      return
-    }
-    p.showModal()
-    // showModal odağı ilk düğmeye taşır; odak, seçim yapmayan düğmede kalmalı.
+    const gercek = typeof p.showModal === 'function'
+    if (gercek) p.showModal()
+    else p.setAttribute('open', '')
+    // showModal odağı ilk düğmeye taşır; odak işaretli öğede olmalı: içerikteki işaretli giriş, yoksa seçim yapmayan
+    // düğme (içerik düğmelerden önce gelir).
     p.querySelector<HTMLElement>('[data-odaklan]')?.focus()
-    return () => p.close()
+    return gercek ? () => p.close() : undefined
   }, [])
   return (
     <dialog
@@ -58,10 +57,13 @@ export interface OnayPenceresiOzellikleri {
   onayAdi: string
   onOnay: () => void
   onVazgec: () => void
+  // Onay düğmesi basılamaz (F2-11g), ör. zorunlu giriş boşken.
+  onayKapali?: boolean
 }
 
-// Pencere açılınca odak "Vazgeç" düğmesindedir; yanlışlıkla basılan Enter işi yapmaz.
-export function OnayPenceresi({ baslik, children, onayAdi, onOnay, onVazgec }: OnayPenceresiOzellikleri) {
+// Pencere açılınca odak "Vazgeç" düğmesindedir; yanlışlıkla basılan Enter işi yapmaz. İçerikte data-odaklan taşıyan bir
+// giriş varsa odak ona gider (F2-11g), ör. <input data-odaklan />.
+export function OnayPenceresi({ baslik, children, onayAdi, onOnay, onVazgec, onayKapali }: OnayPenceresiOzellikleri) {
   return (
     <Pencere baslik={baslik} onKapat={onVazgec}>
       <div>{children}</div>
@@ -69,7 +71,7 @@ export function OnayPenceresi({ baslik, children, onayAdi, onOnay, onVazgec }: O
         <Dugme odaklan onTikla={onVazgec}>
           Vazgeç
         </Dugme>
-        <Dugme tur="ana" onTikla={onOnay}>
+        <Dugme tur="ana" kapali={onayKapali} onTikla={onOnay}>
           {onayAdi}
         </Dugme>
       </div>
