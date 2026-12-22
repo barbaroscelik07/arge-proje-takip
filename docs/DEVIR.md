@@ -136,7 +136,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 - (Denetleme, 22.12.2026; DEN-112) F2-P9 ikinci RET (PR #79, Ret 2; sapma işareti). F2-24: (1) ekran projeyi yeniden okumadan kullanıcı kaydedilmiş bir değeri eski haline döndürürse ya da yeni eklenen satırı silerse değişiklik sessizce kayboluyor (DEN-110 düzeltmesiyle geldi; program "eski veri" ile "eski değere dönüş"ü ayırt edemiyor); (2) kapanışta ağda süren eski kayıt, yeni değişikliğin üstüne eklenebiliyor (Electron'da sıklığı doğrulanmadı). F2-25: (3) otomatik birleşmiş kayıtta değeri yazan bilgisayar tarafsız etiket görebiliyor. Karar Mimar'da.
 
-- (Mimar, 22.12.2026; DEN-115 sapma → MIM-53) F2-P9 Ret 5: F2-24 veri + geçmiş tek birim, kapanışta ekran kilidi (Barbaros onaylı 14:46). Düzeltme aynı PR'da (#79); sonraki denetim yalnızca düzeltmeleri kapsar.
+- (Mimar, 22.12.2026; DEN-116 sapma → MIM-54) F2-P9 Ret 6: merkezi yazma işlevi; çarpıyla kapatmada pencere açık kalır; kapanış kilidi bütün yazmalar için (Barbaros onaylı 15:32). Düzeltme aynı PR'da (#79).
 
 - (Denetleme, 22.12.2026; DEN-110, DEN-111) F2-P9 RET (PR #79, Ret 1). F2-24 bulguları: (1) proje yeniden okununca eski veriye dayanan kayıt, bekleyen kaydın devamı sayılıyor ve önceki değişikliği sessizce geri alıyor; (2) kapanışta yerel yazma ağ okumalarını beklediği için ağ yavaşsa 15 sn dolup değişiklik kaybolabiliyor. Mimar'a sorulanlar: (a) F2-25: bir dalda hem bu bilgisayarın hem başkasının kaydı varsa etiket ne olmalı? Kod o dalı "Sizin değeriniz" sayıyor; değer başkasınınki olabiliyor. (b) F2-24: kaydedilmemiş değişiklik varken bakım açılır ve program kapanırsa değişiklik hiçbir yere yazılmıyor (F1-22 ile F2-24 çelişiyor).
 

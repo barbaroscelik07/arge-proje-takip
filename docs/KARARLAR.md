@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 15:32 (Barbaros; Mimar uyguladı)
+
+- F2-P9 altıncı RET (Ret 6, DEN-116). Kök sebep: Kurallar yazma yollarına tek tek uygulanıyordu. Karar: Ağa ya da `bekleyen\` klasörüne yazan bütün yollar (otomatik kayıt, doğrudan kaydetme, çakışma yanıtı, sorusuz birleştirme, yeni proje) tek bir merkezi yazma işlevinden geçer; veri+geçmiş tek birim, birebir aynısı ve kapanış kilidi yalnızca orada uygulanır. Pencere çarpıyla kapatılınca kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir. F2-24 ve F2-25 metni güncellendi. Kodlama ajanları yazma yollarını PR'da listeler ve altı durumu her yol için dener (D13 genişletildi).
+- Sürekli onay: Mimar, bir sapmayı çözerken yalnızca daha önce onaylanmış bir kuralı aynı paketteki başka kod yollarına uyguluyor ve buna ait testleri ekliyorsa Barbaros'a sormadan karar verir, KARARLAR.md'ye yazar ve Barbaros'a bilgi verir. Yeni davranış, yeni adım, bilinen sınır ve değişmez kararlara dokunan işler yine Barbaros'a sorulur (`ajanlar/mimar.md`).
+
 ## 22.12.2026 14:46 (Mimar, DEN-115 sapması; Barbaros onayladı)
 
 - F2-P9 beşinci RET (Ret 5). F2-24: Bir değişikliğin veri kaydı ile geçmiş kaydı tek birimdir; kapanışta birlikte `bekleyen\` klasörüne yazılır ve birlikte gönderilir. Kapanış başlayınca ekran düzenlemeye kapanır ve "Kaydediliyor…" gösterilir; kapanış sırasında yeni değişiklik alınmaz (DEN-115'in 2. bulgusu ve benzerleri kökten kapanır; S2'den taviz yok). Bitti koşuluna geçmişin tam bir kez durduğu test eklendi.
