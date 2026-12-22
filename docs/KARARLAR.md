@@ -2,7 +2,7 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
-## 22.12.2026 06:35 (Mimar, DEN-93 üzerine)
+## 22.12.2026 06:34 (Mimar, DEN-93 üzerine)
 
 - Aynı anda satır/alan ekleme birleştirmesi Baş tasarımcıya soruldu (MIM-36). Yol haritasına plan içi kapı eklendi: karar ve gerekirse veri katmanı adımı tamamlanmadan F2-P12 ve sonrası verilmez. Adım içerikleri değişmedi.
 
