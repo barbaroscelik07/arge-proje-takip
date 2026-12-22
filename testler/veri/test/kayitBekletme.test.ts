@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { ustuneBirlestir, BAKIM_BOLUMU, bekleyenleriGonder, bekleyenleriListele, bolumuOku, kaydiBeklet, kayitYaz, VERI_SEMA_SURUMU, yerelKopyayaEkle, type Kayit } from '../../../ortak/veri/src/index'
+import { ustuneBirlestir, BAKIM_BOLUMU, kayitYazVeyaBeklet, bekleyenleriGonder, bekleyenleriListele, bolumuOku, kaydiBeklet, kayitYaz, VERI_SEMA_SURUMU, yerelKopyayaEkle, type Kayit } from '../../../ortak/veri/src/index'
 
 // F2-24: Kaydı ağa yazmadan bekletme, bekleyen geçmiş kaydında adların çevrilmesi ve yerel kopyaya ekleme.
 
@@ -89,5 +89,31 @@ describe('kaydı bekletme ve geçmiş adları (F2-24)', () => {
     // Ad geçersizse (bölüm ya da n uymuyor) kayıt rastgele bir adla bekletilir
     const b2 = (await kaydiBeklet('projeler/P-0001', kayit('tedarik', 2, [ad], {}), bekleyen, 'KAPANIS', { ad: 'genel_r2_aaaaaaaa.dat' })) as { ad: string }
     expect(b2.ad).toMatch(/^tedarik_r2_[0-9a-f]{8}\.dat$/)
+  })
+
+  it('MIM-53: bekleyen birim (veri kaydı ve geçmiş kaydı) tek dosya; birlikte gönderiliyor; yarıda kesilirse sonraki gönderim eksiği tamamlıyor, ikinci kez yazmıyor', async () => {
+    const klasor = join(ag, 'projeler', 'P-0001')
+    const veri = kayit('tedarik', 1, [], { a: 1 })
+    const veriAdi = 'tedarik_r1_aaaaaaaa.dat'
+    const gecmis = kayit('gecmis_2026', 1, [], { girisler: [{ kimlik: `${veriAdi}|a`, tarih: '2026-12-22T09:00:00.000Z', bolum: 'tedarik', kayit: veriAdi, alan: 'a', yeni: 1 }] })
+    const gecmisAdi = 'gecmis_2026_r1_bbbbbbbb.dat'
+    expect(await kaydiBeklet('projeler/P-0001', veri, bekleyen, 'KAPANIS', { ad: veriAdi, ekler: [{ ad: gecmisAdi, kayit: gecmis }] })).toMatchObject({ durum: 'bekliyor', ad: veriAdi })
+    expect(readdirSync(bekleyen).filter((d) => d.startsWith('bekleyen_'))).toHaveLength(1) // tek dosya
+    const [b] = (await bekleyenleriListele(bekleyen)).bekleyenler
+    expect(b).toMatchObject({ ad: veriAdi, ekler: [{ ad: gecmisAdi, kayit: gecmis }] })
+    // Ekin adına dayanan kayıt beklemeye alınıyor (ekin adı da bekleyen ad)
+    expect((await kayitYazVeyaBeklet(ag, 'projeler/P-0001', kayit('gecmis_2026', 2, [gecmisAdi], { girisler: [] }), bekleyen)).durum).toBe('bekliyor')
+    // Gönderim veri kaydını yazdıktan sonra kesildi (geçmiş kaydı ağa ulaşmadı)
+    await kayitYaz(klasor, veri, { ekUret: () => 'aaaaaaaa' })
+    const g = await bekleyenleriGonder(ag, bekleyen)
+    expect(g.gonderilenler.map((x) => [x.bekleyenAd, x.agAdi, x.zatenVardi])).toEqual([
+      [veriAdi, veriAdi, true], // ağda vardı: ikinci kez yazılmadı
+      [gecmisAdi, gecmisAdi, false],
+      [expect.stringMatching(/^gecmis_2026_r2_/), expect.stringMatching(/^gecmis_2026_r2_/), false]
+    ])
+    expect(readdirSync(klasor).sort()).toEqual([gecmisAdi, g.gonderilenler[2].agAdi, veriAdi].sort())
+    expect((await bekleyenleriListele(bekleyen)).bekleyenler).toEqual([])
+    // Biçimi geçersiz ek: birim bekletilmiyor
+    await expect(kaydiBeklet('projeler/P-0001', kayit('tedarik', 2, [veriAdi], {}), bekleyen, 'KAPANIS', { ekler: [{ ad: 'x', kayit: { ...gecmis, n: 0 } }] })).rejects.toThrow()
   })
 })

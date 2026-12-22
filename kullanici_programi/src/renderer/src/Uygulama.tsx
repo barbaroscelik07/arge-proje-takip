@@ -17,7 +17,7 @@ export function Uygulama() {
   return (
     <main>
       <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
-      <KayitDurumu bekleyenProjeler={durum?.bekleyenProjeler ?? []} />
+      <KayitDurumu bekleyenProjeler={durum?.bekleyenProjeler ?? []} kaydediliyor={durum?.kaydediliyor === true} />
       <Imza />
     </main>
   )

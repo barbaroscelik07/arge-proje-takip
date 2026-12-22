@@ -38,7 +38,7 @@ export class ProgramDurumuIzleyici {
     private readonly degisti?: () => void,
     private readonly ayar: IzleyiciAyari = {}
   ) {
-    this.d = { baglanti, bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [] }
+    this.d = { baglanti, bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false }
   }
 
   durum(): ProgramDurumu {
@@ -102,6 +102,11 @@ export class ProgramDurumuIzleyici {
     }
     this.yerelDiskDurumunuGuncelle()
     await this.bekleyenProjeleriGuncelle()
+  }
+
+  // F2-24 (MIM-53): Program kapanmaya başladı: ekran düzenlemeye kapanır, "Kaydediliyor…" gösterilir.
+  kapanisBasladi(): void {
+    this.guncelle({ kaydediliyor: true })
   }
 
   // Kayıt bellekte bekliyor (ne bekleyen\ klasörüne ne ağa yazılabildi).

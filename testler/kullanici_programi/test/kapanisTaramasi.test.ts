@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bekleyenleriListele, bolumuOku, cakismalariBul, klasorYapisiniKur } from '@arge/veri'
+import { bekleyenleriListele, bolumuOku, cakismalariBul, gecmisiOku, klasorYapisiniKur } from '@arge/veri'
 import { kapanistaKaydet, type Kurulum } from '../../../kullanici_programi/src/main/kurulum'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
-import { izlenenKayit, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { izlenenKayit, sonKayitlariUnut, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
 // F2-24 (MIM-52; DEN-114): Kapanış, ağa yazılmakta olan bir kaydın her aşamasına denk gelirken en son değişiklik kalıyor
 // ve ikinci dal oluşmuyor. Dosya işlemleri yol kalıplarına göre geciktirilir: "sonra" kuralı işlemi yapar, yanıtı geç
@@ -57,7 +57,9 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
   interface Deneme {
     onceki: Record<string, unknown>
     ara: Record<string, unknown>
-    son: Record<string, unknown>
+    son?: Record<string, unknown> // verilmezse tek değişiklik (ara)
+    gecmisMs?: number // geçmiş ve özet işlerinin her biri (varsayılan 60)
+    gecmisYanitGec?: boolean // geçmiş yazmasının yanıtı geç (dosya ağa ulaşır, yanıt gelmez)
     yanitMs: number // ağdaki veri kaydının yanıt gecikmesi (dosya ağa ulaşır, yanıt geç gelir)
     kapanisAni?: number // ilk değişiklikten kaç ms sonra ikinci değişiklik ve kapanış (verilmezse: dosya ağa ulaşınca)
     yerelMs?: number // kapanıştaki yerel bekleyen yazmalarının her biri
@@ -65,7 +67,17 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
   }
 
   // Bir deneme; programın yeniden açıldıktan sonraki son durumunu döndürür.
-  async function dene(d: Deneme, no: number): Promise<{ veri: unknown; dalUclari: string[]; araSayisi: number }> {
+  interface Sonuc {
+    veri: unknown
+    dalUclari: string[]
+    araSayisi: number
+    gecmisEksik: string[] // değişen alanı geçmişte olmayan kayıtlar (kayıt|alan)
+    gecmisFazla: string[] // ağda olmayan bir kaydı anan geçmiş girişleri
+    gecmisSayisi: number // değişikliklerin geçmiş girişleri (kurulum kaydı hariç)
+    beklenenGecmis: number // ağdaki değişiklik kayıtlarının değişen alanlarının toplamı
+  }
+
+  async function dene(d: Deneme, no: number): Promise<Sonuc> {
     const kok = join(tmp, `d${no}`)
     const ag = join(kok, 'ag')
     mkdirSync(ag, { recursive: true })
@@ -80,14 +92,14 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     const oto = new OtomatikKayit({ ...kayit, gecikme: 5, yenidenDeneme: 60_000 })
     const k = kacis(kok)
     kurallar.push({ kalip: new RegExp(`^${k}.*ag.*tedarik_r\\d+_`), ms: d.yanitMs, sonra: true }) // veri kaydının yanıtı geç
-    kurallar.push({ kalip: new RegExp(`^${k}.*(gecmis_|ozetler)`), ms: 60 }) // geçmiş ve özet işleri yavaş
+    kurallar.push({ kalip: new RegExp(`^${k}.*(gecmis_|ozetler)`), ms: d.gecmisMs ?? 60, sonra: d.gecmisYanitGec }) // geçmiş ve özet işleri yavaş
     if (d.yerelMs !== undefined) kurallar.push({ kalip: new RegExp(`^${k}.*yerel.*bekleyen_\\d`), ms: d.yerelMs })
     const agdakiler = (): number => readdirSync(klasor).filter((a) => a.startsWith('tedarik_r')).length
     const once = agdakiler()
     oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: d.onceki, veri: d.ara })
     if (d.kapanisAni !== undefined) await bekle(d.kapanisAni)
     else for (let i = 0; i < 300 && agdakiler() === once; i++) await bekle(2) // ara değerin dosyası ağa ulaştı
-    oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: d.ara, veri: d.son })
+    if (d.son !== undefined) oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: d.ara, veri: d.son })
     const kurulum = Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: oto } satisfies Kurulum)
     await kapanistaKaydet(kurulum, ortam.yerelKok, 5_000)
     let yeniden: VeriOrtami = ortam
@@ -103,46 +115,102 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     await new ProgramDurumuIzleyici(yeniden, 'hazır').denetle()
     const bekleyen = join(yeniden.yerelKok, 'bekleyen')
     expect(existsSync(bekleyen) ? (await bekleyenleriListele(bekleyen)).bekleyenler : []).toEqual([])
-    const s = await bolumuOku(join(yeniden.agYolu, 'projeler', 'P-0001'), 'tedarik')
+    const proje = join(yeniden.agYolu, 'projeler', 'P-0001')
+    const s = await bolumuOku(proje, 'tedarik')
+    // Geçmiş (MIM-53): ağdaki her değişiklik kaydının (kurulumdan sonraki) değişen her alanı geçmişte tam bir kez durur;
+    // geçmiş, ağda olmayan bir kaydı anmaz. gecmisiOku bütün dalların birleşimidir; aynı giriş bir kez sayılır.
+    const g = await gecmisiOku(proje, 2026)
+    const kurulumdan = new Set([e.ad, e0])
+    const degisiklikler = [...s.kayitlar.values()].filter((x) => !kurulumdan.has(x.ad) && x.kayit.n > s.kayitlar.get(e.ad)!.kayit.n)
+    const beklenen = degisiklikler.flatMap((x) => x.kayit.degisenAlanlar.map((alan) => `${x.ad}|${alan}`))
+    const girisler = g.filter((x) => !kurulumdan.has(x.kayit) && x.secilmeyen !== true)
+    const kimlikler = new Set(girisler.map((x) => x.kimlik))
     return {
       veri: s.esas!.kayit.veri,
       dalUclari: cakismalariBul(s).dalUclari,
-      araSayisi: [...s.kayitlar.values()].filter((x) => isDeepStrictEqual(x.kayit.veri, d.ara)).length
+      araSayisi: [...s.kayitlar.values()].filter((x) => isDeepStrictEqual(x.kayit.veri, d.ara)).length,
+      gecmisEksik: beklenen.filter((x) => !kimlikler.has(x)),
+      gecmisFazla: girisler.filter((x) => !s.kayitlar.has(x.kayit)).map((x) => x.kimlik),
+      gecmisSayisi: girisler.length,
+      beklenenGecmis: beklenen.length
     }
   }
 
   const A = { a: 'A0' }
   const bos = { a: 'A0', satirSirasi: [], satirlar: {} }
   const satirli = { a: 'A0', satirSirasi: ['r1'], satirlar: { r1: { x: 1 } } }
-  const ORNEKLER: { ad: string; onceki: Record<string, unknown>; ara: Record<string, unknown>; son: Record<string, unknown> }[] = [
+  const ORNEKLER: { ad: string; onceki: Record<string, unknown>; ara: Record<string, unknown>; son?: Record<string, unknown> }[] = [
     { ad: 'A0 → A1 → A0', onceki: A, ara: { a: 'A1' }, son: A },
     { ad: 'satır ekle → sil', onceki: bos, ara: satirli, son: bos },
-    { ad: 'A0 → A1 → A2', onceki: A, ara: { a: 'A1' }, son: { a: 'A2' } }
+    { ad: 'A0 → A1 → A2', onceki: A, ara: { a: 'A1' }, son: { a: 'A2' } },
+    { ad: 'tek değişiklik A0 → A1', onceki: A, ara: { a: 'A1' } }
   ]
+  // Sonucun beklenen hali: son değer, çakışma yok, ara değer en fazla bir kayıtta, geçmiş tam (MIM-53).
+  const dogruMu = (o: (typeof ORNEKLER)[number], r: Sonuc): boolean =>
+    isDeepStrictEqual(r.veri, o.son ?? o.ara) && r.dalUclari.length === 0 && r.araSayisi <= 1 && r.gecmisEksik.length === 0 && r.gecmisFazla.length === 0 && r.gecmisSayisi === r.beklenenGecmis
 
-  for (const o of ORNEKLER) {
+  for (const o of ORNEKLER.filter((x) => x.son !== undefined)) {
     it(`MIM-52 (a) · ${o.ad}: ara değerin dosyası ağa ulaştı, yanıtı gelmeden program kapandı → son değer kalıyor, ikinci dal yok`, async () => {
       const r = await dene({ ...o, yanitMs: 300, olum: true }, 1)
-      expect(r).toEqual({ veri: o.son, dalUclari: [], araSayisi: 1 })
+      expect(r).toMatchObject({ veri: o.son, dalUclari: [], araSayisi: 1, gecmisEksik: [], gecmisFazla: [] })
+      expect(r.gecmisSayisi).toBe(r.beklenenGecmis)
     }, 30_000)
 
     it(`MIM-52 (b) · ${o.ad}: yanıt, kapanıştaki yerel yazmalar sürerken geldi → son değer kalıyor, ikinci dal yok`, async () => {
       const r = await dene({ ...o, yanitMs: 200, yerelMs: 150, olum: false }, 1)
-      expect(r).toEqual({ veri: o.son, dalUclari: [], araSayisi: 1 })
+      expect(r).toMatchObject({ veri: o.son, dalUclari: [], araSayisi: 1, gecmisEksik: [], gecmisFazla: [] })
+      expect(r.gecmisSayisi).toBe(r.beklenenGecmis)
     }, 30_000)
   }
 
-  it('Tarama: kapanış anı ilk değişiklikten 0–200 ms sonra; program kesiliyor ya da kapanmayı bitiriyor; üç örnek → her denemede son değer, çakışma yok, ara değer en fazla bir kayıtta', async () => {
+  it('Tarama: kapanış anı ilk değişiklikten 0–200 ms sonra; program kesiliyor ya da kapanmayı bitiriyor; dört örnek → her denemede son değer, çakışma yok, ara değer en fazla bir kayıtta, her değişiklik geçmişte tam bir kez', async () => {
     const sonuclar: string[] = []
     let no = 0
     for (const o of ORNEKLER) {
       for (const olum of [true, false]) {
         for (const kapanisAni of [0, 5, 15, 40, 90, 200]) {
           const r = await dene({ ...o, yanitMs: 50, yerelMs: 10, kapanisAni, olum }, ++no)
-          if (!isDeepStrictEqual(r.veri, o.son) || r.dalUclari.length > 0 || r.araSayisi > 1) sonuclar.push(`${o.ad} · ${olum ? 'kesildi' : 'kapandı'} · ${kapanisAni} ms → ${JSON.stringify(r)}`)
+          if (!dogruMu(o, r)) sonuclar.push(`${o.ad} · ${olum ? 'kesildi' : 'kapandı'} · ${kapanisAni} ms → ${JSON.stringify(r)}`)
         }
       }
     }
     expect(sonuclar).toEqual([])
   }, 300_000)
+
+  it('MIM-53 · Bitti: kapanış geçmiş yazmasının her aşamasına denk getiriliyor (geçmiş yanıtı geç; tek ve art arda değişiklik; program kesiliyor ya da kapanıyor) → her değişiklik geçmişte tam bir kez', async () => {
+    const sonuclar: string[] = []
+    let no = 100
+    // Veri kaydının yanıtı hızlı (10 ms); geçmiş ve özet işleri yavaş (40 ms) ve yanıtları geç: kapanış anı veri
+    // kaydından sonra geçmişin birleştirme okuması, hazırlanması, ağa ulaşması ve yanıtı ile özet işlerine denk gelir.
+    for (const o of [ORNEKLER[3], ORNEKLER[0]]) {
+      for (const olum of [true, false]) {
+        for (const kapanisAni of [20, 35, 50, 70, 95, 125, 160]) {
+          const r = await dene({ ...o, yanitMs: 10, gecmisMs: 40, gecmisYanitGec: true, yerelMs: 5, kapanisAni, olum }, ++no)
+          if (!dogruMu(o, r)) sonuclar.push(`${o.ad} · ${olum ? 'kesildi' : 'kapandı'} · ${kapanisAni} ms → ${JSON.stringify(r)}`)
+        }
+      }
+    }
+    expect(sonuclar).toEqual([])
+  }, 300_000)
+
+  it('MIM-53 · Bitti: kapanış başladıktan sonra ekranda değişiklik yapılamıyor (yeni değişiklik alınmıyor, "Kaydediliyor…")', async () => {
+    const ag = join(tmp, 'ag')
+    mkdirSync(ag)
+    await klasorYapisiniKur(ag)
+    const ortam: VeriOrtami = { agYolu: ag, yerelKok: join(tmp, 'yerel') }
+    await yeniProje(ortam)
+    const izleyici = new ProgramDurumuIzleyici(ortam, 'hazır')
+    const oto = new OtomatikKayit({ ...izlenenKayit(ortam, izleyici), gecikme: 10_000 })
+    const p = (await veriIsleyicileri(ortam).projeOku!('P-0001')) as { bolumler: Record<string, { esas: { ad: string; veri: unknown } }> } // ekran projeyi okudu
+    const e = p.bolumler.tedarik.esas
+    expect(oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: e.veri, veri: { a: 'A1' } })).toEqual({ durum: 'alındı' })
+    expect(izleyici.durum().kaydediliyor).toBe(false)
+    const kapanis = kapanistaKaydet(Promise.resolve({ okuyucu: null, izleyici, otomatik: oto } satisfies Kurulum), ortam.yerelKok)
+    await bekle(0)
+    expect(izleyici.durum().kaydediliyor).toBe(true) // ekran düzenlemeye kapandı
+    expect(oto.degisiklik({ kimlik: 'P-0001', bolum: 'tedarik', dayanak: e.ad, onceki: { a: 'A1' }, veri: { a: 'A2' } })).toEqual({ durum: 'geçersiz istek', hata: 'KAPANIS' })
+    await kapanis
+    const b = (await bekleyenleriListele(join(ortam.yerelKok, 'bekleyen'))).bekleyenler
+    expect(b.map((x) => x.kayit.veri)).toEqual([{ a: 'A1' }]) // kapanıştan önceki değişiklik saklandı, sonraki alınmadı
+  })
 })

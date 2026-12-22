@@ -21,11 +21,13 @@ export interface Kurulum {
 }
 
 // F2-24: Program kapanırken bekleyen değişiklikler bekleyen\ klasörüne, sonra bellekteki kayıtlar da klasöre yazılır.
-// En fazla KAPANIS_SURESI_MS beklenir (ör. bağlantı ayarı hiç hazırlanamadıysa kapanış takılmaz).
+// En fazla KAPANIS_SURESI_MS beklenir (ör. bağlantı ayarı hiç hazırlanamadıysa kapanış takılmaz). Kapanış başlayınca
+// ekran düzenlemeye kapanır ve "Kaydediliyor…" gösterilir; yeni değişiklik alınmaz (MIM-53).
 export const KAPANIS_SURESI_MS = 15_000
 export async function kapanistaKaydet(kurulum: Promise<Kurulum>, yerelKok: string, sure = KAPANIS_SURESI_MS): Promise<void> {
   const is = (async () => {
-    const { otomatik } = await kurulum
+    const { otomatik, izleyici } = await kurulum
+    izleyici.kapanisBasladi()
     await otomatik?.kapat()
     await bellektekileriKlasoreYaz(join(yerelKok, 'bekleyen'))
   })()

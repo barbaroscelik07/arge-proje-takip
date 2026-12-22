@@ -38,6 +38,7 @@ export interface ProgramDurumu {
   guncellemeGerekiyor: boolean // daha yeni şemalı veri görüldü (F1-13)
   bozukDosyaOlanProjeler: string[] // F1-16: açılan projelerde bozuk dosya var
   bekleyenProjeler: string[] // F2-24: ağa yazılamayıp bekleyen kaydı olan projeler ("kaydedilmeyi bekliyor")
+  kaydediliyor: boolean // F2-24 (MIM-53): program kapanıyor; ekran düzenlemeye kapalı, "Kaydediliyor…"
 }
 
 // F2-22: Projeler listesinin (genel bakış) bir satırı: projenin özeti (F2-20).

@@ -118,7 +118,8 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
     }
     const b = (await bekleyenleriListele(bekleyen)).bekleyenler
     expect(b.filter((x) => x.kayit.bolum === 'tedarik').map((x) => (x.kayit.veri as { a: string }).a)).toEqual(['A1', 'A2', 'A3'])
-    expect(b.filter((x) => x.kayit.bolum === 'gecmis_2026')).toHaveLength(3) // geçmiş de bekliyor
+    expect(b.flatMap((x) => x.ekler ?? []).filter((x) => x.kayit.bolum === 'gecmis_2026')).toHaveLength(3) // geçmiş de bekliyor (veri kaydıyla aynı birimde; MIM-53)
+    expect(b.every((x) => x.kayit.bolum === 'tedarik' && x.ekler?.length === 1)).toBe(true)
     expect(izleyici.durum().bekleyenProjeler).toEqual(['P-0001']) // "kaydedilmeyi bekliyor"
     agGeldi()
     await izleyici.denetle() // bekleyenler gönderildi
@@ -146,7 +147,7 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
     expect(await oto.kapat()).toBe(0)
     const b = (await bekleyenleriListele(bekleyen)).bekleyenler
     expect(b.filter((x) => x.kayit.bolum === 'tedarik').map((x) => x.kayit)).toMatchObject([{ n: 3, dayanak: [esas], veri: { a: 'A1' } }])
-    expect(b.filter((x) => x.kayit.bolum === 'gecmis_2026')).toHaveLength(1)
+    expect(b.flatMap((x) => x.ekler ?? []).filter((x) => x.kayit.bolum === 'gecmis_2026')).toHaveLength(1)
     // Program yeniden açıldı: bekleyen kayıt gönderiliyor
     sonKayitlariUnut()
     await new ProgramDurumuIzleyici(ortam, 'hazır').denetle()
@@ -341,13 +342,13 @@ describe('otomatik kayıt (F2-24; geçici klasör)', () => {
     expect(await oto.kapat()).toBe(0) // program kapandı
     const b = (await bekleyenleriListele(bekleyen)).bekleyenler
     expect(b.filter((x) => x.kayit.bolum === 'tedarik').map((x) => x.kayit.veri)).toEqual([{ a: 'A1', b: 'B0', c: 'C0' }])
-    expect(b.filter((x) => x.kayit.bolum === 'gecmis_2026')).toHaveLength(1)
+    expect(b.flatMap((x) => x.ekler ?? []).filter((x) => x.kayit.bolum === 'gecmis_2026')).toHaveLength(1)
     // Program yeniden açıldı; bakım sürüyor: denetim hiçbir şey göndermiyor
     sonKayitlariUnut()
     await izleyici.denetle()
     await izleyici.denetle()
     expect(agDosyalari()).toEqual(once)
-    expect((await bekleyenleriListele(bekleyen)).bekleyenler).toHaveLength(2)
+    expect((await bekleyenleriListele(bekleyen)).bekleyenler.flatMap((x) => [x.kayit.bolum, ...(x.ekler ?? []).map((e) => e.kayit.bolum)])).toEqual(['tedarik', 'gecmis_2026']) // veri ve geçmişi tek birimde bekliyor (MIM-53)
     // Bakım kapandı: gönderiliyor
     await kayitYaz(sistem, { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n: 2, dayanak: [bakim], tarih: '2026-12-22T11:00:00.000Z', veri: { acik: false }, degisenAlanlar: [] })
     await izleyici.denetle()

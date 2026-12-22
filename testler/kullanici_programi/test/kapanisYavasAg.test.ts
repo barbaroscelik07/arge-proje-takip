@@ -75,7 +75,7 @@ describe('kapanış, ağ yavaş yanıt verirken (DEN-110 (3))', () => {
     expect(Date.now() - t0).toBeLessThan(KAPANIS_MS)
     const b = (await bekleyenleriListele(join(ortam.yerelKok, 'bekleyen'))).bekleyenler
     expect(b.filter((x) => x.kayit.bolum === 'tedarik').map((x) => x.kayit)).toMatchObject([{ dayanak: [e.ad], veri: { a: 'A1' } }])
-    expect(b.filter((x) => x.kayit.bolum === 'gecmis_2026').map((x) => (x.kayit.veri as { girisler: { alan: string; onceki: unknown; yeni: unknown }[] }).girisler.at(-1))).toMatchObject([{ alan: 'a', onceki: 'A0', yeni: 'A1' }])
+    expect(b.flatMap((x) => x.ekler ?? []).filter((x) => x.kayit.bolum === 'gecmis_2026').map((x) => (x.kayit.veri as { girisler: { alan: string; onceki: unknown; yeni: unknown }[] }).girisler.at(-1))).toMatchObject([{ alan: 'a', onceki: 'A0', yeni: 'A1' }])
   })
 
   // Kapanışta sıra (MIM-50 (2)): ağda A1 kaydı sürerken A2 yazılıp program kapanınca A2 kalıyor.

@@ -42,6 +42,9 @@ import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 //   ve ayrı listede döner (F1-16).
 // F2-24: Program kapanırken bellekteki değişiklik ve bekleyen bir veri kaydının geçmiş kaydı ağa yazılmayı denemeden
 // bekletilir (kaydiBeklet). Bekleyen geçmiş kayıtlarındaki kayıt adları gönderimde ağdaki adlara çevrilir.
+// F2-24 (MIM-53): Bekleyen birim: bir bekleyen dosyası ana kaydın yanında ek kayıtlar (ör. aynı değişikliğin geçmiş
+// kaydı) taşıyabilir. Birim tek dosyadır: kayıtları birlikte bekler (biri yazılıp öteki yarıda kalamaz), birlikte ve
+// sırayla gönderilir; dosya ancak hepsi ağa geçince silinir. Eklerin adları da bekleyen ad sayılır.
 // F2-24 (MIM-52): Kaydın adı önceden verilebilir (ad): ağa önce bu adla yazılır, bekletilirse bekleyen adı da budur;
 // gönderim de önce bekleyen adını dener. Ağa yazılmakta olan bir kaydın birebir aynısı (ad, içerik, tarih) bekletilirse
 // gönderim onu ağda bulur ve ikinci kez yazmaz (içerik aynıysa var olan ad kullanılır); ikinci dal oluşmaz.
@@ -52,6 +55,13 @@ export interface BekleyenKayit {
   ad: string // bekletilen kaydın adı: ağa yazılamadan önce verilen ad; sonraki kayıtlar bunu dayanak olarak kullanabilir
   kayit: Kayit
   eklendi: string // ISO 8601
+  ekler?: EkKayit[] // F2-24 (MIM-53): aynı birimdeki ek kayıtlar (ör. bu değişikliğin geçmiş kaydı); aynı hedefe
+}
+
+// F2-24 (MIM-53): Bekleyen birimin ek kaydı. Birim tek dosyadır: ana kayıt ve ekleri birlikte bekler, birlikte gönderilir.
+export interface EkKayit {
+  ad: string
+  kayit: Kayit
 }
 
 // Ağa geçmiş bir bekleyen kaydın eski adı → ağdaki adı.
@@ -74,6 +84,10 @@ export interface BekleyenAyarlari extends KayitYazmaAyarlari {
   // F2-24 (MIM-52): Kaydın önceden seçilmiş adı. Ağa önce bu adla yazılır (doluysa yeni bir adla); bekletilirse bekleyen
   // adı da budur. Böylece ağa yazılmakta olan kaydın kapanışta bekletilen kopyası ağdakiyle aynı ad ve içeriği taşır.
   ad?: string
+  // F2-24 (MIM-53): Kayıt bekletilirse aynı birime (aynı dosyaya) konacak ek kayıtlar (ör. geçmiş kaydı). kaydiBeklet'te
+  // ekler, kayitYazVeyaBeklet'te bekletmeEkleri (yalnızca bekletilirken çağrılır) verilir.
+  ekler?: EkKayit[]
+  bekletmeEkleri?: () => Promise<EkKayit[]>
 }
 
 // F2-23a: Bu süreden yeni 0 baytlık dosyalar temizlikte silinmez (başka bir program o an yazıyor olabilir).
@@ -181,10 +195,14 @@ export async function bosBekleyenDosyalariniSil(bekleyenKlasoru: string, simdi: 
   return silinenler
 }
 
+const ekGecerliMi = (e: unknown): e is EkKayit =>
+  typeof e === 'object' && e !== null && typeof (e as EkKayit).ad === 'string' && kayitBicimHatasi((e as EkKayit).kayit) === null
+
 function bekleyenGecerliMi(v: unknown): v is Omit<BekleyenKayit, 'dosya'> {
   if (typeof v !== 'object' || v === null) return false
   const b = v as Record<string, unknown>
   if (typeof b.hedef !== 'string' || typeof b.ad !== 'string' || typeof b.eklendi !== 'string') return false
+  if (b.ekler !== undefined && (!Array.isArray(b.ekler) || !b.ekler.every(ekGecerliMi))) return false
   try {
     hedefParcalari(b.hedef)
   } catch {
@@ -200,7 +218,7 @@ export async function bekleyenleriListele(bekleyenKlasoru: string): Promise<{ be
   for (const dosya of (await klasorAdlari(bekleyenKlasoru)).filter((a) => BEKLEYEN_KALIBI.test(a)).sort()) {
     try {
       const v: unknown = JSON.parse(await readFile(join(bekleyenKlasoru, dosya), 'utf8'))
-      if (bekleyenGecerliMi(v)) bekleyenler.push({ dosya, hedef: v.hedef, ad: v.ad, kayit: v.kayit, eklendi: v.eklendi })
+      if (bekleyenGecerliMi(v)) bekleyenler.push({ dosya, hedef: v.hedef, ad: v.ad, kayit: v.kayit, eklendi: v.eklendi, ...(v.ekler !== undefined && v.ekler.length > 0 ? { ekler: v.ekler } : {}) })
       else bozuklar.push(dosya)
     } catch {
       bozuklar.push(dosya)
@@ -215,6 +233,12 @@ export interface BellektekiKayit {
   ad: string
   kayit: Kayit
   eklendi: string // ISO 8601; klasöre yazılınca dosya adının tarihi bu olur (eklenme sırası korunur)
+  ekler?: EkKayit[] // F2-24 (MIM-53): aynı birimin ek kayıtları
+}
+
+// F2-24 (MIM-53): Bir bekleyen birimin bütün kayıtları (ana kayıt ve ekleri), sırayla.
+export function birimKayitlari(b: { ad: string; kayit: Kayit; ekler?: EkKayit[] }): EkKayit[] {
+  return [{ ad: b.ad, kayit: b.kayit }, ...(b.ekler ?? [])]
 }
 
 const bellek = new Map<string, BellektekiKayit[]>() // bekleyen klasörü → bellekteki kayıtlar (eklenme sırasıyla)
@@ -273,9 +297,11 @@ function bellektekileriYaz(bekleyenKlasoru: string, ayar: BekleyenAyarlari): Pro
 // Kaydı bekletir. Kayıt önce bellekteki listenin sonuna eklenir (klasöre yazılana kadar bellekte görünür), sonra liste
 // eklenme sırasıyla klasöre yazılır. Kayıt klasöre yazıldıysa "bekliyor", yazılamadıysa (ya da önündeki bir kayıt
 // yazılamadığı için sırası gelmediyse) "bellekte" döner.
-function beklet(bekleyenKlasoru: string, hedef: string, kayit: Kayit, ayar: BekleyenAyarlari, hata: string): Promise<KayitYazmaSonucu> {
+async function beklet(bekleyenKlasoru: string, hedef: string, kayit: Kayit, ayar: BekleyenAyarlari, hata: string): Promise<KayitYazmaSonucu> {
   const verilen = ayar.ad !== undefined && adlaEkUret(ayar.ad, kayit) !== undefined ? ayar.ad : undefined
-  const b: BellektekiKayit = { hedef, ad: verilen ?? kayitAdiUret(kayit.bolum, kayit.n), kayit, eklendi: (ayar.tarih ?? new Date()).toISOString() }
+  const ekler = [...(ayar.ekler ?? []), ...((await ayar.bekletmeEkleri?.()) ?? [])]
+  for (const e of ekler) kayitMetni(e.kayit) // biçim geçersizse hata verir; birim bekletilmez
+  const b: BellektekiKayit = { hedef, ad: verilen ?? kayitAdiUret(kayit.bolum, kayit.n), kayit, eklendi: (ayar.tarih ?? new Date()).toISOString(), ...(ekler.length > 0 ? { ekler } : {}) }
   const k = resolve(bekleyenKlasoru)
   return bellekIsi(k, async (): Promise<KayitYazmaSonucu> => {
     let liste = bellek.get(k)
@@ -335,14 +361,14 @@ export async function kayitYazVeyaBeklet(kok: string, hedef: string, kayit: Kayi
   let bekleyenAdlar: Set<string>
   let eslesmeler: Map<string, string>
   try {
-    bekleyenAdlar = new Set((await bekleyenleriListele(bekleyenKlasoru)).bekleyenler.map((b) => anahtar(b.hedef, b.ad)))
+    bekleyenAdlar = new Set((await bekleyenleriListele(bekleyenKlasoru)).bekleyenler.flatMap((b) => birimKayitlari(b).map((x) => anahtar(b.hedef, x.ad))))
     eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru)
   } catch (e) {
     const kod = hataKodu(e)
     if (kod === undefined) throw e
     return beklet(bekleyenKlasoru, hedef, kayit, ayar, kod)
   }
-  for (const b of bellektekiler) bekleyenAdlar.add(anahtar(b.hedef, b.ad))
+  for (const b of bellektekiler) for (const x of birimKayitlari(b)) bekleyenAdlar.add(anahtar(b.hedef, x.ad))
   const c = dayanakCevir(hedef, kayit.dayanak, eslesmeler, bekleyenAdlar)
   const yazilacak: Kayit = { ...kayit, dayanak: c.dayanak }
   if (c.bekliyor) return beklet(bekleyenKlasoru, hedef, yazilacak, ayar, 'DAYANAK_BEKLIYOR')
@@ -446,7 +472,7 @@ async function gonder(kok: string, bekleyenKlasoru: string, ayar: BekleyenAyarla
       return { ...sonuc, bakimBilinmiyor: d.hata }
     }
   }
-  const kalanAdlar = new Set(bekleyenler.map((b) => anahtar(b.hedef, b.ad)))
+  const kalanAdlar = new Set(bekleyenler.flatMap((b) => birimKayitlari(b).map((x) => anahtar(b.hedef, x.ad))))
   const hataliHedefler = new Map<string, string>() // bu gönderimde ağ hatası alınan hedef → hata kodu
   for (const b of bekleyenler) {
     const hedefHatasi = hataliHedefler.get(b.hedef)
@@ -454,52 +480,66 @@ async function gonder(kok: string, bekleyenKlasoru: string, ayar: BekleyenAyarla
       sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: hedefHatasi })
       continue
     }
-    const kalanlarBaskasi = new Set([...kalanAdlar].filter((a) => a !== anahtar(b.hedef, b.ad)))
-    const c = dayanakCevir(b.hedef, b.kayit.dayanak, eslesmeler, kalanlarBaskasi)
-    if (c.bekliyor) {
-      sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: 'dayanağı hâlâ bekliyor' })
-      continue
-    }
-    const kayit: Kayit = gecmisAdlariniCevir(b.hedef, { ...b.kayit, dayanak: c.dayanak }, eslesmeler)
-    const klasor = join(kok, ...hedefParcalari(b.hedef))
-    let agAdi: string
-    let zatenVardi: boolean
-    try {
-      const s = await bolumuOku(klasor, kayit.bolum)
-      const guncelleme = semaDenetimi(s, ayar.programSemasi)
-      if (guncelleme !== null) {
-        sonuc.guncellemeGerekiyor.push(guncelleme)
-        sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: 'güncelleme gerekiyor' })
-        continue
+    // F2-24 (MIM-53): Birimin kayıtları (ana kayıt ve ekleri) sırayla gönderilir; dosya ancak hepsi ağa geçince silinir.
+    // Arada kesilirse sonraki gönderim ağa geçmiş olanları ağda bulur (içerik aynı) ve ikinci kez yazmaz.
+    const birim = birimKayitlari(b)
+    const gonderilenler: { x: EkKayit; agAdi: string; zatenVardi: boolean; klasor: string; bolum: string }[] = []
+    let durdu = false
+    for (const x of birim) {
+      const kalanlarBaskasi = new Set([...kalanAdlar].filter((a) => a !== anahtar(b.hedef, x.ad)))
+      const c = dayanakCevir(b.hedef, x.kayit.dayanak, eslesmeler, kalanlarBaskasi)
+      if (c.bekliyor) {
+        sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: 'dayanağı hâlâ bekliyor' })
+        durdu = true
+        break
       }
-      const varOlan = [...s.kayitlar.values()].find((o) => isDeepStrictEqual(o.kayit, kayit))
-      agAdi = varOlan?.ad ?? (await kayitYaz(klasor, kayit, { ...ayar, ekUret: adlaEkUret(b.ad, kayit) ?? ayar.ekUret })) // önce bekleyen adıyla (MIM-52)
-      zatenVardi = varOlan !== undefined
-    } catch (e) {
-      const kod = hataKodu(e)
-      if (kod === undefined) throw e
-      hataliHedefler.set(b.hedef, kod) // bu projenin sonraki kayıtları bekler; öteki projeler gönderilir
-      sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: kod })
-      continue
+      const kayit: Kayit = gecmisAdlariniCevir(b.hedef, { ...x.kayit, dayanak: c.dayanak }, eslesmeler)
+      const klasor = join(kok, ...hedefParcalari(b.hedef))
+      let agAdi: string
+      let zatenVardi: boolean
+      try {
+        const s = await bolumuOku(klasor, kayit.bolum)
+        const guncelleme = semaDenetimi(s, ayar.programSemasi)
+        if (guncelleme !== null) {
+          sonuc.guncellemeGerekiyor.push(guncelleme)
+          sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: 'güncelleme gerekiyor' })
+          durdu = true
+          break
+        }
+        const varOlan = [...s.kayitlar.values()].find((o) => isDeepStrictEqual(o.kayit, kayit))
+        agAdi = varOlan?.ad ?? (await kayitYaz(klasor, kayit, { ...ayar, ekUret: adlaEkUret(x.ad, kayit) ?? ayar.ekUret })) // önce bekleyen adıyla (MIM-52)
+        zatenVardi = varOlan !== undefined
+      } catch (e) {
+        const kod = hataKodu(e)
+        if (kod === undefined) throw e
+        hataliHedefler.set(b.hedef, kod) // bu projenin sonraki kayıtları bekler; öteki projeler gönderilir
+        sonuc.bekleyenler.push({ bekleyenAd: b.ad, hedef: b.hedef, neden: kod })
+        durdu = true
+        break
+      }
+      // Ağa yazıldı. Önce kalıcı eşleşme yazılır, sonra (birimin hepsi geçince) bekleyen dosyası silinir: arada kapanırsa
+      // sonraki gönderim aynı kaydı ağda bulur (zatenVardi) ve eşleşmeyi yeniden yazar.
+      eslesmeler.set(anahtar(b.hedef, x.ad), agAdi)
+      kalanAdlar.delete(anahtar(b.hedef, x.ad))
+      await eslesmeYaz(bekleyenKlasoru, { hedef: b.hedef, bekleyenAd: x.ad, agAdi }, ayar)
+      gonderilenler.push({ x, agAdi, zatenVardi, klasor, bolum: kayit.bolum })
     }
-    // Ağa yazıldı. Önce kalıcı eşleşme yazılır, sonra bekleyen dosyası silinir: arada kapanırsa sonraki gönderim aynı
-    // kaydı ağda bulur (zatenVardi) ve eşleşmeyi yeniden yazar.
-    eslesmeler.set(anahtar(b.hedef, b.ad), agAdi)
-    kalanAdlar.delete(anahtar(b.hedef, b.ad))
-    await eslesmeYaz(bekleyenKlasoru, { hedef: b.hedef, bekleyenAd: b.ad, agAdi }, ayar)
+    if (durdu) continue
     let yereldenSilindi = true
     try {
       await rm(join(bekleyenKlasoru, b.dosya), { force: true })
     } catch {
       yereldenSilindi = false
     }
-    let cakismaVar: boolean | null = null
-    try {
-      cakismaVar = cakismalariBul(await bolumuOku(klasor, kayit.bolum)).dalUclari.length > 0
-    } catch {
-      // bilinmiyor: sonraki okumada görülür
+    for (const g of gonderilenler) {
+      let cakismaVar: boolean | null = null
+      try {
+        cakismaVar = cakismalariBul(await bolumuOku(g.klasor, g.bolum)).dalUclari.length > 0
+      } catch {
+        // bilinmiyor: sonraki okumada görülür
+      }
+      sonuc.gonderilenler.push({ bekleyenAd: g.x.ad, agAdi: g.agAdi, hedef: b.hedef, cakismaVar, zatenVardi: g.zatenVardi, yereldenSilindi })
     }
-    sonuc.gonderilenler.push({ bekleyenAd: b.ad, agAdi, hedef: b.hedef, cakismaVar, zatenVardi, yereldenSilindi })
   }
   return sonuc
 }
