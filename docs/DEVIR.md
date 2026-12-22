@@ -78,6 +78,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 22.12.2026; DEN-93 → MIM-36) Aynı tabloya aynı anda eklenen farklı satırlar (ve alanlar) sıra listesi yüzünden "aynı alan" sayılıp soru soruluyor. Baş tasarımcıya kural soruldu; önerilen çözüm F2-P6'dan sonra tek adımlık kritik paket (F2-P6a, KP). Cevap ve Barbaros onayı gelmeden F2-P12 ve sonrası verilmez (yol haritası plan içi kapı).
+
 - (Denetleme, 22.12.2026; DEN-93) İki kişi aynı tabloya aynı anda birer satır (ya da aynı bölüme birer alan) eklerse program kendiliğinden birleştirmiyor, sıra listesi için kullanıcıya soru soruyor; satırların ikisi de korunuyor (PR #72 denetiminde denendi). Farklı satırların kendiliğinden birleşip birleşmeyeceği ve hangi adımda yapılacağı Mimar'a soruldu. Satır ekleme adımlarından (F2-35, F2-37, F2-38) önce cevaplanmalı.
 
 
