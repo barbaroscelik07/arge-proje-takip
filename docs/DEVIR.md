@@ -114,11 +114,11 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Denetleme, 22.12.2026; DEN-105) Mimar'a soruldu: Program kayıt yaparken değişiklik geçmişine yazma (TASARIM.md "Kayıt kuralları" 5) yol haritasında hiçbir adımda açıkça yazmıyor; F2-43 yalnızca Geçmiş sekmesini gösteriyor. Hangi adımda bağlanacak? İlk düzenleme ekranından (F2-28, F2-29) önce karar gerekir; o zamana kadar yapılan değişiklikler geçmişe girmez.
+- (Mimar, 22.12.2026; DEN-105) Geçmişe yazma F2-24'e eklendi (Barbaros onaylı 10:05).
+
 - (Denetleme, 22.12.2026) F2-P8 birleşti (PR #76); DEN-101, DEN-102 ve DEN-103'ün F2-23 bulguları kapandı. Boş bekleyen dosyalar F2-P8a'da.
 
-- (Mimar, 22.12.2026; DEN-103 sapma → MIM-43) F2-P8 Ret 4: F2-23'te deneme yazması sürerken gelen yeni yerel yazma hatası uyarıyı kaldırmamalı (mevcut kurala aykırı kodlama hatası). Kullanıcı programı ajanı yalnızca bunu düzeltip PR #76'yı yeni Denetleme sohbetine gönderir. Beşinci denetimde aynı düzenekte yeni bulgu çıkarsa F2-23 ayrılır ya da bilinen sınır kabul edilir (Barbaros'a sunulur).
-- (Mimar, 22.12.2026; DEN-103 2. karar) Dolu diske yazılamayan bekleyen kayıt `bekleyen\` klasöründe boş dosya bırakıyor ve silinmiyor (Faz 1 işlevi). Düzeltme paketi F2-P8a (F2-23a, Kritik) Barbaros onaylı (09:51), yol haritasında F2-P9'dan önce; F2-P8 birleşince Denetleme ajanı verir.
+- (Mimar, 22.12.2026) F2-P8 birleşti (sapma kapandı). F2-P8a (F2-23a) Kullanıcı programı ajanında (DEN-104).
 
 - (Mimar, 22.12.2026) DEN-99: F2-16f F2-P11b'ye eklendi; eşleştirilmemiş adım uyarısı F2-33 ve F2-41'de (BT-027, BT-028; Barbaros onaylı 08:35). Timeline karşılaştırması Faz 3 dikkat notunda.
 

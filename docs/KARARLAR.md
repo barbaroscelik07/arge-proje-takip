@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 10:05 (Barbaros; Mimar uyguladı)
+
+- F2-P8 beşinci denetimde birleşti; DEN-101 – DEN-103 sapması kapandı.
+- Geçmişe yazma (DEN-105): Planda eksikti. F2-24'e eklendi: her kayıtta değişen alanların önceki ve yeni değeri tarihiyle `gecmis_<yıl>` bölümüne yazılır, kişi ya da bilgisayar kimliği yazılmaz; kayıt beklerse geçmiş kaydı da bekler. F2-24'ün metni ve Bitti koşulu genişletildi; Barbaros onayladı.
+
 ## 22.12.2026 10:02 (Kullanıcı programı ajanının önerisi, PR #76; Denetleme ajanı ekledi)
 
 - Arayüz ile ana süreç arasındaki kanallar `KOPRU_KANALLARI` (istek–yanıt) ve `OLAY_KANALLARI` (ana süreçten bildirim) listelerindedir.
