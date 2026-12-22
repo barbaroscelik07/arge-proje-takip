@@ -2,6 +2,18 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 17:36 (Kullanıcı programı ajanının önerisi, PR #79; Denetleme ajanı ekledi)
+
+- Otomatik kayıt ana süreçte: 2 sn bekleme, kayıt saklanamazsa 15 sn sonra yeniden deneme, kapanışta bekletme (en fazla 15 sn).
+- Bekleyen geçmiş kaydı veri kaydından sonra aynı kuyrukta bekler; gönderimde girişlerdeki kayıt adı ağdaki adla değiştirilir.
+- Bu bilgisayarın yazdığı kayıt adları `yerel_kopya\yazilan_kayitlar\<proje>\` altında boş dosyalar olarak tutulur.
+- Otomatik kayıt değişikliği "önceki → yeni" farkı olarak alır ve programın son kaydının üstüne uygular. Kapanışta değişiklikler sırayla, her biri bir öncekinin üstüne ayrı kayıt olarak bekletilir. Süren kayıt saklandıysa onun üstüne; saklanmadıysa önce o bekletilir. Kaydın adı yazmadan önce seçilir; ağa yazılmakta olan kaydın kapanışta bekletilen kopyası birebir aynısıdır (ad, içerik, tarih), gönderim onu ağda bulursa ikinci kez yazmaz.
+- Bekleyen birim: bir bekleyen dosyası ana kaydın yanında ekler taşır (veri kaydı ve geçmiş kaydı); birlikte bekler, birlikte gönderilir, dosya hepsi ağa geçince silinir.
+- Program durumunda `kaydediliyor`: kapanış başlayınca true; ekran düzenlemeye kapanır, "Kaydediliyor…" görünür, yeni değişiklik alınmaz.
+- Merkezi yazma işlevi (`merkeziYaz`): veri kaydı yazan bütün yollar bu işlevden geçer; yazma kuralları yalnızca burada uygulanır. Kapanış: dur (tek işaret, `yazmaIsi` kapısı), bekle (süren işler, en fazla 15 sn), bir kez yaz (kalanlar sırayla `bekleyen\` klasörüne; yazılacaklar adımın başında bir kez belirlenir). Pencerenin çarpısı ve programın kapatılması aynı kapanıştan geçer (`kapanisDenetimi`).
+- Bölümün bu bilgisayarda bekleyen kaydı varken o bölüm için çakışma sorusu sorulmaz ve birleştirme yapılmaz; gönderimden sonra sorulur.
+- Proje açılınca otomatik birleştirme yapılır; soru yalnızca aynı alan farklıysa sorulur. Taraf alan başına belirlenir; değeri yazan kayıt, dayanaklarından (birleştirme kaydının iki dayanağı da) hiçbiri aynı değeri taşımayan kayıttır. Taraf belirsizse esas solda, "Değer 1" olarak gösterilir.
+
 ## 22.12.2026 17:18 (Barbaros; Mimar uyguladı)
 
 - Süreç değerlendirmesi (Barbaros: bugün F2-P8, F2-P8a ve F2-P9'da çok sayıda ret ve uzun bekleme). Mimar'ın iki hatası kabul edildi: F2-24 tek ve küçük bir adım olarak planlandı ve davranış kuralları önceden yazılmadı; sapma düzeltmelerinde kurala aykırı olarak her seferinde yeni Denetleme sohbeti istendi.
