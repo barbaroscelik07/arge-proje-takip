@@ -78,7 +78,7 @@ describe('etkin madde ve tedarik veri yapıları (F2-15)', () => {
     ])
     const l001 = liste[0].menseiListesi[0].satirListesi[0]
     expect(l001).toMatchObject({ durum: { metin: 'Temin edildi', elle: true }, skt: '2029-06', d50: 14.8, kalite_degerlendirmesi: 'Uygun' })
-    expect(liste[0].menseiListesi[1].satirListesi[1]).toMatchObject({ lot: null, durum: { metin: 'Sipariş edilecek', elle: false }, tahmini_gelis: '2027-01-15' })
+    expect(liste[0].menseiListesi[1].satirListesi[1]).toMatchObject({ lot: null, durum: { metin: 'Sipariş edildi', elle: false }, tahmini_gelis: '2027-01-15' }) // F2-16: sipariş tarihi var
     // Toplam gelen miktar satırlardan: 5 + 10 = 15 kg; 3 kg (bekleyen sipariş sayılmıyor); 1,5 kg
     expect(liste[0].menseiListesi.map((m) => m.toplamGelen)).toEqual([[{ sayi: 15, birim: 'kg' }], [{ sayi: 3, birim: 'kg' }]])
     expect(liste[1].menseiListesi[0].toplamGelen).toEqual([{ sayi: 1.5, birim: 'kg' }])

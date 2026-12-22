@@ -190,10 +190,36 @@ function sutunlariDenetle(degerler: Record<string, unknown>, sutunlar: SiparisSu
   for (const k of Object.keys(degerler)) if (!bilinen.has(k)) throw new Error(`Bilinmeyen sütun: ${k}`)
 }
 
-// Elle girilen durum metni (boş değilse elle: true); verilmemişse ilk durum.
-function durumDegeri(durum: unknown): SiparisDurumu {
-  if (typeof durum === 'string' && durum.trim() !== '') return { metin: durum.trim(), elle: true }
+// ---- Sipariş durumu kuralı (F2-16; Etkin Madde ve Tedarik için tek işlev) ----
+// TASARIM.md "Sipariş durumu": Sipariş tarihi girilince durum kendiliğinden "Sipariş edildi", geliş tarihi girilince
+// "Temin edildi" olur. Kullanıcı durumu elle değiştirebilir; elle seçilen ya da yazılan durum kendiliğinden ezilmez.
+// Kendiliğinden gelen durum (elle: false) her değişiklikte tarihlerden yeniden bulunur: geliş tarihi varsa "Temin
+// edildi", yoksa sipariş tarihi varsa "Sipariş edildi", ikisi de yoksa "Sipariş edilecek". Durum boş bırakılırsa elle
+// girilmiş durum kalkar ve durum yeniden tarihlerden bulunur.
+
+export interface SiparisTarihleri {
+  durum: SiparisDurumu
+  siparis_tarihi: string | null
+  gelis_tarihi: string | null
+}
+
+const dolu = (v: unknown): boolean => typeof v === 'string' && v.trim() !== ''
+
+function kendiligindenDurum(s: Pick<SiparisTarihleri, 'siparis_tarihi' | 'gelis_tarihi'>): SiparisDurumu {
+  if (dolu(s.gelis_tarihi)) return { metin: 'Temin edildi', elle: false }
+  if (dolu(s.siparis_tarihi)) return { metin: 'Sipariş edildi', elle: false }
   return { ...ILK_SIPARIS_DURUMU }
+}
+
+// Satıra değişiklikleri uygular ve durumu kurala göre belirler. "durum" metin olarak verilirse elle girilmiş sayılır
+// (listedeki dört durumdan biri ya da serbest metin); null ya da boş metin elle girilmiş durumu kaldırır. Girdiyi
+// değiştirmez.
+export function siparisDurumuKurali<T extends SiparisTarihleri>(satir: T, degisiklikler: Partial<Omit<T, 'durum'>> & { durum?: string | null } = {}): T {
+  const { durum, ...oteki } = degisiklikler
+  const yeni = { ...structuredClone(satir), ...structuredClone(oteki) } as T
+  if (durum !== undefined) yeni.durum = dolu(durum) ? { metin: (durum as string).trim(), elle: true } : kendiligindenDurum(yeni)
+  else if (satir.durum?.elle !== true) yeni.durum = kendiligindenDurum(yeni)
+  return yeni
 }
 
 // ---- Etkin madde işlevleri ----
@@ -246,21 +272,41 @@ export function lotSatiriEkle(
   const m = v.etkinMaddeler[etkinMadde]?.menseiler[mensei]
   if (m === undefined) throw new Error('Menşei bulunamadı')
   const kimlik = yeniKimlik(m.satirlar)
-  m.satirlar[kimlik] = {
-    lot: degerler.lot ?? null,
-    durum: durumDegeri(degerler.durum),
-    miktar: { siparis: degerler.miktar?.siparis ?? null, gelen: degerler.miktar?.gelen ?? null },
-    siparis_tarihi: degerler.siparis_tarihi ?? null,
-    tahmini_gelis: degerler.tahmini_gelis ?? null,
-    gelis_tarihi: degerler.gelis_tarihi ?? null,
-    skt: degerler.skt ?? null,
-    d10: degerler.d10 ?? null,
-    d50: degerler.d50 ?? null,
-    d90: degerler.d90 ?? null,
-    kalite_degerlendirmesi: degerler.kalite_degerlendirmesi ?? null
+  const bos: LotSatiri = {
+    lot: null,
+    durum: { ...ILK_SIPARIS_DURUMU },
+    miktar: { siparis: null, gelen: null },
+    siparis_tarihi: null,
+    tahmini_gelis: null,
+    gelis_tarihi: null,
+    skt: null,
+    d10: null,
+    d50: null,
+    d90: null,
+    kalite_degerlendirmesi: null
   }
+  m.satirlar[kimlik] = siparisDurumuKurali(bos, { ...degerler, ...(degerler.miktar ? { miktar: { siparis: degerler.miktar.siparis ?? null, gelen: degerler.miktar.gelen ?? null } } : {}) })
   m.satirSirasi.push(kimlik)
   return { veri: v, kimlik }
+}
+
+// Sipariş/lot satırını değiştirir (sipariş durumu kuralıyla). "miktar" verilirse sipariş ve gelen miktardan verilen
+// kısım değişir.
+export function lotSatiriniDegistir(
+  veri: unknown,
+  etkinMadde: string,
+  mensei: string,
+  satir: string,
+  degisiklikler: Partial<Omit<LotSatiri, 'durum' | 'miktar'>> & { durum?: string | null; miktar?: Partial<LotSatiri['miktar']> }
+): EtkinMaddeVerisi {
+  sutunlariDenetle(degisiklikler, LOT_SUTUNLARI)
+  const v = etkinMaddeVerisi(veri)
+  const m = v.etkinMaddeler[etkinMadde]?.menseiler[mensei]
+  const eski = m?.satirlar[satir]
+  if (m === undefined || eski === undefined) throw new Error('Satır bulunamadı')
+  const { miktar, ...oteki } = degisiklikler
+  m.satirlar[satir] = siparisDurumuKurali(eski, { ...oteki, ...(miktar ? { miktar: { ...eski.miktar, ...miktar } } : {}) })
+  return v
 }
 
 // Miktarların birim birim toplamı (birimler dönüştürülmez: "kg" ile "g" ayrı toplanır). Birimler büyük/küçük harf ve
@@ -365,21 +411,33 @@ export function tedarikSatiriEkle(
   if (!tedarikKategorileri(veri).some((k) => k.kimlik === degerler.kategori)) throw new Error('Kategori bulunamadı')
   const v = tedarikVerisi(veri)
   const kimlik = yeniKimlik(v.satirlar)
-  v.satirlar[kimlik] = {
-    malzeme: degerler.malzeme ?? null,
+  const bos: TedarikSatiri = {
+    malzeme: null,
     kategori: degerler.kategori,
-    siparis_miktari: degerler.siparis_miktari ?? null,
-    gelen_miktar: degerler.gelen_miktar ?? null,
-    siparis_tarihi: degerler.siparis_tarihi ?? null,
-    tahmini_gelis: degerler.tahmini_gelis ?? null,
-    gelis_tarihi: degerler.gelis_tarihi ?? null,
-    lot: degerler.lot ?? null,
-    skt: degerler.skt ?? null,
-    durum: durumDegeri(degerler.durum),
-    aciklama: degerler.aciklama ?? null
+    siparis_miktari: null,
+    gelen_miktar: null,
+    siparis_tarihi: null,
+    tahmini_gelis: null,
+    gelis_tarihi: null,
+    lot: null,
+    skt: null,
+    durum: { ...ILK_SIPARIS_DURUMU },
+    aciklama: null
   }
+  v.satirlar[kimlik] = siparisDurumuKurali(bos, degerler)
   v.satirSirasi.push(kimlik)
   return { veri: v, kimlik }
+}
+
+// Tedarik satırını değiştirir (sipariş durumu kuralıyla). Kategori değişiyorsa kategorilerden biri olmalıdır.
+export function tedarikSatiriniDegistir(veri: unknown, satir: string, degisiklikler: Partial<Omit<TedarikSatiri, 'durum'>> & { durum?: string | null }): TedarikVerisi {
+  sutunlariDenetle(degisiklikler, TEDARIK_SUTUNLARI)
+  if (degisiklikler.kategori !== undefined && !tedarikKategorileri(veri).some((k) => k.kimlik === degisiklikler.kategori)) throw new Error('Kategori bulunamadı')
+  const v = tedarikVerisi(veri)
+  const eski = v.satirlar[satir]
+  if (eski === undefined) throw new Error('Satır bulunamadı')
+  v.satirlar[satir] = siparisDurumuKurali(eski, degisiklikler)
+  return v
 }
 
 // Tedarik sekmesinin sıralı görünümü: kategoriler ve satırlar (satırda kategorinin adıyla).
