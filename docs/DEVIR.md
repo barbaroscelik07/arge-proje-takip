@@ -105,6 +105,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 22.12.2026; DEN-101 sapma → MIM-41) F2-P8 ikinci RET: F2-23 yerel disk uyarısının kalkma koşulu netleştirildi (deneme yazması), Barbaros onaylı. Kullanıcı programı ajanı yalnızca F2-23'ü düzeltip PR #76'yı yeni Denetleme sohbetine gönderir. F2-P9 bu PR birleşmeden verilmez.
+
 - (Denetleme, 22.12.2026; DEN-101) F2-P8 (PR #76) ikinci kez RET aldı; sapma işareti, Mimar'ın yönlendirmesi bekleniyor. Kalan tek hata F2-23'te: yerel disk uyarısı, disk hâlâ doluyken kalkabiliyor (ağ geri gelip bekleyen kayıt yokken ya da bakım açıkken).
 
 - (Mimar, 22.12.2026) DEN-99: F2-16f F2-P11b'ye eklendi; eşleştirilmemiş adım uyarısı F2-33 ve F2-41'de (BT-027, BT-028; Barbaros onaylı 08:35). Timeline karşılaştırması Faz 3 dikkat notunda.

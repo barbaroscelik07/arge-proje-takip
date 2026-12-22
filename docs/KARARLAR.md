@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 22.12.2026 09:18 (Mimar, DEN-101 sapması; Barbaros onayladı)
+
+- F2-P8 ikinci RET (sapma) çözümü: Yerel disk uyarısı, uyarı açıkken her düzenli denetimde yerel klasöre yazılıp hemen silinen küçük bir deneme dosyasıyla denetlenir; yazma başarılıysa uyarı kalkar. Gönderimin hata vermeden bitmesi diskin düzeldiği anlamına gelmez. Deneme dosyası yalnızca yerel klasördedir, ağa yazılmaz. F2-23'ün metni ve Bitti koşulu buna göre genişletildi. Düzeltme yalnızca F2-23'ü kapsar; aynı PR (#76) ve aynı dalda yapılır; yeniden denetim yeni Denetleme sohbetinde. Ret sayısı 2 olarak kalır.
+
 ## 22.12.2026 08:35 (Barbaros; Mimar uyguladı)
 
 - F2-16f onaylandı ve F2-P11b'ye eklendi (DEN-99, teknik karar): Özet, kullandığı Milestone tanımı kaydının adını taşır; tanım değişince yeniden üretilir; tanım okunamazsa PM boş ve "güncel değil" işaretli yazılır.
