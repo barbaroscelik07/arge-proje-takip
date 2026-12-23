@@ -1,6 +1,6 @@
-import { Alan } from '@arge/arayuz'
+import { Alan, ProjeDurumuEtiketi } from '@arge/arayuz'
 import type { BilgiBolumuGorunumu, BilgiIslemi, FiltreSecenekleri } from '../../kopru'
-import { metin, oncelikOku } from './projelerListesi'
+import { durumOku, metin, oncelikOku } from './projelerListesi'
 import { DURUM_SECENEKLERI, oncelikDegeri, oncelikYazisi, ONCELIK_SECENEKLERI } from './tabloAlanlari'
 
 type Alani = BilgiBolumuGorunumu['alanlar'][number]
@@ -12,13 +12,15 @@ export function BilgiAlani({ a, secenekler, onDegis }: { a: Alani; secenekler: F
   const ortak = { ad: a.ad, zorunlu: a.zorunlu, ozel: !a.sablondan }
   const yazi = metin(a.deger)
   const metinDegis = onDegis && ((d: string): void => onDegis(d || null))
+  const durum = a.tur === 'proje_durumu' ? durumOku(a.deger) : null // listede olmayan durum null: yazıldığı gibi gösterilir
+  const oncelik = oncelikOku(a.deger)
   switch (a.tur) {
     case 'tarih':
       return <Alan {...ortak} tur="tarih" deger={yazi || null} onDegis={onDegis} />
     case 'proje_durumu': // girilmemiş durum "Başlamadı"dır (F2-26)
-      return <Alan {...ortak} tur="liste" deger={yazi || DURUM_SECENEKLERI[0]} secenekler={DURUM_SECENEKLERI} onDegis={metinDegis} />
+      return <Alan {...ortak} tur="liste" deger={yazi || DURUM_SECENEKLERI[0]} secenekler={DURUM_SECENEKLERI} onDegis={metinDegis} gosterim={durum === null ? undefined : <ProjeDurumuEtiketi durum={durum} alcak />} />
     case 'oncelik':
-      return <Alan {...ortak} tur="liste" deger={oncelikYazisi(oncelikOku(a.deger))} secenekler={ONCELIK_SECENEKLERI} onDegis={onDegis && ((d) => onDegis(oncelikDegeri(d)))} />
+      return <Alan {...ortak} tur="liste" deger={oncelikYazisi(oncelik)} gosterim={oncelik === null ? undefined : `Öncelik ${oncelik}`} secenekler={ONCELIK_SECENEKLERI} onDegis={onDegis && ((d) => onDegis(oncelikDegeri(d)))} />
     case 'proje_turu':
       return <Alan {...ortak} tur="liste" serbest deger={yazi} secenekler={secenekler.turler} onDegis={metinDegis} />
     case 'kisi':

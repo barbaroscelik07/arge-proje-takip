@@ -5,6 +5,7 @@ import type { ArayuzProjeKarti, ArgeKopru, OzetSatiri, ProgramDurumu, ProjeKarti
 import { bilgiBolumleriniOku, farkliAlanlar, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from '@arge/veri'
 import { bilgiDegistir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
 import type { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
+import { ProjeDurumuEtiketi } from '@arge/arayuz'
 import { Uygulama } from '../../../kullanici_programi/src/renderer/src/Uygulama'
 
 // F2-33: Proje kartının üst bölümü ve sekmeler; köprü taklit edilir, proje uydurmadır.
@@ -204,6 +205,42 @@ describe('Bilgiler sekmesi (F2-34)', () => {
     for (const m of ['Beklemede', 'Öncelik 3', '20 mg']) expect(ust).toContain(m)
     await yaz('Doz', '')
     expect(alan('Doz').textContent).toBe('—')
+  })
+
+  // DEN-127: A4 çizimindeki görünüş.
+  const kartDegeriyle = (alanlar: Record<string, unknown>): ProjeKartiVerisi => {
+    const k = kartVerisi()
+    for (const a of k.bolumler[0].alanlar) if (a.kimlik in alanlar) a.deger = alanlar[a.kimlik]
+    return k
+  }
+
+  it('A4: Durum alanında renkli durum etiketi var; düzenleme kutusunda yalnızca durumun adı yazıyor', async () => {
+    projeKarti.mockResolvedValue(kartDegeriyle({ durum: 'Beklemede' }))
+    await kartiAc()
+    const { container } = render(<ProjeDurumuEtiketi durum="Beklemede" alcak />)
+    expect(alan('Durum').innerHTML).toBe(container.innerHTML)
+    fireEvent.click(alan('Durum'))
+    expect((screen.getByRole('combobox', { name: 'Durum' }) as HTMLInputElement).value).toBe('Beklemede')
+  })
+
+  it('A4: Öncelik alanında "Öncelik 1" yazıyor, öncelik girilmemişse "Belirlenmedi"; düzenleme kutusunda yalnızca "1" yazıyor', async () => {
+    projeKarti.mockResolvedValue(kartDegeriyle({ oncelik: 1 }))
+    await kartiAc()
+    expect(alan('Öncelik').textContent).toBe('Öncelik 1')
+    fireEvent.click(alan('Öncelik'))
+    expect((screen.getByRole('combobox', { name: 'Öncelik' }) as HTMLInputElement).value).toBe('1')
+    cleanup()
+    projeKarti.mockResolvedValue(kartVerisi())
+    await kartiAc()
+    expect(alan('Öncelik').textContent).toBe('Belirlenmedi')
+  })
+
+  it('A4: Formülasyon ve Üretim bölümündeki tablonun üstünde "Birim formül" yazıyor; yalnızca tablosu olan bölümlerde tablo adı ayrıca yazılmıyor', async () => {
+    await kartiAc()
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Birim formül'])
+    const bolum = screen.getByRole('region', { name: 'Formülasyon ve Üretim' })
+    const baslik = within(bolum).getByRole('heading', { level: 3 })
+    expect(baslik.compareDocumentPosition(within(bolum).getByRole('grid', { name: 'Birim formül' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('Bitti: ürün adı boş bırakılamıyor', async () => {

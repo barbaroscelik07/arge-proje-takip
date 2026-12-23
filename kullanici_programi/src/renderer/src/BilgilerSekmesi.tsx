@@ -9,15 +9,32 @@ import { metin } from './projelerListesi'
 // ve açıklama kutularının düzenlenmesi F2-36'dadır; burada salt okunur görünürler.
 type Bolum = BilgiBolumuGorunumu
 const KUTU = { background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14 } as const
+const KALIN = { fontWeight: YAZI_KALINLIGI.yariKalin, color: RENKLER.menuSecili } as const
 const NOT = { margin: 0, fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil } as const
 
-function BolumTablosu({ t }: { t: Bolum['tablolar'][number] }) {
+// adli: tablonun adı üstünde yazar ve tablo çerçeve içindedir (A4: Formülasyon ve Üretim › Birim formül). Bölümde alan ya
+// da başka tablo yoksa tabloyu bölümün adı anlatır, ayrıca ad yazılmaz.
+function BolumTablosu({ t, adli }: { t: Bolum['tablolar'][number]; adli: boolean }) {
+  if (adli) {
+    return (
+      <div style={{ padding: '0 20px 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <h3 style={{ margin: 0, fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil }}>{t.ad}</h3>
+        <div style={{ border: `1px solid ${RENKLER.cizgi}`, borderRadius: 10, overflow: 'clip' }}>
+          <TabloIcerigi t={t} enAzGenislik={520} />
+        </div>
+      </div>
+    )
+  }
+  return <TabloIcerigi t={t} enAzGenislik={640} />
+}
+
+function TabloIcerigi({ t, enAzGenislik }: { t: Bolum['tablolar'][number]; enAzGenislik: number }) {
   return (
     <div style={{ overflowX: 'auto' }}>
       <Tablo
         sik
         ad={t.ad}
-        enAzGenislik={640}
+        enAzGenislik={enAzGenislik}
         satirlar={t.satirlar}
         satirKimligi={(s) => s.kimlik}
         sutunlar={t.sutunlar.map((s) => ({ kimlik: s.kimlik, baslik: s.ad, hucre: (satir: Record<string, unknown>) => (s.tur === 'tarih' ? tarihYaz(metin(satir[s.kimlik]) || null) : metin(satir[s.kimlik])) || '—' }))}
@@ -72,7 +89,7 @@ export function BilgilerSekmesi({ bolumler, degistir }: { bolumler: readonly Bol
             ))}
           </nav>
           <p style={{ ...NOT, fontSize: YAZI_BOYUTU.etiket }}>
-            Etkin madde ve API lotları <strong>Etkin Madde</strong>, malzeme siparişleri <strong>Tedarik</strong>, dosyalar <strong>Dokümanlar</strong> sekmesindedir.
+            Etkin madde ve API lotları <b style={KALIN}>Etkin Madde</b>, malzeme siparişleri <b style={KALIN}>Tedarik</b>, dosyalar <b style={KALIN}>Dokümanlar</b> sekmesindedir.
           </p>
         </div>
         <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -92,7 +109,7 @@ export function BilgilerSekmesi({ bolumler, degistir }: { bolumler: readonly Bol
                 </div>
               )}
               {b.tablolar.map((t) => (
-                <BolumTablosu key={t.kimlik} t={t} />
+                <BolumTablosu key={t.kimlik} t={t} adli={b.alanlar.length > 0 || b.tablolar.length > 1} />
               ))}
             </section>
           ))}
