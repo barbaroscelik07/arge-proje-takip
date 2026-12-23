@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
-// Etiketin görünüşü. Proje ve görev durumlarının görünüşü aşağıdaki PROJE_DURUMLARI ve GOREV_DURUMU_GORUNUSLERI'ndedir;
-// sipariş durumlarında görünüşü ve yazıyı program verir.
+// Etiketin görünüşü. Proje ve görev durumlarının görünüşü aşağıdaki PROJE_DURUMLARI ve GOREV_DURUMU_GORUNUSLERI'nde,
+// sipariş durumlarınınki SIPARIS_DURUMU_GORUNUSLERI'ndedir.
 export type DurumGorunusu =
   | 'baslamadi'
   | 'suruyor'
@@ -21,7 +21,7 @@ export const DURUM_GORUNUSLERI: Readonly<Record<DurumGorunusu, CSSProperties>> =
   beklemede: { background: RENKLER.sariZemin, color: RENKLER.lacivert, boxShadow: `inset 0 0 0 1px ${RENKLER.sariCizgi}` },
   yarimKaldi: { background: RENKLER.yarimZemin, color: RENKLER.grafit, boxShadow: `inset 0 0 0 1px ${RENKLER.soluk}` },
   tamamlandi: { background: RENKLER.tamamZemin, color: RENKLER.tamamYazi }, // Tamamlandı, Temin edildi
-  pasif: { background: RENKLER.pasifZemin, color: RENKLER.yaziPasif }, // İptal edildi
+  pasif: { background: RENKLER.pasifZemin, color: RENKLER.yaziPasif }, // İptal edildi, İptal
   bekliyor: { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme }, // Sipariş edilecek
   serbest: { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme, fontStyle: 'italic' }, // kullanıcının yazdığı durum
   // Çerçevesiz açık gri (TASARIM.md "Proje kartında ekleme, silme ve menüler" 13); A4 ekranında kesik çerçeveliydi.
@@ -88,4 +88,18 @@ export type GorevDurumuAdi = keyof typeof GOREV_DURUMU_GORUNUSLERI
 
 export function GorevDurumuEtiketi({ durum, ...o }: { durum: GorevDurumuAdi; alcak?: boolean; seciliSatirda?: boolean }) {
   return <DurumEtiketi {...o} gorunus={GOREV_DURUMU_GORUNUSLERI[durum]} metin={durum} />
+}
+
+// Sipariş durumları, listedeki sırasıyla (F2-11l; TASARIM.md "Sipariş durumu"). Kullanıcının serbest yazdığı başka durum
+// eğik yazıyla gösterilir.
+export const SIPARIS_DURUMU_GORUNUSLERI = {
+  'Sipariş edilecek': 'bekliyor',
+  'Sipariş edildi': 'suruyor',
+  'Temin edildi': 'tamamlandi',
+  İptal: 'pasif'
+} as const satisfies Record<string, DurumGorunusu>
+
+export function SiparisDurumuEtiketi({ durum, seciliSatirda }: { durum: string; seciliSatirda?: boolean }) {
+  const gorunus = Object.hasOwn(SIPARIS_DURUMU_GORUNUSLERI, durum) ? SIPARIS_DURUMU_GORUNUSLERI[durum as keyof typeof SIPARIS_DURUMU_GORUNUSLERI] : 'serbest'
+  return <DurumEtiketi alcak gorunus={gorunus} metin={durum} seciliSatirda={seciliSatirda} />
 }

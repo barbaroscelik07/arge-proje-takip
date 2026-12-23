@@ -1,7 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
 import { sayiYaz, tarihYaz } from './bicim'
-import { CokluSecimGirisi, ListeGirisi, SayiBirimGirisi, SayiGirisi, TarihGirisi, UzunMetinGirisi, type SayiBirim } from './girisler'
+import { CokluSecimGirisi, ListeGirisi, SayiGirisi, TarihGirisi, UzunMetinGirisi } from './girisler'
 import { IslemMenusu, type Islem } from './IslemMenusu'
+import { CokluMetinGirisi, SayiBirimGirisi, type SayiBirim } from './ParcaliGirisler'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 import { MetinGirisi } from './YaziliGiris'
 
@@ -15,6 +16,8 @@ export type AlanTuru =
   | { tur: 'tarih'; deger: string | null; onDegis?: (deger: string | null) => void }
   | { tur: 'liste'; deger: string; secenekler: readonly string[]; serbest?: boolean; onDegis?: (deger: string) => void }
   | { tur: 'cokluSecim'; deger: readonly string[]; secenekler: readonly string[]; onDegis?: (deger: readonly string[]) => void }
+  // Tek alanda birkaç metin (F2-11l), ör. hedef PSD: parcalar ['D10', 'D50', 'D90'].
+  | { tur: 'cokluMetin'; deger: readonly string[]; parcalar: readonly string[]; onDegis?: (deger: readonly string[]) => void }
   | { tur: 'onayKutusu'; deger: boolean; onDegis?: (deger: boolean) => void }
 
 export type AlanOzellikleri = AlanTuru & {
@@ -60,6 +63,8 @@ function degerMetni(o: AlanTuru): string {
       return tarihYaz(o.deger)
     case 'cokluSecim':
       return o.deger.join(', ')
+    case 'cokluMetin':
+      return o.deger.some((m) => m !== '') ? o.parcalar.map((_, i) => o.deger[i] || '—').join(' · ') : ''
     case 'onayKutusu':
       return o.deger ? 'Evet' : 'Hayır'
     default:
@@ -123,6 +128,8 @@ export function Alan(o: AlanOzellikleri) {
         return <ListeGirisi {...ver(o.onDegis)} deger={o.deger} secenekler={o.secenekler} serbest={o.serbest} />
       case 'cokluSecim':
         return <CokluSecimGirisi {...ver(o.onDegis)} deger={o.deger} secenekler={o.secenekler} />
+      case 'cokluMetin':
+        return <CokluMetinGirisi {...ver(o.onDegis)} deger={o.deger} parcalar={o.parcalar} />
       case 'onayKutusu':
         return null // onay kutusu düzenleme açılmadan doğrudan işaretlenir
     }

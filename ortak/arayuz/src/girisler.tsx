@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from 'react'
 import { useAcilirYer } from './acilirYer'
-import { sayiOku, sayiYaz, tarihOku, tarihYaz } from './bicim'
+import { ayOku, ayYaz, sayiOku, sayiYaz, tarihOku, tarihYaz } from './bicim'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 import { BOS_BIRAKILAMAZ, GIRIS_STILI, GirisHatasi, YaziliGiris, type GirisOzellikleri } from './YaziliGiris'
 
@@ -17,82 +17,15 @@ export function TarihGirisi(o: GirisOzellikleri<string | null>) {
   return <YaziliGiris {...o} yaz={tarihYaz} oku={tarihOku} bosMu={(t) => t === null} />
 }
 
+// Ay ve yıl, ör. SKT (F2-11l).
+export function AyGirisi(o: GirisOzellikleri<string | null>) {
+  return <YaziliGiris {...o} yaz={ayYaz} oku={ayOku} bosMu={(a) => a === null} />
+}
+
 const odakIceride = (o: FocusEvent) => o.currentTarget.contains(o.relatedTarget)
 
-export interface SayiBirim {
-  sayi: number | null
-  birim: string
-}
-
-export function SayiBirimGirisi(o: GirisOzellikleri<SayiBirim> & { birimler: readonly string[] }) {
-  const { ad, deger, birimler, onBitir, onVazgec, ilkMetin, zorunlu } = o
-  const [metin, setMetin] = useState(ilkMetin ?? sayiYaz(deger.sayi))
-  const [birim, setBirim] = useState(deger.birim || birimler[0] || '')
-  const [hata, setHata] = useState<string | null>(null)
-  const bitti = useRef(false)
-  // Kayıttaki birim listeden çıkarılmışsa da görünür ve kaybolmaz.
-  const secenekler = birim !== '' && !birimler.includes(birim) ? [birim, ...birimler] : birimler
-
-  const bitir = (): boolean => {
-    if (bitti.current) return true
-    const okunan = sayiOku(metin)
-    const yeniHata = 'hata' in okunan ? okunan.hata : zorunlu && okunan.deger === null ? BOS_BIRAKILAMAZ : null
-    if (yeniHata !== null || 'hata' in okunan) {
-      setHata(yeniHata)
-      return false
-    }
-    bitti.current = true
-    const sayiAyni = okunan.deger === deger.sayi
-    // Sayı yokken yalnızca açılıştaki varsayılan birim yüzünden kayıt oluşmaz.
-    if (sayiAyni && (birim === deger.birim || (okunan.deger === null && deger.birim === ''))) onVazgec()
-    else onBitir({ sayi: okunan.deger, birim })
-    return true
-  }
-  const tus = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      bitti.current = true
-      onVazgec()
-    } else if (e.key === 'Enter') {
-      e.preventDefault()
-      bitir()
-    } else if (e.key === 'Tab') {
-      // Sayıdan birime ve birimden sayıya Tab ile geçilir; kutunun dışına çıkan Tab bitirir.
-      const ileri = !e.shiftKey && e.target instanceof HTMLInputElement
-      const geri = e.shiftKey && e.target instanceof HTMLSelectElement
-      if (!ileri && !geri && !bitir()) e.preventDefault()
-    }
-  }
-  return (
-    <>
-      <div style={{ display: 'flex', gap: 6 }} onKeyDown={tus} onBlur={(e) => void (odakIceride(e) || bitir())}>
-        <input
-          type="text"
-          autoFocus
-          aria-label={ad}
-          aria-invalid={hata !== null}
-          aria-required={zorunlu}
-          value={metin}
-          onChange={(e) => setMetin(e.target.value)}
-          style={{ ...GIRIS_STILI, flex: 1, minWidth: 0 }}
-        />
-        <select
-          aria-label={`${ad}: birim`}
-          value={birim}
-          onChange={(e) => setBirim(e.target.value)}
-          style={{ ...GIRIS_STILI, width: 'auto', padding: '0 6px' }}
-        >
-          {secenekler.map((b) => (
-            <option key={b}>{b}</option>
-          ))}
-        </select>
-      </div>
-      <GirisHatasi metin={hata} />
-    </>
-  )
-}
-
-const kucuk = (m: string) => m.trim().toLocaleLowerCase('tr-TR')
+// Büyük/küçük harf ve kenar boşluğu farkı gözetmeden karşılaştırmak için.
+export const kucuk = (m: string) => m.trim().toLocaleLowerCase('tr-TR')
 
 export const SECENEK_STILI: CSSProperties = {
   padding: '7px 10px',

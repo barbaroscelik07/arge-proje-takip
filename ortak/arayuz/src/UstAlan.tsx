@@ -32,14 +32,18 @@ export interface AramaKutusuOzellikleri {
   onDegis: (metin: string) => void
   // Neyin aranabildiğini söyleyen soluk yazı, ör. "Proje, etkin madde veya sorumlu ara".
   ipucu: string
+  // Ekran okuyucunun okuyacağı ad; verilmezse "Ara".
+  ad?: string
+  // Tablonun üstündeki 36 px'lik ikonsuz kutu (Geçmiş); verilmezse sayfanın üst alanındaki 42 px'lik kutu.
+  kucuk?: boolean
 }
 
-export function AramaKutusu({ metin, onDegis, ipucu }: AramaKutusuOzellikleri) {
+export function AramaKutusu({ metin, onDegis, ipucu, ad = 'Ara', kucuk = false }: AramaKutusuOzellikleri) {
   return (
     <label
       style={{
-        flex: '0 1 340px',
-        height: 42,
+        flex: kucuk ? '0 1 240px' : '0 1 340px',
+        height: kucuk ? 36 : 42,
         boxSizing: 'border-box',
         display: 'flex',
         alignItems: 'center',
@@ -47,14 +51,14 @@ export function AramaKutusu({ metin, onDegis, ipucu }: AramaKutusuOzellikleri) {
         padding: '0 12px',
         background: RENKLER.beyaz,
         border: `1px solid ${RENKLER.dugmeCizgisi}`,
-        borderRadius: 10,
+        borderRadius: kucuk ? 9 : 10,
         color: RENKLER.yaziIkincil
       }}
     >
-      <AramaIkonu />
+      {!kucuk && <AramaIkonu />}
       <input
         type="search"
-        aria-label="Ara"
+        aria-label={ad}
         placeholder={ipucu}
         value={metin}
         onChange={(o) => onDegis(o.target.value)}
@@ -64,7 +68,7 @@ export function AramaKutusu({ metin, onDegis, ipucu }: AramaKutusuOzellikleri) {
           border: 'none',
           background: 'transparent',
           font: 'inherit',
-          fontSize: YAZI_BOYUTU.govde,
+          fontSize: kucuk ? YAZI_BOYUTU.yardimci : YAZI_BOYUTU.govde,
           color: RENKLER.lacivert
         }}
       />
