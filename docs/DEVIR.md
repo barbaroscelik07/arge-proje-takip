@@ -227,8 +227,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Zamanlama bulguları
 
-Denetleme ajanının RET sebebi saymadığı, iki ya da daha fazla nadir durumun aynı ana denk gelmesini gerektiren zamanlama açıkları (KARARLAR.md 22.12.2026 16:47; DENETIM.md D14). F2-46a'da değerlendirilir.
+İhmal sınırı içinde kalan ama veri kaybı ihtimali olan bulgular (KARARLAR.md 23.12.2026 09:37; DENETIM.md D14). F2-46a'da bir kez bakılır.
 
-- (23.12.2026; DEN-125; F2-16a, PR #74'ten beri `main` dalında) Üç kişi aynı anda aynı listeye satır ya da görev ekler ve bir bilgisayar birinin kaydını görmeden birleştirme yaparsa, kimse sırayı değiştirmediği halde "Satır sırası iki yerde değiştirildi" sorusu çıkabiliyor. Neden: iki sonucun listeleri farklı birden fazla ortak dayanağı var, ortak sıra bilinmiyor sayılıyor (F1-09a kuralı). Kayıt kaybolmuyor; görevlerde numaralar tekil. TASARIM.md "Kayıt kuralları" 6. maddeye (eklemede soru sorulmaz) uymuyor, bu yüzden bilinen sınır olarak kabul edilmedi, F2-46a'ya ertelendi.
+- (henüz yok)
 - (Baş tasarımcı, 22.12.2026) MIM-60 cevaplandı (BT-032): Projeler tablosunda düzenleme; sorumlular iki sütun. F2-P11 başlayabilir.
 - (Baş tasarımcı, 23.12.2026) MIM-62 cevaplandı (BT-033): dar pencerede ilerleme çubukları gizlenir; düzeltme adımını Barbaros onayladı (BT-034).

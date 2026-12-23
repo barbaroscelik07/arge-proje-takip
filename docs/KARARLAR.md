@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 09:37 (Barbaros; Mimar uyguladı)
+
+- İhmal sınırı: Olma ihtimali çok düşük olan, yani iki ya da daha fazla nadir durumun birlikte olmasını gerektiren sorunlar kabul edilir; paket ONAY alır, düzeltme adımı açılmaz, soru sorulmaz. Sebep: proje çok uzuyor. 22.12.2026 16:47'deki kural genişletildi ("milisaniye düzeyinde" ve "yalnızca testte zorlanarak" koşulları kalktı).
+- Mimar'ın uygulama sınırı: Veri sessizce kaybolabiliyorsa paket yine birleşir, ama bulgu "Zamanlama bulguları" listesine bir satırla yazılır ve F2-46a'da bir kez bakılır (S2 değişmez karardır). Olağan kullanımda ya da tek bir nadir durumla olabilecek hata ve veri kaybı RET sebebi olmaya devam eder.
+- DEN-125 (üç eşzamanlı eklemede gereksiz sıra sorusu) ihmal sınırı içinde kabul edildi ve kapandı; 09:29'daki erteleme kararının yerine geçer. TASARIM.md "Kayıt kuralları" 6. maddesinin bilinen istisnasıdır.
+- Yazıldığı yerler: `ajanlar/denetleme.md`, `ajanlar/kullanici_programi.md`, `ajanlar/yonetici_programi.md`, `ajanlar/mimar.md`, `docs/DENETIM.md` D14, yol haritası giriş notu ve F2-46a.
+
 ## 23.12.2026 09:29 (Mimar, DEN-125 üzerine)
 
 - Üç eşzamanlı ekleme ve geç görülen dosyayla çıkan gereksiz "Satır sırası iki yerde değiştirildi" sorusu şimdi düzeltilmez; "Zamanlama bulguları" listesine yazıldı ve F2-46a'da ele alınır (Barbaros'un 22.12.2026 16:47 kuralı, D14). Sebep: iki nadir durumun birlikte olması gerekiyor ve veri kaybı yok. Bilinen sınır olarak kabul edilmedi.

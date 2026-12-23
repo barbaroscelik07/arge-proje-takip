@@ -66,7 +66,7 @@ Giriş notu:
 - Plan içi kapı (BT-021): F2-42 ve F2-43'ten (Dokümanlar ve Geçmiş sekmeleri) önce Baş tasarımcı bu iki sekmenin görünümünü çizer. F2-P14a birleşince Mimar Barbaros'a hatırlatır ve Baş tasarımcıyı başlatmasını ister; F2-P15 görünüm TASARIM.md'ye yazılmadan verilmez.
 - Proje durumları, öncelik ve kenar menü (BT-022): TASARIM.md "Proje durumları, öncelik ve menü" bölümü esas alınır. Durumlar: Başlamadı, Devam ediyor, Beklemede, Yarım kaldı, Tamamlandı, İptal edildi. Öncelik: 1–5 ya da "Belirlenmedi". F2-12, F2-20, F2-26 ve F2-27 bu listeleri kullanır. Arşiv Faz 6'da geldiği için Faz 2'de arşivlenmiş proje yoktur.
 - Sıra (DEN-97): F2-P11a ve F2-P11b, F2-P12'den önce birleşir (açıklama kutuları F2-36, tutulan öğenin yeri F2-35, görev numarası F2-40, özetteki PM yüzdesi F2-26 bunlara dayanır).
-- Zamanlama bulguları (KARARLAR.md 22.12.2026 16:47): Yalnızca testte zorlanarak bulunan ve iki ya da daha fazla nadir durumun aynı ana (milisaniye düzeyinde) denk gelmesini gerektiren zamanlama açıkları RET sebebi değildir; Denetleme ajanı bunları `docs/DEVIR.md` "Zamanlama bulguları" listesine yazar ve paket birleşir. Liste F2-46a'da ele alınır.
+- İhmal sınırı (KARARLAR.md 23.12.2026 09:37; DENETIM.md D14): İki ya da daha fazla nadir durumun birlikte olmasını gerektiren sorunlar için adım açılmaz, paket durmaz. Yalnızca veri kaybı ihtimali olanlar `docs/DEVIR.md` "Zamanlama bulguları" listesine yazılır ve F2-46a'da bakılır.
 - Ağ yolu (BT-021): Şirketin ağ yolu repoya ve sürüm zip'ine konmaz. Kontrol Paneli gelene kadar program, bağlantı ayarı dosyası yoksa yolu bir kez sorar (F2-04).
 - Barbaros'tan iki bilgisayar testi ya da ayrı test istenmez. WebDAV davranışları (yeni dosyanın listede görünme süresi, proje başına klasör listesinin süresi, var olan klasörü oluşturmanın hata vermesi) doğrulanmadı; F2-46 denemesinde normal kullanımda gözlenir.
 
@@ -254,7 +254,7 @@ Tasarım: TASARIM.md "Projeler tablosunda düzenleme (22.12.2026, MIM-60)" (BT-0
 
 - [ ] **F2-45** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.0 yazılır (Sürüm akışı). — *Bitti:* `v0.1.0` Release'i zip ile oluştu.
 - [ ] **F2-46** · Barbaros · PR — · Şirkette deneme: zip `C:\ARGE_Takip\` altına açılır; program açılır ve ortak klasörün yolu bir kez girilir, bir deneme projesi oluşturulur, birkaç alan, bir görev ve bir sipariş satırı değiştirilir, program kapatılıp yeniden açılır. Yavaşlık ya da hata görülürse not edilir. — *Bitti:* Barbaros sonucu yazdı.
-- [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 22.12.2026 16:47): F2-46 denemesinin sonucuyla birlikte `docs/DEVIR.md` "Zamanlama bulguları" listesine bakılır; denemede görülen ya da veri kaybı riski taşıyanlar için tek bir düzeltme paketi Barbaros onayına sunulur. — *Bitti:* Liste değerlendirildi; gerekiyorsa düzeltme paketi onaylandı ve sürümden önce yapıldı.
+- [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
 
 ## Faz 3 – Excel aktarımı `[ ]`

@@ -55,6 +55,7 @@ Görsel bileşenleri (tema, ikonlar, kenar menü, özet kartlar, tablo görünü
 - Program çalışırken internete bağlanmaz. Tek istisna haftalık durum kontrolüdür (`arge-durum` reposundaki `durum.txt` dosyasını okumak). Yazı tipleri (IBM Plex Sans), ikonlar ve diğer bütün kaynaklar programın içine gömülür; internetten yüklenmez.
 
 - **Kritik veri adımlarında PR'dan önce kendi kontrolün (KARARLAR.md 22.12.2026 13:44):** Kayıt, birleştirme, bekleyen kayıtlar, kapanış ya da şema adımlarında PR açmadan önce şu durumları testle denersin ve PR açıklamasında her birinin sonucunu yazarsın: (1) ağa yazılan kaydın yanıtı gelmeden program kapanıyor; (2) kapanış başladığında süren bir kayıt, geçmiş ya da özet işi var; (3) kullanıcı değeri eski haline döndürüyor ya da satır ekleyip hemen siliyor (ekran yeniden okumadan); (4) yerel disk dolu ya da klasör okunabilir ama yazılamaz; (5) değişiklik beklerken bakım modu açılıyor; (6) iki yazar aynı bölüme aynı anda yazıyor ve biri ötekinin dosyalarını geç görüyor. Adımla ilgisi olmayan durumu "ilgisiz" diye yazarsın. Ağa ya da yerel bekleyen klasörüne yazan bütün yolları PR'da listeler ve altı durumu her yol için ayrı ayrı denersin; yazma kuralları tek bir merkezi yazma işlevinde uygulanır (DEN-116).
+- **İhmal sınırı (KARARLAR.md 23.12.2026 09:37; DENETIM.md D14):** Altı durumu tek tek denersin, birbirleriyle birleştirmezsin. İki ya da daha fazla nadir durumun birlikte olmasını gerektiren bir sorun için kod yazmaz, soru sormazsın; PR'da bir satırla anman yeter.
 
 ## Sapma işaretleri
 
