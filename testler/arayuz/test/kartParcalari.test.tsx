@@ -313,7 +313,7 @@ describe('MilestoneSeridi (F2-11l; TASARIM.md "Milestone sekmesi ve DMF / CEP et
 })
 
 describe('Etkin Madde kartları (F2-11l)', () => {
-  const belge = (durum: 'Var' | 'Yok' | null, belgeNo = '', versiyon = '') => ({ durum, belgeNo, versiyon })
+  const belge = (durum: 'Var' | 'Yok' | null, belge_no = '', versiyon = '') => ({ durum, belge_no, versiyon })
   const [YOK, BOS] = [belge('Yok', 'eski no', 'v0'), belge(null)]
   const etiketler = (belgeler: UreticiBelgeleri | null) => {
     const { container } = render(<BelgeEtiketleri belgeler={belgeler} onTikla={() => {}} />)

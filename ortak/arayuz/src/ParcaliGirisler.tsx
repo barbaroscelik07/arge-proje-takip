@@ -298,7 +298,7 @@ export function CokluMetinGirisi({ ad, deger, parcalar, onBitir, onVazgec, ilkMe
 
 export interface VarYokBelge {
   durum: 'Var' | 'Yok' | null // null: seçilmemiş
-  belgeNo: string
+  belge_no: string
   versiyon: string
 }
 
@@ -309,14 +309,14 @@ export function VarYokBelgeGirisi({ ad, deger, versiyonlu = false, onBitir, onVa
     const harf = kucuk(ilkMetin ?? '') // hücrenin üzerinde "v" ya da "y" yazmak seçer
     return harf === 'v' ? 'Var' : harf === 'y' ? 'Yok' : deger.durum
   })
-  const [belgeNo, setBelgeNo] = useState(deger.belgeNo)
+  const [belgeNo, setBelgeNo] = useState(deger.belge_no)
   const [versiyon, setVersiyon] = useState(deger.versiyon)
   const bitti = useRef(false)
   const bitir = (): boolean => {
     if (bitti.current) return true
     bitti.current = true
-    const yeni = { durum, belgeNo: belgeNo.trim(), versiyon: versiyon.trim() }
-    if (yeni.durum === deger.durum && yeni.belgeNo === deger.belgeNo && yeni.versiyon === deger.versiyon) onVazgec()
+    const yeni = { durum, belge_no: belgeNo.trim(), versiyon: versiyon.trim() }
+    if (yeni.durum === deger.durum && yeni.belge_no === deger.belge_no && yeni.versiyon === deger.versiyon) onVazgec()
     else onBitir(yeni)
     return true
   }

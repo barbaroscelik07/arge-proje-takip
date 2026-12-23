@@ -196,7 +196,7 @@ describe('VarYokBelgeGirisi (F2-11m)', () => {
     render(<VarYokBelgeGirisi ad="DMF" deger={deger} onBitir={onBitir} onVazgec={onVazgec} {...ek} />)
     return { onBitir, onVazgec, kisi: userEvent.setup(), secim: screen.getByRole('combobox', { name: 'DMF: Var / Yok' }) }
   }
-  const DOLU: VarYokBelge = { durum: 'Var', belgeNo: 'DMF-12', versiyon: 'v2' }
+  const DOLU: VarYokBelge = { durum: 'Var', belge_no: 'DMF-12', versiyon: 'v2' }
 
   it('"Yok" belge bilgisini gizliyor ama silmiyor; yeniden "Var" seçilince geri geliyor', async () => {
     const { onBitir, kisi, secim } = kur(DOLU, { versiyonlu: true })
@@ -206,7 +206,7 @@ describe('VarYokBelgeGirisi (F2-11m)', () => {
     expect(screen.getAllByRole('textbox').map((k) => (k as HTMLInputElement).value)).toEqual(['DMF-12', 'v2'])
     await kisi.selectOptions(secim, 'Yok')
     await kisi.keyboard('{Enter}')
-    expect(onBitir.mock.calls).toEqual([[{ durum: 'Yok', belgeNo: 'DMF-12', versiyon: 'v2' }]])
+    expect(onBitir.mock.calls).toEqual([[{ durum: 'Yok', belge_no: 'DMF-12', versiyon: 'v2' }]])
     cleanup()
     // Kaydedilen "Yok" sonradan "Var" yapılınca da bilgiler yerinde.
     const ikinci = kur(onBitir.mock.calls[0][0], { versiyonlu: true })
@@ -215,14 +215,14 @@ describe('VarYokBelgeGirisi (F2-11m)', () => {
   })
 
   it('yeni belge: Var, belge no ve versiyon Tab ile geziliyor; son kutudan Tab bitiriyor', async () => {
-    const { onBitir, kisi } = kur({ durum: null, belgeNo: '', versiyon: '' }, { versiyonlu: true, ilkMetin: 'v' })
+    const { onBitir, kisi } = kur({ durum: null, belge_no: '', versiyon: '' }, { versiyonlu: true, ilkMetin: 'v' })
     await kisi.tab()
     await kisi.keyboard(' DMF-7 ')
     await kisi.tab()
     await kisi.keyboard('v1')
     expect(onBitir).not.toHaveBeenCalled()
     await kisi.tab()
-    expect(onBitir.mock.calls).toEqual([[{ durum: 'Var', belgeNo: 'DMF-7', versiyon: 'v1' }]])
+    expect(onBitir.mock.calls).toEqual([[{ durum: 'Var', belge_no: 'DMF-7', versiyon: 'v1' }]])
   })
 
   it('versiyon istenmezse kutusu yok (CEP); değişmeyen değer ve Esc kayıt vermiyor', async () => {

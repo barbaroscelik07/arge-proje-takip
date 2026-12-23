@@ -103,7 +103,7 @@ export function BelgeEtiketleri({ belgeler, onTikla }: BelgeEtiketleriOzellikler
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
       {etiket('DMF', dmf.durum, [dmf.versiyon.trim(), degerlendirme])}
-      {etiket('CEP', cep.durum, [cep.belgeNo.trim(), dmf.durum === 'Var' ? '' : degerlendirme])}
+      {etiket('CEP', cep.durum, [cep.belge_no.trim(), dmf.durum === 'Var' ? '' : degerlendirme])}
     </div>
   )
 }
