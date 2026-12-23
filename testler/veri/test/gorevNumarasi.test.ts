@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
+  birlestirmeyiHazirla,
   bolumuOku,
   cakismalariBul,
   gorevEkle,
@@ -165,6 +166,29 @@ describe('görev numaraları (F2-16d)', () => {
     const [m1, m2] = [await birlestir(sonlar[0], sonlar[5]), await birlestir(sonlar[5], sonlar[0])]
     expect(adlar(m1.veri)).toEqual(adlar(m2.veri))
     tekil(m1.veri)
+  })
+
+  it('Kural 5 (DEN-124): iki birleştirme aynı görevi farklı numaralamışsa soru yok; iki yönde de tekil ve aynı numaralar', async () => {
+    const [a, b, c] = [
+      await yaz(2, [r1], 1, ekle(temel, 'Yeni A')),
+      await yaz(2, [r1], 2, ekle(temel, 'Yeni B')),
+      await yaz(2, [r1], 3, ekle(temel, 'Yeni C'))
+    ]
+    const birinci = await birlestir((await birlestir(a, c)).ad, (await birlestir(b, c)).ad)
+    expect(adlar(birinci.veri)).toEqual({ 'Yeni A': 33, 'Yeni C': 34, 'Yeni B': 35 })
+    const ikinci = await birlestir((await birlestir(a, b)).ad, c)
+    expect(adlar(ikinci.veri)).toEqual({ 'Yeni A': 33, 'Yeni B': 34, 'Yeni C': 35 })
+    // B ve C'nin numarası iki sonuçta farklı
+    const s = await oku()
+    const sonuclar: Veri[] = []
+    for (const [e, d] of [[birinci.ad, ikinci.ad], [ikinci.ad, birinci.ad]]) {
+      const h = birlestirmeyiHazirla(s, e, d, null)
+      expect(h.durum === 'soru gerekiyor' ? h.cakismalar.map((x) => x.alan) : []).toEqual([])
+      if (h.durum !== 'hazır') throw new Error(h.durum)
+      tekil(h.kayit.veri as Veri)
+      sonuclar.push(h.kayit.veri as Veri)
+    }
+    expect(sonuclar[0].gorevler).toEqual(sonuclar[1].gorevler)
   })
 
   it('Rastgele 150 deneme: iki bilgisayar aynı dalları farklı sırayla birleştirip birbirinin kayıtlarını görüyor → soru yok, numaralar tekil ve iki bilgisayarda aynı', async () => {
