@@ -2,6 +2,16 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 09:59 (Barbaros; Mimar uyguladı)
+
+- Proje kartının planı BT-035 ve BT-036'ya göre güncellendi ve onaylandı:
+  - Yeni paket F2-P4f (ARY): F2-11h satır menüsü, F2-11i alan menüsü ve soluk seçenek, F2-11j görev durumu etiketleri. F2-P12 ile paralel; F2-P12a'dan önce birleşir.
+  - F2-P12 = F2-32a, F2-33, F2-34. Yeni paket F2-P12a = F2-35 (bölüm işlemleri), F2-35a (alan işlemleri).
+  - F2-36, F2-37, F2-38 metnine satır ekleme, satır menüsü, ekleme pencereleri ve kart menüleri yazıldı.
+  - F2-P14 = F2-17a ("Beklemede" görev durumu), F2-39, F2-40, F2-41, F2-41b. F2-41a kalktı (çoğaltma her tablonun kendi adımında), F2-P14a kalktı.
+  - Kullanıcının kendi tablosu ve sütunu ile dosya/bağlantı alan türü Faz 3'ün son paketi olur.
+- F2-P4f'yi birleştiren Denetleme ajanı sıradaki paketi vermez. F2-P12a, F2-P12 ve F2-P4f ikisi de birleşince verilir: hangisi son birleşirse onu birleştiren Denetleme ajanı verir.
+
 ## 23.12.2026 09:57 (Baş tasarımcı, MIM-65 üzerine)
 
 - MIM-64'ün kalan maddeleri (13 devamı–16) kabul edildi: Uygulanamaz etiketi, "+ Görev ekle" penceresi (ad ve grup), görev adının satır ayrıntısında düzenlenmesi. Görev dokümanı Dokümanlar sekmesinin tasarımında ele alınır. Görev eklemede boş satır yöntemi kullanılmaz.
