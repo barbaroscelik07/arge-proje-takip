@@ -9,7 +9,8 @@ import type { ProjeGorevi, ProjeGorevleriVerisi } from './yeniProje'
 // - Eşleştirilmemiş: adıma bağlı görev yok (tanımda bağlantı yok ya da bağlı görevler projede yok).
 // - Uygulanamaz (U.Y.): bağlı görevlerin hepsi "Uygulanamaz"; PM ilerlemesinin paydasına girmez.
 // - Tamamlandı (✔): bağlı uygulanabilir görevlerin hepsi tamamlandı; tarih, bunların en geç gerçekleşen bitişidir.
-// - Devam ediyor: en az bir bağlı uygulanabilir görev "Devam ediyor" ya da "Tamamlandı"; Başlamadı: hiçbiri.
+// - Devam ediyor: en az bir bağlı uygulanabilir görev "Devam ediyor" ya da "Tamamlandı"; Başlamadı: hiçbiri. F2-17a:
+//   "Beklemede" görev, gerçekleşen başlangıcı doluysa Devam ediyor, boşsa Başlamadı gibi hesaba girer.
 // - Tamamlanmamış adımın planlanan bitişi, bağlı uygulanabilir görevlerin en geç planlanan bitişidir (F2-17); bugünden
 //   önceyse "gecikmeli" işaretlenir (ekranda kırmızı).
 // - PM ilerlemesi = tamamlanan Milestone / uygulanabilir Milestone (Uygulanamaz olmayan bütün adımlar).
@@ -86,6 +87,11 @@ export function fazIlerlemeleri(tanim: MilestoneTanimi, hesap: Pick<MilestoneHes
   })
 }
 
+function basladiMi(g: ProjeGorevi): boolean {
+  const d = gorevDurumu(g)
+  return d === 'Devam ediyor' || d === 'Tamamlandı' || (d === 'Beklemede' && enGec([g.gerceklesen_baslangic]) !== null)
+}
+
 // bugun: "YYYY-AA-GG" (gecikme denetimi için).
 export function milestoneHesabi(tanim: MilestoneTanimi, gorevVerisi: Partial<ProjeGorevleriVerisi> | null | undefined, bugun: string): MilestoneHesabi {
   const gorevler = (gorevVerisi?.gorevler ?? {}) as Record<string, ProjeGorevi>
@@ -102,7 +108,7 @@ export function milestoneHesabi(tanim: MilestoneTanimi, gorevVerisi: Partial<Pro
     if (uygulanabilir.every(([, g]) => gorevDurumu(g) === 'Tamamlandı')) {
       return { ...ortak, durum: 'Tamamlandı', tamamlanmaTarihi: enGec(uygulanabilir.map(([, g]) => g.gerceklesen_bitis)), planlananBitis, gecikmeli: false }
     }
-    const basladi = uygulanabilir.some(([, g]) => gorevDurumu(g) === 'Devam ediyor' || gorevDurumu(g) === 'Tamamlandı')
+    const basladi = uygulanabilir.some(([, g]) => basladiMi(g))
     return { ...ortak, durum: basladi ? 'Devam ediyor' : 'Başlamadı', tamamlanmaTarihi: null, planlananBitis, gecikmeli: planlananBitis !== null && planlananBitis < bugun }
   })
 

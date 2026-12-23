@@ -8,6 +8,7 @@ import {
   milestoneHesabi,
   milestoneTanimiKur,
   milestoneTanimiOku,
+  projeIlerlemesi,
   VARSAYILAN_MILESTONE_TANIMI,
   type MilestoneTanimi,
   type ProjeGorevi,
@@ -70,6 +71,15 @@ describe('Milestone hesabı (F2-19)', () => {
     const u = milestoneHesabi(tanim, gorevlerle({ 15: { durum: 'Uygulanamaz' }, 17: { durum: 'Uygulanamaz' } }), BUGUN)
     expect(adim(u, 14)).toMatchObject({ durum: 'Uygulanamaz', planlananBitis: null, gecikmeli: false })
     expect(u.uygulanabilir).toBe(15) // U.Y. adım paydadan çıktı
+  })
+
+  it('Bitti (F2-17a): "Beklemede" görev, gerçekleşen başlangıcı doluysa adımı Devam ediyor, boşsa Başlamadı yapıyor; genel ilerlemede tamamlanmamış uygulanabilir görev', () => {
+    const beklemede = (g: Partial<ProjeGorevi>) => gorevlerle({ 15: { durum: 'Uygulanamaz' }, 17: { durum: 'Beklemede', ...g } })
+    expect(adim(milestoneHesabi(tanim, beklemede({ gerceklesen_baslangic: '2026-10-15' }), BUGUN), 14).durum).toBe('Devam ediyor')
+    for (const g of [{}, { gerceklesen_baslangic: null }]) expect(adim(milestoneHesabi(tanim, beklemede(g), BUGUN), 14).durum).toBe('Başlamadı')
+    // Bağlı görevlerden biri bittiyse bekleyen görev adımı geri götürmez.
+    expect(adim(milestoneHesabi(tanim, gorevlerle({ 8: { durum: 'Tamamlandı' }, 9: { durum: 'Beklemede' } }), BUGUN), 9).durum).toBe('Devam ediyor')
+    expect(projeIlerlemesi(beklemede({}))).toMatchObject({ tamamlanan: 0, uygulanabilir: 31, uygulanamaz: 1 })
   })
 
   it('Bitti: PM yüzdesi ve sıradaki adım (A4 örneği: 13 / 16, %81; sıradaki CTD, gecikmeli)', () => {

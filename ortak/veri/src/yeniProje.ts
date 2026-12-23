@@ -40,7 +40,7 @@ export interface ProjeGorevi {
   no: number
   ad: string
   grup: number
-  durum?: string // F2-18: Başlamadı, Devam ediyor, Tamamlandı, Uygulanamaz (ilerleme.ts); girilmemişse Başlamadı
+  durum?: string // GOREV_DURUMLARI (ilerleme.ts); girilmemişse Başlamadı
   // F2-17: girilen tarih değerleri (gorevHesaplari.ts)
   planlanan_baslangic?: string | null
   sure?: number | null
