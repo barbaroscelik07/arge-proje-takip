@@ -1,13 +1,12 @@
 name: Derleme
 
-# F0-03: Program klasör olarak derlenir ve zip yapılır; zip'in kökünde surum.json bulunur.
-# F0-04: Aynı derlemede portable EXE de üretilir.
-# - PR'da: derleme, testler ve zip/EXE doğrulamaları çalışır; Release oluşturulmaz.
-#   F1-13a (DEN-56, depolama kotası): PR'da Actions çıktısı (artifact) yüklenmez; yalnızca derlemenin geçtiği görülür.
-# - main'e docs/SURUM.md değişikliği gelince: v<sürüm> etiketi ve Release bu iş akışında oluşturulur.
-#   Sürüm paket ayarlarındakiyle aynı değilse ya da etiket zaten varsa iş akışı durur ("Sürüm akışı", YOL_HARITASI.md).
-# F2-03: Kullanıcı programı da klasör (win-unpacked) olarak derlenip zip yapılır. PR'da çıktı yüklemez
-#   (F1-13a kuralı). Hangi işin çalışacağına "degisiklikler" işi PR'daki dosyalara bakarak karar verir.
+# Kullanıcı programı (F2-03, F2-44): Klasör (win-unpacked) olarak derlenir ve zip yapılır.
+# - PR'da: derleme ve zip denetimleri çalışır; Release oluşturulmaz. F1-13a (DEN-56, depolama kotası): Actions çıktısı
+#   (artifact) yüklenmez; yalnızca derlemenin geçtiği görülür. Hangi işin çalışacağına "degisiklikler" işi PR'daki
+#   dosyalara bakarak karar verir.
+# - main'e docs/SURUM.md değişikliği gelince: v<sürüm> etiketi ve Release bu iş akışında oluşturulur. Sürüm paket
+#   ayarlarındakiyle aynı değilse ya da etiket zaten varsa iş akışı durur ("Sürüm akışı", YOL_HARITASI.md).
+# Faz 0 test programı (F0-03, F0-04): Yalnızca kendi dosyaları değişen PR'da derlenir; F2-44'ten beri yayımlanmaz.
 # F2-34a: PR'da derleme yalnızca paketleme ayarları ya da bu dosya değişince çalışır; kod değişikliği derlemeyi
 #   başlatmaz. Sürüm akışında ağır kapanış taramaları derlemeden önce çalışır; geçmezse derleme ve
 #   Release yapılmaz. Aynı PR'a yeni commit gelince süren eski derleme iptal edilir; sürüm akışı hiçbir zaman iptal edilmez.
@@ -23,6 +22,7 @@ on:
       - kullanici_programi/electron.vite.config.ts
       - kullanici_programi/package.json
       - kullanici_programi/package-lock.json
+      - kullanici_programi/araclar/**
       - ortak/*/package.json
       - .github/workflows/build.yml
   push:
@@ -32,14 +32,14 @@ on:
       - docs/SURUM.md
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: derleme-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # F2-03: PR'da hangi derlemenin çalışacağı (main'e gönderimde yalnızca Faz 0 sürüm akışı çalışır).
+  # F2-03: PR'da hangi derlemenin çalışacağı.
   degisiklikler:
     name: Değişen klasörler
     if: github.event_name == 'pull_request'
@@ -59,17 +59,42 @@ jobs:
           gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[] | .filename, (.previous_filename // empty)' > dosyalar.txt
           cat dosyalar.txt
           if grep -qE '^(testler/faz0/(electron-builder\.yml|electron\.vite\.config\.ts|package(-lock)?\.json|araclar/.*)|\.github/workflows/build\.yml)$' dosyalar.txt; then echo "faz0=true" >> "$GITHUB_OUTPUT"; else echo "faz0=false" >> "$GITHUB_OUTPUT"; fi
-          if grep -qE '^(kullanici_programi/(electron-builder\.yml|electron\.vite\.config\.ts|package(-lock)?\.json)|ortak/[^/]+/package\.json|\.github/workflows/build\.yml)$' dosyalar.txt; then echo "kullanici_programi=true" >> "$GITHUB_OUTPUT"; else echo "kullanici_programi=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -qE '^(kullanici_programi/(electron-builder\.yml|electron\.vite\.config\.ts|package(-lock)?\.json|araclar/.*)|ortak/[^/]+/package\.json|\.github/workflows/build\.yml)$' dosyalar.txt; then echo "kullanici_programi=true" >> "$GITHUB_OUTPUT"; else echo "kullanici_programi=false" >> "$GITHUB_OUTPUT"; fi
+
+  # F2-44: Sürüm isteği uzun işlerden önce denetlenir.
+  surum_istegi:
+    name: Sürüm isteği
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      yayimla: ${{ steps.istek.outputs.yayimla }}
+      surum: ${{ steps.istek.outputs.surum }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sürüm isteğini kontrol et
+        id: istek
+        run: node kullanici_programi/araclar/surumIstegiKontrol.mjs
+
+      - name: Etiket zaten var mı
+        if: steps.istek.outputs.yayimla == 'true'
+        run: |
+          kod=0; git ls-remote --exit-code --tags origin "refs/tags/v${{ steps.istek.outputs.surum }}" || kod=$?
+          if [ "$kod" = 0 ]; then echo "::error::v${{ steps.istek.outputs.surum }} etiketi zaten var; üzerine yazılmaz."; exit 1; fi
+          if [ "$kod" != 2 ]; then echo "::error::Etiket kontrolü yapılamadı."; exit 1; fi
 
   # F2-34a: Ağır kapanış taramaları (kapanisTaramasi, yazmaYollari, kapanisYavasAg). Yalnızca sürüm akışında, derlemeden
   # önce çalışır; PR'da ajan bunları kendi ortamında çalıştırır ("npm run test:agir").
   agir_testler:
     name: Ağır kapanış taramaları (Windows)
-    if: github.event_name == 'push'
+    needs: surum_istegi
+    if: needs.surum_istegi.outputs.yayimla == 'true'
     runs-on: windows-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
     defaults:
       run:
         working-directory: testler/kullanici_programi
@@ -92,8 +117,8 @@ jobs:
 
   faz0:
     name: Faz 0 test programı (Windows klasör + zip + portable EXE)
-    needs: [degisiklikler, agir_testler]
-    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.agir_testler.result == 'success') || needs.degisiklikler.outputs.faz0 == 'true') }}
+    needs: degisiklikler
+    if: needs.degisiklikler.outputs.faz0 == 'true'
     runs-on: windows-latest
     defaults:
       run:
@@ -107,42 +132,27 @@ jobs:
           cache: npm
           cache-dependency-path: testler/faz0/package-lock.json
 
-      - name: Sürüm isteğini kontrol et
+      - name: Paket sürümünü oku
         id: istek
-        run: node araclar/surumIstegiKontrol.mjs ${{ github.event_name }}
-
-      - name: Etiket zaten var mı
-        if: steps.istek.outputs.yayimla == 'true'
-        shell: pwsh
-        run: |
-          git ls-remote --exit-code --tags origin "refs/tags/v${{ steps.istek.outputs.surum }}"
-          if ($LASTEXITCODE -eq 0) { Write-Error "v${{ steps.istek.outputs.surum }} etiketi zaten var; üzerine yazılmaz."; exit 1 }
-          if ($LASTEXITCODE -ne 2) { Write-Error "Etiket kontrolü yapılamadı."; exit 1 }
-          exit 0
+        run: node -p "'paket=' + require('./package.json').version" >> $env:GITHUB_OUTPUT
 
       - name: Bağımlılıkları kur
-        if: steps.istek.outputs.devam == 'true'
         run: npm ci
 
       - name: Testleri çalıştır
-        if: steps.istek.outputs.devam == 'true'
         run: npm test
 
       - name: Klasör ve portable EXE olarak derle
-        if: steps.istek.outputs.devam == 'true'
         run: npm run paketle
 
       - name: surum.json yaz
-        if: steps.istek.outputs.devam == 'true'
         run: node araclar/surumJsonOlustur.mjs dist/win-unpacked
 
       - name: Zip yap
-        if: steps.istek.outputs.devam == 'true'
         shell: pwsh
         run: Compress-Archive -Path dist/win-unpacked/* -DestinationPath "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip"
 
       - name: Zip'teki surum.json'u doğrula
-        if: steps.istek.outputs.devam == 'true'
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -158,28 +168,23 @@ jobs:
           if ($surum -ne '${{ steps.istek.outputs.paket }}') { Write-Error "surum.json sürümü ($surum) paket sürümüyle aynı değil."; exit 1 }
 
       - name: Portable EXE var mı
-        if: steps.istek.outputs.devam == 'true'
         shell: pwsh
         run: |
           $exe = "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}-portable.exe"
           if (-not (Test-Path -LiteralPath $exe)) { Write-Error "Portable EXE bulunamadı: $exe"; exit 1 }
           Write-Output ("Portable EXE: {0} ({1} bayt)" -f $exe, (Get-Item -LiteralPath $exe).Length)
 
-      - name: Etiketi ve Release'i oluştur
-        if: steps.istek.outputs.yayimla == 'true'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "v${{ steps.istek.outputs.surum }}" "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}.zip" "dist/arge-faz0-test-${{ steps.istek.outputs.paket }}-portable.exe" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "v${{ steps.istek.outputs.surum }}" --notes "Faz 0 test programı, klasör sürümü (zip) ve portable EXE."
 
-  # F2-03: Kullanıcı programı klasör (win-unpacked) olarak derlenir ve zip yapılır. Yalnızca PR'da çalışır ve çıktı
-  # yüklemez (F1-13a); kullanıcı programının sürüm akışı sonraki adımlarda (F2-44) eklenir. Derlenen program açılıp
-  # pencere başlığı kontrol edilir (pencere açılıyor mu).
+  # F2-03: Kullanıcı programı klasör (win-unpacked) olarak derlenir ve zip yapılır. F2-44: zip, kullanıcının yapacağı gibi
+  # C:\ARGE_Takip\ altına açılır ve oradan çalıştırılır; sürüm akışında aynı zip Release'e konur.
   kullanici_programi:
     name: Kullanıcı programı (Windows klasör + zip)
-    needs: degisiklikler
-    if: needs.degisiklikler.outputs.kullanici_programi == 'true'
+    needs: [degisiklikler, surum_istegi, agir_testler]
+    if: ${{ !cancelled() && (needs.degisiklikler.outputs.kullanici_programi == 'true' || needs.agir_testler.result == 'success') }}
     runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # yalnızca sürüm akışındaki Release adımı kullanır
     defaults:
       run:
         working-directory: kullanici_programi
@@ -202,31 +207,38 @@ jobs:
         run: npm run paketle
 
       - name: Zip yap
+        id: zip
         shell: pwsh
-        run: Compress-Archive -Path dist/win-unpacked/* -DestinationPath dist/arge-proje-takip.zip
+        run: |
+          $zip = "dist/arge-proje-takip-$(node -p "require('./package.json').version").zip"
+          Compress-Archive -Path dist/win-unpacked/* -DestinationPath $zip
+          "yol=$zip" >> $env:GITHUB_OUTPUT
 
       - name: Zip'te bağlantı ayarı dosyası yok
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zip = [System.IO.Compression.ZipFile]::OpenRead("$PWD/dist/arge-proje-takip.zip")
-          try { $var = $zip.Entries | Where-Object { $_.Name -eq 'baglanti.json' } } finally { $zip.Dispose() }
-          if ($var) { Write-Error "Zip'te baglanti.json var; ağ yolu sürüme konmaz (BT-021)."; exit 1 }
+          $zip = [System.IO.Compression.ZipFile]::OpenRead("$PWD/${{ steps.zip.outputs.yol }}")
+          try { $adlar = @($zip.Entries.FullName) } finally { $zip.Dispose() }
+          Write-Output "$($adlar.Count) dosya"
+          if ($adlar -notcontains 'arge-proje-takip.exe') { Write-Error "Zip'in kökünde arge-proje-takip.exe yok."; exit 1 }
+          if ($adlar | Where-Object { (Split-Path $_ -Leaf) -eq 'baglanti.json' }) { Write-Error "Zip'te baglanti.json var; ağ yolu sürüme konmaz (BT-021)."; exit 1 }
 
-      # F2-04: Bağlantı ayarı dosyası yoksa program yolu sorar ve pencere açılmadan bekler. Pencere kontrolü için zip
-      # yapıldıktan sonra program klasörüne, çalıştırıcının geçici klasörünü gösteren bir dosya konur.
-      - name: Programı aç ve pencereyi kontrol et
+      - name: Zip'i C:\ARGE_Takip altına aç
         shell: pwsh
-        run: |
-          $beklenen = 'ARGE Proje Takip Programı'
-          @{ agYolu = $env:RUNNER_TEMP } | ConvertTo-Json | Set-Content -Encoding utf8 -Path "dist/win-unpacked/baglanti.json"
-          $islem = Start-Process -FilePath "dist/win-unpacked/arge-proje-takip.exe" -PassThru
-          $baslik = ''
-          for ($i = 0; $i -lt 30; $i++) {
-            Start-Sleep -Seconds 2
-            $pencere = Get-Process -Name 'arge-proje-takip' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -ne '' } | Select-Object -First 1
-            if ($pencere) { $baslik = $pencere.MainWindowTitle; break }
-          }
-          Get-Process -Name 'arge-proje-takip' -ErrorAction SilentlyContinue | Stop-Process -Force
-          Write-Output "Pencere başlığı: '$baslik'"
-          if ($baslik -ne $beklenen) { Write-Error "Pencere açılmadı ya da başlığı '$beklenen' değil."; exit 1 }
+        run: Expand-Archive -Path "${{ steps.zip.outputs.yol }}" -DestinationPath C:\ARGE_Takip
+
+      - name: Zip'teki programda ağ adresi yok
+        run: node araclar/agAdresiDenetimi.mjs C:\ARGE_Takip\resources\app.asar
+
+      # Ortak klasör yerine çalıştırıcının geçici klasörü kullanılır.
+      - name: Programı zip'ten açılan klasörden çalıştır
+        shell: pwsh
+        run: ./araclar/acilisDenetimi.ps1 -Klasor C:\ARGE_Takip -AgKlasoru $env:RUNNER_TEMP
+
+      - name: Etiketi ve Release'i oluştur
+        if: needs.surum_istegi.outputs.yayimla == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ needs.surum_istegi.outputs.surum }}" "${{ steps.zip.outputs.yol }}" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "v${{ needs.surum_istegi.outputs.surum }}" --notes "ARGE Proje Takip Programı. Zip, C:\ARGE_Takip klasörüne açılarak çalıştırılır."

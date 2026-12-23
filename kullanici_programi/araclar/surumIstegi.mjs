@@ -1,4 +1,4 @@
-// F0-03: docs/SURUM.md dosyasındaki sürüm isteğini okur ve kontrol eder ("Sürüm akışı", YOL_HARITASI.md).
+// F0-03, F2-44: docs/SURUM.md dosyasındaki sürüm isteğini okur ve kontrol eder ("Sürüm akışı", YOL_HARITASI.md).
 
 // Satır başındaki "surum:" satırının değerini döndürür; yoksa null.
 export function surumSatiriniOku(surumMd) {
