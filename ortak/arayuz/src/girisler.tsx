@@ -206,7 +206,8 @@ export function ListeGirisi(o: GirisOzellikleri<string> & { secenekler: readonly
               id={`${kimlik}-${i}`}
               role="option"
               aria-selected={i === vurgu}
-              onMouseEnter={() => setVurgulu(i)}
+              // Üzerine gelme değil hareket: klavyeyle açılan listenin altında duran fare seçimi değiştirmesin (F2-11k).
+              onMouseMove={() => setVurgulu(i)}
               onClick={() => ver(s)}
               style={{
                 ...SECENEK_STILI,
