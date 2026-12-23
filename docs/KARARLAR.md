@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 13:30 (Mimar, süreç)
+
+- Kodlama ajanı PR'ını denetime gönderirken sıradaki paketinin tasarım sorularını da yazar. Böylece denetim sürerken sorular cevaplanır ve paket başında beklenmez (Barbaros'un 23.12.2026 10:39 verimlilik kararının devamı).
+
 ## 23.12.2026 12:55 (Mimar, KP-113 üzerine)
 
 - F2-11m eklendi (ARY, F2-P4h): F2-P13 ekranlarının giriş parçaları. Onaylı tasarımın (BT-039) gerektirdiği bileşenlerdir.
