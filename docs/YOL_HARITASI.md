@@ -125,6 +125,10 @@ Not (Mimar, 21.12.2026 22:12): F2-P4'ün PR'ı açılmadan önce Arayüz ajanın
 
 F2-P4f, F2-P12 ile paralel yürür; F2-P12a'dan önce birleşmelidir.
 
+**Paket F2-P4g** · ARY · Basit · Ret 0 · Açılır listede duran fare (ARY-11): F2-11k
+
+- [ ] **F2-11k** · ARY · PR — · Açılır liste (F2-10) bir seçeneği yalnızca fare hareket edince vurgular; klavyeyle açılan listenin üstünde duran fare vurguyu ve değeri değiştirmez (PR #85'teki "⋯" menüleriyle aynı kural). Kullanıcı programı ajanının paketleriyle paralel yürür. — *Bitti:* Testte klavyeyle açılan listenin üstünde duran fareyle Enter'a basınca değer değişmiyor; fare hareket edince ve tıklayınca seçim eskisi gibi çalışıyor.
+
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 
 - [x] **F2-12** · KP · PR #72 · Varsayılan şablon v1'e Bilgiler sekmesinin 8 bölümü ve alanları (TASARIM.md "Proje kartı sekmeleri"; alanlar tasarım sayfasındaki "Proje kartı · Bilgiler" ekranından). Bölüm–dosya eşleşmesi: Genel Proje Bilgileri, Proje Sorumluları ve Proje Durumu → `genel`; Referans → `referans`; Patent → `patent`; DMF/CEP → `dmf_cep`; GRLS → `grls`; Formülasyon ve Üretim → `formulasyon`. Yalnızca ürün adı zorunludur. Şablon v1 yerinde değişir. — *Bitti:* Testte yeni projede 8 bölüm ve alanlar tasarımdakiyle aynı; "Proje sorumlusu" alanı yok; Formülasyon sorumlusu, Analitik sorumlusu ve Analist alanları var.

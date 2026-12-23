@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 10:27 (Barbaros; Mimar uyguladı)
+
+- Yeni paket F2-P4g onaylandı (ARY, Basit; ARY-11): F2-11k, açılır listede duran farenin seçeneği vurgulamaması. Olağan kullanımda yanlış değer kaydedebildiği için ihmal sınırı içinde sayılmadı. Paralel yürür; onu birleştiren Denetleme ajanı sıradaki paketi vermez.
+
 ## 23.12.2026 09:59 (Barbaros; Mimar uyguladı)
 
 - Proje kartının planı BT-035 ve BT-036'ya göre güncellendi ve onaylandı:

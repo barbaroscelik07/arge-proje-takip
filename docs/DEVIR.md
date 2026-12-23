@@ -177,7 +177,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Mimar, 23.12.2026; ARY-11) Açılır listede (F2-10) duran fare, klavyeyle açılan listede seçeneği vurguluyor; Enter yanlış değeri kaydedebiliyor. Olağan kullanımda olabildiği için ihmal sınırı içinde değil. Düzeltme paketi önerisi F2-P4g (F2-11k, ARY, Basit) Barbaros onayı bekliyor.
+- (Mimar, 23.12.2026; ARY-11 → MIM-68) F2-P4g (F2-11k, ARY; açılır listede duran fare) Barbaros onaylı (10:27), paralel. Onu birleştiren Denetleme ajanı sıradaki paketi vermez.
 
 - (Mimar, 23.12.2026; KP-106 → BT-035, BT-036 → MIM-66, MIM-67) Proje kartının planı güncellendi (Barbaros onaylı 09:59). F2-P4f (ARY) ile F2-P12 (KP) paralel. F2-P12a ikisi de birleşince verilir; son birleşen paketi birleştiren Denetleme ajanı verir.
 
