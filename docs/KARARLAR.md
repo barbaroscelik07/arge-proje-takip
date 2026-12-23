@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 12:48 (Baş tasarımcı, ARY-13 üzerine)
+
+- Program ekranında yalnızca geciken Milestone tarihi kırmızıdır; günü gelmemiş tarih gridir. Milestone Excel'i değişmez: tamamlanmayan adımın tarihi şablondaki gibi kırmızı.
+- Milestone adım kartının ve faz şeridinin çizilmemiş halleri ajanın önerdiği gibi; ek olarak Devam ediyor adımda durum en alt satırda yazar.
+- Menşei kartında CEP etiketi her zaman yeşil olmaz (ajanın önerisi değişti): DMF ile aynı renk kuralını izler. Sebep: Değerlendirmesi "Uygun değil" olan üreticide yeşil CEP etiketi yanıltır. Ayrıntı: TASARIM.md "Milestone sekmesi ve DMF / CEP etiketlerinin halleri".
+
 ## 23.12.2026 12:45 (Barbaros; Mimar uyguladı)
 
 - Yeni adım F2-41c onaylandı: Ctrl+Z proje kartının bütün sekmelerinde kullanıcının kendi son değişikliğini geri alır. F2-P15a'nın ilk adımıdır.

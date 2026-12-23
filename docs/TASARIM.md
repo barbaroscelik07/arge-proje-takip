@@ -259,6 +259,20 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 6. **Yıllar:** Önce içinde bulunulan yıl okunur; daha eski yıl varsa altta "2025 yılını da göster" düğmesi bir önceki yılı ekler.
 7. **Boş haller:** "Henüz değişiklik yok" ve "Aramaya uyan değişiklik yok".
 
+### Milestone sekmesi ve DMF / CEP etiketlerinin halleri (23.12.2026, ARY-13)
+
+**Milestone adım kartı**
+- Tamamlandı: A4 çizimindeki gibi ✔, düz çerçeve, gerçekleşen tarih.
+- Başlamadı: çizimdeki "bekliyor" kartı (saat işareti, kesik çerçeve, "Plan: GG.AA.YYYY"); planlanan tarih yoksa "Plan: —".
+- Devam ediyor: "bekliyor" kartıyla aynı; en alt satırda durum da yazar ("Görev 17 · Devam ediyor").
+- Geciken adım (Başlamadı ya da Devam ediyor, planlanan tarihi bugünden önce): yalnızca tarih yazısı kırmızı (#B42318).
+- Uygulanamaz: açık gri zemin, düz çerçeve, gri ad; işaret yerinde "U.Y.", tarih satırı yok.
+- Eşleştirilmemiş: "bekliyor" kartının çerçevesi; işaret yerinde "—", tarih yerinde gri "Eşleştirilmemiş". Sarı kullanılmaz.
+
+**Faz şeridi:** Renk yalnızca tamamlanan adıma bakar. Uygulanabilir adımların hepsi tamamlandıysa grafit (✔ Tamamlandı), bir kısmı tamamlandıysa camgöbeği (%67 · 2 / 3), hiçbiri tamamlanmadıysa gri (%0 · 0 / 2). Sayıya Uygulanamaz adımlar girmez, Eşleştirilmemiş adımlar girer. Fazdaki adımların hepsi Uygulanamaz ise şerit gri, alt yazısı "U.Y.".
+
+**Menşei kartındaki DMF ve CEP etiketleri:** "Değerlendirme" serbest metindir ve üreticinin satırına aittir; bu yüzden DMF ve CEP etiketleri "Var" ise aynı rengi alır: değerlendirme "Uygun" ise yeşil, "İnceleniyor" ise mavi, başka bir metinse ya da boşsa gri. Büyük/küçük harf ve baştaki/sondaki boşluk fark etmez; "Uygun değil" yeşil olmaz. Değerlendirme metni DMF etiketinde yazar; DMF yok, CEP varsa CEP etiketinde yazar. Yok: gri. Var/Yok seçilmemişse "DMF: —" ya da "CEP: —", gri. Bağ yoksa tek etiket "DMF/CEP: girilmedi": beyaz zemin, kesik gri çerçeve.
+
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 
 - Kontrol Paneli'nde bir kişi listesi tutulur: kişinin adı, farklı yazılışları ve rolü (Formülasyon sorumlusu, Analitik sorumlusu, Analist). Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır. Yeni kişiyi Barbaros ekler; program değişikliği gerekmez.
@@ -299,7 +313,7 @@ Tedarik satırları proje dosyasında tutulur. Etkin madde (API) siparişleri Te
 
 ## Görevler, gruplar ve Milestone eşleşmesi (Önerim)
 
-32 görevden 20'si Milestone'lara bağlıdır, 12'si yalnızca genel ilerlemeyi etkiler. Bir Milestone'a bağlı uygulanabilir görevlerin hepsi tamamlandığında o adıma ✔ konur ve en geç gerçekleşen bitiş tarihi yazılır. Bağlı görevlerden en az biri tamamlanmamışsa planlanan bitiş tarihi kırmızı gösterilir. Bağlı görevlerin hepsi "Uygulanamaz" ise adım "U.Y." olarak gösterilir ve PM ilerlemesine dahil edilmez.
+32 görevden 20'si Milestone'lara bağlıdır, 12'si yalnızca genel ilerlemeyi etkiler. Bir Milestone'a bağlı uygulanabilir görevlerin hepsi tamamlandığında o adıma ✔ konur ve en geç gerçekleşen bitiş tarihi yazılır. Bağlı görevlerden en az biri tamamlanmamışsa planlanan bitiş tarihi gösterilir: Excel'deki Milestone raporunda her zaman kırmızı (şablondaki gibi), program ekranında yalnızca tarihi geçmişse kırmızı, değilse gri (23.12.2026, ARY-13). Bağlı görevlerin hepsi "Uygulanamaz" ise adım "U.Y." olarak gösterilir ve PM ilerlemesine dahil edilmez.
 
 ### 16 Milestone ve bağlı görevler
 
