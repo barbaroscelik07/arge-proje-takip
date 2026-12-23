@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 12:55 (Mimar, KP-113 üzerine)
+
+- F2-11m eklendi (ARY, F2-P4h): F2-P13 ekranlarının giriş parçaları. Onaylı tasarımın (BT-039) gerektirdiği bileşenlerdir.
+- Onaylı tasarımın gerektirdiği ortak bileşen eksiklerini kodlama ajanları bundan sonra doğrudan Arayüz ajanına yazar; Arayüz ajanı adımı yol haritasına kendisi ekler. Barbaros'un 10:39'daki "daha az ara mesaj" kararının devamıdır. Tasarımda olmayan istekler yine Mimar'a gelir.
+
 ## 23.12.2026 12:50 (Baş tasarımcı, KP-111 üzerine)
 
 - F2-P13 soruları cevaplandı; öneriler kabul, dört değişiklikle: (1) DMF/CEP "Yok" seçilince belge bilgileri silinmez, gizlenir. (2) Girilmemiş etiket "DMF: —" (BT-038 ile aynı). (3) Karttaki etiket rengi BT-038 kuralına uyar: başka ya da boş değerlendirme gri, CEP de aynı kuralı izler. (4) Miktar birimine flakon eklendi ve birim serbest yazılabilir. Ayrıntı: TASARIM.md "Bilgiler tabloları, Etkin Madde ve Tedarik ayrıntıları".

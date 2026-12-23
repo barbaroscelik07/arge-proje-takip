@@ -42,7 +42,7 @@ Başka bir ajana iletilmesi gereken her şey, kısa bir not ya da istek olsa bil
 | Raporlama ajanı | `ortak/raporlar` klasörünün sahibi (üç rapor ve Excel aktarımı) | Yazar |
 | Denetleme ajanı | Her PR'ı tasarıma, `docs/DENETIM.md` listesine ve test sonucuna göre inceler; sonucu sade Türkçe raporlar. Onay verdiği PR'ı birleştirir ve sıradaki adımı ilgili ajana verir. Her PR için yeni oturum açılır | Kod yazmaz |
 
-Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa isteğini Mimar üzerinden klasörün sahibine iletir.
+Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa isteğini Mimar üzerinden klasörün sahibine iletir. İstisna: onaylı tasarımın gerektirdiği ortak bileşen eksikleri doğrudan Arayüz ajanına yazılır (KARARLAR.md 23.12.2026 12:55).
 
 ## Bir adımın akışı
 

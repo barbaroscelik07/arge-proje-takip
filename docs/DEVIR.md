@@ -216,6 +216,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 23.12.2026; KP-113 → MIM-74) F2-P13 sürüyor; ekran kısımları F2-11m'yi (ARY, F2-P4h) bekliyor.
+
 - (Denetleme, 23.12.2026 12:46; PR #89 → DEN-131) Baş tasarımcıya soruldu: (1) Eklenen listenin seçenekleri ya da birimleri sonradan değiştirilemiyor; alan menüsüne "Seçenekleri düzenle" eklensin mi? (2) Çakışma penceresi Bilgiler alanlarında alanın adı yerine iç yolunu gösteriyor (F2-25'ten kalma); "Genel Proje Bilgileri · Doz" gibi yazılsın mı? İkisi de F2-P12a'yı etkilemez; yeni adım gerekirse Mimar ekler.
 - (Mimar, 23.12.2026) GitHub Actions hakkı 10:47'de 12 $'ın 10,76 $'ıydı, 1 Ocak'ta sıfırlanıyor. F2-P12b birleşti; kullanıcı programı paketinin testi 9 dakikadan 2 dk 40 sn'ye indi (PR #86). Hak biterse Mimar Barbaros'a sorar.
 - (Mimar, 23.12.2026; BT-037 → MIM-73) F2-P15 kapısı kapandı; F2-P15 ve F2-P15a yol haritasında. F2-P4h (F2-11l, ARY) paralel verildi.
