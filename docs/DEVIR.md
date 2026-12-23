@@ -285,3 +285,4 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 - (Baş tasarımcı, 23.12.2026) MIM-62 cevaplandı (BT-033): dar pencerede ilerleme çubukları gizlenir; düzeltme adımını Barbaros onayladı (BT-034).
 - (Baş tasarımcı, 23.12.2026) MIM-64'ün 1–13. maddeleri cevaplandı (BT-035). Mesajın 13. maddeden sonrası eksik geldi; Mimar kalanını yeni mesajla gönderecek. F2-35 – F2-38 beklemez.
 - (Baş tasarımcı, 23.12.2026) MIM-65 cevaplandı (BT-036); MIM-64 tamamlandı. Dokümanlar sekmesi tasarlanırken görev dokümanı da ele alınacak.
+- (Baş tasarımcı, 23.12.2026) MIM-72 tamamlandı (BT-037): Dokümanlar ve Geçmiş sekmeleri TASARIM.md'de, Barbaros onaylı. F2-P15 kapısı açık.

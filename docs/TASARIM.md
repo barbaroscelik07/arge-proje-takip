@@ -231,7 +231,33 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
 13. **Görev durumları (kesin liste):** Başlamadı, Devam ediyor, Beklemede, Tamamlandı, Uygulanamaz (Barbaros'un özellik listesindeki beş durum). İlk dördünün etiketi proje durumlarındaki karşılığıyla aynıdır; Uygulanamaz açık gri zemin, gri yazı, çerçevesizdir. Beklemede görev ilerleme hesabında tamamlanmamış uygulanabilir görev sayılır. Milestone adımına "Beklemede" durumu eklenmez: Beklemedeki görev, gerçekleşen başlangıcı doluysa Devam ediyor, boşsa Başlamadı gibi hesaba girer.
 14. **Görev ekleme (MIM-65):** "+ Görev ekle" pencere açar: Görev adı (zorunlu) ve Grup (9 gruptan biri). Görev, grubun sonuna eklenir. Bu yüzden 8. maddedeki boş satır yöntemi görevlerde kullanılmaz.
 15. **Görev adı:** Satır ayrıntısında düzenlenir; yalnızca o projeyi etkiler. Görev numarası ve Milestone bağlantısı değişmez.
-16. **Görev dokümanı:** Dokümanlar sekmesinin tasarımında ele alınır (F2-39'a girmez).
+16. **Görev dokümanı:** "Dokümanlar ve Geçmiş sekmeleri" bölümündedir (F2-42; F2-39'a girmez).
+
+### Dokümanlar ve Geçmiş sekmeleri (23.12.2026, Barbaros onaylı)
+
+Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman ekle penceresi", "Görev ayrıntısında dokümanlar" ve "Proje kartı · Geçmiş (A4)" ekranları (https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB). Ekranlardaki "yokken / sonuç vermeyince" kutuları ve menü açıklamaları yalnızca halleri göstermek içindir; programda hepsi aynı anda görünmez.
+
+**Dokümanlar sekmesi**
+1. **Liste:** Sütunlar: Doküman (tür rozeti ve ad), Görev, Saklama, Eklenme tarihi, Açıklama, "⋯". En yeni eklenen üstte. Görev (açılır liste: Proje geneli ve projenin görevleri) ve Açıklama tabloda düzenlenir. Ada tıklanınca dosya, Windows'taki varsayılan programıyla açılır.
+2. **Ekleme penceresi:** Dosya (zorunlu, "Dosya seç"), Saklama, Görev (varsayılan Proje geneli), Açıklama (isteğe bağlı).
+   - **Projeye kopyala (varsayılan):** Kopya projenin `dokumanlar\` klasörüne konur. Aynı adda dosya varsa yeni kopyanın adına numara eklenir ("Rapor (2).docx"); var olan dosyanın üzerine yazılmaz.
+   - **Ağdaki dosyaya bağlantı:** Yalnızca ortak ağdaki dosyalar için; bilgisayardaki dosyada bu seçenek kapalıdır. Harfli ağ sürücüsünden (ör. Z:) seçilen dosyanın tam ağ adresi saklanır, çünkü sürücü harfi her bilgisayarda aynı olmayabilir; tam adres bulunamazsa bağlantı kurulmaz.
+   - Kopyalama başarısız olursa doküman listeye eklenmez ve uyarı şeridi çıkar. WebDAV bazı dosya türlerini kabul etmiyor (`.json` ve `.dll` görüldü); büyük dosyaların kopyalanması doğrulanmadı.
+3. **Kopyayı değiştirme (Barbaros, 23.12.2026):** Projedeki kopya açılıp değiştirilir ve kaydedilirse projedeki dosya değişir, herkes yeni halini görür. Eski hali saklanmaz. "Üzerine yazılmaz" kuralı programın veri dosyaları içindir; dokümanı Word ya da Excel kaydeder. Ağ klasörüne Word/Excel ile doğrudan kaydetme doğrulanmadı; F2-46 denemesinde normal kullanımda görülür.
+4. **Menü ("⋯"):** Aç, Bağlantıyı değiştir (yalnızca bağlantılarda), Listeden kaldır.
+5. **Listeden kaldır:** Önce onay sorulur; yalnızca kayıt listeden çıkar. Kopya `dokumanlar\` klasöründe, bağlantıdaki dosya kendi yerinde kalır. Ctrl+Z ile geri gelir.
+6. **Dosya bulunamadı:** Sekme açılınca dosyalar arkada bir kez kontrol edilir; bulunamayanda sarı zemin, lacivert yazılı "Dosya bulunamadı" etiketi görünür, satır kaybolmaz. Ağa ulaşılamıyorsa bu etiket gösterilmez.
+7. **Boş hal:** "Henüz doküman yok", "Doküman eklemek zorunlu değildir." ve "+ Doküman ekle".
+8. **Görev dokümanı:** Görev ayrıntısının altında o görevin dokümanları ve "+ Doküman ekle" bulunur; pencere görev seçili açılır. Kayıt tektir, iki yerde gösterilir. Görev silinirse dokümanları silinmez, "Proje geneli" olur.
+
+**Geçmiş sekmesi**
+1. **Liste:** Değişiklikler gün başlıkları altında, en yeni üstte. Sütunlar: Saat, Yer (ör. Bilgiler › Genel), Alan, Önceki değer, Yeni değer. Salt okunur, metin seçilip kopyalanabilir. Kişi ve bilgisayar bilgisi yoktur (S5).
+2. **Uzun metin:** Kısaltılır; "Tamamını göster" satırı genişletir.
+3. **Ekleme ve silme:** Alan sütununda "Eklendi" ya da "Silindi" etiketi görünür. Eklemede yeni değer, silmede önceki değer satırın dolu alanlarının kısa özetidir; öteki sütun "—".
+4. **Çakışma:** "Çakışma çözüldü" etiketi; önceki değer sütununda seçilmeyen değer, yeni değer sütununda seçilen değer yazar.
+5. **Arama ve filtre:** Arama kutusu (alan ya da değer) ve "Sekme" filtresi (Hepsi, Bilgiler, Etkin Madde, Görevler, Tedarik, Dokümanlar). Yalnızca açılmış yıllarda arar.
+6. **Yıllar:** Önce içinde bulunulan yıl okunur; daha eski yıl varsa altta "2025 yılını da göster" düğmesi bir önceki yılı ekler.
+7. **Boş haller:** "Henüz değişiklik yok" ve "Aramaya uyan değişiklik yok".
 
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 

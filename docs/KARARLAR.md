@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 12:39 (Baş tasarımcı, Barbaros'un onayıyla; MIM-72)
+
+- Proje kartının Dokümanlar ve Geçmiş sekmeleri tasarlandı ve onaylandı. Ayrıntı: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri".
+- Projeye kopyalanan doküman açılıp kaydedilince projedeki kopya değişir; eski hali saklanmaz (Barbaros, seçenek A).
+- "Listeden kaldır" yalnızca kaydı kaldırır, dosyayı silmez. Görev silinirse dokümanları "Proje geneli" olur.
+- Görev dokümanı görev ayrıntısından da eklenir; kayıt tektir.
+
 ## 23.12.2026 10:55 (Mimar teknik kararı; Barbaros'un isteği: GitHub hakkı daha tasarruflu kullanılsın)
 
 - F2-34a genişletildi: PR'da beş ayrı iş yerine tek Windows işi, yalnızca değişen klasörün testleri; Faz 0 testleri PR'dan çıkar; ağır kapanış taramaları PR'da hiç çalışmaz, ajanın ortamında ve Windows'ta yalnızca sürümden önce çalışır; çıktı silme işi haftalık olur. 10:47 kararındaki "ağır taramalar kayıt kodu değişince Actions'ta çalışır" ifadesinin yerine geçer.
