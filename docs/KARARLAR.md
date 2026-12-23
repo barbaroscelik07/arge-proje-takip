@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 09:57 (Baş tasarımcı, MIM-65 üzerine)
+
+- MIM-64'ün kalan maddeleri (13 devamı–16) kabul edildi: Uygulanamaz etiketi, "+ Görev ekle" penceresi (ad ve grup), görev adının satır ayrıntısında düzenlenmesi. Görev dokümanı Dokümanlar sekmesinin tasarımında ele alınır. Görev eklemede boş satır yöntemi kullanılmaz.
+
 ## 23.12.2026 10:05 (Baş tasarımcı, MIM-64 üzerine)
 
 - Proje kartında ekleme, silme ve menülerin çizilmemiş halleri kararlaştırıldı (MIM-64 1–13). Ayrıntı: TASARIM.md "Proje kartında ekleme, silme ve menüler". MIM-64'ün 13. maddeden sonrası Baş tasarımcıya eksik ulaştı; o kısım henüz cevaplanmadı.

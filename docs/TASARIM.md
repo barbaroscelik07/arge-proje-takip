@@ -228,7 +228,10 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
 10. **Etkin madde ve menşei ekleme:** "+ Etkin madde ekle" yalnızca API adını sorar (zorunlu). "+ Menşei ekle" Üretici ve Ülke sorar. Üretici DMF / CEP tablosundan seçilirse bağ kurulur ve kartta tablodaki ad görünür; serbest yazılırsa bağ kurulmaz. Bağ, karttaki DMF/CEP etiketine basılarak sonradan kurulabilir ya da değiştirilebilir. Üretici adı (bağ yoksa) ve ülke kartta yerinde düzenlenir.
 11. **Etkin madde ve menşei kartının menüsü:** Yukarı taşı, Aşağı taşı, Sil. Lotu olan kart silinirken onay metni lot sayısını yazar.
 12. **Kategori ekleme:** Pencere yalnızca kategori adını sorar; kategori yalnızca o projede geçerlidir.
-13. **Görev durumları (kesin liste):** Başlamadı, Devam ediyor, Beklemede, Tamamlandı, Uygulanamaz (Barbaros'un özellik listesindeki beş durum). İlk dördünün etiketi proje durumlarındaki karşılığıyla aynıdır. Beklemede görev ilerleme hesabında tamamlanmamış uygulanabilir görev sayılır. Milestone adımına "Beklemede" durumu eklenmez: Beklemedeki görev, gerçekleşen başlangıcı doluysa Devam ediyor, boşsa Başlamadı gibi hesaba girer.
+13. **Görev durumları (kesin liste):** Başlamadı, Devam ediyor, Beklemede, Tamamlandı, Uygulanamaz (Barbaros'un özellik listesindeki beş durum). İlk dördünün etiketi proje durumlarındaki karşılığıyla aynıdır; Uygulanamaz açık gri zemin, gri yazı, çerçevesizdir. Beklemede görev ilerleme hesabında tamamlanmamış uygulanabilir görev sayılır. Milestone adımına "Beklemede" durumu eklenmez: Beklemedeki görev, gerçekleşen başlangıcı doluysa Devam ediyor, boşsa Başlamadı gibi hesaba girer.
+14. **Görev ekleme (MIM-65):** "+ Görev ekle" pencere açar: Görev adı (zorunlu) ve Grup (9 gruptan biri). Görev, grubun sonuna eklenir. Bu yüzden 8. maddedeki boş satır yöntemi görevlerde kullanılmaz.
+15. **Görev adı:** Satır ayrıntısında düzenlenir; yalnızca o projeyi etkiler. Görev numarası ve Milestone bağlantısı değişmez.
+16. **Görev dokümanı:** Dokümanlar sekmesinin tasarımında ele alınır (F2-39'a girmez).
 
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 
