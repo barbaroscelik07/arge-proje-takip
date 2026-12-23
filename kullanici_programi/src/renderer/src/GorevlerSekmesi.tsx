@@ -68,7 +68,8 @@ function sutunlar({ durumlar, kisiler }: Listeler): TabloSutunu<KartGorevi>[] {
 
 function GorevAyrintisi({ g, listeler, yap }: { g: KartGorevi; listeler: Listeler; yap?: KartIslemiYap }) {
   const degis = (alan: Extract<Parameters<KartIslemiYap>[0], { tur: 'gorevAlani' }>['alan']) => yap && ((deger: unknown): void => void yap({ tur: 'gorevAlani', gorev: g.kimlik, alan, deger: deger === '' ? null : deger }))
-  // Öncülden ya da süreden bulunan tarihin yanında "hesaplandı" yazar; elle girilince kalkar.
+  // Öncülden ya da süreden bulunan tarihin yanında "hesaplandı" yazar; elle girilince kalkar. Sarı "Beklemede" etiketi
+  // tarihin hemen üstüne gelebildiği için o durumda gecikme yalnızca tabloda kırmızıdır (G2).
   const tarih = (t: KartGorevi['planlananBitis'], gecikmeli = false) =>
     t.tarih === null ? undefined : (
       <>
@@ -78,16 +79,16 @@ function GorevAyrintisi({ g, listeler, yap }: { g: KartGorevi; listeler: Listele
     )
   const onculler = new Map(listeler.gorevler.filter((x) => !g.onculOlamaz.includes(x.kimlik)).map((x) => [gorevYazisi(x), x.kimlik]))
   const oncul = listeler.gorevler.find((x) => x.kimlik === g.oncul)
-  const onculDegis = degis('oncul')
+  const [onculDegis, durumDegis] = [degis('oncul'), degis('durum')]
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '14px 24px' }}>
       <Alan ad="Görev adı" zorunlu tur="kisaMetin" deger={g.ad} onDegis={degis('ad')} />
-      <Alan ad="Durum" tur="liste" zorunlu deger={g.durum} secenekler={listeler.durumlar} gosterim={<GorevDurumuEtiketi alcak durum={g.durum} />} onDegis={degis('durum')} />
+      <Alan ad="Durum" tur="liste" deger={g.durum} secenekler={listeler.durumlar} gosterim={<GorevDurumuEtiketi alcak durum={g.durum} />} onDegis={durumDegis && ((d) => void (d !== '' && durumDegis(d)))} />
       <Alan ad="Sorumlu" tur="liste" serbest deger={g.sorumlu ?? ''} secenekler={listeler.kisiler} onDegis={degis('sorumlu')} />
       <Alan ad="Öncül görev" tur="liste" deger={oncul ? gorevYazisi(oncul) : ''} secenekler={[...onculler.keys()]} onDegis={onculDegis && ((d) => onculDegis(onculler.get(d) ?? null))} />
       <Alan ad="Planlanan başlangıç" tur="tarih" deger={g.planlananBaslangic.tarih} gosterim={tarih(g.planlananBaslangic)} onDegis={degis('planlanan_baslangic')} />
       <Alan ad="Süre" tur="sayi" deger={g.sure} gosterim={g.sure === null ? undefined : `${g.sure} gün`} onDegis={degis('sure')} />
-      <Alan ad="Planlanan bitiş" tur="tarih" deger={g.planlananBitis.tarih} gosterim={tarih(g.planlananBitis, g.gecikmeli)} onDegis={degis('planlanan_bitis')} />
+      <Alan ad="Planlanan bitiş" tur="tarih" deger={g.planlananBitis.tarih} gosterim={tarih(g.planlananBitis, g.gecikmeli && g.durum !== 'Beklemede')} onDegis={degis('planlanan_bitis')} />
       <Alan ad="Gerçekleşen başlangıç" tur="tarih" deger={g.gerceklesenBaslangic} onDegis={degis('gerceklesen_baslangic')} />
       <Alan ad="Gerçekleşen bitiş" tur="tarih" deger={g.gerceklesenBitis} onDegis={degis('gerceklesen_bitis')} />
       <div style={{ gridColumn: '1 / -1' }}>
