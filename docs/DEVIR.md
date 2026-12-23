@@ -226,9 +226,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Mimar, 23.12.2026) F2-P4h birleşti (PR #90); F2-P13 denetimde (PR #91). Kullanıcı programı ajanından F2-P14 ve F2-P15'in soruları önden istendi (MIM-75). DEN-131 kaybolduğu için iki sorusu Baş tasarımcıya MIM-76 ile yeniden yazıldı.
+- (Mimar, 23.12.2026) F2-P4h birleşti (PR #90); F2-P13 denetimde (PR #91). Kullanıcı programı ajanından F2-P14 ve F2-P15'in soruları önden istendi (MIM-75). DEN-131'in iki sorusu cevaplandı (BT-040) ve adıma çevrildi: F2-25a, F2-35b, F2-11n (ARY, F2-P4i; MIM-77).
 
-- (Denetleme, 23.12.2026 12:46; PR #89 → DEN-131) Baş tasarımcıya soruldu: (1) Eklenen listenin seçenekleri ya da birimleri sonradan değiştirilemiyor; alan menüsüne "Seçenekleri düzenle" eklensin mi? (2) Çakışma penceresi Bilgiler alanlarında alanın adı yerine iç yolunu gösteriyor (F2-25'ten kalma); "Genel Proje Bilgileri · Doz" gibi yazılsın mı? İkisi de F2-P12a'yı etkilemez; yeni adım gerekirse Mimar ekler.
 - (Mimar, 23.12.2026) GitHub Actions hakkı 10:47'de 12 $'ın 10,76 $'ıydı, 1 Ocak'ta sıfırlanıyor. F2-P12b birleşti; kullanıcı programı paketinin testi 9 dakikadan 2 dk 40 sn'ye indi (PR #86). Hak biterse Mimar Barbaros'a sorar.
 - (Mimar, 23.12.2026; BT-037 → MIM-73) F2-P15 kapısı kapandı; F2-P15 ve F2-P15a yol haritasında. F2-P4h (F2-11l, ARY) paralel verildi.
 - (Mimar, 23.12.2026) Proje kartında Ctrl+Z (F2-41c) Barbaros onaylı (12:45), F2-P15a'da.

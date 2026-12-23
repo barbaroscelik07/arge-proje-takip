@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 13:38 (Mimar, BT-040 üzerine)
+
+- Eklenen adımlar: F2-25a (görünen ad işlevi; F2-P14'ün ilk adımı, F2-P15'ten önce hazır olur), F2-35b (seçenekleri ve birimleri düzenle; F2-P15a), F2-11n (alan menüsünde ek seçenek; yeni ARY paketi F2-P4i). Barbaros'un onayı 23.12.2026 13:34'te Baş tasarımcı sohbetinde verildi (BT-040).
+- F2-P14 altı adımdır; F2-17a ve F2-25a küçük veri adımları olduğu için 3–5 sınırının istisnasıdır. F2-P4i'yi birleştiren Denetleme ajanı sıradaki paketi vermez.
+
 ## 23.12.2026 13:35 (Baş tasarımcı; 1. madde Barbaros'un onayıyla; MIM-76)
 
 - Yeni özellik (Barbaros onayladı, 23.12.2026 13:34): Kullanıcının eklediği liste ve Sayı + birim alanlarının "⋯" menüsüne "Seçenekleri düzenle" / "Birimleri düzenle" eklenir. Listeden çıkarılan seçenek girilmiş değeri silmez.
