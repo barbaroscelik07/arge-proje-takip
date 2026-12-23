@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 07:05 (Baş tasarımcı, MIM-62 üzerine)
+
+- Projeler tablosunda ilerleme çubukları 40 px'ten dar kalacaksa iki sütunda birlikte gizlenir; yüzde ve sayı kalır, açılan yer ad sütunlarına verilir. Kenar menü değişmez. Ayrıntı: TASARIM.md "Projeler tablosunda düzenleme" 6. madde. Düzeltme adımı Barbaros onayına bağlıdır.
+
 ## 22.12.2026 23:40 (Barbaros; Mimar uyguladı)
 
 - F2-P11'in güncel metni onaylandı (KP-101, BT-032): iki sorumlu sütunu ve Tür'ün düzenlenmesi (F2-29), yapıştırmada onay (F2-30), toplu değiştirme satırı ve gerçek değişiklik sayısı (F2-31), toplu işlemin tek Ctrl+Z ile geri alınması (F2-32).

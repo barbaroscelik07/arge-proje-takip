@@ -139,6 +139,7 @@ Açık sorular:
 3. **Yapıştırma:** Birden fazla projenin durumunu ya da önceliğini değiştirecek yapıştırma aynı onayı ister; onaylanmazsa hiçbir hücre yazılmaz. Yalnızca başka sütunlar yapıştırılıyorsa onay istenmez. Uygun olmayan değerler yazılmaz ve tablonun üstündeki uyarı şeridinde listelenir (proje, sütun, değer).
 4. **Onaydaki sayı:** Onay penceresinde yalnızca değeri gerçekten değişecek projeler sayılır.
 5. **Geri alma:** Toplu değişiklik ve yapıştırma tek işlemdir; bir Ctrl+Z hepsini geri alır. Birden fazla projenin durumu ya da önceliği geri dönecekse onay istenir. Alanı bu arada başkası değiştirmişse çakışma penceresi açılır; başkasının değeri sessizce ezilmez.
+6. **Dar pencere (23.12.2026, MIM-62):** Genel ilerleme ve PM ilerleme çubukları en az 40 px genişlikte çizilebiliyorsa görünür. İkisinden biri sığmıyorsa bütün satırlarda iki çubuk birlikte gizlenir, yalnızca yüzde ve sayı kalır; açılan yer Proje, Formülasyon ve Analitik sütunlarına verilir. Kenar menünün davranışı değişmez.
 
 ### Proje durumları, öncelik ve menü (21.12.2026, MIM-29)
 

@@ -223,3 +223,4 @@ Denetleme ajanının RET sebebi saymadığı, iki ya da daha fazla nadir durumun
 
 - (henüz yok)
 - (Baş tasarımcı, 22.12.2026) MIM-60 cevaplandı (BT-032): Projeler tablosunda düzenleme; sorumlular iki sütun. F2-P11 başlayabilir.
+- (Baş tasarımcı, 23.12.2026) MIM-62 cevaplandı (BT-033): dar pencerede ilerleme çubukları gizlenir; düzeltme adımı Barbaros onayına sunulacak.
