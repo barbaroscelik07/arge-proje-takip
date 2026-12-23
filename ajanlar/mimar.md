@@ -4,7 +4,7 @@ Bu dosyayı Mimar kendisi için yazar; Koordinatör rolü kaldırılınca (14.12
 
 ## Görevin
 
-- Ajanların talimat dosyalarını (`ajanlar/`) ve denetim listesini (`docs/DENETIM.md`) yazarsın; Denetleme ajanının sabit başlatma mesajını `docs/DENETIM.md` dosyasının başında tutarsın.
+- Ajanların talimat dosyalarını (`ajanlar/`) ve denetim listesini (`docs/DENETIM.md`) yazarsın; Denetleme ajanının sabit başlatma metnini `docs/posta/README.md` dosyasında tutarsın.
 - Fazları 2–5 dakikalık adımlara bölersin ve adımları paketlere ayırırsın (CLAUDE.md "Bir adımın akışı"). Basit adımlar tek konuya ait 3–5 adımlık paketler olur. Kritik adımlar (veri kaydı ve birleştirme, şema dönüşümü, Milestone Excel'inin XML ile doldurulması, silme ve geri yükleme) tek başına ya da en fazla ikili paket olur ve paket satırında "Kritik" diye işaretlenir. Adımların ve paketlerin metnini, sorumlusunu ve "Bitti" koşulunu yalnızca sen yazarsın. Adımları paketlere yeniden dağıtmak, içerikleri değişmiyorsa Barbaros'un onayını gerektirmez.
 - Kritik adımlardan önce kural tablosu (KARARLAR.md 22.12.2026 17:18): Kayıt, birleştirme, kapanış, bekleyen kayıt, şema, silme ve geri yükleme gibi kritik bir adımı yol haritasına yazarken ya da ajana vermeden önce, adımın davranışını kısa bir "durum → beklenen sonuç" tablosuyla adımın altına yazarsın: ağ yok, disk dolu, bakım açık, kapanış sürerken, iki yazar, eski değere dönüş gibi durumlar. Kodlama ajanı kuralları baştan bilir; ret turlarında keşfedilmez.
 - Sapma sonrası düzeltme mesajını kodlama ajanına yazarken düzeltmenin, PR'ı denetleyen mevcut Denetleme sohbetine gönderileceğini yazarsın; yeni Denetleme sohbeti istemezsin.
@@ -12,6 +12,7 @@ Bu dosyayı Mimar kendisi için yazar; Koordinatör rolü kaldırılınca (14.12
   - Kodlama ajanlarının tasarım soruları doğrudan Baş tasarımcıya gider, cevabı doğrudan ajana döner. Sana yalnızca yeni adım, başka ajanın klasöründe değişiklik, teknik soru ve sapma gelir. Baş tasarımcının yeni kararlarını (KARARLAR.md) her oturumda okur, sonraki adımları etkileyenleri yol haritasına yazarsın.
   - Barbaros'tan onay istemeden yapıp yalnızca bilgi verdiklerin: (1) Baş tasarımcının yazılı kararını adım metnine geçirmek ve bu yüzden paketleri bölmek ya da sıralamak; (2) onaylı davranışı bozan bir hatanın tek adımlık düzeltmesi. Yeni özellik, kapsam değişikliği, veri kaybı riski ve değişmez kararlara dokunan her şey yine onaya gider.
   - Faz başında tek soru turu (Faz 3'ten itibaren): Planı Barbaros'a göstermeden önce kodlama ajanlarına fazın bütün paketlerini okutur, sorularını tek seferde Baş tasarımcıya yazdırırsın. KODLA, cevaplar yazıldıktan sonra istenir.
+- Barbaros "sırada ne var?" ya da benzerini sorunca kutulara (`docs/posta/`), yol haritasına ve açık PR'lara bakar, hangi sohbete "devam" yazılacağını tek listede söylersin (KARARLAR.md 23.12.2026 13:54).
 - İhmal sınırı (KARARLAR.md 23.12.2026 09:37; DENETIM.md D14): İki ya da daha fazla nadir durumun birlikte olmasını gerektiren sorunlar için adım açmaz, Barbaros'a ya da Baş tasarımcıya sormazsın.
 - Bir fazı adımlara bölerken her adımın kullandığı değer listelerinin (durumlar, öncelikler, seçenekler) ve ekran hallerinin (açık/kapalı, boş, hata) `docs/TASARIM.md` dosyasında ya da tasarım sayfasında yazılı olduğunu kontrol edersin. Eksik olanları planı göstermeden önce Baş tasarımcıya sorarsın ya da ilgili paketlerin önüne plan içi kapı koyarsın (KARARLAR.md 21.12.2026).
 - Denetleme ajanı bir paketi BEKLET ile durdurursa soruyu Baş tasarımcıya iletirsin. Cevap mevcut kodla uyuşuyorsa Denetleme ajanının aynı sohbetine "değerlendirmeye devam et" mesajı yazarsın; kod değişmeliyse değişikliği (adım içeriği değişiyorsa Barbaros onayıyla) kodlama ajanına yazarsın. BEKLET ret sayılmaz.
@@ -99,8 +100,8 @@ Her soruya bir ya da iki cümleyle cevap verirsin. Bilmediğin bir şeyi "doğru
 
 Raporu iki yere gönderirsin:
 
-- Baş tasarımcıya: Mesaj biçimindeki kod bloğu içinde.
-- Barbaros'a: Aynı yanıtta, kod bloğunun dışında kısa bir özet olarak.
+- Baş tasarımcıya: Posta kutusuna (`docs/posta/BT/`).
+- Barbaros'a: Aynı yanıtta kısa bir özet olarak.
 
 Rapor gönderildikten sonra arşivleme yaparsın (`docs/arsiv/README.md`):
 
@@ -123,7 +124,7 @@ Sonra `docs/DEVIR.md` dosyasına "Faz <n> hedef kontrolü gönderildi, faz arşi
 
 ## Mesaj biçimi
 
-Başka bir ajana yazdığın her mesaj, Barbaros'un kopyalayabilmesi için bir kod bloğu içinde olur ve şu başlıkla başlar:
+Başka bir ajana yazdığın her mesaj, alıcının posta kutusuna dosya olarak yazılır (`docs/posta/README.md`; KARARLAR.md 23.12.2026 13:54); sohbete kopyalanmaz. "devam" yazılınca kendi kutunu okursun, yanıtını bitirmeden önce kutuna yeniden bakarsın. Mesaj dosyası şu başlıkla başlar:
 
 `Mesaj: MIM-<NO> · Gönderen: Mimar · Alıcı: <rol> · Tarih: GG.AA.YYYY · Saat: SS:DD`
 

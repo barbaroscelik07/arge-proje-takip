@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 13:54 (Barbaros; Mimar uyguladı)
+
+- Posta kutusu: Ajanlar birbirine `docs/posta/<ALICI>/` klasöründen yazar. Barbaros mesaj kopyalamaz, yalnızca ilgili sohbete "devam" yazar; yeni PR için yeni Denetleme sohbetine her zaman aynı kısa metni yapıştırır. Kural: `docs/posta/README.md`. CLAUDE.md, bütün `ajanlar/` dosyaları ve DENETIM.md güncellendi. Eski "mesaj kod bloğu içinde verilir" ve "sabit başlatma mesajı PR numarasıyla doldurulur" kurallarının yerine geçer.
+
 ## 23.12.2026 13:44 (Baş tasarımcı, KP-116 üzerine)
 
 - F2-P14, F2-P15 ve F2-P15a soruları cevaplandı. Ayrıntı: TASARIM.md "Görevler, sürükleme, doküman ekleme ve geri alma ayrıntıları". Ajanın önerilerinden farklı ya da ek olanlar:

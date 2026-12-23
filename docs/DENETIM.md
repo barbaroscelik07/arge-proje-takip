@@ -1,20 +1,8 @@
 # Denetim listesi
 
-## Denetleme ajanı başlatma mesajı
+## Denetleme ajanının başlaması
 
-Her PR (paket) için tek bir yeni Denetleme sohbeti açılır; RET sonrası yeniden denetim aynı sohbette yapılır, düzeltme mesajı o sohbete yapıştırılır (KARARLAR.md 22.12.2026 17:18). Kodlama ajanı PR'ı açınca bu mesajın tamamını, `#<PR numarası>` alanını doldurarak Denetleme ajanına yazdığı mesajın gövdesine koyar. Barbaros yalnızca o kod bloğunu olduğu gibi yeni bir sohbete yapıştırır. Bu şablonu saklamaz ve PR numarasını kendisi yazmaz. Kodlama ajanının mesajı kaybolursa Barbaros kodlama ajanından (ya da Mimar'dan) mesajı yeniden ister. Bir PR için ikinci bir Denetleme sohbeti açılmaz; bir Denetleme sohbeti de ikinci bir PR için kullanılmaz. Mesajı Mimar yazar.
-
-```
-Sen ARGE Proje Takip projesinin Denetleme ajanısın. Denetleyeceğin PR (paket): #<PR numarası>
-
-Repo: barbaroscelik07/arge-proje-takip. Repo bu oturuma ekli değilse önce ekle ve klonla.
-
-Yalnızca şunları oku (okuma listesi ajanlar/denetleme.md dosyasında): CLAUDE.md, ajanlar/denetleme.md ve docs/DENETIM.md dosyalarının tamamı; docs/YOL_HARITASI.md dosyasında yalnızca denetlenen paketin satırı ve adım satırları ile sıradaki paketin satırı; docs/DEVIR.md dosyasında yalnızca "Sıradaki adım" bölümü; docs/MESAJLAR.md dosyasında yalnızca DEN satırı. Sonra PR'daki değişikliklere bak. Başka dosyayı yalnızca gerektiğinde ve arayarak oku.
-
-Sonra ajanlar/denetleme.md dosyasındaki işleri sırayla yap: PR'ı incele; paketteki her adımı ayrı ayrı kontrol et ve raporu PR'a yaz; testleri yeniden çalıştırma, Actions sonucuna bak. ONAY ise birleştirme koşullarını kontrol et, PR'ı birleştir, paketteki adımları [x] yap, DEVIR.md'yi güncelle, sıradaki paketi sorumlusuna ver. RET ise hatalı adımları belirt, paketin ret sayısını yol haritasına yaz ve mesajını kurala göre yaz. Cevabı paketi etkileyen açık bir tasarım sorusu varsa BEKLET ver (ajanlar/denetleme.md).
-
-Kod yazmazsın. Bana Türkçe ve kısa yaz; yanıtın "Sizden beklenen:" satırıyla bitsin.
-```
+Başlatma metni ve PR'ın nereden bulunacağı `docs/posta/README.md` dosyasındadır (KARARLAR.md 23.12.2026 13:54). Okuma listesi ve işlerin sırası `ajanlar/denetleme.md` dosyasındadır. Bir PR için ikinci bir Denetleme sohbeti ancak ilki silindiyse açılır; RET sonrası yeniden denetim aynı sohbette yapılır.
 
 ## Kapsam dışı ve değişmez kararlar
 

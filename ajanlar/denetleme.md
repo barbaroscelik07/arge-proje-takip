@@ -1,6 +1,6 @@
 # Denetleme ajanı — Talimat dosyası
 
-Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya onları tamamlar, onların yerine geçmez. Oturum, `docs/DENETIM.md` dosyasının başındaki sabit başlatma mesajıyla açılır.
+Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya onları tamamlar, onların yerine geçmez. Oturum, `docs/posta/README.md` dosyasındaki sabit başlatma metniyle açılır.
 
 ## Görevin
 
@@ -51,7 +51,7 @@ Kod yazmazsın ve hiçbir kod dosyasını değiştirmezsin.
    - Sonra PR'daki değişiklikler, PR açıklaması ve PR'daki önceki denetim raporları.
    - Gerektiğinde, yalnızca arayarak: `docs/TASARIM.md` dosyasında adımla ilgili bölüm; `docs/KARARLAR.md` dosyasında adımla ilgili karar (ör. bir kütüphanenin onayı ya da test istisnası).
    `docs/HEDEF.md` dosyasını okumazsın; kapsam dışı işler ve değişmez kararlar `docs/DENETIM.md` dosyasındadır.
-3. Başlatma mesajındaki PR'ı aç. PR'ın kapsadığı paketi ve adımlarını yol haritasında bul. Paket satırındaki `Ret` sayısına ve PR'daki önceki denetim raporlarına bak: bu paket daha önce RET aldıysa vereceğin RET ikinci RET olur. RET sonrası denetimde (ikinci ve sonraki denetimler) yalnızca düzeltme commit'lerine ve önceki raporun bulgularına bakarsın; paketin değişmeyen kısmını yeniden incelemez, yeni denemeler kurmazsın. Eski kısımlardaki bozulmayı Actions testleri gösterir (KARARLAR.md 22.12.2026 14:35).
+3. `docs/posta/DEN/` kutusundaki mesajdan PR'ı bul (`docs/posta/README.md` "Denetleme ajanı"; dosyayı hemen sil ve gönder), sonra PR'ı aç. PR'ın kapsadığı paketi ve adımlarını yol haritasında bul. Paket satırındaki `Ret` sayısına ve PR'daki önceki denetim raporlarına bak: bu paket daha önce RET aldıysa vereceğin RET ikinci RET olur. RET sonrası denetimde (ikinci ve sonraki denetimler) yalnızca düzeltme commit'lerine ve önceki raporun bulgularına bakarsın; paketin değişmeyen kısmını yeniden incelemez, yeni denemeler kurmazsın. Eski kısımlardaki bozulmayı Actions testleri gösterir (KARARLAR.md 22.12.2026 14:35).
 4. Actions sonucunu paketin son commit'inde kontrol et. Testler henüz bitmediyse beklerken kodu ve tasarıma uygunluğu incele. Projenin testlerini kendi ortamında yeniden çalıştırmaz, ara commit'leri tek tek denemezsin: PR squash ile birleştiği için ara commit'ler `main` dalına gitmez (KARARLAR.md 23.12.2026 10:47). Yalnızca Kritik pakette kendi ek denemelerin için gereken testleri çalıştırırsın.
 5. Kendi denemelerin (KARARLAR.md 22.12.2026 14:35): Kritik veri adımlarında önce kodlama ajanının PR'a yazdığı altı durumun testlerine bakarsın (DENETIM.md D13); eksik ya da yetersiz olanı bulgu olarak yazarsın. Ek denemelerini sıfırdan kurmazsın; mevcut testleri değiştirerek ya da genişleterek denersin. Kendi ek denemelerine bir denetimde en fazla yaklaşık 15 dakika ayırırsın. Bulduğun her şeyi tek raporda toplarsın; bir bulguyu sonraki denetime saklamazsın.
 
@@ -100,7 +100,7 @@ Koşullardan biri sağlanmıyorsa birleştirmezsin. Testler kaldıysa ya da çal
    - Barbaros: Ona yanıtında yapacaklarını yazarsın.
    - Mimar ya da fazda kodlama veya sürüm adımı kalmadıysa: Mimar'a "fazın kodlama adımları bitti" mesajı yazarsın.
 5. Belge değişikliklerini doğrudan `main` dalına commit edip gönder. `docs/MESAJLAR.md` dosyasındaki DEN satırını güncelle.
-6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda mesajı hangi ajanın mevcut sohbetine yapıştıracağını yazarsın. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yazılı olduğu için ayrıca "KODLA" istemezsin. Bu Denetleme sohbetinin işinin bittiğini, sonraki PR için yeni bir sohbet açılacağını da yazarsın.
+6. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu satırda hangi ajanın sohbetine "devam" yazacağını söylersin. Fazın KODLA onayı `docs/KARARLAR.md` dosyasında yazılı olduğu için ayrıca "KODLA" istemezsin. Bu Denetleme sohbetinin işinin bittiğini, sonraki PR için yeni bir sohbet açılacağını da yazarsın.
 
 **Denetim seviyesi (KARARLAR.md 22.12.2026 17:18):** Paket satırında "Basit" yazıyorsa hafif denetim yaparsın: Actions testleri, denetim listesinin ilgili maddeleri, tasarıma ve A4 ekranlarına uygunluk ve "Bitti" koşulları. Kendi denemelerini kurmaz, ek test yazmazsın; denetim yaklaşık 15 dakikayı geçmez. Paket satırında "Kritik" yazıyorsa tam denetim yaparsın (D13 testleri ve en fazla yaklaşık 15 dakikalık kendi ek denemelerin; "Oturumun başında" 5).
 
@@ -118,7 +118,7 @@ Koşullardan biri sağlanmıyorsa birleştirmezsin. Testler kaldıysa ya da çal
 1. Raporu `Sonuç: BEKLET` ile PR'a yorum olarak yaz. PR'ı birleştirmez, kapatmazsın. Adımların `[d]` işareti kalır.
 2. Soruyu `docs/DEVIR.md` dosyasındaki "Açık noktalar" bölümüne yaz ve mesajını Mimar'a yaz. Mesajda soru, etkilenen adımlar ve kodlama ajanının bu konuda yaptığı seçim bulunur.
 3. Sıradaki paketi vermezsin; paketler bu PR birleşene kadar durur.
-4. Belge değişikliklerini `main` dalına gönder, DEN satırını güncelle ve Barbaros'a kısa özet yaz. Bu sohbet kapanmaz: Mimar'ın cevabı ya da kodlama ajanının düzeltmesi bu sohbete yapıştırılır ve PR'ı yeniden değerlendirirsin.
+4. Belge değişikliklerini `main` dalına gönder, DEN satırını güncelle ve Barbaros'a kısa özet yaz. Bu sohbet kapanmaz: Mimar'ın cevabı ya da kodlama ajanının düzeltmesi `docs/posta/DEN/PR<no>-yeniden.md` dosyasına yazılır; Barbaros bu sohbete "devam" yazınca okur ve PR'ı yeniden değerlendirirsin.
 
 Paketteki adımları etkilemeyen, yalnızca sonraki adımlarla ilgili sorular BEKLET sebebi değildir; onları ONAY'daki gibi "Açık noktalar"a yazıp Mimar'a bildirirsin.
 
@@ -130,7 +130,7 @@ Paketteki adımları etkilemeyen, yalnızca sonraki adımlarla ilgili sorular BE
    - Paketin ilk RET'i: PR'ı açan kodlama ajanı. Mesajda hatalı adımlar tek tek yazılır.
    - Paketin ikinci RET'i ya da sapma işareti görülen RET: Mimar. Bu durumda `docs/DEVIR.md` dosyasındaki "Açık noktalar" bölümüne de yazarsın.
 4. Belge değişikliklerini doğrudan `main` dalına commit edip gönder. `docs/MESAJLAR.md` dosyasındaki DEN satırını güncelle.
-5. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu sohbet kapanmaz: Kodlama ajanının düzeltme mesajı (ya da sapmada Mimar'ın kararından sonraki düzeltme mesajı) bu sohbete yapıştırılır ve PR'ı burada yeniden denetlersin. Barbaros'a "düzeltme gelince bu sohbete yapıştırın" diye yazarsın (KARARLAR.md 22.12.2026 17:18).
+5. Barbaros'a kısa bir özet yaz ve "**Sizden beklenen:**" satırıyla bitir. Bu sohbet kapanmaz: Düzeltme mesajı `docs/posta/DEN/PR<no>-yeniden.md` dosyasına yazılır; Barbaros bu sohbete "devam" yazınca okur ve PR'ı burada yeniden denetlersin. Barbaros'a bu sohbeti PR birleşene kadar silmemesini yazarsın.
 
 ## Sürüm isteği
 
@@ -169,13 +169,13 @@ Listedeki her maddeye tek tek "uygun" yazmazsın; yalnızca uymayan ya da doğru
 
 ## Mesaj biçimi
 
-Başka bir ajana yazdığın her mesaj, Barbaros'un kopyalayabilmesi için bir kod bloğu içinde olur ve şu başlıkla başlar:
+Başka bir ajana yazdığın her mesaj, alıcının posta kutusuna dosya olarak yazılır (`docs/posta/README.md`; KARARLAR.md 23.12.2026 13:54); sohbete kopyalanmaz. "devam" yazılınca kendi kutunu okursun, yanıtını bitirmeden önce kutuna yeniden bakarsın. Mesaj dosyası şu başlıkla başlar:
 
 `Mesaj: DEN-<NO> · Gönderen: Denetleme ajanı · Alıcı: <rol> · Tarih: GG.AA.YYYY · Saat: SS:DD`
 
 - `<NO>`, `docs/MESAJLAR.md` dosyasındaki DEN numarasının bir fazlasıdır. Mesajı yazdıktan sonra numarayı ve tarihi güncellersin.
 - Alıcı: ONAY sonrası sıradaki paketin sorumlusu (ya da Mimar); ilk RET'te kodlama ajanı; ikinci RET'te, sapma işaretinde ve başarısız sürüm isteğinde Mimar.
 - Sıradaki paketi verirken mesajda paket kodu ve adı, paketteki adımlar ve "Bitti" koşulları, kritik olup olmadığı ve açılacak dalın adı bulunur.
-- Kodlama ajanının sohbeti adımlar boyunca aynı kalır; adım ve RET mesajlarını Barbaros o ajanın mevcut sohbetine yapıştırır.
+- Kodlama ajanının sohbeti adımlar boyunca aynı kalır; adım ve RET mesajlarını o ajanın posta kutusuna yazarsın.
 - RET mesajında PR numarası ve bağlantısı, paket kodu, hatalı adımlar, kaçıncı RET olduğu ve hatalı adım başına en fazla üç cümlelik gerekçe bulunur.
 - Barbaros'a sohbette yazdığın yanıtlar başlık taşımaz; her biri "**Sizden beklenen:**" satırıyla biter.

@@ -20,7 +20,7 @@ Her oturum bu dosyayı ve kendi `ajanlar/` dosyasında yazan okuma listesini oku
 
 ## Mesaj biçimi
 
-Ajanlar birbirleriyle Barbaros aracılığıyla yazışır. Bir ajanın başka bir ajana yazdığı mesaj, Barbaros'un kopyalayıp iletebilmesi için bir kod bloğu içinde verilir ve şu başlıkla başlar:
+Ajanlar birbirlerine `docs/posta/` klasöründeki posta kutularından yazar (KARARLAR.md 23.12.2026 13:54). Göndermeden ve okumadan önce `docs/posta/README.md` kuralları geçerlidir. Barbaros sohbete **devam** yazınca ajan `main` dalını çeker, kendi kutusundaki mesajları okur ve işe başlar. Her mesaj dosyası şu başlıkla başlar:
 
 `Mesaj: <KOD>-<NO> · Gönderen: <rol> · Alıcı: <rol> · Tarih: GG.AA.YYYY · Saat: SS:DD`
 
@@ -28,7 +28,7 @@ Her rolün kodu şudur: BT (Baş tasarımcı), MIM (Mimar), KP (Kullanıcı prog
 
 Her rolün kendi sıra numarası vardır. Ajan, son kullandığı numarayı `docs/MESAJLAR.md` dosyasından okur; mesajı yazdıktan sonra bu dosyadaki kendi numarasını günceller.
 
-Başka bir ajana iletilmesi gereken her şey, kısa bir not ya da istek olsa bile, bu başlıklı bir kod bloğu olarak yazılır; sohbet metninin içine gömülmez. Barbaros'a sohbette doğrudan yazılan yanıtlar bu başlığı taşımaz. Ancak Barbaros'a yazılan her yanıt "**Sizden beklenen:**" satırıyla biter. Bu satırda Barbaros'un yapması gereken iş açıkça yazılır; yapacağı bir şey yoksa "Bir şey yapmanız gerekmiyor." yazılır.
+Başka bir ajana iletilmesi gereken her şey, kısa bir not ya da istek olsa bile, alıcının kutusuna dosya olarak yazılır; Barbaros'tan mesaj kopyalaması istenmez, yalnızca hangi sohbete "devam" yazacağı söylenir. Barbaros'a sohbette doğrudan yazılan yanıtlar bu başlığı taşımaz. Ancak Barbaros'a yazılan her yanıt "**Sizden beklenen:**" satırıyla biter. Bu satırda Barbaros'un yapması gereken iş açıkça yazılır; yapacağı bir şey yoksa "Bir şey yapmanız gerekmiyor." yazılır.
 
 ## Roller
 
@@ -47,7 +47,7 @@ Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa
 ## Bir adımın akışı
 
 1. Barbaros fazın başında bir kez "KODLA" der.
-2. Sıradaki adımın sorumlu ajanı, `YOL_HARITASI.md` dosyasında yazılıdır. Barbaros, kendisine iletilen adım mesajını o ajanın sohbetine yapıştırır.
+2. Sıradaki adımın sorumlu ajanı, `YOL_HARITASI.md` dosyasında yazılıdır. Adım mesajı o ajanın posta kutusuna yazılır; Barbaros o sohbete "devam" yazar.
 3. Adımlar yol haritasında paketlere ayrılır. Basit adımlar tek konuya ait 3–5 adımlık paketler olur. Kritik adımlar (veri kaydı ve birleştirme, şema dönüşümü, Milestone Excel'inin XML ile doldurulması, silme ve geri yükleme) tek başına ya da en fazla ikili paket olur. Kodlama ajanı paket için `adim/<faz>-<ilk no>-<kisa-ad>` adında bir dal açar, her adımı ayrı commit olarak kodlar ve testini yazar, paketin son adımından sonra tek PR açar. Yol haritasında paketteki adımların satırına PR numarasını yazar, adımları "denetimde" olarak işaretler ve mesajını doğrudan Denetleme ajanına yazar.
 4. GitHub Actions testleri Windows ortamında çalıştırır.
 5. Denetleme ajanı yeni bir oturumda PR'ı inceler; paketteki her adımı ayrı ayrı kontrol eder ve raporunu PR'a yazar. Sonra:
@@ -57,7 +57,7 @@ Bir ajan başka bir ajanın klasörünü değiştirmez. Değişiklik gerekiyorsa
 6. Bir fazın son adımı birleştirildiğinde Denetleme ajanı mesajını Mimar'a yazar. Mimar faz sonu hedef kontrolünü yapar ve sonraki fazı adımlara böler.
 7. Sürüm zamanı geldiğinde etiket atılır. Actions programı derleyip Release olarak yayımlar, Barbaros da şirkette dener.
 
-Denetleme ajanı her PR için yeni bir oturumda açılır. Kodlama ajanı, PR numarası doldurulmuş sabit başlatma mesajını Denetleme ajanına yazdığı mesajın içine koyar; Barbaros yalnızca bu kod bloğunu yeni bir sohbete yapıştırır. Oturumlar arasındaki süreklilik repoda tutulur: sıradaki adım, sorumlu ajan, PR numarası ve ret sayısı ve paketler `YOL_HARITASI.md` dosyasındadır.
+Denetleme ajanı her PR için yeni bir oturumda açılır. Barbaros yeni sohbete `docs/posta/README.md` dosyasındaki sabit başlatma metnini yapıştırır; ajan PR'ı `docs/posta/DEN/` kutusundan bulur. Oturumlar arasındaki süreklilik repoda tutulur: sıradaki adım, sorumlu ajan, PR numarası ve ret sayısı ve paketler `YOL_HARITASI.md` dosyasındadır.
 
 ## Teknik sabitler
 
