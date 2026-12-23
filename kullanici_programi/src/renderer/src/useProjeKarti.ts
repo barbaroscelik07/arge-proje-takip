@@ -48,7 +48,7 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
         const s = await window.arge.bilgiDegistir({ kimlik, dosyalar: k.dosyalar, islem }).catch(() => ({ durum: 'yazılmadı' }) as const)
         setYazilmadi(s.durum === 'yazılmadı')
         if (s.durum !== 'alındı') return undefined
-        goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: { ...k.ust, ...s.ust } })
+        goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: s.ust })
         return s.eklenen
       })
       sira.current = bu

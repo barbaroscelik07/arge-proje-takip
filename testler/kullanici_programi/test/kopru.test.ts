@@ -178,7 +178,7 @@ describe('köprü (F2-21)', () => {
     const { kimlik } = (await arge.yeniProje('Ürün')) as { kimlik: string }
     const kart = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
     expect(kart.bolumler.map((b) => b.ad)).toHaveLength(8)
-    expect(Object.keys(kart.dosyalar).sort()).toEqual(['dmf_cep', 'etkin_madde', 'formulasyon', 'genel', 'grls', 'patent', 'referans', 'tedarik'])
+    expect(Object.keys(kart.dosyalar).sort()).toEqual(['dmf_cep', 'etkin_madde', 'formulasyon', 'genel', 'gorevler', 'grls', 'patent', 'referans', 'tedarik'])
     const klasor = join(ortam.agYolu, 'projeler', kimlik)
     const kayitSayisi = async (bolum: string): Promise<number> => (await bolumuOku(klasor, bolum)).kayitlar.size
     const doz = (k: ProjeKartiVerisi): unknown => k.bolumler[0].alanlar.find((a) => a.kimlik === 'doz')!.deger
@@ -200,6 +200,21 @@ describe('köprü (F2-21)', () => {
     const sonra = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
     expect(doz(sonra)).toBe('10 mg')
     expect(sonra.dosyalar.genel.dayanak).not.toBe(kart.dosyalar.genel.dayanak)
+  }, 20_000)
+
+  it('F2-39: değişen görev kaydediliyor; üst bölümdeki ilerlemeler ve Milestone sekmesi kayıt beklenmeden güncelleniyor', async () => {
+    await milestoneTanimiKur(ortam.agYolu)
+    const { kimlik } = (await arge.yeniProje('Ürün')) as { kimlik: string }
+    const kart = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    expect(kart.gorevler.gruplar).toHaveLength(9)
+    const s = await arge.bilgiDegistir({ kimlik, dosyalar: kart.dosyalar, islem: { tur: 'gorevAlani', gorev: '1', alan: 'gerceklesen_bitis', deger: '2026-12-01' } })
+    if (s.durum !== 'alındı') throw new Error(s.hata)
+    expect(s.ust.genelIlerleme).toEqual({ tamamlanan: 1, uygulanabilir: 32, uygulanamaz: 0, yuzde: 3 })
+    expect(s.ust.pmIlerlemesi).toMatchObject({ tamamlanan: s.gorunum.milestone!.tamamlanan, uygulanabilir: 16 })
+    const klasor = join(ortam.agYolu, 'projeler', kimlik)
+    await vi.waitFor(async () => expect((await bolumuOku(klasor, 'gorevler')).kayitlar.size).toBe(2), { timeout: 10_000, interval: 100 })
+    expect((await bolumuOku(klasor, 'gorevler')).esas!.kayit.degisenAlanlar.sort()).toEqual(['gorevler.1.durum', 'gorevler.1.gerceklesen_bitis'])
+    expect(((await arge.projeKarti(kimlik)) as ProjeKartiVerisi).gorevler.gruplar[0].gorevler[0]).toMatchObject({ durum: 'Tamamlandı', gerceklesenBitis: '2026-12-01' })
   }, 20_000)
 
   it('F2-35: eklenen, adlandırılan, taşınan ve silinen bölüm kaydediliyor ve yalnızca o projede görünüyor; silinen bilgi geçmişte', async () => {

@@ -48,6 +48,9 @@ export interface ProjeGorevi {
   gerceklesen_baslangic?: string | null
   gerceklesen_bitis?: string | null
   oncul?: string | null
+  // F2-39
+  sorumlu?: string | null
+  aciklama?: string | null
 }
 
 export interface ProjeGorevleriVerisi {

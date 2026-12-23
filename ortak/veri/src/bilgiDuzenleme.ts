@@ -6,7 +6,7 @@ import { tabloDegeriGecerli } from './tabloAlanlari'
 // F2-34: Bilgiler sekmesinde yapılan bir işlemin proje dosyalarının verisine uygulanması. Girdi değişmez; işlemin
 // değiştirdiği tek dosyanın yeni verisi döner. Dosyaya yazmak çağıranın işidir (otomatik kayıt).
 export type BilgiDegeri = string | number | boolean | string[] | { sayi: number; birim: string } | null
-export type TasimaYonu = 'yukari' | 'asagi'
+export type TasimaYonu = 'yukari' | 'asagi' | number // number: listedeki yeni sırası (sürükleme)
 export type BilgiIslemi =
   | { tur: 'deger'; bolum: string; alan: string; deger: BilgiDegeri }
   | { tur: 'bolumEkle'; ad: string }
@@ -98,13 +98,13 @@ export function yeniKimlik(kullanilan: readonly string[]): string {
   }
 }
 
-// Kimliği listede bir yer yukarı ya da aşağı taşır; taşınamıyorsa (ilk ya da son) null.
+// Kimliği listede bir yer yukarı ya da aşağı ya da verilen sıraya (sürükleme; F2-41b) taşır; taşınamıyorsa null.
 export function tasi(liste: readonly string[], kimlik: string, yon: TasimaYonu): string[] | null {
   const i = liste.indexOf(kimlik)
-  const j = yon === 'yukari' ? i - 1 : i + 1
-  if (i < 0 || j < 0 || j >= liste.length) return null
-  const sonuc = [...liste]
-  ;[sonuc[i], sonuc[j]] = [sonuc[j], sonuc[i]]
+  const j = yon === 'yukari' ? i - 1 : yon === 'asagi' ? i + 1 : yon
+  if (i < 0 || !Number.isInteger(j) || j < 0 || j >= liste.length) return null
+  const sonuc = liste.filter((k) => k !== kimlik)
+  sonuc.splice(j, 0, kimlik)
   return sonuc
 }
 

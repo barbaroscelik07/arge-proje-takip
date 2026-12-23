@@ -1,7 +1,7 @@
-import type { EklenenAlanTuru, GuncellemeGerekiyor, KartBilgiBolumu, KartEtkinMadde, KartGenelBilgisi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, SiparisSutunu, TabloAlani, TabloDegeri, TabloYeri, UreticiSecimi, YeniProjeSonucu } from '@arge/veri'
+import type { EklenenAlanTuru, GuncellemeGerekiyor, KartBilgiBolumu, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, SiparisSutunu, TabloAlani, TabloDegeri, TabloYeri, UreticiSecimi, YeniProjeSonucu } from '@arge/veri'
 
 export type { TabloAlani, TabloDegeri } // F2-29
-export type { EklenenAlanTuru, KartBilgiBolumu, KartEtkinMadde, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, SiparisSutunu, TabloYeri, UreticiSecimi } // F2-34 – F2-38
+export type { EklenenAlanTuru, KartBilgiBolumu, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, SiparisSutunu, TabloYeri, UreticiSecimi } // F2-34 – F2-41
 export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
 
 // F2-02: Ana süreç ile arayüz arasındaki köprü (kanal adları ve türler). Arayüz dosyalara doğrudan erişmez; her şey
@@ -62,7 +62,7 @@ export interface OzetSatiri {
 export type ArayuzProjeAyrintisi = ProjeAyrintisi | { hata: string }
 
 // F2-33: Açılan proje kartı (ana süreçte hazırlanır); proje okunamadıysa hata.
-// F2-34, F2-36: dosyalar, kartta düzenlenen dosyalardır (Bilgiler, Etkin Madde, Tedarik; ekranın gördüğü veri ve dayandığı
+// F2-34, F2-36: dosyalar, kartta düzenlenen dosyalardır (Bilgiler, Etkin Madde, Görevler, Tedarik; ekranın gördüğü veri ve dayandığı
 // kaydın adı); ekran bunları değiştirmeden, yaptığı işlemle birlikte geri gönderir. KartGorunumu: aynı verinin
 // sekmelerdeki sıralı görünümü.
 export type BilgiDosyalari = Record<string, { dayanak: string; veri: unknown }>
@@ -81,7 +81,7 @@ export interface BilgiIstegi {
 }
 // alındı: işlem otomatik kayda (F2-24) verildi; dönen değerler ekranın yeni halidir. eklenen: eklenen
 // bölümün, alanın ya da satırın kimliği (F2-35, F2-35a, F2-36).
-export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; gorunum: KartGorunumu; ust: KartGenelBilgisi & Pick<KartUstBolumu, 'etkinMaddeler'>; eklenen?: string } | { durum: 'yazılmadı'; hata: string }
+export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; gorunum: KartGorunumu; ust: KartUstBolumu; eklenen?: string } | { durum: 'yazılmadı'; hata: string }
 
 // F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
 // türleri ve adları ekran özetlerden ekler.

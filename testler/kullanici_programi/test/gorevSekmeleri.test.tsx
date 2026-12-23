@@ -1,0 +1,132 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { projeGorevleri, VARSAYILAN_SABLON_V1, type ProjeGorevi, type ProjeGorevleriVerisi } from '@arge/veri'
+import type { ArgeKopru } from '../../../kullanici_programi/src/kopru'
+import { GorevlerSekmesi } from '../../../kullanici_programi/src/renderer/src/GorevlerSekmesi'
+import { bas, bekle, degisiklik, dosyalar, hucreler, Sahne, sahne, satirlar, yaz, yazilar } from './yardimci/kartSahnesi'
+
+// F2-39 – F2-41: Görevler ve Milestone sekmeleri. Proje ve kişiler uydurmadır.
+beforeEach(() => {
+  sahne.gun = 23
+  degisiklik.mockClear()
+  HTMLElement.prototype.scrollIntoView = vi.fn()
+  ;(window as unknown as { arge: Partial<ArgeKopru> }).arge = { filtreSecenekleri: async () => ({ turler: [], kisiler: ['Kişi A', 'Kişi B'] }) }
+})
+afterEach(() => {
+  cleanup()
+  delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
+})
+
+// Görev numarası → girilmiş bilgiler (yeni projede kimlik ile numara aynıdır).
+const gorevler = (degerler: Record<number, Partial<ProjeGorevi>> = {}): ProjeGorevleriVerisi => {
+  const v = projeGorevleri(VARSAYILAN_SABLON_V1)
+  for (const [no, d] of Object.entries(degerler)) Object.assign(v.gorevler[no], d)
+  return v
+}
+const goster = (degerler?: Record<number, Partial<ProjeGorevi>>, acik = true) =>
+  render(<Sahne ilk={dosyalar({ gorevler: gorevler(degerler) })} acik={acik}>{(g, degistir) => <GorevlerSekmesi veri={g.gorevler} degistir={degistir} />}</Sahne>)
+const GRUP7 = '7 · BE/BY ve klinik çalışmalar'
+const grupDugmesi = (ad: string): HTMLElement => within(screen.getByRole('region', { name: ad })).getAllByRole('button')[0]
+const ac = (ad: string): Promise<void> => bas(grupDugmesi(ad))
+const satir = (no: number): HTMLElement => satirlar(/·/).find((s) => hucreler(s)[0]?.textContent === String(no))!
+const ayrinti = (no: number): Promise<void> => bas(hucreler(satir(no))[1])
+const alan = (ad: string): HTMLElement => screen.getByRole('button', { name: new RegExp(`^${ad}`) })
+const alanaYaz = async (ad: string, deger: string): Promise<void> => {
+  fireEvent.click(alan(ad))
+  await yaz(deger)
+}
+const sonKayit = (): ProjeGorevleriVerisi => sahne.son.gorevler.veri as ProjeGorevleriVerisi
+
+describe('Görevler sekmesi (F2-39)', () => {
+  it('Bitti: yeni projede 32 görev 9 grupta; uygulanamaz görev grup sayısına yansıyor', async () => {
+    goster({ 13: { durum: 'Tamamlandı' } })
+    await bekle()
+    expect(screen.getByText('32 görev · 9 grup · bir göreve tıklayınca ayrıntısı açılır')).toBeTruthy()
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(9)
+    expect(grupDugmesi(GRUP7).textContent).toBe(`${GRUP7}1/5`)
+    await ac(GRUP7)
+    expect(screen.getAllByRole('columnheader').map((x) => x.textContent)).toEqual(['No', 'Görev', 'Durum', 'Sorumlu', 'Planlanan bitiş', 'Gerçekleşen bitiş', 'Sapma'])
+    expect(satirlar(GRUP7).map((s) => hucreler(s)[0].textContent)).toEqual(['13', '14', '15', '17', '32'])
+    fireEvent.doubleClick(hucreler(satir(15))[2])
+    await yaz('Uygulanamaz')
+    expect(grupDugmesi(GRUP7).textContent).toBe(`${GRUP7}1 uygulanamaz1/4`)
+    expect(yazilar(satir(15))).toEqual(['15', 'Pilot BE çalışması', 'Uygulanamaz', '—', '—', '—', '—'])
+  })
+
+  it('Bitti: süre girilince planlanan bitiş hesaplanıyor ve ayrıntıda "hesaplandı" yazıyor; elle girilen tarihte yazmıyor', async () => {
+    goster({ 17: { planlanan_baslangic: '2026-10-15' } })
+    await ac(GRUP7)
+    await ayrinti(17)
+    await alanaYaz('Süre', '79')
+    expect(alan('Süre').textContent).toBe('79 gün')
+    expect(alan('Planlanan bitiş').textContent).toBe('01.01.2027hesaplandı')
+    expect(alan('Planlanan başlangıç').textContent).toBe('15.10.2026')
+    expect(yazilar(satir(17))[4]).toBe('01.01.2027')
+    await alanaYaz('Planlanan bitiş', '01.12.2026')
+    expect(alan('Planlanan bitiş').textContent).toBe('01.12.2026')
+    expect(hucreler(satir(17))[4].querySelector('span')!.style.fontWeight).toBe('600') // gecikme kırmızısı (bugün 23.12.2026)
+    await alanaYaz('Gerçekleşen bitiş', '03.12.2026')
+    expect(yazilar(satir(17)).slice(2)).toEqual(['Tamamlandı', '—', '01.12.2026', '03.12.2026', '+2 g'])
+    expect(hucreler(satir(17))[4].querySelector('span')!.style.fontWeight).toBe('')
+    await alanaYaz('Gerçekleşen bitiş', '30.11.2026')
+    expect(yazilar(satir(17))[6]).toBe('−1 g')
+  })
+
+  it('Bitti: görev adı ayrıntıda değişiyor, numara aynı; ad boş bırakılamıyor', async () => {
+    goster()
+    await ac(GRUP7)
+    await ayrinti(17)
+    await alanaYaz('Görev adı', 'BE çalışması')
+    expect(yazilar(satir(17)).slice(0, 2)).toEqual(['17', 'BE çalışması'])
+    await alanaYaz('Görev adı', '')
+    expect(screen.getByText('Bu alan boş bırakılamaz.')).toBeTruthy()
+    expect(sonKayit().gorevler['17']).toMatchObject({ no: 17, ad: 'BE çalışması' })
+  })
+
+  it('BT-041: durum, sorumlu ve gerçekleşen bitiş tabloda; yeniden açılan görevde tarih aynı kayıtta boşalıyor; tarihsiz tamamlanmış görev', async () => {
+    goster()
+    await ac(GRUP7)
+    fireEvent.doubleClick(hucreler(satir(13))[3])
+    expect(within(screen.getByRole('listbox')).getAllByRole('option').map((x) => x.textContent)).toEqual(['Kişi A', 'Kişi B'])
+    await yaz('Kişi C')
+    fireEvent.doubleClick(hucreler(satir(13))[5])
+    await yaz('05.09.2026')
+    expect(yazilar(satir(13)).slice(2)).toEqual(['Tamamlandı', 'Kişi C', '—', '05.09.2026', '—'])
+    degisiklik.mockClear()
+    fireEvent.doubleClick(hucreler(satir(13))[2])
+    await yaz('Beklemede')
+    expect(degisiklik).toHaveBeenCalledTimes(1)
+    expect(yazilar(satir(13)).slice(2, 6)).toEqual(['Beklemede', 'Kişi C', '—', '—'])
+    fireEvent.doubleClick(hucreler(satir(13))[2])
+    await yaz('Tamamlandı')
+    expect(yazilar(satir(13))[5]).toBe('Tarih girilmedi')
+  })
+
+  it('BT-041: öncül listesinde bütün görevler var, zinciri kendine döndürecek olanlar yok; seçim kaldırılabiliyor', async () => {
+    goster({ 13: { planlanan_baslangic: '2026-10-01', sure: 10 }, 14: { oncul: '13' } })
+    await ac(GRUP7)
+    await ayrinti(13)
+    fireEvent.click(alan('Öncül görev'))
+    const secenekler = within(screen.getByRole('listbox')).getAllByRole('option').map((x) => x.textContent)
+    expect(secenekler).toHaveLength(30)
+    expect(secenekler[0]).toMatch(/^1 · ./)
+    expect(secenekler.some((x) => /^1[34] · /.test(x!))).toBe(false)
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+    await ayrinti(14)
+    expect(alan('Öncül görev').textContent).toBe('13 · Pilot BE numunesi üretimi')
+    expect(alan('Planlanan başlangıç').textContent).toBe('11.10.2026hesaplandı')
+    await alanaYaz('Öncül görev', '')
+    expect(alan('Planlanan başlangıç').textContent).toBe('—')
+  })
+
+  it('düzenleme kapalıyken (bakım modu) ayrıntı okunuyor, hiçbir şey değiştirilemiyor', async () => {
+    goster({ 17: { sorumlu: 'Kişi A', aciklama: 'Not' } }, false)
+    await ac(GRUP7)
+    await ayrinti(17)
+    expect(screen.getByText('Not')).toBeTruthy()
+    expect(within(screen.getByRole('grid', { name: GRUP7 })).queryAllByRole('button')).toEqual([])
+    fireEvent.doubleClick(hucreler(satir(17))[2])
+    expect(screen.queryByRole('combobox')).toBeNull()
+  })
+})
