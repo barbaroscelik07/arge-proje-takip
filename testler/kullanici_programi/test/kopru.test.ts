@@ -258,6 +258,39 @@ describe('köprü (F2-21)', () => {
     }, { timeout: 5000 })
   }, 30_000)
 
+  it('F2-36 – F2-38: tablo satırı, açıklama, etkin madde ve sipariş kaydediliyor; iki dosyayı değiştiren işlemde iki dosya da yazılıyor; ürün silinince siparişler kalıyor', async () => {
+    const { kimlik } = (await arge.yeniProje('Ürün')) as { kimlik: string }
+    const oku = async (): Promise<ProjeKartiVerisi> => (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    let { dosyalar } = await oku()
+    const yap = async (islem: KartIslemi): Promise<string | undefined> => {
+      const s = await arge.bilgiDegistir({ kimlik, dosyalar, islem })
+      if (s.durum !== 'alındı') throw new Error(s.hata)
+      dosyalar = s.dosyalar
+      return s.eklenen
+    }
+    const yer = { tur: 'tedarik' } as const
+    await yap({ tur: 'satirEkle', yer, satir: 'e0000001', sutun: 'kategori', deger: 'referans_urun' })
+    const urun = (await yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: 'Ürün X' }))!
+    await yap({ tur: 'satirDeger', yer, satir: 'e0000001', sutun: 'gelis_tarihi', deger: '2026-12-20' })
+    const em = (await yap({ tur: 'etkinMaddeEkle', ad: 'Madde A' }))!
+    await yap({ tur: 'menseiEkle', etkinMadde: em, uretici: { ad: 'Üretici A' }, ulke: 'Çin' })
+    await yap({ tur: 'aciklama', alan: 'analitik_aciklamasi', metin: 'Açıklama' })
+    const klasor = join(ortam.agYolu, 'projeler', kimlik)
+    const kayitlar = async (): Promise<number[]> => Promise.all(['tedarik', 'referans', 'etkin_madde', 'genel'].map(async (x) => (await bolumuOku(klasor, x)).kayitlar.size))
+    await vi.waitFor(async () => expect(await kayitlar()).toEqual([2, 2, 2, 2]), { timeout: 10_000, interval: 100 })
+    const kart = await oku()
+    expect(kart.ust.etkinMaddeler).toEqual(['Madde A'])
+    expect(kart.etkinMadde.etkinMaddeler[0].menseiler[0]).toMatchObject({ uretici: 'Üretici A', ulke: 'Çin' })
+    expect(kart.tedarik.satirlar[0]).toMatchObject({ malzeme: 'Ürün X', referans_urun: urun })
+    const urunler = (k: ProjeKartiVerisi) => k.bolumler.find((x) => x.kimlik === 'referans')!.tablolar[0].satirlar
+    expect(urunler(kart)[0]).toMatchObject({ referans_urun: 'Ürün X', bagli: 1, siparisler: [{ durum: 'Temin edildi', gelis_tarihi: '2026-12-20' }] })
+    expect(kart.bolumler.flatMap((x) => x.alanlar).find((a) => a.kimlik === 'analitik_aciklamasi')!.deger).toMatchObject({ metin: 'Açıklama' })
+    dosyalar = kart.dosyalar
+    await yap({ tur: 'satirSil', yer: { tur: 'bilgi', bolum: 'referans', tablo: 'referans_urunler' }, satir: urun })
+    await vi.waitFor(async () => expect((await kayitlar()).slice(0, 2)).toEqual([2, 3]), { timeout: 10_000, interval: 100 }) // ad zaten yazılıydı: tedarik değişmedi
+    expect((await oku()).tedarik.satirlar[0]).toMatchObject({ malzeme: 'Ürün X', referans_urun: null })
+  }, 30_000)
+
   it('Ağ klasörüne ulaşılamıyorsa proje yerel kopyadan okunuyor, kayıt bekletiliyor', async () => {
     await arge.yeniProje('Ürün')
     const ilk = await arge.projeOku('P-0001') // yerel kopya oluştu

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { etkinMaddeSekmesi, kartIslemiUygula, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type KartIslemi, type TabloYeri } from '../../../ortak/veri/src/index'
+import { etkinMaddeSekmesi, kartIslemiUygula, tedarikSekmesi, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type KartIslemi, type TabloYeri } from '../../../ortak/veri/src/index'
 
-// F2-37: Etkin Madde sekmesinin işlemleri ve görünümü. Veriler uydurmadır.
+// F2-37, F2-38: Etkin Madde ve Tedarik sekmelerinin işlemleri ve görünümleri. Veriler uydurmadır.
 type Dosyalar = Record<string, unknown>
 const SIMDI = new Date('2026-12-23T10:00:00.000Z')
 
@@ -24,10 +24,12 @@ function kart() {
     },
     geriAl: (dosya: string, veri: unknown) => void (d = { ...d, [dosya]: veri }),
     dosya: (ad: string) => d[ad],
-    em: () => etkinMaddeSekmesi(d)
+    em: () => etkinMaddeSekmesi(d),
+    tedarik: () => tedarikSekmesi(d)
   }
 }
 const DMF = { tur: 'bilgi', bolum: 'dmf_cep', tablo: 'ureticiler' } as const
+const REFERANS = { tur: 'bilgi', bolum: 'referans', tablo: 'referans_urunler' } as const
 const belge = (durum: 'Var' | 'Yok' | null, belge_no: string | null = null, versiyon: string | null = null) => ({ durum, belge_no, versiyon })
 
 describe('Etkin Madde sekmesi (F2-37)', () => {
@@ -132,5 +134,79 @@ describe('Etkin Madde sekmesi (F2-37)', () => {
     k.yap({ tur: 'menseiSil', etkinMadde: em, mensei })
     k.yap({ tur: 'etkinMaddeSil', etkinMadde: em2 })
     expect(k.em().etkinMaddeler.map((x) => [x.ad, x.menseiler.map((y) => y.uretici)])).toEqual([['Madde A', ['Üretici B']]])
+  })
+})
+
+describe('Tedarik sekmesi (F2-38)', () => {
+  const yer = { tur: 'tedarik' } as const
+  const kur = () => {
+    const k = kart()
+    k.yap({ tur: 'satirEkle', yer, satir: 'e0000001', sutun: 'malzeme', deger: 'Malzeme 1' })
+    const hucre = (sutun: string, deger: unknown): void => void k.yap({ tur: 'satirDeger', yer, satir: 'e0000001', sutun, deger })
+    return { k, hucre, ilk: () => k.tedarik().satirlar[0] }
+  }
+
+  it('Bitti: yeni satırın kategorisi boş; kategori ekleniyor ve seçiliyor; olmayan kategori ve aynı ad kabul edilmiyor', () => {
+    const { k, hucre, ilk } = kur()
+    expect(ilk()).toMatchObject({ kategori: null, kategoriAdi: null, durum: { metin: 'Sipariş edilecek' } })
+    const kategori = k.yap({ tur: 'kategoriEkle', ad: 'Ambalaj' })
+    hucre('kategori', kategori)
+    expect(ilk().kategoriAdi).toBe('Ambalaj')
+    expect(k.tedarik().kategoriler.at(-1)).toEqual({ kimlik: kategori, ad: 'Ambalaj' })
+    expect(k.dene({ tur: 'satirDeger', yer, satir: 'e0000001', sutun: 'kategori', deger: 'olmayan' })).toEqual({ hata: 'GECERSIZ_DEGER' })
+    for (const ad of ['', 'AMBALAJ', 'kolon']) expect(k.dene({ tur: 'kategoriEkle', ad })).toEqual({ hata: 'GECERSIZ_AD' })
+  })
+
+  it('Bitti: tarih girilince durum kurala göre değişiyor; elle yazılan durum korunuyor; boşaltılınca yeniden tarihlerden', () => {
+    const { k, hucre, ilk } = kur()
+    hucre('siparis_miktari', { sayi: 2, birim: ' ADET' })
+    expect(ilk().siparis_miktari).toEqual({ sayi: 2, birim: 'adet' })
+    hucre('siparis_tarihi', '2026-12-01')
+    expect(ilk().durum).toEqual({ metin: 'Sipariş edildi', elle: false })
+    hucre('durum', 'Tedarikçide stok yok')
+    hucre('gelis_tarihi', '2026-12-20')
+    expect(ilk().durum).toEqual({ metin: 'Tedarikçide stok yok', elle: true })
+    expect(k.tedarik().ozet).toEqual({ siparis: 1, teminEdildi: 0, bekleyen: 0 })
+    hucre('durum', null)
+    expect(ilk().durum.metin).toBe('Temin edildi')
+    expect(k.tedarik().ozet).toEqual({ siparis: 1, teminEdildi: 1, bekleyen: 0 })
+  })
+
+  it('Bitti: sipariş referans ürüne bağlanıyor; ad bölümden okunuyor; başka kategoriye geçilirse bağ kalkıyor, ad kalıyor', () => {
+    const { k, hucre, ilk } = kur()
+    k.yap({ tur: 'satirEkle', yer: REFERANS, satir: 'c0000001', sutun: 'referans_urun', deger: 'Ürün X' })
+    expect(k.dene({ tur: 'referansBagla', satir: 'e0000001', urun: 'c0000001' })).toEqual({ hata: 'GECERSIZ_DEGER' })
+    hucre('kategori', 'referans_urun')
+    expect(ilk()).toMatchObject({ malzeme: 'Malzeme 1', referans_urun: null }) // seçim yapılana kadar yazılı ad durur
+    k.yap({ tur: 'referansBagla', satir: 'e0000001', urun: 'c0000001' })
+    k.yap({ tur: 'satirDeger', yer: REFERANS, satir: 'c0000001', sutun: 'referans_urun', deger: 'Ürün X 10 mg' })
+    expect(ilk()).toMatchObject({ malzeme: 'Ürün X 10 mg', referans_urun: 'c0000001' })
+    hucre('kategori', 'kolon')
+    expect(ilk()).toMatchObject({ malzeme: 'Ürün X 10 mg', referans_urun: null })
+    expect(k.dene({ tur: 'referansBagla', satir: 'e0000001', urun: 'olmayan' })).toEqual({ hata: 'GECERSIZ_DEGER' })
+  })
+
+  it('Bitti: "+ Yeni referans ürün" ürünü bölüme ekliyor ve satırı bağlıyor', () => {
+    const { k, hucre, ilk } = kur()
+    hucre('kategori', 'referans_urun')
+    const urun = k.yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: ' Ürün Y ' })
+    expect(k.tedarik().urunler).toEqual([{ kimlik: urun, ad: 'Ürün Y' }])
+    expect(ilk()).toMatchObject({ malzeme: 'Ürün Y', referans_urun: urun })
+    expect(k.dene({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: '' })).toEqual({ hata: 'GECERSIZ_AD' })
+    hucre('malzeme', null)
+    expect(ilk()).toMatchObject({ malzeme: null, referans_urun: null })
+  })
+
+  it('Bitti: boş satır kaydedilmiyor; dört satır işlemi; kopya bağı da taşıyor', () => {
+    const { k, hucre } = kur()
+    hucre('kategori', 'referans_urun')
+    const urun = k.yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: 'Ürün Y' })
+    expect(k.dene({ tur: 'satirEkle', yer, satir: 'e0000002', sutun: 'siparis_miktari', deger: null })).toEqual({ hata: 'BOS_SATIR' })
+    const kopya = k.yap({ tur: 'satirCogalt', yer, satir: 'e0000001' })
+    expect(k.tedarik().satirlar[1]).toMatchObject({ kimlik: kopya, referans_urun: urun })
+    k.yap({ tur: 'satirTasi', yer, satir: kopya, yon: 'yukari' })
+    expect(k.tedarik().satirlar.map((s) => s.kimlik)).toEqual([kopya, 'e0000001'])
+    k.yap({ tur: 'satirSil', yer, satir: 'e0000001' })
+    expect(k.tedarik().satirlar.map((s) => s.kimlik)).toEqual([kopya])
   })
 })

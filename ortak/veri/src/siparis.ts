@@ -157,7 +157,7 @@ export const TEDARIK_SUTUNLARI: SiparisSutunu[] = [
 
 export interface TedarikSatiri {
   malzeme: string | null
-  kategori: string // kategori kimliği
+  kategori: string | null // kategori kimliği; yeni satırda boştur (BT-039)
   siparis_miktari: Miktar | null
   gelen_miktar: Miktar | null
   siparis_tarihi: string | null
@@ -381,7 +381,7 @@ export function bosTedarikVerisi(): TedarikVerisi {
   return { kategoriSirasi: [], kategoriler: {}, satirSirasi: [], satirlar: {} }
 }
 
-function tedarikVerisi(veri: unknown): TedarikVerisi {
+export function tedarikVerisi(veri: unknown): TedarikVerisi {
   const v = nesne(veri)
   return {
     kategoriSirasi: dizi(v.kategoriSirasi),
@@ -416,30 +416,31 @@ export function tedarikKategorisiEkle(veri: unknown, ad: string): { veri: Tedari
   return { veri: v, kimlik }
 }
 
-// Tedarik satırı ekler. Kategori zorunludur ve kategorilerden biri olmalıdır. "durum" bir metin olarak verilirse elle
+export const bosTedarikSatiri = (): TedarikSatiri => ({
+  malzeme: null,
+  kategori: null,
+  siparis_miktari: null,
+  gelen_miktar: null,
+  siparis_tarihi: null,
+  tahmini_gelis: null,
+  gelis_tarihi: null,
+  lot: null,
+  skt: null,
+  durum: { ...ILK_SIPARIS_DURUMU },
+  aciklama: null
+})
+
+// Tedarik satırı ekler. Kategori boş olabilir; verilirse kategorilerden biri olmalıdır. "durum" bir metin olarak verilirse elle
 // girilmiş sayılır.
 export function tedarikSatiriEkle(
   veri: unknown,
-  degerler: Partial<Omit<TedarikSatiri, 'durum'>> & { kategori: string; durum?: string }
+  degerler: Partial<Omit<TedarikSatiri, 'durum'>> & { durum?: string }
 ): { veri: TedarikVerisi; kimlik: string } {
   sutunlariDenetle(degerler, TEDARIK_SUTUNLARI)
-  if (!tedarikKategorileri(veri).some((k) => k.kimlik === degerler.kategori)) throw new Error('Kategori bulunamadı')
+  if (degerler.kategori != null && !tedarikKategorileri(veri).some((k) => k.kimlik === degerler.kategori)) throw new Error('Kategori bulunamadı')
   const v = tedarikVerisi(veri)
   const kimlik = yeniKimlik(v.satirlar)
-  const bos: TedarikSatiri = {
-    malzeme: null,
-    kategori: degerler.kategori,
-    siparis_miktari: null,
-    gelen_miktar: null,
-    siparis_tarihi: null,
-    tahmini_gelis: null,
-    gelis_tarihi: null,
-    lot: null,
-    skt: null,
-    durum: { ...ILK_SIPARIS_DURUMU },
-    aciklama: null
-  }
-  v.satirlar[kimlik] = siparisDurumuKurali(bos, degerler)
+  v.satirlar[kimlik] = siparisDurumuKurali(bosTedarikSatiri(), degerler)
   v.satirSirasi.push(kimlik)
   return { veri: v, kimlik }
 }
@@ -447,7 +448,7 @@ export function tedarikSatiriEkle(
 // Tedarik satırını değiştirir (sipariş durumu kuralıyla). Kategori değişiyorsa kategorilerden biri olmalıdır.
 export function tedarikSatiriniDegistir(veri: unknown, satir: string, degisiklikler: Partial<Omit<TedarikSatiri, 'durum'>> & { durum?: string | null }): TedarikVerisi {
   sutunlariDenetle(degisiklikler, TEDARIK_SUTUNLARI)
-  if (degisiklikler.kategori !== undefined && !tedarikKategorileri(veri).some((k) => k.kimlik === degisiklikler.kategori)) throw new Error('Kategori bulunamadı')
+  if (degisiklikler.kategori != null && !tedarikKategorileri(veri).some((k) => k.kimlik === degisiklikler.kategori)) throw new Error('Kategori bulunamadı')
   const v = tedarikVerisi(veri)
   const eski = v.satirlar[satir]
   if (eski === undefined) throw new Error('Satır bulunamadı')

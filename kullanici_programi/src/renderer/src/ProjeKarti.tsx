@@ -5,6 +5,7 @@ import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
 import { EtkinMaddeSekmesi } from './EtkinMaddeSekmesi'
 import { durumOku, metin, oncelikOku } from './projelerListesi'
+import { TedarikSekmesi } from './TedarikSekmesi'
 import { useProjeKarti } from './useProjeKarti'
 
 // F2-33: Proje kartı (A4): üst bölüm ve sekmeler. Değerler ana süreçte hazırlanır (projeKarti); ekran hesap yapmaz.
@@ -123,6 +124,8 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
               <BilgilerSekmesi bolumler={okunan.bolumler} degistir={duzenlemeAcik ? degistir : undefined} />
             ) : sekme === 'etkin_madde' ? (
               <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
+            ) : sekme === 'tedarik' ? (
+              <TedarikSekmesi veri={okunan.tedarik} degistir={duzenlemeAcik ? degistir : undefined} />
             ) : (
               <p style={{ ...KUTU, margin: 0, color: RENKLER.yaziIkincil }}>Bu sekme henüz hazır değil.</p>
             )}

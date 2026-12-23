@@ -4,6 +4,7 @@ import {
   ListeGirisi,
   MetinGirisi,
   RENKLER,
+  SayiBirimGirisi,
   SayiGirisi,
   sayiYaz,
   SiparisDurumuEtiketi,
@@ -17,7 +18,8 @@ import {
 import type { SiparisSutunu } from '../../kopru'
 import { metin } from './projelerListesi'
 
-// F2-37: Etkin Madde (sipariş/lot) tablosunun sütunları: veri katmanındaki sütun türü → hücre ve düzenleme kutusu.
+// F2-37, F2-38: Etkin Madde (sipariş/lot) ve Tedarik tablolarının sütunları: veri katmanındaki sütun türü → hücre ve
+// düzenleme kutusu.
 export interface SiparisMiktari {
   sayi: number
   birim: string
@@ -29,6 +31,7 @@ interface SiparisSatiri {
 export interface Listeler {
   birimler: readonly string[]
   durumlar: readonly string[]
+  kategoriler?: readonly { kimlik: string; ad: string }[]
 }
 
 const BOS = <span style={{ color: RENKLER.yaziIkincil }}>—</span>
@@ -51,6 +54,8 @@ export function siparisSutunu<S extends SiparisSatiri>(s: SiparisSutunu, ilk: bo
       const sayi = (x: S): number | null => (typeof deger(x) === 'number' ? (deger(x) as number) : null)
       return { ...ortak, hucre: (x) => sayiYaz(sayi(x)) || BOS, duzenle: (x, g) => <SayiGirisi {...g} deger={sayi(x)} /> }
     }
+    case 'miktar':
+      return { ...ortak, hucre: (x) => (deger(x) == null ? BOS : miktarYaz(deger(x) as SiparisMiktari)), duzenle: (x, g) => <SayiBirimGirisi {...g} serbestBirim birimler={l.birimler} deger={girise(deger(x) as SiparisMiktari | null)} onBitir={(m) => g.onBitir(kayda(m))} /> }
     case 'siparis_gelen_miktar': {
       const m = (x: S) => (deger(x) ?? {}) as Partial<Record<'siparis' | 'gelen', SiparisMiktari | null>>
       return {
@@ -61,11 +66,20 @@ export function siparisSutunu<S extends SiparisSatiri>(s: SiparisSutunu, ilk: bo
     }
     case 'siparis_durumu': // boş bırakılırsa elle girilmiş durum kalkar, durum yeniden tarihlerden bulunur (F2-16)
       return { ...ortak, hucre: (x) => <SiparisDurumuEtiketi durum={x.durum.metin} />, duzenle: (x, g) => <ListeGirisi {...g} serbest deger={x.durum.metin} secenekler={l.durumlar} /> }
+    case 'kategori': {
+      const kategoriler = l.kategoriler ?? []
+      const ad = (x: S): string => kategoriler.find((k) => k.kimlik === deger(x))?.ad ?? ''
+      return {
+        ...ortak,
+        hucre: (x) => ad(x) || BOS,
+        duzenle: (x, g) => <ListeGirisi {...g} deger={ad(x)} secenekler={kategoriler.map((k) => k.ad)} onBitir={(m) => g.onBitir(kategoriler.find((k) => k.ad === m)?.kimlik ?? null)} />
+      }
+    }
     default:
       return {
         ...ortak,
         satirBasligi: ilk,
-        hucre: (x) => (yazi(x) === '' ? BOS : ilk ? <span style={{ fontWeight: YAZI_KALINLIGI.orta }}>{yazi(x)}</span> : yazi(x)),
+        hucre: (x) => (yazi(x) === '' ? (s.kimlik === 'aciklama' ? '' : BOS) : ilk ? <span style={{ fontWeight: YAZI_KALINLIGI.orta }}>{yazi(x)}</span> : yazi(x)),
         duzenle: (x, g) => <MetinGirisi {...g} deger={yazi(x)} />
       }
   }

@@ -1,22 +1,27 @@
-import { adiAktar, type BelgeDurumu } from './baglar'
+import { adiAktar, bagSatirlari, type BelgeDurumu } from './baglar'
 import { bilgiBolumleriniOku, BILGI_DOSYALARI, type BilgiDosyasiVerisi, type BilgiSutunTuru } from './bilgiBolumleri'
 import { bilgiIslemiUygula, doluMu, kartBolumleri, tasi, yeniKimlik, type BilgiIslemi, type KartBolumu, type TasimaYonu } from './bilgiDuzenleme'
 import { DURUM_KUTULARI, durumAciklamasiniDegistir, type DurumKutusu } from './durumAciklamasi'
 import {
   birimYaz,
   bosLotSatiri,
+  bosTedarikSatiri,
   etkinMaddeleriOku,
   etkinMaddeVerisi,
   LOT_SUTUNLARI,
   siparisDurumuKurali,
+  TEDARIK_SUTUNLARI,
+  tedarikKategorileri,
   tedarikOku,
+  tedarikVerisi,
   type LotSatiri,
   type Miktar,
   type SiparisSutunTuru,
   type SiparisSutunu,
-  type SiparisTarihleri
+  type SiparisTarihleri,
+  type TedarikSatiri
 } from './siparis'
-import { etkinMaddeSekmesi, siparisIslemi, SIPARIS_ISLEMLERI, type EtkinMaddeSekmesi, type SiparisIslemi } from './siparisIslemleri'
+import { etkinMaddeSekmesi, siparisIslemi, SIPARIS_ISLEMLERI, tedarikSekmesi, type EtkinMaddeSekmesi, type SiparisIslemi, type TedarikSekmesi } from './siparisIslemleri'
 import { tabloDegeriGecerli } from './tabloAlanlari'
 
 // F2-36: Proje kartında yapılan bir işlemin proje dosyalarının verisine uygulanması. Bilgiler sekmesindeki bölüm ve alan
@@ -26,8 +31,8 @@ import { tabloDegeriGecerli } from './tabloAlanlari'
 // Kartın düzenlenen dosyaları.
 export const KART_DOSYALARI = [...BILGI_DOSYALARI, 'etkin_madde', 'tedarik'] as const
 
-// Satırın durduğu tablo: Bilgiler tabloları, menşeinin sipariş/lot tablosu (F2-37).
-export type TabloYeri = { tur: 'bilgi'; bolum: string; tablo: string } | { tur: 'lot'; etkinMadde: string; mensei: string }
+// Satırın durduğu tablo: Bilgiler tabloları, menşeinin sipariş/lot tablosu (F2-37), Tedarik tablosu (F2-38).
+export type TabloYeri = { tur: 'bilgi'; bolum: string; tablo: string } | { tur: 'lot'; etkinMadde: string; mensei: string } | { tur: 'tedarik' }
 // satirEkle: kullanıcı yeni satıra ilk değeri girince (TASARIM.md "Proje kartında ekleme, silme ve menüler" 8); satırın
 // kimliğini ekran verir, böylece kayıttan sonra da aynı satırda düzenlemeye devam edilir.
 export type SatirKartIslemi =
@@ -100,12 +105,13 @@ interface AcikTablo {
   yaz: (satir: Satir, sutun: string, deger: unknown) => Satir | null // null: değer ya da sütun geçersiz
 }
 
-// F2-37: Sipariş satırının hücresi: miktarın birimi listedeki yazılışına çevrilir, durum kurala göre değişir.
+// F2-37, F2-38: Sipariş satırının hücresi: miktarın birimi listedeki yazılışına çevrilir, durum kurala göre değişir.
 function siparisHucresiYaz<S extends SiparisTarihleri>(satir: S, sutunlar: readonly SiparisSutunu[], sutun: string, deger: unknown): S | null {
   const tur = sutunlar.find((x) => x.kimlik === sutun)?.tur
   if (tur === undefined || !hucreDegeriGecerli(tur, deger)) return null
   const miktar = (m: Miktar | null): Miktar | null => (m === null ? null : { sayi: m.sayi, birim: birimYaz(m.birim) })
   let yeni = kirp(deger)
+  if (tur === 'miktar') yeni = miktar(deger as Miktar | null)
   if (tur === 'siparis_gelen_miktar') yeni = { siparis: miktar((deger as LotSatiri['miktar'] | null)?.siparis ?? null), gelen: miktar((deger as LotSatiri['miktar'] | null)?.gelen ?? null) }
   return siparisDurumuKurali(satir, { [sutun]: yeni } as Partial<Omit<S, 'durum'>>)
 }
@@ -124,6 +130,29 @@ function tabloyuAc(dosyalar: Dosyalar, yer: TabloYeri): AcikTablo | null {
       siraYaz: (yeni) => (m.satirSirasi = yeni),
       bos: () => ({ ...bosLotSatiri() }),
       yaz: (satir, sutun, deger) => siparisHucresiYaz(satir as unknown as LotSatiri, LOT_SUTUNLARI, sutun, deger) as Satir | null
+    }
+  }
+  if (yer.tur === 'tedarik') {
+    const veri = tedarikVerisi(dosyalar.tedarik)
+    return {
+      dosya: 'tedarik',
+      veri,
+      satirlar: veri.satirlar as unknown as Record<string, Satir>,
+      sira: tedarikOku(veri).satirlar.map((s) => s.kimlik),
+      siraYaz: (sira) => (veri.satirSirasi = sira),
+      bos: () => ({ ...bosTedarikSatiri() }),
+      yaz: (satir, sutun, deger) => {
+        if (sutun === 'kategori' && deger !== null && !tedarikKategorileri(veri).some((k) => k.kimlik === deger)) return null
+        const yeni = siparisHucresiYaz(satir as unknown as TedarikSatiri, TEDARIK_SUTUNLARI, sutun, deger)
+        if (yeni === null || yeni.referans_urun == null) return yeni as Satir | null
+        // Malzeme elle yazılırsa ya da "Referans ürün" dışında bir kategoriye geçilirse bağ kalkar; geçişte ad kalır.
+        if (sutun === 'malzeme') yeni.referans_urun = null
+        if (sutun === 'kategori' && deger !== 'referans_urun') {
+          yeni.malzeme = bagSatirlari(dosyalar, 'referans_urunler').get(yeni.referans_urun!)?.ad || yeni.malzeme
+          yeni.referans_urun = null
+        }
+        return yeni as unknown as Satir
+      }
     }
   }
   const bolum = bilgiBolumleriniOku(dosyalar).find((b) => b.kimlik === yer.bolum)
@@ -234,8 +263,9 @@ export function kartBilgiBolumleri(dosyalar: Dosyalar): KartBilgiBolumu[] {
 export interface KartGorunumu {
   bolumler: KartBilgiBolumu[]
   etkinMadde: EtkinMaddeSekmesi
+  tedarik: TedarikSekmesi
 }
-export const kartGorunumu = (dosyalar: Dosyalar): KartGorunumu => ({ bolumler: kartBilgiBolumleri(dosyalar), etkinMadde: etkinMaddeSekmesi(dosyalar) })
+export const kartGorunumu = (dosyalar: Dosyalar): KartGorunumu => ({ bolumler: kartBilgiBolumleri(dosyalar), etkinMadde: etkinMaddeSekmesi(dosyalar), tedarik: tedarikSekmesi(dosyalar) })
 
 // ---- İşlemler ----
 
