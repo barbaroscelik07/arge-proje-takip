@@ -3,8 +3,9 @@ import { IlerlemeCubugu, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, 
 import type { ProjeKartiVerisi } from '../../kopru'
 import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
+import { DokumanlarSekmesi } from './DokumanlarSekmesi'
 import { EtkinMaddeSekmesi } from './EtkinMaddeSekmesi'
-import { GorevlerSekmesi } from './GorevlerSekmesi'
+import { gorevleriSirala, GorevlerSekmesi } from './GorevlerSekmesi'
 import { GosterilecekSatir, gosterilecekYer, yeriOrtala, type GosterilecekYer } from './gosterilecekYer'
 import { MilestoneSekmesi } from './MilestoneSekmesi'
 import { durumOku, metin, oncelikOku } from './projelerListesi'
@@ -154,6 +155,8 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
                 <MilestoneSekmesi veri={okunan.milestone} />
               ) : sekme === 'tedarik' ? (
                 <TedarikSekmesi veri={okunan.tedarik} degistir={duzenlemeAcik ? degistir : undefined} />
+              ) : sekme === 'dokumanlar' ? (
+                <DokumanlarSekmesi proje={kimlik} dokumanlar={okunan.dokumanlar} gorevler={gorevleriSirala(okunan.gorevler)} degistir={duzenlemeAcik ? degistir : undefined} />
               ) : (
                 <p style={{ ...KUTU, margin: 0, color: RENKLER.yaziIkincil }}>Bu sekme henüz hazır değil.</p>
               )}

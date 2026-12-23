@@ -1,0 +1,103 @@
+import { useId, useRef, useState } from 'react'
+import { DosyaSecimi, GIRIS_STILI, OnayPenceresi, RENKLER, SecenekKartlari, UyariSeridi } from '@arge/arayuz'
+import type { KartDokumani, KartGorevi, SecilenDosya } from '../../kopru'
+import { ETIKET_STILI } from './AdPenceresi'
+import { hazirlamaUyarisi, PROJE_GENELI, TUR_EKLENEMEZ } from './dokumanIslemleri'
+import type { KartIslemiYap } from './KartTablosu'
+
+// F2-42a: "Doküman ekle" penceresi (A4). Dosya önce hazırlanır (kopyalanır ya da ağ adresi bulunur), sonra listeye
+// kaydedilir. Kopyalanırken pencere açık kalır; "Vazgeç" kopyalamayı durdurur ve doküman listeye girmez. Hazırlanamazsa
+// uyarı pencerede görünür, girilenler durur.
+type Saklama = KartDokumani['saklama']
+const SUTUN = { display: 'flex', flexDirection: 'column', gap: 6 } as const
+const KUTU = { ...GIRIS_STILI, height: 40, padding: '0 12px', border: `1px solid ${RENKLER.dugmeCizgisi}`, borderRadius: 9, outline: undefined } as const // dosya alanıyla aynı görünüş (A4)
+
+export interface DokumanEklePenceresiOzellikleri {
+  proje: string
+  gorevler: readonly KartGorevi[] // numara sırasıyla
+  gorev: string | null // seçili gelen görev; null: Proje geneli
+  yap?: KartIslemiYap // verilmezse (ör. bakım başladı) eklenemez
+  onKapat: () => void
+}
+
+export function DokumanEklePenceresi({ proje, gorevler, gorev: ilkGorev, yap, onKapat }: DokumanEklePenceresiOzellikleri) {
+  const [dosya, setDosya] = useState<SecilenDosya | null>(null)
+  const [saklama, setSaklama] = useState<Saklama>('kopya')
+  const [gorev, setGorev] = useState(ilkGorev ?? '')
+  const [aciklama, setAciklama] = useState('')
+  const [hazirlaniyor, setHazirlaniyor] = useState(false)
+  const [uyari, setUyari] = useState<string | null>(null)
+  const vazgecildi = useRef(false)
+  const kimlik = useId()
+
+  const dosyaSec = async (): Promise<void> => {
+    const s = await window.arge.dosyaSec()
+    if (s === null) return
+    setDosya(s)
+    setUyari(s.eklenemez ? TUR_EKLENEMEZ : null)
+    if (!s.agda) setSaklama('kopya')
+  }
+  const ekle = async (): Promise<void> => {
+    setUyari(null)
+    setHazirlaniyor(true)
+    const s = await window.arge.dokumanHazirla({ kimlik: proje, kaynak: dosya!.yol, saklama }).catch(() => ({ durum: 'kopyalanamadı', hata: 'BEKLENMEYEN' }) as const)
+    if (vazgecildi.current) return
+    if (s.durum === 'hazır') {
+      onKapat()
+      // Pencere açıkken görev başka bilgisayarda silindiyse doküman "Proje geneli" olur.
+      void yap?.({ tur: 'dokumanEkle', dokuman: { ...s.dosya, gorev: gorevler.some((g) => g.kimlik === gorev) ? gorev : null, aciklama: aciklama.trim() || null } })
+      return
+    }
+    setHazirlaniyor(false)
+    if (s.durum !== 'vazgeçildi') setUyari(hazirlamaUyarisi(s))
+  }
+  const vazgec = (): void => {
+    if (hazirlaniyor) {
+      vazgecildi.current = true
+      void window.arge.dokumanVazgec()
+    }
+    onKapat()
+  }
+  return (
+    <OnayPenceresi
+      baslik="Doküman ekle"
+      onayAdi={hazirlaniyor && saklama === 'kopya' ? 'Kopyalanıyor…' : 'Ekle'}
+      onayKapali={yap === undefined || dosya === null || dosya.eklenemez || hazirlaniyor}
+      onOnay={() => void ekle()}
+      onVazgec={vazgec}
+    >
+      <fieldset disabled={hazirlaniyor} style={{ ...SUTUN, gap: 16, minWidth: 0, margin: 0, padding: 0, border: 'none' }}>
+        <DosyaSecimi dosyaAdi={dosya?.ad ?? null} onSec={() => void dosyaSec()} />
+        <SecenekKartlari<Saklama>
+          ad="Saklama"
+          secili={saklama}
+          onSec={setSaklama}
+          secenekler={[
+            { kimlik: 'kopya', ad: 'Projeye kopyala', aciklama: 'Dosyanın bir kopyası proje klasörüne konur. Asıl dosya taşınsa da kopya açılır.' },
+            { kimlik: 'bağlantı', ad: 'Ağdaki dosyaya bağlantı', aciklama: 'Dosya yerinde kalır, buradan açılır. Yalnızca ortak ağdaki dosyalar için; bilgisayarınızdaki dosyada kapalıdır.', kapali: dosya?.agda === false }
+          ]}
+        />
+        <div style={SUTUN}>
+          <label htmlFor={`${kimlik}-gorev`} style={ETIKET_STILI}>
+            Görev
+          </label>
+          <select id={`${kimlik}-gorev`} value={gorev} onChange={(e) => setGorev(e.target.value)} style={KUTU}>
+            <option value="">{PROJE_GENELI}</option>
+            {gorevler.map((g) => (
+              <option key={g.kimlik} value={g.kimlik}>
+                {g.no} · {g.ad}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div style={SUTUN}>
+          <label htmlFor={`${kimlik}-aciklama`} style={ETIKET_STILI}>
+            Açıklama
+          </label>
+          <input id={`${kimlik}-aciklama`} type="text" placeholder="İsteğe bağlı" value={aciklama} onChange={(e) => setAciklama(e.target.value)} style={KUTU} />
+        </div>
+        {uyari !== null && <UyariSeridi tur="uyari">{uyari}</UyariSeridi>}
+      </fieldset>
+    </OnayPenceresi>
+  )
+}

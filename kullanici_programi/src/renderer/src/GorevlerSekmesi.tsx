@@ -38,6 +38,8 @@ const GRI = { color: RENKLER.yaziIkincil } as const
 const GECIKME = { fontWeight: YAZI_KALINLIGI.yariKalin, color: RENKLER.gecikmeKirmizi } as const
 const BOS = <span style={GRI}>—</span>
 const gorevYazisi = (g: KartGorevi): string => `${g.no} · ${g.ad}`
+// Bütün görevler, numara sırasıyla.
+export const gorevleriSirala = (g: KartGorunumu['gorevler']): KartGorevi[] => g.gruplar.flatMap((x) => x.gorevler).sort((a, b) => a.no - b.no)
 const sapmaYaz = (s: number): string => `${s > 0 ? '+' : s < 0 ? '−' : ''}${Math.abs(s)} g`
 
 // Uygulanamaz görevin girilmiş bilgileri silinmez; tabloda "—" görünür, ayrıntıda durur.
@@ -194,8 +196,8 @@ export function GorevlerSekmesi({ veri, degistir }: { veri: KartGorunumu['gorevl
   const [silinecek, setSilinecek] = useState<string | null>(null)
   const [eklenen, setEklenen] = useState<string>()
   useEffect(() => void window.arge.filtreSecenekleri().then((s) => setKisiler(s.kisiler)), [])
-  const gorevler = veri.gruplar.flatMap((x) => x.gorevler)
-  const listeler: Listeler = { durumlar: veri.durumlar, kisiler, gorevler: [...gorevler].sort((a, b) => a.no - b.no) }
+  const gorevler = gorevleriSirala(veri)
+  const listeler: Listeler = { durumlar: veri.durumlar, kisiler, gorevler }
   const geriAlinan = useContext(GosterilecekSatir) // F2-41c
   useEffect(() => {
     const grup = veri.gruplar.find((x) => x.gorevler.some((g) => g.kimlik === geriAlinan))
