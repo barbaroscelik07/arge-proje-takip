@@ -56,6 +56,7 @@ beforeEach(() => {
     projeKarti,
     projeAcildi,
     cakismalar,
+    gecmis: async () => ({ yil: 2026, eskiYil: null, satirlar: [] }),
     bilgiDegistir: async (istek) => bilgiDegistir({ degisiklik } as unknown as OtomatikKayit, istek)
   }
 })
@@ -105,16 +106,16 @@ describe('proje kartı (F2-33)', () => {
     expect(bolge('PM ilerleme')).toBe('PM ilerleme—Milestone tanımı okunamadı')
   })
 
-  it('Bitti: yedi sekme arasında geçiliyor; henüz yapılmamış sekme boş durum gösteriyor', async () => {
+  it('Bitti: yedi sekme arasında geçiliyor', async () => {
     await kartiAc()
     const sekmeler = within(screen.getByRole('tablist', { name: 'Proje bölümleri' })).getAllByRole('tab')
     expect(sekmeler.map((s) => s.textContent)).toEqual(['Bilgiler', 'Etkin Madde', 'Görevler', 'Milestone', 'Tedarik', 'Dokümanlar', 'Geçmiş'])
     for (const s of sekmeler) {
       fireEvent.click(s)
+      await bekle()
       expect(screen.getByRole('tab', { selected: true })).toBe(s)
       expect(screen.getByRole('tabpanel', { name: s.textContent! })).toBeTruthy()
     }
-    expect(screen.getByRole('tabpanel').textContent).toBe('Bu sekme henüz hazır değil.')
   })
 
   it('"Projeler" bağlantısı ve menü listeye döndürüyor; arama ve seçim korunuyor; kart açıkken tablo gizli', async () => {

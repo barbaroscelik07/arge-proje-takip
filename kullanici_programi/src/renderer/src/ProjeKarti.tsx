@@ -5,6 +5,7 @@ import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
 import { DokumanlarSekmesi } from './DokumanlarSekmesi'
 import { EtkinMaddeSekmesi } from './EtkinMaddeSekmesi'
+import { GecmisSekmesi } from './GecmisSekmesi'
 import { gorevleriSirala, GorevlerSekmesi } from './GorevlerSekmesi'
 import { GosterilecekSatir, gosterilecekYer, yeriOrtala, type GosterilecekYer } from './gosterilecekYer'
 import { MilestoneSekmesi } from './MilestoneSekmesi'
@@ -158,7 +159,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
               ) : sekme === 'dokumanlar' ? (
                 <DokumanlarSekmesi proje={kimlik} dokumanlar={okunan.dokumanlar} gorevler={gorevleriSirala(okunan.gorevler)} degistir={duzenlemeAcik ? degistir : undefined} />
               ) : (
-                <p style={{ ...KUTU, margin: 0, color: RENKLER.yaziIkincil }}>Bu sekme henüz hazır değil.</p>
+                <GecmisSekmesi proje={kimlik} surum={surum} />
               )}
             </GosterilecekSatir.Provider>
           </div>
