@@ -322,7 +322,7 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 **Sürüm ve kapanış**
 
-- [~] **F2-45** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.0 yazılır (Sürüm akışı). — *Bitti:* `v0.1.0` Release'i zip ile oluştu.
+- [x] **F2-45** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.0 yazılır (Sürüm akışı). — *Bitti:* `v0.1.0` Release'i zip ile oluştu.
 - [ ] **F2-46** · Barbaros · PR — · Şirkette deneme: zip `C:\ARGE_Takip\` altına açılır; program açılır ve ortak klasörün yolu bir kez girilir, bir deneme projesi oluşturulur, birkaç alan, bir görev ve bir sipariş satırı değiştirilir, program kapatılıp yeniden açılır. Yavaşlık ya da hata görülürse not edilir. — *Bitti:* Barbaros sonucu yazdı.
 - [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
