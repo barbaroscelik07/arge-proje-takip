@@ -1,0 +1,132 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { IlerlemeCubugu, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
+import type { ProjeKartiVerisi } from '../../kopru'
+import { BilgilerSekmesi } from './BilgilerSekmesi'
+import { CakismaSorulari } from './CakismaSorulari'
+import { durumOku, metin, oncelikOku } from './projelerListesi'
+import { useProjeKarti } from './useProjeKarti'
+
+// F2-33: Proje kartı (A4): üst bölüm ve sekmeler. Değerler ana süreçte hazırlanır (projeKarti); ekran hesap yapmaz.
+// Kart açılınca projenin özeti denetlenir (F2-22) ve çakışma soruları sorulur (F2-25). Kart, düzenli yenilemede ve
+// özetler değişince (surum) yeniden okunur (TASARIM.md "Yenileme ve bağlantı kopması").
+const SEKMELER = [
+  { kimlik: 'bilgiler', ad: 'Bilgiler' },
+  { kimlik: 'etkin_madde', ad: 'Etkin Madde' },
+  { kimlik: 'gorevler', ad: 'Görevler' },
+  { kimlik: 'milestone', ad: 'Milestone' },
+  { kimlik: 'tedarik', ad: 'Tedarik' },
+  { kimlik: 'dokumanlar', ad: 'Dokümanlar' },
+  { kimlik: 'gecmis', ad: 'Geçmiş' }
+] as const
+
+const KUTU = { background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14, padding: '18px 20px' } as const
+const yuzdeYaz = (y: number | null | undefined): string => (typeof y === 'number' ? `%${y}` : '—')
+const tarih = (v: unknown): string => tarihYaz(metin(v) || null)
+
+// Başlığın altındaki özet satırı; girilmemiş bilgi yazılmaz.
+function ozetSatiri({ etkinMaddeler, doz, farmasotikForm, baslangicTarihi, hedefBitisTarihi }: ProjeKartiVerisi['ust']): string {
+  const [baslangic, bitis] = [tarih(baslangicTarihi), tarih(hedefBitisTarihi)]
+  return [etkinMaddeler.join(', '), [metin(doz), metin(farmasotikForm)].filter((m) => m !== '').join(' '), baslangic && `Başlangıç ${baslangic}`, bitis && `Hedef bitiş ${bitis}`].filter((m) => m !== '').join(' · ')
+}
+
+function IlerlemeKarti({ ad, tur, yuzde, children }: { ad: string; tur: 'genel' | 'pm'; yuzde: number | null; children: ReactNode }) {
+  return (
+    <section aria-label={ad} style={{ ...KUTU, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+        <span style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>{ad}</span>
+        <span style={{ fontSize: YAZI_BOYUTU.sayfaBasligi, fontWeight: YAZI_KALINLIGI.kalin }}>{yuzdeYaz(yuzde)}</span>
+      </div>
+      {yuzde !== null && <IlerlemeCubugu ad={ad} tur={tur} yuzde={yuzde} kalin />}
+      <span style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: YAZI_BOYUTU.etiket, color: RENKLER.yaziIkincil }}>{children}</span>
+    </section>
+  )
+}
+
+function UstBolum({ ust }: { ust: ProjeKartiVerisi['ust'] }) {
+  const { genelIlerleme: g, pmIlerlemesi: pm, siradakiAdim } = ust
+  const bitis = tarih(siradakiAdim?.planlananBitis)
+  return (
+    <section aria-label="İlerleme özeti" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+      <IlerlemeKarti ad="Genel ilerleme" tur="genel" yuzde={g.yuzde}>
+        <span>
+          {g.uygulanabilir === 0 ? 'Uygulanabilir görev yok' : `${g.tamamlanan} / ${g.uygulanabilir} uygulanabilir görev tamamlandı`}
+          {g.uygulanamaz > 0 && ` · ${g.uygulanamaz} görev uygulanamaz`}
+        </span>
+      </IlerlemeKarti>
+      <IlerlemeKarti ad="PM ilerleme" tur="pm" yuzde={pm?.yuzde ?? null}>
+        <span>{pm === null ? 'Milestone tanımı okunamadı' : pm.uygulanabilir === 0 ? 'Uygulanabilir Milestone adımı yok' : `${pm.tamamlanan} / ${pm.uygulanabilir} Milestone adımı tamamlandı`}</span>
+        {pm !== null && pm.eslestirilmemis > 0 && <span>{pm.eslestirilmemis} adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar</span>}
+      </IlerlemeKarti>
+      <section aria-label="Sıradaki adım" style={{ ...KUTU, background: RENKLER.grafit, border: `1px solid ${RENKLER.grafit}`, color: RENKLER.beyaz, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <span style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.menuIkincil }}>Sıradaki adım</span>
+        <span style={{ fontSize: YAZI_BOYUTU.bolumBasligi, fontWeight: YAZI_KALINLIGI.yariKalin }}>{siradakiAdim?.ad ?? '—'}</span>
+        {siradakiAdim !== null && <span style={{ fontSize: YAZI_BOYUTU.etiket, color: RENKLER.camgobegi }}>Planlanan bitiş {bitis || '—'}</span>}
+      </section>
+    </section>
+  )
+}
+
+export interface ProjeKartiOzellikleri {
+  kimlik: string
+  ad: string // kart okununcaya kadar tablodaki adı
+  surum: unknown // değişince kart yeniden okunur
+  duzenlemeAcik: boolean
+  onProjeler: () => void
+}
+
+export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: ProjeKartiOzellikleri) {
+  const { kart, yenidenOku, degistir, yazilmadi } = useProjeKarti(kimlik, surum)
+  const [sekme, setSekme] = useState<string>(SEKMELER[0].kimlik)
+  useEffect(() => void window.arge.projeAcildi(kimlik), [kimlik])
+
+  const okunan = kart === null || 'hata' in kart ? null : kart
+  // F2-34: Kart açıkken başka bilgisayardan gelen kayıt kullanıcınınkiyle birleşmemişse (farklı alanlar sorusuz birleşir)
+  // çakışmalar yeniden ele alınır; yoksa kullanıcının değeri proje yeniden açılana kadar ekranda görünmezdi. "Sonra karar
+  // ver" denmiş soru çakışma sürdüğü için yeniden sorulmaz.
+  const [soruNo, setSoruNo] = useState(0)
+  const cakismaVar = okunan?.cakismaVar
+  const oncekiCakisma = useRef<boolean>()
+  useEffect(() => {
+    if (cakismaVar && oncekiCakisma.current === false) setSoruNo((n) => n + 1)
+    oncekiCakisma.current = cakismaVar
+  }, [cakismaVar])
+  const ust = okunan?.ust ?? null
+  const baslik = metin(ust?.urunAdi) || ad
+  const durum = ust === null ? null : durumOku(ust.durum)
+  return (
+    <>
+      <header style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <nav aria-label="Konum" style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>
+          <button type="button" onClick={onProjeler} style={{ padding: 0, border: 'none', background: 'transparent', font: 'inherit', color: RENKLER.baglanti, cursor: 'pointer' }}>
+            Projeler
+          </button>
+          {` / ${baslik}`}
+        </nav>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+          <h1 style={{ margin: 0, fontSize: YAZI_BOYUTU.sayfaBasligi, fontWeight: YAZI_KALINLIGI.kalin, overflowWrap: 'anywhere' }}>{baslik}</h1>
+          {durum !== null && <ProjeDurumuEtiketi durum={durum} />}
+          {ust !== null && <OncelikIsareti uzun oncelik={oncelikOku(ust.oncelik)} soluk={durum === 'İptal edildi'} />}
+        </div>
+        {ust !== null && <p style={{ margin: 0, fontSize: YAZI_BOYUTU.tablo, color: RENKLER.yaziIkincil }}>{ozetSatiri(ust)}</p>}
+      </header>
+      {kart === null && <p style={{ margin: 0, color: RENKLER.yaziIkincil }}>Proje okunuyor…</p>}
+      {kart !== null && 'hata' in kart && <UyariSeridi tur="uyari">Proje okunamadı.</UyariSeridi>}
+      {okunan?.okunamayanVar && <UyariSeridi tur="uyari">Projenin bazı bilgileri okunamadı.</UyariSeridi>}
+      {yazilmadi && <UyariSeridi tur="uyari">Son değişiklik yazılamadı; değer eski halinde duruyor.</UyariSeridi>}
+      {okunan !== null && (
+        <>
+          <UstBolum ust={okunan.ust} />
+          <Sekmeler ad="Proje bölümleri" sekmeler={SEKMELER} secili={sekme} onSec={setSekme} />
+          <div role="tabpanel" aria-label={SEKMELER.find((s) => s.kimlik === sekme)!.ad}>
+            {sekme === 'bilgiler' ? (
+              <BilgilerSekmesi bolumler={okunan.bolumler} degistir={duzenlemeAcik ? degistir : undefined} />
+            ) : (
+              <p style={{ ...KUTU, margin: 0, color: RENKLER.yaziIkincil }}>Bu sekme henüz hazır değil.</p>
+            )}
+          </div>
+        </>
+      )}
+      <CakismaSorulari key={soruNo} kimlik={kimlik} onBitti={yenidenOku} />
+    </>
+  )
+}

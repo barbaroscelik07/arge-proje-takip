@@ -26,9 +26,11 @@ export interface ProjelerEkraniOzellikleri {
   duzenlemeAcik: boolean
   yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu>
   gecmis: MutableRefObject<GeriAlinabilir[]>
+  onKartAc: (kimlik: string) => void // F2-33
+  gorunur: boolean // F2-33: proje kartı açıkken ekran gizlidir; arama, filtre ve seçim korunur
 }
 
-export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis }: ProjelerEkraniOzellikleri) {
+export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis, onKartAc, gorunur }: ProjelerEkraniOzellikleri) {
   const [aranan, setAranan] = useState('')
   const [siralama, setSiralama] = useState<TabloSirasi | null>(null)
   const [secili, setSecili] = useState<string[]>([])
@@ -46,7 +48,7 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis }: Projele
     void window.arge.filtreSecenekleri().then(setSecenekler)
   }, [filtreAcik])
 
-  const { baslat, uyarilar, pencereler } = useTabloIslemleri(satirlar, duzenlemeAcik, yaz, gecmis)
+  const { baslat, uyarilar, pencereler } = useTabloIslemleri(satirlar, duzenlemeAcik && gorunur, yaz, gecmis)
 
   const hucreDuzenlendi: NonNullable<Parameters<typeof ProjelerTablosu>[0]['onDuzenle']> = (kimlik, alan, deger) => {
     const s = satirlar.find((x) => x.kimlik === kimlik)
@@ -82,8 +84,8 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis }: Projele
       {uyarilar}
       {topluAcik && duzenlemeAcik && secilenler.length > 0 && <TopluDegistirme secilen={secilenler} onIslem={baslat} />}
       <ProjelerTablosu satirlar={gorunen} siralama={siralama} onSirala={setSiralama} secili={secili} onSec={setSecili} secenekler={secenekler} onDuzenle={duzenlemeAcik ? hucreDuzenlendi : undefined} onYapistir={duzenlemeAcik ? yapistirildi : undefined} />
-      {secilen && <ProjeOzetPaneli satir={secilen} surum={satirlar} />}
-      {pencereler}
+      {secilen && <ProjeOzetPaneli satir={secilen} surum={satirlar} onAc={() => onKartAc(secilen.kimlik)} />}
+      {gorunur && pencereler}
       {yeniProjeAcik && <YeniProjePenceresi duzenlemeAcik={duzenlemeAcik} onOlustu={olusturuldu} onVazgec={() => setYeniProjeAcik(false)} />}
     </>
   )

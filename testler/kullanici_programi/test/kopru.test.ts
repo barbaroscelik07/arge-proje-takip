@@ -2,8 +2,8 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bekleyenleriGonder, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimiOku, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
-import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru } from '../../../kullanici_programi/src/kopru'
+import { bekleyenleriGonder, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimiOku, projeIlerlemesi, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
+import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
 import { kaydet, kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
@@ -155,6 +155,52 @@ describe('köprü (F2-21)', () => {
     expect(await arge.projeAyrintisi(kimlik)).toMatchObject({ etkinMaddeler: [], fazlar: null, siradakiAdimlar: null })
     expect((await arge.filtreSecenekleri()).kisiler).toContain('Barbaros Çelik')
   })
+
+  it('F2-33: proje kartının üst bölümü ana süreçte F2-18 ve F2-19 işlevleriyle hazırlanıyor; okunamayan proje hata', async () => {
+    const { kimlik } = (await arge.yeniProje('Ürün')) as { kimlik: string }
+    const g = (await arge.projeOku(kimlik)).bolumler.gorevler.esas!
+    const gorevler = structuredClone(g.veri) as ProjeGorevleriVerisi
+    gorevler.gorevler['1'].durum = 'Tamamlandı'
+    gorevler.gorevler['3'].durum = 'Uygulanamaz'
+    await kaydet(ortam, { kimlik, bolum: 'gorevler', dayanak: g.ad, veri: gorevler })
+    expect(await arge.projeKarti(kimlik)).toMatchObject({ ust: { urunAdi: 'Ürün', pmIlerlemesi: null, siradakiAdim: null } }) // Milestone tanımı yok
+    await milestoneTanimiKur(ortam.agYolu)
+    const { ust } = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    const h = milestoneHesabi((await milestoneTanimiOku(ortam.agYolu))!, gorevler, '2026-12-22')
+    const { tamamlanan, uygulanabilir, uygulanamaz, yuzde } = projeIlerlemesi(gorevler)
+    expect(ust.genelIlerleme).toEqual({ tamamlanan, uygulanabilir, uygulanamaz, yuzde })
+    expect(ust.pmIlerlemesi).toEqual({ tamamlanan: h.tamamlanan, uygulanabilir: h.uygulanabilir, yuzde: h.yuzde, eslestirilmemis: 0 })
+    expect(ust.siradakiAdim).toEqual(h.siradakiAdim)
+    expect(await arge.projeKarti('../sistem')).toEqual({ hata: 'GECERSIZ_PROJE' })
+  })
+
+  it('F2-34: Bilgiler sekmesinde değişen değer otomatik kayıtla yazılıyor; kaydı beklerken yeniden okunan kartta da görünüyor; ürün adı boş bırakılamıyor', async () => {
+    const { kimlik } = (await arge.yeniProje('Ürün')) as { kimlik: string }
+    const kart = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    expect(kart.bolumler.map((b) => b.ad)).toHaveLength(8)
+    expect(Object.keys(kart.dosyalar).sort()).toEqual(['dmf_cep', 'formulasyon', 'genel', 'grls', 'patent', 'referans'])
+    const klasor = join(ortam.agYolu, 'projeler', kimlik)
+    const kayitSayisi = async (bolum: string): Promise<number> => (await bolumuOku(klasor, bolum)).kayitlar.size
+    const doz = (k: ProjeKartiVerisi): unknown => k.bolumler[0].alanlar.find((a) => a.kimlik === 'doz')!.deger
+
+    expect(await arge.bilgiDegistir({ kimlik, dosyalar: kart.dosyalar, islem: { tur: 'deger', bolum: 'genel', alan: 'urun_adi', deger: null } })).toEqual({ durum: 'yazılmadı', hata: 'GECERSIZ_DEGER' })
+    const s = await arge.bilgiDegistir({ kimlik, dosyalar: kart.dosyalar, islem: { tur: 'deger', bolum: 'genel', alan: 'doz', deger: '10 mg' } })
+    if (s.durum !== 'alındı') throw new Error(s.hata)
+    expect(s.genel).toMatchObject({ urunAdi: 'Ürün', doz: '10 mg' })
+    expect(await kayitSayisi('genel')).toBe(1) // kayıt yaklaşık 2 sn sonra
+    const arada = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    expect([doz(arada), arada.ust.doz]).toEqual(['10 mg', '10 mg'])
+    const s2 = await arge.bilgiDegistir({ kimlik, dosyalar: arada.dosyalar, islem: { tur: 'deger', bolum: 'formulasyon', alan: 'uretim_yontemi', deger: 'Kuru granülasyon' } })
+    expect(s2.durum).toBe('alındı')
+    await vi.waitFor(async () => expect([await kayitSayisi('genel'), await kayitSayisi('formulasyon')]).toEqual([2, 2]), { timeout: 10_000, interval: 100 })
+    const g = (await bolumuOku(klasor, 'genel')).esas!.kayit
+    expect(g.degisenAlanlar).toEqual(['bilgiBolumleri.genel.alanlar.doz.deger'])
+    expect(g.dayanak).toEqual([kart.dosyalar.genel.dayanak])
+    expect(await kayitSayisi('patent')).toBe(1)
+    const sonra = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    expect(doz(sonra)).toBe('10 mg')
+    expect(sonra.dosyalar.genel.dayanak).not.toBe(kart.dosyalar.genel.dayanak)
+  }, 20_000)
 
   it('Ağ klasörüne ulaşılamıyorsa proje yerel kopyadan okunuyor, kayıt bekletiliyor', async () => {
     await arge.yeniProje('Ürün')

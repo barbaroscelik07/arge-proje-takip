@@ -37,12 +37,13 @@ import {
 } from '@arge/veri'
 import { hucreDuzenleyici } from './hucreDuzenleme'
 import { filtreSecenekleri, projeAyrintisiniGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
+import { bilgiDegistir, projeKartiniGetir } from './projeKartiVerisi'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
 import { OtomatikKayit } from './otomatikKayit'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
-import { hicbiriYazilmadi, KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
+import { hicbiriYazilmadi, KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
 
 // F2-21: Köprünün ana süreçteki karşılıkları. Veri katmanının okuma, kayıt, yeni proje ve özet işlevleri burada, ana
 // süreçte çalışır; arayüz yalnızca sonuçları alır. Arayüzden gelen proje kimliği ve bölüm adı denetlenir (yol
@@ -631,6 +632,8 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
       return p
     },
     projeAyrintisi: (kimlik: string) => projeAyrintisiniGetir(o, kimlik, oto), // F2-27
+    projeKarti: (kimlik: string) => projeKartiniGetir(o, kimlik, oto, (p) => izleyici?.projeOkundu(p)), // F2-33
+    bilgiDegistir: async (istek: BilgiIstegi): Promise<BilgiSonucu> => bilgiDegistir(oto, istek), // F2-34
     filtreSecenekleri: () => filtreSecenekleri(o),
     hucreleriDegistir: hucreDuzenleyici(o, oto), // F2-29
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
@@ -664,6 +667,8 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     projeAcildi: async (): Promise<void> => undefined,
     projeOku: async (kimlik: string): Promise<ArayuzProje> => ({ kimlik, bolumler: {}, okunamayanBolumler: [], yereldenOkundu: false, hata: 'BAGLANTI_YOK' }),
     projeAyrintisi: async () => ({ hata: 'BAGLANTI_YOK' }),
+    projeKarti: async () => ({ hata: 'BAGLANTI_YOK' }),
+    bilgiDegistir: async (): Promise<BilgiSonucu> => ({ durum: 'yazılmadı', hata: 'BAGLANTI_YOK' }),
     filtreSecenekleri: async () => varsayilanFiltreSecenekleri(),
     hucreleriDegistir: async (istek: HucreIstegi): Promise<HucreSonucu> => hicbiriYazilmadi(istek.hucreler, 'BAGLANTI_YOK'),
     degisiklik: async (): Promise<DegisiklikSonucu> => hata,

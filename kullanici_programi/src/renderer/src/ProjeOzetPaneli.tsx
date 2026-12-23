@@ -76,7 +76,7 @@ function Bloklar({ a }: { a: Exclude<ArayuzProjeAyrintisi, { hata: string }> }) 
   )
 }
 
-export function ProjeOzetPaneli({ satir, surum }: { satir: ProjeSatiri; surum: unknown }) {
+export function ProjeOzetPaneli({ satir, surum, onAc }: { satir: ProjeSatiri; surum: unknown; onAc: () => void }) {
   const [alinan, setAlinan] = useState<{ kimlik: string; ayrinti: ArayuzProjeAyrintisi } | null>(null)
   const { kimlik } = satir
   useEffect(() => {
@@ -104,10 +104,7 @@ export function ProjeOzetPaneli({ satir, surum }: { satir: ProjeSatiri; surum: u
           Genel {yuzde(satir.genel)} · PM {yuzde(satir.pm)}
         </span>
         <div style={{ marginLeft: 'auto' }}>
-          {/* Proje kartı F2-33'te bağlanır; o zamana kadar kapalıdır. */}
-          <Dugme kapali onTikla={() => undefined}>
-            Proje kartını aç →
-          </Dugme>
+          <Dugme onTikla={onAc}>Proje kartını aç →</Dugme>
         </div>
       </div>
       {ayrinti !== null && ('hata' in ayrinti ? <UyariSeridi tur="uyari">Projenin bilgileri okunamadı.</UyariSeridi> : <Bloklar a={ayrinti} />)}

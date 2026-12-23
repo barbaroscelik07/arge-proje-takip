@@ -14,12 +14,12 @@ export function agDurumu(durum: ProgramDurumu | null, simdi: number): AgDurumuBi
   return durum.sonYenileme === null ? undefined : { bagli: true, saniye: (simdi - Date.parse(durum.sonYenileme)) / 1000 }
 }
 
-export function Menu({ durum, satirlar }: { durum: ProgramDurumu | null; satirlar: readonly ProjeSatiri[] }) {
+export function Menu({ durum, satirlar, onProjeler }: { durum: ProgramDurumu | null; satirlar: readonly ProjeSatiri[]; onProjeler: () => void }) {
   const [simdi, setSimdi] = useState(() => Date.now())
   useEffect(() => {
     setSimdi(Date.now())
     const z = setInterval(() => setSimdi(Date.now()), 1000)
     return () => clearInterval(z)
   }, [durum])
-  return <KenarMenu girisler={GIRISLER} secili="projeler" onSec={() => undefined} agDurumu={agDurumu(durum, simdi)} kayitDurumu={kayitDurumuMetni(durum, satirlar)} />
+  return <KenarMenu girisler={GIRISLER} secili="projeler" onSec={onProjeler} agDurumu={agDurumu(durum, simdi)} kayitDurumu={kayitDurumuMetni(durum, satirlar)} />
 }

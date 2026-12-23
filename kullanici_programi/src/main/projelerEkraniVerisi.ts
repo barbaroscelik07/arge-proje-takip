@@ -1,5 +1,5 @@
-import { kisiListesiniOku, milestoneTanimiOku, PROJE_TURLERI, projeAyrintisi, VARSAYILAN_KISI_LISTESI } from '@arge/veri'
-import type { ArayuzProjeAyrintisi, FiltreSecenekleri } from '../kopru'
+import { kisiListesiniOku, milestoneTanimiOku, type MilestoneTanimi, PROJE_TURLERI, projeAyrintisi, VARSAYILAN_KISI_LISTESI } from '@arge/veri'
+import type { ArayuzProje, ArayuzProjeAyrintisi, FiltreSecenekleri } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { projeOku, type VeriOrtami } from './veriIsleyicileri'
 
@@ -7,14 +7,37 @@ import { projeOku, type VeriOrtami } from './veriIsleyicileri'
 
 const yerelGun = (t: Date): string => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
 
-// Seçilen projenin özeti. Proje, proje kartındaki gibi okunur (ağ yoksa yerel kopyadan; programın bekleyen kaydı dahil).
-// Tabloda az önce düzenlenmiş, kaydı henüz yapılmamış değerler de görünür (F2-29).
-// Milestone tanımı okunamazsa (ör. ağ yok) faz ve adım blokları null döner.
-export async function projeAyrintisiniGetir(o: VeriOrtami, kimlik: string, oto?: OtomatikKayit): Promise<ArayuzProjeAyrintisi> {
+// Projenin bölüm verileri. Proje ağ yoksa yerel kopyadan okunur; programın bekleyen kaydı ve kullanıcının az önce
+// düzenlediği, kaydı henüz yapılmamış değerler de görünür (F2-29).
+// Milestone tanımı okunamazsa (ör. ağ yok) null döner.
+export interface ProjeVerileri {
+  bolumler: Record<string, { dayanak: string; veri: unknown }> // dayanak: verinin dayandığı kaydın adı
+  veriler: Record<string, unknown>
+  okunamayanVar: boolean
+  cakismaVar: boolean
+  tanim: MilestoneTanimi | null
+  bugun: string
+}
+export async function projeVerileri(o: VeriOrtami, kimlik: string, oto?: OtomatikKayit, okundu?: (p: ArayuzProje) => void): Promise<ProjeVerileri | { hata: string }> {
   const p = await projeOku(o, kimlik)
+  okundu?.(p)
   if (p.hata !== undefined) return { hata: p.hata }
+  // Tutulan değişiklik hemen alınır: Milestone tanımı okunurken kaydı bitebilir.
+  const bolumler: ProjeVerileri['bolumler'] = {}
+  for (const [bolum, { esas }] of Object.entries(p.bolumler)) {
+    const t = oto?.tutulan(kimlik, bolum)
+    if (typeof t?.dayanak === 'string') bolumler[bolum] = { dayanak: t.dayanak, veri: t.veri }
+    else if (esas !== null) bolumler[bolum] = { dayanak: esas.ad, veri: esas.veri }
+  }
   const tanim = await milestoneTanimiOku(o.agYolu).catch(() => null)
-  return projeAyrintisi(Object.fromEntries(Object.entries(p.bolumler).map(([bolum, b]) => [bolum, oto?.tutulanVeri(kimlik, bolum) ?? b.esas?.veri])), tanim, yerelGun(o.simdi?.() ?? new Date()))
+  const veriler = Object.fromEntries(Object.entries(bolumler).map(([bolum, b]) => [bolum, b.veri]))
+  return { bolumler, veriler, okunamayanVar: p.okunamayanBolumler.length > 0, cakismaVar: Object.values(p.bolumler).some((b) => b.cakismaVar), tanim, bugun: yerelGun(o.simdi?.() ?? new Date()) }
+}
+
+// Seçilen projenin özeti.
+export async function projeAyrintisiniGetir(o: VeriOrtami, kimlik: string, oto?: OtomatikKayit): Promise<ArayuzProjeAyrintisi> {
+  const p = await projeVerileri(o, kimlik, oto)
+  return 'hata' in p ? p : projeAyrintisi(p.veriler, p.tanim, p.bugun)
 }
 
 export const varsayilanFiltreSecenekleri = (): FiltreSecenekleri => ({ turler: [...PROJE_TURLERI], kisiler: VARSAYILAN_KISI_LISTESI.kisiler.map((k) => k.ad) })

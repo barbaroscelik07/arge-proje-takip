@@ -83,8 +83,13 @@ export class OtomatikKayit {
 
   // F2-29: Bölümün henüz saklanmamış son verisi; yoksa undefined.
   tutulanVeri(kimlik: string, bolum: string): unknown {
+    return this.tutulan(kimlik, bolum)?.veri
+  }
+
+  // F2-34: Aynı değişiklik, dayandığı kaydın adıyla.
+  tutulan(kimlik: string, bolum: string): DegisiklikIstegi | undefined {
     const k = anahtar({ kimlik, bolum })
-    return (this.bekleyen.get(k) ?? this.suren.get(k)?.istek)?.veri
+    return this.bekleyen.get(k) ?? this.suren.get(k)?.istek
   }
 
   // F2-29: Bölümün bekleyen değişikliğini süreyi beklemeden kaydeder; kayıt bitince döner. Saklanamadıysa (ör. bakım) ya

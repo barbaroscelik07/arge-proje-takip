@@ -1,0 +1,56 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ArayuzProjeKarti, BilgiIslemi } from '../../kopru'
+
+export interface AcikKart {
+  kart: ArayuzProjeKarti | null // null: ilk okuma sürüyor
+  yenidenOku: () => void
+  degistir: (islem: BilgiIslemi) => void
+  yazilmadi: boolean // son işlem alınmadı: ekrandaki değer eski halindedir
+}
+
+// F2-33: Açık projenin kartı: açılınca, düzenli yenilemede ve özetler değişince (surum) okunur.
+// F2-34: İşlemler sırayla, her biri bir öncekinin sonucuna uygulanır. Okuma sürerken işlem yapıldıysa okunan (eski) veri
+// kullanılmaz, yeniden okunur; böylece ekrandaki değer geri dönmez.
+export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
+  const [kart, setKart] = useState<ArayuzProjeKarti | null>(null)
+  const [okuma, setOkuma] = useState(0)
+  const [yazilmadi, setYazilmadi] = useState(false)
+  const son = useRef<ArayuzProjeKarti | null>(null)
+  const sira = useRef<Promise<void>>(Promise.resolve())
+  const islemSayisi = useRef(0)
+  const yenidenOku = useCallback(() => setOkuma((n) => n + 1), [])
+  const goster = (k: ArayuzProjeKarti): void => {
+    son.current = k
+    setKart(k)
+  }
+
+  useEffect(() => {
+    let guncel = true // daha yeni bir okuma başladıysa geç gelen yanıt kullanılmaz
+    void (async () => {
+      await sira.current
+      const once = islemSayisi.current
+      const k = await window.arge.projeKarti(kimlik).catch((): ArayuzProjeKarti => ({ hata: 'OKUNAMADI' }))
+      if (!guncel) return
+      if (islemSayisi.current !== once) yenidenOku()
+      else if (!('hata' in k) || son.current === null || 'hata' in son.current) goster(k) // okunamazsa ekrandaki kalır
+    })()
+    return () => {
+      guncel = false
+    }
+  }, [kimlik, surum, okuma, yenidenOku])
+
+  const degistir = useCallback(
+    (islem: BilgiIslemi): void => {
+      islemSayisi.current++
+      sira.current = sira.current.then(async () => {
+        const k = son.current
+        if (k === null || 'hata' in k) return
+        const s = await window.arge.bilgiDegistir({ kimlik, dosyalar: k.dosyalar, islem }).catch(() => ({ durum: 'yazılmadı' }) as const)
+        setYazilmadi(s.durum === 'yazılmadı')
+        if (s.durum === 'alındı') goster({ ...k, dosyalar: s.dosyalar, bolumler: s.bolumler, ust: { ...k.ust, ...s.genel } })
+      })
+    },
+    [kimlik]
+  )
+  return { kart, yenidenOku, degistir, yazilmadi }
+}

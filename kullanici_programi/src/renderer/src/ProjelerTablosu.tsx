@@ -19,6 +19,7 @@ import type { FiltreSecenekleri, TabloAlani, TabloDegeri } from '../../kopru'
 import { bugunTarihi, gecikti, type IlerlemeDegeri, type ProjeSatiri } from './projelerListesi'
 import { DURUM_SECENEKLERI, DUZENLENEN_SUTUNLAR, duzenlenenMi, ONCELIK_SECENEKLERI, oncelikDegeri, oncelikYazisi } from './tabloAlanlari'
 import { hucreMetni, panoOku, panoYaz, yapistirmaPlani, type YapistirmaPlani } from './tabloPanosu'
+import { useCubuklarSigar } from './useCubuklarSigar'
 
 // F2-26: Proje tablosu (A4; sütunlar TASARIM.md "Projeler tablosunda düzenleme"). Proje satırı çoğaltılmaz ve
 // sürüklenmez (BT-021). F2-29: Proje ve iki ilerleme salt okunurdur, diğer sütunlar hücre içinde düzenlenir.
@@ -27,14 +28,20 @@ const soluk = (s: ProjeSatiri): boolean => s.durum !== null && PROJE_DURUMLARI[s
 const YOK = <span style={{ color: RENKLER.yaziIkincil }}>—</span>
 const IKINCI_SATIR = { fontSize: YAZI_BOYUTU.kucuk, color: RENKLER.yaziIkincil } as const
 
-function Ilerleme({ s, tur, deger, secili }: { s: ProjeSatiri; tur: 'genel' | 'pm'; deger: IlerlemeDegeri | null; secili: boolean }) {
+// F2-32a: Çubuk sığmıyorsa yalnızca yüzde ya da sayı yazılır.
+function Ilerleme({ s, tur, deger, secili, cubuklu }: { s: ProjeSatiri; tur: 'genel' | 'pm'; deger: IlerlemeDegeri | null; secili: boolean; cubuklu: boolean }) {
   if (deger === null) return YOK
+  const metin = tur === 'genel' ? `%${deger.yuzde}` : `${deger.tamamlanan}/${deger.uygulanabilir}`
+  if (!cubuklu) {
+    if (deger.yuzde === null) return YOK
+    return <span style={{ fontSize: YAZI_BOYUTU.etiket, fontWeight: YAZI_KALINLIGI.yariKalin, color: soluk(s) ? RENKLER.yaziIkincil : undefined }}>{metin}</span>
+  }
   return (
     <IlerlemeCubugu
       ad={tur === 'genel' ? 'Genel ilerleme' : 'PM ilerleme'}
       tur={tur}
       yuzde={deger.yuzde}
-      metin={tur === 'genel' ? `%${deger.yuzde}` : `${deger.tamamlanan}/${deger.uygulanabilir}`}
+      metin={metin}
       soluk={soluk(s)}
       seciliSatirda={secili}
     />
@@ -51,13 +58,19 @@ const duzenle =
   (s: ProjeSatiri, g: HucreGirisi): ReactNode =>
     s.ozetVar ? kutu(s, g) : <Duzenlenmez {...g} />
 
-function sutunlar(bugun: string, secenekler: FiltreSecenekleri): TabloSutunu<ProjeSatiri>[] {
+// F2-32a: Sütun genişlikleri. Çubuklar gizliyken açılan yer Proje, Formülasyon ve Analitik sütunlarınındır.
+type Genislikler = Record<'proje' | 'genel' | 'pm' | TabloAlani, string>
+const CUBUKLU: Genislikler = { proje: '17.5%', durum: '12%', oncelik: '11%', proje_turu: '8%', genel: '11%', pm: '11%', formulasyon_sorumlusu: '10%', analitik_sorumlusu: '10%', hedef_bitis_tarihi: '9.5%' }
+const CUBUKSUZ: Genislikler = { proje: '20%', durum: '12.5%', oncelik: '11.5%', proje_turu: '8.5%', genel: '7%', pm: '7%', formulasyon_sorumlusu: '12%', analitik_sorumlusu: '12%', hedef_bitis_tarihi: '9.5%' }
+
+function sutunlar(bugun: string, secenekler: FiltreSecenekleri, cubuklu: boolean): TabloSutunu<ProjeSatiri>[] {
   const yazi = (s: ProjeSatiri, m: string): ReactNode => (m === '' ? YOK : <span style={{ color: soluk(s) ? RENKLER.yaziIkincil : undefined }}>{m}</span>)
+  const g = cubuklu ? CUBUKLU : CUBUKSUZ
   return [
     {
       kimlik: 'proje',
       baslik: 'Proje',
-      genislik: '20%',
+      genislik: g.proje,
       siralanir: true,
       satirBasligi: true,
       hucre: (s) => (
@@ -70,7 +83,7 @@ function sutunlar(bugun: string, secenekler: FiltreSecenekleri): TabloSutunu<Pro
     {
       kimlik: 'durum',
       baslik: DUZENLENEN_SUTUNLAR.durum,
-      genislik: '13%',
+      genislik: g.durum,
       siralanir: true,
       hucre: (s, secili) => (s.durum === null ? YOK : <ProjeDurumuEtiketi durum={s.durum} seciliSatirda={secili} />),
       duzenle: duzenle((s, g) => <ListeGirisi {...g} zorunlu deger={s.durum ?? ''} secenekler={DURUM_SECENEKLERI} />)
@@ -78,7 +91,7 @@ function sutunlar(bugun: string, secenekler: FiltreSecenekleri): TabloSutunu<Pro
     {
       kimlik: 'oncelik',
       baslik: DUZENLENEN_SUTUNLAR.oncelik,
-      genislik: '12%',
+      genislik: g.oncelik,
       siralanir: true,
       hucre: (s) => (s.ozetVar ? <OncelikIsareti oncelik={s.oncelik} soluk={soluk(s)} /> : YOK),
       duzenle: duzenle((s, g) => <ListeGirisi {...g} deger={oncelikYazisi(s.oncelik)} secenekler={ONCELIK_SECENEKLERI} />)
@@ -86,17 +99,17 @@ function sutunlar(bugun: string, secenekler: FiltreSecenekleri): TabloSutunu<Pro
     {
       kimlik: 'proje_turu',
       baslik: DUZENLENEN_SUTUNLAR.proje_turu,
-      genislik: '9%',
+      genislik: g.proje_turu,
       siralanir: true,
       hucre: (s) => s.tur || YOK,
       duzenle: duzenle((s, g) => <ListeGirisi {...g} serbest deger={s.tur} secenekler={secenekler.turler} />)
     },
-    { kimlik: 'genel', baslik: 'Genel ilerleme', genislik: '9%', siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="genel" deger={s.genel} secili={secili} /> },
-    { kimlik: 'pm', baslik: 'PM ilerleme', genislik: '9%', siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="pm" deger={s.pm} secili={secili} /> },
+    { kimlik: 'genel', baslik: 'Genel ilerleme', genislik: g.genel, siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="genel" deger={s.genel} secili={secili} cubuklu={cubuklu} /> },
+    { kimlik: 'pm', baslik: 'PM ilerleme', genislik: g.pm, siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="pm" deger={s.pm} secili={secili} cubuklu={cubuklu} /> },
     {
       kimlik: 'formulasyon_sorumlusu',
       baslik: DUZENLENEN_SUTUNLAR.formulasyon_sorumlusu,
-      genislik: '10%',
+      genislik: g.formulasyon_sorumlusu,
       siralanir: true,
       hucre: (s) => yazi(s, s.formulasyon),
       duzenle: duzenle((s, g) => <ListeGirisi {...g} serbest deger={s.formulasyon} secenekler={secenekler.kisiler} />)
@@ -104,7 +117,7 @@ function sutunlar(bugun: string, secenekler: FiltreSecenekleri): TabloSutunu<Pro
     {
       kimlik: 'analitik_sorumlusu',
       baslik: DUZENLENEN_SUTUNLAR.analitik_sorumlusu,
-      genislik: '10%',
+      genislik: g.analitik_sorumlusu,
       siralanir: true,
       hucre: (s) => yazi(s, s.analitik),
       duzenle: duzenle((s, g) => <ListeGirisi {...g} serbest deger={s.analitik} secenekler={secenekler.kisiler} />)
@@ -112,7 +125,7 @@ function sutunlar(bugun: string, secenekler: FiltreSecenekleri): TabloSutunu<Pro
     {
       kimlik: 'hedef_bitis_tarihi',
       baslik: DUZENLENEN_SUTUNLAR.hedef_bitis_tarihi,
-      genislik: '8%',
+      genislik: g.hedef_bitis_tarihi,
       siralanir: true,
       hucre: (s) =>
         s.hedefBitis === null ? (
@@ -146,14 +159,14 @@ function seciliHucreler(kutu: HTMLElement): { satirlar: number[]; sutunlar: numb
 }
 
 export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, secenekler, onDuzenle, onYapistir }: ProjelerTablosuOzellikleri) {
-  const liste = sutunlar(bugunTarihi(), secenekler)
+  const kutu = useRef<HTMLDivElement>(null)
+  const liste = sutunlar(bugunTarihi(), secenekler, useCubuklarSigar(kutu, satirlar))
   const duzenlendi = (kimlik: string, sutun: string, deger: unknown): void => {
     if (!duzenlenenMi(sutun)) return
     onDuzenle?.(kimlik, sutun, sutun === 'oncelik' ? oncelikDegeri(deger as string) : ((deger as string | null) || null))
   }
   // Kopyalama ve yapıştırma olayı, odak bir hücredeyken hücreye değil sayfaya gelir; bu yüzden belgede dinlenir ve yalnızca
   // odak tablonun bir hücresindeyse işlenir. Hücre düzenleniyorsa olay düzenleme kutusunundur.
-  const kutu = useRef<HTMLDivElement>(null)
   const panoda = useRef<(olay: ClipboardEvent) => void>(() => undefined)
   panoda.current = (olay) => {
     const odak = document.activeElement
