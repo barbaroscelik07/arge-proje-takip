@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error: .mjs derleme aracının tür bildirimi yok
-import { surumIstegiKontrol } from '../araclar/surumIstegi.mjs'
+import { surumIstegiKontrol } from '../../../kullanici_programi/araclar/surumIstegi.mjs'
 
 const md = (satir: string): string =>
   ['# Sürüm isteği', '', '- `surum:` satırına yayımlanacak sürüm yazılır.', '', satir, 'not: -', ''].join('\n')
