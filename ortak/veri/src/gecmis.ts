@@ -1,6 +1,7 @@
 import { bakimDenetimi } from './bakimModu'
 import { isDeepStrictEqual } from 'node:util'
 import type { SecilmeyenDeger } from './birlestirme'
+import { gecmisGosterimleri, yoldakiDeger, type GecmisGosterimi, type GosterimBaglami } from './gecmisGosterimi'
 import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
 import { cakismalariBul } from './cakismaBulma'
 import { VERI_SEMA_SURUMU, type Kayit } from './kayitDosyasi'
@@ -23,6 +24,9 @@ export interface GecmisGirisi {
   onceki?: unknown // önceki değer (alan yoksa yazılmaz)
   yeni?: unknown // yeni değer (alan silindiyse yazılmaz)
   secilmeyen?: true // F1-09 seçiminde seçilmeyen değer: "yeni" seçilmeyen taraftaki değerdir, "onceki" ortak değerdir
+  // F2-43a: Geçmiş sekmesinde görünecek satırlar, değişikliğin yapıldığı andaki adlarla (gecmisGosterimi.ts). Boş liste:
+  // giriş ekranda ayrıca gösterilmez. Eski biçimdeki girişte yoktur.
+  gosterim?: GecmisGosterimi[]
 }
 
 export interface GecmisVerisi {
@@ -34,37 +38,38 @@ export function gecmisBolumAdi(tarih: Date | string): string {
   return `gecmis_${t.getFullYear()}`
 }
 
-// Verinin içinde yolu verilen alanın değeri (yoksa undefined).
-function alanDegeri(veri: unknown, alan: string): unknown {
-  let x: unknown = veri
-  for (const k of alan.split('.')) {
-    if (typeof x !== 'object' || x === null || Array.isArray(x) || !Object.hasOwn(x, k)) return undefined
-    x = (x as Record<string, unknown>)[k]
-  }
-  return x
-}
+const alanDegeri = (veri: unknown, alan: string): unknown => yoldakiDeger(veri, alan.split('.'))
 
 function giris(g: Omit<GecmisGirisi, 'onceki' | 'yeni'>, onceki: unknown, yeni: unknown): GecmisGirisi {
   const sonuc: GecmisGirisi = { ...g }
+  if (sonuc.gosterim === undefined) delete sonuc.gosterim
   if (onceki !== undefined) sonuc.onceki = onceki
   if (yeni !== undefined) sonuc.yeni = yeni
   return sonuc
 }
 
 // Bir veri kaydının geçmiş girişleri: kaydın "degisenAlanlar" listesindeki her alan için önceki (dayanağın verisi) ve
-// yeni değer. Seçimle birleştirmede seçilmeyen değerler ayrı girişler olarak eklenir.
+// yeni değer. Seçimle birleştirmede seçilmeyen değerler ayrı girişler olarak eklenir. baglam (F2-43a): görünen adlar için
+// öteki dosyalar ve birleşik kayıtta öteki dalın verisi.
 export function gecmisGirisleriUret(
   kayitAdi: string,
   kayit: Kayit,
   oncekiVeri: unknown,
-  secilmeyenler: SecilmeyenDeger[] = []
+  secilmeyenler: SecilmeyenDeger[] = [],
+  baglam: GosterimBaglami = {}
 ): GecmisGirisi[] {
+  let g: Partial<ReturnType<typeof gecmisGosterimleri>> = {}
+  try {
+    g = gecmisGosterimleri(kayit.bolum, kayit.degisenAlanlar, oncekiVeri, kayit.veri, secilmeyenler, baglam)
+  } catch {
+    // beklenmeyen biçimde veri: kayıt durmasın, girişler gösterimsiz (eski biçimdeki gibi) yazılır
+  }
   const ortak = { tarih: kayit.tarih, bolum: kayit.bolum, kayit: kayitAdi }
   const girisler = kayit.degisenAlanlar.map((alan) =>
-    giris({ ...ortak, kimlik: `${kayitAdi}|${alan}`, alan }, alanDegeri(oncekiVeri, alan), alanDegeri(kayit.veri, alan))
+    giris({ ...ortak, kimlik: `${kayitAdi}|${alan}`, alan, gosterim: g.alanlar?.get(alan) }, alanDegeri(oncekiVeri, alan), alanDegeri(kayit.veri, alan))
   )
   for (const s of secilmeyenler) {
-    girisler.push(giris({ ...ortak, kimlik: `${kayitAdi}|${s.alan}|secilmeyen`, alan: s.alan, secilmeyen: true }, s.ortakDeger, s.deger))
+    girisler.push(giris({ ...ortak, kimlik: `${kayitAdi}|${s.alan}|secilmeyen`, alan: s.alan, secilmeyen: true, gosterim: g.sorular?.get(s.alan) }, s.ortakDeger, s.deger))
   }
   return girisler
 }

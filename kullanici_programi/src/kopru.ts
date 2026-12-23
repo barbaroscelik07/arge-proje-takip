@@ -120,6 +120,8 @@ export interface KaydetIstegi {
   // F2-29 (D12): kayıt, dayanağından dallanır: programın o bölüme sonradan yazdığı kaydın üstüne taşınmaz. Başkasının
   // değiştirdiği alan böyle ezilmez, çakışma sorusu çıkar.
   dalda?: true
+  // F2-43a: bu bölümde adı geçen öteki dosyaların ekrandaki verisi; geçmişe görünen adlar bununla yazılır. Kaydedilmez.
+  bagli?: Record<string, unknown>
 }
 
 // F2-24: Otomatik kayıt isteği; ekran değişiklikten önce gösterdiği veriyi her istekte gönderir.

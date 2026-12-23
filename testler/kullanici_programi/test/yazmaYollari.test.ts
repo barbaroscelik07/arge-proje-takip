@@ -482,7 +482,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
       await bekle(150) // birkaç bölüm yazıldı
       const o = await kapan(p, true, suren) // kapanış biter bitmez program kesiliyor
       expect(await suren).toMatchObject({ durum: 'oluşturuldu', kimlik: 'P-0002' })
-      expect(readdirSync(join(o.agYolu, 'projeler', 'P-0002')).filter((d) => d.endsWith('.dat'))).toHaveLength(9)
+      expect(readdirSync(join(o.agYolu, 'projeler', 'P-0002')).filter((d) => d.endsWith('.dat'))).toHaveLength(10)
       expect(readdirSync(join(o.agYolu, 'ozetler')).some((d) => d.startsWith('P-0002_'))).toBe(true)
       expect(await yeniProje(o)).toMatchObject({ durum: 'oluşturuldu', kimlik: 'P-0003' })
     }, 30_000)

@@ -1,6 +1,7 @@
 import { adiAktar, bagSatirlari, type BelgeDurumu } from './baglar'
 import { bilgiBolumleriniOku, BILGI_DOSYALARI, type BilgiDosyasiVerisi, type BilgiSutunTuru } from './bilgiBolumleri'
 import { bilgiIslemiUygula, doluMu, kartBolumleri, tasi, yeniKimlik, type BilgiIslemi, type KartBolumu, type TasimaYonu } from './bilgiDuzenleme'
+import { DOKUMAN_ISLEMLERI, dokumanIslemi, dokumanlarSekmesi, type DokumanIslemi, type KartDokumani } from './dokumanlar'
 import { GOREV_ISLEMLERI, gorevIslemi, gorevlerSekmesi, milestoneSekmesi, type GorevIslemi, type GorevlerSekmesi, type MilestoneSekmesi } from './gorevIslemleri'
 import type { MilestoneTanimi } from './milestoneTanimi'
 import { DURUM_KUTULARI, durumAciklamasiniDegistir, type DurumKutusu } from './durumAciklamasi'
@@ -31,7 +32,7 @@ import { tabloDegeriGecerli } from './tabloAlanlari'
 // çok dosyayı değiştirebilir (ör. bağlı ürünün silinmesi). Dosyaya yazmak çağıranın işidir (otomatik kayıt).
 
 // Kartın düzenlenen dosyaları.
-export const KART_DOSYALARI = [...BILGI_DOSYALARI, 'etkin_madde', 'tedarik', 'gorevler'] as const
+export const KART_DOSYALARI = [...BILGI_DOSYALARI, 'etkin_madde', 'tedarik', 'gorevler', 'dokumanlar'] as const
 
 // Satırın durduğu tablo: Bilgiler tabloları, menşeinin sipariş/lot tablosu (F2-37), Tedarik tablosu (F2-38).
 export type TabloYeri = { tur: 'bilgi'; bolum: string; tablo: string } | { tur: 'lot'; etkinMadde: string; mensei: string } | { tur: 'tedarik' }
@@ -42,7 +43,7 @@ export type SatirKartIslemi =
   | { tur: 'satirCogalt' | 'satirSil'; yer: TabloYeri; satir: string }
   | { tur: 'satirTasi'; yer: TabloYeri; satir: string; yon: TasimaYonu }
 export type AciklamaIslemi = { tur: 'aciklama'; alan: string; metin: string }
-export type KartIslemi = BilgiIslemi | SatirKartIslemi | AciklamaIslemi | SiparisIslemi | GorevIslemi
+export type KartIslemi = BilgiIslemi | SatirKartIslemi | AciklamaIslemi | SiparisIslemi | GorevIslemi | DokumanIslemi
 export type KartIslemiSonucu = { degisen: Record<string, unknown>; eklenen?: string } | { hata: string }
 
 type Dosyalar = Record<string, unknown>
@@ -268,6 +269,7 @@ export interface KartGorunumu {
   tedarik: TedarikSekmesi
   gorevler: GorevlerSekmesi
   milestone: MilestoneSekmesi | null // null: Milestone tanımı okunamadı
+  dokumanlar: KartDokumani[] // F2-42
 }
 // tanim: Milestone tanımı (okunamadıysa null). bugun: "YYYY-AA-GG" (gecikme için).
 export const kartGorunumu = (dosyalar: Dosyalar, tanim: MilestoneTanimi | null, bugun: string): KartGorunumu => ({
@@ -275,7 +277,8 @@ export const kartGorunumu = (dosyalar: Dosyalar, tanim: MilestoneTanimi | null, 
   etkinMadde: etkinMaddeSekmesi(dosyalar),
   tedarik: tedarikSekmesi(dosyalar),
   gorevler: gorevlerSekmesi(dosyalar.gorevler, tanim, bugun),
-  milestone: milestoneSekmesi(dosyalar.gorevler, tanim, bugun)
+  milestone: milestoneSekmesi(dosyalar.gorevler, tanim, bugun),
+  dokumanlar: dokumanlarSekmesi(dosyalar.dokumanlar, dosyalar.gorevler)
 })
 
 // ---- İşlemler ----
@@ -301,6 +304,7 @@ export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: D
       }
     }
     default: {
+      if (DOKUMAN_ISLEMLERI.includes(islem?.tur)) return dokumanIslemi(dosyalar, islem as DokumanIslemi, simdi, yeniKimlik)
       if (GOREV_ISLEMLERI.includes(islem?.tur)) return gorevIslemi(dosyalar, islem as GorevIslemi)
       if (SIPARIS_ISLEMLERI.includes(islem?.tur)) return siparisIslemi(dosyalar, islem as SiparisIslemi)
       if (!BILGI_ISLEMLERI.includes(islem?.tur)) return { hata: 'BILINMEYEN_ISLEM' }

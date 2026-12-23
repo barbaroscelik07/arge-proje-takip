@@ -1,6 +1,7 @@
 import { bagSatirlari } from './baglar'
 import { SIRA_LISTELERI } from './birlestirme'
 import type { ProjeBilgiBolumu, ProjeBilgiTablosu } from './bilgiBolumleri'
+import { BILGI_DOSYALARI } from './bilgiBolumleri'
 import { doluMu } from './bilgiDuzenleme'
 import { LOT_SUTUNLARI, TEDARIK_SUTUNLARI, tedarikKategorileri } from './siparis'
 
@@ -9,7 +10,16 @@ import { LOT_SUTUNLARI, TEDARIK_SUTUNLARI, tedarikKategorileri } from './siparis
 // bile iç yol ya da teknik kod yazılmaz.
 
 type Nesne = Record<string, unknown>
-export type KartSekmesi = 'Bilgiler' | 'Etkin Madde' | 'Görevler' | 'Tedarik'
+export type KartSekmesi = 'Bilgiler' | 'Etkin Madde' | 'Görevler' | 'Tedarik' | 'Dokümanlar'
+
+// Bir dosyanın kayıtlarında adı geçen öteki dosyalar: Tedarik → referans ürünler, Etkin Madde → DMF / CEP üreticileri,
+// Dokümanlar → görevler, bölüm sırası (genel) → Bilgiler bölümlerinin adları.
+export const BAGLI_DOSYALAR: Readonly<Record<string, readonly string[]>> = {
+  tedarik: ['referans'],
+  etkin_madde: ['dmf_cep'],
+  dokumanlar: ['gorevler'],
+  genel: BILGI_DOSYALARI.filter((d) => d !== 'genel')
+}
 
 export interface GorunenAlan {
   sekme: KartSekmesi
@@ -114,6 +124,7 @@ export function gorunenAlan(dosya: string, yol: readonly string[], veriler: Nesn
   }
   const siraMi = Object.hasOwn(SIRA_ADLARI, son)
   if (dosya === 'gorevler') return gorevAlani(yol, bul, siraMi ? sira : undefined)
+  if (dosya === 'dokumanlar') return dokumanAlani(yol, bul, veriler)
   if (dosya === 'tedarik') return tedarikAlani(yol, bul, veriler, siraMi ? sira : undefined)
   if (dosya === 'etkin_madde') return etkinMaddeAlani(yol, bul, veriler, siraMi ? sira : undefined)
   return bilgiAlani(yol, bul, siraMi ? sira : undefined)
@@ -146,6 +157,22 @@ function gorevAlani(yol: readonly string[], bul: Bul, sira: Sira): GorunenAlan {
   }
   if (alan === undefined) return { ...ortak, satir, ...kayitAlani('Görev', (g) => doluParcalar(Object.entries(GOREV_ALANLARI).map(([a, ad]) => ({ ad, yazi: yaz(a)(nesne(g)[a]) })))) }
   return { ...ortak, satir, alan: GOREV_ALANLARI[alan] ?? BILINMEYEN.alan, yazi: yaz(alan) }
+}
+
+const DOKUMAN_ALANLARI: Readonly<Record<string, string>> = { ad: 'Doküman', saklama: 'Saklama', yol: 'Bağlantı', gorev: 'Görev', eklenme_tarihi: 'Eklenme tarihi', aciklama: 'Açıklama' }
+
+function dokumanAlani(yol: readonly string[], bul: Bul, veriler: Nesne): GorunenAlan {
+  const ortak = { sekme: 'Dokümanlar' as const, bolum: null }
+  const [liste, kimlik, alan] = yol
+  if (liste !== 'dokumanlar' || kimlik === undefined) return { ...ortak, satir: null, ...BILINMEYEN }
+  const satir = metin(nesne(bul(['dokumanlar', kimlik])).ad) || ADSIZ_SATIR
+  if (alan === undefined) return { ...ortak, satir, ...kayitAlani('Doküman', (d) => doluParcalar([{ ad: 'Doküman', yazi: metin(nesne(d).ad) }])) }
+  const gorevAdi = (k: unknown): string => {
+    if (typeof k !== 'string') return 'Proje geneli'
+    const g = nesne(oku(veriler.gorevler, ['gorevler', k]))
+    return [degerYazisi(g.no), metin(g.ad)].filter((m) => m !== '').join(' ') || 'Silinmiş görev'
+  }
+  return { ...ortak, satir, alan: DOKUMAN_ALANLARI[alan] ?? BILINMEYEN.alan, yazi: alan === 'gorev' ? gorevAdi : alan === 'eklenme_tarihi' ? zamanYazisi : degerYazisi }
 }
 
 const sutunBul = (sutunlar: readonly { kimlik: string; ad: string; tur: string }[], k: string) => sutunlar.find((s) => s.kimlik === k)

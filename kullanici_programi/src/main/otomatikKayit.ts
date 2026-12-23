@@ -37,7 +37,7 @@ const anahtar = (i: Pick<KaydetIstegi, 'kimlik' | 'bolum'>): string => `${i.kiml
 
 // İki değişikliği birleştirir: ikincinin farkı birincinin üstüne uygulanır; öncesi birincinin öncesidir.
 function birlestir(ilk: DegisiklikIstegi, sonra: DegisiklikIstegi): DegisiklikIstegi {
-  return { kimlik: ilk.kimlik, bolum: ilk.bolum, dayanak: ilk.dayanak, onceki: ilk.onceki, veri: ustuneBirlestir(sonra.onceki, ilk.veri, sonra.veri), ...(ilk.dalda ? { dalda: true } : {}) }
+  return { kimlik: ilk.kimlik, bolum: ilk.bolum, dayanak: ilk.dayanak, onceki: ilk.onceki, veri: ustuneBirlestir(sonra.onceki, ilk.veri, sonra.veri), ...(ilk.dalda ? { dalda: true } : {}), ...((ilk.bagli ?? sonra.bagli) === undefined ? {} : { bagli: { ...ilk.bagli, ...sonra.bagli } }) }
 }
 
 // Kaydı süren değişiklik; merkezde = kaydı merkezi yazma işlevine girdi (bekleme süresi dolarsa kapanış onu orada
@@ -69,7 +69,7 @@ export class OtomatikKayit {
     if (hata !== null) return { durum: 'geçersiz istek', hata }
     if (surenIsten ? this.yaziliyor : this.kapaniyor) return { durum: 'geçersiz istek', hata: 'KAPANIS' } // kapanış başladı: yeni değişiklik alınmaz (MIM-53)
     const k = anahtar(istek)
-    const yeni: DegisiklikIstegi = { kimlik: istek.kimlik, bolum: istek.bolum, dayanak: istek.dayanak, onceki: istek.onceki, veri: istek.veri, ...(istek.dalda ? { dalda: true } : {}) }
+    const yeni: DegisiklikIstegi = { kimlik: istek.kimlik, bolum: istek.bolum, dayanak: istek.dayanak, onceki: istek.onceki, veri: istek.veri, ...(istek.dalda ? { dalda: true } : {}), ...(istek.bagli === undefined ? {} : { bagli: istek.bagli }) }
     const onceki = this.bekleyen.get(k)
     this.bekleyen.set(k, onceki === undefined ? yeni : birlestir(onceki, yeni))
     if (!this.kapaniyor) this.zamanla(k, this.ayar.gecikme ?? OTOMATIK_KAYIT_GECIKMESI_MS)

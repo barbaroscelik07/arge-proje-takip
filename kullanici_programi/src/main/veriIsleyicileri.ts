@@ -571,7 +571,7 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
     degisenAlanlar: onceki === null ? [] : farkliAlanlar(onceki.veri, veri)
   }
   const ad = kayitAdiUret(kayit.bolum, kayit.n)
-  const girisler = onceki === null ? [] : gecmisGirisleriUret(ad, kayit, onceki.veri)
+  const girisler = onceki === null ? [] : gecmisGirisleriUret(ad, kayit, onceki.veri, [], { bagli: istek.bagli })
   return merkeziYaz(
     o,
     { kimlik: istek.kimlik, ad, kayit, girisler, yerelKopyaya: kayit.dayanak.every((x) => s?.kayitlar.has(x) === true), bizim: true },

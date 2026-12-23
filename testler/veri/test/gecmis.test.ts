@@ -42,7 +42,7 @@ describe('değişiklik geçmişi (F1-12; dosya işlemi yok)', () => {
   it('her değişen alan için önceki ve yeni değer ile tarih yazılır; kişi ya da bilgisayar kimliği yazılmaz', () => {
     const k = veriKaydi(2, ['genel_r1_00000000.dat'], { durum: 'Devam ediyor', sorumlu: { ad: 'Y' }, yeni: 1 }, ['durum', 'sorumlu.ad', 'yeni', 'silinen'])
     const g = gecmisGirisleriUret('genel_r2_11111111.dat', k, { durum: 'Başlamadı', sorumlu: { ad: 'X' }, silinen: 'eski' })
-    expect(g).toEqual([
+    expect(g).toMatchObject([
       { kimlik: 'genel_r2_11111111.dat|durum', tarih: T2026, bolum: 'genel', kayit: 'genel_r2_11111111.dat', alan: 'durum', onceki: 'Başlamadı', yeni: 'Devam ediyor' },
       { kimlik: 'genel_r2_11111111.dat|sorumlu.ad', tarih: T2026, bolum: 'genel', kayit: 'genel_r2_11111111.dat', alan: 'sorumlu.ad', onceki: 'X', yeni: 'Y' },
       { kimlik: 'genel_r2_11111111.dat|yeni', tarih: T2026, bolum: 'genel', kayit: 'genel_r2_11111111.dat', alan: 'yeni', yeni: 1 },
@@ -158,7 +158,7 @@ describe('değişiklik geçmişi (F1-12; yerel geçici klasör)', () => {
 
     await gecmiseYaz(klasor, gecmisGirisleriUret(sonuc.ad, sonuc.kayit, s.kayitlar.get(a2)!.kayit.veri, sonuc.secilmeyenler))
     const g = await gecmisiOku(klasor, 2026)
-    expect(g.find((x) => x.secilmeyen)).toEqual({
+    expect(g.find((x) => x.secilmeyen)).toMatchObject({
       kimlik: `${sonuc.ad}|durum|secilmeyen`,
       tarih: T2026,
       bolum: 'genel',
