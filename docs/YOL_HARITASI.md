@@ -136,7 +136,7 @@ F2-P4f, F2-P12 ile paralel yürür; F2-P12a'dan önce birleşmelidir.
 
 **Paket F2-P4i** · ARY · Basit · Ret 0 · Alan menüsünde ek seçenek ve kalan parçalar (BT-040): F2-11n
 
-- [ ] **F2-11n** · ARY · PR — · Alan menüsüne (F2-11i) isteğe bağlı "Seçenekleri düzenle" / "Birimleri düzenle" seçeneği; yazısını ve görünüp görünmeyeceğini program verir. Kullanıcı programı ajanının F2-P14, F2-P15 ve F2-P15a için doğrudan bildirdiği eksik parçalar da bu pakete ayrı adımlar olarak eklenir. — *Bitti:* Bileşen testinde seçenek verilince görünüyor ve doğru olayı veriyor; verilmeyince menü bugünkü gibi.
+- [~] **F2-11n** · ARY · PR — · Alan menüsüne (F2-11i) isteğe bağlı "Seçenekleri düzenle" / "Birimleri düzenle" seçeneği; yazısını ve görünüp görünmeyeceğini program verir. Kullanıcı programı ajanının F2-P14, F2-P15 ve F2-P15a için doğrudan bildirdiği eksik parçalar da bu pakete ayrı adımlar olarak eklenir. — *Bitti:* Bileşen testinde seçenek verilince görünüyor ve doğru olayı veriyor; verilmeyince menü bugünkü gibi.
 
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 
