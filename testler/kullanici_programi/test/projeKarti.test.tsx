@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArayuzProjeKarti, ArgeKopru, OzetSatiri, ProgramDurumu, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
-import { bilgiBolumleriniOku, farkliAlanlar, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from '@arge/veri'
+import { farkliAlanlar, kartBolumleri, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from '@arge/veri'
 import { bilgiDegistir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
 import type { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { ProjeDurumuEtiketi } from '@arge/arayuz'
@@ -31,7 +31,7 @@ const kartVerisi = (ust: Partial<ProjeKartiVerisi['ust']> = {}): ProjeKartiVeris
   const veriler = yeniProjeBilgiVerileri(VARSAYILAN_BILGI_BOLUMLERI)
   veriler.genel.bilgiBolumleri.genel.alanlar.urun_adi.deger = 'Ürün A'
   const dosyalar = Object.fromEntries(Object.entries(veriler).map(([d, veri]) => [d, { dayanak: `${d}_r1_00000000.dat`, veri }]))
-  return { ust: { ...UST, ...ust }, dosyalar, bolumler: bilgiBolumleriniOku(veriler), okunamayanVar: false, cakismaVar: false }
+  return { ust: { ...UST, ...ust }, dosyalar, bolumler: kartBolumleri(veriler), okunamayanVar: false, cakismaVar: false }
 }
 
 let durum: ProgramDurumu
@@ -295,5 +295,102 @@ describe('Bilgiler sekmesi (F2-34)', () => {
     await act(async () => durumDegisti())
     expect(screen.queryByRole('button', { name: /^Doz / })).toBeNull()
     expect(screen.getByText('Doz')).toBeTruthy()
+  })
+})
+
+describe('bölüm işlemleri (F2-35)', () => {
+  beforeEach(() => {
+    HTMLElement.prototype.scrollIntoView = vi.fn()
+  })
+  afterEach(() => {
+    delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
+  })
+  const adlar = (): string[] => screen.getAllByRole('heading', { level: 2 }).filter((h) => h.id.startsWith('bolum-')).map((h) => h.textContent!)
+  const menu = (bolum: string): HTMLElement[] => {
+    fireEvent.click(screen.getByRole('button', { name: `${bolum}: bölüm işlemleri` }))
+    return screen.getAllByRole('menuitem')
+  }
+  const sec = async (bolum: string, islem: string): Promise<void> => {
+    fireEvent.click(menu(bolum).find((m) => m.textContent === islem)!)
+    await bekle()
+  }
+  const pencere = (): HTMLElement => screen.getByRole('dialog')
+  const dugme = (ad: string): HTMLButtonElement => within(pencere()).getByRole('button', { name: ad }) as HTMLButtonElement
+  const bas = async (ad: string): Promise<void> => {
+    fireEvent.click(dugme(ad))
+    await bekle()
+  }
+  const ILK = VARSAYILAN_BILGI_BOLUMLERI.map((b) => b.ad)
+
+  it('Bitti: "+ Bölüm ekle" yalnızca adı soruyor; bölüm en sona boş geliyor, listede seçiliyor ve ekrana getiriliyor', async () => {
+    await kartiAc()
+    fireEvent.click(screen.getByRole('button', { name: '+ Bölüm ekle' }))
+    expect(within(pencere()).getAllByRole('textbox')).toHaveLength(1)
+    expect(dugme('Ekle').disabled).toBe(true)
+    fireEvent.change(screen.getByRole('textbox', { name: 'Bölüm adı' }), { target: { value: 'Stabilite' } })
+    await bas('Ekle')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(adlar()).toEqual([...ILK, 'Stabilite'])
+    expect(within(screen.getByRole('region', { name: 'Stabilite' })).getByText('Henüz alan yok.')).toBeTruthy()
+    expect(within(screen.getByRole('navigation', { name: 'Bölümler' })).getByRole('button', { current: true }).textContent).toBe('Stabilite')
+    expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalled()
+    expect(degisiklik).toHaveBeenCalledTimes(1)
+  })
+
+  it('Bitti: yeniden adlandırma ve taşıma; vazgeçilirse bir şey değişmiyor', async () => {
+    await kartiAc()
+    await sec('Patent Bilgileri', 'Yeniden adlandır')
+    expect((screen.getByRole('textbox', { name: 'Bölüm adı' }) as HTMLInputElement).value).toBe('Patent Bilgileri')
+    await bas('Vazgeç')
+    expect(degisiklik).not.toHaveBeenCalled()
+    await sec('Patent Bilgileri', 'Yeniden adlandır')
+    fireEvent.change(screen.getByRole('textbox', { name: 'Bölüm adı' }), { target: { value: 'Patentler' } })
+    await bas('Kaydet')
+    await sec('Patentler', 'Yukarı taşı')
+    expect(adlar().slice(0, 4)).toEqual([ILK[0], ILK[1], 'Patentler', ILK[2]])
+    await sec('Patentler', 'Aşağı taşı')
+    expect(adlar().slice(0, 4)).toEqual([ILK[0], ILK[1], ILK[2], 'Patentler'])
+  })
+
+  it('Bitti: korunan bölümde "Sil", ilk bölümde "Yukarı taşı", son bölümde "Aşağı taşı" soluk', async () => {
+    await kartiAc()
+    const soluk = (bolum: string): string[] => {
+      const m = menu(bolum).filter((x) => x.getAttribute('aria-disabled') === 'true').map((x) => x.textContent!)
+      fireEvent.click(screen.getByRole('button', { name: `${bolum}: bölüm işlemleri` }))
+      return m
+    }
+    expect(ILK.map(soluk)).toEqual([['Yukarı taşı', 'Sil'], ['Sil'], ['Sil'], [], ['Sil'], [], [], ['Aşağı taşı', 'Sil']])
+    await sec(ILK[0], 'Sil')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('Bitti: silmeden önce onay soruluyor ve kaç dolu alan ve satır silineceği yazıyor; onaysız silinmiyor', async () => {
+    const k = kartVerisi()
+    const f = (k.dosyalar.formulasyon.veri as BilgiDosyasiVerisi).bilgiBolumleri.formulasyon
+    f.alanlar.uretim_yontemi.deger = 'Yaş granülasyon'
+    f.tablolar.birim_formul.satirlar = { a: { madde: 'Laktoz' }, b: { madde: 'Nişasta' } }
+    projeKarti.mockResolvedValue({ ...k, bolumler: kartBolumleri(Object.fromEntries(Object.entries(k.dosyalar).map(([d, x]) => [d, x.veri]))) })
+    await kartiAc()
+    await sec('Formülasyon ve Üretim', 'Sil')
+    expect(within(pencere()).getByRole('heading').textContent).toBe('"Formülasyon ve Üretim" bölümü silinsin mi?')
+    expect(within(pencere()).getByText('1 dolu alan ve 2 dolu satır silinecek. Silinen bilgi geçmişte durur.')).toBeTruthy()
+    await bas('Vazgeç')
+    expect(degisiklik).not.toHaveBeenCalled()
+    expect(adlar()).toEqual(ILK)
+    await sec('Formülasyon ve Üretim', 'Sil')
+    await bas('Sil')
+    expect(adlar()).toEqual(ILK.filter((a) => a !== 'Formülasyon ve Üretim'))
+    await sec('Patent Bilgileri', 'Sil')
+    expect(within(pencere()).getByText('İçinde girilmiş bilgi yok.')).toBeTruthy()
+  })
+
+  it('Bakımda "+ Bölüm ekle" ve bölüm menüleri görünmüyor; açık pencerenin onay düğmesi kapanıyor', async () => {
+    await kartiAc()
+    await sec('Patent Bilgileri', 'Sil')
+    durum = { ...DURUM, bakim: 'açık' }
+    await act(async () => durumDegisti())
+    expect(dugme('Sil').disabled).toBe(true)
+    expect(screen.queryByRole('button', { name: '+ Bölüm ekle' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /bölüm işlemleri/ })).toBeNull()
   })
 })

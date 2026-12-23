@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bilgiAlaniDegeri, bilgiDegeriGecerli, bilgiIslemiUygula, farkliAlanlar, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from '../../../ortak/veri/src/index'
+import { bilgiAlaniDegeri, bilgiBolumleriniOku, bilgiDegeriGecerli, bilgiIslemiUygula, doluMu, farkliAlanlar, kartBolumleri, KORUNAN_BILGILER, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi, type BilgiIslemi } from '../../../ortak/veri/src/index'
 
 // F2-34: Bilgiler sekmesindeki bir işlemin veriye uygulanması.
 describe('Bilgiler sekmesinde değer değiştirme (F2-34)', () => {
@@ -37,5 +37,78 @@ describe('Bilgiler sekmesinde değer değiştirme (F2-34)', () => {
     if ('hata' in s) throw new Error(s.hata)
     expect(bilgiAlaniDegeri(s.veri, 'genel', 'proje_turu')).toBe('Lansman')
     expect(s.veri.bilgiBolumleri.genel.alanSirasi).toContain('proje_turu')
+  })
+})
+
+type Dosyalar = Record<string, BilgiDosyasiVerisi>
+const yeniDosyalar = (): Dosyalar => yeniProjeBilgiVerileri(VARSAYILAN_BILGI_BOLUMLERI)
+// İşlemi uygular; değişen dosyanın yerine yenisini koyar.
+function uygula(d: Dosyalar, islem: BilgiIslemi): { d: Dosyalar; dosya: string; eklenen?: string } {
+  const once = structuredClone(d)
+  const s = bilgiIslemiUygula(d, islem)
+  if ('hata' in s) throw new Error(s.hata)
+  expect(d).toEqual(once) // girdi değişmez
+  return { d: { ...d, [s.dosya]: s.veri }, dosya: s.dosya, eklenen: s.eklenen }
+}
+const kimlikler = (d: Dosyalar): string[] => bilgiBolumleriniOku(d).map((b) => b.kimlik)
+
+describe('bölüm işlemleri (F2-35)', () => {
+  const ILK = VARSAYILAN_BILGI_BOLUMLERI.map((b) => b.kimlik)
+
+  it('Ekleme: bölüm en sona boş gelir, genel dosyasındadır; boş ad kabul edilmiyor', () => {
+    const { d, dosya, eklenen } = uygula(yeniDosyalar(), { tur: 'bolumEkle', ad: '  Stabilite ' })
+    expect(dosya).toBe('genel')
+    expect(kimlikler(d)).toEqual([...ILK, eklenen])
+    expect(bilgiBolumleriniOku(d).at(-1)).toMatchObject({ ad: 'Stabilite', sablondan: false, alanlar: [], tablolar: [] })
+    expect(bilgiIslemiUygula(d, { tur: 'bolumEkle', ad: ' ' })).toEqual({ hata: 'AD_BOS' })
+  })
+
+  it('Adlandırma: yalnızca bölümün adı değişiyor, bölüm kendi dosyasında; korunan bölüm de adlandırılıyor', () => {
+    const ilk = yeniDosyalar()
+    const a = uygula(ilk, { tur: 'bolumAdi', bolum: 'patent', ad: 'Patentler' })
+    expect(a.dosya).toBe('patent')
+    expect(farkliAlanlar(ilk.patent, a.d.patent)).toEqual(['bilgiBolumleri.patent.ad'])
+    expect(uygula(ilk, { tur: 'bolumAdi', bolum: 'genel', ad: 'Genel' }).dosya).toBe('genel')
+    expect(bilgiIslemiUygula(ilk, { tur: 'bolumAdi', bolum: 'patent', ad: '' })).toEqual({ hata: 'AD_BOS' })
+  })
+
+  it('Taşıma: yalnızca sıra değişiyor; ilk yukarı, son aşağı taşınamıyor; silinmiş bölümün kimliği listede yerini koruyor', () => {
+    let d = yeniDosyalar()
+    const t = uygula(d, { tur: 'bolumTasi', bolum: 'patent', yon: 'yukari' })
+    expect(farkliAlanlar(d.genel, t.d.genel)).toEqual(['bolumSirasi'])
+    expect(kimlikler(t.d)).toEqual(['genel', 'sorumlular', 'patent', 'referans', 'dmf_cep', 'grls', 'formulasyon', 'durum'])
+    expect(bilgiIslemiUygula(d, { tur: 'bolumTasi', bolum: 'genel', yon: 'yukari' })).toEqual({ hata: 'TASINAMAZ' })
+    expect(bilgiIslemiUygula(d, { tur: 'bolumTasi', bolum: 'durum', yon: 'asagi' })).toEqual({ hata: 'TASINAMAZ' })
+    // Silinen bölümün üstünden taşıma: görünen komşuyla yer değiştirir
+    d = uygula(d, { tur: 'bolumSil', bolum: 'patent' }).d
+    d = uygula(d, { tur: 'bolumTasi', bolum: 'dmf_cep', yon: 'yukari' }).d
+    expect(kimlikler(d)).toEqual(['genel', 'sorumlular', 'dmf_cep', 'referans', 'grls', 'formulasyon', 'durum'])
+    expect(d.genel.bolumSirasi).toContain('patent')
+    expect([...d.genel.bolumSirasi!].sort()).toEqual([...ILK].sort())
+  })
+
+  it('Bitti: programın kullandığı alanları ya da tabloları taşıyan bölüm silinemiyor; ötekiler siliniyor', () => {
+    const d = yeniDosyalar()
+    const korunan = kartBolumleri(d).filter((b) => b.korunan).map((b) => b.kimlik)
+    expect(korunan).toEqual(['genel', 'sorumlular', 'referans', 'dmf_cep', 'durum'])
+    for (const bolum of korunan) expect(bilgiIslemiUygula(d, { tur: 'bolumSil', bolum })).toEqual({ hata: 'KORUNAN' })
+    for (const bolum of ILK.filter((k) => !korunan.includes(k))) expect(kimlikler(uygula(d, { tur: 'bolumSil', bolum }).d)).not.toContain(bolum)
+    // Korunan listesindeki her kimlik şablonda var
+    for (const [b, liste] of Object.entries(KORUNAN_BILGILER)) {
+      const s = VARSAYILAN_BILGI_BOLUMLERI.find((x) => x.kimlik === b)!
+      expect([...s.alanlar, ...s.tablolar].map((x) => x.kimlik)).toEqual(expect.arrayContaining([...liste]))
+    }
+  })
+
+  it('Dolu alan ve satır sayısı: boş değerler ve hücreleri boş satır sayılmıyor', () => {
+    const d = yeniDosyalar()
+    const f = d.formulasyon.bilgiBolumleri.formulasyon
+    f.alanlar.uretim_yontemi.deger = 'Yaş granülasyon'
+    f.alanlar.uretim_formati.deger = ' '
+    f.tablolar.birim_formul.satirlar = { a: { madde: 'Laktoz' }, b: { madde: null, miktar: '' }, c: { islev: 'Dolgu' } }
+    f.tablolar.birim_formul.satirSirasi = ['a', 'b', 'c']
+    expect(kartBolumleri(d).find((b) => b.kimlik === 'formulasyon')).toMatchObject({ doluAlan: 1, doluSatir: 2, korunan: false })
+    expect([null, '', ' ', [], false, { sayi: null, birim: 'mg' }, { metin: '', tarih: 'x' }].map(doluMu)).toEqual(Array(7).fill(false))
+    expect(['x', 0, 5, ['a'], true, { sayi: 0, birim: 'mg' }, { metin: 'a', tarih: 'x' }].map(doluMu)).toEqual(Array(7).fill(true))
   })
 })

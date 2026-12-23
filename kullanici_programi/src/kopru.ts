@@ -1,7 +1,7 @@
-import type { BilgiBolumuGorunumu, BilgiIslemi, GuncellemeGerekiyor, KartGenelBilgisi, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, TabloAlani, TabloDegeri, YeniProjeSonucu } from '@arge/veri'
+import type { BilgiIslemi, GuncellemeGerekiyor, KartBolumu, KartGenelBilgisi, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, TabloAlani, TabloDegeri, YeniProjeSonucu } from '@arge/veri'
 
 export type { TabloAlani, TabloDegeri } // F2-29
-export type { BilgiBolumuGorunumu, BilgiIslemi } // F2-34
+export type { BilgiIslemi, KartBolumu } // F2-34, F2-35
 export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
 
 // F2-02: Ana süreç ile arayüz arasındaki köprü (kanal adları ve türler). Arayüz dosyalara doğrudan erişmez; her şey
@@ -68,7 +68,7 @@ export type BilgiDosyalari = Record<string, { dayanak: string; veri: unknown }>
 export interface ProjeKartiVerisi {
   ust: KartUstBolumu
   dosyalar: BilgiDosyalari
-  bolumler: BilgiBolumuGorunumu[]
+  bolumler: KartBolumu[]
   okunamayanVar: boolean // projenin bazı dosyaları okunamadı
   cakismaVar: boolean // birleştirilmemiş kayıt var
 }
@@ -79,8 +79,9 @@ export interface BilgiIstegi {
   dosyalar: BilgiDosyalari
   islem: BilgiIslemi
 }
-// alındı: işlem otomatik kayda (F2-24) verildi; dönen değerler ekranın yeni halidir.
-export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; bolumler: BilgiBolumuGorunumu[]; genel: KartGenelBilgisi } | { durum: 'yazılmadı'; hata: string }
+// alındı: işlem otomatik kayda (F2-24) verildi; dönen değerler ekranın yeni halidir. eklenen: eklenen
+// bölümün kimliği (F2-35).
+export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; bolumler: KartBolumu[]; genel: KartGenelBilgisi; eklenen?: string } | { durum: 'yazılmadı'; hata: string }
 
 // F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
 // türleri ve adları ekran özetlerden ekler.

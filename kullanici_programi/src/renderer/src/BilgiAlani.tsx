@@ -1,9 +1,9 @@
 import { Alan, ProjeDurumuEtiketi } from '@arge/arayuz'
-import type { BilgiBolumuGorunumu, BilgiIslemi, FiltreSecenekleri } from '../../kopru'
+import type { BilgiIslemi, KartBolumu, FiltreSecenekleri } from '../../kopru'
 import { durumOku, metin, oncelikOku } from './projelerListesi'
 import { DURUM_SECENEKLERI, oncelikDegeri, oncelikYazisi, ONCELIK_SECENEKLERI } from './tabloAlanlari'
 
-type Alani = BilgiBolumuGorunumu['alanlar'][number]
+type Alani = KartBolumu['alanlar'][number]
 export type DegerDegistir = (deger: Extract<BilgiIslemi, { tur: 'deger' }>['deger']) => void
 
 // F2-34: Bilgiler sekmesindeki alan: veri katmanındaki alan türü → ortak alan bileşeni (F2-10). onDegis verilmezse alan
