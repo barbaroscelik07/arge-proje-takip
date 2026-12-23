@@ -23,6 +23,18 @@ export interface SiparisDurumu {
   metin: string
   elle: boolean
 }
+// F2-37: Miktar birimleri (TASARIM.md "Bilgiler tabloları, Etkin Madde ve Tedarik ayrıntıları" 4). Başka birim de
+// yazılabilir; yalnızca büyük/küçük harf farkı varsa listedeki yazılış kullanılır ("KG" → "kg").
+export const MIKTAR_BIRIMLERI = ['kg', 'g', 'mg', 'L', 'mL', 'adet', 'kutu', 'şişe', 'flakon'] as const
+export function birimYaz(birim: string): string {
+  const b = birim.trim()
+  const kucuk = (m: string): string => m.toLocaleLowerCase('tr')
+  return MIKTAR_BIRIMLERI.find((x) => kucuk(x) === kucuk(b)) ?? b
+}
+
+// F2-37: BCS sınıfı seçenekleri (aynı bölüm 3); serbest de yazılabilir.
+export const BCS_SINIFLARI = ['Sınıf I', 'Sınıf II', 'Sınıf III', 'Sınıf IV'] as const
+
 export const ILK_SIPARIS_DURUMU: SiparisDurumu = { metin: 'Sipariş edilecek', elle: false }
 
 // Sütun ve alan türleri: metin; tarih (gün); ay (SKT: ay ve yıl); sayi; miktar (sayı ve birim); siparis_gelen_miktar
@@ -231,7 +243,7 @@ export function bosEtkinMaddeVerisi(): EtkinMaddeVerisi {
 }
 
 // Bölüm verisini işlenebilir hale getirir: boş ya da eksik veri ({}; yeni projede böyledir) boş etkin madde verisidir.
-function etkinMaddeVerisi(veri: unknown): EtkinMaddeVerisi {
+export function etkinMaddeVerisi(veri: unknown): EtkinMaddeVerisi {
   const v = nesne(veri)
   return { etkinMaddeSirasi: dizi(v.etkinMaddeSirasi), etkinMaddeler: structuredClone(nesne(v.etkinMaddeler)) as Record<string, EtkinMadde> }
 }
@@ -261,6 +273,20 @@ export function menseiEkle(veri: unknown, etkinMadde: string, mensei: { uretici:
   return { veri: v, kimlik }
 }
 
+export const bosLotSatiri = (): LotSatiri => ({
+  lot: null,
+  durum: { ...ILK_SIPARIS_DURUMU },
+  miktar: { siparis: null, gelen: null },
+  siparis_tarihi: null,
+  tahmini_gelis: null,
+  gelis_tarihi: null,
+  skt: null,
+  d10: null,
+  d50: null,
+  d90: null,
+  kalite_degerlendirmesi: null
+})
+
 // Sipariş verilince menşeiye satır açılır (malzeme gelince aynı satıra lot, geliş tarihi, SKT ve PSD yazılır).
 // "durum" bir metin olarak verilirse elle girilmiş sayılır.
 export function lotSatiriEkle(
@@ -274,20 +300,7 @@ export function lotSatiriEkle(
   const m = v.etkinMaddeler[etkinMadde]?.menseiler[mensei]
   if (m === undefined) throw new Error('Menşei bulunamadı')
   const kimlik = yeniKimlik(m.satirlar)
-  const bos: LotSatiri = {
-    lot: null,
-    durum: { ...ILK_SIPARIS_DURUMU },
-    miktar: { siparis: null, gelen: null },
-    siparis_tarihi: null,
-    tahmini_gelis: null,
-    gelis_tarihi: null,
-    skt: null,
-    d10: null,
-    d50: null,
-    d90: null,
-    kalite_degerlendirmesi: null
-  }
-  m.satirlar[kimlik] = siparisDurumuKurali(bos, { ...degerler, ...(degerler.miktar ? { miktar: { siparis: degerler.miktar.siparis ?? null, gelen: degerler.miktar.gelen ?? null } } : {}) })
+  m.satirlar[kimlik] = siparisDurumuKurali(bosLotSatiri(), { ...degerler, ...(degerler.miktar ? { miktar: { siparis: degerler.miktar.siparis ?? null, gelen: degerler.miktar.gelen ?? null } } : {}) })
   m.satirSirasi.push(kimlik)
   return { veri: v, kimlik }
 }

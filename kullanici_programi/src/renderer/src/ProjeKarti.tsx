@@ -3,6 +3,7 @@ import { IlerlemeCubugu, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, 
 import type { ProjeKartiVerisi } from '../../kopru'
 import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
+import { EtkinMaddeSekmesi } from './EtkinMaddeSekmesi'
 import { durumOku, metin, oncelikOku } from './projelerListesi'
 import { useProjeKarti } from './useProjeKarti'
 
@@ -120,6 +121,8 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
           <div role="tabpanel" aria-label={SEKMELER.find((s) => s.kimlik === sekme)!.ad}>
             {sekme === 'bilgiler' ? (
               <BilgilerSekmesi bolumler={okunan.bolumler} degistir={duzenlemeAcik ? degistir : undefined} />
+            ) : sekme === 'etkin_madde' ? (
+              <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
             ) : (
               <p style={{ ...KUTU, margin: 0, color: RENKLER.yaziIkincil }}>Bu sekme henüz hazır değil.</p>
             )}

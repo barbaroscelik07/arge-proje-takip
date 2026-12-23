@@ -2,7 +2,21 @@ import { adiAktar, type BelgeDurumu } from './baglar'
 import { bilgiBolumleriniOku, BILGI_DOSYALARI, type BilgiDosyasiVerisi, type BilgiSutunTuru } from './bilgiBolumleri'
 import { bilgiIslemiUygula, doluMu, kartBolumleri, tasi, yeniKimlik, type BilgiIslemi, type KartBolumu, type TasimaYonu } from './bilgiDuzenleme'
 import { DURUM_KUTULARI, durumAciklamasiniDegistir, type DurumKutusu } from './durumAciklamasi'
-import { etkinMaddeleriOku, tedarikOku, type LotSatiri, type Miktar, type SiparisSutunTuru } from './siparis'
+import {
+  birimYaz,
+  bosLotSatiri,
+  etkinMaddeleriOku,
+  etkinMaddeVerisi,
+  LOT_SUTUNLARI,
+  siparisDurumuKurali,
+  tedarikOku,
+  type LotSatiri,
+  type Miktar,
+  type SiparisSutunTuru,
+  type SiparisSutunu,
+  type SiparisTarihleri
+} from './siparis'
+import { etkinMaddeSekmesi, siparisIslemi, SIPARIS_ISLEMLERI, type EtkinMaddeSekmesi, type SiparisIslemi } from './siparisIslemleri'
 import { tabloDegeriGecerli } from './tabloAlanlari'
 
 // F2-36: Proje kartında yapılan bir işlemin proje dosyalarının verisine uygulanması. Bilgiler sekmesindeki bölüm ve alan
@@ -12,8 +26,8 @@ import { tabloDegeriGecerli } from './tabloAlanlari'
 // Kartın düzenlenen dosyaları.
 export const KART_DOSYALARI = [...BILGI_DOSYALARI, 'etkin_madde', 'tedarik'] as const
 
-// Satırın durduğu tablo.
-export type TabloYeri = { tur: 'bilgi'; bolum: string; tablo: string }
+// Satırın durduğu tablo: Bilgiler tabloları, menşeinin sipariş/lot tablosu (F2-37).
+export type TabloYeri = { tur: 'bilgi'; bolum: string; tablo: string } | { tur: 'lot'; etkinMadde: string; mensei: string }
 // satirEkle: kullanıcı yeni satıra ilk değeri girince (TASARIM.md "Proje kartında ekleme, silme ve menüler" 8); satırın
 // kimliğini ekran verir, böylece kayıttan sonra da aynı satırda düzenlemeye devam edilir.
 export type SatirKartIslemi =
@@ -21,7 +35,7 @@ export type SatirKartIslemi =
   | { tur: 'satirCogalt' | 'satirSil'; yer: TabloYeri; satir: string }
   | { tur: 'satirTasi'; yer: TabloYeri; satir: string; yon: TasimaYonu }
 export type AciklamaIslemi = { tur: 'aciklama'; alan: string; metin: string }
-export type KartIslemi = BilgiIslemi | SatirKartIslemi | AciklamaIslemi
+export type KartIslemi = BilgiIslemi | SatirKartIslemi | AciklamaIslemi | SiparisIslemi
 export type KartIslemiSonucu = { degisen: Record<string, unknown>; eklenen?: string } | { hata: string }
 
 type Dosyalar = Record<string, unknown>
@@ -72,6 +86,7 @@ export function hucreDegeriGecerli(tur: BilgiSutunTuru | SiparisSutunTuru, deger
   }
 }
 
+const oku = <T>(n: Record<string, T> | undefined, k: string): T | undefined => (n !== undefined && Object.hasOwn(n, k) ? n[k] : undefined)
 const kirp = (deger: unknown): unknown => (typeof deger === 'string' ? deger.trim() : deger)
 
 // Satırların durduğu yer: değiştirilebilir kopya. yaz: hücrenin değerini satıra uygular (sipariş durumu kuralı gibi).
@@ -85,7 +100,32 @@ interface AcikTablo {
   yaz: (satir: Satir, sutun: string, deger: unknown) => Satir | null // null: değer ya da sütun geçersiz
 }
 
+// F2-37: Sipariş satırının hücresi: miktarın birimi listedeki yazılışına çevrilir, durum kurala göre değişir.
+function siparisHucresiYaz<S extends SiparisTarihleri>(satir: S, sutunlar: readonly SiparisSutunu[], sutun: string, deger: unknown): S | null {
+  const tur = sutunlar.find((x) => x.kimlik === sutun)?.tur
+  if (tur === undefined || !hucreDegeriGecerli(tur, deger)) return null
+  const miktar = (m: Miktar | null): Miktar | null => (m === null ? null : { sayi: m.sayi, birim: birimYaz(m.birim) })
+  let yeni = kirp(deger)
+  if (tur === 'siparis_gelen_miktar') yeni = { siparis: miktar((deger as LotSatiri['miktar'] | null)?.siparis ?? null), gelen: miktar((deger as LotSatiri['miktar'] | null)?.gelen ?? null) }
+  return siparisDurumuKurali(satir, { [sutun]: yeni } as Partial<Omit<S, 'durum'>>)
+}
+
 function tabloyuAc(dosyalar: Dosyalar, yer: TabloYeri): AcikTablo | null {
+  if (yer.tur === 'lot') {
+    const veri = etkinMaddeVerisi(dosyalar.etkin_madde)
+    const m = oku(oku(veri.etkinMaddeler, yer.etkinMadde)?.menseiler, yer.mensei)
+    const sira = etkinMaddeleriOku(veri).find((em) => em.kimlik === yer.etkinMadde)?.menseiListesi.find((x) => x.kimlik === yer.mensei)?.satirListesi.map((s) => s.kimlik)
+    if (m === undefined || sira === undefined) return null
+    return {
+      dosya: 'etkin_madde',
+      veri,
+      satirlar: (m.satirlar ??= {}) as unknown as Record<string, Satir>,
+      sira,
+      siraYaz: (yeni) => (m.satirSirasi = yeni),
+      bos: () => ({ ...bosLotSatiri() }),
+      yaz: (satir, sutun, deger) => siparisHucresiYaz(satir as unknown as LotSatiri, LOT_SUTUNLARI, sutun, deger) as Satir | null
+    }
+  }
   const bolum = bilgiBolumleriniOku(dosyalar).find((b) => b.kimlik === yer.bolum)
   const gorunum = bolum?.tablolar.find((t) => t.kimlik === yer.tablo)
   if (bolum === undefined || gorunum === undefined) return null
@@ -142,7 +182,7 @@ function satirIslemi(dosyalar: Dosyalar, islem: SatirKartIslemi): KartIslemiSonu
       return sonuc()
     }
     case 'satirSil': {
-      const baglilar = adiAktar(dosyalar, islem.yer.tablo, islem.satir)
+      const baglilar = islem.yer.tur === 'bilgi' ? adiAktar(dosyalar, islem.yer.tablo, islem.satir) : {}
       delete satirlar[islem.satir]
       t.siraYaz(sira.filter((k) => k !== islem.satir))
       return sonuc(baglilar)
@@ -193,8 +233,9 @@ export function kartBilgiBolumleri(dosyalar: Dosyalar): KartBilgiBolumu[] {
 // Kartın düzenlenen sekmelerinin ekrandaki görünümü.
 export interface KartGorunumu {
   bolumler: KartBilgiBolumu[]
+  etkinMadde: EtkinMaddeSekmesi
 }
-export const kartGorunumu = (dosyalar: Dosyalar): KartGorunumu => ({ bolumler: kartBilgiBolumleri(dosyalar) })
+export const kartGorunumu = (dosyalar: Dosyalar): KartGorunumu => ({ bolumler: kartBilgiBolumleri(dosyalar), etkinMadde: etkinMaddeSekmesi(dosyalar) })
 
 // ---- İşlemler ----
 
@@ -219,8 +260,9 @@ export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: D
       }
     }
     default: {
+      if (SIPARIS_ISLEMLERI.includes(islem?.tur)) return siparisIslemi(dosyalar, islem as SiparisIslemi)
       if (!BILGI_ISLEMLERI.includes(islem?.tur)) return { hata: 'BILINMEYEN_ISLEM' }
-      const s = bilgiIslemiUygula(dosyalar, islem)
+      const s = bilgiIslemiUygula(dosyalar, islem as BilgiIslemi)
       return 'hata' in s ? s : { degisen: { [s.dosya]: s.veri }, ...(s.eklenen === undefined ? {} : { eklenen: s.eklenen }) }
     }
   }

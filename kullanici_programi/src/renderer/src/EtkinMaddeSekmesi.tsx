@@ -1,0 +1,209 @@
+import { useState } from 'react'
+import { Alan, BelgeEtiketleri, BosHal, Dugme, EtkinMaddeKarti, IslemMenusu, MenseiKarti, OnayPenceresi, RENKLER, SekmeSatiri, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
+import type { KartEtkinMadde, KartGorunumu, KartMensei } from '../../kopru'
+import { AdPenceresi } from './AdPenceresi'
+import { BagPenceresi, MenseiEklePenceresi } from './EtkinMaddePencereleri'
+import { KartTablosu, useYeniSatir, type KartIslemiYap } from './KartTablosu'
+import { metin } from './projelerListesi'
+import { miktarYaz, siparisSutunu } from './siparisSutunlari'
+
+// F2-37: Etkin Madde sekmesi (A4): etkin madde kartı → menşei kartları → sipariş ve lot satırları. DMF / CEP etiketleri
+// Bilgiler › DMF / CEP tablosundaki bağlı satırdan gelir; etikete basınca bağ kurulur ya da değiştirilir.
+type Veri = KartGorunumu['etkinMadde']
+type LotSatiri = KartMensei['satirlar'][number]
+type KartMenuIslemi = 'yukariTasi' | 'asagiTasi' | 'sil'
+type AcikPencere = { tur: 'emEkle' } | { tur: 'menseiEkle' | 'emSil'; em: string } | { tur: 'menseiSil' | 'bag'; em: string; mensei: string }
+
+const KART_ISLEMLERI: readonly KartMenuIslemi[] = ['yukariTasi', 'asagiTasi', 'sil']
+const tasinamaz = (i: number, sayi: number): KartMenuIslemi[] => [...(i === 0 ? (['yukariTasi'] as const) : []), ...(i === sayi - 1 ? (['asagiTasi'] as const) : [])]
+const YON = { yukariTasi: 'yukari', asagiTasi: 'asagi' } as const
+const BOS_LOT: Omit<LotSatiri, 'kimlik'> = {
+  lot: null,
+  durum: { metin: 'Sipariş edilecek', elle: false },
+  miktar: { siparis: null, gelen: null },
+  siparis_tarihi: null,
+  tahmini_gelis: null,
+  gelis_tarihi: null,
+  skt: null,
+  d10: null,
+  d50: null,
+  d90: null,
+  kalite_degerlendirmesi: null
+}
+
+// Silme onayının yazısı. Lot: malzemesi gelmiş satır; ötekiler sipariştir.
+function silmeYazisi(mensei: number, lot: number, satir: number): string {
+  const sayilar = [mensei > 0 && `${mensei} menşei`, lot > 0 && `${lot} lot`, satir > lot && `${satir - lot} sipariş`].filter((m) => m !== false)
+  return sayilar.length === 0 ? 'İçinde lot ya da sipariş yok.' : `İçindeki ${sayilar.join(', ')} de silinecek. Silinen bilgi geçmişte durur.`
+}
+
+interface MenseiOzellikleri {
+  em: string
+  m: KartMensei
+  veri: Veri
+  kapaliIslemler: KartMenuIslemi[]
+  yap: KartIslemiYap
+  duzenlemeAcik: boolean
+  setPencere: (p: AcikPencere) => void
+}
+
+function Mensei({ em, m, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere }: MenseiOzellikleri) {
+  const yeni = useYeniSatir()
+  const [genis, setGenis] = useState(true)
+  const yer = { etkinMadde: em, mensei: m.kimlik }
+  const alanYaz = (alan: 'uretici' | 'ulke') => (duzenlemeAcik ? (deger: string) => void yap({ tur: 'menseiAlani', ...yer, alan, deger: deger || null }) : undefined)
+  const islem = (i: KartMenuIslemi): void => (i === 'sil' ? setPencere({ tur: 'menseiSil', em, mensei: m.kimlik }) : void yap({ tur: 'menseiTasi', ...yer, yon: YON[i] }))
+  return (
+    <MenseiKarti
+      uretici={m.uretici}
+      ulke={m.ulke ?? ''}
+      onUretici={m.bag === null ? alanYaz('uretici') : undefined} // bağlıyken ad DMF / CEP tablosundan gelir
+      onUlke={alanYaz('ulke')}
+      etiketler={<BelgeEtiketleri belgeler={m.belgeler} onTikla={duzenlemeAcik ? () => setPencere({ tur: 'bag', em, mensei: m.kimlik }) : undefined} />}
+      toplamGelen={m.toplamGelen.map(miktarYaz).join(' + ')}
+      acik={genis}
+      onAcKapat={() => {
+        setGenis(!genis)
+        yeni.kapat()
+      }}
+      eylemler={
+        duzenlemeAcik && (
+          <>
+            <Dugme
+              onTikla={() => {
+                setGenis(true)
+                yeni.ac()
+              }}
+            >
+              + Sipariş / lot ekle
+            </Dugme>
+            <IslemMenusu ad={`${m.uretici}: menşei işlemleri`} islemler={KART_ISLEMLERI} kapali={kapaliIslemler} onSec={islem} />
+          </>
+        )
+      }
+    >
+      <KartTablosu<LotSatiri>
+        ad={`${m.uretici}: siparişler ve lotlar`}
+        yer={{ tur: 'lot', ...yer }}
+        enAzGenislik={1240}
+        sutunlar={veri.sutunlar.map((s, i) => siparisSutunu<LotSatiri>(s, i === 0, veri))}
+        satirlar={m.satirlar}
+        bosSatir={(kimlik) => ({ ...BOS_LOT, kimlik })}
+        yeni={yeni}
+        yap={yap}
+        duzenlemeAcik={duzenlemeAcik}
+        silMetni={(s) => `${s.lot === null ? 'Bu sipariş' : `"${s.lot}" lotu`} silinecek. Silinen bilgi geçmişte durur.`}
+        bosYazi="Henüz sipariş ya da lot yok."
+      />
+    </MenseiKarti>
+  )
+}
+
+interface EtkinMaddeOzellikleri {
+  em: KartEtkinMadde
+  veri: Veri
+  kapaliIslemler: KartMenuIslemi[]
+  yap: KartIslemiYap
+  duzenlemeAcik: boolean
+  setPencere: (p: AcikPencere) => void
+}
+
+function EtkinMadde({ em, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere }: EtkinMaddeOzellikleri) {
+  const islem = (i: KartMenuIslemi): void => (i === 'sil' ? setPencere({ tur: 'emSil', em: em.kimlik }) : void yap({ tur: 'etkinMaddeTasi', etkinMadde: em.kimlik, yon: YON[i] }))
+  return (
+    <>
+      <EtkinMaddeKarti
+        ad={em.ad}
+        eylemler={
+          duzenlemeAcik && (
+            <>
+              <Dugme onTikla={() => setPencere({ tur: 'menseiEkle', em: em.kimlik })}>+ Menşei ekle</Dugme>
+              <IslemMenusu ad={`${em.ad}: etkin madde işlemleri`} islemler={KART_ISLEMLERI} kapali={kapaliIslemler} onSec={islem} />
+            </>
+          )
+        }
+      >
+        {em.alanlar.map((a) => {
+          const onDegis = duzenlemeAcik ? (deger: string) => void yap({ tur: 'etkinMaddeAlani', etkinMadde: em.kimlik, alan: a.kimlik, deger: deger || null }) : undefined
+          const ortak = { ad: a.ad, zorunlu: a.kimlik === 'api_adi', ozel: !a.sablondan }
+          if (a.tur === 'hedef_psd') {
+            const d = (a.deger ?? {}) as Partial<Record<'d10' | 'd50' | 'd90', string | null>>
+            return (
+              <Alan
+                key={a.kimlik}
+                {...ortak}
+                tur="cokluMetin"
+                parcalar={['D10', 'D50', 'D90']}
+                deger={[d.d10 ?? '', d.d50 ?? '', d.d90 ?? '']}
+                onDegis={duzenlemeAcik ? ([d10, d50, d90]) => void yap({ tur: 'etkinMaddeAlani', etkinMadde: em.kimlik, alan: a.kimlik, deger: { d10, d50, d90 } }) : undefined}
+              />
+            )
+          }
+          return a.secenekler === undefined ? (
+            <Alan key={a.kimlik} {...ortak} tur="kisaMetin" deger={metin(a.deger)} onDegis={onDegis} />
+          ) : (
+            <Alan key={a.kimlik} {...ortak} tur="liste" serbest secenekler={a.secenekler} deger={metin(a.deger)} onDegis={onDegis} />
+          )
+        })}
+      </EtkinMaddeKarti>
+      {em.menseiler.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <span style={{ fontSize: YAZI_BOYUTU.yardimci, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil }}>Menşeiler ve lotlar</span>
+          {em.menseiler.map((m, i) => (
+            <Mensei key={m.kimlik} em={em.kimlik} m={m} veri={veri} kapaliIslemler={tasinamaz(i, em.menseiler.length)} yap={yap} duzenlemeAcik={duzenlemeAcik} setPencere={setPencere} />
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
+export function EtkinMaddeSekmesi({ veri, degistir }: { veri: Veri; degistir?: KartIslemiYap }) {
+  const [pencere, setPencere] = useState<AcikPencere | null>(null)
+  const acik = degistir !== undefined
+  const yap: KartIslemiYap = async (islem) => degistir?.(islem)
+  const kapat = (): void => setPencere(null)
+  const yapVeKapat: KartIslemiYap = (islem) => {
+    kapat()
+    return yap(islem)
+  }
+  const { etkinMadde, mensei, lot, bekleyen } = veri.ozet
+  // Pencere açıkken kart başka bilgisayarda silindiyse pencere görünmez.
+  const em = pencere !== null && 'em' in pencere ? veri.etkinMaddeler.find((x) => x.kimlik === pencere.em) : undefined
+  const m = pencere !== null && 'mensei' in pencere ? em?.menseiler.find((x) => x.kimlik === pencere.mensei) : undefined
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <SekmeSatiri aciklama={`${etkinMadde} etkin madde · ${mensei} menşei · ${lot} lot, ${bekleyen} bekleyen sipariş · PSD değerleri µm`}>
+        {acik && (
+          <Dugme tur="ana" onTikla={() => setPencere({ tur: 'emEkle' })}>
+            + Etkin madde ekle
+          </Dugme>
+        )}
+      </SekmeSatiri>
+      {veri.etkinMaddeler.length === 0 && <BosHal baslik="Henüz etkin madde yok." />}
+      {veri.etkinMaddeler.map((x, i) => (
+        <EtkinMadde key={x.kimlik} em={x} veri={veri} kapaliIslemler={tasinamaz(i, veri.etkinMaddeler.length)} yap={yap} duzenlemeAcik={acik} setPencere={setPencere} />
+      ))}
+      <UyariSeridi tur="bilgi">
+        Etkin madde siparişleri ve lotları yalnızca bu sekmede girilir; sipariş verilince satır açılır, malzeme gelince aynı satıra lot, geliş tarihi ve PSD yazılır. Tarihlerin ve durumun kuralları Tedarik sekmesindekiyle aynıdır. DMF / CEP etiketleri Bilgiler › DMF / CEP tablosundan gelir.
+      </UyariSeridi>
+      {pencere?.tur === 'emEkle' && <AdPenceresi baslik="Etkin madde ekle" etiket="API adı" onayAdi="Ekle" kapali={!acik} onOnay={(ad) => void yapVeKapat({ tur: 'etkinMaddeEkle', ad })} onVazgec={kapat} />}
+      {pencere?.tur === 'menseiEkle' && em !== undefined && (
+        <MenseiEklePenceresi ureticiler={veri.ureticiler} kapali={!acik} onOnay={(uretici, ulke) => void yapVeKapat({ tur: 'menseiEkle', etkinMadde: em.kimlik, uretici, ulke })} onVazgec={kapat} />
+      )}
+      {pencere?.tur === 'emSil' && em !== undefined && (
+        <OnayPenceresi baslik={`"${em.ad}" silinsin mi?`} onayAdi="Sil" onayKapali={!acik} onOnay={() => void yapVeKapat({ tur: 'etkinMaddeSil', etkinMadde: em.kimlik })} onVazgec={kapat}>
+          {silmeYazisi(em.menseiler.length, em.lotSayisi, em.menseiler.reduce((t, x) => t + x.satirlar.length, 0))}
+        </OnayPenceresi>
+      )}
+      {pencere?.tur === 'menseiSil' && em !== undefined && m !== undefined && (
+        <OnayPenceresi baslik={`"${m.uretici}" menşei kartı silinsin mi?`} onayAdi="Sil" onayKapali={!acik} onOnay={() => void yapVeKapat({ tur: 'menseiSil', etkinMadde: em.kimlik, mensei: m.kimlik })} onVazgec={kapat}>
+          {silmeYazisi(0, m.lotSayisi, m.satirlar.length)}
+        </OnayPenceresi>
+      )}
+      {pencere?.tur === 'bag' && em !== undefined && m !== undefined && (
+        <BagPenceresi ureticiler={veri.ureticiler} secili={m.bag} kapali={!acik} onOnay={(satir) => void yapVeKapat({ tur: 'menseiBagla', etkinMadde: em.kimlik, mensei: m.kimlik, satir })} onVazgec={kapat} />
+      )}
+    </div>
+  )
+}

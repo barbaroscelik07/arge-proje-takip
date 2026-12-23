@@ -1,7 +1,7 @@
-import type { EklenenAlanTuru, GuncellemeGerekiyor, KartBilgiBolumu, KartGenelBilgisi, KartGorunumu, KartIslemi, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, TabloAlani, TabloDegeri, TabloYeri, YeniProjeSonucu } from '@arge/veri'
+import type { EklenenAlanTuru, GuncellemeGerekiyor, KartBilgiBolumu, KartEtkinMadde, KartGenelBilgisi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, SiparisSutunu, TabloAlani, TabloDegeri, TabloYeri, UreticiSecimi, YeniProjeSonucu } from '@arge/veri'
 
 export type { TabloAlani, TabloDegeri } // F2-29
-export type { EklenenAlanTuru, KartBilgiBolumu, KartGorunumu, KartIslemi, KartTabloSatiri, KartTablosuGorunumu, TabloYeri } // F2-34 – F2-36
+export type { EklenenAlanTuru, KartBilgiBolumu, KartEtkinMadde, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, SiparisSutunu, TabloYeri, UreticiSecimi } // F2-34 – F2-37
 export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
 
 // F2-02: Ana süreç ile arayüz arasındaki köprü (kanal adları ve türler). Arayüz dosyalara doğrudan erişmez; her şey
