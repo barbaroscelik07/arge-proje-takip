@@ -4,7 +4,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 
 ## 24.12.2026 00:42 (Barbaros)
 
-- Repo yeniden gizli yapıldı (Mimar denetledi). 23.12.2026 17:54'teki açık repo kararı sona erdi; örnek Excel onayı (21.12.2026 13:38) yeniden geçerlidir. Repo yaklaşık 7 saat açık kaldı; bu sürede çatal (fork) görünmüyor, `v0.1.0` zip'i bir kez indirilmiş.
+- Repo yeniden gizli yapıldı (Mimar denetledi). 23.12.2026 17:54'teki açık repo kararı sona erdi; örnek Excel onayı (21.12.2026 13:38) yeniden geçerlidir. Repo yaklaşık 7 saat açık kaldı; bu sürede çatal (fork) görünmüyor, `v0.1.0` zip'i bir kez indirilmiş. İndiren Barbaros değil; kim olduğu GitHub'da görünmüyor. Zip'te program ve başlangıç kişi listesi vardır; ağ yolu, sunucu adı, parola ve proje verisi yoktur. Mimar 23 Aralık trafik kaydına F2-46 sonucu gelince bakar.
 
 ## 23.12.2026 19:17 (Mimar, düzeltme; karar Barbaros'ta)
 
