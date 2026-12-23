@@ -10,14 +10,14 @@ import {
   klasorYapisiniKur,
   milestoneHesabi,
   milestoneTanimiKur,
-  milestoneTanimiOku,
+  milestoneTanimKaydiniOku,
   OZET_SEMA_SURUMU,
   ozetiGuncelle,
   projeIlerlemesi,
   projeOzetiUreticisi,
   VERI_SEMA_SURUMU,
   type BilgiDosyasiVerisi,
-  type MilestoneTanimi,
+  type MilestoneTanimKaydi,
   type ProjeGorevleriVerisi,
   type ProjeOzeti
 } from '../../../ortak/veri/src/index'
@@ -29,7 +29,7 @@ describe('özetin içeriği (F2-20)', () => {
   let kok: string
   let ozetler: string
   let klasor: string
-  let tanim: MilestoneTanimi
+  let tanim: MilestoneTanimKaydi
   let genel: BilgiDosyasiVerisi
   let gorevler: ProjeGorevleriVerisi
 
@@ -39,7 +39,7 @@ describe('özetin içeriği (F2-20)', () => {
     mkdirSync(kok)
     await klasorYapisiniKur(kok)
     await milestoneTanimiKur(kok)
-    tanim = (await milestoneTanimiOku(kok))!
+    tanim = (await milestoneTanimKaydiniOku(kok))!
     ozetler = join(kok, 'ozetler')
     const p = await projeOlustur(kok)
     klasor = p.klasor
@@ -76,7 +76,7 @@ describe('özetin içeriği (F2-20)', () => {
     expect(s.durum).toBe('yazıldı')
     const ozet = (s as { ozet: ProjeOzeti }).ozet
     const i = projeIlerlemesi(gorevler)
-    const pm = milestoneHesabi(tanim, gorevler, '2026-12-22')
+    const pm = milestoneHesabi(tanim.tanim, gorevler, '2026-12-22')
     expect(ozet).toEqual({
       urun_adi: 'Rupatadin 10 mg Tablet',
       farmasotik_form: 'Film tablet',

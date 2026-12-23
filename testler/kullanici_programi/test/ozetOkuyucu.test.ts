@@ -1,13 +1,15 @@
-import { mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bolumuOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type EsitlemeSonucu } from '@arge/veri'
+import { BAKIM_BOLUMU, bolumuOku, kayitYaz, klasorYapisiniKur, MILESTONE_BOLUMU, milestoneTanimiKur, VARSAYILAN_MILESTONE_TANIMI, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type EsitlemeSonucu, type ProjeGorevleriVerisi } from '@arge/veri'
 import { readFileSync } from 'node:fs'
 import type { BaglantiDurumu } from '../../../kullanici_programi/src/main/baglantiAyari'
-import { kopruyuKur } from '../../../kullanici_programi/src/main/kurulum'
+import { kapanistaKaydet, kopruyuKur } from '../../../kullanici_programi/src/main/kurulum'
 import { OZET_YENILEME_ARALIGI_MS, OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
-import { kaydet, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
+import { projeAyrintisiniGetir } from '../../../kullanici_programi/src/main/projelerEkraniVerisi'
+import { kaydet, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
 // F2-22: Özetlerin okunması.
 const BOS_ESITLEME: EsitlemeSonucu = { agdanOkunanlar: [], yereldeBozuklar: [], silinenler: [], agdanOkunamayanlar: [] }
@@ -186,5 +188,118 @@ describe('özetlerin okunması (F2-22)', () => {
     const ana = readFileSync(join(__dirname, '../../../kullanici_programi/src/main/index.ts'), 'utf8').replace(/\r\n/g, '\n') // Windows'ta CRLF
     expect(ana).not.toMatch(/await baglanti|await kurulum/)
     expect(ana.indexOf('pencereAc()\n  void kurulum')).toBeGreaterThan(ana.indexOf('kopruyuKur('))
+  })
+})
+
+// F2-16f: özetin Milestone tanımı programda (gerçek dosyalarla). Yazan yollar: kayıttan sonraki özet (ozetiYenile) ve
+// güncellik denetimi (OzetOkuyucu).
+describe('özetin Milestone tanımı programda (F2-16f)', () => {
+  let tmp: string
+  let ortam: VeriOrtami
+  let sistem: string
+  let r1: string
+
+  beforeEach(async () => {
+    sonKayitlariUnut()
+    tmp = mkdtempSync(join(tmpdir(), 'arge-ozet-ms-'))
+    const ag = join(tmp, 'ag')
+    mkdirSync(ag)
+    await klasorYapisiniKur(ag)
+    ortam = { agYolu: ag, yerelKok: join(tmp, 'yerel') }
+    sistem = join(ag, 'sistem')
+    r1 = ((await milestoneTanimiKur(ag)) as { ad: string }).ad
+    for (let i = 0; i < 2; i++) await yeniProje(ortam)
+    await gorevBitir('P-0001')
+  })
+  afterEach(() => rmSync(tmp, { recursive: true, force: true }))
+
+  // Görev 11 biter (varsayılan tanımda hiçbir adıma bağlı değil)
+  async function gorevBitir(kimlik: string): Promise<void> {
+    const s = await bolumuOku(join(ortam.agYolu, 'projeler', kimlik), 'gorevler')
+    const v = structuredClone(s.esas!.kayit.veri) as ProjeGorevleriVerisi
+    v.gorevler['11'] = { ...v.gorevler['11'], durum: v.gorevler['11'].durum === 'Tamamlandı' ? 'Devam ediyor' : 'Tamamlandı' }
+    expect((await kaydet(ortam, { kimlik, bolum: 'gorevler', dayanak: s.esas!.ad, veri: v })).durum).toBe('yazıldı')
+  }
+  const yaz = (bolum: string, n: number, dayanak: string[], veri: unknown): Promise<string> => kayitYaz(sistem, { sema: VERI_SEMA_SURUMU, bolum, n, dayanak, tarih: '2026-12-23T10:00:00.000Z', veri, degisenAlanlar: [] })
+  // Yönetici 5. adımı görev 11'e bağlıyor
+  const tanimDegisti = (): Promise<string> => yaz(MILESTONE_BOLUMU, 2, [r1], { ...VARSAYILAN_MILESTONE_TANIMI, adimlar: VARSAYILAN_MILESTONE_TANIMI.adimlar.map((a) => (a.no === 5 ? { ...a, gorevler: [11] } : a)) })
+  const pm = async (kimlik = 'P-0001'): Promise<number | null> => {
+    const v = (await bolumuOku(join(ortam.agYolu, 'ozetler'), kimlik)).esas!.kayit.veri as { ozet: { pm_ilerlemesi: { tamamlanan: number } | null } }
+    return v.ozet.pm_ilerlemesi?.tamamlanan ?? null
+  }
+  const ozetDosyalari = (): string[] => readdirSync(join(ortam.agYolu, 'ozetler')).sort()
+
+  it('Bitti: tanım değişince açılan projenin özeti hemen, ötekiler açılış denetiminde yenileniyor; proje kartının fazlarıyla aynı', async () => {
+    const degisti = vi.fn()
+    const okuyucu = new OzetOkuyucu(ortam, { degisti })
+    await okuyucu.yenile()
+    expect(await pm()).toBe(0)
+    const r2 = await tanimDegisti()
+    await okuyucu.projeyiDenetle('P-0001')
+    expect(await pm()).toBe(1)
+    const kart = (await projeAyrintisiniGetir(ortam, 'P-0001')) as { fazlar: { tamamlanan: number }[] }
+    expect(kart.fazlar.reduce((t, f) => t + f.tamamlanan, 0)).toBe(1)
+    expect(degisti).toHaveBeenCalledTimes(2)
+    await okuyucu.acilisDenetimi()
+    expect((await bolumuOku(join(ortam.agYolu, 'ozetler'), 'P-0002')).esas!.kayit.veri).toMatchObject({ milestone: r2 })
+    const once = ozetDosyalari()
+    await okuyucu.acilisDenetimi() // değişiklik yok: yazılmıyor
+    expect(ozetDosyalari()).toEqual(once)
+  })
+
+  it('Kayıttan sonra yazılan özet: tanım okunamıyorsa PM boş ve işaretli; tanım gelince açılış denetiminde düzeliyor', async () => {
+    renameSync(join(sistem, r1), join(tmp, r1))
+    await gorevBitir('P-0001')
+    expect((await bolumuOku(join(ortam.agYolu, 'ozetler'), 'P-0001')).esas!.kayit.veri).toMatchObject({ milestone: null, guncelDegil: true, ozet: { pm_ilerlemesi: null } })
+    renameSync(join(tmp, r1), join(sistem, r1))
+    await new OzetOkuyucu(ortam).acilisDenetimi()
+    expect((await bolumuOku(join(ortam.agYolu, 'ozetler'), 'P-0001')).esas!.kayit.veri).toMatchObject({ milestone: r1 })
+    expect(await pm()).toBe(0)
+  })
+
+  it('(5) Program açıkken bakım: tanım bakımda değişiyor, ağa özet yazılmıyor; program bakımın bittiğini görünce özet kendiliğinden yenileniyor', async () => {
+    const durumDegisti = vi.fn()
+    const k = await kopruyuKur({ handle: () => undefined }, Promise.resolve({ durum: 'hazır', agYolu: ortam.agYolu } as BaglantiDurumu), ortam.yerelKok, { ozetlerDegisti: () => undefined, durumDegisti })
+    await k.izleyici.denetle()
+    const b = await yaz(BAKIM_BOLUMU, 1, [], { acik: true })
+    await k.izleyici.denetle()
+    expect(k.izleyici.durum().bakim).toBe('açık')
+    await tanimDegisti()
+    const once = ozetDosyalari()
+    await k.okuyucu!.projeyiDenetle('P-0001')
+    expect(ozetDosyalari()).toEqual(once)
+    await yaz(BAKIM_BOLUMU, 2, [b], { acik: false })
+    await k.izleyici.denetle()
+    await vi.waitFor(async () => expect(await pm()).toBe(1), { timeout: 5000 })
+    expect(durumDegisti).toHaveBeenCalled()
+  })
+
+  it('(1)(2) Kapanış: süren denetim bekleniyor (özet tam yazılıyor); kapanış başladıktan sonra yeni özet yazılmıyor; yeniden açılışta tamamlanıyor', async () => {
+    await tanimDegisti()
+    const okuyucu = new OzetOkuyucu(ortam)
+    const suren = okuyucu.projeyiDenetle('P-0001')
+    await kapanistaKaydet(Promise.resolve({ okuyucu, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: null, ortam }), ortam.yerelKok)
+    expect(await pm()).toBe(1) // kapanış bitmeden yazıldı
+    await suren
+    const once = ozetDosyalari()
+    await okuyucu.acilisDenetimi()
+    expect(ozetDosyalari()).toEqual(once)
+    sonKayitlariUnut() // program yeniden açıldı
+    await new OzetOkuyucu(ortam).acilisDenetimi()
+    expect(ozetDosyalari().length).toBe(once.length + 1) // P-0002
+  })
+
+  it('(4) Özet ağa yazılamıyor: hata yok, eski özet duruyor; düzelince sonraki denetimde yenileniyor', async () => {
+    await tanimDegisti()
+    const ozetler = join(ortam.agYolu, 'ozetler')
+    const okuyucu = new OzetOkuyucu(ortam)
+    renameSync(ozetler, `${ozetler}_x`)
+    writeFileSync(ozetler, 'klasör değil')
+    await okuyucu.projeyiDenetle('P-0001')
+    rmSync(ozetler)
+    renameSync(`${ozetler}_x`, ozetler)
+    expect(await pm()).toBe(0)
+    await okuyucu.projeyiDenetle('P-0001')
+    expect(await pm()).toBe(1)
   })
 })

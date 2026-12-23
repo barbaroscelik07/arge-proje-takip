@@ -1,6 +1,7 @@
 import { bakimDenetimi, type BakimModu } from './bakimModu'
 import { isDeepStrictEqual } from 'node:util'
-import type { BolumOkumaSonucu } from './bolumOkuma'
+import { atalar, type BolumOkumaSonucu } from './bolumOkuma'
+import { gorevNumaralari, gorevNumaralariniAyir, type GorevEklemeBilgisi } from './gorevNumarasi'
 import { VERI_SEMA_SURUMU, type Kayit } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
 import { aciklamaGecmisiBirlestir, aciklamaMi, type DurumAciklamasi } from './durumAciklamasi'
@@ -216,6 +217,9 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
       if (d === YOK) return e // alan yalnızca esasta var
     }
     if (aciklamaMi(e) && aciklamaMi(d) && bilesikDeger(e) && bilesikDeger(d) && e.metin === d.metin) return e.tarih >= d.tarih ? e : d // F2-16c
+    // F2-16d: Görev numarası soru olmaz. İki birleştirme aynı görevi farklı numaralamışsa küçük olan alınır; numara başka
+    // bir görevle çakışırsa sonunda ayrılır (gorevNumaralariniAyir).
+    if (yol.length === 3 && yol[0] === 'gorevler' && yol[2] === 'no' && typeof e === 'number' && typeof d === 'number') return Math.min(e, d)
     const ic = (x: Deger): x is Record<string, unknown> => duzNesne(x) && !bilesikDeger(x) // F2-16b: bileşik değerin içine inilmez
     if (ic(e) && ic(d) && (bilinen ? ic(o) : true)) {
       const anahtarlar = new Set([...Object.keys(e), ...Object.keys(d), ...os.flatMap((x) => (duzNesne(x) ? Object.keys(x) : []))])
@@ -308,8 +312,8 @@ export function siraListeleriniDuzelt(veri: unknown): unknown {
   return sonuc
 }
 
-// F2-16a: Bir kayıt ucunun atalarından (kendisi dahil) ekleme zamanları: kimliğin listede ya da nesnede göründüğü en
-// erken kaydın tarihi.
+// F2-16a: Bir kayıt ucunun atalarından (kendisi dahil) ekleme zamanları: kimliğin listede ya da nesnede göründüğü
+// en düşük revizyonlu kaydın tarihi.
 function eklemeZamaniBul(sonuc: BolumOkumaSonucu, uclar: { esas: string; dal: string }): EklemeZamani {
   const atalar = (ad: string): Kayit[] => {
     const gorulen = new Set<string>()
@@ -329,15 +333,34 @@ function eklemeZamaniBul(sonuc: BolumOkumaSonucu, uclar: { esas: string; dal: st
   const ata = { esas: atalar(uclar.esas), dal: atalar(uclar.dal) }
   const degerAl = (veri: unknown, yol: string[]): unknown => yol.reduce<unknown>((x, k) => (duzNesne(x) && Object.hasOwn(x, k) ? x[k] : undefined), veri)
   return (taraf, listeYolu, nesneYolu, kimlik) => {
-    let enErken: string | undefined
+    let ilk: Kayit | undefined // en düşük revizyonlu (F2-16d: tarihe göre aranmaz, bilgisayarların saati farklı olabilir)
     for (const k of ata[taraf]) {
       const var_ = nesneYolu === null ? (degerAl(k.veri, listeYolu) as unknown[] | undefined)?.includes?.(kimlik) === true : (() => {
         const n = degerAl(k.veri, nesneYolu)
         return duzNesne(n) && Object.hasOwn(n, kimlik)
       })()
-      if (var_ && (enErken === undefined || k.tarih < enErken)) enErken = k.tarih
+      if (var_ && (ilk === undefined || k.n < ilk.n || (k.n === ilk.n && k.tarih < ilk.tarih))) ilk = k
     }
-    return enErken
+    return ilk?.tarih
+  }
+}
+
+// F2-16d: Görevler bölümünde görevlerin eklendiği kayıtlar: iki ucun ve atalarının içinde en düşük revizyonlusu (tarihe
+// göre aranmaz: saati geri kalmış bir bilgisayarın birleşik kaydı, görevin eklendiği kayıttan eski görünebilir).
+function gorevEklemeBilgisi(sonuc: BolumOkumaSonucu, ortaklar: unknown[], uclar: string[]): GorevEklemeBilgisi {
+  const ilk = new Map<string, { zaman: string; n: number; no: number }>()
+  for (const ad of new Set(uclar.flatMap((u) => [u, ...atalar(sonuc, u)]))) {
+    const { tarih, n, veri } = sonuc.kayitlar.get(ad)!.kayit
+    for (const [k, no] of gorevNumaralari(veri) ?? []) {
+      const o = ilk.get(k)
+      if (o === undefined || n < o.n || (n === o.n && (tarih < o.zaman || (tarih === o.zaman && no < o.no)))) ilk.set(k, { zaman: tarih, n, no })
+    }
+  }
+  const ortakGorevler = ortaklar.map(gorevNumaralari)
+  return {
+    ortaktaVar: (k) => ortakGorevler.length > 0 && ortakGorevler.every((g) => g?.has(k) === true),
+    zaman: (k) => ilk.get(k)?.zaman ?? '',
+    ilkNo: (k) => ilk.get(k)?.no
   }
 }
 
@@ -359,6 +382,9 @@ function secileniYaz(veri: unknown, yol: string[], secilen: unknown, secilmeyen:
 export function ustuneBirlestir(ortak: unknown, esas: unknown, yeni: unknown): unknown {
   let { birlesik, cakismalar } = adaylarlaBirlestir([ortak], esas, yeni)
   for (const c of cakismalar) birlesik = secileniYaz(birlesik, c.yol, c.dalDeger, c.esasDeger)
+  const [ortakta, esasta] = [gorevNumaralari(ortak), gorevNumaralari(esas)]
+  // F2-16d: eski ekrandan eklenen görev, bu arada kaydedilmiş görevden sonra eklenmiş sayılır
+  birlesik = gorevNumaralariniAyir(birlesik, { ortaktaVar: (k) => ortakta?.has(k) === true, zaman: (k) => (esasta?.has(k) === true ? '0' : '1'), ilkNo: () => undefined })
   return siraListeleriniDuzelt(birlesik)
 }
 
@@ -431,6 +457,7 @@ export function birlestirmeyiHazirla(sonuc: BolumOkumaSonucu, esasAd: string, da
     }
   }
 
+  birlesik = gorevNumaralariniAyir(birlesik, gorevEklemeBilgisi(sonuc, ortaklar, [esasAd, dalAd])) // F2-16d: seçimden sonra (tutulan görev de numarasını alır)
   birlesik = siraListeleriniDuzelt(birlesik) // F2-16a: seçimden sonra listeler kayıtlarla eşitlenir
   const enYuksekN = Math.max(...[...sonuc.kayitlar.values()].map((o) => o.kayit.n))
   const kayit: Kayit = {
