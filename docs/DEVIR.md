@@ -187,7 +187,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Mimar, 23.12.2026) Test süresi ölçümü (PR #84, Actions 51267515451): Kullanıcı programı testlerinin 474 saniyesinin 433'ü üç dosyada: `kapanisTaramasi` 300, `yazmaYollari` 83, `kapanisYavasAg` 50 sn. Aralık ayında bu repoda yaklaşık 942 Windows ve 147 Linux iş dakikası kullanıldı (iş başına yukarı yuvarlanarak hesaplandı); hesabın planı ve kalan hakkı doğrulanmadı. Öneriler Barbaros'un onayında: ağır testlerin yalnızca ilgili kod değişince çalışması, derlemenin her PR'da çalışmaması, denetimde testlerin yeniden çalıştırılmaması, yalnızca test eksiğinin RET olmaması.
+- (Mimar, 23.12.2026 → MIM-70) GitHub Actions hakkı bitmek üzere (12 $'ın 10,76 $'ı kullanıldı, 9 gün sonra sıfırlanıyor). F2-P12b (F2-34a, KP) öncelikli; F2-P12a'nın PR'ı F2-P12b birleşmeden açılmaz. Hak biterse Mimar Barbaros'a sorar (bütçe açmak ya da sıfırlanmayı beklemek).
 
 - (Mimar, 23.12.2026; ARY-11 → MIM-68) F2-P4g (F2-11k, ARY; açılır listede duran fare) Barbaros onaylı (10:27), paralel. Onu birleştiren Denetleme ajanı sıradaki paketi vermez.
 
@@ -248,6 +248,12 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - (Baş tasarımcı, 22.12.2026) MIM-37 cevaplandı (BT-026): birim birim toplam; DMF/CEP ve referans ürün bağları.
 - (Baş tasarımcı, 22.12.2026) MIM-39 cevaplandı (BT-027): Eşleştirilmemiş adım paydada kalır, uyarı yazısı eklenir.
 - (Baş tasarımcı, 22.12.2026) MIM-45 cevaplandı (BT-029): çakışma sorusu etiketleri.
+
+## Eklenecek testler
+
+Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi ajan. Test eklenince satır silinir.
+
+- (henüz yok)
 
 ## Zamanlama bulguları
 

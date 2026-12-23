@@ -48,7 +48,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 
 ## A · Kapsam
 
-- **A1** PR tek bir paketi kapsar ve paket ile adımları `docs/YOL_HARITASI.md` dosyasında yazılıdır. Paketteki her adım ayrı bir commit'tir; bir commit birden fazla adımı kapsamaz ve testler her commit'te geçer.
+- **A1** PR tek bir paketi kapsar ve paket ile adımları `docs/YOL_HARITASI.md` dosyasında yazılıdır. Paketteki her adım ayrı bir commit'tir; bir commit birden fazla adımı kapsamaz.
 - **A2** Paketteki her adımın "Bitti" koşulu ayrı ayrı sağlanmıştır.
 - **A3** Tasarımda olmayan özellik, ekran, alan ya da ayar eklenmemiştir.
 - **A4** Dal adı `adim/<faz>-<ilk adım no>-<kisa-ad>`, PR başlığı `F<faz>-P<no> · <paket adı>`, commit başlıkları `F<faz>-<no> · <adım adı>` biçimindedir. (Paket akışından önceki tek adımlı PR'lar `F<faz>-<no>` başlığını taşır.)
@@ -65,8 +65,8 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 
 ## C · Testler
 
-- **C1** GitHub Actions testleri Windows ortamında çalışmış ve geçmiştir. Yol filtresi yüzünden çalışmayan (atlanan) bir iş, örneğin `testler/faz0/` ve `build.yml` dışındaki PR'larda derleme işi, C1'i bozmaz; çalışan işlerin hepsi geçmiş olmalıdır.
-- **C2** Yeni ya da değişen davranış için test eklenmiştir.
+- **C1** Paketin son commit'inde çalışan GitHub Actions işlerinin hepsi geçmiştir. İşler yalnızca ilgili klasör değişince çalışır; atlanan iş (ağır kapanış taramaları ve derleme dahil) C1'i bozmaz. Kayıt, bekleyen kayıt, birleştirme ya da kapanış kodu değiştiyse ağır taramalar da çalışmış ve geçmiş olmalıdır (F2-34a; KARARLAR.md 23.12.2026 10:47). Denetleme ajanı testleri yeniden çalıştırmaz, ara commit'leri ayrı ayrı denemez.
+- **C2** Yeni ya da değişen davranış için test eklenmiştir. Kod doğruysa ve yalnızca test eksikse bu RET sebebi değildir: paket birleşir, eksik test `docs/DEVIR.md` "Eklenecek testler" listesine yazılır ve o ajanın sonraki paketinde eklenir (KARARLAR.md 23.12.2026 10:47).
 - **C3** Testler şirketin gerçek verisini kullanmaz; uydurma veriyle çalışır.
 - **C4** Eşzamanlı kayıt, ağ olmadan iki yazarın aynı klasöre aynı anda yazdığı ve birinin diğerinin dosyalarını geç gördüğü senaryolarla test edilmiştir. Testlerin taklit edemediği WebDAV davranışları (yeni dosyanın listede görünme süresi, iki bilgisayardan gerçek eşzamanlı yazma, yazma süresi) PR açıklamasında "doğrulanmadı" diye belirtilmiştir.
 

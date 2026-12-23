@@ -2,6 +2,14 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 10:47 (Barbaros; Mimar uyguladı)
+
+- Yeni paket F2-P12b onaylandı (KP, Basit): F2-34a, ağır kapanış taramalarının ayrılması, test işlerinin yalnızca ilgili klasör değişince çalışması, derlemenin yalnızca paketleme ayarları değişince ve sürümden önce çalışması. F2-P12a'dan önce yapılır.
+- Denetleme ajanı testleri yeniden çalıştırmaz, ara commit'leri tek tek denemez; Actions sonucunu son commit'te kontrol eder. Kritik paketlerde kendi ek denemeleri sürer.
+- Kod doğruysa ve yalnızca test eksikse paket birleşir; test sonraki pakete eklenir ("Eklenecek testler" listesi).
+- Bilinen bedel: Kapanışla ilgili dolaylı bir bozulma, ağır taramalar çalışana kadar, en geç sürümden önce fark edilir.
+- GitHub Actions hakkı (Barbaros'un ekran görüntüsü, 23.12.2026 10:47): ayda 12 $ dahil kullanımın 10,76 $'ı kullanıldı, sıfırlanmasına 9 gün var; Actions depolaması 0,5 / 0,5 GB. Repoda saklanan derleme çıktısı yok (API: 0). Dallar bu yüzden ancak paket bitince, tek seferde gönderilir.
+
 ## 23.12.2026 10:39 (Barbaros; Mimar uyguladı)
 
 Verimlilik kararları (Barbaros: zaman kaybettiren yöntemler gözden geçirilsin):
