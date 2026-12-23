@@ -150,7 +150,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
               ) : sekme === 'etkin_madde' ? (
                 <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
               ) : sekme === 'gorevler' ? (
-                <GorevlerSekmesi veri={okunan.gorevler} degistir={duzenlemeAcik ? degistir : undefined} />
+                <GorevlerSekmesi proje={kimlik} veri={okunan.gorevler} dokumanlar={okunan.dokumanlar} degistir={duzenlemeAcik ? degistir : undefined} />
               ) : sekme === 'milestone' ? (
                 <MilestoneSekmesi veri={okunan.milestone} />
               ) : sekme === 'tedarik' ? (
