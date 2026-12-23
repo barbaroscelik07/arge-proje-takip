@@ -65,7 +65,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 
 ## C · Testler
 
-- **C1** Paketin son commit'inde çalışan GitHub Actions işlerinin hepsi geçmiştir. İşler yalnızca ilgili klasör değişince çalışır; atlanan iş (ağır kapanış taramaları ve derleme dahil) C1'i bozmaz. Kayıt, bekleyen kayıt, birleştirme ya da kapanış kodu değiştiyse ağır taramalar da çalışmış ve geçmiş olmalıdır (F2-34a; KARARLAR.md 23.12.2026 10:47). Denetleme ajanı testleri yeniden çalıştırmaz, ara commit'leri ayrı ayrı denemez.
+- **C1** Paketin son commit'inde çalışan GitHub Actions işlerinin hepsi geçmiştir. Yalnızca değişen klasörün testleri çalışır; atlanan iş (derleme dahil) C1'i bozmaz. Kayıt, bekleyen kayıt, birleştirme ya da kapanış kodu değiştiyse kodlama ajanı ağır taramaları kendi ortamında çalıştırmış ve sonucunu PR'a yazmıştır; Windows'ta bunlar sürümden önce çalışır (F2-34a; KARARLAR.md 23.12.2026 10:55). Denetleme ajanı testleri yeniden çalıştırmaz, ara commit'leri ayrı ayrı denemez.
 - **C2** Yeni ya da değişen davranış için test eklenmiştir. Kod doğruysa ve yalnızca test eksikse bu RET sebebi değildir: paket birleşir, eksik test `docs/DEVIR.md` "Eklenecek testler" listesine yazılır ve o ajanın sonraki paketinde eklenir (KARARLAR.md 23.12.2026 10:47).
 - **C3** Testler şirketin gerçek verisini kullanmaz; uydurma veriyle çalışır.
 - **C4** Eşzamanlı kayıt, ağ olmadan iki yazarın aynı klasöre aynı anda yazdığı ve birinin diğerinin dosyalarını geç gördüğü senaryolarla test edilmiştir. Testlerin taklit edemediği WebDAV davranışları (yeni dosyanın listede görünme süresi, iki bilgisayardan gerçek eşzamanlı yazma, yazma süresi) PR açıklamasında "doğrulanmadı" diye belirtilmiştir.
