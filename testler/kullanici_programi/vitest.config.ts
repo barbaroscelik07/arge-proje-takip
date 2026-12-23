@@ -1,5 +1,10 @@
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
+
+// F2-34a: Dakikalar süren kapanış taramaları. "npm test" bunları çalıştırmaz; "npm run test:agir" yalnızca bunları
+// çalıştırır (vitest.agir.config.ts). PR'da ajan kendi ortamında, Windows'ta sürüm akışı derlemeden önce
+// çalıştırır (.github/workflows/build.yml).
+export const AGIR_TESTLER = ['test/kapanisTaramasi.test.ts', 'test/yazmaYollari.test.ts', 'test/kapanisYavasAg.test.ts']
 
 // ortak/arayuz/ altında node_modules yoktur; React'i bu klasör sağlar. "dedupe", bileşenlerin React'i bu klasörden
 // almasını sağlar (React'in iki kopyası yüklenmez; F2-01 devir notu). Programın kaynağı (kullanici_programi/src)
@@ -17,6 +22,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['test/**/*.test.{ts,tsx}']
+    include: ['test/**/*.test.{ts,tsx}'],
+    exclude: [...configDefaults.exclude, ...AGIR_TESTLER]
   }
 })
