@@ -6,5 +6,5 @@ Bu dosyayı yalnızca Denetleme ajanı değiştirir. `main` dalına bu dosyada b
 - `not:` satırı, başarısız bir denemeden sonra aynı sürümü yeniden tetiklemek için değiştirilir.
 - Sürüm henüz istenmediyse `surum:` satırı `yok` olarak kalır; iş akışı bu durumda Release oluşturmaz.
 
-surum: 0.0.4
+surum: 0.1.0
 not: -

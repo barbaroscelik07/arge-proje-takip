@@ -318,11 +318,11 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 **Paket F2-P16** · KP · Basit · Ret 0 · Sürüm hazırlığı: F2-44
 
-- [d] **F2-44** · KP · PR #97 · Sürüm hazırlığı: paket ayarlarında sürüm 0.1.0; derlenen klasör zip'i `C:\ARGE_Takip\` altına açılarak çalışır. Zip'te bağlantı ayarı dosyası ve şirketin ağ yolu bulunmaz; ilk açılışta yol F2-04'teki gibi sorulur (BT-021). — *Bitti:* PR'da derleme yeşil; zip içeriğinde bağlantı ayarı dosyası ve ağ yolu yok.
+- [x] **F2-44** · KP · PR #97 · Sürüm hazırlığı: paket ayarlarında sürüm 0.1.0; derlenen klasör zip'i `C:\ARGE_Takip\` altına açılarak çalışır. Zip'te bağlantı ayarı dosyası ve şirketin ağ yolu bulunmaz; ilk açılışta yol F2-04'teki gibi sorulur (BT-021). — *Bitti:* PR'da derleme yeşil; zip içeriğinde bağlantı ayarı dosyası ve ağ yolu yok.
 
 **Sürüm ve kapanış**
 
-- [ ] **F2-45** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.0 yazılır (Sürüm akışı). — *Bitti:* `v0.1.0` Release'i zip ile oluştu.
+- [~] **F2-45** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.0 yazılır (Sürüm akışı). — *Bitti:* `v0.1.0` Release'i zip ile oluştu.
 - [ ] **F2-46** · Barbaros · PR — · Şirkette deneme: zip `C:\ARGE_Takip\` altına açılır; program açılır ve ortak klasörün yolu bir kez girilir, bir deneme projesi oluşturulur, birkaç alan, bir görev ve bir sipariş satırı değiştirilir, program kapatılıp yeniden açılır. Yavaşlık ya da hata görülürse not edilir. — *Bitti:* Barbaros sonucu yazdı.
 - [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
