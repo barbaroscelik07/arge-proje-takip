@@ -29,6 +29,7 @@ import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 // (2) bir taraf sıralamayı değiştirdi, diğeri eklediyse ya da içerik değiştirdiyse ikisi birleşir;
 // (3) bir taraf sildi, diğeri yalnızca taşıdıysa silme geçerli olur (silinen satır geçmişte durur);
 // (4) bir taraf sildi, diğeri içeriği değiştirdiyse kaydın kendisi için "soru gerekiyor" döner (alan kuralı);
+//     F2-16e: kayıt tutulursa ortak dayanaktaki yerine döner (yerineKoy); silinirse listeden çıkar;
 // (5) iki taraf ortak kayıtları farklı sıraya dizdiyse "Satır sırası iki yerde değiştirildi" sorusu döner; iki sıra da
 //     bütün eklemeleri taşır;
 // (6) hiçbir kayıt kaybolmaz: seçimden sonra sıra listesi nesneyle eşitlenir (siraListeleriniDuzelt).
@@ -93,6 +94,19 @@ export function bilesikDeger(x: unknown): boolean {
   return BILESIK_DEGERLER.some((b) => b.length === anahtarlar.length && b.every((k, i) => k === anahtarlar[i]))
 }
 
+// F2-16e: Kimlikleri listede ortak sıradaki yerlerine koyar: ortak sırada kendinden önce gelen ve listede duran en yakın
+// kimliğin hemen arkasına; öyle bir kimlik yoksa başa. Böylece aynı yere eklenmiş yeni kayıtlar arkada kalır. Listede
+// zaten olan ya da ortak sırada olmayan kimliğe dokunulmaz. Girdiyi değiştirmez.
+export function yerineKoy(ortakSira: readonly string[], liste: readonly string[], kimlikler: readonly string[]): string[] {
+  const sonuc = [...liste]
+  ortakSira.forEach((k, i) => {
+    if (!kimlikler.includes(k) || sonuc.includes(k)) return
+    const onceki = ortakSira.slice(0, i).reverse().find((x) => sonuc.includes(x))
+    sonuc.splice(onceki === undefined ? 0 : sonuc.indexOf(onceki) + 1, 0, k)
+  })
+  return sonuc
+}
+
 // F2-16a: Bir kaydın ekleme zamanı (aynı yere eklenenlerin sırası için). taraf: kaydı ekleyen taraf; listeYolu: sıra
 // listesinin yolu; nesneYolu: kayıt nesnesinin yolu (liste bir nesneyle eşleşmiyorsa null). Bilinmiyorsa undefined.
 export type EklemeZamani = (taraf: 'esas' | 'dal', listeYolu: string[], nesneYolu: string[] | null, kimlik: string) => string | undefined
@@ -140,12 +154,16 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
     const O = duzelt(osListe[0], oU)
     const E = duzelt(eListe, eU)
     const D = duzelt(dListe, dU)
-    const degisti = (n: Deger, k: string): boolean => osNesne !== null && !esit(nesne(n)[k], nesne(osNesne[0])[k])
-    // Ortak kayıtlar: iki tarafta da duranlar. Bir tarafın sildiği, diğerinin içeriğini değiştirdiği kayıt soru
-    // bekler (nesne birleştirmesinde); seçime kadar listede, değiştiren tarafın yerinde durur.
+    // Liste bir nesneyle eşleşmiyorsa (bolumSirasi) içerik başka dosyadadır, silinip silinmediği buradan bilinmez:
+    // listeden çıkan kimlik tutulur (F2-16e; okuma, olmayan bölümü atlar).
+    const degisti = (n: Deger, k: string): boolean => osNesne === null || !esit(nesne(n)[k], nesne(osNesne[0])[k])
+    // Ortak kayıtlar: iki tarafta da duranlar. Bir tarafın sildiği, diğerinin içeriğini değiştirdiği kayıt (askıda)
+    // soru bekler (nesne birleştirmesinde); listede ortak dayanaktaki yerinde durur (F2-16e). "Sil" seçilirse
+    // siraListeleriniDuzelt listeden çıkarır.
     const ortak = new Set(O.filter((k) => eU.has(k) && dU.has(k)))
-    const eEk = new Set(E.filter((k) => !oU.has(k) || (!dU.has(k) && degisti(eNesne, k))))
-    const dEk = new Set(D.filter((k) => (!oU.has(k) && !eEk.has(k)) || (oU.has(k) && !eU.has(k) && degisti(dNesne, k))))
+    const askida = O.filter((k) => (eU.has(k) && !dU.has(k) && degisti(eNesne, k)) || (dU.has(k) && !eU.has(k) && degisti(dNesne, k)))
+    const eEk = new Set(E.filter((k) => !oU.has(k)))
+    const dEk = new Set(D.filter((k) => !oU.has(k) && !eEk.has(k)))
     const Oo = O.filter((k) => ortak.has(k))
     const Eo = E.filter((k) => ortak.has(k))
     const Do = D.filter((k) => ortak.has(k))
@@ -175,7 +193,7 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
     }
     const kur = (sira: string[]): string[] => {
       const ekler = (capa: string): string[] => zamanaGore(eG.get(capa) ?? [], dG.get(capa) ?? [])
-      return [...ekler(''), ...sira.flatMap((k) => [k, ...ekler(k)])]
+      return yerineKoy(O, [...ekler(''), ...sira.flatMap((k) => [k, ...ekler(k)])], askida)
     }
     if (esit(Eo, Do)) return kur(Eo)
     if (esit(Eo, Oo)) return kur(Do)

@@ -93,7 +93,7 @@ describe('liste birleştirmesi: altı durum (F2-16a; dosya işlemi yok)', () => 
     const dal = { ...TEMEL, satirlar: { ...TEMEL.satirlar, b: { x: 7 } } }
     const s = ucYonluBirlestir(TEMEL, esas, dal)
     expect(s.cakismalar).toEqual([{ alan: 'satirlar.b', yol: ['satirlar', 'b'], ortakDeger: TEMEL.satirlar.b, esasDeger: undefined, dalDeger: { x: 7 } }])
-    // Seçime kadar satır listede, değiştiren tarafın yerinde duruyor (kaybolmuyor)
+    // Seçime kadar satır listede, ortak dayanaktaki yerinde duruyor (F2-16e) (kaybolmuyor)
     expect((s.birlesik as Tablo).satirSirasi).toEqual(['a', 'b', 'c'])
   })
 
@@ -265,7 +265,7 @@ describe('liste birleştirmesi: kayıtlarla (F2-16a; yerel geçici klasör)', ()
     expect(girisler.find((g) => g.alan === 'satirlar.b')).not.toHaveProperty('yeni')
   })
 
-  it('(4) seçimle: silme ile değişiklikte satır tutulursa değiştirenin yerinde kalıyor, silme seçilirse listeden çıkıyor', async () => {
+  it('(4) seçimle: silme ile değişiklikte satır tutulursa ortak dayanaktaki önceki komşusunun altında (F2-16e), silme seçilirse listeden çıkıyor', async () => {
     const klasor = join(tmp, 'bolum')
     mkdirSync(klasor)
     const r1 = await kayitYaz(klasor, kayit('tablo', 1, [], '2026-12-22T09:00:00.000Z', TEMEL))

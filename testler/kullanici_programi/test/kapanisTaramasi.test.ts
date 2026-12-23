@@ -159,6 +159,7 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     { ad: 'A0 → A1 → A0', onceki: A, ara: { a: 'A1' }, son: A },
     { ad: 'satır ekle → sil', onceki: bos, ara: satirli, son: bos },
     { ad: 'açıklama İlk → Ara → İlk', onceki: kutu(h('İlk', 1)), ara: kutu(h('Ara', 2), h('İlk', 1)), son: kutu(h('İlk', 3), h('İlk', 1), h('Ara', 2)) },
+    { ad: 'satır değiştir → sil (F2-16e)', onceki: satirli, ara: { ...satirli, satirlar: { r1: { x: 2 } } }, son: bos },
     { ad: 'A0 → A1 → A2', onceki: A, ara: { a: 'A1' }, son: { a: 'A2' } },
     { ad: 'tek değişiklik A0 → A1', onceki: A, ara: { a: 'A1' } }
   ]
@@ -180,7 +181,7 @@ describe('kapanış taraması (F2-24, MIM-52)', () => {
     }, 30_000)
   }
 
-  it('Tarama: kapanış anı ilk değişiklikten 0–200 ms sonra; program kesiliyor ya da kapanmayı bitiriyor; beş örnek → her denemede son değer, çakışma yok, ara değer en fazla bir kayıtta, her değişiklik geçmişte tam bir kez', async () => {
+  it('Tarama: kapanış anı ilk değişiklikten 0–200 ms sonra; program kesiliyor ya da kapanmayı bitiriyor; altı örnek → her denemede son değer, çakışma yok, ara değer en fazla bir kayıtta, her değişiklik geçmişte tam bir kez', async () => {
     const sonuclar: string[] = []
     let no = 0
     for (const o of ORNEKLER) {

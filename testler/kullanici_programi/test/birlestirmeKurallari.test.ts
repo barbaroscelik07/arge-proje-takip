@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bolumuOku, cakismalariBul, durumAciklamasiniDegistir, durumAciklamasiOku, klasorYapisiniKur } from '@arge/veri'
+import { bilgiBolumleriniOku, BILGI_DOSYALARI, bolumuOku, cakismalariBul, gecmisiOku, durumAciklamasiniDegistir, durumAciklamasiOku, klasorYapisiniKur, type BilgiDosyasiVerisi } from '@arge/veri'
 import { cakismalariGetir, cakismaYanitla } from '../../../kullanici_programi/src/main/cakismalar'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { izlenenKayit, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
@@ -84,5 +84,52 @@ describe('birleştirme kuralları programda (F2-P11a)', () => {
     const s = await bolumuOku(klasor, 'genel')
     expect(cakismalariBul(s).dalUclari).toEqual([])
     expect(durumAciklamasiOku(s.esas!.kayit.veri, 'formulasyon')).toEqual({ guncel: h('Bir', 3), gecmis: [h('Bir', 1), h('İki', 2)] })
+  })
+
+  // Bilgiler sekmesinin görünümü (bütün dosyalardan).
+  const gorunum = async () => bilgiBolumleriniOku(Object.fromEntries(await Promise.all(BILGI_DOSYALARI.map(async (d) => [d, (await esas(d)).kayit.veri] as const))))
+
+  it('F2-16e · Bitti: bölüm silme–değiştirme sorusunda "tut" → bölüm Bilgiler sekmesinde eski sırasında, içeriği tam; "sil" → bölüm yok, içeriği geçmişte', async () => {
+    const once = (await gorunum()).map((b) => b.kimlik)
+    const p = await esas('patent')
+    const degisen = structuredClone(p.kayit.veri) as BilgiDosyasiVerisi
+    const t = degisen.bilgiBolumleri.patent.tablolar.patentler
+    t.satirlar.r1 = { patent_no: 'TR 2026/01' }
+    t.satirSirasi.push('r1')
+    for (const secim of ['tut', 'sil'] as const) {
+      const e = await esas('patent')
+      await kaydet(A, 'patent', e.ad, { ...(e.kayit.veri as object), bilgiBolumleri: {} }) // A bölümü sildi
+      await kaydet(B, 'patent', e.ad, degisen) // B satır ekledi
+      const [q] = await cakismalariGetir(A, 'P-0001')
+      expect(q.alanlar.map((x) => x.alan)).toEqual(['bilgiBolumleri.patent'])
+      const tutan = q.alanlar[0].esasDeger === undefined ? 'dal' : 'esas'
+      const r = await yanitla(A, q, { 'bilgiBolumleri.patent': secim === 'tut' ? tutan : tutan === 'esas' ? 'dal' : 'esas' })
+      if (r.durum !== 'birleştirildi') throw new Error(r.durum)
+      const b = await gorunum()
+      if (secim === 'tut') {
+        expect(b.map((x) => x.kimlik)).toEqual(once)
+        expect(b.find((x) => x.kimlik === 'patent')!.tablolar[0].satirlar).toEqual([{ kimlik: 'r1', patent_no: 'TR 2026/01' }])
+        t.satirlar.r1.patent_no = 'TR 2026/02' // ikinci turda B'nin değişikliği
+      } else {
+        expect(b.map((x) => x.kimlik)).toEqual(once.filter((x) => x !== 'patent'))
+        const g = (await gecmisiOku(klasor, 2026)).filter((x) => x.kayit === r.ad)
+        expect(JSON.stringify(g)).toContain('TR 2026/02') // silinen içerik geçmişte
+      }
+    }
+  })
+
+  it('F2-16e · Bitti: alan silme–değiştirme sorusunda "tut" → alan eski sırasında, değeri tam', async () => {
+    const e = await esas('genel')
+    const silen = structuredClone(e.kayit.veri) as BilgiDosyasiVerisi
+    delete silen.bilgiBolumleri.genel.alanlar.doz
+    silen.bilgiBolumleri.genel.alanSirasi = silen.bilgiBolumleri.genel.alanSirasi.filter((k) => k !== 'doz')
+    const degistiren = structuredClone(e.kayit.veri) as BilgiDosyasiVerisi
+    degistiren.bilgiBolumleri.genel.alanlar.doz.deger = '5 mg'
+    await kaydet(A, 'genel', e.ad, silen)
+    await kaydet(B, 'genel', e.ad, degistiren)
+    const [q] = await cakismalariGetir(B, 'P-0001')
+    expect(q.alanlar.map((x) => x.alan)).toEqual(['bilgiBolumleri.genel.alanlar.doz'])
+    expect((await yanitla(B, q, { 'bilgiBolumleri.genel.alanlar.doz': q.alanlar[0].sizinTaraf! })).durum).toBe('birleştirildi')
+    expect((await esas('genel')).kayit.veri).toEqual(degistiren) // sıra ve içerik: silme hiç olmamış gibi
   })
 })

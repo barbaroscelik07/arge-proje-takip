@@ -184,7 +184,10 @@ export interface ProjeBilgiBolumu {
 
 export interface BilgiDosyasiVerisi {
   bilgiBolumleri: Record<string, ProjeBilgiBolumu>
-  bolumSirasi?: string[] // yalnızca genel dosyasında: bütün bölümlerin sırası (F2-16a)
+  // Yalnızca genel dosyasında: bütün bölümlerin sırası (F2-16a). F2-16e: Bölüm silinince kimliği bu listeden çıkarılmaz
+  // (okuma, dosyasında olmayan bölümü atlar): bölümün içeriği başka dosyada olduğu için, silme–değiştirme sorusunda bölüm
+  // tutulursa yeri buradan bilinir. Bölümler taşınırken silinmiş bölümlerin kimlikleri yerineKoy ile korunur.
+  bolumSirasi?: string[]
 }
 
 // Şablonun bölümlerinden yeni projenin dosya verilerini üretir (değerler boş, tablolar satırsız).

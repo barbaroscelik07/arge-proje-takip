@@ -235,6 +235,20 @@ describe('yazma yolları (MIM-54, D13)', () => {
       birDeger: aciklama('Bir', 2),
       sonuc: { bir: kutu(aciklama('Bir', 2), aciklama('İlk', 1), aciklama('İki', 3)), iki: kutu(aciklama('İki', 3), aciklama('İlk', 1), aciklama('Bir', 2)) },
       secilmeyen: aciklama('İki', 3)
+    },
+    {
+      // A satırı değiştirdi; B sildi ve aynı yere yeni satır ekledi
+      ad: 'silinen ve değiştirilen satır (F2-16e)',
+      temel: { satirSirasi: ['x', 'y', 'z'], satirlar: { x: { v: 1 }, y: { v: 2 }, z: { v: 3 } } },
+      bir: { satirSirasi: ['x', 'y', 'z'], satirlar: { x: { v: 1 }, y: { v: 20 }, z: { v: 3 } } },
+      iki: { satirSirasi: ['x', 'n', 'z'], satirlar: { x: { v: 1 }, n: { v: 9 }, z: { v: 3 } } },
+      alan: 'satirlar.y',
+      birDeger: { v: 20 },
+      sonuc: {
+        bir: { satirSirasi: ['x', 'y', 'n', 'z'], satirlar: { x: { v: 1 }, y: { v: 20 }, n: { v: 9 }, z: { v: 3 } } },
+        iki: { satirSirasi: ['x', 'n', 'z'], satirlar: { x: { v: 1 }, n: { v: 9 }, z: { v: 3 } } }
+      },
+      secilmeyen: undefined // seçilmeyen: silinmiş hali
     }
   ]
   describe.each(YANIT_ORNEKLERI)('çakışma yanıtı · $ad', ({ temel, bir, iki, alan, birDeger, sonuc, secilmeyen }) => {
