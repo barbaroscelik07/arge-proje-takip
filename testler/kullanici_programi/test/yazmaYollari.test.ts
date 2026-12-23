@@ -1,6 +1,7 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BAKIM_BOLUMU, bekleyenleriListele, bolumuOku, cakismalariBul, gecmisiOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU, type Kayit } from '@arge/veri'
 import { cakismalariGetir, cakismaYanitla } from '../../../kullanici_programi/src/main/cakismalar'
@@ -62,7 +63,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
   }
 
   // Bilgisayar: aynı ortak klasör, ayrı yerel klasör.
-  async function proje(): Promise<Proje & { bilgisayar: (ad: string) => VeriOrtami }> {
+  async function proje(baslangic: unknown = { a: 'A0', b: 'B0' }): Promise<Proje & { bilgisayar: (ad: string) => VeriOrtami }> {
     const kok = join(tmp, `p${++no}`)
     const ag = join(kok, 'ag')
     mkdirSync(ag, { recursive: true })
@@ -72,7 +73,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
     const ortam = bilgisayar('A')
     await yeniProje(ortam)
     const klasor = join(ag, 'projeler', 'P-0001')
-    const esas = adi(await izlenenKayit(ortam).kaydet(istek((await bolumuOku(klasor, 'tedarik')).esas!.ad, { a: 'A0', b: 'B0' })))
+    const esas = adi(await izlenenKayit(ortam).kaydet(istek((await bolumuOku(klasor, 'tedarik')).esas!.ad, baslangic)))
     await veriIsleyicileri(ortam).projeOku!('P-0001') // ekran projeyi okudu (yerel kopya)
     return { kok, ortam, klasor, esas, bilgisayar }
   }
@@ -219,31 +220,48 @@ describe('yazma yolları (MIM-54, D13)', () => {
   })
 
   // ─── Çakışma yanıtı ──────────────────────────────────────────────────────────────────────────────────────────
-  describe('çakışma yanıtı', () => {
+  // Her içerik için ayrı denenir. bir ve iki: aynı kayda (temel) dayanan iki yazarın verisi; sonuc: seçilen taraf → birleşik
+  // veri; secilmeyen: "bir" seçilince değişiklik geçmişine yazılan seçilmeyen değer.
+  const aciklama = (metin: string, gun: number) => ({ metin, tarih: `2026-12-0${gun}T09:00:00.000Z` })
+  const kutu = (deger: unknown, ...gecmis: unknown[]) => ({ kutu: { ad: 'Formülasyon', tur: 'aciklama', deger, gecmis } })
+  const YANIT_ORNEKLERI = [
+    { ad: 'düz alan', temel: { a: 'A0', b: 'B0' }, bir: { a: 'BIR', b: 'B0' }, iki: { a: 'IKI', b: 'B0' }, alan: 'a', birDeger: 'BIR', sonuc: { bir: { a: 'BIR', b: 'B0' }, iki: { a: 'IKI', b: 'B0' } }, secilmeyen: 'IKI' },
+    {
+      ad: 'açıklama kutusu (F2-16c)',
+      temel: kutu(aciklama('İlk', 1)),
+      bir: kutu(aciklama('Bir', 2), aciklama('İlk', 1)),
+      iki: kutu(aciklama('İki', 3), aciklama('İlk', 1)),
+      alan: 'kutu.deger',
+      birDeger: aciklama('Bir', 2),
+      sonuc: { bir: kutu(aciklama('Bir', 2), aciklama('İlk', 1), aciklama('İki', 3)), iki: kutu(aciklama('İki', 3), aciklama('İlk', 1), aciklama('Bir', 2)) },
+      secilmeyen: aciklama('İki', 3)
+    }
+  ]
+  describe.each(YANIT_ORNEKLERI)('çakışma yanıtı · $ad', ({ temel, bir, iki, alan, birDeger, sonuc, secilmeyen }) => {
     // A ve B aynı alanı farklı yazdı; A'nın sorusu.
     async function cakisma(): Promise<{ p: Awaited<ReturnType<typeof proje>>; q: CakismaSorusu }> {
-      const p = await proje()
-      await kaydet(p.ortam, istek(p.esas, { a: 'BIR', b: 'B0' }))
-      await kaydet(p.bilgisayar('B'), istek(p.esas, { a: 'IKI', b: 'B0' }))
+      const p = await proje(temel)
+      await kaydet(p.ortam, istek(p.esas, bir))
+      await kaydet(p.bilgisayar('B'), istek(p.esas, iki))
       const [q] = await cakismalariGetir(p.ortam, 'P-0001')
       return { p, q }
     }
-    const sec = (q: CakismaSorusu, deger: string): Record<string, 'esas' | 'dal'> => ({ a: q.alanlar[0].esasDeger === deger ? 'esas' : 'dal' })
+    const sec = (q: CakismaSorusu, hangi: 'bir' | 'iki'): Record<string, 'esas' | 'dal'> => ({ [alan]: isDeepStrictEqual(q.alanlar[0].esasDeger, birDeger) === (hangi === 'bir') ? 'esas' : 'dal' })
 
     for (const olum of [true, false]) {
       for (const kapanisAni of [5, 30, 60, 110]) {
         it(`(1)(2) kapanış yanıtın ${kapanisAni} ms sonrasında; program ${olum ? 'kesiliyor' : 'kapanıyor'} → seçilen değer duruyor, çakışma yok, seçilmeyen değer geçmişte tam bir kez`, async () => {
           const { p, q } = await cakisma()
           yavasAg(p, 20, 30)
-          const suren = cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'BIR') })
+          const suren = cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'bir') })
           await bekle(kapanisAni)
           const o = await kapan(p, olum, suren)
           const s = await bolumuOku(join(o.agYolu, 'projeler', 'P-0001'), 'tedarik')
           expect(cakismalariBul(s).dalUclari).toEqual([])
-          expect(s.esas!.kayit.veri).toEqual({ a: 'BIR', b: 'B0' })
+          expect(s.esas!.kayit.veri).toEqual(sonuc.bir)
           const g = await gecmisDurumu(o, [p.esas])
           expect(g).toMatchObject(TAM)
-          expect(g.secilmeyen).toEqual(['IKI'])
+          expect(g.secilmeyen).toEqual([secilmeyen])
           expect(await cakismalariGetir(o, 'P-0001')).toEqual([])
         }, 30_000)
       }
@@ -253,20 +271,20 @@ describe('yazma yolları (MIM-54, D13)', () => {
       const { p, q } = await cakisma()
       const once = agDosyalari(p)
       await kapanistaKaydet(Promise.resolve({ okuyucu: null, izleyici: new ProgramDurumuIzleyici(p.ortam, 'hazır'), otomatik: null, ortam: p.ortam } satisfies Kurulum), p.ortam.yerelKok)
-      expect(await cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'BIR') })).toEqual({ durum: 'geçersiz istek', hata: 'KAPANIS' })
+      expect(await cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'bir') })).toEqual({ durum: 'geçersiz istek', hata: 'KAPANIS' })
       expect(await cakismalariGetir(p.ortam, 'P-0001')).toEqual([]) // kapanışta soru dönmüyor
       expect(agDosyalari(p)).toEqual(once)
       sonKayitlariUnut() // program yeniden açıldı
-      expect((await cakismalariGetir(p.ortam, 'P-0001')).map((x) => x.alanlar.map((a) => a.alan))).toEqual([['a']])
+      expect((await cakismalariGetir(p.ortam, 'P-0001')).map((x) => x.alanlar.map((a) => a.alan))).toEqual([[alan]])
     })
 
     it('(3) seçimden sonra ekran yeniden okumadan değeri eski haline döndürüyor: son değer kalıyor, geçmiş tam', async () => {
       const { p, q } = await cakisma()
-      const r = await cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'IKI') })
+      const r = await cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'iki') })
       expect(r.durum).toBe('birleştirildi')
-      await kaydet(p.ortam, istek((r as { ad: string }).ad, { a: 'BIR', b: 'B0' }, { a: 'IKI', b: 'B0' }))
+      await kaydet(p.ortam, istek((r as { ad: string }).ad, sonuc.bir, sonuc.iki))
       const s = await bolumuOku(p.klasor, 'tedarik')
-      expect(s.esas!.kayit.veri).toEqual({ a: 'BIR', b: 'B0' })
+      expect(s.esas!.kayit.veri).toEqual(sonuc.bir)
       expect(cakismalariBul(s).dalUclari).toEqual([])
       expect(await gecmisDurumu(p.ortam, [p.esas])).toMatchObject(TAM)
     })
@@ -277,7 +295,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
       const bekleyen = join(p.ortam.yerelKok, 'bekleyen')
       kurallar.push({ kalip: new RegExp(`^${kacis(p.kok)}${AYIRAC}ag${AYIRAC}projeler${AYIRAC}`), ms: 0, hata: 'EIO' }) // ağa yazma hata veriyor (okuma çalışıyor)
       writeFileSync(bekleyen, 'klasör değil')
-      const r = await cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'BIR') })
+      const r = await cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'bir') })
       expect(r.durum).toBe('birleştirildi') // bellekte saklandı
       izleyici.yerelDiskDurumunuGuncelle()
       expect(izleyici.durum().yerelDiskHatasi).not.toBeNull()
@@ -287,36 +305,45 @@ describe('yazma yolları (MIM-54, D13)', () => {
       expect(izleyici.durum().yerelDiskHatasi).toBeNull()
       const s = await bolumuOku(p.klasor, 'tedarik')
       expect(cakismalariBul(s).dalUclari).toEqual([])
-      expect(s.esas!.kayit.veri).toEqual({ a: 'BIR', b: 'B0' })
-      expect((await gecmisDurumu(p.ortam, [p.esas])).secilmeyen).toEqual(['IKI'])
+      expect(s.esas!.kayit.veri).toEqual(sonuc.bir)
+      expect((await gecmisDurumu(p.ortam, [p.esas])).secilmeyen).toEqual([secilmeyen])
     })
 
     it('(5) bakım açıkken yanıt: "bakım modu", hiçbir şey yazılmıyor, soru bakım bitince yeniden soruluyor', async () => {
       const { p, q } = await cakisma()
       const b = await bakimAc(p, true)
       const once = agDosyalari(p)
-      expect((await cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'BIR') })).durum).toBe('bakım modu')
+      expect((await cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'bir') })).durum).toBe('bakım modu')
       expect(agDosyalari(p)).toEqual(once)
       await bakimAc(p, false, [b])
-      expect((await cakismalariGetir(p.ortam, 'P-0001')).map((x) => x.alanlar.map((a) => a.alan))).toEqual([['a']])
+      expect((await cakismalariGetir(p.ortam, 'P-0001')).map((x) => x.alanlar.map((a) => a.alan))).toEqual([[alan]])
     })
 
     it('(6) yanıt verilirken öteki dal üstüne yeni kayıt geldi (geç görülen dosya): "soru değişti", hiçbir şey yazılmıyor', async () => {
       const { p, q } = await cakisma()
-      await kaydet(p.bilgisayar('C'), istek(q.dal, { a: 'UC', b: 'B0' })) // dal ucu değişti
+      await kaydet(p.bilgisayar('C'), istek(q.dal, { ...temel, yeni: 'UC' })) // dal ucu değişti
       const once = agDosyalari(p)
-      expect(await cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'BIR') })).toEqual({ durum: 'soru değişti' })
+      expect(await cakismaYanitla(p.ortam, { kimlik: 'P-0001', bolum: 'tedarik', esas: q.esas, dal: q.dal, secimler: sec(q, 'bir') })).toEqual({ durum: 'soru değişti' })
       expect(agDosyalari(p)).toEqual(once)
     })
   })
 
   // ─── Sorusuz birleştirme ─────────────────────────────────────────────────────────────────────────────────────
-  describe('sorusuz birleştirme (proje açılınca)', () => {
-    // A ve B farklı alanları yazdı.
+  const SORUSUZ_ORNEKLER = [
+    { ad: 'farklı alanlar', temel: { a: 'A0', b: 'B0' }, bir: { a: 'A1', b: 'B0' }, iki: { a: 'A0', b: 'B1' }, sonuc: { a: 'A1', b: 'B1' } },
+    {
+      ad: 'açıklama kutusu: aynı metin, farklı tarih ve farklı geçmiş (F2-16c)',
+      temel: kutu(aciklama('İlk', 1)),
+      bir: kutu(aciklama('Aynı', 5), aciklama('İlk', 1), aciklama('A ara', 2)),
+      iki: kutu(aciklama('Aynı', 6), aciklama('İlk', 1), aciklama('B ara', 3)),
+      sonuc: kutu(aciklama('Aynı', 6), aciklama('İlk', 1), aciklama('A ara', 2), aciklama('B ara', 3))
+    }
+  ]
+  describe.each(SORUSUZ_ORNEKLER)('sorusuz birleştirme (proje açılınca) · $ad', ({ temel, bir, iki, sonuc }) => {
     async function dallar(): Promise<Awaited<ReturnType<typeof proje>>> {
-      const p = await proje()
-      await kaydet(p.ortam, istek(p.esas, { a: 'A1', b: 'B0' }))
-      await kaydet(p.bilgisayar('B'), istek(p.esas, { a: 'A0', b: 'B1' }))
+      const p = await proje(temel)
+      await kaydet(p.ortam, istek(p.esas, bir))
+      await kaydet(p.bilgisayar('B'), istek(p.esas, iki))
       return p
     }
 
@@ -331,7 +358,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
           expect(await cakismalariGetir(o, 'P-0001')).toEqual([]) // yarım kaldıysa yeniden açılışta birleşiyor
           const s = await bolumuOku(join(o.agYolu, 'projeler', 'P-0001'), 'tedarik')
           expect(cakismalariBul(s).dalUclari).toEqual([])
-          expect(s.esas!.kayit.veri).toEqual({ a: 'A1', b: 'B1' })
+          expect(s.esas!.kayit.veri).toEqual(sonuc)
           expect(await gecmisDurumu(o, [p.esas])).toMatchObject(TAM)
         }, 30_000)
       }
@@ -355,7 +382,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
       await izleyici.denetle()
       const s = await bolumuOku(p.klasor, 'tedarik')
       expect(cakismalariBul(s).dalUclari).toEqual([])
-      expect(s.esas!.kayit.veri).toEqual({ a: 'A1', b: 'B1' })
+      expect(s.esas!.kayit.veri).toEqual(sonuc)
       expect([...s.kayitlar.values()].filter((x) => x.kayit.dayanak.length === 2)).toHaveLength(1) // tek birleşik kayıt
       expect(await gecmisDurumu(p.ortam, [p.esas])).toMatchObject(TAM)
     })
@@ -368,7 +395,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
       expect(agDosyalari(p)).toEqual(once)
       await bakimAc(p, false, [b])
       await cakismalariGetir(p.ortam, 'P-0001')
-      expect((await bolumuOku(p.klasor, 'tedarik')).esas!.kayit.veri).toEqual({ a: 'A1', b: 'B1' })
+      expect((await bolumuOku(p.klasor, 'tedarik')).esas!.kayit.veri).toEqual(sonuc)
     })
 
     it('(6) iki bilgisayar aynı anda birleştiriyor: iki birleşik kayıt aynı içerikle soru sormadan birleşiyor', async () => {
@@ -378,7 +405,7 @@ describe('yazma yolları (MIM-54, D13)', () => {
       expect(await cakismalariGetir(p.ortam, 'P-0001')).toEqual([])
       const s = await bolumuOku(p.klasor, 'tedarik')
       expect(cakismalariBul(s).dalUclari).toEqual([])
-      expect(s.esas!.kayit.veri).toEqual({ a: 'A1', b: 'B1' })
+      expect(s.esas!.kayit.veri).toEqual(sonuc)
     })
 
     it('kapanış kilidi: kapanış başladıktan sonra proje açılınca birleştirme yapılmıyor, soru dönmüyor', async () => {

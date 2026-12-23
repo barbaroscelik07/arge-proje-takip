@@ -1,4 +1,4 @@
-import type { CakismaPenceresiOzellikleri } from '@arge/arayuz'
+import { zamanYaz, type CakismaPenceresiOzellikleri } from '@arge/arayuz'
 import type { CakismaSorusu, TabloAlani } from '../../kopru'
 import { alanYazisi, DUZENLENEN_SUTUNLAR, duzenlenenMi } from './tabloAlanlari'
 
@@ -23,6 +23,7 @@ export function degerYazisi(v: unknown): string {
     const anahtarlar = Object.keys(x).sort().join(',')
     if (anahtarlar === 'birim,sayi') return `${degerYazisi(x.sayi)} ${degerYazisi(x.birim)}`.trim()
     if (anahtarlar === 'elle,metin') return degerYazisi(x.metin)
+    if (anahtarlar === 'metin,tarih') return `${degerYazisi(x.metin) || '(boş)'}\nSon güncelleme: ${zamanYaz(String(x.tarih))}` // F2-16c: açıklama kutusu
     return Object.entries(x)
       .map(([k, d]) => `${k}: ${degerYazisi(d).replace(/\n/g, ', ')}`)
       .join('\n')
