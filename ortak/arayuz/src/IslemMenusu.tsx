@@ -50,6 +50,12 @@ export const KUCUK_DUGME: CSSProperties = {
   color: RENKLER.yaziIkincil
 }
 
+// Menüye programın eklediği seçenek (F2-11n), ör. "Seçenekleri düzenle". Yazısını program verir.
+export interface EkIslem {
+  ad: string
+  onSec: () => void
+}
+
 export interface IslemMenusuOzellikleri<I extends MenuIslemi> {
   // Ekran okuyucunun okuyacağı ad, ör. "Genel Proje Bilgileri: bölüm işlemleri".
   ad: string
@@ -59,6 +65,8 @@ export interface IslemMenusuOzellikleri<I extends MenuIslemi> {
   onSec: (islem: I) => void
   // O an yapılamayan işlemler, ör. ilk bölümde "yukariTasi". Menüde soluk görünür ve seçilemez.
   kapali?: readonly I[]
+  // "Yeniden adlandır"ın altında (o yoksa en üstte) görünür; verilmezse yoktur.
+  ekIslem?: EkIslem
   // Çerçevesiz 26 px'lik düğme; verilmezse bölüm başlığındaki 36 px'lik çerçeveli düğme.
   kucuk?: boolean
   // Menünün hizalanacağı düğme kenarı; verilmezse sağ. Pencereye sığmazsa öteki kenar kullanılır.
@@ -72,6 +80,8 @@ export interface IslemMenusuOzellikleri<I extends MenuIslemi> {
 export function IslemMenusu<I extends MenuIslemi = Islem>(o: IslemMenusuOzellikleri<I>) {
   const { ad, onSec, kapali = [], kucuk = false, sekmeDisi = false, hiza = 'sag' } = o
   const islemler = o.islemler ?? (ISLEMLER as readonly MenuIslemi[] as readonly I[])
+  const secenekler = islemler.map((islem) => ({ ad: ISLEM_ADLARI[islem] as string, kapaliMi: kapali.includes(islem), sec: () => onSec(islem) }))
+  if (o.ekIslem) secenekler.splice((islemler as readonly MenuIslemi[]).indexOf('yenidenAdlandir') + 1, 0, { ad: o.ekIslem.ad, kapaliMi: false, sec: o.ekIslem.onSec })
   const [sira, setSira] = useState<number | null>(null) // üzerinde durulan seçenek; null: menü kapalı
   const kap = useRef<HTMLDivElement>(null)
   const dugme = useRef<HTMLButtonElement>(null)
@@ -89,7 +99,7 @@ export function IslemMenusu<I extends MenuIslemi = Islem>(o: IslemMenusuOzellikl
   const tus = (e: KeyboardEvent) => {
     if (e.key === 'Tab' || (e.key === 'Escape' && !acik)) return
     e.stopPropagation() // menü bir tablo hücresindeyse tuşlar tabloda gezinmesin
-    const son = islemler.length - 1
+    const son = secenekler.length - 1
     const yeni =
       e.key === 'ArrowDown' ? (sira === null || sira === son ? 0 : sira + 1)
       : e.key === 'ArrowUp' ? (sira === null || sira === 0 ? son : sira - 1)
@@ -130,39 +140,36 @@ export function IslemMenusu<I extends MenuIslemi = Islem>(o: IslemMenusuOzellikl
       </button>
       {acik && (
         <div role="menu" aria-label={ad} style={{ ...ACILIR_STILI, ...yer }}>
-          {islemler.map((islem, i) => {
-            const kapaliMi = kapali.includes(islem)
-            return (
-              <button
-                key={islem}
-                type="button"
-                role="menuitem"
-                tabIndex={-1}
-                aria-disabled={kapaliMi}
-                // Üzerine gelme değil hareket: klavyeyle açılan menünün altında duran fare seçimi değiştirmesin.
-                onMouseMove={() => setSira(i)}
-                onClick={() => {
-                  if (kapaliMi) return
-                  kapat()
-                  onSec(islem)
-                }}
-                style={{
-                  ...SECENEK_STILI,
-                  display: 'block',
-                  width: '100%',
-                  border: 'none',
-                  outline: 'none',
-                  fontFamily: 'inherit',
-                  textAlign: 'left',
-                  background: i === sira ? RENKLER.vurguZemini : 'transparent',
-                  color: kapaliMi ? RENKLER.soluk : RENKLER.lacivert,
-                  cursor: kapaliMi ? 'default' : 'pointer'
-                }}
-              >
-                {ISLEM_ADLARI[islem]}
-              </button>
-            )
-          })}
+          {secenekler.map(({ ad: secenekAdi, kapaliMi, sec }, i) => (
+            <button
+              key={secenekAdi}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              aria-disabled={kapaliMi}
+              // Üzerine gelme değil hareket: klavyeyle açılan menünün altında duran fare seçimi değiştirmesin.
+              onMouseMove={() => setSira(i)}
+              onClick={() => {
+                if (kapaliMi) return
+                kapat()
+                sec()
+              }}
+              style={{
+                ...SECENEK_STILI,
+                display: 'block',
+                width: '100%',
+                border: 'none',
+                outline: 'none',
+                fontFamily: 'inherit',
+                textAlign: 'left',
+                background: i === sira ? RENKLER.vurguZemini : 'transparent',
+                color: kapaliMi ? RENKLER.soluk : RENKLER.lacivert,
+                cursor: kapaliMi ? 'default' : 'pointer'
+              }}
+            >
+              {secenekAdi}
+            </button>
+          ))}
         </div>
       )}
     </div>
