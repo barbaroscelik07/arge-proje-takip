@@ -1,11 +1,30 @@
-import { useEffect, useState } from 'react'
-import { Alan, GorevDurumuEtiketi, GorevGrubu, ListeGirisi, MetinGirisi, RENKLER, SekmeSatiri, Tablo, TarihGirisi, tarihYaz, YAZI_BOYUTU, YAZI_KALINLIGI, type TabloSutunu } from '@arge/arayuz'
+import { useEffect, useId, useState } from 'react'
+import {
+  Alan,
+  Dugme,
+  GIRIS_STILI,
+  GorevDurumuEtiketi,
+  GorevGrubu,
+  ListeGirisi,
+  OnayPenceresi,
+  RENKLER,
+  SATIR_ISLEMLERI,
+  SekmeSatiri,
+  Tablo,
+  TarihGirisi,
+  tarihYaz,
+  YAZI_BOYUTU,
+  YAZI_KALINLIGI,
+  type SatirIslemi,
+  type TabloSutunu
+} from '@arge/arayuz'
 import type { KartGorevi, KartGorunumu } from '../../kopru'
+import { ETIKET_STILI } from './AdPenceresi'
 import type { KartIslemiYap } from './KartTablosu'
 
 // F2-39: Görevler sekmesi (A4): görev grupları; göreve tıklayınca ayrıntısı açılır. Hesaplanan tarihler, sapma ve sayılar
 // veri katmanından gelir. Durum, Sorumlu ve Gerçekleşen bitiş tabloda da düzenlenir (TASARIM.md "Görevler, sürükleme,
-// doküman ekleme ve geri alma ayrıntıları").
+// doküman ekleme ve geri alma ayrıntıları"). F2-40: görev ekleme penceresi ve satır menüsü.
 type Grup = KartGorunumu['gorevler']['gruplar'][number]
 interface Listeler {
   durumlar: readonly KartGorevi['durum'][]
@@ -77,16 +96,71 @@ function GorevAyrintisi({ g, listeler, yap }: { g: KartGorevi; listeler: Listele
   )
 }
 
+const SUTUN = { display: 'flex', flexDirection: 'column', gap: 4 } as const
+
+function GorevEklePenceresi({ gruplar, kapali, onOnay, onVazgec }: { gruplar: readonly Grup[]; kapali: boolean; onOnay: (ad: string, grup: Grup) => void; onVazgec: () => void }) {
+  const [ad, setAd] = useState('')
+  const [secili, setSecili] = useState('')
+  const kimlik = useId()
+  const grup = gruplar.find((g) => g.kimlik === secili)
+  return (
+    <OnayPenceresi baslik="Görev ekle" onayAdi="Ekle" onayKapali={kapali || ad.trim() === '' || grup === undefined} onOnay={() => onOnay(ad.trim(), grup!)} onVazgec={onVazgec}>
+      <div style={{ ...SUTUN, gap: 12 }}>
+        <div style={SUTUN}>
+          <label htmlFor={`${kimlik}-ad`} style={ETIKET_STILI}>
+            Görev adı
+          </label>
+          <input id={`${kimlik}-ad`} data-odaklan type="text" aria-required value={ad} onChange={(e) => setAd(e.target.value)} style={GIRIS_STILI} />
+        </div>
+        <div style={SUTUN}>
+          <label htmlFor={`${kimlik}-grup`} style={ETIKET_STILI}>
+            Grup
+          </label>
+          <select id={`${kimlik}-grup`} aria-required value={secili} onChange={(e) => setSecili(e.target.value)} style={GIRIS_STILI}>
+            <option value="" disabled>
+              Grup seçin
+            </option>
+            {gruplar.map((g) => (
+              <option key={g.kimlik} value={g.kimlik}>
+                {g.no} · {g.ad}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </OnayPenceresi>
+  )
+}
+
+// Silme onayının yazısı: başka görevlerin öncülüyse ve Milestone adımına bağlıysa ayrıca uyarır.
+function silmeYazisi(g: KartGorevi): string {
+  const adimlar = g.milestonelar.map((m) => `"${m}"`).join(', ')
+  return [
+    `"${gorevYazisi(g)}" silinecek. Silinen bilgi geçmişte durur.`,
+    g.ardillar > 0 && `Bu görev ${g.ardillar} görevin öncülü.`,
+    g.milestonelar.length > 0 && `Bu görev Milestone'daki ${adimlar} ${g.milestonelar.length > 1 ? 'adımlarına' : 'adımına'} bağlı; silinirse ${g.milestonelar.length > 1 ? 'bu adımlar' : 'adım'} bu görev olmadan hesaplanır.`
+  ]
+    .filter((m) => m !== false)
+    .join(' ')
+}
+
 interface GrupOzellikleri {
   grup: Grup
   acik: boolean
   onAcKapat: () => void
   listeler: Listeler
   yap?: KartIslemiYap
+  onSil: (gorev: string) => void
+  eklenen?: string // yeni eklenen görev: ekrana getirilir
 }
 
-function Gorevler({ grup, acik, onAcKapat, listeler, yap }: GrupOzellikleri) {
+function Gorevler({ grup, acik, onAcKapat, listeler, yap, onSil, eklenen }: GrupOzellikleri) {
   const ad = `${grup.no} · ${grup.ad}`
+  const menude = (gorev: string, islem: SatirIslemi): void => {
+    if (islem === 'sil') onSil(gorev)
+    else if (islem === 'cogalt') void yap?.({ tur: 'gorevCogalt', gorev })
+    else void yap?.({ tur: 'gorevTasi', gorev, yon: islem === 'yukariTasi' ? 'yukari' : 'asagi' })
+  }
   return (
     <GorevGrubu ad={ad} tamamlanan={grup.tamamlanan} uygulanabilir={grup.uygulanabilir} uygulanamaz={grup.uygulanamaz} yuzde={grup.yuzde} acik={acik} onAcKapat={onAcKapat}>
       {grup.gorevler.length === 0 ? (
@@ -100,6 +174,8 @@ function Gorevler({ grup, acik, onAcKapat, listeler, yap }: GrupOzellikleri) {
           satirlar={grup.gorevler}
           satirKimligi={(g) => g.kimlik}
           onDuzenle={yap && ((gorev, sutun, deger) => void yap({ tur: 'gorevAlani', gorev, alan: sutun as 'durum' | 'sorumlu' | 'gerceklesen_bitis', deger: deger === '' ? null : deger }))}
+          satirMenusu={yap && { islemler: SATIR_ISLEMLERI, onSec: menude }}
+          gosterilecekSatir={eklenen}
           ayrinti={(g) => <GorevAyrintisi g={g} listeler={listeler} yap={yap} />}
         />
       )}
@@ -110,12 +186,30 @@ function Gorevler({ grup, acik, onAcKapat, listeler, yap }: GrupOzellikleri) {
 export function GorevlerSekmesi({ veri, degistir }: { veri: KartGorunumu['gorevler']; degistir?: KartIslemiYap }) {
   const [kisiler, setKisiler] = useState<readonly string[]>([])
   const [aciklar, setAciklar] = useState<readonly string[]>([])
+  const [ekleme, setEkleme] = useState(false)
+  const [silinecek, setSilinecek] = useState<string | null>(null)
+  const [eklenen, setEklenen] = useState<string>()
   useEffect(() => void window.arge.filtreSecenekleri().then((s) => setKisiler(s.kisiler)), [])
   const gorevler = veri.gruplar.flatMap((x) => x.gorevler)
   const listeler: Listeler = { durumlar: veri.durumlar, kisiler, gorevler: [...gorevler].sort((a, b) => a.no - b.no) }
+  const silinen = gorevler.find((g) => g.kimlik === silinecek)
+  const ekle = (ad: string, grup: Grup): void => {
+    setEkleme(false)
+    void degistir?.({ tur: 'gorevEkle', ad, grup: grup.no }).then((k) => {
+      if (k === undefined) return
+      setAciklar((a) => [...new Set([...a, grup.kimlik])])
+      setEklenen(k)
+    })
+  }
   return (
     <section aria-label="Görevler" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <SekmeSatiri aciklama={`${gorevler.length} görev · ${veri.gruplar.length} grup · bir göreve tıklayınca ayrıntısı açılır`} />
+      <SekmeSatiri aciklama={`${gorevler.length} görev · ${veri.gruplar.length} grup · bir göreve tıklayınca ayrıntısı açılır`}>
+        {degistir && (
+          <Dugme tur="ana" onTikla={() => setEkleme(true)}>
+            + Görev ekle
+          </Dugme>
+        )}
+      </SekmeSatiri>
       {veri.gruplar.map((grup) => (
         <Gorevler
           key={grup.kimlik}
@@ -124,8 +218,25 @@ export function GorevlerSekmesi({ veri, degistir }: { veri: KartGorunumu['gorevl
           onAcKapat={() => setAciklar(aciklar.includes(grup.kimlik) ? aciklar.filter((k) => k !== grup.kimlik) : [...aciklar, grup.kimlik])}
           listeler={listeler}
           yap={degistir}
+          onSil={setSilinecek}
+          eklenen={eklenen}
         />
       ))}
+      {ekleme && <GorevEklePenceresi gruplar={veri.gruplar} kapali={degistir === undefined} onOnay={ekle} onVazgec={() => setEkleme(false)} />}
+      {silinen !== undefined && (
+        <OnayPenceresi
+          baslik="Görev silinsin mi?"
+          onayAdi="Sil"
+          onayKapali={degistir === undefined}
+          onOnay={() => {
+            setSilinecek(null)
+            void degistir?.({ tur: 'gorevSil', gorev: silinen.kimlik })
+          }}
+          onVazgec={() => setSilinecek(null)}
+        >
+          {silmeYazisi(silinen)}
+        </OnayPenceresi>
+      )}
     </section>
   )
 }

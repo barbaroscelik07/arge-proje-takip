@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { projeGorevleri, VARSAYILAN_SABLON_V1, type ProjeGorevi, type ProjeGorevleriVerisi } from '@arge/veri'
 import type { ArgeKopru } from '../../../kullanici_programi/src/kopru'
 import { GorevlerSekmesi } from '../../../kullanici_programi/src/renderer/src/GorevlerSekmesi'
-import { bas, bekle, degisiklik, dosyalar, hucreler, Sahne, sahne, satirlar, yaz, yazilar } from './yardimci/kartSahnesi'
+import { bas, bekle, degisiklik, dosyalar, hucreler, menuden, Sahne, sahne, satirlar, yaz, yazilar } from './yardimci/kartSahnesi'
 
 // F2-39 – F2-41: Görevler ve Milestone sekmeleri. Proje ve kişiler uydurmadır.
 beforeEach(() => {
@@ -46,7 +46,7 @@ describe('Görevler sekmesi (F2-39)', () => {
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(9)
     expect(grupDugmesi(GRUP7).textContent).toBe(`${GRUP7}1/5`)
     await ac(GRUP7)
-    expect(screen.getAllByRole('columnheader').map((x) => x.textContent)).toEqual(['No', 'Görev', 'Durum', 'Sorumlu', 'Planlanan bitiş', 'Gerçekleşen bitiş', 'Sapma'])
+    expect(screen.getAllByRole('columnheader').slice(0, 7).map((x) => x.textContent)).toEqual(['No', 'Görev', 'Durum', 'Sorumlu', 'Planlanan bitiş', 'Gerçekleşen bitiş', 'Sapma'])
     expect(satirlar(GRUP7).map((s) => hucreler(s)[0].textContent)).toEqual(['13', '14', '15', '17', '32'])
     fireEvent.doubleClick(hucreler(satir(15))[2])
     await yaz('Uygulanamaz')
@@ -128,5 +128,52 @@ describe('Görevler sekmesi (F2-39)', () => {
     expect(within(screen.getByRole('grid', { name: GRUP7 })).queryAllByRole('button')).toEqual([])
     fireEvent.doubleClick(hucreler(satir(17))[2])
     expect(screen.queryByRole('combobox')).toBeNull()
+  })
+})
+
+describe('görev ekleme ve silme (F2-40)', () => {
+  const menu = (no: number, islem: string): Promise<void> => menuden(satir(no), /satır: işlemler/, islem)
+  const numaralar = (grup = GRUP7): string[] => satirlar(grup).map((s) => hucreler(s)[0].textContent!)
+
+  it('Bitti: eklenen görev seçilen grubun sonunda, grup açılıyor; ad ve grup verilmeden eklenmiyor', async () => {
+    goster()
+    await bas(screen.getByRole('button', { name: '+ Görev ekle' }))
+    const pencere = screen.getByRole('dialog', { name: 'Görev ekle' })
+    const ekle = within(pencere).getByRole('button', { name: 'Ekle' }) as HTMLButtonElement
+    expect(within(pencere).getAllByRole('option').slice(1)).toHaveLength(9)
+    fireEvent.change(within(pencere).getByLabelText('Görev adı'), { target: { value: ' Ek BE çalışması ' } })
+    expect(ekle.disabled).toBe(true)
+    fireEvent.change(within(pencere).getByLabelText('Grup'), { target: { value: within(pencere).getByRole<HTMLOptionElement>('option', { name: GRUP7 }).value } })
+    await bas(ekle)
+    expect(numaralar()).toEqual(['13', '14', '15', '17', '32', '33'])
+    expect(yazilar(satir(33))).toEqual(['33', 'Ek BE çalışması', 'Başlamadı', '—', '—', '—', '—'])
+    expect(degisiklik).toHaveBeenCalledTimes(1)
+  })
+
+  it('Bitti: Milestone\'a bağlı ve öncül olan görev silinirken uyarı; onaysız silme yok', async () => {
+    goster({ 14: { oncul: '17' }, 15: { oncul: '17' } })
+    await ac(GRUP7)
+    await menu(17, 'Sil')
+    const pencere = screen.getByRole('dialog', { name: 'Görev silinsin mi?' })
+    expect(pencere.textContent).toContain('"17 · Pivotal BE çalışması" silinecek. Silinen bilgi geçmişte durur. Bu görev 2 görevin öncülü. Bu görev Milestone\'daki "')
+    await bas(within(pencere).getByRole('button', { name: 'Vazgeç' }))
+    expect(degisiklik).not.toHaveBeenCalled()
+    await menu(17, 'Sil')
+    await bas(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sil' }))
+    expect(numaralar()).toEqual(['13', '14', '15', '32'])
+    await bas(screen.getByRole('button', { name: '+ Görev ekle' }))
+    await bas(within(screen.getByRole('dialog')).getByRole('button', { name: 'Vazgeç' }))
+    expect(degisiklik).toHaveBeenCalledTimes(1)
+  })
+
+  it('Bitti: çoğaltılan görev hemen altta, yeni ve tekil numarayla; Yukarı ve Aşağı taşı grubun içinde', async () => {
+    goster({ 17: { sorumlu: 'Kişi A', durum: 'Tamamlandı' } })
+    await ac(GRUP7)
+    await menu(17, 'Çoğalt')
+    expect(numaralar()).toEqual(['13', '14', '15', '17', '33', '32'])
+    expect(yazilar(satir(33)).slice(1, 4)).toEqual(['Pivotal BE çalışması', 'Başlamadı', 'Kişi A'])
+    await menu(33, 'Yukarı taşı')
+    await menu(13, 'Aşağı taşı')
+    expect(numaralar()).toEqual(['14', '13', '15', '33', '17', '32'])
   })
 })
