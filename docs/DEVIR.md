@@ -161,8 +161,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Denetleme, 23.12.2026; DEN-122) Mimar'a soruldu (PR #82, paketi durdurmadı): Projeler tablosu 1280 px pencereye yatay kaydırmasız sığıyor, ama iki ilerleme çubuğu yaklaşık 5 px kalıyor (yalnızca yüzde ve sayı okunuyor), proje ve kişi adları iki satıra bölünüyor. Böyle kalsın mı, başka bir yerleşim mi istenir?
-- (Mimar, 22.12.2026; KP-101 → BT-032 → MIM-61) F2-P11'in güncel metni Barbaros onaylı (23:40); Kullanıcı programı ajanına verildi.
+- (Mimar, 23.12.2026; DEN-122 → MIM-62) F2-P11 birleşti (PR #82). 1280 px pencerede iki ilerleme çubuğu yaklaşık 5 px kalıyor, adlar iki satıra bölünüyor (Linux'ta ölçüldü, Windows'ta doğrulanmadı). Dar pencere yerleşimi Baş tasarımcıya soruldu; paketleri durdurmuyor.
 - (Mimar, 22.12.2026) F2-P11a ve F2-P11b'nin kural tabloları yol haritasında (Barbaros onaylı 23:40); Denetleme ajanı sırası gelince verebilir.
 
 - (Denetleme, 22.12.2026 17:36; DEN-118) F2-P9 birleşti (PR #79); DEN-110 – DEN-117 sapması kapandı. Zamanlama bulgusu yok.
