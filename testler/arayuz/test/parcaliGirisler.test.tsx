@@ -189,6 +189,63 @@ describe('serbest birim (F2-11m)', () => {
   })
 })
 
+describe('yalnızca harf büyüklüğüyle ayrılan birimler: "mM" ve "MM" (F2-11m, DEN-132)', () => {
+  const kur = (birim: string, serbestBirim: boolean, birimler = ['mM', 'MM', 'kg']) => {
+    cleanup()
+    const [onBitir, onVazgec] = [vi.fn(), vi.fn()]
+    render(<SayiBirimGirisi ad="Miktar" deger={{ sayi: 5, birim }} birimler={birimler} serbestBirim={serbestBirim} onBitir={onBitir} onVazgec={onVazgec} />)
+    return { onBitir, onVazgec, kisi: userEvent.setup(), birimKutusu: screen.getByRole('combobox', { name: 'Miktar: birim' }) }
+  }
+
+  it('listeden seçilen birim olduğu gibi veriliyor', async () => {
+    for (const [ilk, secilen] of [['mM', 'MM'], ['MM', 'mM']]) {
+      const { onBitir, kisi, birimKutusu } = kur(ilk, false)
+      await kisi.selectOptions(birimKutusu, secilen)
+      await kisi.keyboard('{Enter}')
+      expect(onBitir.mock.calls).toEqual([[{ sayi: 5, birim: secilen }]])
+    }
+  })
+
+  it('değiştirilmeden kapatılan alan kayıt oluşturmuyor; yalnızca sayı değişince birim aynı kalıyor', async () => {
+    for (const serbest of [false, true]) {
+      const { onBitir, onVazgec, kisi } = kur('MM', serbest)
+      await kisi.keyboard('{Enter}')
+      expect([onBitir.mock.calls.length, onVazgec.mock.calls.length]).toEqual([0, 1])
+      const ikinci = kur('MM', serbest)
+      await ikinci.kisi.clear(kutu('Miktar'))
+      await ikinci.kisi.type(kutu('Miktar'), '7{Enter}')
+      expect(ikinci.onBitir.mock.calls).toEqual([[{ sayi: 7, birim: 'MM' }]])
+    }
+    // Listedekinden farklı yazılışla kayıtlı birim de açıp kapatınca değişmiyor.
+    const kg = kur('KG', true)
+    await kg.kisi.keyboard('{Enter}')
+    expect([kg.onBitir.mock.calls.length, kg.onVazgec.mock.calls.length]).toEqual([0, 1])
+  })
+
+  it('serbest birimde önce harfi harfine aynı birim: yazarken, listede seçili görünürken ve oklarla', async () => {
+    const { onBitir, kisi, birimKutusu } = kur('kg', true)
+    await kisi.click(birimKutusu)
+    await kisi.clear(birimKutusu)
+    await kisi.type(birimKutusu, 'MM')
+    const secili = () => screen.getAllByRole('option').filter((s) => s.getAttribute('aria-selected') === 'true').map((s) => s.textContent)
+    expect(secili()).toEqual(['MM'])
+    await kisi.keyboard('{ArrowUp}')
+    expect(secili()).toEqual(['mM'])
+    await kisi.keyboard('{ArrowDown}{ArrowDown}')
+    expect(secili()).toEqual(['kg'])
+    await kisi.keyboard('{ArrowUp}{Enter}')
+    expect(onBitir.mock.calls).toEqual([[{ sayi: 5, birim: 'MM' }]])
+  })
+
+  it('"Sipariş / gelen miktar" hücresinde değişmeyen miktarın birimi aynı kalıyor', async () => {
+    const kisi = userEvent.setup()
+    const onBitir = vi.fn()
+    render(<SiparisGelenGirisi ad="Miktar" serbestBirim deger={{ siparis: { sayi: 5, birim: 'KG' }, gelen: { sayi: null, birim: '' } }} birimler={['kg', 'g']} onBitir={onBitir} onVazgec={() => {}} />)
+    await kisi.type(kutu('Gelen miktarı'), '4{Enter}')
+    expect(onBitir.mock.calls).toEqual([[{ siparis: { sayi: 5, birim: 'KG' }, gelen: { sayi: 4, birim: 'kg' } }]])
+  })
+})
+
 describe('VarYokBelgeGirisi (F2-11m)', () => {
   const kur = (deger: VarYokBelge, ek: { versiyonlu?: boolean; ilkMetin?: string } = {}) => {
     const onBitir = vi.fn()

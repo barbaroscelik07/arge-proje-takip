@@ -59,8 +59,12 @@ interface BirimOzellikleri {
   serbestBirim?: boolean
 }
 
-// Yazılan birim listedekiyle yalnızca büyük/küçük harfte ayrılıyorsa listedeki yazılışı ("KG" → "kg").
-const birimYazilisi = (birim: string, birimler: readonly string[]) => birimler.find((b) => kucuk(b) === kucuk(birim)) ?? birim.trim()
+// Birimin listedeki sırası: önce harfi harfine aynısı ("mM" ile "MM" ayrı birimlerdir), yoksa yalnızca büyük/küçük
+// harfte ayrılanı ("KG" → "kg"). Listede yoksa -1.
+function birimSirasi(birim: string, birimler: readonly string[]): number {
+  const ayni = birimler.indexOf(birim.trim())
+  return ayni >= 0 ? ayni : birimler.findIndex((b) => kucuk(b) === kucuk(birim))
+}
 
 function BirimKutusu({ ad, birim, onDegis, birimler, serbestBirim = false }: BirimOzellikleri & { ad: string; birim: string; onDegis: (birim: string) => void }) {
   const [acik, setAcik] = useState(false)
@@ -68,7 +72,7 @@ function BirimKutusu({ ad, birim, onDegis, birimler, serbestBirim = false }: Bir
   const liste = useRef<HTMLUListElement>(null)
   const kimlik = useId()
   const yer = useAcilirYer(kutu, acik)
-  const sira = birimler.findIndex((b) => kucuk(b) === kucuk(birim))
+  const sira = birimSirasi(birim, birimler)
   useEffect(() => {
     if (acik) liste.current?.children[sira]?.scrollIntoView?.({ block: 'nearest' })
   }, [acik, sira])
@@ -136,12 +140,15 @@ function BirimKutusu({ ad, birim, onDegis, birimler, serbestBirim = false }: Bir
   )
 }
 
-// Yazılan miktarı okur; sayı varken birim boş olamaz.
-function miktarOku(metin: string, birim: string, birimler: readonly string[]): { deger: SayiBirim } | { hata: string } {
+// Girilen miktarı okur. Listeden seçilen birim olduğu gibi verilir; serbest yazılanın listedeki yazılışı alınır ve sayı
+// varken boş olamaz. Kullanıcı bir şey değiştirmediyse kayıttaki değer olduğu gibi kalır.
+function miktarOku(eski: SayiBirim, metin: string, birim: string, { birimler, serbestBirim }: BirimOzellikleri): { deger: SayiBirim } | { hata: string } {
   const sayi = sayiOku(metin)
   if ('hata' in sayi) return sayi
-  const yazilis = birimYazilisi(birim, birimler)
-  if (sayi.deger !== null && yazilis === '' && birimler.length > 0) return { hata: 'Birimi yazın ya da listeden seçin.' }
+  if (sayi.deger === eski.sayi && birim === eski.birim) return { deger: eski }
+  if (!serbestBirim) return { deger: { sayi: sayi.deger, birim } }
+  const yazilis = birimler[birimSirasi(birim, birimler)] ?? birim.trim()
+  if (sayi.deger !== null && yazilis === '') return { hata: 'Birimi yazın ya da listeden seçin.' }
   return { deger: { sayi: sayi.deger, birim: yazilis } }
 }
 
@@ -156,7 +163,7 @@ export function SayiBirimGirisi(o: GirisOzellikleri<SayiBirim> & BirimOzellikler
   const bitti = useRef(false)
   const bitir = (): boolean => {
     if (bitti.current) return true
-    const okunan = miktarOku(metin, birim, birimler)
+    const okunan = miktarOku(deger, metin, birim, o)
     const yeniHata = 'hata' in okunan ? okunan.hata : zorunlu && okunan.deger.sayi === null ? BOS_BIRAKILAMAZ : null
     if (yeniHata !== null || 'hata' in okunan) {
       setHata(yeniHata)
@@ -218,8 +225,8 @@ export function SiparisGelenGirisi(o: GirisOzellikleri<SiparisGelen> & BirimOzel
   const bitti = useRef(false)
   const bitir = (): boolean => {
     if (bitti.current) return true
-    const s = miktarOku(siparis, siparisBirimi, birimler)
-    const g = miktarOku(gelen, gelenBirimi, birimler)
+    const s = miktarOku(deger.siparis, siparis, siparisBirimi, o)
+    const g = miktarOku(deger.gelen, gelen, gelenBirimi, o)
     if ('hata' in s) setHata({ kutu: 'siparis', metin: s.hata })
     else if ('hata' in g) setHata({ kutu: 'gelen', metin: g.hata })
     else {
