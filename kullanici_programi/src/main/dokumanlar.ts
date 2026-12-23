@@ -43,12 +43,13 @@ export async function secilenDosya(yol: string, ayar: DokumanAyari = {}): Promis
   return { yol, ad: win32.basename(yol), agda: 'yol' in (await agAdresiBul(yol, ayar)), eklenemez: calistirilabilirMi(yol) }
 }
 
-interface SurenKopya {
+// Hazırlanan dosyalar: isteğin başından yanıtı dönene kadar.
+interface SurenHazirlik {
   vazgecildi: boolean
 }
-const surenler = new WeakMap<VeriOrtami, Set<SurenKopya>>()
+const surenler = new WeakMap<VeriOrtami, Set<SurenHazirlik>>()
 
-// "Vazgeç": süren kopyalama durur.
+// "Vazgeç": süren hazırlık, hangi adımda olursa olsun durur ve "vazgeçildi" döner.
 export function dokumanVazgec(o: VeriOrtami): void {
   for (const s of surenler.get(o) ?? []) s.vazgecildi = true
 }
@@ -58,6 +59,10 @@ export async function dokumanHazirla(o: VeriOrtami, istek: DokumanHazirlamaIsteg
   const ad = typeof kaynak === 'string' ? win32.basename(kaynak) : ''
   if (typeof kimlik !== 'string' || projeNumarasi(kimlik) === null || !dosyaAdiGecerli(ad) || (saklama !== 'kopya' && saklama !== 'bağlantı')) return { durum: 'eklenemez', neden: 'GECERSIZ_ISTEK' }
   if (calistirilabilirMi(ad)) return { durum: 'eklenemez', neden: 'CALISTIRILABILIR' }
+  const suren: SurenHazirlik = { vazgecildi: false }
+  if (!surenler.has(o)) surenler.set(o, new Set())
+  surenler.get(o)!.add(suren)
+  const durdu = (): boolean => suren.vazgecildi || kapanisBasladi(o)
   const is = yazmaIsi(o, async (): Promise<DokumanHazirlamaSonucu> => {
     try {
       if ((await bakimDenetimi({ bakimKoku: o.agYolu })) !== null) return { durum: 'bakım modu' }
@@ -65,11 +70,18 @@ export async function dokumanHazirla(o: VeriOrtami, istek: DokumanHazirlamaIsteg
     } catch (e) {
       return { durum: 'ağ yok', hata: kod(e) }
     }
-    if (saklama === 'kopya') return kopyala(o, kimlik, kaynak, ad, ayar)
+    if (durdu()) return { durum: 'vazgeçildi' }
+    if (saklama === 'kopya') return kopyala(o, kimlik, kaynak, ad, ayar, durdu)
     const adres = await agAdresiBul(kaynak, ayar)
+    if (durdu()) return { durum: 'vazgeçildi' }
     return 'neden' in adres ? { durum: 'eklenemez', neden: adres.neden } : { durum: 'hazır', dosya: { ad, saklama, yol: adres.yol } }
   })
-  return is ?? { durum: 'vazgeçildi' } // program kapanıyor
+  try {
+    const s = await is // null: program kapanıyor
+    return s === null || (s.durum !== 'hazır' && durdu()) ? { durum: 'vazgeçildi' } : s
+  } finally {
+    surenler.get(o)!.delete(suren)
+  }
 }
 
 // Adı boş olan ilk numarayla yeni dosya açar.
@@ -84,11 +96,7 @@ async function yeniDosya(klasor: string, ad: string): Promise<{ ad: string; dosy
   }
 }
 
-async function kopyala(o: VeriOrtami, kimlik: string, kaynak: string, ad: string, ayar: DokumanAyari): Promise<DokumanHazirlamaSonucu> {
-  const suren: SurenKopya = { vazgecildi: false }
-  if (!surenler.has(o)) surenler.set(o, new Set())
-  surenler.get(o)!.add(suren)
-  const durdu = (): boolean => suren.vazgecildi || kapanisBasladi(o)
+async function kopyala(o: VeriOrtami, kimlik: string, kaynak: string, ad: string, ayar: DokumanAyari, durdu: () => boolean): Promise<DokumanHazirlamaSonucu> {
   const klasor = join(projeKlasoru(o, kimlik), 'dokumanlar')
   let kaynakDosya: FileHandle | undefined
   let hedef: { ad: string; dosya: FileHandle } | undefined
@@ -97,6 +105,7 @@ async function kopyala(o: VeriOrtami, kimlik: string, kaynak: string, ad: string
     kaynakDosya = await open(kaynak, 'r')
     if (!(await kaynakDosya.stat()).isFile()) return { durum: 'eklenemez', neden: 'GECERSIZ_ISTEK' }
     await mkdir(klasor).catch(() => undefined) // klasör projeyle oluşur; elle silinmişse yeniden
+    if (durdu()) return { durum: 'vazgeçildi' }
     hedef = await yeniDosya(klasor, ad)
     const parca = Buffer.allocUnsafe(PARCA)
     let boyut = 0
@@ -108,15 +117,14 @@ async function kopyala(o: VeriOrtami, kimlik: string, kaynak: string, ad: string
     }
     await hedef.dosya.close() // WebDAV'da dosya kapanırken gönderilir; hata burada da çıkabilir
     const yol = join(klasor, hedef.ad)
-    if (durdu()) sonuc = { durum: 'vazgeçildi' }
-    else if ((await stat(yol)).size !== boyut || (await kaynakDosya.stat()).size !== boyut) sonuc = { durum: 'kopyalanamadı', hata: 'BOYUT_FARKLI' }
+    if ((await stat(yol)).size !== boyut || (await kaynakDosya.stat()).size !== boyut) sonuc = { durum: 'kopyalanamadı', hata: 'BOYUT_FARKLI' }
     else sonuc = { durum: 'hazır', dosya: { ad: hedef.ad, saklama: 'kopya', yol: hedef.ad } }
   } catch (e) {
     sonuc = { durum: 'kopyalanamadı', hata: kod(e) }
   } finally {
     await kaynakDosya?.close().catch(() => undefined)
-    surenler.get(o)!.delete(suren)
   }
+  if (durdu()) sonuc = { durum: 'vazgeçildi' } // son denetimler sırasında basılan "Vazgeç" de geçerlidir
   if (sonuc.durum !== 'hazır' && hedef !== undefined) {
     await hedef.dosya.close().catch(() => undefined)
     await rm(join(klasor, hedef.ad), { force: true }).catch(() => undefined)

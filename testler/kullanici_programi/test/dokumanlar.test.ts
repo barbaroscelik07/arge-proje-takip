@@ -96,6 +96,54 @@ describe('projeye kopyalama (F2-42)', () => {
     expect(await dokumanHazirla(o, istek())).toMatchObject({ durum: 'hazır' }) // sonraki kopyalama etkilenmiyor
   })
 
+  // RET 1 (DEN-138): "Vazgeç" isteğin başından yanıt dönene kadar geçerlidir.
+  it('"Vazgeç" istekten hemen sonra, ön denetimler sürerken: dosya hiç oluşmuyor; bağlantıda da "vazgeçildi"', async () => {
+    writeFileSync(kaynak, Buffer.alloc(5 * 1024 * 1024, 7))
+    const parcaYaz = vi.fn(async () => undefined)
+    for (const ek of [{}, { saklama: 'bağlantı', kaynak: '\\\\sunucu\\arge\\Rapor.docx' }] as const) {
+      const suren = dokumanHazirla(o, istek(ek), { parcaYaz })
+      dokumanVazgec(o)
+      expect(await suren).toEqual({ durum: 'vazgeçildi' })
+    }
+    expect(parcaYaz).not.toHaveBeenCalled()
+    expect(listele()).toEqual([])
+  })
+
+  it('"Vazgeç" herhangi bir anda: ya "vazgeçildi" dönüyor ve klasörde dosya kalmıyor ya da yanıt önce dönmüş oluyor', async () => {
+    writeFileSync(kaynak, Buffer.alloc(3 * 1024 * 1024, 7))
+    let vazgecilen = 0
+    for (let ms = 0; ms < 40; ms++) {
+      let bitti = false
+      const suren = dokumanHazirla(o, istek()).then((s) => ((bitti = true), s))
+      await new Promise((r) => setTimeout(r, ms / 2))
+      const once = bitti
+      dokumanVazgec(o)
+      const s = await suren
+      if (!once) {
+        expect(s).toEqual({ durum: 'vazgeçildi' })
+        vazgecilen++
+      } else if (s.durum === 'hazır') rmSync(join(klasor(), s.dosya.yol))
+      expect(listele()).toEqual([])
+    }
+    expect(vazgecilen).toBeGreaterThan(0)
+  })
+
+  it('"Vazgeç" son boyut denetimi sırasında: kopya siliniyor', async () => {
+    // Son parça yazıldı; "Vazgeç" dosya kapanırken gelir (kapanıştan sonra yalnızca boyut denetimi kalır).
+    const ayar: DokumanAyari = {
+      parcaYaz: async (d, p) => {
+        await d.writeFile(p)
+        const kapat = d.close.bind(d)
+        d.close = async () => {
+          await kapat()
+          queueMicrotask(() => dokumanVazgec(o))
+        }
+      }
+    }
+    expect(await dokumanHazirla(o, istek(), ayar)).toEqual({ durum: 'vazgeçildi' })
+    expect(listele()).toEqual([])
+  })
+
   it('Bitti: bakım açıkken ve ağ yokken eklenmiyor, uyarı dönüyor; hiçbir dosya oluşmuyor', async () => {
     const b = await bakimYaz(true)
     expect(await dokumanHazirla(o, istek())).toEqual({ durum: 'bakım modu' })
