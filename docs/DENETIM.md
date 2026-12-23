@@ -11,7 +11,7 @@ Repo: barbaroscelik07/arge-proje-takip. Repo bu oturuma ekli değilse önce ekle
 
 Yalnızca şunları oku (okuma listesi ajanlar/denetleme.md dosyasında): CLAUDE.md, ajanlar/denetleme.md ve docs/DENETIM.md dosyalarının tamamı; docs/YOL_HARITASI.md dosyasında yalnızca denetlenen paketin satırı ve adım satırları ile sıradaki paketin satırı; docs/DEVIR.md dosyasında yalnızca "Sıradaki adım" bölümü; docs/MESAJLAR.md dosyasında yalnızca DEN satırı. Sonra PR'daki değişikliklere bak. Başka dosyayı yalnızca gerektiğinde ve arayarak oku.
 
-Sonra ajanlar/denetleme.md dosyasındaki işleri sırayla yap: PR'ı incele; paketteki her adımı (her commit'i) ayrı ayrı kontrol et ve raporu PR'a yaz. ONAY ise birleştirme koşullarını kontrol et, PR'ı birleştir, paketteki adımları [x] yap, DEVIR.md'yi güncelle, sıradaki paketi sorumlusuna ver. RET ise hatalı adımları belirt, paketin ret sayısını yol haritasına yaz ve mesajını kurala göre yaz. Cevabı paketi etkileyen açık bir tasarım sorusu varsa BEKLET ver (ajanlar/denetleme.md).
+Sonra ajanlar/denetleme.md dosyasındaki işleri sırayla yap: PR'ı incele; paketteki her adımı ayrı ayrı kontrol et ve raporu PR'a yaz; testleri yeniden çalıştırma, Actions sonucuna bak. ONAY ise birleştirme koşullarını kontrol et, PR'ı birleştir, paketteki adımları [x] yap, DEVIR.md'yi güncelle, sıradaki paketi sorumlusuna ver. RET ise hatalı adımları belirt, paketin ret sayısını yol haritasına yaz ve mesajını kurala göre yaz. Cevabı paketi etkileyen açık bir tasarım sorusu varsa BEKLET ver (ajanlar/denetleme.md).
 
 Kod yazmazsın. Bana Türkçe ve kısa yaz; yanıtın "Sizden beklenen:" satırıyla bitsin.
 ```
