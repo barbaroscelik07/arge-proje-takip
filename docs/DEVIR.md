@@ -177,7 +177,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Mimar, 23.12.2026; KP-106 → MIM-64) F2-35'in çizilmemiş pencereleri Baş tasarımcıya soruldu; F2-36 – F2-40'ın çizilmemiş halleri de aynı mesajda önden soruldu. F2-32a, F2-33, F2-34 sürüyor. Cevap gelince F2-35 – F2-41a'nın güncel metni tek seferde Barbaros onayına sunulur.
+- (Mimar, 23.12.2026; KP-106 → MIM-64) F2-35'in çizilmemiş pencereleri Baş tasarımcıya soruldu (1–13 cevaplandı: BT-035; kesik giden 13–16 MIM-65 ile yeniden soruldu); F2-36 – F2-40'ın çizilmemiş halleri de aynı mesajda önden soruldu. F2-32a, F2-33, F2-34 sürüyor. Cevap gelince F2-35 – F2-41a'nın güncel metni tek seferde Barbaros onayına sunulur.
 
 - (Mimar, 23.12.2026; DEN-122 → BT-034) Dar pencere yerleşimi F2-32a olarak F2-P12'ye eklendi (Barbaros onaylı 07:14). F2-P11 birleşti; F2-P11a Kullanıcı programı ajanında (DEN-121).
 - (Mimar, 22.12.2026) F2-P11a ve F2-P11b'nin kural tabloları yol haritasında (Barbaros onaylı 23:40); Denetleme ajanı sırası gelince verebilir.
