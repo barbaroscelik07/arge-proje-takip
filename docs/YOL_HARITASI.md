@@ -63,7 +63,7 @@ Giriş notu:
 - Bu fazda yalnızca bu fazın ekranları görünür. Rapor düğmeleri (Faz 4), Kanban/Gantt/Takvim sekmeleri, "Gantt'ta göster" ve genel Tedarik ekranı (Faz 6), Bildirimler ve Kişisel Ayarlar (Faz 7) ve menüde bunlara ait girişler bu fazda gösterilmez.
 - Ekranlar ağdaki dosyalara doğrudan yazmaz ve hesap yapmaz. Her değişiklik `ortak/veri/` işlevleriyle kaydedilir; ilerleme ve Milestone hesapları yalnızca `ortak/veri/` katmanındadır (E6).
 - Henüz gerçek veri yazılmadığı için varsayılan şablon v1 yerinde değişir; şema sürümü artmaz ve dönüşüm adımı gerekmez (KARARLAR.md, 21.12.2026).
-- Plan içi kapı (BT-021): F2-42 ve F2-43'ten (Dokümanlar ve Geçmiş sekmeleri) önce Baş tasarımcı bu iki sekmenin görünümünü çizer. F2-P14 birleşince Mimar Barbaros'a hatırlatır ve Baş tasarımcıyı başlatmasını ister; F2-P15 görünüm TASARIM.md'ye yazılmadan verilmez.
+- Plan içi kapı (BT-021): Tamamlandı (BT-037, 23.12.2026). Dokümanlar ve Geçmiş sekmeleri TASARIM.md'de.
 - Proje durumları, öncelik ve kenar menü (BT-022): TASARIM.md "Proje durumları, öncelik ve menü" bölümü esas alınır. Durumlar: Başlamadı, Devam ediyor, Beklemede, Yarım kaldı, Tamamlandı, İptal edildi. Öncelik: 1–5 ya da "Belirlenmedi". F2-12, F2-20, F2-26 ve F2-27 bu listeleri kullanır. Arşiv Faz 6'da geldiği için Faz 2'de arşivlenmiş proje yoktur.
 - Sıra (DEN-97): F2-P11a ve F2-P11b, F2-P12'den önce birleşir (açıklama kutuları F2-36, tutulan öğenin yeri F2-35, görev numarası F2-40, özetteki PM yüzdesi F2-26 bunlara dayanır).
 - İhmal sınırı (KARARLAR.md 23.12.2026 09:37; DENETIM.md D14): İki ya da daha fazla nadir durumun birlikte olmasını gerektiren sorunlar için adım açılmaz, paket durmaz. Yalnızca veri kaybı ihtimali olanlar `docs/DEVIR.md` "Zamanlama bulguları" listesine yazılır ve F2-46a'da bakılır.
@@ -128,6 +128,10 @@ F2-P4f, F2-P12 ile paralel yürür; F2-P12a'dan önce birleşmelidir.
 **Paket F2-P4g** · ARY · Basit · Ret 0 · Açılır listede duran fare (ARY-11): F2-11k
 
 - [x] **F2-11k** · ARY · PR #87 · Açılır liste (F2-10) bir seçeneği yalnızca fare hareket edince vurgular; klavyeyle açılan listenin üstünde duran fare vurguyu ve değeri değiştirmez (PR #85'teki "⋯" menüleriyle aynı kural). Kullanıcı programı ajanının paketleriyle paralel yürür. — *Bitti:* Testte klavyeyle açılan listenin üstünde duran fareyle Enter'a basınca değer değişmiyor; fare hareket edince ve tıklayınca seçim eskisi gibi çalışıyor.
+
+**Paket F2-P4h** · ARY · Basit · Ret 0 · Kalan proje kartı ekranlarının görsel parçaları: F2-11l
+
+- [ ] **F2-11l** · ARY · PR — · Etkin Madde, Tedarik, Görevler, Milestone, Dokümanlar ve Geçmiş A4 çizimleri bugünkü ortak bileşenlerle karşılaştırılır. Çizimde olup bileşenlerde olmayan ve programın ekranı kurmak için ihtiyaç duyacağı görsel parçalar eklenir (ör. dosya seçme alanı, dosya türü rozeti, "Dosya bulunamadı" ve geçmiş türü etiketleri, gün ya da grup başlıklı tablo, faz şeridi). Var olan parça yeniden yazılmaz; çizimde olmayan özellik eklenmez; veri ve hesap içermez. Kullanıcı programı ajanının paketleriyle paralel yürür. — *Bitti:* PR'da ekran–parça tablosu var (var / eklendi); eklenen her parçanın testi geçiyor; görünümler A4 çizimine uyuyor.
 
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 
@@ -258,10 +262,42 @@ Tasarım: TASARIM.md "Projeler tablosunda düzenleme (22.12.2026, MIM-60)" (BT-0
 - [ ] **F2-41** · KP · PR — · Milestone sekmesi (A4): 5 faz şeridi ve 16 adım; ✔ ve tarih, bekleyen adımda planlanan tarih, gecikmeli planlanan tarih kırmızı, U.Y. adımlar; her adımda bağlı görev numaraları. Eşleştirilmemiş adım varsa sekmenin üstünde "N adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar" yazar; adım paydada kalır (BT-027, BT-028). Hesaplar F2-19'dan. — *Bitti:* Testte örnek projede adım durumları ve PM yüzdesi F2-19 sonucuyla aynı; eşleştirilmemiş adımda üst yazı görünüyor; kırmızı tarih yanında sarı yok (G2).
 - [ ] **F2-41b** · KP · PR — · Sürükle-bırak (BT-021): Görevler, Tedarik, Etkin Madde lot satırları ve Bilgiler tablolarında satır sırası, Bilgiler sekmesinde bölüm ve alan sırası sürüklenerek değiştirilir ve kaydedilir. Görev numaraları sıra değişince değişmez. Projeler tablosunda sürükleme yoktur. — *Bitti:* Testte satır, bölüm ve alan sırası sürüklemeyle değişiyor ve yeniden açılışta korunuyor; görev numaraları aynı kalıyor.
 
-**Paket F2-P15** · KP · Basit · Ret 0 · Dokümanlar ve Geçmiş (plan içi kapı): F2-42, F2-43
+**Paket F2-P15** · KP · Kritik · Ret 0 · Geçmiş kaydının içeriği ve doküman verisi (BT-037): F2-43a, F2-42
 
-- [ ] **F2-42** · KP · PR — · Dokümanlar sekmesi (görünüm: Baş tasarımcının çizeceği ekran): doküman projenin `dokumanlar\` klasörüne kopyalanır ya da ağdaki bir dosyaya bağlantı olarak eklenir; liste ve açma. Kopyalanan dosyanın üzerine yazılmaz; aynı ad varsa yeni ad verilir. — *Bitti:* Testte kopyalanan ve bağlantı olarak eklenen doküman listede görünüyor; aynı adlı ikinci kopya ilkini ezmiyor.
-- [ ] **F2-43** · KP · PR — · Geçmiş sekmesi (görünüm: Baş tasarımcının çizeceği ekran): projenin değişiklik geçmişi (tarih, alan, önceki değer, yeni değer), salt okunur; kişi ya da bilgisayar kimliği yok (S5). — *Bitti:* Testte üç değişiklik geçmişte tarih sırasıyla görünüyor.
+Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.12.2026 12:39).
+
+- [ ] **F2-43a** · KP · PR — · Geçmiş kaydının içeriği: Her geçmiş girişi, Geçmiş sekmesinin göstereceği bilgiyi taşır: tarih ve saat, sekme ve bölüm, alanın görünen adı, türü (değişti, eklendi, silindi, çakışma çözüldü), önceki ve yeni değer. Önce bugün hangilerinin tutulduğu kontrol edilir; yalnızca eksik olan eklenir, eksik yoksa yalnızca testleri yazılır (sonuç PR'da). Kişi ya da bilgisayar bilgisi yazılmaz (S5). — *Bitti:* Testte tablodaki her durum geçmişte beklenen bilgiyle tam bir kez duruyor; eski biçimdeki giriş hatasız okunuyor.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Alan değişti | Sekme, bölüm, alan adı, önceki ve yeni değer |
+  | Satır, alan, bölüm, görev ya da doküman eklendi | "Eklendi"; yeni değer dolu alanların kısa özeti, önceki değer boş |
+  | Aynıları silindi ya da listeden kaldırıldı | "Silindi"; önceki değer dolu alanların kısa özeti, yeni değer boş |
+  | Çakışma sorusu yanıtlandı | "Çakışma çözüldü"; önceki değer seçilmeyen, yeni değer seçilen |
+  | Yalnızca sıra değişti | Tek giriş ("Sıra değişti"); her satır için ayrı giriş yazılmaz |
+  | Alan sonradan yeniden adlandırıldı ya da silindi | Eski giriş, değişikliğin yapıldığı andaki adla görünür |
+  | Eski biçimde yazılmış giriş | Okunur; eksik bilgi boş kalır, etiketsiz gösterilir |
+
+- [ ] **F2-42** · KP · PR — · Doküman verisi ve dosya işlemleri: Projenin doküman listesi ayrı bir bölümde tutulur (ad, saklama türü, dosya yolu, görev kimliği, eklenme tarihi, açıklama) ve listeler gibi birleşir (Kayıt kuralları 6. madde). İşlevler: projeye kopyala, ağdaki dosyaya bağla, dosya var mı kontrolü, varsayılan programla aç, bağlantıyı değiştir, listeden kaldır. — *Bitti:* Testte tablodaki her durum beklenen sonucu veriyor. Harfli sürücünün ağ adresine çevrilmesi Windows'ta denenmediyse PR'a "doğrulanmadı" yazılır.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Aynı adda dosya zaten var | Yeni kopya "Ad (2).uzantı" olur; var olan dosya değişmez |
+  | İki bilgisayar aynı adlı dosyayı aynı anda kopyalıyor | Dosya "yalnızca yoksa oluştur" biçiminde açılır; ikisi de durur, biri numara alır |
+  | Kopyalama yarıda kesildi, ağ koptu ya da dosya türü kabul edilmedi | Yarım dosya silinmeye çalışılır, kayıt listeye girmez, uyarı döner |
+  | Kopyalama bitti | Kayıt ancak kopyanın boyutu kaynakla aynıysa listeye girer |
+  | Bakım açık ya da ağ yok | Ekleme yapılamaz, uyarı döner; liste okunur |
+  | Bilgisayardaki dosyaya bağlantı isteniyor | Kabul edilmez; yalnızca kopyalama |
+  | Harfli ağ sürücüsündeki dosyaya bağlantı | Tam ağ adresi saklanır; adres bulunamazsa bağlantı kurulmaz |
+  | Listeden kaldırıldı | Yalnızca kayıt çıkar; kopya da bağlantıdaki dosya da silinmez |
+  | Dokümanın görevi silindi | Doküman "Proje geneli" görünür; görev geri gelirse bağı da geri gelir |
+  | Dosya yerinde yok | "Bulunamadı"; ağa ulaşılamıyorsa bu sonuç verilmez |
+
+**Paket F2-P15a** · KP · Basit · Ret 0 · Dokümanlar ve Geçmiş ekranları (BT-037): F2-42a, F2-42b, F2-43
+
+- [ ] **F2-42a** · KP · PR — · Dokümanlar sekmesi (TASARIM.md aynı bölüm, Dokümanlar 1–7): liste (en yeni üstte; Görev ve Açıklama tabloda düzenlenir; ada tıklayınca açılır), "Doküman ekle" penceresi (Dosya zorunlu, Saklama, Görev, Açıklama), "⋯" menüsü (Aç, Bağlantıyı değiştir, Listeden kaldır), "Dosya bulunamadı" etiketi, boş hal. Dosyalar sekme açılınca arkada bir kez kontrol edilir; ekran beklemez. — *Bitti:* Testte kopya ve bağlantı olarak eklenen doküman listede; listeden kaldırma onay istiyor; bulunamayan dosya etiketli, ağ yokken etiket yok; dosyasız kayıt eklenemiyor.
+- [ ] **F2-42b** · KP · PR — · Görev dokümanı (aynı bölüm, Dokümanlar 8): görev ayrıntısının altında o görevin dokümanları ve "+ Doküman ekle"; pencere görev seçili açılır. Kayıt tektir. Görev silme onayı, dokümanların silinmeyip "Proje geneli" olacağını yazar. — *Bitti:* Testte görevden eklenen doküman Dokümanlar sekmesinde de görünüyor ve tek kayıt; görev silinince doküman "Proje geneli" oluyor.
+- [ ] **F2-43** · KP · PR — · Geçmiş sekmesi (aynı bölüm, Geçmiş 1–7): gün başlıkları altında en yeni üstte; Saat, Yer, Alan, Önceki değer, Yeni değer; Eklendi, Silindi ve Çakışma çözüldü etiketleri; uzun metinde "Tamamını göster"; arama ve sekme filtresi; yıl yıl yükleme; iki boş hal. Salt okunur, metin kopyalanabilir. — *Bitti:* Testte farklı günlerdeki değişiklikler doğru başlık ve sırayla; dört tür doğru görünüyor; arama ve filtre süzüyor; eski yıl düğmeyle ekleniyor; kişi ya da bilgisayar bilgisi yok.
 
 **Paket F2-P16** · KP · Basit · Ret 0 · Sürüm hazırlığı: F2-44
 

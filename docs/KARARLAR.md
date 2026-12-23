@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 12:42 (Mimar, BT-037 üzerine)
+
+- F2-P15 iki pakete bölündü: F2-P15 (Kritik; F2-43a geçmiş kaydının içeriği, F2-42 doküman verisi ve dosya işlemleri, kural tablolarıyla) ve F2-P15a (Basit; F2-42a Dokümanlar sekmesi, F2-42b görev dokümanı, F2-43 Geçmiş sekmesi). İçerik Barbaros'un 12:39'da onayladığı tasarımdan alındı.
+- Yeni paket F2-P4h (ARY, Basit; F2-11l): kalan proje kartı ekranlarının eksik görsel parçaları önceden hazırlanır. Sebep: F2-P10'da eksik bileşenler ekran adımlarını durdurmuştu (KP-99). Onu birleştiren Denetleme ajanı sıradaki paketi vermez.
+- Mimar'ın eklediği teknik kurallar: geçmişte yalnızca sıra değişince tek giriş; kopya, boyutu kaynakla aynıysa listeye girer; görevi silinen doküman "Proje geneli" görünür, görev geri gelirse bağ da geri gelir.
+
 ## 23.12.2026 12:39 (Baş tasarımcı, Barbaros'un onayıyla; MIM-72)
 
 - Proje kartının Dokümanlar ve Geçmiş sekmeleri tasarlandı ve onaylandı. Ayrıntı: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri".
