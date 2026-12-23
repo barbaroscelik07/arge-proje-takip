@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Alan, BelgeEtiketleri, BosHal, Dugme, EtkinMaddeKarti, IslemMenusu, MenseiKarti, OnayPenceresi, RENKLER, SekmeSatiri, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
 import type { KartEtkinMadde, KartGorunumu, KartMensei } from '../../kopru'
 import { AdPenceresi } from './AdPenceresi'
 import { BagPenceresi, MenseiEklePenceresi } from './EtkinMaddePencereleri'
+import { GosterilecekSatir, YER_OZELLIGI } from './gosterilecekYer'
 import { KartTablosu, useYeniSatir, type KartIslemiYap } from './KartTablosu'
 import { metin } from './projelerListesi'
 import { miktarYaz, siparisSutunu } from './siparisSutunlari'
@@ -50,6 +51,10 @@ interface MenseiOzellikleri {
 function Mensei({ em, m, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere }: MenseiOzellikleri) {
   const yeni = useYeniSatir()
   const [genis, setGenis] = useState(true)
+  const gosterilecek = useContext(GosterilecekSatir)
+  useEffect(() => {
+    if (m.satirlar.some((s) => s.kimlik === gosterilecek)) setGenis(true) // F2-41c: satır kapalı kartta kalmasın
+  }, [gosterilecek])
   const yer = { etkinMadde: em, mensei: m.kimlik }
   const alanYaz = (alan: 'uretici' | 'ulke') => (duzenlemeAcik ? (deger: string) => void yap({ tur: 'menseiAlani', ...yer, alan, deger: deger || null }) : undefined)
   const islem = (i: KartMenuIslemi): void => (i === 'sil' ? setPencere({ tur: 'menseiSil', em, mensei: m.kimlik }) : void yap({ tur: 'menseiTasi', ...yer, yon: YON[i] }))
@@ -150,7 +155,9 @@ function EtkinMadde({ em, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere }
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span style={{ fontSize: YAZI_BOYUTU.yardimci, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil }}>Menşeiler ve lotlar</span>
           {em.menseiler.map((m, i) => (
-            <Mensei key={m.kimlik} em={em.kimlik} m={m} veri={veri} kapaliIslemler={tasinamaz(i, em.menseiler.length)} yap={yap} duzenlemeAcik={duzenlemeAcik} setPencere={setPencere} />
+            <div key={m.kimlik} {...{ [YER_OZELLIGI]: m.kimlik }}>
+              <Mensei em={em.kimlik} m={m} veri={veri} kapaliIslemler={tasinamaz(i, em.menseiler.length)} yap={yap} duzenlemeAcik={duzenlemeAcik} setPencere={setPencere} />
+            </div>
           ))}
         </div>
       )}
@@ -182,7 +189,9 @@ export function EtkinMaddeSekmesi({ veri, degistir }: { veri: Veri; degistir?: K
       </SekmeSatiri>
       {veri.etkinMaddeler.length === 0 && <BosHal baslik="Henüz etkin madde yok." />}
       {veri.etkinMaddeler.map((x, i) => (
-        <EtkinMadde key={x.kimlik} em={x} veri={veri} kapaliIslemler={tasinamaz(i, veri.etkinMaddeler.length)} yap={yap} duzenlemeAcik={acik} setPencere={setPencere} />
+        <div key={x.kimlik} {...{ [YER_OZELLIGI]: x.kimlik }} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <EtkinMadde em={x} veri={veri} kapaliIslemler={tasinamaz(i, veri.etkinMaddeler.length)} yap={yap} duzenlemeAcik={acik} setPencere={setPencere} />
+        </div>
       ))}
       <UyariSeridi tur="bilgi">
         Etkin madde siparişleri ve lotları yalnızca bu sekmede girilir; sipariş verilince satır açılır, malzeme gelince aynı satıra lot, geliş tarihi ve PSD yazılır. Tarihlerin ve durumun kuralları Tedarik sekmesindekiyle aynıdır. DMF / CEP etiketleri Bilgiler › DMF / CEP tablosundan gelir.

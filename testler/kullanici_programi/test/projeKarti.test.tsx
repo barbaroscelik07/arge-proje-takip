@@ -56,6 +56,7 @@ beforeEach(() => {
     projeKarti,
     projeAcildi,
     cakismalar,
+    gecmis: async () => ({ yil: 2026, eskiYil: null, satirlar: [] }),
     bilgiDegistir: async (istek) => bilgiDegistir({ degisiklik } as unknown as OtomatikKayit, istek)
   }
 })
@@ -105,16 +106,16 @@ describe('proje kartı (F2-33)', () => {
     expect(bolge('PM ilerleme')).toBe('PM ilerleme—Milestone tanımı okunamadı')
   })
 
-  it('Bitti: yedi sekme arasında geçiliyor; henüz yapılmamış sekme boş durum gösteriyor', async () => {
+  it('Bitti: yedi sekme arasında geçiliyor', async () => {
     await kartiAc()
     const sekmeler = within(screen.getByRole('tablist', { name: 'Proje bölümleri' })).getAllByRole('tab')
     expect(sekmeler.map((s) => s.textContent)).toEqual(['Bilgiler', 'Etkin Madde', 'Görevler', 'Milestone', 'Tedarik', 'Dokümanlar', 'Geçmiş'])
     for (const s of sekmeler) {
       fireEvent.click(s)
+      await bekle()
       expect(screen.getByRole('tab', { selected: true })).toBe(s)
       expect(screen.getByRole('tabpanel', { name: s.textContent! })).toBeTruthy()
     }
-    expect(screen.getByRole('tabpanel').textContent).toBe('Bu sekme henüz hazır değil.')
   })
 
   it('"Projeler" bağlantısı ve menü listeye döndürüyor; arama ve seçim korunuyor; kart açıkken tablo gizli', async () => {
@@ -383,6 +384,44 @@ describe('alan işlemleri (F2-35a)', () => {
       fireEvent.change(kutu, { target: { value: 'A' } })
       expect(dugme('Ekle').disabled).toBe(false)
     }
+  })
+
+  it('F2-35b Bitti: "Seçenekleri / Birimleri düzenle" kutusu dolu açılıyor; değişiklik kaydediliyor, alandaki değer duruyor; son seçenek çıkarılamıyor', async () => {
+    await kartiAc()
+    await ekle('Basınç', 'Sayı + birim', 'N\nkp')
+    fireEvent.click(screen.getByRole('button', { name: /^Basınç / }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Basınç' }), { target: { value: '80' } })
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Basınç' }), { key: 'Enter' })
+    await bekle()
+    await sec('Basınç', 'Birimleri düzenle')
+    expect(within(pencere()).getByRole('heading').textContent).toBe('Birimleri düzenle')
+    const kutu = (): HTMLTextAreaElement => within(pencere()).getByRole('textbox', { name: 'Birimler (her satıra bir tane, en az bir)' })
+    expect(kutu().value).toBe('N\nkp')
+    fireEvent.change(kutu(), { target: { value: ' \n' } })
+    expect(dugme('Kaydet').disabled).toBe(true)
+    fireEvent.change(kutu(), { target: { value: 'kN\n\nkp\n' } })
+    await bas('Kaydet')
+    expect(screen.getByRole('button', { name: /^Basınç / }).textContent).toBe('80 N')
+    await sec('Basınç', 'Birimleri düzenle')
+    expect(kutu().value).toBe('kN\nkp')
+    await bas('Vazgeç')
+    fireEvent.click(screen.getByRole('button', { name: /^Basınç / }))
+    expect([...(screen.getByRole('combobox', { name: 'Basınç: birim' }) as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['N', 'kN', 'kp'])
+    expect(degisiklik).toHaveBeenCalledTimes(3)
+    expect(screen.queryByText(/yazılamadı/)).toBeNull()
+  })
+
+  it('F2-35b Bitti: seçenek düzenleme yalnızca kullanıcının eklediği liste, çoklu seçim ve sayı + birim alanlarında var', async () => {
+    await kartiAc()
+    await ekle('l', 'Açılır liste', 'Bir')
+    await ekle('c', 'Çoklu seçim', 'Bir')
+    await ekle('k', 'Kısa metin')
+    const duzenle = (alan: string): (string | null)[] => {
+      const m = menu(alan).map((x) => x.textContent).filter((x) => x!.includes('düzenle'))
+      fireEvent.click(screen.getByRole('button', { name: `${alan}: alan işlemleri` }))
+      return m
+    }
+    expect(['l', 'c', 'k', 'Durum', 'Proje türü', 'Üretim yöntemi'].map(duzenle)).toEqual([['Seçenekleri düzenle'], ['Seçenekleri düzenle'], [], [], [], []])
   })
 
   it('Bitti: korunan alanda "Yeniden adlandır" ve "Sil" soluk, taşınabiliyor; şablonun öteki alanı adlandırılıyor', async () => {

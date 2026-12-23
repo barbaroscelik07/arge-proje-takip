@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode, type MutableRefObject } from 'react'
+import { useState, type ReactNode, type MutableRefObject } from 'react'
 import { OnayPenceresi } from '@arge/arayuz'
 import type { HucreSonucu } from '../../kopru'
 import { CakismaSorulari } from './CakismaSorulari'
 import { geriAlmaDegisiklikleri, hucreleriCikar, type GeriAlinabilir } from './geriAlma'
 import type { ProjeSatiri } from './projelerListesi'
 import { sutunAdlari, type ProjeDegisikligi } from './tabloAlanlari'
+import { useCtrlZ } from './useCtrlZ'
 import { YazilmayanHucreler, yazilmayanlar, type YazilmayanHucre } from './YazilmayanHucreler'
 
 // F2-P11: Projeler tablosundaki işlemler (hücre düzenleme, yapıştırma, toplu değiştirme, geri alma). Bir işlem birden
@@ -68,19 +69,7 @@ export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAci
       gecmis.current = gecmis.current.slice(0, -1)
     }
   }
-  const tus = useRef<(olay: KeyboardEvent) => void>(() => undefined)
-  tus.current = (olay) => {
-    if (!olay.ctrlKey || olay.shiftKey || olay.altKey || olay.key.toLowerCase() !== 'z' || olay.repeat || !duzenlemeAcik) return
-    // Giriş kutusunda Ctrl+Z yazılanı geri alır; açık pencere önce kapatılır.
-    if ((olay.target instanceof Element && olay.target.closest('input, textarea, select') !== null) || document.querySelector('dialog[open]') !== null) return
-    olay.preventDefault()
-    geriAl()
-  }
-  useEffect(() => {
-    const dinle = (olay: KeyboardEvent): void => tus.current(olay)
-    document.addEventListener('keydown', dinle)
-    return () => document.removeEventListener('keydown', dinle)
-  }, [])
+  useCtrlZ(duzenlemeAcik, geriAl)
 
   return {
     baslat,

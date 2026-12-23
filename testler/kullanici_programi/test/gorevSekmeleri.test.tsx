@@ -26,7 +26,7 @@ const gorevler = (degerler: Record<number, Partial<ProjeGorevi>> = {}): ProjeGor
   return v
 }
 const goster = (degerler?: Record<number, Partial<ProjeGorevi>>, acik = true) =>
-  render(<Sahne ilk={dosyalar({ gorevler: gorevler(degerler) })} acik={acik}>{(g, degistir) => <GorevlerSekmesi veri={g.gorevler} degistir={degistir} />}</Sahne>)
+  render(<Sahne ilk={dosyalar({ gorevler: gorevler(degerler) })} acik={acik}>{(g, degistir) => <GorevlerSekmesi proje="P-0001" veri={g.gorevler} dokumanlar={g.dokumanlar} degistir={degistir} />}</Sahne>)
 const GRUP7 = '7 · BE/BY ve klinik çalışmalar'
 const grupDugmesi = (ad: string): HTMLElement => within(screen.getByRole('region', { name: ad })).getAllByRole('button')[0]
 const ac = (ad: string): Promise<void> => bas(grupDugmesi(ad))

@@ -51,7 +51,7 @@ async function ogeSurukle(tutamac: Element, hedef: number): Promise<void> {
 describe('sürükle-bırak (F2-41b)', () => {
   it('Bitti: görev kendi grubunda taşınıyor, numaralar aynı', async () => {
     const ad = '7 · BE/BY ve klinik çalışmalar'
-    goster((g, degistir) => <GorevlerSekmesi veri={g.gorevler} degistir={degistir} />)
+    goster((g, degistir) => <GorevlerSekmesi proje="P-0001" veri={g.gorevler} dokumanlar={g.dokumanlar} degistir={degistir} />)
     await bas(within(screen.getByRole('region', { name: ad })).getAllByRole('button')[0])
     await satirSurukle(ad, 0, 3, true)
     await satirSurukle(ad, 4, 0, false)

@@ -175,7 +175,11 @@ export async function gecmiseYaz(klasor: string, girisler: GecmisGirisi[], ayar:
 
 // Bir bölümün geçmiş girişlerini okur (çakışan dalların girişleri de dahil: esas ve bütün dal uçlarının birleşimi).
 export async function gecmisiOku(klasor: string, yil: number): Promise<GecmisGirisi[]> {
-  const s = await bolumuOku(klasor, `gecmis_${yil}`)
+  return bolumunGirisleri(await bolumuOku(klasor, `gecmis_${yil}`))
+}
+
+// Aynısı, okunmuş bölümden (ör. yerel kopya üzerinden okunan bölüm; F2-43).
+export function bolumunGirisleri(s: BolumOkumaSonucu): GecmisGirisi[] {
   const c = cakismalariBul(s)
   return gecmisBirlesimi(...[c.bagli[0], ...c.dalUclari].filter((x) => x !== undefined).map((ad) => girisleriAl(s.kayitlar.get(ad))))
 }

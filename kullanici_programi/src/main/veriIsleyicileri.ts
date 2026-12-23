@@ -38,13 +38,15 @@ import {
 import { hucreDuzenleyici } from './hucreDuzenleme'
 import { filtreSecenekleri, projeAyrintisiniGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
 import { bilgiDegistir, sonTanim, projeKartiniGetir } from './projeKartiVerisi'
+import { gecmisiGetir } from './gecmisVerisi'
+import { kartiGeriAl } from './kartGeriAlma'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
 import { dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
 import { OtomatikKayit } from './otomatikKayit'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
-import { hicbiriYazilmadi, KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type DokumanAcSonucu, type DokumanDosyasi, type DokumanHazirlamaIstegi, type DokumanHazirlamaSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
+import { hicbiriYazilmadi, KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type DokumanAcSonucu, type DokumanDosyasi, type DokumanHazirlamaIstegi, type DokumanHazirlamaSonucu, type GeriAlmaSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
 
 // F2-21: Köprünün ana süreçteki karşılıkları. Veri katmanının okuma, kayıt, yeni proje ve özet işlevleri burada, ana
 // süreçte çalışır; arayüz yalnızca sonuçları alır. Arayüzden gelen proje kimliği ve bölüm adı denetlenir (yol
@@ -641,6 +643,8 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     projeAyrintisi: (kimlik: string) => projeAyrintisiniGetir(o, kimlik, oto), // F2-27
     projeKarti: (kimlik: string) => projeKartiniGetir(o, kimlik, oto, (p) => izleyici?.projeOkundu(p)), // F2-33
     bilgiDegistir: async (istek: BilgiIstegi): Promise<BilgiSonucu> => bilgiDegistir(oto, istek, o.simdi?.(), sonTanim(o)), // F2-34
+    kartiGeriAl: (istek: Pick<BilgiIstegi, 'kimlik' | 'dosyalar'>): Promise<GeriAlmaSonucu> => kartiGeriAl(o, oto, istek, o.simdi?.(), sonTanim(o)), // F2-41c
+    gecmis: (kimlik: string, yil?: number) => gecmisiGetir(o, kimlik, yil), // F2-43
     // F2-42
     ...(sistem === undefined
       ? {}
@@ -689,6 +693,8 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     projeAyrintisi: async () => ({ hata: 'BAGLANTI_YOK' }),
     projeKarti: async () => ({ hata: 'BAGLANTI_YOK' }),
     bilgiDegistir: async (): Promise<BilgiSonucu> => ({ durum: 'yazılmadı', hata: 'BAGLANTI_YOK' }),
+    kartiGeriAl: async (): Promise<GeriAlmaSonucu> => ({ durum: 'yazılmadı', hata: 'BAGLANTI_YOK' }),
+    gecmis: async () => ({ hata: 'BAGLANTI_YOK' }),
     dosyaSec: async () => null,
     dokumanHazirla: async (): Promise<DokumanHazirlamaSonucu> => ({ durum: 'ağ yok', hata: 'BAGLANTI_YOK' }),
     dokumanVazgec: async () => undefined,

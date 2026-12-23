@@ -16,6 +16,7 @@ export type BilgiIslemi =
   // secenekler: liste ve çoklu seçimin seçenekleri, sayı + birim'in birimleri (en az bir); öteki türlerde verilmez.
   | { tur: 'alanEkle'; bolum: string; ad: string; alanTuru: EklenenAlanTuru; secenekler?: string[] }
   | { tur: 'alanAdi'; bolum: string; alan: string; ad: string }
+  | { tur: 'alanSecenekleri'; bolum: string; alan: string; secenekler: string[] } // F2-35b: kullanıcının eklediği alanın seçenekleri ya da birimleri
   | { tur: 'alanTasi'; bolum: string; alan: string; yon: TasimaYonu }
   | { tur: 'alanSil'; bolum: string; alan: string }
 // eklenen: eklenen bölümün ya da alanın kimliği.
@@ -139,6 +140,16 @@ function alanIslemi(dosyalar: Record<string, unknown>, bolum: BilgiBolumuGorunum
     b.alanSirasi = sira
     return sonuc
   }
+  if (islem.tur === 'alanSecenekleri') {
+    // F2-35b: Yalnızca liste değişir; alandaki değer listede kalmasa da olduğu gibi durur.
+    const alan = b.alanlar[islem.alan]
+    const listeAdi = SECENEKLI[alan.tur as EklenenAlanTuru]
+    if (alan.sablondan || listeAdi === undefined) return { hata: 'SECENEKSIZ_ALAN' }
+    const liste = secenekListesi(islem.secenekler)
+    if (liste.length === 0) return { hata: 'SECENEK_YOK' }
+    alan[listeAdi] = liste
+    return sonuc
+  }
   if (korunanMi(bolum.kimlik, islem.alan)) return { hata: 'KORUNAN' }
   if (islem.tur === 'alanAdi') {
     const ad = adOku(islem.ad)
@@ -196,12 +207,21 @@ function bolumIslemi(dosyalar: Record<string, unknown>, bolumler: BilgiBolumuGor
     }
     case 'alanEkle':
     case 'alanAdi':
+    case 'alanSecenekleri':
     case 'alanTasi':
     case 'alanSil':
       return alanIslemi(dosyalar, bolum, islem)
     default:
       return { hata: 'BILINMEYEN_ISLEM' }
   }
+}
+
+// F2-35b: Listeden çıkarılmış olsa da alandaki değerin seçenekleri ve birimi kullanılmaya devam edebilir (ör. aynı birimle
+// yeni sayı).
+function eskiSecenekleriyle(alan: ProjeBilgiAlani): ProjeBilgiAlani {
+  const metinler = (v: unknown): string[] => (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === 'string')
+  const birim = (alan.deger as { birim?: unknown } | null)?.birim
+  return { ...alan, secenekler: alan.secenekler && [...alan.secenekler, ...metinler(alan.deger)], birimler: alan.birimler && [...alan.birimler, ...metinler(birim)] }
 }
 
 // dosyalar: Bilgiler dosyasının adı → verisi (BILGI_DOSYALARI).
@@ -212,7 +232,7 @@ export function bilgiIslemiUygula(dosyalar: Record<string, unknown>, islem: Bilg
   if (bolum === undefined) return { hata: 'BOLUM_YOK' }
   const alan = bolum.alanlar.find((a) => a.kimlik === islem.alan)
   if (alan === undefined) return { hata: 'ALAN_YOK' }
-  if (!bilgiDegeriGecerli(alan, islem.deger)) return { hata: 'GECERSIZ_DEGER' }
+  if (!bilgiDegeriGecerli(eskiSecenekleriyle(alan), islem.deger)) return { hata: 'GECERSIZ_DEGER' }
   const veri = dosyalar[bolum.dosya] as BilgiDosyasiVerisi
   // Proje türü eski projede dosyada yoktur; ilk değerle oluşturulur (F2-12a).
   const yeni = bolum.kimlik === 'genel' && alan.kimlik === 'proje_turu' ? projeTurunuDegistir(veri, null) : structuredClone(veri)
