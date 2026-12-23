@@ -194,7 +194,7 @@ Tasarım: TASARIM.md "Projeler tablosunda düzenleme (22.12.2026, MIM-60)" (BT-0
   | Aynı yere başkası yeni öğe eklemiş | İkisi de kalır; yeni öğe tutulan öğeden sonra gelir |
 
 
-**Paket F2-P11b** · KP · Kritik · Ret 0 · Yeni görev numarası ve özetin Milestone tanımı (DEN-97, DEN-99): F2-16d, F2-16f
+**Paket F2-P11b** · KP · Kritik · Ret 1 · Yeni görev numarası ve özetin Milestone tanımı (DEN-97, DEN-99): F2-16d, F2-16f
 
 - [d] **F2-16d** · KP · PR #84 · Yeni görevin numarası, projedeki en büyük görev numarasının bir fazlasıdır. Aynı anda eklenen iki görev aynı numarayı alırsa birleştirmede sonra eklenen (ekleme zamanına göre) bir sonraki boş numarayı alır; soru sorulmaz. Şablon görevlerinin (1–32) numaraları hiçbir durumda değişmez; Milestone bağlantıları etkilenmez. Satır çoğaltmayla (F2-41a) oluşan görev de bu kuralla numara alır. — *Bitti:* Testte iki yazar aynı anda görev ekleyince numaralar tekil; şablon görevlerinin numaraları ve Milestone bağlantıları değişmiyor.
 
