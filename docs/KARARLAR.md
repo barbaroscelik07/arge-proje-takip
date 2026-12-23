@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 09:46 (Kullanıcı programı ajanının karar önerisi, PR #84; Denetleme ekledi)
+
+- Özetin güncellik denetimi, program açıkken bakım bitince bir kez daha yapılır (F2-16f).
+- Eklenen kaydın zamanı, göründüğü en düşük revizyonlu kaydın tarihidir; bilgisayar saatlerinin farkından etkilenmez (F2-16a, F2-16d).
+
 ## 23.12.2026 09:37 (Barbaros; Mimar uyguladı)
 
 - İhmal sınırı: Olma ihtimali çok düşük olan, yani iki ya da daha fazla nadir durumun birlikte olmasını gerektiren sorunlar kabul edilir; paket ONAY alır, düzeltme adımı açılmaz, soru sorulmaz. Sebep: proje çok uzuyor. 22.12.2026 16:47'deki kural genişletildi ("milisaniye düzeyinde" ve "yalnızca testte zorlanarak" koşulları kalktı).
