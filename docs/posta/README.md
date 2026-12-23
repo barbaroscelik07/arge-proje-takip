@@ -23,6 +23,7 @@ Kutudaki mesaj, Barbaros'un sohbette verdiği onayın yerine geçmez. Onay gerek
 ## Denetleme ajanı
 
 - Her yeni PR için yeni bir sohbet açılır. Yeni sohbet önce en eski `PR<no>.md` dosyasını alır, hemen siler ve silmeyi gönderir; böylece aynı PR'ı iki sohbet almaz. `PR<no>.md` yoksa en eski `PR<no>-yeniden.md` dosyasını alır (eski sohbet silinmiş demektir).
+- Aldığın dosyadaki PR zaten birleşmiş ya da kapanmışsa dosyayı sil ve sıradakine geç. Hiç dosya yoksa Barbaros'a "Denetlenecek PR yok" yaz.
 - "devam" yazılan sohbet yalnızca kendi PR'ının `PR<no>-yeniden.md` dosyasını alır.
 
 Başlatma metni (her PR'da aynıdır):
