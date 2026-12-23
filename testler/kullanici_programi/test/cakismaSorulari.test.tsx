@@ -87,6 +87,7 @@ describe('çakışma soruları (F2-25)', () => {
     expect(degerYazisi(true)).toBe('Evet')
     expect(degerYazisi({ metin: 'Sipariş edildi', elle: false })).toBe('Sipariş edildi')
     expect(degerYazisi(['r1', 'r2'])).toBe('r1\nr2')
+    expect(degerYazisi({ metin: 'BE sürüyor', tarih: ZAMAN_E })).toBe('BE sürüyor\nSon güncelleme: 22.12.2026 09:05')
     expect(degerYazisi({ ad: 'X', miktar: { sayi: 2, birim: 'g' } })).toBe('ad: X\nmiktar: 2 g')
     const p = pencereYazilari({ ...soru(null), alanlar: [{ alan: 'satirSirasi', esasDeger: ['r1', 'r2'], dalDeger: ['r2', 'r1'], sizinTaraf: null, tur: 'sira' }] }, 0)
     expect(p).toEqual({ alan: 'tedarik · Satır sırası', sizinDegeriniz: 'r1\nr2', digerDeger: 'r2\nr1', etiketler: TARAFSIZ_ETIKETLER, kayitZamanlari: [ZAMAN_E, ZAMAN_D] })

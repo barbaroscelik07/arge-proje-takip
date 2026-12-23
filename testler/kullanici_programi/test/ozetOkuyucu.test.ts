@@ -145,6 +145,9 @@ describe('özetlerin okunması (F2-22)', () => {
     const esitle = vi.fn(async () => BOS_ESITLEME)
     const okuyucu = new OzetOkuyucu(ortam, { esitle, guncelOku: async () => ({ yenidenUretildi: false }) })
     expect(OZET_YENILEME_ARALIGI_MS).toBe(15_000)
+    // Sahte saat gerçek disk okumasını beklemez: yerel liste diskten okunursa yavaş bilgisayarda ilk yenileme bitmeden
+    // ikincisi başlar ve onunla birleşir. Bu testte yalnızca zamanlama denendiği için liste diskten okunmaz.
+    vi.spyOn(okuyucu, 'yereldenListe').mockResolvedValue([])
     okuyucu.baslat()
     await vi.advanceTimersByTimeAsync(0)
     expect(esitle).toHaveBeenCalledTimes(1) // açılıştaki yenileme

@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util'
 import type { BolumOkumaSonucu } from './bolumOkuma'
 import { VERI_SEMA_SURUMU, type Kayit } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
+import { aciklamaGecmisiBirlestir, aciklamaMi, type DurumAciklamasi } from './durumAciklamasi'
 import { ortakDayanak } from './ortakDayanak'
 import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 
@@ -28,6 +29,7 @@ import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 // (2) bir taraf sıralamayı değiştirdi, diğeri eklediyse ya da içerik değiştirdiyse ikisi birleşir;
 // (3) bir taraf sildi, diğeri yalnızca taşıdıysa silme geçerli olur (silinen satır geçmişte durur);
 // (4) bir taraf sildi, diğeri içeriği değiştirdiyse kaydın kendisi için "soru gerekiyor" döner (alan kuralı);
+//     F2-16e: kayıt tutulursa ortak dayanaktaki yerine döner (yerineKoy); silinirse listeden çıkar;
 // (5) iki taraf ortak kayıtları farklı sıraya dizdiyse "Satır sırası iki yerde değiştirildi" sorusu döner; iki sıra da
 //     bütün eklemeleri taşır;
 // (6) hiçbir kayıt kaybolmaz: seçimden sonra sıra listesi nesneyle eşitlenir (siraListeleriniDuzelt).
@@ -75,15 +77,34 @@ export const SIRA_SORUSU = 'Satır sırası iki yerde değiştirildi'
 // F2-16b: Bileşik değerler birleştirmede tek alandır (KARARLAR.md 22.12.2026 07:04): "sayı+birim" ({sayi, birim}) ve
 // sipariş durumu ({metin, elle}). İçlerine inilmez: yalnızca bir taraf değiştirdiyse o değer alınır, iki taraf farklı
 // değiştirdiyse "soru gerekiyor" döner; kimsenin girmediği bir karışım oluşmaz. Tanıma, nesnenin anahtarlarıyla yapılır.
+// F2-16c: Durum açıklaması kutusunun güncel hali ({metin, tarih}) de bileşik değerdir (KARARLAR.md 22.12.2026 08:16):
+// birinin metni ötekinin tarihiyle birleşmez. Kutuya özel iki kural daha vardır:
+// - İki taraf aynı metni yazdıysa soru yoktur, yeni olan tarih kalır.
+// - "Önceki açıklamalar" (gecmis) tek alan sayılmaz: iki tarafın listeleri birleşir (aciklamaGecmisiBirlestir). Seçimden
+//   sonra seçilmeyen açıklama da kutunun geçmişine eklenir (secileniYaz); hiçbir açıklama kaybolmaz.
 export const BILESIK_DEGERLER: readonly (readonly string[])[] = [
   ['birim', 'sayi'],
-  ['elle', 'metin']
+  ['elle', 'metin'],
+  ['metin', 'tarih']
 ]
 
 export function bilesikDeger(x: unknown): boolean {
   if (!duzNesne(x)) return false
   const anahtarlar = Object.keys(x).sort()
   return BILESIK_DEGERLER.some((b) => b.length === anahtarlar.length && b.every((k, i) => k === anahtarlar[i]))
+}
+
+// F2-16e: Kimlikleri listede ortak sıradaki yerlerine koyar: ortak sırada kendinden önce gelen ve listede duran en yakın
+// kimliğin hemen arkasına; öyle bir kimlik yoksa başa. Böylece aynı yere eklenmiş yeni kayıtlar arkada kalır. Listede
+// zaten olan ya da ortak sırada olmayan kimliğe dokunulmaz. Girdiyi değiştirmez.
+export function yerineKoy(ortakSira: readonly string[], liste: readonly string[], kimlikler: readonly string[]): string[] {
+  const sonuc = [...liste]
+  ortakSira.forEach((k, i) => {
+    if (!kimlikler.includes(k) || sonuc.includes(k)) return
+    const onceki = ortakSira.slice(0, i).reverse().find((x) => sonuc.includes(x))
+    sonuc.splice(onceki === undefined ? 0 : sonuc.indexOf(onceki) + 1, 0, k)
+  })
+  return sonuc
 }
 
 // F2-16a: Bir kaydın ekleme zamanı (aynı yere eklenenlerin sırası için). taraf: kaydı ekleyen taraf; listeYolu: sıra
@@ -133,12 +154,16 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
     const O = duzelt(osListe[0], oU)
     const E = duzelt(eListe, eU)
     const D = duzelt(dListe, dU)
-    const degisti = (n: Deger, k: string): boolean => osNesne !== null && !esit(nesne(n)[k], nesne(osNesne[0])[k])
-    // Ortak kayıtlar: iki tarafta da duranlar. Bir tarafın sildiği, diğerinin içeriğini değiştirdiği kayıt soru
-    // bekler (nesne birleştirmesinde); seçime kadar listede, değiştiren tarafın yerinde durur.
+    // Liste bir nesneyle eşleşmiyorsa (bolumSirasi) içerik başka dosyadadır, silinip silinmediği buradan bilinmez:
+    // listeden çıkan kimlik tutulur (F2-16e; okuma, olmayan bölümü atlar).
+    const degisti = (n: Deger, k: string): boolean => osNesne === null || !esit(nesne(n)[k], nesne(osNesne[0])[k])
+    // Ortak kayıtlar: iki tarafta da duranlar. Bir tarafın sildiği, diğerinin içeriğini değiştirdiği kayıt (askıda)
+    // soru bekler (nesne birleştirmesinde); listede ortak dayanaktaki yerinde durur (F2-16e). "Sil" seçilirse
+    // siraListeleriniDuzelt listeden çıkarır.
     const ortak = new Set(O.filter((k) => eU.has(k) && dU.has(k)))
-    const eEk = new Set(E.filter((k) => !oU.has(k) || (!dU.has(k) && degisti(eNesne, k))))
-    const dEk = new Set(D.filter((k) => (!oU.has(k) && !eEk.has(k)) || (oU.has(k) && !eU.has(k) && degisti(dNesne, k))))
+    const askida = O.filter((k) => (eU.has(k) && !dU.has(k) && degisti(eNesne, k)) || (dU.has(k) && !eU.has(k) && degisti(dNesne, k)))
+    const eEk = new Set(E.filter((k) => !oU.has(k)))
+    const dEk = new Set(D.filter((k) => !oU.has(k) && !eEk.has(k)))
     const Oo = O.filter((k) => ortak.has(k))
     const Eo = E.filter((k) => ortak.has(k))
     const Do = D.filter((k) => ortak.has(k))
@@ -168,7 +193,7 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
     }
     const kur = (sira: string[]): string[] => {
       const ekler = (capa: string): string[] => zamanaGore(eG.get(capa) ?? [], dG.get(capa) ?? [])
-      return [...ekler(''), ...sira.flatMap((k) => [k, ...ekler(k)])]
+      return yerineKoy(O, [...ekler(''), ...sira.flatMap((k) => [k, ...ekler(k)])], askida)
     }
     if (esit(Eo, Do)) return kur(Eo)
     if (esit(Eo, Oo)) return kur(Do)
@@ -176,6 +201,8 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
     cakismalar.push({ alan: yol.join('.'), yol, ortakDeger: O, esasDeger: kur(Eo), dalDeger: kur(Do), tur: 'sira', soru: SIRA_SORUSU })
     return kur(Eo)
   }
+
+  const aciklamaListesi = (x: Deger): x is DurumAciklamasi[] => Array.isArray(x) && x.every(aciklamaMi)
 
   function birlestir(os: Deger[], e: Deger, d: Deger, yol: string[]): Deger {
     if (esit(e, d)) return e
@@ -188,6 +215,7 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
       if (e === YOK) return d // alan yalnızca dalda var
       if (d === YOK) return e // alan yalnızca esasta var
     }
+    if (aciklamaMi(e) && aciklamaMi(d) && bilesikDeger(e) && bilesikDeger(d) && e.metin === d.metin) return e.tarih >= d.tarih ? e : d // F2-16c
     const ic = (x: Deger): x is Record<string, unknown> => duzNesne(x) && !bilesikDeger(x) // F2-16b: bileşik değerin içine inilmez
     if (ic(e) && ic(d) && (bilinen ? ic(o) : true)) {
       const anahtarlar = new Set([...Object.keys(e), ...Object.keys(d), ...os.flatMap((x) => (duzNesne(x) ? Object.keys(x) : []))])
@@ -207,6 +235,11 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
       const sonuclar = new Map<string, Deger>()
       for (const k of anahtarlar) {
         if (listeler.has(k)) continue
+        // F2-16c: açıklama kutusunun önceki halleri
+        if (k === 'gecmis' && Object.hasOwn(e, 'deger') && aciklamaListesi(al(k)(e)) && aciklamaListesi(al(k)(d))) {
+          sonuclar.set(k, aciklamaGecmisiBirlestir([al(k)(e) as DurumAciklamasi[], al(k)(d) as DurumAciklamasi[]]))
+          continue
+        }
         const f = nesneler.has(k) ? nesneAl(k) : al(k)
         const v = birlestir(os.map(f), f(e), f(d), [...yol, k])
         if (nesneler.has(k) && !Object.hasOwn(e, k) && !Object.hasOwn(d, k)) continue
@@ -308,6 +341,16 @@ function eklemeZamaniBul(sonuc: BolumOkumaSonucu, uclar: { esas: string; dal: st
   }
 }
 
+// F2-16c: Çakışan alana seçilen değeri yazar. Alan bir açıklama kutusunun güncel haliyse (yanında gecmis listesi varsa)
+// seçilmeyen açıklama kutunun geçmişine eklenir.
+function secileniYaz(veri: unknown, yol: string[], secilen: unknown, secilmeyen: unknown): unknown {
+  const sonuc = alanaYaz(veri, yol, secilen)
+  if (yol.at(-1) !== 'deger' || !(aciklamaMi(secilen) || aciklamaMi(secilmeyen))) return sonuc
+  const kutu = yol.slice(0, -1).reduce<unknown>((x, k) => (duzNesne(x) ? x[k] : undefined), sonuc)
+  if (!duzNesne(kutu) || !Array.isArray(kutu.gecmis) || !kutu.gecmis.every(aciklamaMi)) return sonuc
+  return alanaYaz(sonuc, [...yol.slice(0, -1), 'gecmis'], aciklamaGecmisiBirlestir([kutu.gecmis, aciklamaMi(secilmeyen) ? [secilmeyen] : []], secilen))
+}
+
 // F2-24 (DEN-110): Aynı programın eski bir kayda (ortak) dayanarak yaptığı değişikliği (yeni), o kaydın üzerine aynı
 // programın sonradan yazdığı ya da beklettiği kaydın (esas) üstüne uygular. Alan alan üç yönlü birleştirilir:
 // yeni'nin değiştirmediği alanlarda esas'taki değişiklik kalır; ikisi aynı alanı farklı değiştirdiyse yeni'nin değeri
@@ -315,7 +358,7 @@ function eklemeZamaniBul(sonuc: BolumOkumaSonucu, uclar: { esas: string; dal: st
 // kayıtlarla eşitlenir. Başka bir bilgisayarın kaydı için kullanılmaz (orada çakışma ve soru kuralları geçerlidir).
 export function ustuneBirlestir(ortak: unknown, esas: unknown, yeni: unknown): unknown {
   let { birlesik, cakismalar } = adaylarlaBirlestir([ortak], esas, yeni)
-  for (const c of cakismalar) birlesik = alanaYaz(birlesik, c.yol, c.dalDeger)
+  for (const c of cakismalar) birlesik = secileniYaz(birlesik, c.yol, c.dalDeger, c.esasDeger)
   return siraListeleriniDuzelt(birlesik)
 }
 
@@ -382,8 +425,9 @@ export function birlestirmeyiHazirla(sonuc: BolumOkumaSonucu, esasAd: string, da
     }
     for (const c of cakismalar) {
       const secim = secimler[c.alan]
-      birlesik = alanaYaz(birlesik, c.yol, secim === 'esas' ? c.esasDeger : c.dalDeger)
-      secilmeyenler.push({ alan: c.alan, ortakDeger: c.ortakDeger, deger: secim === 'esas' ? c.dalDeger : c.esasDeger })
+      const [secilen, secilmeyen] = secim === 'esas' ? [c.esasDeger, c.dalDeger] : [c.dalDeger, c.esasDeger]
+      birlesik = secileniYaz(birlesik, c.yol, secilen, secilmeyen)
+      secilmeyenler.push({ alan: c.alan, ortakDeger: c.ortakDeger, deger: secilmeyen })
     }
   }
 
