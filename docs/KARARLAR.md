@@ -5,7 +5,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 ## 23.12.2026 10:55 (Mimar teknik kararı; Barbaros'un isteği: GitHub hakkı daha tasarruflu kullanılsın)
 
 - F2-34a genişletildi: PR'da beş ayrı iş yerine tek Windows işi, yalnızca değişen klasörün testleri; Faz 0 testleri PR'dan çıkar; ağır kapanış taramaları PR'da hiç çalışmaz, ajanın ortamında ve Windows'ta yalnızca sürümden önce çalışır; çıktı silme işi haftalık olur. 10:47 kararındaki "ağır taramalar kayıt kodu değişince Actions'ta çalışır" ifadesinin yerine geçer.
-- Windows testi tamamen kaldırılmadı: 21–23 Aralık'ta kullanıcı programı testleri ajanın ortamında geçip Windows'ta kaldığı için PR'ı durduran çalışmalar oldu.
+- Windows testi tamamen kaldırılmadı: 21–23 Aralık'ta kullanıcı programı işi Windows'ta yedi kez kaldı (ikisi tip denetimi); ajanlar PR'dan önce testleri kendi ortamlarında çalıştırıyor, yani Windows çalışması ek hata yakalıyor (ajan ortamındaki sonuçlar ayrıca doğrulanmadı).
 
 ## 23.12.2026 10:47 (Barbaros; Mimar uyguladı)
 
