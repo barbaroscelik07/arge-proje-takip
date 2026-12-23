@@ -253,7 +253,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 - KP (F2-43): Geçmiş sekmesi `gecmisSatirlari(gecmisiOku(…))` çıktısını gösterir. Görünen adlar ve değerler değişiklik yapılırken girişin `gosterim` alanına yazılır; gösterimi boş olan giriş ekranda çıkmaz.
 - KP (F2-42a): Dokümanlar sekmesi `KartGorunumu.dokumanlar` listesini kullanır. Ekleme iki adımdır: `dokumanHazirla` "hazır" dönünce `dokumanEkle` işlemi `bilgiDegistir` ile verilir. `dokumanVazgec` isteğin başından yanıt dönene kadar geçerlidir.
-- Projenin onuncu bölümü `dokumanlar`. Bu bölümü olmayan (daha önce oluşturulmuş) projede doküman eklenemez; yayımlanmış sürüm olmadığı için dönüşüm yapılmadı.
+- Projenin onuncu bölümü `dokumanlar`. Bu bölümü olmayan (daha önce oluşturulmuş) projede doküman eklenemez; eski projeler için dönüşüm yazılmadı (denenmedi, koddan görüldü).
 - Geçmişte ve silme–değiştirme sorusunda doküman yalnızca adıyla yazılır (onaylı ekrandaki örnek gibi); öteki bilgileri geçmiş kaydının içinde durur.
 - Bağlantı kopup yanıt vermeyen kopyalama kapanışı en fazla 15 saniye bekletir; yarım dosya klasörde kalabilir, listeye girmez.
 - Doğrulanmadı: WebDAV'da "yalnızca yoksa oluştur", kopya boyutunun okunması ve büyük dosya kopyalama; harfli WebDAV sürücüsünün tam ağ adresine çevrilmesi (Windows'ta SMB ile denendi); dosyanın varsayılan programla açılması ve dosya seçme penceresi.
