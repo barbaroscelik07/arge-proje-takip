@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 19:17 (Mimar, düzeltme; karar Barbaros'ta)
+
+- 17:54'teki tarama eksikti: Başlangıç kişi listesindeki çalışan adları da repoda ve `v0.1.0` zip'inde herkese açıktır (DEN-141). Mimar bunu Barbaros'a bildirdi ve reponun hemen yeniden gizli yapılmasını önerdi. Faz 2'nin kodlaması bittiği için F2-46 denemesi sırasında test kotasına ihtiyaç yoktur.
+
 ## 23.12.2026 17:54 (Barbaros)
 
 - Repo geçici olarak herkese açıldı. Neden: Aylık Actions kotası dolmak üzereydi; herkese açık repoda standart makinelerdeki testler ücretsizdir. Barbaros şirket açısından izni olduğunu bildirdi. Açmadan önce güncel dosyalar ve geçmiş tarandı: gerçek proje verisi, Excel dosyası ve erişim anahtarı bulunmadı; şirkete ait tek bulgu sunucu adıdır.
