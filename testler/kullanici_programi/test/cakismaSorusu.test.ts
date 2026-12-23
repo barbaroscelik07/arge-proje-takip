@@ -79,6 +79,19 @@ describe('çakışma sorusu (F2-25; üç bilgisayar)', () => {
     expect(await veriIsleyicileri(A).cakismalar!('P-0001')).toEqual(sa)
   })
 
+  it('F2-25a: soru alanın görünen adını ve değerlerini taşıyor; bağlı ad öteki dosyadan okunuyor', async () => {
+    const referans = (await bolumuOku(klasor, 'referans')).esas!
+    const veri = structuredClone(referans.kayit.veri) as { bilgiBolumleri: Record<string, { tablolar: Record<string, { satirlar: unknown; satirSirasi: string[] }> }> }
+    Object.assign(veri.bilgiBolumleri.referans.tablolar.referans_urunler, { satirlar: { c0000001: { referans_urun: 'Ürün X' } }, satirSirasi: ['c0000001'] })
+    await izlenenKayit(A).kaydet({ kimlik: 'P-0001', bolum: 'referans', dayanak: referans.ad, veri })
+    const satir = (kategori: string, gelis: string): unknown => ({ satirSirasi: ['e0000001'], satirlar: { e0000001: { malzeme: 'eski ad', referans_urun: 'c0000001', kategori, gelis_tarihi: gelis } } })
+    esas = adi(await kaydet(A, esas, satir('referans_urun', '2026-12-01')))
+    await ikiYazar(satir('kolon', '2026-12-02'), satir('reaktif', '2026-12-03'))
+    const [s] = await cakismalariGetir(A, 'P-0001')
+    const sizin = s.alanlar[0].sizinTaraf!
+    expect(s.alanlar.map((x) => [x.gorunen.ad, x.gorunen[sizin]]).sort()).toEqual([['Tedarik · Ürün X · Geliş tarihi', '02.12.2026'], ['Tedarik · Ürün X · Kategori', 'Kolon']])
+  })
+
   it('Bitti: program yeniden açılınca dalı yazan bilgisayar kendi dalını hâlâ biliyor; yerel bilgi silinince tarafsız', async () => {
     const { xa } = await ikiYazar({ a: 'A-A', b: 'B0' }, { a: 'A-B', b: 'B0' })
     yenidenAcildi()

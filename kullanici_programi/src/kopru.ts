@@ -158,9 +158,10 @@ export type DegisiklikSonucu = { durum: 'alındı' } | { durum: 'geçersiz istek
 // sizinTaraf (alan başına; KARARLAR.md 22.12.2026 12:16): alanın iki değerinden yalnızca birini bu bilgisayar yazdıysa
 // o değerin tarafı; bilinmiyorsa null (tarafsız etiketler). Dalda bu bilgisayarın başka bir kaydı olması yetmez.
 export interface CakismaAlani {
-  alan: string // alanın yolu (ör. "sorumlu.ad")
+  alan: string // alanın yolu (ör. "sorumlu.ad"); ekranda gösterilmez
   esasDeger: unknown
   dalDeger: unknown
+  gorunen: { ad: string; esas: string; dal: string } // F2-25a: ekrandaki ad ve değer yazıları
   sizinTaraf: 'esas' | 'dal' | null
   tur?: 'sira' // iki satır sırası (Satır sırası iki yerde değiştirildi)
 }

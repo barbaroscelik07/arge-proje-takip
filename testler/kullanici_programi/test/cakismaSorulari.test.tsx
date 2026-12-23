@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArgeKopru, CakismaSorusu } from '../../../kullanici_programi/src/kopru'
 import { CakismaSorulari } from '../../../kullanici_programi/src/renderer/src/CakismaSorulari'
-import { degerYazisi, pencereYazilari, TARAFSIZ_ETIKETLER } from '../../../kullanici_programi/src/renderer/src/cakismaYazilari'
+import { pencereYazilari, TARAFSIZ_ETIKETLER } from '../../../kullanici_programi/src/renderer/src/cakismaYazilari'
 
 // F2-25: Çakışma sorularının pencerede alan alan sorulması (köprü taklit edilir).
 
@@ -17,8 +17,8 @@ const soru = (sizinTaraf: CakismaSorusu['alanlar'][number]['sizinTaraf']): Cakis
   dal: 'tedarik_r3_bbbbbbbb.dat',
   zamanlar: { esas: ZAMAN_E, dal: ZAMAN_D },
   alanlar: [
-    { alan: 'a', esasDeger: 'E-a', dalDeger: 'D-a', sizinTaraf },
-    { alan: 'b', esasDeger: { sayi: 15, birim: 'kg' }, dalDeger: null, sizinTaraf }
+    { alan: 'a', esasDeger: 'E-a', dalDeger: 'D-a', gorunen: { ad: 'Tedarik · Malzeme · Lot', esas: 'E-a', dal: 'D-a' }, sizinTaraf },
+    { alan: 'b', esasDeger: { sayi: 15, birim: 'kg' }, dalDeger: null, gorunen: { ad: 'Tedarik · Malzeme · Gelen miktar', esas: '15 kg', dal: '' }, sizinTaraf }
   ]
 })
 
@@ -82,15 +82,14 @@ describe('çakışma soruları (F2-25)', () => {
     await waitFor(() => expect(arge.cakismalar).toHaveBeenCalledTimes(2))
   })
 
-  it('değer yazıları ve pencere özellikleri', () => {
-    expect(degerYazisi(undefined)).toBe('')
-    expect(degerYazisi(true)).toBe('Evet')
-    expect(degerYazisi({ metin: 'Sipariş edildi', elle: false })).toBe('Sipariş edildi')
-    expect(degerYazisi(['r1', 'r2'])).toBe('r1\nr2')
-    expect(degerYazisi({ metin: 'BE sürüyor', tarih: ZAMAN_E })).toBe('BE sürüyor\nSon güncelleme: 22.12.2026 09:05')
-    expect(degerYazisi({ ad: 'X', miktar: { sayi: 2, birim: 'g' } })).toBe('ad: X\nmiktar: 2 g')
-    const p = pencereYazilari({ ...soru(null), alanlar: [{ alan: 'satirSirasi', esasDeger: ['r1', 'r2'], dalDeger: ['r2', 'r1'], sizinTaraf: null, tur: 'sira' }] }, 0)
-    expect(p).toEqual({ alan: 'tedarik · Satır sırası', sizinDegeriniz: 'r1\nr2', digerDeger: 'r2\nr1', etiketler: TARAFSIZ_ETIKETLER, kayitZamanlari: [ZAMAN_E, ZAMAN_D] })
+  it('F2-25a: pencerede alanın görünen adı; Projeler tablosunda projenin adıyla ve sütun adıyla', () => {
+    expect(pencereYazilari(soru('dal'), 0)).toMatchObject({ alan: 'Tedarik · Malzeme · Lot', sizinDegeriniz: 'D-a', digerDeger: 'E-a' })
+    expect(pencereYazilari({ ...soru(null), alanlar: [soru(null).alanlar[0]] }, 0)).toEqual({ alan: 'Tedarik · Malzeme · Lot', sizinDegeriniz: 'E-a', digerDeger: 'D-a', etiketler: TARAFSIZ_ETIKETLER, kayitZamanlari: [ZAMAN_E, ZAMAN_D] })
+    const durum = { alan: 'bilgiBolumleri.genel.alanlar.durum.deger', esasDeger: 'Beklemede', dalDeger: null, gorunen: { ad: 'Genel Proje Bilgileri · Durum', esas: 'Beklemede', dal: '' }, sizinTaraf: null }
+    const genel: CakismaSorusu = { ...soru(null), bolum: 'genel', alanlar: [durum] }
+    expect(pencereYazilari(genel, 0).alan).toBe('Genel Proje Bilgileri · Durum')
+    expect(pencereYazilari(genel, 0, 'Ürün X').alan).toBe('Ürün X · Durum')
+    expect(pencereYazilari({ ...genel, alanlar: [{ ...durum, alan: 'bilgiBolumleri.genel.alanlar.doz.deger', gorunen: { ...durum.gorunen, ad: 'Genel Proje Bilgileri · Doz' } }] }, 0, 'Ürün X').alan).toBe('Ürün X · Genel Proje Bilgileri · Doz')
   })
 
   it('MIM-48: etiket alan başına: bir alanda "Sizin değeriniz", ötekinde tarafsız', async () => {

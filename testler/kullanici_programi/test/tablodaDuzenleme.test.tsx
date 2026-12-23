@@ -193,7 +193,7 @@ describe('tabloda hücre düzenleme (F2-29)', () => {
       esas: 'genel_r3_aaaaaaaa.dat',
       dal: 'genel_r3_bbbbbbbb.dat',
       zamanlar: { esas: null, dal: null } as never,
-      alanlar: [{ alan: 'bilgiBolumleri.genel.alanlar.hedef_bitis_tarihi.deger', esasDeger: '2027-05-01', dalDeger: '2027-03-15', sizinTaraf: 'dal' }]
+      alanlar: [{ alan: 'bilgiBolumleri.genel.alanlar.hedef_bitis_tarihi.deger', esasDeger: '2027-05-01', dalDeger: '2027-03-15', gorunen: { ad: 'Genel Proje Bilgileri · Hedef bitiş tarihi', esas: '01.05.2027', dal: '15.03.2027' }, sizinTaraf: 'dal' }]
     }
     cakismalar.mockResolvedValueOnce([soru])
     await ac()
