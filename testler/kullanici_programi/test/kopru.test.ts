@@ -2,8 +2,8 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bekleyenleriGonder, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimiOku, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
-import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru } from '../../../kullanici_programi/src/kopru'
+import { bekleyenleriGonder, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimiOku, projeIlerlemesi, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
+import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
 import { kaydet, kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
@@ -154,6 +154,24 @@ describe('köprü (F2-21)', () => {
     renameSync(ortam.agYolu, `${ortam.agYolu}_x`) // ağ koptu
     expect(await arge.projeAyrintisi(kimlik)).toMatchObject({ etkinMaddeler: [], fazlar: null, siradakiAdimlar: null })
     expect((await arge.filtreSecenekleri()).kisiler).toContain('Barbaros Çelik')
+  })
+
+  it('F2-33: proje kartının üst bölümü ana süreçte F2-18 ve F2-19 işlevleriyle hazırlanıyor; okunamayan proje hata', async () => {
+    const { kimlik } = (await arge.yeniProje('Ürün')) as { kimlik: string }
+    const g = (await arge.projeOku(kimlik)).bolumler.gorevler.esas!
+    const gorevler = structuredClone(g.veri) as ProjeGorevleriVerisi
+    gorevler.gorevler['1'].durum = 'Tamamlandı'
+    gorevler.gorevler['3'].durum = 'Uygulanamaz'
+    await kaydet(ortam, { kimlik, bolum: 'gorevler', dayanak: g.ad, veri: gorevler })
+    expect(await arge.projeKarti(kimlik)).toMatchObject({ ust: { urunAdi: 'Ürün', pmIlerlemesi: null, siradakiAdim: null } }) // Milestone tanımı yok
+    await milestoneTanimiKur(ortam.agYolu)
+    const { ust } = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    const h = milestoneHesabi((await milestoneTanimiOku(ortam.agYolu))!, gorevler, '2026-12-22')
+    const { tamamlanan, uygulanabilir, uygulanamaz, yuzde } = projeIlerlemesi(gorevler)
+    expect(ust.genelIlerleme).toEqual({ tamamlanan, uygulanabilir, uygulanamaz, yuzde })
+    expect(ust.pmIlerlemesi).toEqual({ tamamlanan: h.tamamlanan, uygulanabilir: h.uygulanabilir, yuzde: h.yuzde, eslestirilmemis: 0 })
+    expect(ust.siradakiAdim).toEqual(h.siradakiAdim)
+    expect(await arge.projeKarti('../sistem')).toEqual({ hata: 'GECERSIZ_PROJE' })
   })
 
   it('Ağ klasörüne ulaşılamıyorsa proje yerel kopyadan okunuyor, kayıt bekletiliyor', async () => {

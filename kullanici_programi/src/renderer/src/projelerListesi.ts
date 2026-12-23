@@ -41,7 +41,7 @@ export function oncelikOku(v: unknown): Oncelik {
 }
 
 // Durumu henüz girilmemiş proje "Başlamadı"dır (görevlerdeki kural, F2-18).
-function durumOku(v: unknown): ProjeDurumu | null {
+export function durumOku(v: unknown): ProjeDurumu | null {
   const m = metin(v)
   if (m === '') return 'Başlamadı'
   return Object.hasOwn(PROJE_DURUMLARI, m) ? (m as ProjeDurumu) : null

@@ -1,4 +1,4 @@
-import type { GuncellemeGerekiyor, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, TabloAlani, TabloDegeri, YeniProjeSonucu } from '@arge/veri'
+import type { GuncellemeGerekiyor, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, TabloAlani, TabloDegeri, YeniProjeSonucu } from '@arge/veri'
 
 export type { TabloAlani, TabloDegeri } // F2-29
 export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
@@ -20,6 +20,7 @@ export const KOPRU_KANALLARI = {
   ozetler: 'arge:ozetler', // F2-22
   projeAcildi: 'arge:proje-acildi', // F2-22
   projeAyrintisi: 'arge:proje-ayrintisi', // F2-27
+  projeKarti: 'arge:proje-karti', // F2-33
   filtreSecenekleri: 'arge:filtre-secenekleri', // F2-27
   programDurumu: 'arge:program-durumu', // F2-23
   degisiklik: 'arge:degisiklik', // F2-24
@@ -57,6 +58,12 @@ export interface OzetSatiri {
 
 // F2-27: Seçilen projenin tablonun altındaki özeti (ana süreçte hazırlanır); proje okunamadıysa hata.
 export type ArayuzProjeAyrintisi = ProjeAyrintisi | { hata: string }
+
+// F2-33: Açılan proje kartı (ana süreçte hazırlanır); proje okunamadıysa hata.
+export interface ProjeKartiVerisi {
+  ust: KartUstBolumu
+}
+export type ArayuzProjeKarti = ProjeKartiVerisi | { hata: string }
 
 // F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
 // türleri ve adları ekran özetlerden ekler.
@@ -176,6 +183,7 @@ export interface ArgeKopru {
   ozetler: () => Promise<OzetSatiri[]> // F2-22: yerel kopyadaki özetler (hemen)
   projeAcildi: (kimlik: string) => Promise<void> // F2-22: açılan projenin özeti hemen denetlenir
   projeAyrintisi: (kimlik: string) => Promise<ArayuzProjeAyrintisi> // F2-27
+  projeKarti: (kimlik: string) => Promise<ArayuzProjeKarti> // F2-33
   filtreSecenekleri: () => Promise<FiltreSecenekleri> // F2-27
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
   programDurumu: () => Promise<ProgramDurumu> // F2-23

@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ProgramCercevesi } from '@arge/arayuz'
 import type { OzetSatiri, ProgramDurumu } from '../../kopru'
 import { Menu } from './Menu'
+import { ProjeKarti } from './ProjeKarti'
 import { ProjelerEkrani } from './ProjelerEkrani'
 import { Uyarilar } from './Uyarilar'
 import { duzenlemeAcik, uyarilar } from './uyariKurallari'
 import { useTabloSatirlari } from './useTabloSatirlari'
 
 // F2-26: Programın çerçevesi: solda kenar menü (logo, imza, kayıt ve ağ durumu), sağda uyarılar ve Projeler ekranı.
+// F2-33: Açılan projenin kartı Projeler ekranının yerinde görünür; ekran arkada gizli kalır, geri dönünce arama, filtre,
+// seçim ve kaydırma yeri korunur.
 // Program durumu (F2-23) ve özetler (F2-22) ana süreçten gelir; değişince yenilenir.
 export function Uygulama() {
   const [durum, setDurum] = useState<ProgramDurumu | null>(null)
@@ -23,10 +26,26 @@ export function Uygulama() {
     return window.arge.ozetlerDegisti(oku)
   }, [])
   const { satirlar, yaz, gecmis } = useTabloSatirlari(ozetler, durum)
+  const [acikProje, setAcikProje] = useState<string | null>(null)
+  const listeninYeri = useRef(0)
+  const kartAc = (kimlik: string): void => {
+    listeninYeri.current = document.documentElement.scrollTop
+    setAcikProje(kimlik)
+  }
+  const kartKapat = (): void => setAcikProje(null)
+  useLayoutEffect(() => {
+    document.documentElement.scrollTop = acikProje === null ? listeninYeri.current : 0
+  }, [acikProje])
+  const sonYenileme = durum?.sonYenileme
+  const surum = useMemo(() => ({ ozetler, sonYenileme }), [ozetler, sonYenileme]) // değişince açık kart yeniden okunur
+
   return (
-    <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} />}>
+    <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} onProjeler={kartKapat} />}>
       <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
-      <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} />
+      <div style={{ display: acikProje === null ? 'contents' : 'none' }}>
+        <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} gorunur={acikProje === null} />
+      </div>
+      {acikProje !== null && <ProjeKarti key={acikProje} kimlik={acikProje} ad={satirlar.find((s) => s.kimlik === acikProje)?.ad ?? acikProje} surum={surum} onProjeler={kartKapat} />}
     </ProgramCercevesi>
   )
 }

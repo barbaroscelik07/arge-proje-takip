@@ -292,7 +292,7 @@ describe('seçilen projenin özeti (F2-27)', () => {
     expect(blok('Genel bilgiler')).toEqual(['Etkin maddeRupatadin fumarat, Montelukast sodyum', 'Doz / form10 mg film tablet', 'Başlangıç10.09.2025', 'Hedef bitiş—', 'Öncelik grubuBelirlenmedi'])
     expect(blok('Milestone fazları')).toEqual(['1 · Hazırlık / Tedarik✔ 4/4', '4 · Klinik çalışmalar2/3', '5 · Ruhsat—'])
     expect(blok('Sıradaki adımlar')).toEqual(['CTD hazırlanmasıPlanlanan bitiş 14.12.2026', 'Bakanlık başvurusuPlanlanan bitiş —'])
-    expect(within(panel()!).getByRole('button', { name: /Proje kartını aç/ }).hasAttribute('disabled')).toBe(true)
+    expect(within(panel()!).getByRole('button', { name: /Proje kartını aç/ }).hasAttribute('disabled')).toBe(false)
   })
 
   it('Başka proje seçilince geç gelen eski yanıt kullanılmıyor; liste değişince yeniden alınıyor; okunamazsa uyarı', async () => {

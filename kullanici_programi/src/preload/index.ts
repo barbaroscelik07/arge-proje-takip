@@ -17,6 +17,7 @@ const kopru: ArgeKopru = {
   ozetler: () => ipcRenderer.invoke(K.ozetler),
   projeAcildi: (kimlik) => ipcRenderer.invoke(K.projeAcildi, kimlik),
   projeAyrintisi: (kimlik) => ipcRenderer.invoke(K.projeAyrintisi, kimlik),
+  projeKarti: (kimlik) => ipcRenderer.invoke(K.projeKarti, kimlik),
   filtreSecenekleri: () => ipcRenderer.invoke(K.filtreSecenekleri),
   ozetlerDegisti: (dinleyici) => dinle(OLAY_KANALLARI.ozetlerDegisti, dinleyici),
   programDurumu: () => ipcRenderer.invoke(K.programDurumu),

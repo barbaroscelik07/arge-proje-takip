@@ -36,7 +36,7 @@ import {
   type Kayit
 } from '@arge/veri'
 import { hucreDuzenleyici } from './hucreDuzenleme'
-import { filtreSecenekleri, projeAyrintisiniGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
+import { filtreSecenekleri, projeAyrintisiniGetir, projeKartiniGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
 import { OtomatikKayit } from './otomatikKayit'
 import { yazilanKayitEkle } from './yazilanKayitlar'
@@ -631,6 +631,7 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
       return p
     },
     projeAyrintisi: (kimlik: string) => projeAyrintisiniGetir(o, kimlik, oto), // F2-27
+    projeKarti: (kimlik: string) => projeKartiniGetir(o, kimlik, oto, (p) => izleyici?.projeOkundu(p)), // F2-33
     filtreSecenekleri: () => filtreSecenekleri(o),
     hucreleriDegistir: hucreDuzenleyici(o, oto), // F2-29
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
@@ -664,6 +665,7 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     projeAcildi: async (): Promise<void> => undefined,
     projeOku: async (kimlik: string): Promise<ArayuzProje> => ({ kimlik, bolumler: {}, okunamayanBolumler: [], yereldenOkundu: false, hata: 'BAGLANTI_YOK' }),
     projeAyrintisi: async () => ({ hata: 'BAGLANTI_YOK' }),
+    projeKarti: async () => ({ hata: 'BAGLANTI_YOK' }),
     filtreSecenekleri: async () => varsayilanFiltreSecenekleri(),
     hucreleriDegistir: async (istek: HucreIstegi): Promise<HucreSonucu> => hicbiriYazilmadi(istek.hucreler, 'BAGLANTI_YOK'),
     degisiklik: async (): Promise<DegisiklikSonucu> => hata,
