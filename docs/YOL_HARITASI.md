@@ -329,7 +329,7 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 ## Faz 3 – Excel aktarımı `[ ]`
 
-**Kapı (KARARLAR.md 23.12.2026 17:54):** Örnek Excel dosyaları yüklenmeden önce repo yeniden gizli yapılır; Mimar görünürlüğü denetler.
+**Kapı (KARARLAR.md 24.12.2026 00:42):** Repo gizli yapıldı. Örnek Excel dosyaları yüklenmeden önce Mimar görünürlüğü bir kez daha denetler.
 Bu fazda tek dosya, çift dosya ve toplu aktarım yapılır.
 
 Dikkat (Mimar bu fazı adımlara bölerken kullanır):

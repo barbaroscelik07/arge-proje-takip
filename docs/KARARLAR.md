@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 00:42 (Barbaros)
+
+- Repo yeniden gizli yapıldı (Mimar denetledi). 23.12.2026 17:54'teki açık repo kararı sona erdi; örnek Excel onayı (21.12.2026 13:38) yeniden geçerlidir. Repo yaklaşık 7 saat açık kaldı; bu sürede çatal (fork) görünmüyor, `v0.1.0` zip'i bir kez indirilmiş.
+
 ## 23.12.2026 19:17 (Mimar, düzeltme; karar Barbaros'ta)
 
 - 17:54'teki tarama eksikti: Başlangıç kişi listesindeki çalışan adları da repoda ve `v0.1.0` zip'inde herkese açıktır (DEN-141). Mimar bunu Barbaros'a bildirdi ve reponun hemen yeniden gizli yapılmasını önerdi. Faz 2'nin kodlaması bittiği için F2-46 denemesi sırasında test kotasına ihtiyaç yoktur.
