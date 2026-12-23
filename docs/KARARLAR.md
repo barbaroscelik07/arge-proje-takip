@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 13:35 (Baş tasarımcı; 1. madde Barbaros'un onayıyla; MIM-76)
+
+- Yeni özellik (Barbaros onayladı, 23.12.2026 13:34): Kullanıcının eklediği liste ve Sayı + birim alanlarının "⋯" menüsüne "Seçenekleri düzenle" / "Birimleri düzenle" eklenir. Listeden çıkarılan seçenek girilmiş değeri silmez.
+- Çakışma penceresi alanı görünen adıyla yazar ("Genel Proje Bilgileri · Doz"), bütün sekmelerde; tablo satırında satırın adı da yazar.
+
 ## 23.12.2026 13:30 (Mimar, süreç)
 
 - Kodlama ajanı PR'ını denetime gönderirken sıradaki paketinin tasarım sorularını da yazar. Böylece denetim sürerken sorular cevaplanır ve paket başında beklenmez (Barbaros'un 23.12.2026 10:39 verimlilik kararının devamı).

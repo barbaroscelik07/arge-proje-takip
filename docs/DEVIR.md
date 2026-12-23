@@ -308,3 +308,4 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 - (Baş tasarımcı, 23.12.2026) MIM-65 cevaplandı (BT-036); MIM-64 tamamlandı. Dokümanlar sekmesi tasarlanırken görev dokümanı da ele alınacak.
 - (Baş tasarımcı, 23.12.2026) ARY-13 cevaplandı (BT-038): Milestone kartı, faz şeridi, DMF/CEP etiketleri. F2-P4h başlayabilir. Bu haller F2-37 ve F2-41 (KP) için de geçerli.
 - (Baş tasarımcı, 23.12.2026) KP-111 cevaplandı (BT-039): F2-P13 başlayabilir. Faz 3 notu: Excel aktarımında birimler TASARIM.md'deki yazılış kuralına uyar.
+- (Baş tasarımcı, 23.12.2026) MIM-76 cevaplandı (BT-040): Seçenekleri düzenle (Barbaros onaylı) ve çakışma penceresinde görünen alan adı.

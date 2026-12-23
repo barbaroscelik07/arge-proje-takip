@@ -232,6 +232,7 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
 14. **Görev ekleme (MIM-65):** "+ Görev ekle" pencere açar: Görev adı (zorunlu) ve Grup (9 gruptan biri). Görev, grubun sonuna eklenir. Bu yüzden 8. maddedeki boş satır yöntemi görevlerde kullanılmaz.
 15. **Görev adı:** Satır ayrıntısında düzenlenir; yalnızca o projeyi etkiler. Görev numarası ve Milestone bağlantısı değişmez.
 16. **Görev dokümanı:** "Dokümanlar ve Geçmiş sekmeleri" bölümündedir (F2-42; F2-39'a girmez).
+17. **Seçenekleri düzenleme (23.12.2026, MIM-76, Barbaros onaylı):** Kullanıcının eklediği Açılır liste ve Çoklu seçim alanlarının "⋯" menüsünde "Seçenekleri düzenle", Sayı + birim alanlarında "Birimleri düzenle" bulunur; şablon alanlarında bulunmaz. Alan ekleme penceresindeki kutu (her satıra bir tane, en az bir) dolu açılır. Değişiklik yalnızca o projeyi etkiler. Kullanılan bir seçenek ya da birim listeden çıkarılırsa ya da yazılışı değiştirilirse alandaki değer silinmez ve değişmez, olduğu gibi görünür.
 
 ### Dokümanlar ve Geçmiş sekmeleri (23.12.2026, Barbaros onaylı)
 
@@ -626,6 +627,7 @@ v0.0.4 testinde kilit dosyası WebDAV'da işe yaramadı: bir bilgisayar 94 saniy
 2. Dallardan birini bu bilgisayar yazdıysa soru "Sizin değeriniz / Diğer değer" etiketleriyle sorulur.
 3. Dalları bu bilgisayar yazmadıysa (ya da yerel bilgi silindiyse) soru yine sorulur, etiketler tarafsızdır: "Değer 1 · kaydedildi GG.AA.YYYY SS:DD / Değer 2 · kaydedildi GG.AA.YYYY SS:DD". Bilgisayar saatleri farklı olabileceği için "önce / sonra" sözcükleri kullanılmaz.
 4. Soru proje açılınca sorulur. Birden fazla alan varsa pencere alan alan sırayla açılır; birleşik kayıt hepsi seçilince yazılır. "Sonra karar ver" denirse hiçbir şey yazılmaz, soru sonra baştan sorulur. Geçmiş bölümleri ve içeriği aynı olan iki dal sorusuz birleşir.
+5. **Alanın adı (23.12.2026, MIM-76):** Pencere, alanı kullanıcının ekranda gördüğü adla yazar: "<bölüm ya da sekme> · <alan>" (ör. "Genel Proje Bilgileri · Doz"). Tablo satırında satırın adı araya girer (ör. "Tedarik · C18 kolon · Durum", "Görevler · 17 Pivotal BE çalışması · Durum"); satırın adı boşsa "adsız satır" yazar. İç yol ve teknik kod hiçbir pencerede gösterilmez. Geçmiş sekmesi de aynı görünen adları kullanır.
 
 ### Faz 1 öncesi kararlar (15.12.2026, MIM-15)
 
