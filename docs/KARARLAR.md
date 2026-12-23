@@ -4,7 +4,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 
 ## 23.12.2026 07:05 (Baş tasarımcı, MIM-62 üzerine)
 
-- Projeler tablosunda ilerleme çubukları 40 px'ten dar kalacaksa iki sütunda birlikte gizlenir; yüzde ve sayı kalır, açılan yer ad sütunlarına verilir. Kenar menü değişmez. Ayrıntı: TASARIM.md "Projeler tablosunda düzenleme" 6. madde. Düzeltme adımı Barbaros onayına bağlıdır.
+- Projeler tablosunda ilerleme çubukları 40 px'ten dar kalacaksa iki sütunda birlikte gizlenir; yüzde ve sayı kalır, açılan yer ad sütunlarına verilir. Kenar menü değişmez. Ayrıntı: TASARIM.md "Projeler tablosunda düzenleme" 6. madde. Düzeltme adımını Barbaros 23.12.2026 07:14'te onayladı (yalnızca bu içerik için).
 
 ## 22.12.2026 23:40 (Barbaros; Mimar uyguladı)
 
