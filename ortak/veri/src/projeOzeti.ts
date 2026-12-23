@@ -24,19 +24,30 @@ import { projeNumarasi } from './projeNumarasi'
 // - Aynı program içinde aynı projenin özet güncellemeleri sırayla yapılır (OzetKuyrugu); aynı anda iki güncelleme
 //   çalışmaz.
 
+// F2-16f: Özetin Milestone tanımına dayanması (DEN-99).
+// - Özet kaydı, PM ilerlemesinin hesaplandığı Milestone tanımı kaydının adını taşır (milestone). Tanım okunamadıysa ad
+//   null'dur, PM ilerlemesi boştur ve özet "güncel değil" işaretiyle yazılır (guncelDegil).
+// - Güncellik denetiminde tanımın en son kaydı özettekinden farklıysa (ya da özet tanımsız üretilmişse) özet yeniden
+//   üretilir. Tanım o anda okunamıyorsa kaynakları güncel olan özet yeniden yazılmaz, "güncel değil" döner. Özet bu
+//   programın gördüğünden daha yeni bir tanımla üretilmişse (yeni dosya burada henüz görünmüyor) eskisine çevrilmez.
+//
 // F2-20a: Özetin kendi şema sürümü vardır; özetin içeriği (ozetIcerigi.ts) değişince artar. Proje bölümlerinin şema
 // sürümü (VERI_SEMA_SURUMU) bundan etkilenmez: özet proje verisinden üretildiği için dönüşüm gerekmez, eski şemalı özet
 // yeniden üretilir (KARARLAR.md 21.12.2026 10:05).
-// 1: F2-20. 2: etkin madde adları, Analist ve Proje türü eklendi (F2-20a).
-export const OZET_SEMA_SURUMU = 2
+// 1: F2-20. 2: etkin madde adları, Analist ve Proje türü eklendi (F2-20a). 3: Milestone tanımı
+// kaydının adı (F2-16f).
+export const OZET_SEMA_SURUMU = 3
 
-export type OzetUretici = (proje: ProjeOkumaSonucu) => unknown
+// milestone: üreticinin kullandığı Milestone tanımı kaydının adı; tanım okunamadıysa null. Verilmezse özet tanıma dayanmaz.
+export type OzetUretici = ((proje: ProjeOkumaSonucu) => unknown) & { milestone?: string | null }
 export type OzetKaynaklari = Record<string, string | null> // bölüm → özetin üretildiği esas kaydın adı (esas yoksa null)
 
 // Özet kaydının verisi.
 export interface OzetKaydiVerisi {
   ozet: unknown
   kaynaklar: OzetKaynaklari
+  milestone?: string | null // F2-16f
+  guncelDegil?: true // F2-16f: Milestone tanımı okunamadan üretildi
 }
 
 export function ozetKaydiVerisiGecerli(veri: unknown): veri is OzetKaydiVerisi {
@@ -88,6 +99,8 @@ export interface OzetOkumaSonucu {
   kimlik: string
   ozet: unknown | null // esas kaydın özeti; geçerli özet kaydı yoksa null
   kaynaklar: OzetKaynaklari | null // esas kaydın kaynakları; yoksa (ya da kayıt eski biçimdeyse) null
+  milestone?: string | null // F2-16f: özetin üretildiği Milestone tanımı kaydı
+  guncelDegil?: true // F2-16f: özet Milestone tanımı okunamadan üretildi ("güncel değil" işareti)
   cakismaVar: boolean // birleştirilmemiş dal ucu var: ozetiGuncelle ile yeniden üretilmeli
   bozukDosyaVar: boolean // F1-16
 }
@@ -128,7 +141,12 @@ async function guncelle(ozetlerKlasoru: string, projeKlasoru: string, kimlik: st
   if (guncelleme !== null) return guncelleme
   const proje = await projeyiOku(projeKlasoru, kimlik)
   if (proje.hata !== undefined) return { durum: 'proje okunamadı', hata: proje.hata }
-  const veri: OzetKaydiVerisi = { ozet: uretici(proje), kaynaklar: ozetKaynaklari(proje) }
+  const veri: OzetKaydiVerisi = {
+    ozet: uretici(proje),
+    kaynaklar: ozetKaynaklari(proje),
+    ...(uretici.milestone === undefined ? {} : { milestone: uretici.milestone }),
+    ...(uretici.milestone === null ? { guncelDegil: true as const } : {})
+  }
   const c = cakismalariBul(s)
   const esas = s.esas
   const programSemasi = ayar.programSemasi ?? OZET_SEMA_SURUMU
@@ -160,6 +178,8 @@ function okumaSonucu(kimlik: string, s: BolumOkumaSonucu): OzetOkumaSonucu {
     kimlik,
     ozet: gecerli ? v.ozet : null,
     kaynaklar: gecerli ? v.kaynaklar : null,
+    ...(gecerli && v.milestone !== undefined ? { milestone: v.milestone } : {}),
+    ...(gecerli && v.guncelDegil === true ? { guncelDegil: true as const } : {}),
     cakismaVar: cakismalariBul(s).dalUclari.length > 0,
     bozukDosyaVar: s.bozukDosyaVar
   }
@@ -196,6 +216,15 @@ export async function ozetGuncelMi(projeKlasoru: string, kaynaklar: OzetKaynakla
   return isDeepStrictEqual(sonKayitAdlari(await readdir(projeKlasoru)), kaynaklar)
 }
 
+// F2-16f: Özet, tanımın en son kaydıyla mı üretilmiş? ozettekiAd: özetin taşıdığı ad; tanimAdi: bu programın gördüğü en son
+// kayıt (okunamıyorsa null; üretici tanıma dayanmıyorsa undefined).
+function milestoneGuncelligi(ozettekiAd: string | null | undefined, tanimAdi: string | null | undefined): 'güncel' | 'eski' | 'bilinmiyor' {
+  if (tanimAdi === undefined) return 'güncel'
+  if (tanimAdi === null) return 'bilinmiyor'
+  if (typeof ozettekiAd !== 'string') return 'eski'
+  return ozettekiAd === tanimAdi || (kayitAdiCoz(ozettekiAd)?.n ?? 0) > (kayitAdiCoz(tanimAdi)?.n ?? 0) ? 'güncel' : 'eski'
+}
+
 export interface GuncelOzetOkumaSonucu extends OzetOkumaSonucu {
   yenidenUretildi: boolean // bu okumada özet yeniden üretilip yazıldı
   guncel: boolean // F1-21: özetin güncel olduğu doğrulandı ya da yeni özet yazıldı; false ise "güncel değil"
@@ -210,6 +239,7 @@ export interface GuncelOzetOkumaSonucu extends OzetOkumaSonucu {
 // yeni şemalıysa da özet güncellenemediği için "güncel değil" döner.
 // F2-20: Programın şemasından eski şemayla üretilmiş özet eski sayılır ve yeniden üretilir; daha yeni şemayla üretilmiş
 // özete dokunulmaz (yeniden yazılmaz; kaynakları güncel değilse "güncel değil" döner).
+// F2-16f: Milestone tanımı değiştiyse de yeniden üretilir; tanım okunamadan üretilen özet "güncel değil" döner.
 export async function guncelOzetiOku(
   ozetlerKlasoru: string,
   projeKlasoru: string,
@@ -219,6 +249,8 @@ export async function guncelOzetiOku(
 ): Promise<GuncelOzetOkumaSonucu> {
   const { okuma: ilk, sema } = await ozetiSemasiylaOku(ozetlerKlasoru, kimlik)
   let gerekli = ilk.cakismaVar || ilk.kaynaklar === null || (sema !== null && sema < (ayar.programSemasi ?? OZET_SEMA_SURUMU))
+  const milestone = milestoneGuncelligi(ilk.milestone, uretici.milestone)
+  gerekli ||= milestone === 'eski'
   if (!gerekli) {
     try {
       gerekli = !(await ozetGuncelMi(projeKlasoru, ilk.kaynaklar!))
@@ -227,7 +259,7 @@ export async function guncelOzetiOku(
       return { ...ilk, yenidenUretildi: false, guncel: false, hata: hataKodu(e) }
     }
   }
-  if (!gerekli) return { ...ilk, yenidenUretildi: false, guncel: true }
+  if (!gerekli) return { ...ilk, yenidenUretildi: false, guncel: milestone === 'güncel' }
   let guncelleme: OzetGuncellemeSonucu
   try {
     guncelleme = await ozetiGuncelle(ozetlerKlasoru, projeKlasoru, kimlik, uretici, ayar)
@@ -235,8 +267,9 @@ export async function guncelOzetiOku(
     if ((e as NodeJS.ErrnoException).code === undefined) throw e
     return { ...ilk, yenidenUretildi: false, guncel: false, hata: hataKodu(e) } // yeni özet ağa yazılamadı
   }
-  const guncel = 'durum' in guncelleme && (guncelleme.durum === 'yazıldı' || guncelleme.durum === 'aynı')
-  return { ...(await ozetiOku(ozetlerKlasoru, kimlik)), yenidenUretildi: guncelleme.durum === 'yazıldı', guncel, guncelleme }
+  const son = await ozetiOku(ozetlerKlasoru, kimlik)
+  const guncel = (guncelleme.durum === 'yazıldı' || guncelleme.durum === 'aynı') && son.guncelDegil !== true
+  return { ...son, yenidenUretildi: guncelleme.durum === 'yazıldı', guncel, guncelleme }
 }
 
 const hataKodu = (e: unknown): string => (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'

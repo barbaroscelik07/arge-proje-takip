@@ -21,7 +21,7 @@ import {
   kaydiBeklet,
   kayitAdiUret,
   kayitYazVeyaBeklet,
-  milestoneTanimiOku,
+  milestoneTanimKaydiniOku,
   ozetiGuncelle,
   PROJE_BOLUMLERI,
   projeNumarasi,
@@ -337,7 +337,7 @@ async function gecmisiAgaYaz(o: VeriOrtami, kimlik: string, girisler: GecmisGiri
 
 export async function ozetiYenile(o: VeriOrtami, kimlik: string): Promise<void> {
   try {
-    const tanim = await milestoneTanimiOku(o.agYolu)
+    const tanim = await milestoneTanimKaydiniOku(o.agYolu) // okunamazsa null: özet "güncel değil" işaretiyle yazılır (F2-16f)
     await ozetiGuncelle(join(o.agYolu, 'ozetler'), join(o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), { bakimKoku: o.agYolu, tarih: o.simdi?.() })
   } catch {
     // özet yazılamadı: kayıt geçerli; özet sonraki güncellik denetiminde yeniden üretilir (F1-19a)

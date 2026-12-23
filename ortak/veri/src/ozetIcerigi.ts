@@ -1,7 +1,7 @@
 import { bilgiAlaniDegeri } from './bilgiBolumleri'
 import { projeIlerlemesi } from './ilerleme'
 import { milestoneHesabi } from './milestoneHesabi'
-import type { MilestoneTanimi } from './milestoneTanimi'
+import type { MilestoneTanimi, MilestoneTanimKaydi } from './milestoneTanimi'
 import type { ProjeOkumaSonucu } from './projeOkuma'
 import type { OzetUretici } from './projeOzeti'
 import { etkinMaddeleriOku } from './siparis'
@@ -65,7 +65,9 @@ export function projeOzetiIcerigi(proje: ProjeOkumaSonucu, milestone: MilestoneT
   }
 }
 
-// ozetiGuncelle ve guncelOzetiOku'ya verilecek üretici. Milestone tanımı sistem\ altından okunur (milestoneTanimiOku).
-export function projeOzetiUreticisi(milestone: MilestoneTanimi | null): OzetUretici {
-  return (proje) => projeOzetiIcerigi(proje, milestone)
+// ozetiGuncelle ve guncelOzetiOku'ya verilecek üretici. Milestone tanımı sistem\ altından okunur
+// (milestoneTanimKaydiniOku); okunamadıysa null verilir. F2-16f: Üretici, kullandığı tanım kaydının adını da taşır; özet
+// kaydına bu ad yazılır.
+export function projeOzetiUreticisi(milestone: MilestoneTanimKaydi | null): OzetUretici {
+  return Object.assign((proje: ProjeOkumaSonucu) => projeOzetiIcerigi(proje, milestone?.tanim ?? null), { milestone: milestone?.ad ?? null })
 }

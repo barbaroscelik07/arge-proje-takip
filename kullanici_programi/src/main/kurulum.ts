@@ -97,8 +97,11 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
       return { okuyucu: null, izleyici, otomatik: null, ortam: null, isleyiciler: { ...baglantisizIsleyiciler(), programDurumu: async () => izleyici.durum() } }
     }
     const ortam = { agYolu: b.agYolu, yerelKok }
-    const izleyici = new ProgramDurumuIzleyici(ortam, b.durum, bildir.durumDegisti)
-    const okuyucu = new OzetOkuyucu(ortam, { degisti: bildir.ozetlerDegisti, yenilendi: () => izleyici.ozetlerYenilendi() })
+    const okuyucu: OzetOkuyucu = new OzetOkuyucu(ortam, { degisti: bildir.ozetlerDegisti, yenilendi: () => izleyici.ozetlerYenilendi() })
+    const izleyici: ProgramDurumuIzleyici = new ProgramDurumuIzleyici(ortam, b.durum, () => {
+      okuyucu.bakimGoruldu(izleyici.durum().bakim) // F2-16f
+      bildir.durumDegisti?.()
+    })
     const otomatik = new OtomatikKayit(izlenenKayit(ortam, izleyici))
     return { okuyucu, izleyici, otomatik, ortam, isleyiciler: veriIsleyicileri(ortam, okuyucu, izleyici, otomatik) }
   })

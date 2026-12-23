@@ -1,8 +1,8 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { guncelOzetiOku, milestoneTanimiOku, ozetleriOku, projeNumarasi, projeOzetiUreticisi, yerelKopyayiEsitle, type EsitlemeSonucu } from '@arge/veri'
-import type { OzetSatiri } from '../kopru'
-import { yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
+import { guncelOzetiOku, milestoneTanimKaydiniOku, ozetleriOku, projeNumarasi, projeOzetiUreticisi, yerelKopyayiEsitle, type EsitlemeSonucu } from '@arge/veri'
+import type { OzetSatiri, ProgramDurumu } from '../kopru'
+import { yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
 // F2-22: Özetlerin okunması (TASARIM.md "Genel bakış ekranının okuma yöntemi").
 // 1. Açılış: liste bilgisayardaki yerel özet kopyasından hemen verilir; ağ beklenmez (yereldenListe).
@@ -10,6 +10,8 @@ import { yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 //    okunur (yerelKopyayiEsitle, F1-20); proje klasörlerinin listesi alınmaz.
 // 3. Güncellik denetimi (F1-19a): program açılınca bir kez, arkada ve projeler tek tek sırayla; ayrıca kullanıcının
 //    açtığı proje için hemen. Liste bu denetimi beklemez; düzeltilen özet geldiğinde "değişti" bildirilir.
+// F2-16f: Bakım açıkken özet yazılmadığı için, program açıkken bakım bitince denetim bir kez daha yapılır. Denetim özet
+// yazabildiği için kapanış işaretinden geçer (yazmaIsi): kapanış başladıktan sonra yeni özet yazılmaz.
 
 export const OZET_YENILEME_ARALIGI_MS = 15_000
 
@@ -35,6 +37,7 @@ export class OzetOkuyucu {
   private readonly agOzetler: string
   private readonly yerelOzetler: string
   private zamanlayici: ReturnType<typeof setInterval> | null = null
+  private bakimVardi = false
   private yenileniyor: Promise<OzetSatiri[]> | null = null
 
   constructor(
@@ -78,7 +81,7 @@ export class OzetOkuyucu {
   private guncelOku(kimlik: string): Promise<{ yenidenUretildi: boolean }> {
     if (this.ayar.guncelOku !== undefined) return this.ayar.guncelOku(kimlik)
     return (async () => {
-      const tanim = await milestoneTanimiOku(this.o.agYolu)
+      const tanim = await milestoneTanimKaydiniOku(this.o.agYolu)
       return guncelOzetiOku(this.agOzetler, join(this.o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), { bakimKoku: this.o.agYolu, tarih: this.o.simdi?.() })
     })()
   }
@@ -87,7 +90,7 @@ export class OzetOkuyucu {
   async projeyiDenetle(kimlik: string): Promise<void> {
     if (projeNumarasi(kimlik) === null) return
     try {
-      if ((await this.guncelOku(kimlik)).yenidenUretildi) await this.yenile()
+      if ((await yazmaIsi(this.o, () => this.guncelOku(kimlik)))?.yenidenUretildi) await this.yenile()
     } catch {
       // denetlenemedi: özet olduğu gibi kalır, sonraki açılışta yeniden denenir
     }
@@ -102,6 +105,16 @@ export class OzetOkuyucu {
       kimlikler = (await this.yereldenListe()).map((s) => s.kimlik)
     }
     for (const kimlik of kimlikler.sort()) await this.projeyiDenetle(kimlik)
+  }
+
+  // F2-16f: Program durumunun bakım bilgisi. Bakım (ya da sistem\ klasörünün okunamaması; o sırada da ağa özet yazılmaz)
+  // görülüp bittiyse açılış denetimi yeniden yapılır.
+  bakimGoruldu(bakim: ProgramDurumu['bakim']): void {
+    if (bakim !== 'kapalı') this.bakimVardi = true
+    else if (this.bakimVardi) {
+      this.bakimVardi = false
+      void this.acilisDenetimi()
+    }
   }
 
   // Açılışta: önce bir yenileme, sonra arkada açılış denetimi; düzenli yenileme başlar. Hiçbiri beklenmez.

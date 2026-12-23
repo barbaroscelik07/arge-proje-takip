@@ -82,3 +82,21 @@ export async function milestoneTanimiOku(kok: string): Promise<MilestoneTanimi |
   const s = await bolumuOku<MilestoneTanimi>(sistem, MILESTONE_BOLUMU)
   return s.esas?.kayit.veri ?? null
 }
+
+// F2-16f: Tanımın en son geçerli kaydı, adıyla (özet, hangi tanımla üretildiğini bu adla taşır).
+export interface MilestoneTanimKaydi {
+  ad: string
+  tanim: MilestoneTanimi
+}
+
+// Tanım okunamazsa (sistem\ okunamıyor, bölüm yok, geçerli kayıt yok ya da içeriği tanım biçiminde değil) null döner; hata
+// vermez.
+export async function milestoneTanimKaydiniOku(kok: string): Promise<MilestoneTanimKaydi | null> {
+  try {
+    const { esas } = await bolumuOku<MilestoneTanimi>(join(kok, 'sistem'), MILESTONE_BOLUMU)
+    const t = esas?.kayit.veri
+    return esas !== null && Array.isArray(t?.fazlar) && Array.isArray(t.adimlar) && t.adimlar.every((a) => Array.isArray(a?.gorevler)) ? { ad: esas.ad, tanim: t } : null
+  } catch {
+    return null
+  }
+}
