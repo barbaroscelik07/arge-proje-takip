@@ -1,7 +1,9 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { DURUM_GORUNUSLERI } from './DurumEtiketi'
+import { kucuk } from './girisler'
 import { AcKapaIkonu } from './ikonlar'
 import { IKON_DUGMESI } from './IslemMenusu'
+import type { VarYokBelge } from './ParcaliGirisler'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 import { MetinGirisi } from './YaziliGiris'
 
@@ -38,62 +40,80 @@ export function EtkinMaddeKarti({ ad, eylemler, children }: EtkinMaddeKartiOzell
   )
 }
 
-export interface UreticiBelgesi {
-  durum: 'Var' | 'Yok' | null // null: seçilmemiş
-  no: string // belge ya da versiyon no, ör. "v2"
+export type BelgeEtiketiGorunusu = 'uygun' | 'inceleniyor' | 'notr' | 'bagsiz'
+
+const ETIKET_GORUNUSLERI: Readonly<Record<BelgeEtiketiGorunusu, CSSProperties>> = {
+  uygun: DURUM_GORUNUSLERI.tamamlandi,
+  inceleniyor: DURUM_GORUNUSLERI.suruyor,
+  notr: DURUM_GORUNUSLERI.bekliyor,
+  bagsiz: { padding: '2px 8px', border: `1px dashed ${RENKLER.soluk}`, background: RENKLER.beyaz, color: RENKLER.yaziSekme }
+}
+
+export interface BelgeEtiketiOzellikleri {
+  gorunus: BelgeEtiketiGorunusu
+  metin: string
+  // Program bağı kurma ya da değiştirme penceresini açar. Verilmezse etiket basılamaz.
+  onTikla?: () => void
+}
+
+// Menşei kartındaki basılabilir DMF / CEP etiketi (F2-11m); görünüşünü ve yazısını program verir.
+export function BelgeEtiketi({ gorunus, metin, onTikla }: BelgeEtiketiOzellikleri) {
+  const stil: CSSProperties = {
+    padding: '3px 9px',
+    border: 'none',
+    borderRadius: 6,
+    font: 'inherit',
+    fontSize: YAZI_BOYUTU.etiket,
+    fontWeight: YAZI_KALINLIGI.yariKalin,
+    textAlign: 'left',
+    ...ETIKET_GORUNUSLERI[gorunus]
+  }
+  return onTikla ? (
+    <button type="button" title="DMF / CEP bağı" onClick={onTikla} style={{ ...stil, cursor: 'pointer' }}>
+      {metin}
+    </button>
+  ) : (
+    <span style={stil}>{metin}</span>
+  )
 }
 
 export interface UreticiBelgeleri {
-  dmf: UreticiBelgesi
-  cep: UreticiBelgesi
+  dmf: VarYokBelge
+  cep: VarYokBelge
   degerlendirme: string // serbest metin, ör. "Uygun"
-}
-
-const GRI: CSSProperties = { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme }
-
-// "Uygun" yeşil, "İnceleniyor" mavi; başka metin ya da boş gri. Büyük/küçük harf ve kenar boşlukları fark etmez.
-function degerlendirmeRengi(degerlendirme: string): CSSProperties {
-  // ı → i: "INCELENIYOR" gibi noktasız yazılışlar da tanınsın.
-  const m = degerlendirme.trim().toLocaleLowerCase('tr-TR').replace(/ı/g, 'i')
-  return m === 'uygun' ? DURUM_GORUNUSLERI.tamamlandi : m === 'inceleniyor' ? DURUM_GORUNUSLERI.suruyor : GRI
 }
 
 export interface BelgeEtiketleriOzellikleri {
   // Bağlı DMF / CEP satırının değerleri; bağ yoksa null.
   belgeler: UreticiBelgeleri | null
-  // Etikete basılınca program bağı kurma ya da değiştirme penceresini açar. Verilmezse etiketler basılamaz.
   onTikla?: () => void
 }
 
-// Menşei kartındaki DMF ve CEP etiketleri (TASARIM.md "Milestone sekmesi ve DMF / CEP etiketlerinin halleri").
+// DMF ve CEP etiketleri, yazı ve renk kuralı uygulanmış halde (TASARIM.md "Milestone sekmesi ve DMF / CEP etiketlerinin
+// halleri"): değerlendirme "Uygun" yeşil, "İnceleniyor" mavi, başka metin ya da boş gri; harf büyüklüğü fark etmez.
 export function BelgeEtiketleri({ belgeler, onTikla }: BelgeEtiketleriOzellikleri) {
-  const etiket = (metin: string, stil: CSSProperties) => {
-    const ortak: CSSProperties = { padding: '3px 9px', border: 'none', borderRadius: 6, font: 'inherit', fontSize: YAZI_BOYUTU.etiket, fontWeight: YAZI_KALINLIGI.yariKalin, textAlign: 'left', ...stil }
-    return onTikla ? (
-      <button key={metin} type="button" title={belgeler === null ? 'Üreticiyi DMF / CEP tablosuna bağla' : 'Bağlı üreticiyi değiştir'} onClick={onTikla} style={{ ...ortak, cursor: 'pointer' }}>
-        {metin}
-      </button>
-    ) : (
-      <span key={metin} style={ortak}>
-        {metin}
-      </span>
-    )
-  }
-  const belge = (ad: string, { durum, no }: UreticiBelgesi, degerlendirme: string, renk: CSSProperties) =>
-    durum === 'Var'
-      ? etiket(`${ad}: ${['Var', no.trim(), degerlendirme.trim()].filter((m) => m !== '').join(' · ')}`, renk)
-      : etiket(`${ad}: ${durum ?? '—'}`, GRI)
-
-  if (belgeler === null) {
-    return etiket('DMF/CEP: girilmedi', { padding: '2px 8px', border: `1px dashed ${RENKLER.soluk}`, background: RENKLER.beyaz, color: RENKLER.yaziSekme })
-  }
-  const { dmf, cep, degerlendirme } = belgeler
-  const renk = degerlendirmeRengi(degerlendirme)
+  if (belgeler === null) return <BelgeEtiketi gorunus="bagsiz" metin="DMF/CEP: girilmedi" onTikla={onTikla} />
+  const { dmf, cep } = belgeler
+  const degerlendirme = belgeler.degerlendirme.trim()
+  const m = kucuk(degerlendirme).replace(/ı/g, 'i') // "INCELENIYOR" gibi noktasız yazılışlar da tanınsın
+  const varGorunusu = m === 'uygun' || m === 'inceleniyor' ? m : 'notr'
+  const etiket = (ad: string, durum: VarYokBelge['durum'], ekler: string[]) => (
+    <BelgeEtiketi gorunus={durum === 'Var' ? varGorunusu : 'notr'} metin={`${ad}: ${durum === 'Var' ? ['Var', ...ekler].filter((x) => x !== '').join(' · ') : (durum ?? '—')}`} onTikla={onTikla} />
+  )
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-      {belge('DMF', dmf, degerlendirme, renk)}
-      {belge('CEP', cep, dmf.durum === 'Var' ? '' : degerlendirme, renk)}
+      {etiket('DMF', dmf.durum, [dmf.versiyon.trim(), degerlendirme])}
+      {etiket('CEP', cep.durum, [cep.belgeNo.trim(), dmf.durum === 'Var' ? '' : degerlendirme])}
     </div>
+  )
+}
+
+// Bir kartı daraltıp genişleten ok düğmesi (F2-11m). ad: ör. "Üretici A menşeini".
+export function DaraltDugmesi({ ad, acik, onTikla }: { ad: string; acik: boolean; onTikla: () => void }) {
+  return (
+    <button type="button" aria-expanded={acik} aria-label={`${ad} ${acik ? 'daralt' : 'genişlet'}`} onClick={onTikla} style={{ ...IKON_DUGMESI, border: 'none' }}>
+      <AcKapaIkonu acik={acik} />
+    </button>
   )
 }
 
@@ -146,8 +166,8 @@ export interface MenseiKartiOzellikleri {
   // Verilirse kartta yerinde düzenlenir. Üretici, DMF / CEP satırına bağlıysa verilmez.
   onUretici?: (deger: string) => void
   onUlke?: (deger: string) => void
-  belgeler: UreticiBelgeleri | null
-  onBelgeTikla?: () => void
+  // DMF ve CEP etiketleri: BelgeEtiketleri ya da BelgeEtiketi.
+  etiketler?: ReactNode
   toplamGelen: string // ör. "15 kg + 500 g"; boşsa "—"
   acik: boolean
   onAcKapat: () => void
@@ -160,15 +180,7 @@ export function MenseiKarti(o: MenseiKartiOzellikleri) {
   return (
     <section aria-label={`Menşei: ${o.uretici}`} style={KART}>
       <div style={{ ...BASLIK_SATIRI, padding: '14px 20px', ...(o.acik ? {} : { borderBottom: 'none' }) }}>
-        <button
-          type="button"
-          aria-expanded={o.acik}
-          aria-label={`${o.uretici} menşeini ${o.acik ? 'daralt' : 'genişlet'}`}
-          onClick={o.onAcKapat}
-          style={{ ...IKON_DUGMESI, border: 'none' }}
-        >
-          <AcKapaIkonu acik={o.acik} />
-        </button>
+        <DaraltDugmesi ad={`${o.uretici} menşeini`} acik={o.acik} onTikla={o.onAcKapat} />
         <div style={{ flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 3 }}>
           <h3 style={{ margin: 0, width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: YAZI_KALINLIGI.yariKalin }}>
             <BaslikMetni ad="Üretici" deger={o.uretici} zorunlu onDegis={o.onUretici} />
@@ -177,7 +189,7 @@ export function MenseiKarti(o: MenseiKartiOzellikleri) {
               <BaslikMetni ad="Ülke" deger={o.ulke} onDegis={o.onUlke} />
             </span>
           </h3>
-          <BelgeEtiketleri belgeler={o.belgeler} onTikla={o.onBelgeTikla} />
+          {o.etiketler}
         </div>
         <span style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.menuSecili }}>
           Toplam gelen <b style={{ fontWeight: YAZI_KALINLIGI.yariKalin }}>{o.toplamGelen || '—'}</b>

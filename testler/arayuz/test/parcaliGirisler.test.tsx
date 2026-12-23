@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Alan, AyGirisi, ayOku, ayYaz, CokluMetinGirisi, SiparisGelenGirisi, Tablo, type SiparisGelen } from '../../../ortak/arayuz'
+import { Alan, AyGirisi, ayOku, ayYaz, CokluMetinGirisi, SayiBirimGirisi, SiparisGelenGirisi, Tablo, VarYokBelgeGirisi, type SiparisGelen, type VarYokBelge } from '../../../ortak/arayuz'
 
 afterEach(cleanup)
 const kutu = (name: string) => screen.getByRole('textbox', { name })
@@ -129,5 +129,112 @@ describe('SiparisGelenGirisi (F2-11l)', () => {
     for (let i = 0; i < 4; i++) await kisi.tab()
     expect(onDuzenle.mock.calls).toEqual([['l1', 'miktar', { siparis: { sayi: 7, birim: 'kg' }, gelen: { sayi: null, birim: 'kg' } }]])
     expect(document.activeElement?.textContent).toBe('lot hücresi')
+  })
+})
+
+describe('serbest birim (F2-11m)', () => {
+  const BIRIMLER = ['kg', 'g', 'mg', 'L', 'mL', 'adet', 'kutu', 'şişe', 'flakon']
+  const kur = (birim: string, serbestBirim?: boolean) => {
+    const onBitir = vi.fn()
+    render(<SayiBirimGirisi ad="Miktar" deger={{ sayi: 5, birim }} birimler={BIRIMLER} serbestBirim={serbestBirim} onBitir={onBitir} onVazgec={() => {}} />)
+    return { onBitir, kisi: userEvent.setup(), birimKutusu: screen.getByRole('combobox', { name: 'Miktar: birim' }) }
+  }
+
+  it('listedeki birim yalnızca harf büyüklüğüyle ayrılıyorsa listedeki yazılışı veriliyor', async () => {
+    for (const [yazilan, beklenen] of [['KG', 'kg'], [' ml ', 'mL'], ['ŞİŞE', 'şişe'], ['bidon', 'bidon'], ['Bidon ', 'Bidon']]) {
+      const { onBitir, kisi, birimKutusu } = kur('g', true)
+      await kisi.clear(birimKutusu)
+      await kisi.type(birimKutusu, `${yazilan}{Enter}`)
+      expect(onBitir.mock.calls, yazilan).toEqual([[{ sayi: 5, birim: beklenen }]])
+      cleanup()
+    }
+  })
+
+  it('listeden fareyle ve oklarla seçiliyor; sayıdan birime Tab ile geçiliyor, seçim girişi kapatmıyor', async () => {
+    const { onBitir, kisi, birimKutusu } = kur('g', true)
+    await kisi.tab()
+    expect(document.activeElement).toBe(birimKutusu)
+    expect(screen.getAllByRole('option').map((s) => s.textContent)).toEqual(BIRIMLER)
+    await kisi.click(screen.getByRole('option', { name: 'flakon' }))
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(document.activeElement).toBe(birimKutusu)
+    await kisi.keyboard('{ArrowUp}')
+    expect(onBitir).not.toHaveBeenCalled()
+    await kisi.tab()
+    expect(onBitir.mock.calls).toEqual([[{ sayi: 5, birim: 'şişe' }]])
+  })
+
+  it('sayı varken birim boş bırakılamıyor', async () => {
+    const { onBitir, kisi, birimKutusu } = kur('kg', true)
+    await kisi.clear(birimKutusu)
+    await kisi.keyboard('{Enter}')
+    expect(screen.getByRole('alert').textContent).toContain('Birimi yazın')
+    expect(onBitir).not.toHaveBeenCalled()
+  })
+
+  it('verilmezse birim eskisi gibi yalnızca listeden seçiliyor', () => {
+    expect(kur('kg').birimKutusu.tagName).toBe('SELECT')
+  })
+
+  it('"Sipariş / gelen miktar" hücresinde de geçerli: yazılan birim gelen miktara da gidiyor', async () => {
+    const kisi = userEvent.setup()
+    const onBitir = vi.fn()
+    render(<SiparisGelenGirisi ad="Miktar" serbestBirim deger={{ siparis: { sayi: null, birim: '' }, gelen: { sayi: null, birim: '' } }} birimler={BIRIMLER} onBitir={onBitir} onVazgec={() => {}} />)
+    await kisi.type(kutu('Sipariş miktarı'), '3')
+    const birim = screen.getByRole('combobox', { name: 'Sipariş miktarı: birim' })
+    await kisi.clear(birim)
+    await kisi.type(birim, 'FLAKON')
+    await kisi.type(kutu('Gelen miktarı'), '2{Enter}')
+    expect(onBitir.mock.calls).toEqual([[{ siparis: { sayi: 3, birim: 'flakon' }, gelen: { sayi: 2, birim: 'flakon' } }]])
+  })
+})
+
+describe('VarYokBelgeGirisi (F2-11m)', () => {
+  const kur = (deger: VarYokBelge, ek: { versiyonlu?: boolean; ilkMetin?: string } = {}) => {
+    const onBitir = vi.fn()
+    const onVazgec = vi.fn()
+    render(<VarYokBelgeGirisi ad="DMF" deger={deger} onBitir={onBitir} onVazgec={onVazgec} {...ek} />)
+    return { onBitir, onVazgec, kisi: userEvent.setup(), secim: screen.getByRole('combobox', { name: 'DMF: Var / Yok' }) }
+  }
+  const DOLU: VarYokBelge = { durum: 'Var', belgeNo: 'DMF-12', versiyon: 'v2' }
+
+  it('"Yok" belge bilgisini gizliyor ama silmiyor; yeniden "Var" seçilince geri geliyor', async () => {
+    const { onBitir, kisi, secim } = kur(DOLU, { versiyonlu: true })
+    await kisi.selectOptions(secim, 'Yok')
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0)
+    await kisi.selectOptions(secim, 'Var')
+    expect(screen.getAllByRole('textbox').map((k) => (k as HTMLInputElement).value)).toEqual(['DMF-12', 'v2'])
+    await kisi.selectOptions(secim, 'Yok')
+    await kisi.keyboard('{Enter}')
+    expect(onBitir.mock.calls).toEqual([[{ durum: 'Yok', belgeNo: 'DMF-12', versiyon: 'v2' }]])
+    cleanup()
+    // Kaydedilen "Yok" sonradan "Var" yapılınca da bilgiler yerinde.
+    const ikinci = kur(onBitir.mock.calls[0][0], { versiyonlu: true })
+    await ikinci.kisi.selectOptions(ikinci.secim, 'Var')
+    expect((kutu('DMF: Belge no') as HTMLInputElement).value).toBe('DMF-12')
+  })
+
+  it('yeni belge: Var, belge no ve versiyon Tab ile geziliyor; son kutudan Tab bitiriyor', async () => {
+    const { onBitir, kisi } = kur({ durum: null, belgeNo: '', versiyon: '' }, { versiyonlu: true, ilkMetin: 'v' })
+    await kisi.tab()
+    await kisi.keyboard(' DMF-7 ')
+    await kisi.tab()
+    await kisi.keyboard('v1')
+    expect(onBitir).not.toHaveBeenCalled()
+    await kisi.tab()
+    expect(onBitir.mock.calls).toEqual([[{ durum: 'Var', belgeNo: 'DMF-7', versiyon: 'v1' }]])
+  })
+
+  it('versiyon istenmezse kutusu yok (CEP); değişmeyen değer ve Esc kayıt vermiyor', async () => {
+    const { onBitir, onVazgec, kisi } = kur(DOLU)
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
+    await kisi.keyboard('{Enter}')
+    expect(onVazgec).toHaveBeenCalledOnce()
+    cleanup()
+    const ikinci = kur(DOLU)
+    await ikinci.kisi.selectOptions(ikinci.secim, 'Yok')
+    await ikinci.kisi.keyboard('{Escape}')
+    expect(ikinci.onVazgec).toHaveBeenCalledOnce()
+    expect(onBitir.mock.calls.length + ikinci.onBitir.mock.calls.length).toBe(0)
   })
 })

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   AramaKutusu,
   AyrintiBolumu,
+  BelgeEtiketi,
   BelgeEtiketleri,
   BosHal,
   DokumanAdi,
@@ -312,9 +313,8 @@ describe('MilestoneSeridi (F2-11l; TASARIM.md "Milestone sekmesi ve DMF / CEP et
 })
 
 describe('Etkin Madde kartları (F2-11l)', () => {
-  const VAR = (no: string) => ({ durum: 'Var', no }) as const
-  const YOK = { durum: 'Yok', no: '' } as const
-  const BOS = { durum: null, no: '' } as const
+  const belge = (durum: 'Var' | 'Yok' | null, belgeNo = '', versiyon = '') => ({ durum, belgeNo, versiyon })
+  const [YOK, BOS] = [belge('Yok', 'eski no', 'v0'), belge(null)]
   const etiketler = (belgeler: UreticiBelgeleri | null) => {
     const { container } = render(<BelgeEtiketleri belgeler={belgeler} onTikla={() => {}} />)
     const s = within(container).getAllByRole('button').map((d) => [d.textContent, d.style.background])
@@ -324,23 +324,23 @@ describe('Etkin Madde kartları (F2-11l)', () => {
   const [YESIL, MAVI, GRI, BEYAZ] = [RENKLER.tamamZemin, RENKLER.suruyorZemin, RENKLER.pasifZemin, RENKLER.beyaz].map(rgb)
 
   it('DMF ve CEP etiketlerinin yazısı ve rengi (BT-038 kuralları)', () => {
-    expect(etiketler({ dmf: VAR('v2'), cep: VAR('Rev 01'), degerlendirme: 'Uygun' })).toEqual([['DMF: Var · v2 · Uygun', YESIL], ['CEP: Var · Rev 01', YESIL]])
-    expect(etiketler({ dmf: VAR('v1'), cep: YOK, degerlendirme: 'İnceleniyor' })).toEqual([['DMF: Var · v1 · İnceleniyor', MAVI], ['CEP: Yok', GRI]])
-    expect(etiketler({ dmf: YOK, cep: VAR('Rev 01'), degerlendirme: 'Uygun' })).toEqual([['DMF: Yok', GRI], ['CEP: Var · Rev 01 · Uygun', YESIL]])
+    expect(etiketler({ dmf: belge('Var', 'DMF-1', 'v2'), cep: belge('Var', 'Rev 01'), degerlendirme: 'Uygun' })).toEqual([['DMF: Var · v2 · Uygun', YESIL], ['CEP: Var · Rev 01', YESIL]])
+    expect(etiketler({ dmf: belge('Var', '', 'v1'), cep: YOK, degerlendirme: 'İnceleniyor' })).toEqual([['DMF: Var · v1 · İnceleniyor', MAVI], ['CEP: Yok', GRI]])
+    expect(etiketler({ dmf: YOK, cep: belge('Var', 'Rev 01'), degerlendirme: 'Uygun' })).toEqual([['DMF: Yok', GRI], ['CEP: Var · Rev 01 · Uygun', YESIL]])
     expect(etiketler({ dmf: BOS, cep: BOS, degerlendirme: 'Uygun' })).toEqual([['DMF: —', GRI], ['CEP: —', GRI]])
-    expect(etiketler({ dmf: VAR(''), cep: VAR(''), degerlendirme: '' })).toEqual([['DMF: Var', GRI], ['CEP: Var', GRI]])
+    expect(etiketler({ dmf: belge('Var'), cep: belge('Var'), degerlendirme: '' })).toEqual([['DMF: Var', GRI], ['CEP: Var', GRI]])
     expect(etiketler(null)).toEqual([['DMF/CEP: girilmedi', BEYAZ]])
   })
 
   it('değerlendirmede harf büyüklüğü ve kenar boşluğu fark etmiyor; "Uygun değil" yeşil değil', () => {
-    const renk = (degerlendirme: string) => etiketler({ dmf: VAR(''), cep: YOK, degerlendirme })[0][1]
+    const renk = (degerlendirme: string) => etiketler({ dmf: belge('Var'), cep: YOK, degerlendirme })[0][1]
     expect(['Uygun', ' UYGUN ', 'uygun'].map(renk)).toEqual([YESIL, YESIL, YESIL])
     expect(['İnceleniyor', 'İNCELENİYOR', 'inceleniyor ', 'INCELENIYOR'].map(renk)).toEqual([MAVI, MAVI, MAVI, MAVI])
     expect(['Uygun değil', 'Eksik belge var', 'Uygun mu?'].map(renk)).toEqual([GRI, GRI, GRI])
   })
 
   const mensei = (ek: Partial<Parameters<typeof MenseiKarti>[0]> = {}) => (
-    <MenseiKarti uretici="Üretici A" ulke="Hindistan" belgeler={null} toplamGelen="15 kg + 500 g" acik onAcKapat={() => {}} {...ek}>
+    <MenseiKarti uretici="Üretici A" ulke="Hindistan" etiketler={<BelgeEtiketleri belgeler={null} />} toplamGelen="15 kg + 500 g" acik onAcKapat={() => {}} {...ek}>
       Lot tablosu
     </MenseiKarti>
   )
@@ -348,7 +348,7 @@ describe('Etkin Madde kartları (F2-11l)', () => {
   it('menşei kartı: başlık, toplam gelen, daraltma ve etikete basma', async () => {
     const onAcKapat = vi.fn()
     const onBelgeTikla = vi.fn()
-    const { rerender } = render(mensei({ onAcKapat, onBelgeTikla }))
+    const { rerender } = render(mensei({ onAcKapat, etiketler: <BelgeEtiketi gorunus="bagsiz" metin="DMF/CEP: girilmedi" onTikla={onBelgeTikla} /> }))
     expect(screen.getByRole('heading').textContent).toBe('Üretici A·Hindistan')
     expect(screen.getByText('15 kg + 500 g')).toBeTruthy()
     expect(screen.getByText('Lot tablosu')).toBeTruthy()

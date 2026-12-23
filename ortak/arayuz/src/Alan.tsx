@@ -1,8 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
 import { sayiYaz, tarihYaz } from './bicim'
-import { CokluSecimGirisi, ListeGirisi, SayiBirimGirisi, SayiGirisi, TarihGirisi, UzunMetinGirisi, type SayiBirim } from './girisler'
+import { CokluSecimGirisi, ListeGirisi, SayiGirisi, TarihGirisi, UzunMetinGirisi } from './girisler'
 import { IslemMenusu, type Islem } from './IslemMenusu'
-import { CokluMetinGirisi } from './ParcaliGirisler'
+import { CokluMetinGirisi, SayiBirimGirisi, type SayiBirim } from './ParcaliGirisler'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 import { MetinGirisi } from './YaziliGiris'
 
