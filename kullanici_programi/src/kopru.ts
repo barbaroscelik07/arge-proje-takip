@@ -1,7 +1,7 @@
-import type { EklenenAlanTuru, GuncellemeGerekiyor, KartBilgiBolumu, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, SiparisSutunu, TabloAlani, TabloDegeri, TabloYeri, UreticiSecimi, YeniProjeSonucu } from '@arge/veri'
+import type { EklenenAlanTuru, GuncellemeGerekiyor, KartBilgiBolumu, KartDokumani, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, SiparisSutunu, TabloAlani, TabloDegeri, TabloYeri, UreticiSecimi, YeniProjeSonucu } from '@arge/veri'
 
 export type { TabloAlani, TabloDegeri } // F2-29
-export type { EklenenAlanTuru, KartBilgiBolumu, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, SiparisSutunu, TabloYeri, UreticiSecimi } // F2-34 – F2-41
+export type { EklenenAlanTuru, KartBilgiBolumu, KartDokumani, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, SiparisSutunu, TabloYeri, UreticiSecimi } // F2-34 – F2-42
 export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
 
 // F2-02: Ana süreç ile arayüz arasındaki köprü (kanal adları ve türler). Arayüz dosyalara doğrudan erişmez; her şey
@@ -23,6 +23,11 @@ export const KOPRU_KANALLARI = {
   projeAyrintisi: 'arge:proje-ayrintisi', // F2-27
   projeKarti: 'arge:proje-karti', // F2-33
   bilgiDegistir: 'arge:bilgi-degistir', // F2-34
+  dosyaSec: 'arge:dosya-sec', // F2-42
+  dokumanHazirla: 'arge:dokuman-hazirla', // F2-42
+  dokumanVazgec: 'arge:dokuman-vazgec', // F2-42
+  dokumanDurumlari: 'arge:dokuman-durumlari', // F2-42
+  dokumanAc: 'arge:dokuman-ac', // F2-42
   filtreSecenekleri: 'arge:filtre-secenekleri', // F2-27
   programDurumu: 'arge:program-durumu', // F2-23
   degisiklik: 'arge:degisiklik', // F2-24
@@ -62,7 +67,7 @@ export interface OzetSatiri {
 export type ArayuzProjeAyrintisi = ProjeAyrintisi | { hata: string }
 
 // F2-33: Açılan proje kartı (ana süreçte hazırlanır); proje okunamadıysa hata.
-// F2-34, F2-36: dosyalar, kartta düzenlenen dosyalardır (Bilgiler, Etkin Madde, Görevler, Tedarik; ekranın gördüğü veri ve dayandığı
+// F2-34, F2-36: dosyalar, kartta düzenlenen dosyalardır (Bilgiler, Etkin Madde, Görevler, Tedarik, Dokümanlar; ekranın gördüğü veri ve dayandığı
 // kaydın adı); ekran bunları değiştirmeden, yaptığı işlemle birlikte geri gönderir. KartGorunumu: aynı verinin
 // sekmelerdeki sıralı görünümü.
 export type BilgiDosyalari = Record<string, { dayanak: string; veri: unknown }>
@@ -82,6 +87,30 @@ export interface BilgiIstegi {
 // alındı: işlem otomatik kayda (F2-24) verildi; dönen değerler ekranın yeni halidir. eklenen: eklenen
 // bölümün, alanın ya da satırın kimliği (F2-35, F2-35a, F2-36).
 export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; gorunum: KartGorunumu; ust: KartUstBolumu; eklenen?: string } | { durum: 'yazılmadı'; hata: string }
+
+// F2-42: Dokümanlar. Ekleme iki adımdır: dokumanHazirla dosyayı projeye kopyalar ya da ağ adresini bulur; "hazır" ise ekran
+// dönen dosyayı dokumanEkle işlemiyle (bilgiDegistir) listeye kaydeder.
+export type DokumanDosyasi = Pick<KartDokumani, 'saklama' | 'yol'>
+export interface SecilenDosya {
+  yol: string
+  ad: string
+  agda: boolean // ağ klasöründe: bağlantı kurulabilir
+  eklenemez: boolean // çalıştırılabilir dosya türü
+}
+export interface DokumanHazirlamaIstegi {
+  kimlik: string
+  kaynak: string // seçilen dosyanın yolu
+  saklama: 'kopya' | 'bağlantı'
+}
+export type DokumanHazirlamaSonucu =
+  | { durum: 'hazır'; dosya: Pick<KartDokumani, 'ad' | 'saklama' | 'yol'> }
+  | { durum: 'eklenemez'; neden: 'CALISTIRILABILIR' | 'YEREL_DOSYA' | 'ADRES_BULUNAMADI' | 'GECERSIZ_ISTEK' }
+  | { durum: 'kopyalanamadı'; hata: string } // yarım dosya silinmeye çalışıldı
+  | { durum: 'vazgeçildi' }
+  | { durum: 'bakım modu' }
+  | { durum: 'ağ yok'; hata: string }
+export type DokumanDurumu = 'var' | 'bulunamadı' | 'bilinmiyor' // bilinmiyor: ağa ulaşılamıyor, etiket gösterilmez
+export type DokumanAcSonucu = { durum: 'açıldı' | 'açılamadı' | 'açılamaz' | 'bulunamadı' | 'ağ yok' } // açılamaz: çalıştırılabilir dosya türü
 
 // F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
 // türleri ve adları ekran özetlerden ekler.
@@ -206,6 +235,11 @@ export interface ArgeKopru {
   projeAyrintisi: (kimlik: string) => Promise<ArayuzProjeAyrintisi> // F2-27
   projeKarti: (kimlik: string) => Promise<ArayuzProjeKarti> // F2-33
   bilgiDegistir: (istek: BilgiIstegi) => Promise<BilgiSonucu> // F2-34: kartta düzenleme (otomatik kayıtla)
+  dosyaSec: () => Promise<SecilenDosya | null> // F2-42: Windows'un dosya seçme penceresi; vazgeçilirse null
+  dokumanHazirla: (istek: DokumanHazirlamaIstegi) => Promise<DokumanHazirlamaSonucu> // F2-42
+  dokumanVazgec: () => Promise<void> // F2-42: süren kopyalamayı durdurur
+  dokumanDurumlari: (kimlik: string, dokumanlar: (DokumanDosyasi & { kimlik: string })[]) => Promise<Record<string, DokumanDurumu>> // F2-42: dosyalar yerinde mi
+  dokumanAc: (kimlik: string, dokuman: DokumanDosyasi) => Promise<DokumanAcSonucu> // F2-42
   filtreSecenekleri: () => Promise<FiltreSecenekleri> // F2-27
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
   programDurumu: () => Promise<ProgramDurumu> // F2-23

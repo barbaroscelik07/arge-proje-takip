@@ -39,11 +39,12 @@ import { hucreDuzenleyici } from './hucreDuzenleme'
 import { filtreSecenekleri, projeAyrintisiniGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
 import { bilgiDegistir, sonTanim, projeKartiniGetir } from './projeKartiVerisi'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
+import { dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
 import { OtomatikKayit } from './otomatikKayit'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
-import { hicbiriYazilmadi, KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
+import { hicbiriYazilmadi, KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type DokumanAcSonucu, type DokumanDosyasi, type DokumanHazirlamaIstegi, type DokumanHazirlamaSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
 
 // F2-21: Köprünün ana süreçteki karşılıkları. Veri katmanının okuma, kayıt, yeni proje ve özet işlevleri burada, ana
 // süreçte çalışır; arayüz yalnızca sonuçları alır. Arayüzden gelen proje kimliği ve bölüm adı denetlenir (yol
@@ -620,7 +621,13 @@ export function izlenenKayit(
   }
 }
 
-export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici, otomatik?: OtomatikKayit): Partial<Record<KopruIslevi, Isleyici>> {
+// F2-42: Windows'un işlevleri (Electron'dan verilir; testte taklit).
+export interface SistemIslevleri {
+  dosyaSec: () => Promise<string | null>
+  ac: (yol: string) => Promise<string> // hata metni, yoksa ''
+}
+
+export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici, otomatik?: OtomatikKayit, sistem?: SistemIslevleri): Partial<Record<KopruIslevi, Isleyici>> {
   const kayit = izlenenKayit(o, izleyici)
   const oto = otomatik ?? new OtomatikKayit(kayit)
   return {
@@ -634,6 +641,19 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     projeAyrintisi: (kimlik: string) => projeAyrintisiniGetir(o, kimlik, oto), // F2-27
     projeKarti: (kimlik: string) => projeKartiniGetir(o, kimlik, oto, (p) => izleyici?.projeOkundu(p)), // F2-33
     bilgiDegistir: async (istek: BilgiIstegi): Promise<BilgiSonucu> => bilgiDegistir(oto, istek, o.simdi?.(), sonTanim(o)), // F2-34
+    // F2-42
+    ...(sistem === undefined
+      ? {}
+      : {
+          dosyaSec: async () => {
+            const yol = await sistem.dosyaSec()
+            return yol === null ? null : secilenDosya(yol)
+          },
+          dokumanAc: (kimlik: string, d: DokumanDosyasi) => dokumanAc(o, kimlik, d, sistem.ac)
+        }),
+    dokumanHazirla: (istek: DokumanHazirlamaIstegi) => dokumanHazirla(o, istek),
+    dokumanVazgec: async () => dokumanVazgec(o),
+    dokumanDurumlari: (kimlik: string, d: (DokumanDosyasi & { kimlik: string })[]) => dokumanDurumlari(o, kimlik, d),
     filtreSecenekleri: () => filtreSecenekleri(o),
     hucreleriDegistir: hucreDuzenleyici(o, oto), // F2-29
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
@@ -669,6 +689,11 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     projeAyrintisi: async () => ({ hata: 'BAGLANTI_YOK' }),
     projeKarti: async () => ({ hata: 'BAGLANTI_YOK' }),
     bilgiDegistir: async (): Promise<BilgiSonucu> => ({ durum: 'yazılmadı', hata: 'BAGLANTI_YOK' }),
+    dosyaSec: async () => null,
+    dokumanHazirla: async (): Promise<DokumanHazirlamaSonucu> => ({ durum: 'ağ yok', hata: 'BAGLANTI_YOK' }),
+    dokumanVazgec: async () => undefined,
+    dokumanDurumlari: async () => ({}),
+    dokumanAc: async (): Promise<DokumanAcSonucu> => ({ durum: 'ağ yok' }),
     filtreSecenekleri: async () => varsayilanFiltreSecenekleri(),
     hucreleriDegistir: async (istek: HucreIstegi): Promise<HucreSonucu> => hicbiriYazilmadi(istek.hucreler, 'BAGLANTI_YOK'),
     degisiklik: async (): Promise<DegisiklikSonucu> => hata,
