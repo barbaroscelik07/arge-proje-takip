@@ -4,7 +4,7 @@ import type { ArayuzProjeKarti, BilgiIslemi } from '../../kopru'
 export interface AcikKart {
   kart: ArayuzProjeKarti | null // null: ilk okuma sürüyor
   yenidenOku: () => void
-  degistir: (islem: BilgiIslemi) => Promise<string | undefined> // eklenen bölümün kimliği (F2-35)
+  degistir: (islem: BilgiIslemi) => Promise<string | undefined> // eklenen bölümün ya da alanın kimliği (F2-35)
   yazilmadi: boolean // son işlem alınmadı: ekrandaki değer eski halindedir
 }
 

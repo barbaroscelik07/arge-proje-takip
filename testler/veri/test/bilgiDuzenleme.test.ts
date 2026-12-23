@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bilgiAlaniDegeri, bilgiBolumleriniOku, bilgiDegeriGecerli, bilgiIslemiUygula, doluMu, farkliAlanlar, kartBolumleri, KORUNAN_BILGILER, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi, type BilgiIslemi } from '../../../ortak/veri/src/index'
+import { bilgiAlaniDegeri, bilgiBolumleriniOku, bilgiDegeriGecerli, bilgiIslemiUygula, doluMu, EKLENEN_ALAN_TURLERI, farkliAlanlar, kartBolumleri, KORUNAN_BILGILER, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi, type BilgiIslemi } from '../../../ortak/veri/src/index'
 
 // F2-34: Bilgiler sekmesindeki bir işlemin veriye uygulanması.
 describe('Bilgiler sekmesinde değer değiştirme (F2-34)', () => {
@@ -110,5 +110,77 @@ describe('bölüm işlemleri (F2-35)', () => {
     expect(kartBolumleri(d).find((b) => b.kimlik === 'formulasyon')).toMatchObject({ doluAlan: 1, doluSatir: 2, korunan: false })
     expect([null, '', ' ', [], false, { sayi: null, birim: 'mg' }, { metin: '', tarih: 'x' }].map(doluMu)).toEqual(Array(7).fill(false))
     expect(['x', 0, 5, ['a'], true, { sayi: 0, birim: 'mg' }, { metin: 'a', tarih: 'x' }].map(doluMu)).toEqual(Array(7).fill(true))
+  })
+})
+
+describe('alan işlemleri (F2-35a)', () => {
+  const alanlar = (d: Dosyalar, bolum: string) => bilgiBolumleriniOku(d).find((b) => b.kimlik === bolum)!.alanlar
+
+  it('Bitti: sekiz türden alan ekleniyor: bölümün sonunda, "Bu projeye özel", boş; türüne uyan değer yazılıyor, uymayan yazılmıyor', () => {
+    const SECENEKLER = ['A', 'B', 'C']
+    const degerler: Record<string, { iyi: unknown[]; kotu: unknown[] }> = {
+      metin: { iyi: ['x'], kotu: [5, ' '] },
+      uzun_metin: { iyi: ['bir\n  iki'], kotu: [true] },
+      sayi: { iyi: [2.5, 0], kotu: ['2', NaN] },
+      sayi_birim: { iyi: [{ sayi: 80, birim: 'A' }], kotu: [{ sayi: 80, birim: 'Z' }, { sayi: null, birim: 'A' }, 80] },
+      tarih: { iyi: ['2026-12-23'], kotu: ['23.12.2026'] },
+      liste: { iyi: ['B'], kotu: ['Z'] },
+      coklu_secim: { iyi: [['A', 'C']], kotu: [['A', 'Z'], [], 'A'] },
+      onay_kutusu: { iyi: [true, false], kotu: ['evet'] }
+    }
+    let d = yeniDosyalar()
+    for (const alanTuru of EKLENEN_ALAN_TURLERI) {
+      const e = uygula(d, { tur: 'alanEkle', bolum: 'formulasyon', ad: ` ${alanTuru} `, alanTuru, secenekler: SECENEKLER })
+      expect(e.dosya).toBe('formulasyon')
+      d = e.d
+      const son = alanlar(d, 'formulasyon').at(-1)!
+      expect(son).toMatchObject({ kimlik: e.eklenen, ad: alanTuru, tur: alanTuru, sablondan: false, deger: null })
+      expect([son.secenekler, son.birimler]).toEqual([['liste', 'coklu_secim'].includes(alanTuru) ? SECENEKLER : undefined, alanTuru === 'sayi_birim' ? SECENEKLER : undefined])
+      for (const deger of [...degerler[alanTuru].iyi, null]) {
+        expect(bilgiAlaniDegeri(uygula(d, { tur: 'deger', bolum: 'formulasyon', alan: e.eklenen!, deger: deger as string }).d.formulasyon, 'formulasyon', e.eklenen!)).toEqual(deger)
+      }
+      for (const deger of degerler[alanTuru].kotu) expect(bilgiIslemiUygula(d, { tur: 'deger', bolum: 'formulasyon', alan: e.eklenen!, deger: deger as string })).toEqual({ hata: 'GECERSIZ_DEGER' })
+    }
+    expect(alanlar(d, 'formulasyon').map((a) => a.ad)).toEqual(['Üretim yöntemi', 'Üretim formatı', ...EKLENEN_ALAN_TURLERI])
+  })
+
+  it('Bitti: seçeneksiz liste ve birimsiz sayı + birim eklenemiyor; boş ad ve bilinmeyen tür kabul edilmiyor; boş ve yinelenen seçenek atılıyor', () => {
+    const d = yeniDosyalar()
+    const ekle = (alanTuru: string, ek: object = {}): unknown => bilgiIslemiUygula(d, { tur: 'alanEkle', bolum: 'patent', ad: 'X', alanTuru, ...ek } as BilgiIslemi)
+    for (const t of ['liste', 'coklu_secim', 'sayi_birim']) for (const secenekler of [undefined, [], ['', ' ']]) expect(ekle(t, { secenekler })).toEqual({ hata: 'SECENEK_YOK' })
+    expect(ekle('metin', { ad: ' ' })).toEqual({ hata: 'AD_BOS' })
+    expect(ekle('proje_durumu')).toEqual({ hata: 'GECERSIZ_TUR' })
+    const s = uygula(d, { tur: 'alanEkle', bolum: 'patent', ad: 'X', alanTuru: 'liste', secenekler: [' A', '', 'B', 'A'] })
+    expect(alanlar(s.d, 'patent')[0].secenekler).toEqual(['A', 'B'])
+  })
+
+  it('Bitti: korunan alan silinemiyor ve adlandırılamıyor, taşınabiliyor; öteki şablon alanı siliniyor ve adlandırılıyor', () => {
+    const d = yeniDosyalar()
+    for (const [bolum, liste] of Object.entries(KORUNAN_BILGILER)) {
+      for (const alan of liste.filter((k) => alanlar(d, bolum).some((a) => a.kimlik === k))) {
+        expect(bilgiIslemiUygula(d, { tur: 'alanSil', bolum, alan })).toEqual({ hata: 'KORUNAN' })
+        expect(bilgiIslemiUygula(d, { tur: 'alanAdi', bolum, alan, ad: 'X' })).toEqual({ hata: 'KORUNAN' })
+      }
+    }
+    expect(kartBolumleri(d).flatMap((b) => b.alanlar).filter((a) => !a.korunan).map((a) => a.kimlik)).toEqual(['uretim_yontemi', 'uretim_formati'])
+    const t = uygula(d, { tur: 'alanTasi', bolum: 'genel', alan: 'doz', yon: 'yukari' })
+    expect(alanlar(t.d, 'genel').slice(0, 3).map((a) => a.kimlik)).toEqual(['urun_adi', 'doz', 'proje_kodu'])
+    expect(farkliAlanlar(d.genel, t.d.genel)).toEqual(['bilgiBolumleri.genel.alanSirasi'])
+    expect(bilgiIslemiUygula(d, { tur: 'alanTasi', bolum: 'genel', alan: 'urun_adi', yon: 'yukari' })).toEqual({ hata: 'TASINAMAZ' })
+    expect(alanlar(uygula(d, { tur: 'alanAdi', bolum: 'formulasyon', alan: 'uretim_yontemi', ad: 'Yöntem' }).d, 'formulasyon')[0].ad).toBe('Yöntem')
+    const s = uygula(d, { tur: 'alanSil', bolum: 'formulasyon', alan: 'uretim_yontemi' })
+    expect(alanlar(s.d, 'formulasyon').map((a) => a.kimlik)).toEqual(['uretim_formati'])
+    expect(s.d.formulasyon.bilgiBolumleri.formulasyon.alanSirasi).toEqual(['uretim_formati'])
+  })
+
+  it('"Proje türü" alanı dosyada olmayan eski projede alanlar taşınınca ekrandaki sıra korunuyor', () => {
+    const d = yeniDosyalar()
+    const g = d.genel.bilgiBolumleri.genel
+    delete g.alanlar.proje_turu
+    g.alanSirasi = g.alanSirasi.filter((k) => k !== 'proje_turu')
+    const once = alanlar(d, 'genel').map((a) => a.kimlik)
+    const s = uygula(d, { tur: 'alanTasi', bolum: 'genel', alan: 'proje_turu', yon: 'yukari' })
+    const i = once.indexOf('proje_turu')
+    expect(alanlar(s.d, 'genel').map((a) => a.kimlik)).toEqual([...once.slice(0, i - 1), 'proje_turu', once[i - 1], ...once.slice(i + 1)])
   })
 })

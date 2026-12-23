@@ -233,6 +233,31 @@ describe('köprü (F2-21)', () => {
     }, { timeout: 5000 })
   }, 30_000)
 
+  it('F2-35a: eklenen alan ve değeri kaydediliyor ve yalnızca o projede görünüyor; silinen dolu alan geçmişte duruyor', async () => {
+    const [a, b] = [(await arge.yeniProje('A')) as { kimlik: string }, (await arge.yeniProje('B')) as { kimlik: string }]
+    const oku = async (kimlik: string): Promise<ProjeKartiVerisi> => (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    const once = (await oku(b.kimlik)).bolumler
+    const klasor = join(ortam.agYolu, 'projeler', a.kimlik)
+    const yap = async (dosyalar: ProjeKartiVerisi['dosyalar'], islem: BilgiIslemi): Promise<{ dosyalar: ProjeKartiVerisi['dosyalar']; eklenen?: string }> => {
+      const s = await arge.bilgiDegistir({ kimlik: a.kimlik, dosyalar, islem })
+      if (s.durum !== 'alındı') throw new Error(s.hata)
+      return s
+    }
+    const kayit = (n: number): Promise<void> => vi.waitFor(async () => expect((await bolumuOku(klasor, 'formulasyon')).esas!.kayit.n).toBe(n), { timeout: 10_000, interval: 100 })
+    const e = await yap((await oku(a.kimlik)).dosyalar, { tur: 'alanEkle', bolum: 'formulasyon', ad: 'Tablet sertliği', alanTuru: 'sayi_birim', secenekler: ['N', 'kp'] })
+    await yap(e.dosyalar, { tur: 'deger', bolum: 'formulasyon', alan: e.eklenen!, deger: { sayi: 95, birim: 'N' } })
+    await kayit(2)
+    const son = await oku(a.kimlik)
+    expect(son.bolumler.find((x) => x.kimlik === 'formulasyon')!.alanlar.at(-1)).toMatchObject({ ad: 'Tablet sertliği', sablondan: false, birimler: ['N', 'kp'], deger: { sayi: 95, birim: 'N' }, dolu: true, korunan: false })
+    expect((await oku(b.kimlik)).bolumler).toEqual(once)
+    await yap(son.dosyalar, { tur: 'alanSil', bolum: 'formulasyon', alan: e.eklenen! })
+    await kayit(3)
+    await vi.waitFor(async () => {
+      const girisler = ((await bolumuOku(klasor, 'gecmis_2026')).esas!.kayit.veri as { girisler: { alan: string; onceki?: unknown; yeni?: unknown }[] }).girisler
+      expect(girisler.find((g) => g.alan === `bilgiBolumleri.formulasyon.alanlar.${e.eklenen}` && g.yeni === undefined)?.onceki).toMatchObject({ ad: 'Tablet sertliği', deger: { sayi: 95, birim: 'N' } })
+    }, { timeout: 5000 })
+  }, 30_000)
+
   it('Ağ klasörüne ulaşılamıyorsa proje yerel kopyadan okunuyor, kayıt bekletiliyor', async () => {
     await arge.yeniProje('Ürün')
     const ilk = await arge.projeOku('P-0001') // yerel kopya oluştu

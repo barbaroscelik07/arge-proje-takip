@@ -1,11 +1,11 @@
 import { randomBytes } from 'node:crypto'
-import { bilgiBolumleriniOku, projeTurunuDegistir, type BilgiAlanTuru, type BilgiBolumuGorunumu, type BilgiDosyasiVerisi } from './bilgiBolumleri'
+import { bilgiBolumleriniOku, EKLENEN_ALAN_TURLERI, projeTurunuDegistir, type BilgiBolumuGorunumu, type BilgiDosyasiVerisi, type EklenenAlanTuru, type ProjeBilgiAlani } from './bilgiBolumleri'
 import { yerineKoy } from './birlestirme'
 import { tabloDegeriGecerli } from './tabloAlanlari'
 
 // F2-34: Bilgiler sekmesinde yapılan bir işlemin proje dosyalarının verisine uygulanması. Girdi değişmez; işlemin
 // değiştirdiği tek dosyanın yeni verisi döner. Dosyaya yazmak çağıranın işidir (otomatik kayıt).
-export type BilgiDegeri = string | number | null
+export type BilgiDegeri = string | number | boolean | string[] | { sayi: number; birim: string } | null
 export type TasimaYonu = 'yukari' | 'asagi'
 export type BilgiIslemi =
   | { tur: 'deger'; bolum: string; alan: string; deger: BilgiDegeri }
@@ -13,7 +13,12 @@ export type BilgiIslemi =
   | { tur: 'bolumAdi'; bolum: string; ad: string }
   | { tur: 'bolumTasi'; bolum: string; yon: TasimaYonu }
   | { tur: 'bolumSil'; bolum: string }
-// eklenen: eklenen bölümün kimliği.
+  // secenekler: liste ve çoklu seçimin seçenekleri, sayı + birim'in birimleri (en az bir); öteki türlerde verilmez.
+  | { tur: 'alanEkle'; bolum: string; ad: string; alanTuru: EklenenAlanTuru; secenekler?: string[] }
+  | { tur: 'alanAdi'; bolum: string; alan: string; ad: string }
+  | { tur: 'alanTasi'; bolum: string; alan: string; yon: TasimaYonu }
+  | { tur: 'alanSil'; bolum: string; alan: string }
+// eklenen: eklenen bölümün ya da alanın kimliği.
 export type BilgiIslemiSonucu = { dosya: string; veri: BilgiDosyasiVerisi; eklenen?: string } | { hata: string }
 
 // F2-35: Programın kullandığı alanlar ve tablolar (TASARIM.md "Proje kartında ekleme, silme ve menüler" 4). Silinemez ve
@@ -40,11 +45,13 @@ export interface KartBolumu extends BilgiBolumuGorunumu {
   korunan: boolean // silinemez
   doluAlan: number
   doluSatir: number
+  alanlar: (BilgiBolumuGorunumu['alanlar'][number] & { korunan: boolean; dolu: boolean })[] // korunan: silinemez ve adlandırılamaz
 }
 
 export function kartBolumleri(dosyalar: Record<string, unknown>): KartBolumu[] {
   return bilgiBolumleriniOku(dosyalar).map((b) => ({
     ...b,
+    alanlar: b.alanlar.map((a) => ({ ...a, korunan: korunanMi(b.kimlik, a.kimlik), dolu: doluMu(a.deger) })),
     korunan: [...b.alanlar, ...b.tablolar].some((x) => korunanMi(b.kimlik, x.kimlik)),
     doluAlan: b.alanlar.filter((a) => doluMu(a.deger)).length,
     doluSatir: b.tablolar.reduce((t, x) => t + x.satirlar.filter(({ kimlik: _, ...hucreler }) => Object.values(hucreler).some(doluMu)).length, 0)
@@ -53,7 +60,7 @@ export function kartBolumleri(dosyalar: Record<string, unknown>): KartBolumu[] {
 
 // Boş değer null'dur. Zorunlu alan (ürün adı) boş bırakılamaz. Açıklama kutuları (F2-36) ve ana proje (Faz 6) burada
 // değiştirilmez.
-export function bilgiDegeriGecerli(alan: { tur: BilgiAlanTuru; zorunlu?: true }, deger: unknown): deger is BilgiDegeri {
+export function bilgiDegeriGecerli(alan: Pick<ProjeBilgiAlani, 'tur' | 'zorunlu' | 'secenekler' | 'birimler'>, deger: unknown): deger is BilgiDegeri {
   if (deger === null) return alan.zorunlu !== true && alan.tur !== 'aciklama' && alan.tur !== 'proje'
   switch (alan.tur) {
     case 'aciklama':
@@ -65,6 +72,18 @@ export function bilgiDegeriGecerli(alan: { tur: BilgiAlanTuru; zorunlu?: true },
       return tabloDegeriGecerli('oncelik', deger)
     case 'tarih':
       return tabloDegeriGecerli('hedef_bitis_tarihi', deger)
+    case 'sayi':
+      return typeof deger === 'number' && Number.isFinite(deger)
+    case 'sayi_birim': {
+      const d = deger as { sayi?: unknown; birim?: unknown }
+      return typeof d === 'object' && Object.keys(d).length === 2 && typeof d.sayi === 'number' && Number.isFinite(d.sayi) && alan.birimler?.includes(d.birim as string) === true
+    }
+    case 'liste':
+      return alan.secenekler?.includes(deger as string) === true
+    case 'coklu_secim':
+      return Array.isArray(deger) && deger.length > 0 && deger.every((d) => alan.secenekler?.includes(d))
+    case 'onay_kutusu':
+      return typeof deger === 'boolean'
     default:
       return typeof deger === 'string' && deger.trim() !== ''
   }
@@ -86,6 +105,49 @@ function tasi(liste: readonly string[], kimlik: string, yon: TasimaYonu): string
   if (i < 0 || j < 0 || j >= liste.length) return null
   const sonuc = [...liste]
   ;[sonuc[i], sonuc[j]] = [sonuc[j], sonuc[i]]
+  return sonuc
+}
+
+// F2-35a: Seçenek ya da birim listesi: boşlar ve tekrarlar atılır.
+export const secenekListesi = (liste: unknown): string[] => (Array.isArray(liste) ? [...new Set(liste.map(adOku).filter((s) => s !== ''))] : [])
+const SECENEKLI: Partial<Record<EklenenAlanTuru, 'secenekler' | 'birimler'>> = { liste: 'secenekler', coklu_secim: 'secenekler', sayi_birim: 'birimler' }
+
+// F2-35a: Alan işlemleri. Alan bölümün kendi dosyasındadır; sırası alanSirasi'ndadır.
+function alanIslemi(dosyalar: Record<string, unknown>, bolum: BilgiBolumuGorunumu, islem: Extract<BilgiIslemi, { tur: `alan${string}` }>): BilgiIslemiSonucu {
+  const ilk = dosyalar[bolum.dosya] as BilgiDosyasiVerisi
+  // Proje türü eski projede dosyada yoktur; alanlar taşınırken yeri bilinsin diye boş olarak oluşturulur (F2-12a).
+  const turuYok = islem.tur === 'alanTasi' && bolum.kimlik === 'genel' && !Object.hasOwn(ilk.bilgiBolumleri.genel.alanlar, 'proje_turu')
+  const veri = turuYok ? projeTurunuDegistir(ilk, null) : structuredClone(ilk)
+  const b = veri.bilgiBolumleri[bolum.kimlik]
+  const sonuc = { dosya: bolum.dosya, veri }
+  if (islem.tur === 'alanEkle') {
+    const ad = adOku(islem.ad)
+    if (ad === '') return { hata: 'AD_BOS' }
+    if (!EKLENEN_ALAN_TURLERI.includes(islem.alanTuru)) return { hata: 'GECERSIZ_TUR' }
+    const listeAdi = SECENEKLI[islem.alanTuru]
+    const liste = secenekListesi(islem.secenekler)
+    if (listeAdi !== undefined && liste.length === 0) return { hata: 'SECENEK_YOK' }
+    const kimlik = yeniKimlik([...Object.keys(b.alanlar), ...b.alanSirasi])
+    b.alanlar[kimlik] = { ad, tur: islem.alanTuru, sablondan: false, deger: null, ...(listeAdi === undefined ? {} : { [listeAdi]: liste }) }
+    b.alanSirasi.push(kimlik)
+    return { ...sonuc, eklenen: kimlik }
+  }
+  if (!bolum.alanlar.some((a) => a.kimlik === islem.alan)) return { hata: 'ALAN_YOK' }
+  if (islem.tur === 'alanTasi') {
+    const sira = tasi(bolum.alanlar.map((a) => a.kimlik), islem.alan, islem.yon)
+    if (sira === null) return { hata: 'TASINAMAZ' }
+    b.alanSirasi = sira
+    return sonuc
+  }
+  if (korunanMi(bolum.kimlik, islem.alan)) return { hata: 'KORUNAN' }
+  if (islem.tur === 'alanAdi') {
+    const ad = adOku(islem.ad)
+    if (ad === '') return { hata: 'AD_BOS' }
+    b.alanlar[islem.alan].ad = ad
+    return sonuc
+  }
+  delete b.alanlar[islem.alan]
+  b.alanSirasi = b.alanSirasi.filter((k) => k !== islem.alan)
   return sonuc
 }
 
@@ -132,6 +194,11 @@ function bolumIslemi(dosyalar: Record<string, unknown>, bolumler: BilgiBolumuGor
       delete veri.bilgiBolumleri[bolum.kimlik]
       return { dosya: bolum.dosya, veri }
     }
+    case 'alanEkle':
+    case 'alanAdi':
+    case 'alanTasi':
+    case 'alanSil':
+      return alanIslemi(dosyalar, bolum, islem)
     default:
       return { hata: 'BILINMEYEN_ISLEM' }
   }
@@ -149,6 +216,6 @@ export function bilgiIslemiUygula(dosyalar: Record<string, unknown>, islem: Bilg
   const veri = dosyalar[bolum.dosya] as BilgiDosyasiVerisi
   // Proje türü eski projede dosyada yoktur; ilk değerle oluşturulur (F2-12a).
   const yeni = bolum.kimlik === 'genel' && alan.kimlik === 'proje_turu' ? projeTurunuDegistir(veri, null) : structuredClone(veri)
-  yeni.bilgiBolumleri[bolum.kimlik].alanlar[alan.kimlik].deger = typeof islem.deger === 'string' ? islem.deger.trim() : islem.deger
+  yeni.bilgiBolumleri[bolum.kimlik].alanlar[alan.kimlik].deger = typeof islem.deger === 'string' && alan.tur !== 'uzun_metin' ? islem.deger.trim() : islem.deger
   return { dosya: bolum.dosya, veri: yeni }
 }
