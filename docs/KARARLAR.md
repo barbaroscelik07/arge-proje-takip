@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 08:02 (Kullanıcı programı ajanının karar önerisi, PR #83; Denetleme ekledi)
+
+- Silinen bölümün kimliği `genel` dosyasındaki `bolumSirasi` listesinde kalır; okuma onu atlar. Böylece silme–değiştirme sorusunda tutulan bölüm eski yerine döner (F2-16e). F2-35 buna uyar.
+
 ## 23.12.2026 07:16 (Mimar, BT-034 üzerine)
 
 - F2-32a (Projeler tablosunun dar pencere yerleşimi) F2-P12'nin başına eklendi. Barbaros'un onayı 23.12.2026 07:14'te Baş tasarımcı sohbetinde verildi (BT-034); adımın içeriği karardakiyle aynıdır.
