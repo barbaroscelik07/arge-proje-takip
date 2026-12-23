@@ -12,7 +12,7 @@ import { baglantisizIsleyiciler, izlenenKayit, kanallariKaydet, kapanisiBaslat, 
 // bağımsızdır, hemen döner. Ağ yoluna gereken işlevler bağlantı hazır olunca çalışır (o zamana kadar bekler).
 
 // Bağlantı hazır olunca çalışan işlevler.
-const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla']
+const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla']
 
 export interface Kurulum {
   okuyucu: OzetOkuyucu | null // ağ yolu varsa özet okuyucusu (başlatılmamış)

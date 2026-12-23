@@ -40,11 +40,11 @@ function istegiDenetle(istek: HucreIstegi): string | null {
   return istek.hucreler.every((h) => tabloAlaniMi(h?.alan) && tabloDegeriGecerli(h.alan, h.yeni)) ? null : 'GECERSIZ_DEGER'
 }
 
-async function oku(o: VeriOrtami, kimlik: string, sure: number): Promise<BolumOkumaSonucu | null> {
+export async function bolumuSureliOku(o: VeriOrtami, kimlik: string, bolum: string, sure: number): Promise<BolumOkumaSonucu | null> {
   let z: ReturnType<typeof setTimeout> | undefined
-  const s = await Promise.race([bolumuBul(o, kimlik, BOLUM), new Promise<'geç'>((r) => (z = setTimeout(() => r('geç'), sure)))])
+  const s = await Promise.race([bolumuBul(o, kimlik, bolum), new Promise<'geç'>((r) => (z = setTimeout(() => r('geç'), sure)))])
   clearTimeout(z)
-  return s === 'geç' ? bolumuOku(join(yerelKopyaKlasoru(o), 'projeler', kimlik), BOLUM).catch(() => null) : s
+  return s === 'geç' ? bolumuOku(join(yerelKopyaKlasoru(o), 'projeler', kimlik), bolum).catch(() => null) : s
 }
 
 // Verideki alanları değiştirir. Alanların projede olduğu önceden denetlenir.
@@ -54,7 +54,7 @@ function uygula(veri: unknown, hucreler: Hucreler, hangi: 'gorulen' | 'yeni'): B
 
 async function degistir(o: VeriOrtami, oto: OtomatikKayit, { kimlik, hucreler }: HucreIstegi, okumaSuresi: number): Promise<HucreSonucu> {
   const tutulanOnce = oto.tutulanVeri(kimlik, BOLUM) // okuma sürerken kaydı bitebilir
-  const s = await oku(o, kimlik, okumaSuresi)
+  const s = await bolumuSureliOku(o, kimlik, BOLUM, okumaSuresi)
   if (s === null || s.esas === null) return hicbiriYazilmadi(hucreler, 'OKUNAMADI')
   const kendi = await devamEdenKendiKaydi(o, kimlik, BOLUM, s.esas.ad)
   const son = kendi ?? s.esas
@@ -78,7 +78,7 @@ async function degistir(o: VeriOrtami, oto: OtomatikKayit, { kimlik, hucreler }:
 
   // Dal, bekleyen değişiklikle birleşmemelidir: önce o kaydedilir.
   if (oto.tutulanVeri(kimlik, BOLUM) !== undefined) await oto.hemenKaydet(kimlik, BOLUM)
-  const ata = oto.tutulanVeri(kimlik, BOLUM) !== undefined ? null : gorulenKayit(s, son.kayit.dayanak, degisen)
+  const ata = oto.tutulanVeri(kimlik, BOLUM) !== undefined ? null : enYeniAta(s, son.kayit.dayanak, (veri) => degisen.every((h) => ayniTabloDegeri(h.alan, tabloAlaniDegeri(veri, h.alan), h.gorulen)))
   if (ata === null) yazilmadi(degisen, 'DEGISTI')
   else if (ver({ dayanak: ata.ad, dalda: true }, ata.kayit.veri, degisen)) {
     await oto.hemenKaydet(kimlik, BOLUM)
@@ -87,8 +87,9 @@ async function degistir(o: VeriOrtami, oto: OtomatikKayit, { kimlik, hucreler }:
   return sonuc
 }
 
-// Esas kaydın ataları içinde, hücrelerin görülen değerlerini taşıyan en yeni kayıt.
-function gorulenKayit(s: BolumOkumaSonucu, baslangic: string[], hucreler: Hucreler): NonNullable<BolumOkumaSonucu['esas']> | null {
+// Verilen kayıtlar ve ataları ile esas kaydın ataları içinde uygun veriyi taşıyan en yeni kayıt; ör. hücrelerin görülen
+// değerlerinin durduğu kayıt.
+export function enYeniAta(s: BolumOkumaSonucu, baslangic: readonly string[], uygunMu: (veri: unknown) => boolean): NonNullable<BolumOkumaSonucu['esas']> | null {
   const goruldu = new Set<string>()
   const sira = [...baslangic, ...(s.esas?.kayit.dayanak ?? [])]
   let bulunan: NonNullable<BolumOkumaSonucu['esas']> | null = null
@@ -98,8 +99,7 @@ function gorulenKayit(s: BolumOkumaSonucu, baslangic: string[], hucreler: Hucrel
     if (goruldu.has(ad) || k === undefined) continue
     goruldu.add(ad)
     sira.push(...k.kayit.dayanak)
-    const uygun = hucreler.every((h) => ayniTabloDegeri(h.alan, tabloAlaniDegeri(k.kayit.veri, h.alan), h.gorulen))
-    if (uygun && (bulunan === null || k.kayit.n > bulunan.kayit.n)) bulunan = { ad, kayit: k.kayit }
+    if (uygunMu(k.kayit.veri) && (bulunan === null || k.kayit.n > bulunan.kayit.n)) bulunan = { ad, kayit: k.kayit }
   }
   return bulunan
 }

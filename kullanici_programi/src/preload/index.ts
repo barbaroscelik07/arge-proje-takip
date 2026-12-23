@@ -19,6 +19,7 @@ const kopru: ArgeKopru = {
   projeAyrintisi: (kimlik) => ipcRenderer.invoke(K.projeAyrintisi, kimlik),
   projeKarti: (kimlik) => ipcRenderer.invoke(K.projeKarti, kimlik),
   bilgiDegistir: (istek) => ipcRenderer.invoke(K.bilgiDegistir, istek),
+  kartiGeriAl: (istek) => ipcRenderer.invoke(K.kartiGeriAl, istek),
   dosyaSec: () => ipcRenderer.invoke(K.dosyaSec),
   dokumanHazirla: (istek) => ipcRenderer.invoke(K.dokumanHazirla, istek),
   dokumanVazgec: () => ipcRenderer.invoke(K.dokumanVazgec),

@@ -5,6 +5,7 @@ import { AciklamaKutusu } from './AciklamaKutusu'
 import { BilgiAlani } from './BilgiAlani'
 import { BilgiPencereleri, type AcikPencere } from './BilgiPencereleri'
 import { bilgiSutunlari, satirAdi } from './bilgiSutunlari'
+import { alanYeri, ortala, YER_OZELLIGI } from './gosterilecekYer'
 import { KartTablosu, useYeniSatir, type KartIslemiYap, type YeniSatir } from './KartTablosu'
 
 // F2-34: Proje kartının Bilgiler sekmesi (A4): solda bölüm listesi, sağda bölüm kartları. Listeden seçilen bölüm ekranın
@@ -98,6 +99,7 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
   return (
     <section
       ref={kutu}
+      {...{ [YER_OZELLIGI]: b.kimlik }}
       aria-labelledby={`bolum-${b.kimlik}`}
       style={KUTU}
     >
@@ -124,16 +126,23 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
               onIslem: duzenlemeAcik ? (islem: Islem) => alanIslemi(a.kimlik, islem) : undefined,
               kapaliIslemler: kapaliIslemler(i === 0, i === b.alanlar.length - 1, a.korunan ? ['yenidenAdlandir', 'sil'] : [])
             }
+            const yer = { [YER_OZELLIGI]: alanYeri(b.kimlik, a.kimlik) }
             if (a.tur === 'aciklama') {
-              return <AciklamaKutusu ad={a.ad} deger={a.deger} gecmis={a.gecmis} {...menu} onDegis={duzenlemeAcik ? (m) => void yap({ tur: 'aciklama', alan: a.kimlik, metin: m }) : undefined} />
+              return (
+                <div {...yer}>
+                  <AciklamaKutusu ad={a.ad} deger={a.deger} gecmis={a.gecmis} {...menu} onDegis={duzenlemeAcik ? (m) => void yap({ tur: 'aciklama', alan: a.kimlik, metin: m }) : undefined} />
+                </div>
+              )
             }
             return (
-              <BilgiAlani
-                {...menu}
-                a={a}
-                secenekler={secenekler}
-                onDegis={duzenlemeAcik ? (deger) => void yap({ tur: 'deger', bolum: b.kimlik, alan: a.kimlik, deger }) : undefined}
-              />
+              <div {...yer}>
+                <BilgiAlani
+                  {...menu}
+                  a={a}
+                  secenekler={secenekler}
+                  onDegis={duzenlemeAcik ? (deger) => void yap({ tur: 'deger', bolum: b.kimlik, alan: a.kimlik, deger }) : undefined}
+                />
+              </div>
             )
           }}
         </TasinabilirListe>
@@ -146,12 +155,12 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
   )
 }
 
-function ortala(kart: HTMLElement): void {
-  kart.scrollIntoView({ block: kart.offsetHeight > window.innerHeight ? 'start' : 'center', behavior: 'smooth' })
-}
-
-export function BilgilerSekmesi({ bolumler, degistir }: { bolumler: readonly Bolum[]; degistir?: (islem: KartIslemi) => Promise<string | undefined> }) {
+// gosterilecekBolum: geri almanın değiştirdiği bölüm (F2-41c); listede vurgulanır.
+export function BilgilerSekmesi({ bolumler, gosterilecekBolum, degistir }: { bolumler: readonly Bolum[]; gosterilecekBolum?: string; degistir?: (islem: KartIslemi) => Promise<string | undefined> }) {
   const [secili, setSecili] = useState<string | null>(null)
+  useEffect(() => {
+    if (gosterilecekBolum !== undefined) setSecili(gosterilecekBolum)
+  }, [gosterilecekBolum])
   const [secenekler, setSecenekler] = useState<FiltreSecenekleri>({ turler: [], kisiler: [] })
   const kartlar = useRef(new Map<string, HTMLElement>())
   useEffect(() => void window.arge.filtreSecenekleri().then(setSecenekler), [])

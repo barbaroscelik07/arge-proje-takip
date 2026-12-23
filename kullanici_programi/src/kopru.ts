@@ -23,6 +23,7 @@ export const KOPRU_KANALLARI = {
   projeAyrintisi: 'arge:proje-ayrintisi', // F2-27
   projeKarti: 'arge:proje-karti', // F2-33
   bilgiDegistir: 'arge:bilgi-degistir', // F2-34
+  kartiGeriAl: 'arge:karti-geri-al', // F2-41c
   dosyaSec: 'arge:dosya-sec', // F2-42
   dokumanHazirla: 'arge:dokuman-hazirla', // F2-42
   dokumanVazgec: 'arge:dokuman-vazgec', // F2-42
@@ -87,6 +88,11 @@ export interface BilgiIstegi {
 // alındı: işlem otomatik kayda (F2-24) verildi; dönen değerler ekranın yeni halidir. eklenen: eklenen
 // bölümün, alanın ya da satırın kimliği (F2-35, F2-35a, F2-36).
 export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; gorunum: KartGorunumu; ust: KartUstBolumu; eklenen?: string } | { durum: 'yazılmadı'; hata: string }
+
+// F2-41c: Proje kartında Ctrl+Z. islem: geri alınan işlem (ekran değişen yeri gösterir). cakisma: işlemin değiştirdiği
+// alanı bu arada başkası da değiştirmiş; geri alma dal olarak yazıldı, çakışma sorusu sorulur (F2-25). yok: geri alınacak
+// işlem kalmadı.
+export type GeriAlmaSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; gorunum: KartGorunumu; ust: KartUstBolumu; islem: KartIslemi; cakisma: boolean } | { durum: 'yok' } | { durum: 'yazılmadı'; hata: string }
 
 // F2-42: Dokümanlar. Ekleme iki adımdır: dokumanHazirla dosyayı projeye kopyalar ya da ağ adresini bulur; "hazır" ise ekran
 // dönen dosyayı dokumanEkle işlemiyle (bilgiDegistir) listeye kaydeder.
@@ -235,6 +241,7 @@ export interface ArgeKopru {
   projeAyrintisi: (kimlik: string) => Promise<ArayuzProjeAyrintisi> // F2-27
   projeKarti: (kimlik: string) => Promise<ArayuzProjeKarti> // F2-33
   bilgiDegistir: (istek: BilgiIstegi) => Promise<BilgiSonucu> // F2-34: kartta düzenleme (otomatik kayıtla)
+  kartiGeriAl: (istek: Pick<BilgiIstegi, 'kimlik' | 'dosyalar'>) => Promise<GeriAlmaSonucu> // F2-41c
   dosyaSec: () => Promise<SecilenDosya | null> // F2-42: Windows'un dosya seçme penceresi; vazgeçilirse null
   dokumanHazirla: (istek: DokumanHazirlamaIstegi) => Promise<DokumanHazirlamaSonucu> // F2-42
   dokumanVazgec: () => Promise<void> // F2-42: süren kopyalamayı durdurur

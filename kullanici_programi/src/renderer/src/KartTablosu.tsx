@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { OnayPenceresi, RENKLER, SATIR_ISLEMLERI, Tablo, YAZI_BOYUTU, type SatirIslemi, type TabloSutunu } from '@arge/arayuz'
 import type { KartIslemi, TabloYeri } from '../../kopru'
+import { GosterilecekSatir } from './gosterilecekYer'
 
 // F2-36: Proje kartındaki düzenlenebilen tablolar (Bilgiler, Etkin Madde lotları, Tedarik; TASARIM.md "Proje kartında
 // ekleme, silme ve menüler" 8 ve 9). Yeni satır sona boş gelir ve ilk hücresi düzenlemeye açılır; ilk değer girilince
@@ -42,6 +43,7 @@ export interface KartTablosuOzellikleri<S extends { kimlik: string }> {
 export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikleri<S>) {
   const { satirlar, yeni, yap, yer, duzenlemeAcik } = o
   const [silinecek, setSilinecek] = useState<string | null>(null)
+  const gosterilecek = useContext(GosterilecekSatir) // F2-41c
   const kutu = useRef<HTMLDivElement>(null)
   const yazildi = useRef<string | null>(null) // ilk değeri gönderilmiş yeni satır
   const kaydiGeldi = yeni.kimlik !== null && satirlar.some((s) => s.kimlik === yeni.kimlik)
@@ -92,6 +94,7 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
         satirKimligi={(s) => s.kimlik}
         onDuzenle={duzenlemeAcik ? duzenlendi : undefined}
         duzenlenecekSatir={bosKimlik ?? undefined}
+        gosterilecekSatir={gosterilecek}
         onHucreSec={(secim) => void (bosKimlik !== null && !secim.satirlar.includes(bosKimlik) && bosuBirak())}
         // Kaydı henüz gelmemiş boş satır taşınmaz; onun altına bırakılan satır sona gider.
         onTasi={duzenlemeAcik ? (satir, yeniSira) => void (satir !== bosKimlik && yap({ tur: 'satirTasi', yer, satir, yon: Math.min(yeniSira, satirlar.length - 1) })) : undefined}

@@ -5,9 +5,11 @@ import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
 import { EtkinMaddeSekmesi } from './EtkinMaddeSekmesi'
 import { GorevlerSekmesi } from './GorevlerSekmesi'
+import { GosterilecekSatir, gosterilecekYer, yeriOrtala, type GosterilecekYer } from './gosterilecekYer'
 import { MilestoneSekmesi } from './MilestoneSekmesi'
 import { durumOku, metin, oncelikOku } from './projelerListesi'
 import { TedarikSekmesi } from './TedarikSekmesi'
+import { useCtrlZ } from './useCtrlZ'
 import { useProjeKarti } from './useProjeKarti'
 
 // F2-33: Proje kartı (A4): üst bölüm ve sekmeler. Değerler ana süreçte hazırlanır (projeKarti); ekran hesap yapmaz.
@@ -79,7 +81,7 @@ export interface ProjeKartiOzellikleri {
 }
 
 export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: ProjeKartiOzellikleri) {
-  const { kart, yenidenOku, degistir, yazilmadi } = useProjeKarti(kimlik, surum)
+  const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum)
   const [sekme, setSekme] = useState<string>(SEKMELER[0].kimlik)
   useEffect(() => void window.arge.projeAcildi(kimlik), [kimlik])
 
@@ -94,6 +96,25 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
     if (cakismaVar && oncekiCakisma.current === false) setSoruNo((n) => n + 1)
     oncekiCakisma.current = cakismaVar
   }, [cakismaVar])
+  // F2-41c: Ctrl+Z bu projenin kartında yapılan son işlemi geri alır; değişen yerin sekmesi açılır ve yer gösterilir.
+  const [gosterilecek, setGosterilecek] = useState<GosterilecekYer | null>(null)
+  useCtrlZ(duzenlemeAcik, () => {
+    setGosterilecek(null) // aynı yer yeniden gösterilebilsin
+    void geriAl().then((s) => {
+      if (s === null) return
+      const yer = gosterilecekYer(s.islem, s.gorunum)
+      setSekme(yer.sekme)
+      setGosterilecek(yer)
+      if (s.cakisma) setSoruNo((n) => n + 1)
+    })
+  })
+  useEffect(() => {
+    if (gosterilecek !== null) yeriOrtala(gosterilecek)
+  }, [gosterilecek])
+  const sekmeSec = (k: string): void => {
+    setGosterilecek(null)
+    setSekme(k)
+  }
   const ust = okunan?.ust ?? null
   const baslik = metin(ust?.urunAdi) || ad
   const durum = ust === null ? null : durumOku(ust.durum)
@@ -120,21 +141,23 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
       {okunan !== null && (
         <>
           <UstBolum ust={okunan.ust} />
-          <Sekmeler ad="Proje bölümleri" sekmeler={SEKMELER} secili={sekme} onSec={setSekme} />
+          <Sekmeler ad="Proje bölümleri" sekmeler={SEKMELER} secili={sekme} onSec={sekmeSec} />
           <div role="tabpanel" aria-label={SEKMELER.find((s) => s.kimlik === sekme)!.ad}>
-            {sekme === 'bilgiler' ? (
-              <BilgilerSekmesi bolumler={okunan.bolumler} degistir={duzenlemeAcik ? degistir : undefined} />
-            ) : sekme === 'etkin_madde' ? (
-              <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
-            ) : sekme === 'gorevler' ? (
-              <GorevlerSekmesi veri={okunan.gorevler} degistir={duzenlemeAcik ? degistir : undefined} />
-            ) : sekme === 'milestone' ? (
-              <MilestoneSekmesi veri={okunan.milestone} />
-            ) : sekme === 'tedarik' ? (
-              <TedarikSekmesi veri={okunan.tedarik} degistir={duzenlemeAcik ? degistir : undefined} />
-            ) : (
-              <p style={{ ...KUTU, margin: 0, color: RENKLER.yaziIkincil }}>Bu sekme henüz hazır değil.</p>
-            )}
+            <GosterilecekSatir.Provider value={gosterilecek?.satir}>
+              {sekme === 'bilgiler' ? (
+                <BilgilerSekmesi bolumler={okunan.bolumler} gosterilecekBolum={gosterilecek?.bolum} degistir={duzenlemeAcik ? degistir : undefined} />
+              ) : sekme === 'etkin_madde' ? (
+                <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
+              ) : sekme === 'gorevler' ? (
+                <GorevlerSekmesi veri={okunan.gorevler} degistir={duzenlemeAcik ? degistir : undefined} />
+              ) : sekme === 'milestone' ? (
+                <MilestoneSekmesi veri={okunan.milestone} />
+              ) : sekme === 'tedarik' ? (
+                <TedarikSekmesi veri={okunan.tedarik} degistir={duzenlemeAcik ? degistir : undefined} />
+              ) : (
+                <p style={{ ...KUTU, margin: 0, color: RENKLER.yaziIkincil }}>Bu sekme henüz hazır değil.</p>
+              )}
+            </GosterilecekSatir.Provider>
           </div>
         </>
       )}

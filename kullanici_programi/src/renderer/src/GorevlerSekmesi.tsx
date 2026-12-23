@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useContext, useEffect, useId, useState } from 'react'
 import {
   Alan,
   Dugme,
@@ -20,6 +20,7 @@ import {
 } from '@arge/arayuz'
 import type { KartGorevi, KartGorunumu } from '../../kopru'
 import { ETIKET_STILI } from './AdPenceresi'
+import { GosterilecekSatir } from './gosterilecekYer'
 import type { KartIslemiYap } from './KartTablosu'
 
 // F2-39: Görevler sekmesi (A4): görev grupları; göreve tıklayınca ayrıntısı açılır. Hesaplanan tarihler, sapma ve sayılar
@@ -153,10 +154,10 @@ interface GrupOzellikleri {
   listeler: Listeler
   yap?: KartIslemiYap
   onSil: (gorev: string) => void
-  eklenen?: string // yeni eklenen görev: ekrana getirilir
+  gosterilecek?: string // ekrana getirilecek görev: yeni eklenen ya da geri almanın değiştirdiği
 }
 
-function Gorevler({ grup, acik, onAcKapat, listeler, yap, onSil, eklenen }: GrupOzellikleri) {
+function Gorevler({ grup, acik, onAcKapat, listeler, yap, onSil, gosterilecek }: GrupOzellikleri) {
   const ad = `${grup.no} · ${grup.ad}`
   const menude = (gorev: string, islem: SatirIslemi): void => {
     if (islem === 'sil') onSil(gorev)
@@ -178,7 +179,7 @@ function Gorevler({ grup, acik, onAcKapat, listeler, yap, onSil, eklenen }: Grup
           onDuzenle={yap && ((gorev, sutun, deger) => void yap({ tur: 'gorevAlani', gorev, alan: sutun as 'durum' | 'sorumlu' | 'gerceklesen_bitis', deger: deger === '' ? null : deger }))}
           onTasi={yap && ((gorev, yeniSira) => void yap({ tur: 'gorevTasi', gorev, yon: yeniSira }))}
           satirMenusu={yap && { islemler: SATIR_ISLEMLERI, onSec: menude }}
-          gosterilecekSatir={eklenen}
+          gosterilecekSatir={gosterilecek}
           ayrinti={(g) => <GorevAyrintisi g={g} listeler={listeler} yap={yap} />}
         />
       )}
@@ -195,6 +196,13 @@ export function GorevlerSekmesi({ veri, degistir }: { veri: KartGorunumu['gorevl
   useEffect(() => void window.arge.filtreSecenekleri().then((s) => setKisiler(s.kisiler)), [])
   const gorevler = veri.gruplar.flatMap((x) => x.gorevler)
   const listeler: Listeler = { durumlar: veri.durumlar, kisiler, gorevler: [...gorevler].sort((a, b) => a.no - b.no) }
+  const geriAlinan = useContext(GosterilecekSatir) // F2-41c
+  useEffect(() => {
+    const grup = veri.gruplar.find((x) => x.gorevler.some((g) => g.kimlik === geriAlinan))
+    if (grup === undefined) return
+    setEklenen(undefined)
+    setAciklar((a) => [...new Set([...a, grup.kimlik])])
+  }, [geriAlinan])
   const silinen = gorevler.find((g) => g.kimlik === silinecek)
   const ekle = (ad: string, grup: Grup): void => {
     setEkleme(false)
@@ -222,7 +230,7 @@ export function GorevlerSekmesi({ veri, degistir }: { veri: KartGorunumu['gorevl
           listeler={listeler}
           yap={degistir}
           onSil={setSilinecek}
-          eklenen={eklenen}
+          gosterilecek={geriAlinan ?? eklenen}
         />
       ))}
       {ekleme && <GorevEklePenceresi gruplar={veri.gruplar} kapali={degistir === undefined} onOnay={ekle} onVazgec={() => setEkleme(false)} />}

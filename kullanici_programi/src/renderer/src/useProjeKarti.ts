@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ArayuzProjeKarti, KartIslemi } from '../../kopru'
+import type { ArayuzProjeKarti, GeriAlmaSonucu, KartIslemi } from '../../kopru'
 
 export interface AcikKart {
   kart: ArayuzProjeKarti | null // null: ilk okuma sürüyor
   yenidenOku: () => void
   degistir: (islem: KartIslemi) => Promise<string | undefined> // eklenen bölümün ya da alanın kimliği (F2-35)
+  geriAl: () => Promise<Extract<GeriAlmaSonucu, { durum: 'alındı' }> | null> // F2-41c; null: geri alınan işlem yok
   yazilmadi: boolean // son işlem alınmadı: ekrandaki değer eski halindedir
 }
 
@@ -56,5 +57,19 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
     },
     [kimlik]
   )
-  return { kart, yenidenOku, degistir, yazilmadi }
+  const geriAl = useCallback((): ReturnType<AcikKart['geriAl']> => {
+    islemSayisi.current++
+    const bu = sira.current.then(async () => {
+      const k = son.current
+      if (k === null || 'hata' in k) return null
+      const s = await window.arge.kartiGeriAl({ kimlik, dosyalar: k.dosyalar }).catch(() => ({ durum: 'yazılmadı' }) as const)
+      setYazilmadi(s.durum === 'yazılmadı')
+      if (s.durum !== 'alındı') return null
+      goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: s.ust })
+      return s
+    })
+    sira.current = bu
+    return bu
+  }, [kimlik])
+  return { kart, yenidenOku, degistir, geriAl, yazilmadi }
 }
