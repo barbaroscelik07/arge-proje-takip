@@ -271,7 +271,26 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 
 **Faz şeridi:** Renk yalnızca tamamlanan adıma bakar. Uygulanabilir adımların hepsi tamamlandıysa grafit (✔ Tamamlandı), bir kısmı tamamlandıysa camgöbeği (%67 · 2 / 3), hiçbiri tamamlanmadıysa gri (%0 · 0 / 2). Sayıya Uygulanamaz adımlar girmez, Eşleştirilmemiş adımlar girer. Fazdaki adımların hepsi Uygulanamaz ise şerit gri, alt yazısı "U.Y.".
 
-**Menşei kartındaki DMF ve CEP etiketleri:** "Değerlendirme" serbest metindir ve üreticinin satırına aittir; bu yüzden DMF ve CEP etiketleri "Var" ise aynı rengi alır: değerlendirme "Uygun" ise yeşil, "İnceleniyor" ise mavi, başka bir metinse ya da boşsa gri. Büyük/küçük harf ve baştaki/sondaki boşluk fark etmez; "Uygun değil" yeşil olmaz. Değerlendirme metni DMF etiketinde yazar; DMF yok, CEP varsa CEP etiketinde yazar. Yok: gri. Var/Yok seçilmemişse "DMF: —" ya da "CEP: —", gri. Bağ yoksa tek etiket "DMF/CEP: girilmedi": beyaz zemin, kesik gri çerçeve.
+**Menşei kartındaki DMF ve CEP etiketleri:** "Değerlendirme" serbest yazılabilir ve üreticinin satırına aittir; bu yüzden DMF ve CEP etiketleri "Var" ise aynı rengi alır: değerlendirme "Uygun" ise yeşil, "İnceleniyor" ise mavi, başka bir metinse ya da boşsa gri. Büyük/küçük harf ve baştaki/sondaki boşluk fark etmez; "Uygun değil" yeşil olmaz. Değerlendirme metni DMF etiketinde yazar; DMF yok, CEP varsa CEP etiketinde yazar. Yok: gri. Var/Yok seçilmemişse "DMF: —" ya da "CEP: —", gri. Bağ yoksa tek etiket "DMF/CEP: girilmedi": beyaz zemin, kesik gri çerçeve.
+
+### Bilgiler tabloları, Etkin Madde ve Tedarik ayrıntıları (23.12.2026, KP-111)
+
+1. **DMF ve CEP hücreleri:** DMF hücresinde Var/Yok, Belge no ve Versiyon; CEP hücresinde Var/Yok ve Belge no (revizyon dahil) vardır, hücrede düzenlenir. "Yok" seçilince öteki bilgiler silinmez, yalnızca gösterilmez; yeniden "Var" seçilince geri gelir. Hiç girilmemiş hücre "—" görünür, karttaki etiketi "DMF: —" ya da "CEP: —" olur.
+2. **Ülke:** DMF / CEP tablosunda yalnızca üretici adı yazılır. Ülke yalnızca menşei kartındadır (A4 çizimindeki "Üretici A · Hindistan" yerine).
+3. **Değer listeleri** (hepsi serbest yazılabilen açılır liste):
+   - DMF / CEP › Değerlendirme: Uygun (yeşil), İnceleniyor (mavi), Uygun değil (gri).
+   - Patent › İnceleme durumu: İncelendi (yeşil), Cevap bekleniyor (gri).
+   - Patent › Patent türü: Hammadde, Bitmiş ürün (düz yazı).
+   - GRLS › Kaynak: GRLS, Üretici teklifi, Literatür (düz yazı).
+   - Etkin madde › BCS sınıfı: Sınıf I, Sınıf II, Sınıf III, Sınıf IV (düz yazı).
+   - Renkli listelerde olmayan değer tabloda gri ve eğik yazılı etikettir. Menşei kartındaki etiketlerin rengi "Milestone sekmesi ve DMF / CEP etiketlerinin halleri" bölümündeki kurala uyar.
+4. **Miktar birimleri:** kg, g, mg, L, mL, adet, kutu, şişe, flakon; listede olmayan birim serbest yazılabilir. Yazılan birim listedekiyle büyük/küçük harf farkı dışında aynıysa listedeki yazılışı kullanılır ("KG" → "kg"), böylece birim birim toplam bölünmez.
+5. **Referans Ürün › Sipariş durumu:** Ürünün bütün siparişleri alt alta, sipariş tarihi en yeni olan üstte. Her satırda durum etiketi ve geldiyse "geliş tarihi · SKT", gelmediyse "tahmini geliş …". Sipariş yoksa "—".
+6. **DMF / CEP bağı:** Menşei kartındaki etikete basınca "Yeni Proje" görünüşünde "DMF / CEP bağı" penceresi açılır: tablodaki üreticilerin listesi (ad ve varsa DMF belge no) ve "Bağ yok". Tablo boşsa "Önce Bilgiler › DMF / CEP tablosuna üretici ekleyin." yazar.
+7. **Bağlı satırın silinmesi:** Silinebilir. Onay metni bağlı kayıt sayısını yazar ("Bu üreticiye bağlı 2 menşei kartı var" / "Bu ürüne bağlı 1 sipariş var"). Kart ve sipariş silinmez, son bilinen adı korur; kartın etiketi "DMF/CEP: girilmedi" olur. Ctrl+Z satırla birlikte bağları da geri getirir.
+8. **Tedarik'te referans ürün seçimi:** Kategori "Referans ürün" olunca Malzeme / madde hücresi açılır listeye döner: Referans Ürün bölümündeki ürünler ve en sonda "+ Yeni referans ürün" (yalnızca ürün adını soran pencere; ürün bölüme eklenir, satır ona bağlanır). Bağlı satırda ad bölümden okunur. Kategori sonradan "Referans ürün" yapılırsa yazılmış malzeme adı seçim yapılana kadar durur. Başka kategoriye geçilirse bağ kalkar, ad kalır.
+9. **Yeni tedarik satırı:** Kategori boş ("—") gelir, zorunlu değildir.
+10. **Üst satırdaki sayılar:** "Bekleyen", durumu Sipariş edilecek ya da Sipariş edildi olan satırlardır.
 
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 
