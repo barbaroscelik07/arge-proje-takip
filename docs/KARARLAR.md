@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 13:43 (Mimar, süreç; PR #91 üzerine)
+
+- Programın davranışını değiştirmeyen biçim kusurları (işin commit'lere bölünüşü, PR metni, işaret ya da numara eksikliği) artık RET sebebi değildir. Sebep: PR #91 (F2-P13) programda hata bulunmadığı halde yalnızca commit bölünüşü yüzünden reddedildi; PR squash ile birleştiği için bunun `main` dalına etkisi yok. `ajanlar/denetleme.md` ve DENETIM.md A1 güncellendi.
+
 ## 23.12.2026 13:38 (Mimar, BT-040 üzerine)
 
 - Eklenen adımlar: F2-25a (görünen ad işlevi; F2-P14'ün ilk adımı, F2-P15'ten önce hazır olur), F2-35b (seçenekleri ve birimleri düzenle; F2-P15a), F2-11n (alan menüsünde ek seçenek; yeni ARY paketi F2-P4i). Barbaros'un onayı 23.12.2026 13:34'te Baş tasarımcı sohbetinde verildi (BT-040).

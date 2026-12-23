@@ -48,7 +48,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 
 ## A · Kapsam
 
-- **A1** PR tek bir paketi kapsar ve paket ile adımları `docs/YOL_HARITASI.md` dosyasında yazılıdır. Paketteki her adım ayrı bir commit'tir; bir commit birden fazla adımı kapsamaz.
+- **A1** PR tek bir paketi kapsar ve paket ile adımları `docs/YOL_HARITASI.md` dosyasında yazılıdır. Paketteki bütün adımlar yapılmıştır. İşin commit'lere bölünüşü ve öteki biçim kusurları RET sebebi değildir (KARARLAR.md 23.12.2026 13:43).
 - **A2** Paketteki her adımın "Bitti" koşulu ayrı ayrı sağlanmıştır.
 - **A3** Tasarımda olmayan özellik, ekran, alan ya da ayar eklenmemiştir.
 - **A4** Dal adı `adim/<faz>-<ilk adım no>-<kisa-ad>`, PR başlığı `F<faz>-P<no> · <paket adı>`, commit başlıkları `F<faz>-<no> · <adım adı>` biçimindedir. (Paket akışından önceki tek adımlı PR'lar `F<faz>-<no>` başlığını taşır.)

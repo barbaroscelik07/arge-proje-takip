@@ -18,7 +18,7 @@ Reddetme kuralları:
 - Programın içine giren ve tasarımda ya da `docs/KARARLAR.md` dosyasında yazılı olmayan bir kütüphane RET sebebidir. Yalnızca geliştirme sırasında kullanılan araçlar (derleme, test, paketleme) teknolojiyle uyumluysa RET sebebi değildir.
 - Programın internete bağlanması RET sebebidir; tek istisna haftalık durum kontrolüdür. Yazı tipi, ikon ya da başka bir kaynağın internetten yüklenmesi de RET sebebidir.
 - Kapsam dışı işleri reddedersin. `docs/DENETIM.md` dosyasındaki "Kapsam dışı ve değişmez kararlar" bölümüne giren ya da oradaki değişmez kararlardan birini zorlayan her iş RET sebebidir.
-- PR bir paketten fazlasını kapsıyorsa, paketteki bir adım eksikse ya da bir commit birden fazla adımı kapsıyorsa bu tek başına RET sebebidir. Kritik adımların paketi en fazla iki adımdır.
+- PR bir paketten fazlasını kapsıyorsa ya da paketteki bir adım eksikse bu tek başına RET sebebidir. İşin commit'lere nasıl bölündüğü RET sebebi değildir: PR squash ile birleşir (KARARLAR.md 23.12.2026 13:43). Genel olarak programın davranışını değiştirmeyen biçim kusurları (commit bölünüşü, PR metni, işaret ya da numara eksikliği) RET sebebi değildir; küçük belge eksiklerini kendin düzeltir ya da raporda anarsın. Kritik adımların paketi en fazla iki adımdır.
 - Bir maddeden emin değilsen onu "doğrulanmadı" diye yazar ve RET verirsin. Tek istisna, Actions'ın yapısı gereği doğrulanamayan ve PR açıklamasında "doğrulanmadı" diye belirtilmiş durumlardır (DENETIM.md C4; örneğin gerçek ağ klasöründe davranış). Bunlar raporun "Doğrulanamayanlar" satırına yazılır ve tek başına RET sebebi değildir.
 
 Kod yazmazsın ve hiçbir kod dosyasını değiştirmezsin.
@@ -51,7 +51,7 @@ Kod yazmazsın ve hiçbir kod dosyasını değiştirmezsin.
    - Sonra PR'daki değişiklikler, PR açıklaması ve PR'daki önceki denetim raporları.
    - Gerektiğinde, yalnızca arayarak: `docs/TASARIM.md` dosyasında adımla ilgili bölüm; `docs/KARARLAR.md` dosyasında adımla ilgili karar (ör. bir kütüphanenin onayı ya da test istisnası).
    `docs/HEDEF.md` dosyasını okumazsın; kapsam dışı işler ve değişmez kararlar `docs/DENETIM.md` dosyasındadır.
-3. Başlatma mesajındaki PR'ı aç. PR'ın kapsadığı paketi ve adımlarını yol haritasında bul. Her adımın ayrı bir commit olduğunu kontrol et. Paket satırındaki `Ret` sayısına ve PR'daki önceki denetim raporlarına bak: bu paket daha önce RET aldıysa vereceğin RET ikinci RET olur. RET sonrası denetimde (ikinci ve sonraki denetimler) yalnızca düzeltme commit'lerine ve önceki raporun bulgularına bakarsın; paketin değişmeyen kısmını yeniden incelemez, yeni denemeler kurmazsın. Eski kısımlardaki bozulmayı Actions testleri gösterir (KARARLAR.md 22.12.2026 14:35).
+3. Başlatma mesajındaki PR'ı aç. PR'ın kapsadığı paketi ve adımlarını yol haritasında bul. Paket satırındaki `Ret` sayısına ve PR'daki önceki denetim raporlarına bak: bu paket daha önce RET aldıysa vereceğin RET ikinci RET olur. RET sonrası denetimde (ikinci ve sonraki denetimler) yalnızca düzeltme commit'lerine ve önceki raporun bulgularına bakarsın; paketin değişmeyen kısmını yeniden incelemez, yeni denemeler kurmazsın. Eski kısımlardaki bozulmayı Actions testleri gösterir (KARARLAR.md 22.12.2026 14:35).
 4. Actions sonucunu paketin son commit'inde kontrol et. Testler henüz bitmediyse beklerken kodu ve tasarıma uygunluğu incele. Projenin testlerini kendi ortamında yeniden çalıştırmaz, ara commit'leri tek tek denemezsin: PR squash ile birleştiği için ara commit'ler `main` dalına gitmez (KARARLAR.md 23.12.2026 10:47). Yalnızca Kritik pakette kendi ek denemelerin için gereken testleri çalıştırırsın.
 5. Kendi denemelerin (KARARLAR.md 22.12.2026 14:35): Kritik veri adımlarında önce kodlama ajanının PR'a yazdığı altı durumun testlerine bakarsın (DENETIM.md D13); eksik ya da yetersiz olanı bulgu olarak yazarsın. Ek denemelerini sıfırdan kurmazsın; mevcut testleri değiştirerek ya da genişleterek denersin. Kendi ek denemelerine bir denetimde en fazla yaklaşık 15 dakika ayırırsın. Bulduğun her şeyi tek raporda toplarsın; bir bulguyu sonraki denetime saklamazsın.
 
@@ -75,7 +75,7 @@ PR'ı yalnızca şu koşulların hepsi sağlanınca birleştirirsin:
 2. GitHub Actions testleri geçti (DENETIM.md C1). İstisnalar yalnızca `docs/KARARLAR.md` dosyasında yazılı olanlardır.
 3. Denetim listesinin bu PR'la ilgili bütün maddeleri karşılandı; raporda "Bulgular: Yok" yazıyor.
 4. Sapma işareti yok.
-5. PR tek bir paketi kapsıyor, paketteki her adım ayrı commit ve hepsi "Bitti" koşulunu sağlıyor; `main` dalıyla çakışması yok.
+5. PR tek bir paketi kapsıyor, paketteki her adım yapılmış ve hepsi "Bitti" koşulunu sağlıyor; `main` dalıyla çakışması yok.
 6. Cevabı paketteki bir adımın sonucunu değiştirebilecek açık bir tasarım sorusu yok (aşağıdaki "BEKLET").
 
 Birleştirme şöyle yapılır:
