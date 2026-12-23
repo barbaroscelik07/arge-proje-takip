@@ -5,6 +5,7 @@ import type { KartIslemi, TabloYeri } from '../../kopru'
 // F2-36: Proje kartındaki düzenlenebilen tablolar (Bilgiler, Etkin Madde lotları, Tedarik; TASARIM.md "Proje kartında
 // ekleme, silme ve menüler" 8 ve 9). Yeni satır sona boş gelir ve ilk hücresi düzenlemeye açılır; ilk değer girilince
 // kaydedilir, değer girilmeden satırdan çıkılırsa kalmaz. Satır menüsü: Çoğalt, Yukarı taşı, Aşağı taşı, Sil (onayla).
+// F2-41b: satır, solundaki tutamaçtan sürüklenerek de taşınır.
 
 export type KartIslemiYap = (islem: KartIslemi) => Promise<string | undefined>
 
@@ -92,6 +93,8 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
         onDuzenle={duzenlemeAcik ? duzenlendi : undefined}
         duzenlenecekSatir={bosKimlik ?? undefined}
         onHucreSec={(secim) => void (bosKimlik !== null && !secim.satirlar.includes(bosKimlik) && bosuBirak())}
+        // Kaydı henüz gelmemiş boş satır taşınmaz; onun altına bırakılan satır sona gider.
+        onTasi={duzenlemeAcik ? (satir, yeniSira) => void (satir !== bosKimlik && yap({ tur: 'satirTasi', yer, satir, yon: Math.min(yeniSira, satirlar.length - 1) })) : undefined}
         satirMenusu={
           duzenlemeAcik
             ? {

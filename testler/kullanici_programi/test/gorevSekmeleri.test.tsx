@@ -47,7 +47,7 @@ describe('Görevler sekmesi (F2-39)', () => {
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(9)
     expect(grupDugmesi(GRUP7).textContent).toBe(`${GRUP7}1/5`)
     await ac(GRUP7)
-    expect(screen.getAllByRole('columnheader').slice(0, 7).map((x) => x.textContent)).toEqual(['No', 'Görev', 'Durum', 'Sorumlu', 'Planlanan bitiş', 'Gerçekleşen bitiş', 'Sapma'])
+    expect(screen.getAllByRole('columnheader').slice(1, 8).map((x) => x.textContent)).toEqual(['No', 'Görev', 'Durum', 'Sorumlu', 'Planlanan bitiş', 'Gerçekleşen bitiş', 'Sapma'])
     expect(satirlar(GRUP7).map((s) => hucreler(s)[0].textContent)).toEqual(['13', '14', '15', '17', '32'])
     fireEvent.doubleClick(hucreler(satir(15))[2])
     await yaz('Uygulanamaz')

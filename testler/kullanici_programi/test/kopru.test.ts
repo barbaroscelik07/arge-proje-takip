@@ -217,6 +217,44 @@ describe('köprü (F2-21)', () => {
     expect(((await arge.projeKarti(kimlik)) as ProjeKartiVerisi).gorevler.gruplar[0].gorevler[0]).toMatchObject({ durum: 'Tamamlandı', gerceklesenBitis: '2026-12-01' })
   }, 20_000)
 
+  it('Bitti (F2-41b): sürüklenen bölüm, alan, tablo satırı, sipariş, lot ve görev yeni sırasında; yeniden okununca korunuyor, görev numaraları aynı', async () => {
+    const { kimlik } = (await arge.yeniProje('Ürün')) as { kimlik: string }
+    const oku = async (): Promise<ProjeKartiVerisi> => (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    const ilk = await oku()
+    let { dosyalar } = ilk
+    const yap = async (islem: KartIslemi): Promise<string> => {
+      const s = await arge.bilgiDegistir({ kimlik, dosyalar, islem })
+      if (s.durum !== 'alındı') throw new Error(s.hata)
+      dosyalar = s.dosyalar
+      return s.eklenen ?? ''
+    }
+    const patentler = { tur: 'bilgi', bolum: 'patent', tablo: ilk.bolumler.find((b) => b.kimlik === 'patent')!.tablolar[0].kimlik } as const
+    const em = await yap({ tur: 'etkinMaddeEkle', ad: 'Madde A' })
+    const mensei = await yap({ tur: 'menseiEkle', etkinMadde: em, uretici: { ad: 'Üretici A' }, ulke: null })
+    const lot = { tur: 'lot', etkinMadde: em, mensei } as const
+    const satirlar = ['a0000001', 'a0000002', 'a0000003']
+    for (const satir of satirlar) {
+      await yap({ tur: 'satirEkle', yer: patentler, satir, sutun: ilk.bolumler.find((b) => b.kimlik === 'patent')!.tablolar[0].sutunlar[0].kimlik, deger: satir })
+      await yap({ tur: 'satirEkle', yer: { tur: 'tedarik' }, satir, sutun: 'malzeme', deger: satir })
+      await yap({ tur: 'satirEkle', yer: lot, satir, sutun: 'lot', deger: satir })
+    }
+    for (const yer of [patentler, { tur: 'tedarik' }, lot] as const) await yap({ tur: 'satirTasi', yer, satir: 'a0000003', yon: 0 })
+    await yap({ tur: 'bolumTasi', bolum: 'durum', yon: 1 })
+    await yap({ tur: 'alanTasi', bolum: 'genel', alan: 'doz', yon: 0 })
+    await yap({ tur: 'gorevTasi', gorev: '32', yon: 0 })
+    const klasor = join(ortam.agYolu, 'projeler', kimlik)
+    const sayilar = (): Promise<number[]> => Promise.all(['genel', 'patent', 'etkin_madde', 'tedarik', 'gorevler'].map(async (b) => (await bolumuOku(klasor, b)).kayitlar.size))
+    await vi.waitFor(async () => expect((await sayilar()).every((n) => n >= 2)).toBe(true), { timeout: 10_000, interval: 100 })
+    const k = await oku()
+    const sira = ['a0000003', 'a0000001', 'a0000002']
+    expect(k.bolumler.map((b) => b.kimlik).slice(0, 3)).toEqual(['genel', 'durum', ilk.bolumler[1].kimlik])
+    expect(k.bolumler[0].alanlar[0].kimlik).toBe('doz')
+    expect(k.bolumler.find((b) => b.kimlik === 'patent')!.tablolar[0].satirlar.map((x) => x.kimlik)).toEqual(sira)
+    expect(k.tedarik.satirlar.map((x) => x.kimlik)).toEqual(sira)
+    expect(k.etkinMadde.etkinMaddeler[0].menseiler[0].satirlar.map((x) => x.kimlik)).toEqual(sira)
+    expect(k.gorevler.gruplar[6].gorevler.map((x) => [x.kimlik, x.no])).toEqual([32, 13, 14, 15, 17].map((n) => [String(n), n]))
+  }, 30_000)
+
   it('F2-35: eklenen, adlandırılan, taşınan ve silinen bölüm kaydediliyor ve yalnızca o projede görünüyor; silinen bilgi geçmişte', async () => {
     const [a, b] = [(await arge.yeniProje('A')) as { kimlik: string }, (await arge.yeniProje('B')) as { kimlik: string }]
     const oku = async (kimlik: string): Promise<ProjeKartiVerisi> => (await arge.projeKarti(kimlik)) as ProjeKartiVerisi

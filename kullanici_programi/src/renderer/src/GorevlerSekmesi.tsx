@@ -25,6 +25,7 @@ import type { KartIslemiYap } from './KartTablosu'
 // F2-39: Görevler sekmesi (A4): görev grupları; göreve tıklayınca ayrıntısı açılır. Hesaplanan tarihler, sapma ve sayılar
 // veri katmanından gelir. Durum, Sorumlu ve Gerçekleşen bitiş tabloda da düzenlenir (TASARIM.md "Görevler, sürükleme,
 // doküman ekleme ve geri alma ayrıntıları"). F2-40: görev ekleme penceresi ve satır menüsü.
+// F2-41b: görev, kendi grubunun içinde sürüklenerek taşınır.
 type Grup = KartGorunumu['gorevler']['gruplar'][number]
 interface Listeler {
   durumlar: readonly KartGorevi['durum'][]
@@ -174,6 +175,7 @@ function Gorevler({ grup, acik, onAcKapat, listeler, yap, onSil, eklenen }: Grup
           satirlar={grup.gorevler}
           satirKimligi={(g) => g.kimlik}
           onDuzenle={yap && ((gorev, sutun, deger) => void yap({ tur: 'gorevAlani', gorev, alan: sutun as 'durum' | 'sorumlu' | 'gerceklesen_bitis', deger: deger === '' ? null : deger }))}
+          onTasi={yap && ((gorev, yeniSira) => void yap({ tur: 'gorevTasi', gorev, yon: yeniSira }))}
           satirMenusu={yap && { islemler: SATIR_ISLEMLERI, onSec: menude }}
           gosterilecekSatir={eklenen}
           ayrinti={(g) => <GorevAyrintisi g={g} listeler={listeler} yap={yap} />}
