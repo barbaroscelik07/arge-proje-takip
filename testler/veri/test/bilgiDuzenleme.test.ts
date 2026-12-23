@@ -119,6 +119,35 @@ describe('bölüm işlemleri (F2-35)', () => {
 describe('alan işlemleri (F2-35a)', () => {
   const alanlar = (d: Dosyalar, bolum: string) => bilgiBolumleriniOku(d).find((b) => b.kimlik === bolum)!.alanlar
 
+  it('F2-35b: seçenek ekleme, çıkarma ve yazılış değiştirme yalnızca listeyi değiştiriyor; alandaki eski değer duruyor ve kullanılabiliyor', () => {
+    const DEGERLER = { liste: 'B', coklu_secim: ['A', 'B'], sayi_birim: { sayi: 5, birim: 'B' } } as const
+    for (const [alanTuru, deger] of Object.entries(DEGERLER) as [keyof typeof DEGERLER, never][]) {
+      const e = uygula(yeniDosyalar(), { tur: 'alanEkle', bolum: 'formulasyon', ad: 'X', alanTuru, secenekler: ['A', 'B'] })
+      const yer = { bolum: 'formulasyon', alan: e.eklenen! }
+      const listeAdi = alanTuru === 'sayi_birim' ? 'birimler' : 'secenekler'
+      let { d } = uygula(e.d, { tur: 'deger', ...yer, deger })
+      for (const secenekler of [['A', 'B', 'C'], ['A', 'C'], ['a', 'C']]) {
+        const s = bilgiIslemiUygula(d, { tur: 'alanSecenekleri', ...yer, secenekler: [...secenekler, ' ', secenekler[0]] })
+        if ('hata' in s) throw new Error(s.hata)
+        expect(farkliAlanlar(d.formulasyon, s.veri)).toEqual([`bilgiBolumleri.formulasyon.alanlar.${yer.alan}.${listeAdi}`])
+        d = { ...d, formulasyon: s.veri }
+        expect(alanlar(d, 'formulasyon').at(-1)).toMatchObject({ [listeAdi]: secenekler, deger })
+      }
+      // Eski değer, listede olmasa da korunarak değiştirilebilir; başka olmayan seçenek kabul edilmez.
+      const yaz = (v: unknown) => bilgiIslemiUygula(d, { tur: 'deger', ...yer, deger: v as never })
+      expect(yaz({ liste: 'B', coklu_secim: ['C', 'B'], sayi_birim: { sayi: 6, birim: 'B' } }[alanTuru])).toMatchObject({ dosya: 'formulasyon' })
+      expect(yaz({ liste: 'Z', coklu_secim: ['C', 'Z'], sayi_birim: { sayi: 6, birim: 'Z' } }[alanTuru])).toEqual({ hata: 'GECERSIZ_DEGER' })
+      expect(bilgiIslemiUygula(d, { tur: 'alanSecenekleri', ...yer, secenekler: [' '] })).toEqual({ hata: 'SECENEK_YOK' })
+    }
+  })
+
+  it('F2-35b: şablon alanının ve listesiz türün seçenekleri değiştirilemiyor', () => {
+    const e = uygula(yeniDosyalar(), { tur: 'alanEkle', bolum: 'formulasyon', ad: 'X', alanTuru: 'metin' })
+    const dene = (bolum: string, alan: string) => bilgiIslemiUygula(e.d, { tur: 'alanSecenekleri', bolum, alan, secenekler: ['A'] })
+    expect([dene('formulasyon', e.eklenen!), dene('genel', 'durum'), dene('genel', 'proje_turu')]).toEqual([{ hata: 'SECENEKSIZ_ALAN' }, { hata: 'SECENEKSIZ_ALAN' }, { hata: 'SECENEKSIZ_ALAN' }])
+    expect(dene('formulasyon', 'yok')).toEqual({ hata: 'ALAN_YOK' })
+  })
+
   it('Bitti: sekiz türden alan ekleniyor: bölümün sonunda, "Bu projeye özel", boş; türüne uyan değer yazılıyor, uymayan yazılmıyor', () => {
     const SECENEKLER = ['A', 'B', 'C']
     const degerler: Record<string, { iyi: unknown[]; kotu: unknown[] }> = {

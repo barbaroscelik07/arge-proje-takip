@@ -40,6 +40,7 @@ export function gosterilecekYer(islem: KartIslemi, g: KartGorunumu): Gosterilece
       return bilgi('durum', islem.alan)
     case 'deger':
     case 'alanAdi':
+    case 'alanSecenekleri':
     case 'alanTasi':
     case 'alanSil':
       return bilgi(islem.bolum, islem.alan)

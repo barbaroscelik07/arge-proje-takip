@@ -283,7 +283,7 @@ export const kartGorunumu = (dosyalar: Dosyalar, tanim: MilestoneTanimi | null, 
 
 // ---- İşlemler ----
 
-const BILGI_ISLEMLERI: readonly string[] = ['deger', 'bolumEkle', 'bolumAdi', 'bolumTasi', 'bolumSil', 'alanEkle', 'alanAdi', 'alanTasi', 'alanSil'] satisfies BilgiIslemi['tur'][]
+const BILGI_ISLEMLERI: readonly string[] = ['deger', 'bolumEkle', 'bolumAdi', 'bolumTasi', 'bolumSil', 'alanEkle', 'alanAdi', 'alanSecenekleri', 'alanTasi', 'alanSil'] satisfies BilgiIslemi['tur'][]
 
 // dosyalar: kartın dosyaları (KART_DOSYALARI) → verisi. simdi: açıklamanın tarihi.
 export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: Date): KartIslemiSonucu {

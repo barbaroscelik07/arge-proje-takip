@@ -3,7 +3,7 @@ import { BolumBasligi, Dugme, EkleDugmesi, RENKLER, TasinabilirListe, YAZI_BOYUT
 import type { KartIslemi, KartTabloSatiri, FiltreSecenekleri, KartBilgiBolumu } from '../../kopru'
 import { AciklamaKutusu } from './AciklamaKutusu'
 import { BilgiAlani } from './BilgiAlani'
-import { BilgiPencereleri, type AcikPencere } from './BilgiPencereleri'
+import { BilgiPencereleri, secenekDuzenlemeAdi, type AcikPencere } from './BilgiPencereleri'
 import { bilgiSutunlari, satirAdi } from './bilgiSutunlari'
 import { alanYeri, ortala, YER_OZELLIGI } from './gosterilecekYer'
 import { KartTablosu, useYeniSatir, type KartIslemiYap, type YeniSatir } from './KartTablosu'
@@ -134,10 +134,12 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
                 </div>
               )
             }
+            const secenekIslemi = secenekDuzenlemeAdi(a)
             return (
               <div {...yer}>
                 <BilgiAlani
                   {...menu}
+                  ekIslem={secenekIslemi === undefined ? undefined : { ad: secenekIslemi, onSec: () => setPencere({ tur: 'alanSecenekleri', bolum: b.kimlik, alan: a.kimlik }) }}
                   a={a}
                   secenekler={secenekler}
                   onDegis={duzenlemeAcik ? (deger) => void yap({ tur: 'deger', bolum: b.kimlik, alan: a.kimlik, deger }) : undefined}
