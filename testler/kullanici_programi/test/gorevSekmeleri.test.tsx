@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { projeGorevleri, VARSAYILAN_SABLON_V1, type ProjeGorevi, type ProjeGorevleriVerisi } from '@arge/veri'
+import { milestoneHesabi, projeGorevleri, VARSAYILAN_MILESTONE_TANIMI as TANIM, VARSAYILAN_SABLON_V1, type ProjeGorevi, type ProjeGorevleriVerisi } from '@arge/veri'
 import type { ArgeKopru } from '../../../kullanici_programi/src/kopru'
 import { GorevlerSekmesi } from '../../../kullanici_programi/src/renderer/src/GorevlerSekmesi'
+import { MilestoneSekmesi } from '../../../kullanici_programi/src/renderer/src/MilestoneSekmesi'
 import { bas, bekle, degisiklik, dosyalar, hucreler, menuden, Sahne, sahne, satirlar, yaz, yazilar } from './yardimci/kartSahnesi'
 
 // F2-39 – F2-41: Görevler ve Milestone sekmeleri. Proje ve kişiler uydurmadır.
@@ -175,5 +176,38 @@ describe('görev ekleme ve silme (F2-40)', () => {
     await menu(33, 'Yukarı taşı')
     await menu(13, 'Aşağı taşı')
     expect(numaralar()).toEqual(['14', '13', '15', '33', '17', '32'])
+  })
+})
+
+describe('Milestone sekmesi (F2-41)', () => {
+  const milestone = (degerler: Record<number, Partial<ProjeGorevi>>, silinen: string[] = []): ProjeGorevleriVerisi => {
+    const v = gorevler(degerler)
+    for (const k of silinen) delete v.gorevler[k]
+    v.gorevSirasi = v.gorevSirasi.filter((k) => !silinen.includes(k))
+    render(<Sahne ilk={dosyalar({ gorevler: v })}>{(g) => <MilestoneSekmesi veri={g.milestone} />}</Sahne>)
+    return v
+  }
+
+  it('Bitti: 5 faz ve 16 adım; adım durumları ve PM yüzdesi hesapla aynı; eşleştirilmemiş adım üstte yazıyor; kırmızı tarihin yanında sarı yok', () => {
+    const v = milestone({ 15: { durum: 'Uygulanamaz' }, 17: { gerceklesen_bitis: '2026-12-01', durum: 'Tamamlandı' }, 8: { durum: 'Tamamlandı' }, 9: { durum: 'Tamamlandı', gerceklesen_bitis: '2026-09-05' }, 21: { planlanan_bitis: '2026-12-01' } }, ['24'])
+    const h = milestoneHesabi(TANIM, v, '2026-12-23')
+    expect(screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual(['Faz 1', 'Faz 2', 'Faz 3', 'Faz 4', 'Faz 5'])
+    const adimlar = screen.getAllByRole('listitem')
+    expect(adimlar).toHaveLength(16)
+    const isaret = { Tamamlandı: 'Tamamlandı', Uygulanamaz: 'Uygulanamaz', Eşleştirilmemiş: 'Eşleştirilmemiş', Başlamadı: 'Bekliyor', 'Devam ediyor': 'Bekliyor' }
+    expect(adimlar.map((a) => within(a).getByRole('img').getAttribute('aria-label'))).toEqual(TANIM.adimlar.map((_, i) => isaret[h.adimlar[i].durum]))
+    expect(screen.getByRole('region', { name: 'Milestone' }).textContent).toContain(`${h.tamamlanan} / ${h.uygulanabilir} adım · %${h.yuzde}`)
+    expect(screen.getByRole('note').textContent).toBe("1 adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar")
+    expect(screen.queryByRole('alert')).toBeNull() // sarı şerit
+    expect(adimlar.some((a) => a.textContent!.includes('Görev 15 (uygulanamaz), 17'))).toBe(true)
+    expect(adimlar.some((a) => a.textContent!.includes('Tarih girilmedi') && a.textContent!.includes('Görev 8, 9'))).toBe(true)
+  })
+
+  it('bütün adımlar bağlıysa üst yazı yok; tanım okunamadıysa söyleniyor', () => {
+    milestone({})
+    expect(screen.queryByRole('note')).toBeNull()
+    cleanup()
+    render(<MilestoneSekmesi veri={null} />)
+    expect(screen.getByRole('note').textContent).toBe('Milestone tanımı okunamadı.')
   })
 })
