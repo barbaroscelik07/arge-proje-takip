@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
 import { sayiYaz, tarihYaz } from './bicim'
 import { CokluSecimGirisi, ListeGirisi, SayiGirisi, TarihGirisi, UzunMetinGirisi } from './girisler'
-import { IslemMenusu, type Islem } from './IslemMenusu'
+import { IslemMenusu, type EkIslem, type Islem } from './IslemMenusu'
 import { CokluMetinGirisi, SayiBirimGirisi, type SayiBirim } from './ParcaliGirisler'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 import { MetinGirisi } from './YaziliGiris'
@@ -32,6 +32,8 @@ export type AlanOzellikleri = AlanTuru & {
   onIslem?: (islem: Islem) => void
   // Yapılamayan işlemler menüde soluk görünür ve seçilemez, ör. programın kullandığı alanda ['yenidenAdlandir', 'sil'].
   kapaliIslemler?: readonly Islem[]
+  // Menüdeki ek seçenek (F2-11n), ör. "Seçenekleri düzenle", "Birimleri düzenle". Yalnızca onIslem ile birlikte görünür.
+  ekIslem?: EkIslem
 }
 // onDegis verilmezse alan salt okunurdur (ör. bakım modu, başka sekmeden okunan bilgi).
 
@@ -169,7 +171,7 @@ export function Alan(o: AlanOzellikleri) {
         {o.onIslem && (
           // Görünmezken de Tab sırasındadır: odak gelince görünür. Eksi kenar boşluğu, satırın boyu uzamasın diyedir.
           <span data-menu style={{ display: 'inline-flex', margin: '-6px 0', opacity: fareUstunde || odakIcinde ? 1 : 0 }}>
-            <IslemMenusu kucuk hiza="sol" ad={`${o.ad}: alan işlemleri`} onSec={o.onIslem} kapali={o.kapaliIslemler} />
+            <IslemMenusu kucuk hiza="sol" ad={`${o.ad}: alan işlemleri`} onSec={o.onIslem} kapali={o.kapaliIslemler} ekIslem={o.ekIslem} />
           </span>
         )}
       </span>

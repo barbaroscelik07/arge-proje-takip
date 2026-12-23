@@ -95,3 +95,48 @@ describe('Alan menüsü (F2-11i)', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 })
+
+describe('alan menüsünde ek seçenek (F2-11n)', () => {
+  const HEPSI = ['Yeniden adlandır', 'Yukarı taşı', 'Aşağı taşı', 'Sil']
+  const yazilar = () => screen.getAllByRole('menuitem').map((s) => s.textContent)
+  const cizEk = (ad?: string) => {
+    const onIslem = vi.fn()
+    const onSec = vi.fn()
+    render(<Alan tur="kisaMetin" ad="Doz" deger="10 mg" onDegis={() => {}} onIslem={onIslem} kapaliIslemler={['yukariTasi']} ekIslem={ad === undefined ? undefined : { ad, onSec }} />)
+    return { onIslem, onSec, kisi: userEvent.setup() }
+  }
+
+  it('verilince programın yazısıyla görünüyor; fareyle ve klavyeyle yalnızca kendi olayını veriyor', async () => {
+    for (const ad of ['Seçenekleri düzenle', 'Birimleri düzenle']) {
+      const { onIslem, onSec, kisi } = cizEk(ad)
+      await kisi.click(menu())
+      expect(yazilar()).toEqual([HEPSI[0], ad, ...HEPSI.slice(1)])
+      await kisi.click(screen.getByRole('menuitem', { name: ad }))
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(document.activeElement).toBe(menu())
+      await kisi.keyboard('{Enter}{ArrowDown}{Enter}')
+      expect(onSec).toHaveBeenCalledTimes(2)
+      expect(onIslem).not.toHaveBeenCalled()
+      cleanup()
+    }
+  })
+
+  it('ek seçenek varken öteki dördü kendi olayını veriyor; soluk olan soluk kalıyor', async () => {
+    const { onIslem, onSec, kisi } = cizEk('Seçenekleri düzenle')
+    await kisi.click(menu())
+    expect(screen.getAllByRole('menuitem').map((s) => s.getAttribute('aria-disabled'))).toEqual(['false', 'false', 'true', 'false', 'false'])
+    await kisi.keyboard('{Escape}')
+    for (const ad of HEPSI) {
+      if (screen.queryByRole('menu') === null) await kisi.click(menu())
+      await kisi.click(screen.getByRole('menuitem', { name: ad }))
+    }
+    expect(onIslem.mock.calls).toEqual([['yenidenAdlandir'], ['asagiTasi'], ['sil']])
+    expect(onSec).not.toHaveBeenCalled()
+  })
+
+  it('verilmeyince menü bugünkü dört seçenek', async () => {
+    const { kisi } = cizEk()
+    await kisi.click(menu())
+    expect(yazilar()).toEqual(HEPSI)
+  })
+})
