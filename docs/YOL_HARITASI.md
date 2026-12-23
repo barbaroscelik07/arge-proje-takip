@@ -127,7 +127,7 @@ F2-P4f, F2-P12 ile paralel yürür; F2-P12a'dan önce birleşmelidir.
 
 **Paket F2-P4g** · ARY · Basit · Ret 0 · Açılır listede duran fare (ARY-11): F2-11k
 
-- [d] **F2-11k** · ARY · PR #87 · Açılır liste (F2-10) bir seçeneği yalnızca fare hareket edince vurgular; klavyeyle açılan listenin üstünde duran fare vurguyu ve değeri değiştirmez (PR #85'teki "⋯" menüleriyle aynı kural). Kullanıcı programı ajanının paketleriyle paralel yürür. — *Bitti:* Testte klavyeyle açılan listenin üstünde duran fareyle Enter'a basınca değer değişmiyor; fare hareket edince ve tıklayınca seçim eskisi gibi çalışıyor.
+- [x] **F2-11k** · ARY · PR #87 · Açılır liste (F2-10) bir seçeneği yalnızca fare hareket edince vurgular; klavyeyle açılan listenin üstünde duran fare vurguyu ve değeri değiştirmez (PR #85'teki "⋯" menüleriyle aynı kural). Kullanıcı programı ajanının paketleriyle paralel yürür. — *Bitti:* Testte klavyeyle açılan listenin üstünde duran fareyle Enter'a basınca değer değişmiyor; fare hareket edince ve tıklayınca seçim eskisi gibi çalışıyor.
 
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 
