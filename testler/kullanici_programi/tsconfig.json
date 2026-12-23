@@ -23,5 +23,5 @@
     }
   },
   // Tip kontrolü programın bütün kaynağını kapsar (ana süreç, preload, arayüz).
-  "include": ["test", "vitest.config.ts", "../../kullanici_programi/src"]
+  "include": ["test", "vitest.config.ts", "vitest.agir.config.ts", "../../kullanici_programi/src"]
 }

@@ -1,152 +1,86 @@
 name: Testler
 
-# F0-02: Her PR'da testler Windows ortamında çalışır.
-# F0-18a: testler/faz0_milestone/ için ayrı iş (package.json yoksa atlanır).
-# F1-02: testler/veri/ için ayrı iş (ortak/veri/ veri katmanının testleri).
-# F2-03: testler/kullanici_programi/ ve testler/arayuz/ için ayrı işler.
+# F0-02: PR'da testler Windows ortamında çalışır.
+# F2-34a: GitHub Actions hakkı sınırlı olduğu için PR'da tek bir Windows işi vardır ve yalnızca değişen klasörlerin
+# testlerini sırayla çalıştırır (biri kalırsa ötekiler yine çalışır, böylece hepsi tek çalışmada görülür):
+#   ortak/veri, testler/veri                       → veri katmanı (ortak/veri değişince kullanıcı programı da)
+#   kullanici_programi, testler/kullanici_programi → kullanıcı programı
+#   ortak/arayuz, testler/arayuz                   → ortak arayüz
+#   bu dosya                                       → üçü de
+# Yalnızca belge ya da başka klasörler değiştiyse iş hiç çalışmaz. PR'da çalışmayanlar:
+# - Faz 0 testleri (testler/faz0, testler/faz0_milestone): Faz 0 test programınınkiler build.yml'deki derlemesinde çalışır.
+# - Ağır kapanış taramaları: ajanın ortamında "npm run test:agir" (testler/kullanici_programi); Windows'ta sürüm
+#   akışında, derlemeden önce (build.yml).
+# Aynı PR'a yeni commit gelince süren eski çalışma iptal edilir.
 on:
   pull_request:
+    paths:
+      - ortak/veri/**
+      - ortak/arayuz/**
+      - kullanici_programi/**
+      - testler/veri/**
+      - testler/arayuz/**
+      - testler/kullanici_programi/**
+      - .github/workflows/test.yml
 
 permissions:
   contents: read
+  pull-requests: read
+
+concurrency:
+  group: testler-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  faz0:
-    name: Faz 0 test programı (Windows)
+  testler:
+    name: Değişen klasörlerin testleri (Windows)
     runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: testler/faz0
+    timeout-minutes: 15
+    env:
+      # Testler Electron'un yalnızca tiplerini kullanır; program dosyası indirilmez (F2-03).
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: testler/faz0/package-lock.json
-
-      - name: Bağımlılıkları kur
-        run: npm ci
-
-      - name: Testleri çalıştır
-        run: npm test
-
-  # F0-18a: testler/faz0_milestone/ (Raporlama ajanının klasörü, F0-19). Klasörde package.json
-  # yoksa milestone işi atlanır; bunu iş koşulunda bilmek için önce bu küçük iş dosyaya bakar.
-  milestone_kontrol:
-    name: Faz 0 milestone klasörü var mı
-    runs-on: ubuntu-latest
-    outputs:
-      var: ${{ steps.bak.outputs.var }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: testler/faz0_milestone
-
-      - name: package.json var mı
+      - name: Hangi testler çalışacak
         id: bak
-        run: |
-          if [ -f testler/faz0_milestone/package.json ]; then echo "var=true" >> "$GITHUB_OUTPUT"; else echo "var=false" >> "$GITHUB_OUTPUT"; fi
-
-  faz0_milestone:
-    name: Faz 0 milestone işlevi (Windows)
-    needs: milestone_kontrol
-    if: needs.milestone_kontrol.outputs.var == 'true'
-    runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: testler/faz0_milestone
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: testler/faz0_milestone/package-lock.json
-
-      - name: Bağımlılıkları kur
-        run: npm ci
-
-      - name: Testleri çalıştır
-        run: npm test
-
-  # F1-02: ortak/veri/ veri katmanının testleri (testler/veri/). Yalnızca Node.js; ağ olmadan yerel geçici
-  # klasörlerde çalışır. Tip kontrolü ortak/veri/src klasörünü de kapsar.
-  veri:
-    name: Veri katmanı (Windows)
-    runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: testler/veri
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: testler/veri/package-lock.json
-
-      - name: Bağımlılıkları kur
-        run: npm ci
-
-      - name: Tip kontrolü
-        run: npm run typecheck
-
-      - name: Testleri çalıştır
-        run: npm test
-
-  # F2-03: kullanici_programi/ testleri. Tip kontrolü programın bütün kaynağını (ana süreç, preload, arayüz) kapsar;
-  # Electron yalnızca tipleri için kurulur, program dosyası indirilmez.
-  kullanici_programi:
-    name: Kullanıcı programı (Windows)
-    runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: testler/kullanici_programi
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: testler/kullanici_programi/package-lock.json
-
-      - name: Bağımlılıkları kur
-        run: npm ci
+        shell: bash
         env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-
-      - name: Tip kontrolü
-        run: npm run typecheck
-
-      - name: Testleri çalıştır
-        run: npm test
-
-  # F2-03: ortak/arayuz/ (ortak görsel katman) testleri (testler/arayuz/, F2-01).
-  arayuz:
-    name: Ortak arayüz (Windows)
-    runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: testler/arayuz
-    steps:
-      - uses: actions/checkout@v4
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/dosyalar.txt"
+          cat "$RUNNER_TEMP/dosyalar.txt"
+          bak() { if grep -qE "$2" "$RUNNER_TEMP/dosyalar.txt"; then echo "$1=true"; else echo "$1=false"; fi | tee -a "$GITHUB_OUTPUT"; }
+          bu='^\.github/workflows/test\.yml'
+          bak veri "^ortak/veri/|^testler/veri/|$bu"
+          bak kullanici_programi "^ortak/veri/|^kullanici_programi/|^testler/kullanici_programi/|$bu"
+          bak arayuz "^ortak/arayuz/|^testler/arayuz/|$bu"
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: testler/arayuz/package-lock.json
+          cache-dependency-path: |
+            testler/veri/package-lock.json
+            testler/kullanici_programi/package-lock.json
+            testler/arayuz/package-lock.json
 
-      - name: Bağımlılıkları kur
-        run: npm ci
+      # Test adımları Windows'un kendi kabuğunda (PowerShell) çalışır. bash ile çalışınca klasöre konan yazma engeli etkisiz
+      # kalıyor ve "klasöre yazılamıyor" testleri kalıyor (uyarilar.test.tsx, MIM-41).
+      # F1-02: Yalnızca Node.js; ağ olmadan yerel geçici klasörlerde. Tip kontrolü ortak/veri/src klasörünü de kapsar.
+      - name: Veri katmanı
+        if: ${{ !cancelled() && steps.bak.outputs.veri == 'true' }}
+        working-directory: testler/veri
+        run: npm ci && npm run typecheck && npm test
 
-      - name: Tip kontrolü
-        run: npm run typecheck
+      # F2-03: Tip kontrolü programın bütün kaynağını (ana süreç, preload, arayüz) kapsar.
+      - name: Kullanıcı programı
+        if: ${{ !cancelled() && steps.bak.outputs.kullanici_programi == 'true' }}
+        working-directory: testler/kullanici_programi
+        run: npm ci && npm run typecheck && npm test
 
-      - name: Testleri çalıştır
-        run: npm test
+      # F2-01, F2-03: Ortak görsel katman.
+      - name: Ortak arayüz
+        if: ${{ !cancelled() && steps.bak.outputs.arayuz == 'true' }}
+        working-directory: testler/arayuz
+        run: npm ci && npm run typecheck && npm test

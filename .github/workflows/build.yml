@@ -3,19 +3,27 @@ name: Derleme
 # F0-03: Program klasör olarak derlenir ve zip yapılır; zip'in kökünde surum.json bulunur.
 # F0-04: Aynı derlemede portable EXE de üretilir.
 # - PR'da: derleme, testler ve zip/EXE doğrulamaları çalışır; Release oluşturulmaz.
-#   F1-13a (DEN-56, depolama kotası): PR derlemesi yalnızca testler/faz0/ ya da bu dosya değişince çalışır ve
-#   PR'da Actions çıktısı (artifact) yüklenmez; yalnızca derlemenin geçtiği görülür.
+#   F1-13a (DEN-56, depolama kotası): PR'da Actions çıktısı (artifact) yüklenmez; yalnızca derlemenin geçtiği görülür.
 # - main'e docs/SURUM.md değişikliği gelince: v<sürüm> etiketi ve Release bu iş akışında oluşturulur.
 #   Sürüm paket ayarlarındakiyle aynı değilse ya da etiket zaten varsa iş akışı durur ("Sürüm akışı", YOL_HARITASI.md).
-# F2-03: Kullanıcı programı da klasör (win-unpacked) olarak derlenip zip yapılır. PR'da yalnızca kullanici_programi/,
-#   ortak/ ya da bu dosya değişince çalışır ve çıktı yüklemez (F1-13a kuralı). Hangi işin çalışacağına "degisiklikler"
-#   işi PR'daki dosyalara bakarak karar verir: Faz 0 işi eskisi gibi yalnızca testler/faz0/ ya da bu dosya değişince.
+# F2-03: Kullanıcı programı da klasör (win-unpacked) olarak derlenip zip yapılır. PR'da çıktı yüklemez
+#   (F1-13a kuralı). Hangi işin çalışacağına "degisiklikler" işi PR'daki dosyalara bakarak karar verir.
+# F2-34a: PR'da derleme yalnızca paketleme ayarları ya da bu dosya değişince çalışır; kod değişikliği derlemeyi
+#   başlatmaz. Sürüm akışında ağır kapanış taramaları derlemeden önce çalışır; geçmezse derleme ve
+#   Release yapılmaz. Aynı PR'a yeni commit gelince süren eski derleme iptal edilir; sürüm akışı hiçbir zaman iptal edilmez.
 on:
   pull_request:
     paths:
-      - testler/faz0/**
-      - kullanici_programi/**
-      - ortak/**
+      - testler/faz0/electron-builder.yml
+      - testler/faz0/electron.vite.config.ts
+      - testler/faz0/package.json
+      - testler/faz0/package-lock.json
+      - testler/faz0/araclar/**
+      - kullanici_programi/electron-builder.yml
+      - kullanici_programi/electron.vite.config.ts
+      - kullanici_programi/package.json
+      - kullanici_programi/package-lock.json
+      - ortak/*/package.json
       - .github/workflows/build.yml
   push:
     branches:
@@ -25,6 +33,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: derleme-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # F2-03: PR'da hangi derlemenin çalışacağı (main'e gönderimde yalnızca Faz 0 sürüm akışı çalışır).
@@ -44,15 +56,44 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename' > dosyalar.txt
+          gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[] | .filename, (.previous_filename // empty)' > dosyalar.txt
           cat dosyalar.txt
-          if grep -qE '^(testler/faz0/|\.github/workflows/build\.yml$)' dosyalar.txt; then echo "faz0=true" >> "$GITHUB_OUTPUT"; else echo "faz0=false" >> "$GITHUB_OUTPUT"; fi
-          if grep -qE '^(kullanici_programi/|ortak/|\.github/workflows/build\.yml$)' dosyalar.txt; then echo "kullanici_programi=true" >> "$GITHUB_OUTPUT"; else echo "kullanici_programi=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -qE '^(testler/faz0/(electron-builder\.yml|electron\.vite\.config\.ts|package(-lock)?\.json|araclar/.*)|\.github/workflows/build\.yml)$' dosyalar.txt; then echo "faz0=true" >> "$GITHUB_OUTPUT"; else echo "faz0=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -qE '^(kullanici_programi/(electron-builder\.yml|electron\.vite\.config\.ts|package(-lock)?\.json)|ortak/[^/]+/package\.json|\.github/workflows/build\.yml)$' dosyalar.txt; then echo "kullanici_programi=true" >> "$GITHUB_OUTPUT"; else echo "kullanici_programi=false" >> "$GITHUB_OUTPUT"; fi
+
+  # F2-34a: Ağır kapanış taramaları (kapanisTaramasi, yazmaYollari, kapanisYavasAg). Yalnızca sürüm akışında, derlemeden
+  # önce çalışır; PR'da ajan bunları kendi ortamında çalıştırır ("npm run test:agir").
+  agir_testler:
+    name: Ağır kapanış taramaları (Windows)
+    if: github.event_name == 'push'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: testler/kullanici_programi
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testler/kullanici_programi/package-lock.json
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - name: Ağır taramaları çalıştır
+        run: npm run test:agir
 
   faz0:
     name: Faz 0 test programı (Windows klasör + zip + portable EXE)
-    needs: degisiklikler
-    if: ${{ !cancelled() && (github.event_name == 'push' || needs.degisiklikler.outputs.faz0 == 'true') }}
+    needs: [degisiklikler, agir_testler]
+    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.agir_testler.result == 'success') || needs.degisiklikler.outputs.faz0 == 'true') }}
     runs-on: windows-latest
     defaults:
       run:
