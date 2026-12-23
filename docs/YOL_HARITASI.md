@@ -174,7 +174,7 @@ Tasarım: TASARIM.md "Projeler tablosunda düzenleme (22.12.2026, MIM-60)" (BT-0
 
 **Paket F2-P11a** · KP · Kritik · Ret 0 · Açıklama kutusu ve tutulan satırın yeri (DEN-97): F2-16c, F2-16e
 
-- [ ] **F2-16c** · KP · PR — · Durum açıklaması kutusunun (Formülasyon, Analitik) metni ve son güncelleme tarihi birleştirmede tek değerdir (KARARLAR.md 22.12.2026 08:16; F2-16b ile aynı kural). İki taraf aynı kutuyu farklı değiştirirse "soru gerekiyor" döner; yalnızca bir taraf değiştirdiyse o değer alınır; kutunun "Önceki açıklamalar" geçmişi birleşimle korunur. — *Bitti:* Testte iki taraf aynı kutuyu değiştirince birinin metni ile ötekinin tarihi birlikte seçilemiyor, soru dönüyor; tek taraflı değişiklik sorusuz alınıyor; iki tarafın eski açıklamaları geçmişte duruyor.
+- [~] **F2-16c** · KP · PR — · Durum açıklaması kutusunun (Formülasyon, Analitik) metni ve son güncelleme tarihi birleştirmede tek değerdir (KARARLAR.md 22.12.2026 08:16; F2-16b ile aynı kural). İki taraf aynı kutuyu farklı değiştirirse "soru gerekiyor" döner; yalnızca bir taraf değiştirdiyse o değer alınır; kutunun "Önceki açıklamalar" geçmişi birleşimle korunur. — *Bitti:* Testte iki taraf aynı kutuyu değiştirince birinin metni ile ötekinin tarihi birlikte seçilemiyor, soru dönüyor; tek taraflı değişiklik sorusuz alınıyor; iki tarafın eski açıklamaları geçmişte duruyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -184,7 +184,7 @@ Tasarım: TASARIM.md "Projeler tablosunda düzenleme (22.12.2026, MIM-60)" (BT-0
   | Bir taraf Formülasyon'u, öteki Analitik'i değiştirdi | İkisi de alınır, soru yok |
   | Birleşme sonrası "Önceki açıklamalar" | İki tarafın eski halleri de durur, aynı kayıt iki kez yazılmaz |
 
-- [ ] **F2-16e** · KP · PR — · Silme–değiştirme sorusunda (TASARIM.md Kayıt kuralları 6. madde, 4. durum) kullanıcı satırın, bölümün ya da alanın tutulmasını seçerse o öğe ortak dayanaktaki yerine döner; sona eklenmez. — *Bitti:* Testte bölüm, alan ve tablo satırı için "tut" seçilince öğe eski sırasında; içerik kaybı yok.
+- [~] **F2-16e** · KP · PR — · Silme–değiştirme sorusunda (TASARIM.md Kayıt kuralları 6. madde, 4. durum) kullanıcı satırın, bölümün ya da alanın tutulmasını seçerse o öğe ortak dayanaktaki yerine döner; sona eklenmez. — *Bitti:* Testte bölüm, alan ve tablo satırı için "tut" seçilince öğe eski sırasında; içerik kaybı yok.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
