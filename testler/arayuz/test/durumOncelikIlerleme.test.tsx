@@ -68,11 +68,11 @@ describe('DurumEtiketi (F2-07)', () => {
     expect(html).toContain('padding:4px 10px')
   })
 
-  it('alçak ve kesik çerçeveli etiketler aynı boyda', () => {
+  it('alçak ve çerçeveli etiketler aynı boyda', () => {
     expect(renderToStaticMarkup(<DurumEtiketi gorunus="tamamlandi" metin="Tamamlandı" alcak />)).toContain('padding:3px 10px')
-    const html = renderToStaticMarkup(<DurumEtiketi gorunus="uygulanamaz" metin="Uygulanamaz" alcak />)
+    const html = renderToStaticMarkup(<DurumEtiketi gorunus="baslamadi" metin="Başlamadı" alcak />)
     expect(html).toContain('padding:2px 9px')
-    expect(html).toContain('border:1px dashed #94A3B8')
+    expect(html).toContain('border:1px solid #94A3B8')
   })
 })
 
