@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 07:16 (Mimar, BT-034 üzerine)
+
+- F2-32a (Projeler tablosunun dar pencere yerleşimi) F2-P12'nin başına eklendi. Barbaros'un onayı 23.12.2026 07:14'te Baş tasarımcı sohbetinde verildi (BT-034); adımın içeriği karardakiyle aynıdır.
+
 ## 23.12.2026 07:05 (Baş tasarımcı, MIM-62 üzerine)
 
 - Projeler tablosunda ilerleme çubukları 40 px'ten dar kalacaksa iki sütunda birlikte gizlenir; yüzde ve sayı kalır, açılan yer ad sütunlarına verilir. Kenar menü değişmez. Ayrıntı: TASARIM.md "Projeler tablosunda düzenleme" 6. madde. Düzeltme adımını Barbaros 23.12.2026 07:14'te onayladı (yalnızca bu içerik için).

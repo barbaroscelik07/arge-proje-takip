@@ -161,7 +161,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Mimar, 23.12.2026; DEN-122 → MIM-62) F2-P11 birleşti (PR #82). 1280 px pencerede iki ilerleme çubuğu yaklaşık 5 px kalıyor, adlar iki satıra bölünüyor (Linux'ta ölçüldü, Windows'ta doğrulanmadı). Dar pencere yerleşimi Baş tasarımcıya soruldu; paketleri durdurmuyor.
+- (Mimar, 23.12.2026; DEN-122 → BT-034) Dar pencere yerleşimi F2-32a olarak F2-P12'ye eklendi (Barbaros onaylı 07:14). F2-P11 birleşti; F2-P11a Kullanıcı programı ajanında (DEN-121).
 - (Mimar, 22.12.2026) F2-P11a ve F2-P11b'nin kural tabloları yol haritasında (Barbaros onaylı 23:40); Denetleme ajanı sırası gelince verebilir.
 
 - (Denetleme, 22.12.2026 17:36; DEN-118) F2-P9 birleşti (PR #79); DEN-110 – DEN-117 sapması kapandı. Zamanlama bulgusu yok.
