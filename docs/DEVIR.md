@@ -187,6 +187,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- (Mimar, 23.12.2026) Test süresi ölçümü (PR #84, Actions 51267515451): Kullanıcı programı testlerinin 474 saniyesinin 433'ü üç dosyada: `kapanisTaramasi` 300, `yazmaYollari` 83, `kapanisYavasAg` 50 sn. Aralık ayında bu repoda yaklaşık 942 Windows ve 147 Linux iş dakikası kullanıldı (iş başına yukarı yuvarlanarak hesaplandı); hesabın planı ve kalan hakkı doğrulanmadı. Öneriler Barbaros'un onayında: ağır testlerin yalnızca ilgili kod değişince çalışması, derlemenin her PR'da çalışmaması, denetimde testlerin yeniden çalıştırılmaması, yalnızca test eksiğinin RET olmaması.
+
 - (Mimar, 23.12.2026; ARY-11 → MIM-68) F2-P4g (F2-11k, ARY; açılır listede duran fare) Barbaros onaylı (10:27), paralel. Onu birleştiren Denetleme ajanı sıradaki paketi vermez.
 
 - (Mimar, 23.12.2026; KP-106 → BT-035, BT-036 → MIM-66, MIM-67) Proje kartının planı güncellendi (Barbaros onaylı 09:59). F2-P4f (ARY) ile F2-P12 (KP) paralel. F2-P12a ikisi de birleşince verilir; son birleşen paketi birleştiren Denetleme ajanı verir.

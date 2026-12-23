@@ -2,6 +2,15 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 10:39 (Barbaros; Mimar uyguladı)
+
+Verimlilik kararları (Barbaros: zaman kaybettiren yöntemler gözden geçirilsin):
+
+- Önce sor, sonra başla: Kodlama ajanı paketi baştan sona okur, bütün tasarım sorularını tek mesajda yazar ve durur; cevap gelmeden paketin hiçbir adımını kodlamaz. 21.12.2026'daki "soruya bağlı olmayan adımlara devam edebilir" ifadesinin yerine geçer.
+- Tasarım soruları doğrudan Baş tasarımcıya gider, cevap doğrudan ajana döner. Mimar'a yalnızca yeni adım, başka ajanın klasöründe değişiklik, teknik soru ve sapma gelir.
+- Onay gerekmeyenler (Mimar yapar, Barbaros'a bilgi verir): Baş tasarımcının yazılı kararını adım metnine geçirmek; onaylı davranışı bozan bir hatanın tek adımlık düzeltmesi. Yeni özellik, kapsam değişikliği, veri kaybı riski ve değişmez kararlar yine Barbaros'a sorulur.
+- Faz 3'ten itibaren KODLA'dan önce fazın tamamı için tek soru turu yapılır.
+
 ## 23.12.2026 10:27 (Barbaros; Mimar uyguladı)
 
 - Yeni paket F2-P4g onaylandı (ARY, Basit; ARY-11): F2-11k, açılır listede duran farenin seçeneği vurgulamaması. Olağan kullanımda yanlış değer kaydedebildiği için ihmal sınırı içinde sayılmadı. Paralel yürür; onu birleştiren Denetleme ajanı sıradaki paketi vermez.
