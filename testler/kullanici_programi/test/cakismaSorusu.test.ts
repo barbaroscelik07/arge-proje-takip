@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync } from 'node:fs
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bolumuOku, cakismalariBul, gecmisiOku, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU } from '@arge/veri'
+import { bolumuOku, cakismalariBul, gecmisiOku, gecmisSatirlari, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU } from '@arge/veri'
 import { cakismalariGetir, cakismaYanitla } from '../../../kullanici_programi/src/main/cakismalar'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
 import { izlenenKayit, sonKayitlariUnut, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
@@ -139,6 +139,8 @@ describe('çakışma sorusu (F2-25; üç bilgisayar)', () => {
     expect(s.esas!.kayit).toMatchObject({ dayanak: [sa.esas, sa.dal], veri: { a: 'A-B', b: 'B0' } })
     const g = await gecmisiOku(klasor, 2026)
     expect(g.find((x) => x.kayit === s.esas!.ad && x.secilmeyen)).toMatchObject({ alan: 'a', yeni: 'A-A', onceki: 'A0' })
+    // F2-43a: Geçmiş sekmesinde yanıt tek satır; iki tarafın kendi değişiklikleri birer kez
+    expect(gecmisSatirlari(g).map((x) => [x.tur, x.onceki, x.yeni]).sort()).toEqual([['değişti', '', 'A0'], ['değişti', '', 'B0'], ['değişti', 'A0', 'A-A'], ['değişti', 'A0', 'A-B'], ['çakışma çözüldü', 'A-A', 'A-B']])
     expect(await cakismalariGetir(C, 'P-0001')).toEqual([])
     expect(await cakismalariGetir(B, 'P-0001')).toEqual([])
   })
