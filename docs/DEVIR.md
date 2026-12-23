@@ -169,7 +169,6 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Denetleme, 23.12.2026; DEN-125) Üç kişi aynı anda satır ya da görev ekler ve bir bilgisayar birinin kaydını görmeden birleştirme yaparsa, kimse sırayı değiştirmediği halde "Satır sırası iki yerde değiştirildi" sorusu çıkabiliyor (F2-16a; `main` dalında da var, PR #84'ten gelmiyor). Kayıt kaybolmuyor. TASARIM.md "Kayıt kuralları" 6. madde eklemelerde soru sorulmayacağını söylüyor. Karar Mimar'da: düzeltme adımı ya da bilinen sınır. F2-P11b'yi etkilemiyor.
 - (Mimar, 23.12.2026; DEN-122 → BT-034) Dar pencere yerleşimi F2-32a olarak F2-P12'ye eklendi (Barbaros onaylı 07:14). F2-P11 birleşti; F2-P11a Kullanıcı programı ajanında (DEN-121).
 - (Mimar, 22.12.2026) F2-P11a ve F2-P11b'nin kural tabloları yol haritasında (Barbaros onaylı 23:40); Denetleme ajanı sırası gelince verebilir.
 
@@ -230,6 +229,6 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 Denetleme ajanının RET sebebi saymadığı, iki ya da daha fazla nadir durumun aynı ana denk gelmesini gerektiren zamanlama açıkları (KARARLAR.md 22.12.2026 16:47; DENETIM.md D14). F2-46a'da değerlendirilir.
 
-- (henüz yok)
+- (23.12.2026; DEN-125; F2-16a, PR #74'ten beri `main` dalında) Üç kişi aynı anda aynı listeye satır ya da görev ekler ve bir bilgisayar birinin kaydını görmeden birleştirme yaparsa, kimse sırayı değiştirmediği halde "Satır sırası iki yerde değiştirildi" sorusu çıkabiliyor. Neden: iki sonucun listeleri farklı birden fazla ortak dayanağı var, ortak sıra bilinmiyor sayılıyor (F1-09a kuralı). Kayıt kaybolmuyor; görevlerde numaralar tekil. TASARIM.md "Kayıt kuralları" 6. maddeye (eklemede soru sorulmaz) uymuyor, bu yüzden bilinen sınır olarak kabul edilmedi, F2-46a'ya ertelendi.
 - (Baş tasarımcı, 22.12.2026) MIM-60 cevaplandı (BT-032): Projeler tablosunda düzenleme; sorumlular iki sütun. F2-P11 başlayabilir.
 - (Baş tasarımcı, 23.12.2026) MIM-62 cevaplandı (BT-033): dar pencerede ilerleme çubukları gizlenir; düzeltme adımını Barbaros onayladı (BT-034).

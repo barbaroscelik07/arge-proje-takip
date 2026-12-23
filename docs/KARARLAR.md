@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 09:29 (Mimar, DEN-125 üzerine)
+
+- Üç eşzamanlı ekleme ve geç görülen dosyayla çıkan gereksiz "Satır sırası iki yerde değiştirildi" sorusu şimdi düzeltilmez; "Zamanlama bulguları" listesine yazıldı ve F2-46a'da ele alınır (Barbaros'un 22.12.2026 16:47 kuralı, D14). Sebep: iki nadir durumun birlikte olması gerekiyor ve veri kaybı yok. Bilinen sınır olarak kabul edilmedi.
+
 ## 23.12.2026 08:02 (Kullanıcı programı ajanının karar önerisi, PR #83; Denetleme ekledi)
 
 - Silinen bölümün kimliği `genel` dosyasındaki `bolumSirasi` listesinde kalır; okuma onu atlar. Böylece silme–değiştirme sorusunda tutulan bölüm eski yerine döner (F2-16e). F2-35 buna uyar.
