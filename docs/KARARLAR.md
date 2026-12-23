@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 17:54 (Barbaros)
+
+- Repo geçici olarak herkese açıldı. Neden: Aylık Actions kotası dolmak üzereydi; herkese açık repoda standart makinelerdeki testler ücretsizdir. Barbaros şirket açısından izni olduğunu bildirdi. Açmadan önce güncel dosyalar ve geçmiş tarandı: gerçek proje verisi, Excel dosyası ve erişim anahtarı bulunmadı; şirkete ait tek bulgu sunucu adıdır.
+- Repo, Faz 3'ün örnek Excel dosyaları yüklenmeden önce yeniden gizli yapılır. Dosyalar repo gizli olmadan yüklenmez (21.12.2026 13:38 onayı yalnızca gizli repo için geçerlidir). Mimar'ın önerisi en geç 1 Ocak'ta, kota yenilenince gizlemektir.
+- Açık kaldığı süredeki kurallar CLAUDE.md "Herkes için kurallar" bölümündedir.
+
 ## 23.12.2026 13:54 (Barbaros; Mimar uyguladı)
 
 - Posta kutusu: Ajanlar birbirine `docs/posta/<ALICI>/` klasöründen yazar. Barbaros mesaj kopyalamaz, yalnızca ilgili sohbete "devam" yazar; yeni PR için yeni Denetleme sohbetine her zaman aynı kısa metni yapıştırır. Kural: `docs/posta/README.md`. CLAUDE.md, bütün `ajanlar/` dosyaları ve DENETIM.md güncellendi. Eski "mesaj kod bloğu içinde verilir" ve "sabit başlatma mesajı PR numarasıyla doldurulur" kurallarının yerine geçer.

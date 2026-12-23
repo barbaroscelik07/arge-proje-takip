@@ -265,6 +265,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
+- **Repo herkese açık (23.12.2026 17:54).** Mimar, 1 Ocak'ta ve Faz 3 başlamadan önce Barbaros'a gizlemeyi hatırlatır. Örnek Excel dosyaları bundan önce yüklenmez.
+
 - (Mimar, 23.12.2026) F2-P4h birleşti (PR #90); F2-P13 birleşti (PR #91). Kullanıcı programı ajanından F2-P14 ve F2-P15'in soruları önden istendi (MIM-75). DEN-131'in iki sorusu cevaplandı (BT-040) ve adıma çevrildi: F2-25a, F2-35b, F2-11n (ARY, F2-P4i; MIM-77).
 
 - (Mimar, 23.12.2026) GitHub Actions hakkı 10:47'de 12 $'ın 10,76 $'ıydı, 1 Ocak'ta sıfırlanıyor. F2-P12b birleşti; kullanıcı programı paketinin testi 9 dakikadan 2 dk 40 sn'ye indi (PR #86). Hak biterse Mimar Barbaros'a sorar.
