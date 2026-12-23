@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BolumBasligi, Dugme, EkleDugmesi, RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI, type Islem } from '@arge/arayuz'
+import { BolumBasligi, Dugme, EkleDugmesi, RENKLER, TasinabilirListe, YAZI_BOYUTU, YAZI_KALINLIGI, type Islem } from '@arge/arayuz'
 import type { KartIslemi, KartTabloSatiri, FiltreSecenekleri, KartBilgiBolumu } from '../../kopru'
 import { AciklamaKutusu } from './AciklamaKutusu'
 import { BilgiAlani } from './BilgiAlani'
@@ -12,6 +12,7 @@ import { KartTablosu, useYeniSatir, type KartIslemiYap, type YeniSatir } from '.
 // (KartTablosu) ve açıklama kutuları (AciklamaKutusu) düzenlenir.
 // F2-35: "+ Bölüm ekle" ve bölüm başlığındaki "⋯". F2-35a: bölümün "+" düğmesi ve alan adının "⋯" menüsü. Pencereler
 // BilgiPencereleri.tsx'tedir. Tablolu bölümde "+" sona boş satır açar.
+// F2-41b: bölümler soldaki listeden, alanlar adlarının solundaki tutamaçtan sürüklenerek de taşınır.
 type Bolum = KartBilgiBolumu
 const KUTU = { background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14 } as const
 const KALIN = { fontWeight: YAZI_KALINLIGI.yariKalin, color: RENKLER.menuSecili } as const
@@ -110,26 +111,32 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
       />
       {b.alanlar.length === 0 && b.tablolar.length === 0 && <p style={{ ...NOT, padding: '18px 20px' }}>Henüz alan yok.</p>}
       {b.alanlar.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${b.alanlar.some((a) => a.tur === 'aciklama') ? 300 : 200}px, 1fr))`, gap: '18px 24px', padding: '18px 20px' }}>
-          {b.alanlar.map((a, i) => {
+        <TasinabilirListe
+          ogeler={b.alanlar}
+          kimlik={(a) => a.kimlik}
+          onTasi={duzenlemeAcik ? (alan, yeniSira) => void yap({ tur: 'alanTasi', bolum: b.kimlik, alan, yon: yeniSira }) : undefined}
+          stil={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${b.alanlar.some((a) => a.tur === 'aciklama') ? 300 : 200}px, 1fr))`, gap: '18px 24px', padding: '18px 20px' }}
+        >
+          {(a, tutamac) => {
+            const i = b.alanlar.indexOf(a)
             const menu = {
+              tutamac,
               onIslem: duzenlemeAcik ? (islem: Islem) => alanIslemi(a.kimlik, islem) : undefined,
               kapaliIslemler: kapaliIslemler(i === 0, i === b.alanlar.length - 1, a.korunan ? ['yenidenAdlandir', 'sil'] : [])
             }
             if (a.tur === 'aciklama') {
-              return <AciklamaKutusu key={a.kimlik} ad={a.ad} deger={a.deger} gecmis={a.gecmis} {...menu} onDegis={duzenlemeAcik ? (m) => void yap({ tur: 'aciklama', alan: a.kimlik, metin: m }) : undefined} />
+              return <AciklamaKutusu ad={a.ad} deger={a.deger} gecmis={a.gecmis} {...menu} onDegis={duzenlemeAcik ? (m) => void yap({ tur: 'aciklama', alan: a.kimlik, metin: m }) : undefined} />
             }
             return (
               <BilgiAlani
-                key={a.kimlik}
                 {...menu}
                 a={a}
                 secenekler={secenekler}
                 onDegis={duzenlemeAcik ? (deger) => void yap({ tur: 'deger', bolum: b.kimlik, alan: a.kimlik, deger }) : undefined}
               />
             )
-          })}
-        </div>
+          }}
+        </TasinabilirListe>
       )}
       {b.tablolar.map((t) => (
         <BolumTablosu key={t.kimlik} bolum={b.kimlik} t={t} adli={b.alanlar.length > 0 || b.tablolar.length > 1} yeni={yeni} yap={yap} duzenlemeAcik={duzenlemeAcik} />
@@ -181,31 +188,42 @@ export function BilgilerSekmesi({ bolumler, degistir }: { bolumler: readonly Bol
         <div style={{ flex: '0 1 240px', position: 'sticky', top: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <nav aria-label="Bölümler" style={{ ...KUTU, padding: '12px 8px', display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ padding: '0 12px 6px', fontSize: YAZI_BOYUTU.kucuk, color: RENKLER.yaziIkincil }}>Bölümler</span>
-            {bolumler.map((b) => (
-              <button
-                key={b.kimlik}
-                type="button"
-                aria-current={b.kimlik === vurgulanan}
-                onClick={() => {
-                  setSecili(b.kimlik)
-                  ortala(kartlar.current.get(b.kimlik)!)
-                }}
-                style={{
-                  padding: '8px 12px',
-                  border: 'none',
-                  borderRadius: 8,
-                  font: 'inherit',
-                  fontSize: YAZI_BOYUTU.tablo,
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  ...(b.kimlik === vurgulanan
-                    ? { background: RENKLER.vurguZemini, color: RENKLER.lacivert, fontWeight: YAZI_KALINLIGI.yariKalin }
-                    : { background: 'transparent', color: RENKLER.menuSecili })
-                }}
-              >
-                {b.ad}
-              </button>
-            ))}
+            <TasinabilirListe
+              ogeler={bolumler}
+              kimlik={(b) => b.kimlik}
+              onTasi={degistir && ((bolum, yeniSira) => void yap({ tur: 'bolumTasi', bolum, yon: yeniSira }))}
+              stil={{ display: 'flex', flexDirection: 'column', gap: 2 }}
+            >
+              {(b, tutamac) => (
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  {tutamac}
+                  <button
+                    type="button"
+                    aria-current={b.kimlik === vurgulanan}
+                    onClick={() => {
+                      setSecili(b.kimlik)
+                      ortala(kartlar.current.get(b.kimlik)!)
+                    }}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      padding: '8px 12px',
+                      border: 'none',
+                      borderRadius: 8,
+                      font: 'inherit',
+                      fontSize: YAZI_BOYUTU.tablo,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      ...(b.kimlik === vurgulanan
+                        ? { background: RENKLER.vurguZemini, color: RENKLER.lacivert, fontWeight: YAZI_KALINLIGI.yariKalin }
+                        : { background: 'transparent', color: RENKLER.menuSecili })
+                    }}
+                  >
+                    {b.ad}
+                  </button>
+                </div>
+              )}
+            </TasinabilirListe>
           </nav>
           <p style={{ ...NOT, fontSize: YAZI_BOYUTU.etiket }}>
             Etkin madde ve API lotları <b style={KALIN}>Etkin Madde</b>, malzeme siparişleri <b style={KALIN}>Tedarik</b>, dosyalar <b style={KALIN}>Dokümanlar</b> sekmesindedir.

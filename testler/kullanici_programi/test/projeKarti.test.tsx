@@ -31,7 +31,7 @@ const kartVerisi = (ust: Partial<ProjeKartiVerisi['ust']> = {}): ProjeKartiVeris
   const veriler = { ...yeniProjeBilgiVerileri(VARSAYILAN_BILGI_BOLUMLERI) }
   veriler.genel.bilgiBolumleri.genel.alanlar.urun_adi.deger = 'Ürün A'
   const dosyalar = Object.fromEntries(Object.entries({ ...veriler, etkin_madde: {}, tedarik: {} }).map(([d, veri]) => [d, { dayanak: `${d}_r1_00000000.dat`, veri }]))
-  return { ust: { ...UST, ...ust }, dosyalar, ...kartGorunumu(veriler), okunamayanVar: false, cakismaVar: false }
+  return { ust: { ...UST, ...ust }, dosyalar, ...kartGorunumu(veriler, null, '2026-12-23'), okunamayanVar: false, cakismaVar: false }
 }
 
 let durum: ProgramDurumu

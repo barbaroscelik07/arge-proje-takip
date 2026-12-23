@@ -78,6 +78,9 @@ describe('bölüm işlemleri (F2-35)', () => {
     expect(farkliAlanlar(d.genel, t.d.genel)).toEqual(['bolumSirasi'])
     expect(kimlikler(t.d)).toEqual(['genel', 'sorumlular', 'patent', 'referans', 'dmf_cep', 'grls', 'formulasyon', 'durum'])
     expect(bilgiIslemiUygula(d, { tur: 'bolumTasi', bolum: 'genel', yon: 'yukari' })).toEqual({ hata: 'TASINAMAZ' })
+    // F2-41b: sürüklenen bölümün yeni sırası
+    expect(bilgiBolumleriniOku(uygula(d, { tur: 'bolumTasi', bolum: 'durum', yon: 0 }).d).map((b) => b.kimlik)[0]).toBe('durum')
+    for (const yon of [-1, 99, 0.5]) expect(bilgiIslemiUygula(d, { tur: 'bolumTasi', bolum: 'durum', yon })).toEqual({ hata: 'TASINAMAZ' })
     expect(bilgiIslemiUygula(d, { tur: 'bolumTasi', bolum: 'durum', yon: 'asagi' })).toEqual({ hata: 'TASINAMAZ' })
     // Silinen bölümün üstünden taşıma: görünen komşuyla yer değiştirir
     d = uygula(d, { tur: 'bolumSil', bolum: 'patent' }).d

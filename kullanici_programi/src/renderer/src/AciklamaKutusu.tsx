@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { IslemMenusu, RENKLER, UzunMetinGirisi, YAZI_BOYUTU, YAZI_KALINLIGI, zamanYaz, type Islem } from '@arge/arayuz'
 import { metin } from './projelerListesi'
 
@@ -21,17 +21,20 @@ export interface AciklamaKutusuOzellikleri {
   onDegis?: (metin: string) => void // verilmezse salt okunurdur
   onIslem?: (islem: Islem) => void
   kapaliIslemler?: readonly Islem[]
+  tutamac?: ReactNode // F2-41b: ortak Alan bileşenindeki gibi yalnızca fare kutunun üstündeyken görünür
 }
 
-export function AciklamaKutusu({ ad, deger, gecmis, onDegis, onIslem, kapaliIslemler }: AciklamaKutusuOzellikleri) {
+export function AciklamaKutusu({ ad, deger, gecmis, onDegis, onIslem, kapaliIslemler, tutamac }: AciklamaKutusuOzellikleri) {
   const [duzenleniyor, setDuzenleniyor] = useState(false)
   const [gecmisAcik, setGecmisAcik] = useState(false)
+  const [fareUstunde, setFareUstunde] = useState(false)
   const guncel = aciklama(deger)
   const onceki = (Array.isArray(gecmis) ? gecmis.map(aciklama).filter((a) => a !== null) : []).reverse()
   const yazi = guncel?.metin ?? ''
   const stil = { ...YAZI, color: yazi === '' ? RENKLER.yaziIkincil : RENKLER.lacivert }
   return (
-    <section aria-label={ad} style={{ border: `1px solid ${RENKLER.cizgi}`, borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+    <section aria-label={ad} onMouseEnter={() => setFareUstunde(true)} onMouseLeave={() => setFareUstunde(false)} style={{ position: 'relative', border: `1px solid ${RENKLER.cizgi}`, borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+      {tutamac && <span style={{ position: 'absolute', left: -2, top: 12, opacity: fareUstunde ? 1 : 0 }}>{tutamac}</span>}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <h3 style={{ flex: 1, margin: 0, fontSize: 14.5, fontWeight: YAZI_KALINLIGI.yariKalin }}>{ad}</h3>
         {onceki.length > 0 && (

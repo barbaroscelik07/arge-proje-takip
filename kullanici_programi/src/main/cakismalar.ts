@@ -5,12 +5,15 @@ import {
   atalar,
   bekleyenleriListele,
   bellektekiBekleyenler,
+  BILGI_DOSYALARI,
   birlestirmeyiHazirla,
   bolumAdlari,
   bolumuYereldenOku,
   cakismalariBul,
   gecmisBolumunuBirlestir,
   gecmisGirisleriUret,
+  gorunenAd,
+  gorunenAlan,
   kayitAdiUret,
   ortakDayanak,
   PROJE_BOLUMLERI,
@@ -68,7 +71,8 @@ function degeriYazan(s: BolumOkumaSonucu, uc: string, ortak: Set<string>, yol: s
   }
 }
 
-function soru(kimlik: string, s: BolumOkumaSonucu, esas: string, dal: string, cakismalar: AyniAlanCakismasi[], yazilan: Set<string>): CakismaSorusu {
+// oteki: bağlı kayıtların adları için öteki dosyaların verisi (F2-25a).
+function soru(kimlik: string, s: BolumOkumaSonucu, esas: string, dal: string, cakismalar: AyniAlanCakismasi[], yazilan: Set<string>, oteki: Record<string, unknown>): CakismaSorusu {
   const ortak = new Set<string>()
   for (const a of ortakDayanak(s, esas, dal).adaylar) for (const x of [a, ...atalar(s, a)]) ortak.add(x)
   const taraf = (yol: string[]): 'esas' | 'dal' | null => {
@@ -76,13 +80,18 @@ function soru(kimlik: string, s: BolumOkumaSonucu, esas: string, dal: string, ca
     const d = yazilan.has(degeriYazan(s, dal, ortak, yol))
     return e === d ? null : e ? 'esas' : 'dal'
   }
+  const veri = (ad: string): unknown => s.kayitlar.get(ad)!.kayit.veri
+  const gorunen = (c: AyniAlanCakismasi): CakismaSorusu['alanlar'][number]['gorunen'] => {
+    const g = gorunenAlan(s.bolum, c.yol, { ...oteki, [s.bolum]: veri(esas) }, veri(dal))
+    return { ad: gorunenAd(g), esas: g.yazi(c.esasDeger), dal: g.yazi(c.dalDeger) }
+  }
   return {
     kimlik,
     bolum: s.bolum,
     esas,
     dal,
     zamanlar: { esas: s.kayitlar.get(esas)!.kayit.tarih, dal: s.kayitlar.get(dal)!.kayit.tarih },
-    alanlar: cakismalar.map((c) => ({ alan: c.alan, esasDeger: c.esasDeger, dalDeger: c.dalDeger, sizinTaraf: taraf(c.yol), ...(c.tur === undefined ? {} : { tur: c.tur }) }))
+    alanlar: cakismalar.map((c) => ({ alan: c.alan, esasDeger: c.esasDeger, dalDeger: c.dalDeger, gorunen: gorunen(c), sizinTaraf: taraf(c.yol), ...(c.tur === undefined ? {} : { tur: c.tur }) }))
   }
 }
 
@@ -91,6 +100,14 @@ function birlesigiYaz(o: VeriOrtami, kimlik: string, s: BolumOkumaSonucu, esas: 
   const ad = kayitAdiUret(kayit.bolum, kayit.n)
   const girisler = gecmisGirisleriUret(ad, kayit, s.kayitlar.get(esas)!.kayit.veri, secilmeyenler)
   return merkeziYaz(o, { kimlik, ad, kayit, girisler, yerelKopyaya: kayit.dayanak.every((d) => s.kayitlar.has(d)), bizim })
+}
+
+// F2-25a: Bölümün kayıtlarında adı geçen öteki dosyalar: Tedarik → referans ürünler, Etkin Madde → DMF / CEP üreticileri,
+// bölüm sırası → Bilgiler bölümlerinin adları. Okunamayan dosyanın adları genel bir sözle yazılır.
+const BAGLI_DOSYALAR: Readonly<Record<string, readonly string[]>> = { tedarik: ['referans'], etkin_madde: ['dmf_cep'], genel: BILGI_DOSYALARI.filter((d) => d !== 'genel') }
+async function bagliVeriler(ag: string, yerel: string, bolum: string): Promise<Record<string, unknown>> {
+  const oku = async (d: string): Promise<[string, unknown]> => [d, await bolumuYereldenOku(ag, yerel, d).then((s) => s.esas?.kayit.veri).catch(() => undefined)]
+  return Object.fromEntries(await Promise.all((BAGLI_DOSYALAR[bolum] ?? []).map(oku)))
 }
 
 // Bölümün bu bilgisayarda bekleyen kaydı var mı (bellek ya da bekleyen\ klasörü; okunamazsa var sayılır).
@@ -148,7 +165,7 @@ async function sorulariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSoru
             break
           }
           if (h.durum !== 'soru gerekiyor') return sorular // yeni şema
-          buTur.push(soru(kimlik, s, esas, dal, h.cakismalar, yazilan))
+          buTur.push(soru(kimlik, s, esas, dal, h.cakismalar, yazilan, await bagliVeriler(ag, yerel, bolum)))
         }
         if (!birlesti) {
           sorular.push(...buTur)

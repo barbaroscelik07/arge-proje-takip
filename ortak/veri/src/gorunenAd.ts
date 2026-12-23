@@ -1,0 +1,249 @@
+import { bagSatirlari } from './baglar'
+import { SIRA_LISTELERI } from './birlestirme'
+import type { ProjeBilgiBolumu, ProjeBilgiTablosu } from './bilgiBolumleri'
+import { doluMu } from './bilgiDuzenleme'
+import { LOT_SUTUNLARI, TEDARIK_SUTUNLARI, tedarikKategorileri } from './siparis'
+
+// F2-25a: Bir alanın kayıttaki yerinden (dosya ve yol) kullanıcının ekranda gördüğü ad ve değer yazısı (TASARIM.md
+// "Çakışma sorusunun etiketleri" 5). Çakışma penceresi ve Geçmiş sekmesi aynı işlevi kullanır. Tanınmayan bir yer için
+// bile iç yol ya da teknik kod yazılmaz.
+
+type Nesne = Record<string, unknown>
+export type KartSekmesi = 'Bilgiler' | 'Etkin Madde' | 'Görevler' | 'Tedarik'
+
+export interface GorunenAlan {
+  sekme: KartSekmesi
+  bolum: string | null // sekmenin içindeki yer: Bilgiler bölümü, etkin madde ya da üretici
+  satir: string | null // tablo satırının ya da görevin adı
+  alan: string
+  yazi: (deger: unknown) => string // alanın değerinin yazısı; boş değer ''
+  // Alan bir kaydın kendisiyse (satır, alan, kart, görev, bölüm) dolu değerleri: ad ve yazı.
+  parcalar?: (kayit: unknown) => { ad: string; yazi: string }[]
+}
+
+export const ADSIZ_SATIR = 'adsız satır'
+export const GOREV_ALANLARI: Readonly<Record<string, string>> = {
+  no: 'Görev no',
+  ad: 'Görev adı',
+  durum: 'Durum',
+  sorumlu: 'Sorumlu',
+  planlanan_baslangic: 'Planlanan başlangıç',
+  sure: 'Süre',
+  planlanan_bitis: 'Planlanan bitiş',
+  gerceklesen_baslangic: 'Gerçekleşen başlangıç',
+  gerceklesen_bitis: 'Gerçekleşen bitiş',
+  oncul: 'Öncül görev',
+  aciklama: 'Açıklama'
+}
+const BELGE_PARCALARI: Readonly<Record<string, string>> = { durum: 'Var / Yok', belge_no: 'Belge no', versiyon: 'Versiyon' }
+const MIKTAR_PARCALARI: Readonly<Record<string, string>> = { siparis: 'Sipariş miktarı', gelen: 'Gelen miktar' }
+const SIRA_ADLARI: Readonly<Record<string, string>> = {
+  satirSirasi: 'Satır sırası',
+  alanSirasi: 'Alan sırası',
+  tabloSirasi: 'Tablo sırası',
+  sutunSirasi: 'Sütun sırası',
+  etkinMaddeSirasi: 'Etkin madde sırası',
+  menseiSirasi: 'Menşei sırası',
+  kategoriSirasi: 'Kategori sırası',
+  grupSirasi: 'Grup sırası',
+  gorevSirasi: 'Görev sırası',
+  bolumSirasi: 'Bölüm sırası'
+}
+
+const nesneMi = (v: unknown): v is Nesne => typeof v === 'object' && v !== null && !Array.isArray(v)
+const nesne = (v: unknown): Nesne => (nesneMi(v) ? v : {})
+const metin = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
+const oku = (veri: unknown, yol: readonly string[]): unknown => yol.reduce<unknown>((x, k) => (nesneMi(x) && Object.hasOwn(x, k) ? x[k] : undefined), veri)
+
+// ---- Değer yazıları ----
+
+const tarihYazisi = (v: string): string => v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1').replace(/^(\d{4})-(\d{2})$/, '$2.$1')
+function zamanYazisi(v: unknown): string {
+  const t = new Date(String(v))
+  const iki = (n: number): string => String(n).padStart(2, '0')
+  return Number.isNaN(t.getTime()) ? '' : `${iki(t.getDate())}.${iki(t.getMonth() + 1)}.${t.getFullYear()} ${iki(t.getHours())}:${iki(t.getMinutes())}`
+}
+
+// Bir değerin yazısı; bileşik değerler (sayı + birim, sipariş durumu, belge, miktar, hedef PSD, açıklama) tek yazıdır.
+export function degerYazisi(v: unknown): string {
+  if (v === undefined || v === null) return ''
+  if (typeof v === 'string') return v
+  if (typeof v === 'number') return v.toLocaleString('tr-TR', { useGrouping: false, maximumFractionDigits: 20 })
+  if (typeof v === 'boolean') return v ? 'Evet' : 'Hayır'
+  if (Array.isArray(v)) return v.map(degerYazisi).join('\n')
+  const x = nesne(v)
+  const dolu = (anahtarlar: string[], ara: string): string => anahtarlar.map((k) => degerYazisi(x[k])).filter((m) => m !== '').join(ara)
+  if ('sayi' in x) return x.sayi === null ? '' : dolu(['sayi', 'birim'], ' ')
+  if ('metin' in x && 'tarih' in x) return `${degerYazisi(x.metin) || '(boş)'}\nSon güncelleme: ${zamanYazisi(x.tarih)}` // açıklama kutusu
+  if ('metin' in x) return degerYazisi(x.metin)
+  if ('durum' in x && 'belge_no' in x) return x.durum === 'Var' ? dolu(['durum', 'belge_no', 'versiyon'], ' · ') : degerYazisi(x.durum)
+  if ('siparis' in x || 'gelen' in x) return doluMu(x) ? `${degerYazisi(x.siparis) || '—'} / ${degerYazisi(x.gelen) || '—'}` : ''
+  if ('d10' in x) return doluMu(x) ? ['d10', 'd50', 'd90'].map((k) => degerYazisi(x[k]) || '—').join(' · ') : ''
+  return Object.values(x).map(degerYazisi).filter((m) => m !== '').join(' · ')
+}
+
+const tariheGore = (tur: unknown) => (tur === 'tarih' || tur === 'ay' ? (v: unknown): string => tarihYazisi(metin(v)) : degerYazisi)
+
+// ---- Alanın yeri ----
+
+type Parcalar = NonNullable<GorunenAlan['parcalar']>
+const doluParcalar = (liste: { ad: string; yazi: string }[]): { ad: string; yazi: string }[] => liste.filter((p) => p.yazi !== '')
+const adet = (n: number, ad: string): { ad: string; yazi: string } => ({ ad, yazi: n === 0 ? '' : String(n) })
+// Kaydın kendisi (satır, kart, görev): yazısı "ad: değer" satırlarıdır; kayıt yoksa silinmiştir.
+const kayitAlani = (alan: string, parcalar: Parcalar): Pick<GorunenAlan, 'alan' | 'yazi' | 'parcalar'> => ({
+  alan,
+  parcalar,
+  yazi: (v) => (v === undefined || v === null ? '(silindi)' : parcalar(v).map((p) => `${p.ad}: ${p.yazi.replace(/\n/g, ', ')}`).join('\n'))
+})
+
+// dosya: değişen veri dosyası (ör. "tedarik"). veriler: projenin dosyalarının verisi (bağlı adlar için ötekiler de
+// verilebilir). yedek: aynı dosyanın, artık veride bulunmayan kayıtların (ör. bir tarafta silinen satır) okunacağı hali.
+export function gorunenAlan(dosya: string, yol: readonly string[], veriler: Nesne, yedek?: unknown): GorunenAlan {
+  const bul = (y: readonly string[]): unknown => oku(veriler[dosya], y) ?? oku(yedek, y)
+  const son = yol.at(-1) ?? ''
+  const yer = (y: readonly string[]): GorunenAlan => gorunenAlan(dosya, y, veriler, yedek)
+  // Sıra listesi: değer, kayıtların adlarıdır.
+  const sira = (): Pick<GorunenAlan, 'alan' | 'yazi'> => {
+    const kayitlar = SIRA_LISTELERI[son]
+    const ad = (k: string): string => {
+      if (kayitlar === null) return metin(nesne(bul(['bilgiBolumleri', k])).ad) || bolumAdi(veriler, k) || 'Bölüm'
+      const g = yer([...yol.slice(0, -1), kayitlar, k])
+      return g.satir ?? (g.alan in KAYIT_ADLARI ? (g.bolum ?? g.alan) : g.alan)
+    }
+    return { alan: SIRA_ADLARI[son], yazi: (v) => (Array.isArray(v) ? v.map((k) => ad(String(k))).join('\n') : '') }
+  }
+  const siraMi = Object.hasOwn(SIRA_ADLARI, son)
+  if (dosya === 'gorevler') return gorevAlani(yol, bul, siraMi ? sira : undefined)
+  if (dosya === 'tedarik') return tedarikAlani(yol, bul, veriler, siraMi ? sira : undefined)
+  if (dosya === 'etkin_madde') return etkinMaddeAlani(yol, bul, veriler, siraMi ? sira : undefined)
+  return bilgiAlani(yol, bul, siraMi ? sira : undefined)
+}
+
+const KAYIT_ADLARI: Readonly<Record<string, true>> = { 'Etkin madde': true, Menşei: true }
+type Sira = (() => Pick<GorunenAlan, 'alan' | 'yazi'>) | undefined
+type Bul = (yol: readonly string[]) => unknown
+const BILINMEYEN = { alan: 'Diğer bilgi', yazi: degerYazisi }
+
+function bolumAdi(veriler: Nesne, kimlik: string): string {
+  return Object.values(veriler).map((v) => metin(nesne(oku(v, ['bilgiBolumleri', kimlik])).ad)).find((ad) => ad !== '') ?? ''
+}
+
+function gorevAlani(yol: readonly string[], bul: Bul, sira: Sira): GorunenAlan {
+  const ortak = { sekme: 'Görevler' as const, bolum: null, satir: null }
+  if (sira) return { ...ortak, ...sira() }
+  const [liste, kimlik, alan] = yol
+  const gorevAdi = (k: string): string => {
+    const g = nesne(bul(['gorevler', k]))
+    return [degerYazisi(g.no), metin(g.ad)].filter((m) => m !== '').join(' ') || ADSIZ_SATIR
+  }
+  if (liste === 'gruplar') return { ...ortak, satir: metin(nesne(bul(['gruplar', kimlik])).ad) || null, alan: 'Grup', yazi: (v) => degerYazisi(nesneMi(v) ? v.ad : v) }
+  if (liste !== 'gorevler' || kimlik === undefined) return { ...ortak, ...BILINMEYEN }
+  const satir = gorevAdi(kimlik)
+  const yaz = (a: string) => (v: unknown): string => {
+    if (a === 'oncul') return typeof v === 'string' ? gorevAdi(v) : ''
+    if (a === 'sure') return typeof v === 'number' ? `${v} gün` : ''
+    return typeof v === 'string' && /_(baslangic|bitis)$/.test(a) ? tarihYazisi(v) : degerYazisi(v)
+  }
+  if (alan === undefined) return { ...ortak, satir, ...kayitAlani('Görev', (g) => doluParcalar(Object.entries(GOREV_ALANLARI).map(([a, ad]) => ({ ad, yazi: yaz(a)(nesne(g)[a]) })))) }
+  return { ...ortak, satir, alan: GOREV_ALANLARI[alan] ?? BILINMEYEN.alan, yazi: yaz(alan) }
+}
+
+const sutunBul = (sutunlar: readonly { kimlik: string; ad: string; tur: string }[], k: string) => sutunlar.find((s) => s.kimlik === k)
+
+function tedarikAlani(yol: readonly string[], bul: Bul, veriler: Nesne, sira: Sira): GorunenAlan {
+  const ortak = { sekme: 'Tedarik' as const, bolum: null, satir: null }
+  if (sira) return { ...ortak, ...sira() }
+  const [liste, kimlik, alan] = yol
+  if (liste === 'kategoriler') return { ...ortak, alan: 'Kategori', yazi: (v) => degerYazisi(nesneMi(v) ? v.ad : v) }
+  if (liste !== 'satirlar' || kimlik === undefined) return { ...ortak, ...BILINMEYEN }
+  const urunler = bagSatirlari(veriler, 'referans_urunler')
+  const s = nesne(bul(['satirlar', kimlik]))
+  const satir = urunler.get(String(s.referans_urun))?.ad || metin(s.malzeme) || ADSIZ_SATIR
+  const kategoriAdi = (v: unknown): string =>
+    tedarikKategorileri({ kategoriler: bul(['kategoriler']), kategoriSirasi: bul(['kategoriSirasi']) }).find((k) => k.kimlik === v)?.ad ?? (v == null ? '' : 'Silinmiş kategori')
+  const yaz = (a: string): ((v: unknown) => string) => {
+    if (a === 'kategori') return kategoriAdi
+    if (a === 'referans_urun') return (v) => (v == null ? '' : urunler.get(String(v))?.ad || 'Silinmiş ürün')
+    return tariheGore(sutunBul(TEDARIK_SUTUNLARI, a)?.tur)
+  }
+  if (alan === undefined) return { ...ortak, satir, ...kayitAlani('Satır', (x) => doluParcalar(TEDARIK_SUTUNLARI.map(({ kimlik: a, ad }) => ({ ad, yazi: yaz(a)(nesne(x)[a]) })))) }
+  return { ...ortak, satir, alan: alan === 'referans_urun' ? 'Referans ürün bağı' : (sutunBul(TEDARIK_SUTUNLARI, alan)?.ad ?? BILINMEYEN.alan), yazi: yaz(alan) }
+}
+
+function etkinMaddeAlani(yol: readonly string[], bul: Bul, veriler: Nesne, sira: Sira): GorunenAlan {
+  const sekme = 'Etkin Madde' as const
+  const [liste, em, altListe, k, alan, kimlik, sutun, parca] = yol
+  const kart = liste === 'etkinMaddeler' && em !== undefined ? nesne(bul(['etkinMaddeler', em])) : null
+  const emAdi = metin(oku(kart, ['alanlar', 'api_adi', 'deger'])) || 'adsız etkin madde'
+  const alanlar = (x: unknown): { ad: string; yazi: string }[] => Object.values(nesne(nesne(x).alanlar)).map((a) => ({ ad: metin(nesne(a).ad), yazi: degerYazisi(nesne(a).deger) }))
+  const ureticiler = bagSatirlari(veriler, 'ureticiler')
+  const mensei = altListe === 'menseiler' && k !== undefined ? nesne(bul(['etkinMaddeler', em, 'menseiler', k])) : null
+  const ureticiAdi = (m: Nesne): string => ureticiler.get(String(m.dmf_satiri))?.ad || metin(m.uretici)
+  const ortak = { sekme, bolum: mensei !== null ? ureticiAdi(mensei) || 'adsız menşei' : kart !== null ? emAdi : null, satir: null }
+  if (sira) return { ...ortak, ...sira() }
+  if (kart === null) return { ...ortak, ...BILINMEYEN }
+  if (altListe === undefined) return { ...ortak, ...kayitAlani('Etkin madde', (x) => doluParcalar([...alanlar(x), adet(Object.keys(nesne(nesne(x).menseiler)).length, 'Menşei')])) }
+  if (altListe === 'alanlar' && k !== undefined) {
+    const ad = metin(nesne(bul(['etkinMaddeler', em, 'alanlar', k])).ad) || BILINMEYEN.alan
+    return { ...ortak, alan: kimlik === undefined ? ad : `${ad} · ${kimlik.toUpperCase()}`, yazi: (v) => degerYazisi(alan === undefined ? nesne(v).deger : v) }
+  }
+  if (mensei === null) return { ...ortak, ...BILINMEYEN }
+  if (alan === undefined) {
+    return { ...ortak, ...kayitAlani('Menşei', (x) => doluParcalar([{ ad: 'Üretici', yazi: ureticiAdi(nesne(x)) }, { ad: 'Ülke', yazi: metin(nesne(x).ulke) }, adet(Object.keys(nesne(nesne(x).satirlar)).length, 'Sipariş / lot')])) }
+  }
+  if (alan === 'dmf_satiri') return { ...ortak, alan: 'DMF / CEP bağı', yazi: (v) => (v == null ? '' : ureticiler.get(String(v))?.ad || 'Silinmiş üretici') }
+  if (alan === 'uretici' || alan === 'ulke') return { ...ortak, alan: alan === 'uretici' ? 'Üretici' : 'Ülke', yazi: degerYazisi }
+  if (alan !== 'satirlar' || kimlik === undefined) return { ...ortak, ...BILINMEYEN }
+  const satir = metin(nesne(bul(yol.slice(0, 6))).lot) || ADSIZ_SATIR
+  const yaz = (a: string): ((v: unknown) => string) => tariheGore(sutunBul(LOT_SUTUNLARI, a)?.tur)
+  if (sutun === undefined) return { ...ortak, satir, ...kayitAlani('Sipariş / lot', (x) => doluParcalar(LOT_SUTUNLARI.map(({ kimlik: a, ad }) => ({ ad, yazi: yaz(a)(nesne(x)[a]) })))) }
+  const s = sutunBul(LOT_SUTUNLARI, sutun)
+  return { ...ortak, satir, alan: (parca !== undefined && MIKTAR_PARCALARI[parca]) || s?.ad || BILINMEYEN.alan, yazi: yaz(sutun) }
+}
+
+function bilgiAlani(yol: readonly string[], bul: Bul, sira: Sira): GorunenAlan {
+  const sekme = 'Bilgiler' as const
+  const [liste, b, altListe, k, alan, kimlik, sutun, parca] = yol
+  const bolumYolu = ['bilgiBolumleri', b]
+  const bolum = liste === 'bilgiBolumleri' && b !== undefined ? (nesne(bul(bolumYolu)) as Partial<ProjeBilgiBolumu>) : null
+  const ortak = { sekme, bolum: bolum === null ? null : metin(bolum.ad) || 'Adsız bölüm', satir: null }
+  if (sira) return { ...ortak, ...sira() }
+  if (bolum === null) return { ...ortak, ...BILINMEYEN }
+  const alanYazisi = (a: unknown) => (v: unknown): string => tariheGore(nesne(a).tur)(v)
+  if (altListe === undefined) {
+    return {
+      ...ortak,
+      ...kayitAlani('Bölüm', (x) => {
+        const { alanlar, tablolar } = nesne(x) as Partial<ProjeBilgiBolumu>
+        return doluParcalar([...Object.values(nesne(alanlar)).map((a) => ({ ad: metin(nesne(a).ad), yazi: alanYazisi(a)(nesne(a).deger) })), adet(Object.values(nesne(tablolar)).reduce<number>((t, x2) => t + Object.keys(nesne(nesne(x2).satirlar)).length, 0), 'Satır')])
+      })
+    }
+  }
+  if (altListe === 'ad') return { ...ortak, alan: 'Bölüm adı', yazi: degerYazisi }
+  if (altListe === 'alanlar' && k !== undefined) {
+    const a = nesne(bul([...bolumYolu, 'alanlar', k]))
+    const ad = metin(a.ad) || BILINMEYEN.alan
+    if (alan === undefined) return { ...ortak, ...kayitAlani(ad, (x) => doluParcalar([{ ad: 'Alan adı', yazi: metin(nesne(x).ad) }, { ad: 'Değer', yazi: alanYazisi(x)(nesne(x).deger) }])) }
+    const ek = { ad: 'Alan adı', secenekler: 'Seçenekler', birimler: 'Birimler', gecmis: 'Önceki açıklamalar' }[alan]
+    return { ...ortak, satir: ek === undefined ? null : ad, alan: ek ?? ad, yazi: alanYazisi(a) }
+  }
+  if (altListe === 'tablolar' && k !== undefined) {
+    const t = nesne(bul([...bolumYolu, 'tablolar', k])) as Partial<ProjeBilgiTablosu>
+    if (alan === undefined || alan === 'ad') return { ...ortak, satir: metin(t.ad) || null, alan: alan === 'ad' ? 'Tablo adı' : 'Tablo', yazi: (v) => degerYazisi(nesneMi(v) ? v.ad : v) }
+    if (alan === 'sutunlar') return { ...ortak, satir: metin(t.ad) || null, alan: 'Sütun', yazi: (v) => degerYazisi(nesneMi(v) ? v.ad : v) }
+    if (alan === 'satirlar' && kimlik !== undefined) {
+      const sutunlar = (Array.isArray(t.sutunSirasi) ? t.sutunSirasi : []).flatMap((s) => (nesneMi(t.sutunlar?.[s]) ? [{ kimlik: s, ...t.sutunlar![s] }] : []))
+      const kayit = nesne(bul(yol.slice(0, 6)))
+      const satir = metin(kayit[sutunlar[0]?.kimlik]) || ADSIZ_SATIR
+      if (sutun === undefined) return { ...ortak, satir, ...kayitAlani('Satır', (x) => doluParcalar(sutunlar.map((s) => ({ ad: s.ad, yazi: tariheGore(s.tur)(nesne(x)[s.kimlik]) })))) }
+      const s = sutunBul(sutunlar, sutun)
+      const ad = s?.ad ?? BILINMEYEN.alan
+      return { ...ortak, satir, alan: parca !== undefined && BELGE_PARCALARI[parca] ? `${ad} · ${BELGE_PARCALARI[parca]}` : ad, yazi: tariheGore(s?.tur) }
+    }
+  }
+  return { ...ortak, ...BILINMEYEN }
+}
+
+// Çakışma penceresindeki tam ad: "<bölüm ya da sekme> · <satır> · <alan>".
+export const gorunenAd = (g: GorunenAlan): string =>
+  [...(g.sekme === 'Bilgiler' ? [g.bolum ?? g.sekme] : [g.sekme, g.bolum]), g.satir, g.alan].filter((x) => x !== null).join(' · ')

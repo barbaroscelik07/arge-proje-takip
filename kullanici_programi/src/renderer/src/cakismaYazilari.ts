@@ -1,4 +1,4 @@
-import { zamanYaz, type CakismaPenceresiOzellikleri } from '@arge/arayuz'
+import type { CakismaPenceresiOzellikleri } from '@arge/arayuz'
 import type { CakismaSorusu, TabloAlani } from '../../kopru'
 import { alanYazisi, DUZENLENEN_SUTUNLAR, duzenlenenMi } from './tabloAlanlari'
 
@@ -7,29 +7,9 @@ import { alanYazisi, DUZENLENEN_SUTUNLAR, duzenlenenMi } from './tabloAlanlari'
 //   (pencerenin kendi etiketleri; alan başına, KARARLAR.md 22.12.2026 12:16). Bilinmiyorsa etiketler tarafsızdır
 //   ("Değer 1 / Değer 2") ve her değerin altında kayıt zamanı yazar; esasın değeri soldadır. "Önce / sonra" yok.
 // - Birden fazla alan varsa sıra bilgisi ("Alan 2 / 3") verilir.
+// - F2-25a: Alanın adı ve değerlerin yazısı ana süreçten gelir (gorunenAd.ts). Projeler tablosunda sorulan soru, tablonun
+//   sütun adıyla ve projenin adıyla yazılır (F2-29).
 export const TARAFSIZ_ETIKETLER = ['Değer 1', 'Değer 2'] as const
-export const SIRA_ALANI = 'Satır sırası'
-
-// Bir değerin ekrandaki yazısı. Boş değer boş metindir (pencere "(boş)" gösterir). Bileşik değerler (sayı+birim, sipariş
-// durumu) tek yazı olarak; listeler satır satır; nesneler "ad: değer" satırları olarak gösterilir.
-export function degerYazisi(v: unknown): string {
-  if (v === undefined || v === null) return ''
-  if (typeof v === 'string') return v
-  if (typeof v === 'number') return String(v)
-  if (typeof v === 'boolean') return v ? 'Evet' : 'Hayır'
-  if (Array.isArray(v)) return v.map(degerYazisi).join('\n')
-  if (typeof v === 'object') {
-    const x = v as Record<string, unknown>
-    const anahtarlar = Object.keys(x).sort().join(',')
-    if (anahtarlar === 'birim,sayi') return `${degerYazisi(x.sayi)} ${degerYazisi(x.birim)}`.trim()
-    if (anahtarlar === 'elle,metin') return degerYazisi(x.metin)
-    if (anahtarlar === 'metin,tarih') return `${degerYazisi(x.metin) || '(boş)'}\nSon güncelleme: ${zamanYaz(String(x.tarih))}` // F2-16c: açıklama kutusu
-    return Object.entries(x)
-      .map(([k, d]) => `${k}: ${degerYazisi(d).replace(/\n/g, ', ')}`)
-      .join('\n')
-  }
-  return String(v)
-}
 
 // Alanın soldaki değeri ("sizin") hangi tarafın değeri.
 export const soldakiTaraf = (s: CakismaSorusu, alanNo: number): 'esas' | 'dal' => (s.alanlar[alanNo].sizinTaraf === 'dal' ? 'dal' : 'esas')
@@ -45,11 +25,11 @@ export function pencereYazilari(s: CakismaSorusu, alanNo: number, projeAdi?: str
   const sol = soldakiTaraf(s, alanNo)
   const tablo = tabloAlani(s, alanNo)
   const deger = (taraf: 'esas' | 'dal'): string => {
-    const v = taraf === 'esas' ? a.esasDeger : a.dalDeger
-    return tablo === null ? degerYazisi(v) : alanYazisi(tablo, v ?? null)
+    if (tablo === null) return a.gorunen[taraf]
+    return alanYazisi(tablo, (taraf === 'esas' ? a.esasDeger : a.dalDeger) ?? null)
   }
   return {
-    alan: tablo === null ? `${s.bolum} · ${a.tur === 'sira' ? SIRA_ALANI : a.alan}` : [projeAdi, DUZENLENEN_SUTUNLAR[tablo]].filter(Boolean).join(' · '),
+    alan: projeAdi === undefined ? a.gorunen.ad : `${projeAdi} · ${tablo === null ? a.gorunen.ad : DUZENLENEN_SUTUNLAR[tablo]}`,
     sizinDegeriniz: deger(sol),
     digerDeger: deger(sol === 'esas' ? 'dal' : 'esas'),
     ...(a.sizinTaraf === null ? { etiketler: TARAFSIZ_ETIKETLER, kayitZamanlari: [s.zamanlar.esas, s.zamanlar.dal] as const } : {}),

@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { vi } from 'vitest'
-import { kartGorunumu, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri } from '@arge/veri'
+import { kartGorunumu, projeGorevleri, VARSAYILAN_BILGI_BOLUMLERI, VARSAYILAN_MILESTONE_TANIMI as TANIM, VARSAYILAN_SABLON_V1, yeniProjeBilgiVerileri } from '@arge/veri'
 import type { BilgiDosyalari, KartGorunumu, KartIslemi } from '../../../../kullanici_programi/src/kopru'
 import type { OtomatikKayit } from '../../../../kullanici_programi/src/main/otomatikKayit'
 import { bilgiDegistir } from '../../../../kullanici_programi/src/main/projeKartiVerisi'
@@ -11,19 +11,19 @@ export const degisiklik = vi.fn(() => ({ durum: 'alındı' }) as const)
 export const sahne = { gun: 1, son: {} as BilgiDosyalari }
 
 export const dosyalar = (ek: Record<string, unknown> = {}): BilgiDosyalari =>
-  Object.fromEntries(Object.entries({ ...yeniProjeBilgiVerileri(VARSAYILAN_BILGI_BOLUMLERI), etkin_madde: {}, tedarik: {}, ...ek }).map(([d, veri]) => [d, { dayanak: `${d}_r1_00000000.dat`, veri }]))
+  Object.fromEntries(Object.entries({ ...yeniProjeBilgiVerileri(VARSAYILAN_BILGI_BOLUMLERI), etkin_madde: {}, tedarik: {}, gorevler: projeGorevleri(VARSAYILAN_SABLON_V1), ...ek }).map(([d, veri]) => [d, { dayanak: `${d}_r1_00000000.dat`, veri }]))
 
 export type Degistir = (islem: KartIslemi) => Promise<string | undefined>
 export function Sahne({ ilk, acik = true, children }: { ilk: BilgiDosyalari; acik?: boolean; children: (g: KartGorunumu, degistir?: Degistir) => JSX.Element }) {
   const [d, setD] = useState(ilk)
   sahne.son = d
   const degistir: Degistir = async (islem) => {
-    const s = bilgiDegistir({ degisiklik } as unknown as OtomatikKayit, { kimlik: 'P-0001', dosyalar: sahne.son, islem }, new Date(2026, 11, sahne.gun))
+    const s = bilgiDegistir({ degisiklik } as unknown as OtomatikKayit, { kimlik: 'P-0001', dosyalar: sahne.son, islem }, new Date(2026, 11, sahne.gun), TANIM)
     if (s.durum !== 'alındı') throw new Error(s.hata)
     setD((sahne.son = s.dosyalar))
     return s.eklenen
   }
-  return children(kartGorunumu(Object.fromEntries(Object.entries(d).map(([ad, x]) => [ad, x.veri]))), acik ? degistir : undefined)
+  return children(kartGorunumu(Object.fromEntries(Object.entries(d).map(([ad, x]) => [ad, x.veri])), TANIM, `2026-12-${String(sahne.gun).padStart(2, '0')}`), acik ? degistir : undefined)
 }
 
 export const bekle = (): Promise<void> => act(() => new Promise<void>((r) => setTimeout(r, 5)))

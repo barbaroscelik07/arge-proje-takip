@@ -8,7 +8,7 @@ export type DegerDegistir = (deger: Extract<KartIslemi, { tur: 'deger' }>['deger
 
 // F2-34: Bilgiler sekmesindeki alan: veri katmanındaki alan türü → ortak alan bileşeni (F2-10). onDegis verilmezse alan
 // salt okunurdur (ör. bakım modu).
-export function BilgiAlani({ a, secenekler, onDegis, ...menu }: { a: Alani; secenekler: FiltreSecenekleri; onDegis?: DegerDegistir } & Pick<AlanOzellikleri, 'onIslem' | 'kapaliIslemler'>) {
+export function BilgiAlani({ a, secenekler, onDegis, ...menu }: { a: Alani; secenekler: FiltreSecenekleri; onDegis?: DegerDegistir } & Pick<AlanOzellikleri, 'onIslem' | 'kapaliIslemler' | 'tutamac'>) {
   const ortak = { ad: a.ad, zorunlu: a.zorunlu, ozel: !a.sablondan, ...menu }
   const yazi = metin(a.deger)
   const metinDegis = onDegis && ((d: string): void => onDegis(d || null))

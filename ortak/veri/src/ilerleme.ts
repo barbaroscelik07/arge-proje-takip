@@ -5,10 +5,10 @@ import type { ProjeGorevleriVerisi } from './yeniProje'
 // - Uygulanabilir görev yoksa ilerleme %100 değil "—" gösterilir: oran ve yüzde null döner (E7).
 // - Grup başlıkları görev sayılmaz: yalnızca görevler sayılır; gruplar ayrı tutulur.
 // - Grup başına tamamlanan / uygulanabilir ve uygulanamaz sayısı.
-// Görev durumları TASARIM.md'den: Başlamadı, Devam ediyor, Tamamlandı ("Timeline'dan aktarım") ve Uygulanamaz.
-// Durumu girilmemiş görev Başlamadı sayılır.
+// Görev durumları (F2-17a; TASARIM.md "Proje kartında ekleme, silme ve menüler" 13). Beklemede görev, tamamlanmamış
+// uygulanabilir görev sayılır. Durumu girilmemiş görev Başlamadı sayılır.
 
-export const GOREV_DURUMLARI = ['Başlamadı', 'Devam ediyor', 'Tamamlandı', 'Uygulanamaz'] as const
+export const GOREV_DURUMLARI = ['Başlamadı', 'Devam ediyor', 'Beklemede', 'Tamamlandı', 'Uygulanamaz'] as const
 export type GorevDurumu = (typeof GOREV_DURUMLARI)[number]
 
 export interface IlerlemeSayilari {

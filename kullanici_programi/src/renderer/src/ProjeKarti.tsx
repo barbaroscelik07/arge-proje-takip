@@ -4,6 +4,8 @@ import type { ProjeKartiVerisi } from '../../kopru'
 import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
 import { EtkinMaddeSekmesi } from './EtkinMaddeSekmesi'
+import { GorevlerSekmesi } from './GorevlerSekmesi'
+import { MilestoneSekmesi } from './MilestoneSekmesi'
 import { durumOku, metin, oncelikOku } from './projelerListesi'
 import { TedarikSekmesi } from './TedarikSekmesi'
 import { useProjeKarti } from './useProjeKarti'
@@ -124,6 +126,10 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
               <BilgilerSekmesi bolumler={okunan.bolumler} degistir={duzenlemeAcik ? degistir : undefined} />
             ) : sekme === 'etkin_madde' ? (
               <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
+            ) : sekme === 'gorevler' ? (
+              <GorevlerSekmesi veri={okunan.gorevler} degistir={duzenlemeAcik ? degistir : undefined} />
+            ) : sekme === 'milestone' ? (
+              <MilestoneSekmesi veri={okunan.milestone} />
             ) : sekme === 'tedarik' ? (
               <TedarikSekmesi veri={okunan.tedarik} degistir={duzenlemeAcik ? degistir : undefined} />
             ) : (
