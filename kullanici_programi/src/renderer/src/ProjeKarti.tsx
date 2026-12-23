@@ -1,8 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { IlerlemeCubugu, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
-import type { ArayuzProjeKarti, ProjeKartiVerisi } from '../../kopru'
+import type { ProjeKartiVerisi } from '../../kopru'
+import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
 import { durumOku, metin, oncelikOku } from './projelerListesi'
+import { useProjeKarti } from './useProjeKarti'
 
 // F2-33: Proje kartı (A4): üst bölüm ve sekmeler. Değerler ana süreçte hazırlanır (projeKarti); ekran hesap yapmaz.
 // Kart açılınca projenin özeti denetlenir (F2-22) ve çakışma soruları sorulur (F2-25). Kart, düzenli yenilemede ve
@@ -68,26 +70,27 @@ export interface ProjeKartiOzellikleri {
   kimlik: string
   ad: string // kart okununcaya kadar tablodaki adı
   surum: unknown // değişince kart yeniden okunur
+  duzenlemeAcik: boolean
   onProjeler: () => void
 }
 
-export function ProjeKarti({ kimlik, ad, surum, onProjeler }: ProjeKartiOzellikleri) {
-  const [kart, setKart] = useState<ArayuzProjeKarti | null>(null)
-  const [okuma, setOkuma] = useState(0)
+export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: ProjeKartiOzellikleri) {
+  const { kart, yenidenOku, degistir, yazilmadi } = useProjeKarti(kimlik, surum)
   const [sekme, setSekme] = useState<string>(SEKMELER[0].kimlik)
   useEffect(() => void window.arge.projeAcildi(kimlik), [kimlik])
-  useEffect(() => {
-    let guncel = true // daha yeni bir okuma başladıysa geç gelen yanıt kullanılmaz
-    const geldi = (k: ArayuzProjeKarti): void => {
-      if (guncel) setKart((eski) => ('hata' in k && eski !== null && !('hata' in eski) ? eski : k)) // okunamazsa ekrandaki kalır
-    }
-    window.arge.projeKarti(kimlik).then(geldi, () => geldi({ hata: 'OKUNAMADI' }))
-    return () => {
-      guncel = false
-    }
-  }, [kimlik, surum, okuma])
 
-  const ust = kart === null || 'hata' in kart ? null : kart.ust
+  const okunan = kart === null || 'hata' in kart ? null : kart
+  // F2-34: Kart açıkken başka bilgisayardan gelen kayıt kullanıcınınkiyle birleşmemişse (farklı alanlar sorusuz birleşir)
+  // çakışmalar yeniden ele alınır; yoksa kullanıcının değeri proje yeniden açılana kadar ekranda görünmezdi. "Sonra karar
+  // ver" denmiş soru çakışma sürdüğü için yeniden sorulmaz.
+  const [soruNo, setSoruNo] = useState(0)
+  const cakismaVar = okunan?.cakismaVar
+  const oncekiCakisma = useRef<boolean>()
+  useEffect(() => {
+    if (cakismaVar && oncekiCakisma.current === false) setSoruNo((n) => n + 1)
+    oncekiCakisma.current = cakismaVar
+  }, [cakismaVar])
+  const ust = okunan?.ust ?? null
   const baslik = metin(ust?.urunAdi) || ad
   const durum = ust === null ? null : durumOku(ust.durum)
   return (
@@ -108,16 +111,22 @@ export function ProjeKarti({ kimlik, ad, surum, onProjeler }: ProjeKartiOzellikl
       </header>
       {kart === null && <p style={{ margin: 0, color: RENKLER.yaziIkincil }}>Proje okunuyor…</p>}
       {kart !== null && 'hata' in kart && <UyariSeridi tur="uyari">Proje okunamadı.</UyariSeridi>}
-      {ust !== null && (
+      {okunan?.okunamayanVar && <UyariSeridi tur="uyari">Projenin bazı bilgileri okunamadı.</UyariSeridi>}
+      {yazilmadi && <UyariSeridi tur="uyari">Son değişiklik yazılamadı; değer eski halinde duruyor.</UyariSeridi>}
+      {okunan !== null && (
         <>
-          <UstBolum ust={ust} />
+          <UstBolum ust={okunan.ust} />
           <Sekmeler ad="Proje bölümleri" sekmeler={SEKMELER} secili={sekme} onSec={setSekme} />
           <div role="tabpanel" aria-label={SEKMELER.find((s) => s.kimlik === sekme)!.ad}>
-            <p style={{ ...KUTU, margin: 0, color: RENKLER.yaziIkincil }}>Bu sekme henüz hazır değil.</p>
+            {sekme === 'bilgiler' ? (
+              <BilgilerSekmesi bolumler={okunan.bolumler} degistir={duzenlemeAcik ? degistir : undefined} />
+            ) : (
+              <p style={{ ...KUTU, margin: 0, color: RENKLER.yaziIkincil }}>Bu sekme henüz hazır değil.</p>
+            )}
           </div>
         </>
       )}
-      <CakismaSorulari kimlik={kimlik} onBitti={() => setOkuma((n) => n + 1)} />
+      <CakismaSorulari key={soruNo} kimlik={kimlik} onBitti={yenidenOku} />
     </>
   )
 }

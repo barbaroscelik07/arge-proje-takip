@@ -45,7 +45,7 @@ export function Uygulama() {
       <div style={{ display: acikProje === null ? 'contents' : 'none' }}>
         <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} gorunur={acikProje === null} />
       </div>
-      {acikProje !== null && <ProjeKarti key={acikProje} kimlik={acikProje} ad={satirlar.find((s) => s.kimlik === acikProje)?.ad ?? acikProje} surum={surum} onProjeler={kartKapat} />}
+      {acikProje !== null && <ProjeKarti key={acikProje} kimlik={acikProje} ad={satirlar.find((s) => s.kimlik === acikProje)?.ad ?? acikProje} surum={surum} duzenlemeAcik={duzenlemeAcik(durum)} onProjeler={kartKapat} />}
     </ProgramCercevesi>
   )
 }
