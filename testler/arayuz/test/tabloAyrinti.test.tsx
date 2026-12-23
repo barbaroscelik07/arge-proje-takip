@@ -181,3 +181,34 @@ describe('Tablo: satır altı ayrıntı (F2-11c)', () => {
     expect(kutu.style.borderRadius).toBe('10px')
   })
 })
+
+describe('düzenlenebilen hücreye tıklama (F2-11q, BT-041)', () => {
+  it('yalnızca hücreyi seçiyor: ayrıntıyı açmıyor, açık ayrıntıyı kapatmıyor; öteki hücre açıyor', () => {
+    ciz()
+    tikla(hucre('No 1'))
+    expect(ayrintilar()).toEqual([])
+    expect(document.activeElement).toBe(hucre('No 1'))
+    tikla(hucre('Görev A'))
+    expect(ayrintilar()).toEqual(['Süre 15'])
+    tikla(hucre('No 1'))
+    tikla(hucre('No 2'))
+    expect(ayrintilar()).toEqual(['Süre 15'])
+    expect([hucre('No 1').style.cursor, hucre('Görev A').style.cursor]).toEqual(['default', 'pointer'])
+  })
+
+  it('çift tıklama düzenlemeyi açıyor, ayrıntıyı açmıyor', () => {
+    ciz()
+    const h = hucre('No 2')
+    tikla(h, { detail: 1 })
+    tikla(h, { detail: 2 })
+    fireEvent.doubleClick(h)
+    expect(screen.getByRole('textbox', { name: 'No' })).toBeTruthy()
+    expect(ayrintilar()).toEqual([])
+  })
+
+  it('tablo düzenlemeye kapalıyken (onDuzenle yok) her hücre ayrıntıyı açıyor', () => {
+    ciz({ onDuzenle: undefined })
+    tikla(hucre('No 1'))
+    expect(ayrintilar()).toEqual(['Süre 15'])
+  })
+})
