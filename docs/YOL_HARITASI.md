@@ -196,7 +196,7 @@ Tasarım: TASARIM.md "Projeler tablosunda düzenleme (22.12.2026, MIM-60)" (BT-0
 
 **Paket F2-P11b** · KP · Kritik · Ret 0 · Yeni görev numarası ve özetin Milestone tanımı (DEN-97, DEN-99): F2-16d, F2-16f
 
-- [~] **F2-16d** · KP · PR — · Yeni görevin numarası, projedeki en büyük görev numarasının bir fazlasıdır. Aynı anda eklenen iki görev aynı numarayı alırsa birleştirmede sonra eklenen (ekleme zamanına göre) bir sonraki boş numarayı alır; soru sorulmaz. Şablon görevlerinin (1–32) numaraları hiçbir durumda değişmez; Milestone bağlantıları etkilenmez. Satır çoğaltmayla (F2-41a) oluşan görev de bu kuralla numara alır. — *Bitti:* Testte iki yazar aynı anda görev ekleyince numaralar tekil; şablon görevlerinin numaraları ve Milestone bağlantıları değişmiyor.
+- [d] **F2-16d** · KP · PR #84 · Yeni görevin numarası, projedeki en büyük görev numarasının bir fazlasıdır. Aynı anda eklenen iki görev aynı numarayı alırsa birleştirmede sonra eklenen (ekleme zamanına göre) bir sonraki boş numarayı alır; soru sorulmaz. Şablon görevlerinin (1–32) numaraları hiçbir durumda değişmez; Milestone bağlantıları etkilenmez. Satır çoğaltmayla (F2-41a) oluşan görev de bu kuralla numara alır. — *Bitti:* Testte iki yazar aynı anda görev ekleyince numaralar tekil; şablon görevlerinin numaraları ve Milestone bağlantıları değişmiyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -206,7 +206,7 @@ Tasarım: TASARIM.md "Projeler tablosunda düzenleme (22.12.2026, MIM-60)" (BT-0
   | Numarası değişen görevi öncül gösteren görevler var | Aynı görevi göstermeye devam ederler |
   | Kayıtlar başka bilgisayarda farklı sırayla görülüyor | Her bilgisayarda aynı numaralar çıkar |
 
-- [~] **F2-16f** · KP · PR — · Özetin Milestone tanımına dayanması (DEN-99; KARARLAR.md 22.12.2026 08:35): Özet, PM ilerlemesini hesaplarken kullandığı Milestone tanımı kaydının adını taşır. Özetin güncellik kontrolünde (F1-19a, F2-22) Milestone tanımının en son kaydı bundan farklıysa özet proje verisinden yeniden üretilir. Milestone tanımı okunamazsa özet PM ilerlemesi boş ve "güncel değil" işaretli yazılır; sonraki okumada tanım okunabiliyorsa yeniden üretilir. — *Bitti:* Testte Milestone tanımı değişince özetin PM yüzdesi yeni tanıma göre güncelleniyor ve proje kartının hesabıyla aynı; tanım okunamazken özet "güncel değil" işaretli, tanım yeniden okunabilince düzeliyor.
+- [d] **F2-16f** · KP · PR #84 · Özetin Milestone tanımına dayanması (DEN-99; KARARLAR.md 22.12.2026 08:35): Özet, PM ilerlemesini hesaplarken kullandığı Milestone tanımı kaydının adını taşır. Özetin güncellik kontrolünde (F1-19a, F2-22) Milestone tanımının en son kaydı bundan farklıysa özet proje verisinden yeniden üretilir. Milestone tanımı okunamazsa özet PM ilerlemesi boş ve "güncel değil" işaretli yazılır; sonraki okumada tanım okunabiliyorsa yeniden üretilir. — *Bitti:* Testte Milestone tanımı değişince özetin PM yüzdesi yeni tanıma göre güncelleniyor ve proje kartının hesabıyla aynı; tanım okunamazken özet "güncel değil" işaretli, tanım yeniden okunabilince düzeliyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
