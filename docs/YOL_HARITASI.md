@@ -318,7 +318,7 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 **Paket F2-P16** · KP · Basit · Ret 0 · Sürüm hazırlığı: F2-44
 
-- [ ] **F2-44** · KP · PR — · Sürüm hazırlığı: paket ayarlarında sürüm 0.1.0; derlenen klasör zip'i `C:\ARGE_Takip\` altına açılarak çalışır. Zip'te bağlantı ayarı dosyası ve şirketin ağ yolu bulunmaz; ilk açılışta yol F2-04'teki gibi sorulur (BT-021). — *Bitti:* PR'da derleme yeşil; zip içeriğinde bağlantı ayarı dosyası ve ağ yolu yok.
+- [~] **F2-44** · KP · PR — · Sürüm hazırlığı: paket ayarlarında sürüm 0.1.0; derlenen klasör zip'i `C:\ARGE_Takip\` altına açılarak çalışır. Zip'te bağlantı ayarı dosyası ve şirketin ağ yolu bulunmaz; ilk açılışta yol F2-04'teki gibi sorulur (BT-021). — *Bitti:* PR'da derleme yeşil; zip içeriğinde bağlantı ayarı dosyası ve ağ yolu yok.
 
 **Sürüm ve kapanış**
 
