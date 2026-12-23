@@ -141,11 +141,12 @@ describe('Tablo: satır altı ayrıntı (F2-11c)', () => {
   })
 
   it('seçim tıklamaları, çift tıklamanın ikincisi ve hücredeki düğmeler ayrıntıyı değiştirmiyor', () => {
-    ciz({ onCogalt: vi.fn() })
+    ciz({ satirMenusu: { islemler: ['cogalt'], onSec: vi.fn() } })
     tikla(hucre('Görev A'), { ctrlKey: true })
     tikla(hucre('Görev B'), { shiftKey: true })
     fireEvent.click(screen.getAllByRole('button', { name: 'Aç' })[0])
-    fireEvent.click(screen.getAllByRole('button', { name: 'Satırı çoğalt' })[0])
+    fireEvent.click(screen.getByRole('button', { name: '1. satır: işlemler' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Çoğalt' }))
     expect(ayrintilar()).toEqual([])
     tikla(hucre('Görev A'))
     fireEvent.click(hucre('Görev A'), { detail: 2 })

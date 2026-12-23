@@ -1,6 +1,7 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
 import { sayiYaz, tarihYaz } from './bicim'
 import { CokluSecimGirisi, ListeGirisi, SayiBirimGirisi, SayiGirisi, TarihGirisi, UzunMetinGirisi, type SayiBirim } from './girisler'
+import { IslemMenusu, type Islem } from './IslemMenusu'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 import { MetinGirisi } from './YaziliGiris'
 
@@ -23,6 +24,11 @@ export type AlanOzellikleri = AlanTuru & {
   ozel?: boolean
   // Değerin yazı yerine gösterileceği öğe, ör. durum etiketi. Düzenleme kutusu değişmez.
   gosterim?: ReactNode
+  // Alan adının sağındaki "⋯" menüsü (F2-11i); verilmezse yoktur. Seçim yalnızca bildirilir; "sil" için program önce
+  // OnayPenceresi ile sorar.
+  onIslem?: (islem: Islem) => void
+  // Yapılamayan işlemler menüde soluk görünür ve seçilemez, ör. programın kullandığı alanda ['yenidenAdlandir', 'sil'].
+  kapaliIslemler?: readonly Islem[]
 }
 // onDegis verilmezse alan salt okunurdur (ör. bakım modu, başka sekmeden okunan bilgi).
 
@@ -73,6 +79,8 @@ const AD_STILI: CSSProperties = {
 // Proje kartındaki alan (A4): üstte adı, altında değeri. Değere tıklanınca yerinde düzenlenir.
 export function Alan(o: AlanOzellikleri) {
   const [duzenleniyor, setDuzenleniyor] = useState(false)
+  const [fareUstunde, setFareUstunde] = useState(false)
+  const [odakIcinde, setOdakIcinde] = useState(false)
   const kap = useRef<HTMLDivElement>(null)
   const odakIste = useRef(false)
   const adKimligi = useId()
@@ -131,7 +139,16 @@ export function Alan(o: AlanOzellikleri) {
   const icerik = o.gosterim ?? (metin === '' ? '—' : metin)
 
   return (
-    <div ref={kap} style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+    <div
+      ref={kap}
+      {...(o.onIslem && {
+        onMouseEnter: () => setFareUstunde(true),
+        onMouseLeave: () => setFareUstunde(false),
+        onFocus: () => setOdakIcinde(true),
+        onBlur: (e: FocusEvent) => setOdakIcinde(e.currentTarget.contains(e.relatedTarget))
+      })}
+      style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}
+    >
       <span style={AD_STILI}>
         <span id={adKimligi}>
           {o.ad}
@@ -142,6 +159,12 @@ export function Alan(o: AlanOzellikleri) {
           )}
         </span>
         {o.ozel && <BuProjeyeOzel />}
+        {o.onIslem && (
+          // Görünmezken de Tab sırasındadır: odak gelince görünür. Eksi kenar boşluğu, satırın boyu uzamasın diyedir.
+          <span data-menu style={{ display: 'inline-flex', margin: '-6px 0', opacity: fareUstunde || odakIcinde ? 1 : 0 }}>
+            <IslemMenusu kucuk hiza="sol" ad={`${o.ad}: alan işlemleri`} onSec={o.onIslem} kapali={o.kapaliIslemler} />
+          </span>
+        )}
       </span>
       {o.tur === 'onayKutusu' && o.onDegis ? (
         <input

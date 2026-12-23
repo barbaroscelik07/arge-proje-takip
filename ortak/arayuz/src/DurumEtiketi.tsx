@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
-// Etiketin görünüşü. Proje durumlarının görünüşü aşağıdaki PROJE_DURUMLARI'ndadır; görev ve sipariş durumlarında
-// görünüşü ve yazıyı program verir.
+// Etiketin görünüşü. Proje ve görev durumlarının görünüşü aşağıdaki PROJE_DURUMLARI ve GOREV_DURUMU_GORUNUSLERI'ndedir;
+// sipariş durumlarında görünüşü ve yazıyı program verir.
 export type DurumGorunusu =
   | 'baslamadi'
   | 'suruyor'
@@ -24,7 +24,8 @@ export const DURUM_GORUNUSLERI: Readonly<Record<DurumGorunusu, CSSProperties>> =
   pasif: { background: RENKLER.pasifZemin, color: RENKLER.yaziPasif }, // İptal edildi
   bekliyor: { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme }, // Sipariş edilecek
   serbest: { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme, fontStyle: 'italic' }, // kullanıcının yazdığı durum
-  uygulanamaz: { border: `1px dashed ${RENKLER.soluk}`, color: RENKLER.yaziSekme }
+  // Çerçevesiz açık gri (TASARIM.md "Proje kartında ekleme, silme ve menüler" 13); A4 ekranında kesik çerçeveliydi.
+  uygulanamaz: { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme }
 }
 
 export interface DurumEtiketiOzellikleri {
@@ -37,7 +38,7 @@ export interface DurumEtiketiOzellikleri {
 }
 
 export function DurumEtiketi({ gorunus, metin, alcak = false, seciliSatirda = false }: DurumEtiketiOzellikleri) {
-  const cerceve = gorunus === 'uygulanamaz' || gorunus === 'baslamadi' ? 1 : 0 // çerçeveli etiket ötekilerle aynı boyda kalır
+  const cerceve = gorunus === 'baslamadi' ? 1 : 0 // çerçeveli etiket ötekilerle aynı boyda kalır
   return (
     <span
       style={{
@@ -71,4 +72,20 @@ export type ProjeDurumu = keyof typeof PROJE_DURUMLARI
 
 export function ProjeDurumuEtiketi({ durum, ...o }: { durum: ProjeDurumu; alcak?: boolean; seciliSatirda?: boolean }) {
   return <DurumEtiketi {...o} gorunus={PROJE_DURUMLARI[durum].gorunus} metin={durum} />
+}
+
+// Görev durumlarının kesin listesi, ekrandaki sırasıyla (F2-11j; TASARIM.md "Proje kartında ekleme, silme ve menüler"
+// 13). İlk dördü proje durumundaki karşılığıyla aynı görünür.
+export const GOREV_DURUMU_GORUNUSLERI = {
+  Başlamadı: PROJE_DURUMLARI['Başlamadı'].gorunus,
+  'Devam ediyor': PROJE_DURUMLARI['Devam ediyor'].gorunus,
+  Beklemede: PROJE_DURUMLARI['Beklemede'].gorunus,
+  Tamamlandı: PROJE_DURUMLARI['Tamamlandı'].gorunus,
+  Uygulanamaz: 'uygulanamaz'
+} as const satisfies Record<string, DurumGorunusu>
+
+export type GorevDurumuAdi = keyof typeof GOREV_DURUMU_GORUNUSLERI
+
+export function GorevDurumuEtiketi({ durum, ...o }: { durum: GorevDurumuAdi; alcak?: boolean; seciliSatirda?: boolean }) {
+  return <DurumEtiketi {...o} gorunus={GOREV_DURUMU_GORUNUSLERI[durum]} metin={durum} />
 }

@@ -216,17 +216,10 @@ describe('Tablo: isteğe bağlı davranışlar (F2-09, BT-021)', () => {
 
   it('kapalıyken düğmeleri ve tutamaçları görünmüyor', () => {
     ciz()
-    expect(screen.queryByRole('button', { name: 'Satırı çoğalt' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /satır: işlemler/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Satırı taşı' })).toBeNull()
     expect(document.querySelector('[draggable]')).toBeNull()
     expect(screen.getAllByRole('columnheader')).toHaveLength(3)
-  })
-
-  it('çoğaltma hangi satır olduğunu veriyor', () => {
-    const onCogalt = vi.fn()
-    ciz({ onCogalt })
-    fireEvent.click(screen.getAllByRole('button', { name: 'Satırı çoğalt' })[1])
-    expect(onCogalt.mock.calls).toEqual([['b']])
   })
 
   it('sürükleme satırı ve yeni sırasını veriyor; yerinde bırakma olay vermiyor', () => {
