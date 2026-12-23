@@ -1,18 +1,19 @@
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bilgiBolumleriniOku, BILGI_DOSYALARI, bolumuOku, cakismalariBul, gecmisiOku, durumAciklamasiniDegistir, durumAciklamasiOku, klasorYapisiniKur, type BilgiDosyasiVerisi } from '@arge/veri'
+import { BAKIM_BOLUMU, bilgiBolumleriniOku, BILGI_DOSYALARI, bolumuOku, cakismalariBul, gecmisiOku, durumAciklamasiniDegistir, durumAciklamasiOku, gorevEkle, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeGorevleriVerisi } from '@arge/veri'
 import { cakismalariGetir, cakismaYanitla } from '../../../kullanici_programi/src/main/cakismalar'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
+import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
 import { izlenenKayit, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { oturumdaYazilanlariUnut } from '../../../kullanici_programi/src/main/yazilanKayitlar'
 import { pencereYazilari } from '../../../kullanici_programi/src/renderer/src/cakismaYazilari'
 import type { CakismaSorusu, KaydetSonucu } from '../../../kullanici_programi/src/kopru'
 
-// F2-P11a: Birleştirme kurallarının programdaki hali: iki bilgisayar, gerçek proje verisi ve gerçek dosyalarla.
+// F2-P11a, F2-P11b: Birleştirme kurallarının programdaki hali: iki bilgisayar, gerçek proje verisi ve gerçek dosyalarla.
 
-describe('birleştirme kuralları programda (F2-P11a)', () => {
+describe('birleştirme kuralları programda (F2-P11a, F2-P11b)', () => {
   let tmp: string
   let klasor: string
   let A: VeriOrtami
@@ -131,5 +132,86 @@ describe('birleştirme kuralları programda (F2-P11a)', () => {
     expect(q.alanlar.map((x) => x.alan)).toEqual(['bilgiBolumleri.genel.alanlar.doz'])
     expect((await yanitla(B, q, { 'bilgiBolumleri.genel.alanlar.doz': q.alanlar[0].sizinTaraf! })).durum).toBe('birleştirildi')
     expect((await esas('genel')).kayit.veri).toEqual(degistiren) // sıra ve içerik: silme hiç olmamış gibi
+  })
+
+  // ─── F2-16d: görev numaraları ───
+  const bitene = async (oto: OtomatikKayit): Promise<void> => {
+    for (let j = 0; j < 400 && oto.bekleyenDegisiklikVar(); j++) await new Promise((r) => setTimeout(r, 10))
+  }
+  const ekle = (v: ProjeGorevleriVerisi, ad: string): ProjeGorevleriVerisi => gorevEkle(v, { ad, grup: 9 }).veri
+  const eklenenler = async (): Promise<Record<string, number>> =>
+    Object.fromEntries(Object.values(((await esas('gorevler')).kayit.veri as ProjeGorevleriVerisi).gorevler).filter((x) => x.no > 32).map((x) => [x.ad, x.no]))
+
+  it('F2-16d · Bitti: iki bilgisayar aynı anda görev ekliyor → proje açılınca soru yok, numaralar tekil; ikisi aynı anda birleştirse de aynı numaralar', async () => {
+    const e = await esas('gorevler')
+    const v = e.kayit.veri as ProjeGorevleriVerisi
+    await kaydet(A, 'gorevler', e.ad, ekle(v, 'A görevi'))
+    await kaydet(B, 'gorevler', e.ad, ekle(ekle(v, 'B görevi'), 'B görevi 2'))
+    expect(await Promise.all([cakismalariGetir(A, 'P-0001'), cakismalariGetir(B, 'P-0001')])).toEqual([[], []])
+    expect(await cakismalariGetir(A, 'P-0001')).toEqual([])
+    expect(await eklenenler()).toEqual({ 'A görevi': 33, 'B görevi 2': 34, 'B görevi': 35 })
+    expect(cakismalariBul(await bolumuOku(klasor, 'gorevler')).dalUclari).toEqual([])
+  })
+
+  // Kullanıcı ekranı yeniden okumadan iki görev ekler: ikincisi, birincisini görmeyen ekrandan (iki numara da 33).
+  async function ikiGorev(oto: OtomatikKayit, arada: () => Promise<void>): Promise<void> {
+    const e = await esas('gorevler')
+    const v = e.kayit.veri as ProjeGorevleriVerisi
+    const degis = (veri: unknown) => oto.degisiklik({ kimlik: 'P-0001', bolum: 'gorevler', dayanak: e.ad, onceki: v, veri })
+    expect(degis(ekle(v, 'Birinci'))).toEqual({ durum: 'alındı' })
+    await arada()
+    expect(degis(ekle(v, 'İkinci'))).toEqual({ durum: 'alındı' })
+  }
+  const sonuc = { Birinci: 33, İkinci: 34 }
+
+  it('F2-16d (4) otomatik kayıt: ağ yok ve bekleyen\\ klasörü yazılamıyor; kayıt bellekte beklerken ikinci görev ekleniyor → düzelince ikisi de tekil numarayla, geçmişte', async () => {
+    const izleyici = new ProgramDurumuIzleyici(A, 'hazır')
+    const oto = new OtomatikKayit({ ...izlenenKayit(A, izleyici), gecikme: 10, yenidenDeneme: 20 })
+    const bekleyen = join(A.yerelKok, 'bekleyen')
+    await kaydet(A, 'tedarik', (await esas('tedarik')).ad, {}) // yerel kopya klasörü oluşsun
+    await izlenenKayit(A).kaydet({ kimlik: 'P-0001', bolum: 'gorevler', dayanak: (await esas('gorevler')).ad, veri: (await esas('gorevler')).kayit.veri })
+    await ikiGorev(oto, async () => {
+      renameSync(A.agYolu, `${A.agYolu}_x`)
+      rmSync(bekleyen, { recursive: true, force: true })
+      writeFileSync(bekleyen, 'klasör değil')
+      await bitene(oto)
+      izleyici.yerelDiskDurumunuGuncelle()
+      expect(izleyici.durum().yerelDiskHatasi).not.toBeNull()
+    })
+    await bitene(oto)
+    rmSync(bekleyen)
+    renameSync(`${A.agYolu}_x`, A.agYolu)
+    await izleyici.denetle()
+    await bitene(oto)
+    await izleyici.denetle()
+    expect(await eklenenler()).toEqual(sonuc)
+    expect(cakismalariBul(await bolumuOku(klasor, 'gorevler')).dalUclari).toEqual([])
+    expect(JSON.stringify(await gecmisiOku(klasor, 2026))).toMatch(/Birinci.*İkinci/)
+  })
+
+  it('F2-16d (5) otomatik kayıt: bakım açıkken iki görev ekleniyor → ağa yazılmıyor; bakım bitince ikisi de tekil numarayla', async () => {
+    const sistem = join(A.agYolu, 'sistem')
+    const bakim = (acik: boolean, dayanak: string[]) => kayitYaz(sistem, { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n: dayanak.length + 1, dayanak, tarih: '2026-12-22T10:00:00.000Z', veri: { acik }, degisenAlanlar: [] })
+    const oto = new OtomatikKayit({ ...izlenenKayit(A), gecikme: 10, yenidenDeneme: 20 })
+    const ad = await bakim(true, [])
+    await ikiGorev(oto, () => new Promise((r) => setTimeout(r, 100)))
+    await new Promise((r) => setTimeout(r, 100))
+    expect(await eklenenler()).toEqual({})
+    await bakim(false, [ad])
+    await bitene(oto)
+    expect(await eklenenler()).toEqual(sonuc)
+  })
+
+  it('F2-16d (6) otomatik kayıt: iki bilgisayar yeni dosyaları geç görüyor; B, A\'nın kaydını görmeden görev ekliyor → proje açılınca numaralar tekil', async () => {
+    const [otoA, otoB] = [A, B].map((o) => new OtomatikKayit({ ...izlenenKayit(o), gecikme: 10, yenidenDeneme: 20 }))
+    const e = await esas('gorevler')
+    const v = e.kayit.veri as ProjeGorevleriVerisi
+    otoA.degisiklik({ kimlik: 'P-0001', bolum: 'gorevler', dayanak: e.ad, onceki: v, veri: ekle(v, 'A 1') })
+    await bitene(otoA)
+    otoB.degisiklik({ kimlik: 'P-0001', bolum: 'gorevler', dayanak: e.ad, onceki: v, veri: ekle(v, 'B 1') }) // eski okuma
+    await bitene(otoB)
+    expect(cakismalariBul(await bolumuOku(klasor, 'gorevler')).dalUclari).toHaveLength(1)
+    expect(await cakismalariGetir(B, 'P-0001')).toEqual([])
+    expect(await eklenenler()).toEqual({ 'A 1': 33, 'B 1': 34 })
   })
 })

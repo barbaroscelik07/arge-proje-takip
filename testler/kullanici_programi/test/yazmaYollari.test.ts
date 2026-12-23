@@ -224,6 +224,11 @@ describe('yazma yolları (MIM-54, D13)', () => {
   // veri; secilmeyen: "bir" seçilince değişiklik geçmişine yazılan seçilmeyen değer.
   const aciklama = (metin: string, gun: number) => ({ metin, tarih: `2026-12-0${gun}T09:00:00.000Z` })
   const kutu = (deger: unknown, ...gecmis: unknown[]) => ({ kutu: { ad: 'Formülasyon', tur: 'aciklama', deger, gecmis } })
+  // F2-16d: görevler (kimlik → numara); sıra listesi verilen sırayla
+  const gorevler = (g: Record<string, number>, degisen: Record<string, unknown> = {}) => ({
+    gorevSirasi: Object.keys(g),
+    gorevler: Object.fromEntries(Object.entries(g).map(([k, no]) => [k, { no, ad: k, grup: 9, ...(degisen[k] === undefined ? {} : { durum: degisen[k] }) }]))
+  })
   const YANIT_ORNEKLERI = [
     { ad: 'düz alan', temel: { a: 'A0', b: 'B0' }, bir: { a: 'BIR', b: 'B0' }, iki: { a: 'IKI', b: 'B0' }, alan: 'a', birDeger: 'BIR', sonuc: { bir: { a: 'BIR', b: 'B0' }, iki: { a: 'IKI', b: 'B0' } }, secilmeyen: 'IKI' },
     {
@@ -249,6 +254,17 @@ describe('yazma yolları (MIM-54, D13)', () => {
         iki: { satirSirasi: ['x', 'n', 'z'], satirlar: { x: { v: 1 }, n: { v: 9 }, z: { v: 3 } } }
       },
       secilmeyen: undefined // seçilmeyen: silinmiş hali
+    },
+    {
+      // A 33 numaralı görevi değiştirdi; B sildi, eklediği yeni görev de 33 aldı. Tutulan görev numarasını korur.
+      ad: 'silinen görevin numarasını almış yeni görev (F2-16d)',
+      temel: gorevler({ gorev1: 1, eski: 33 }),
+      bir: gorevler({ gorev1: 1, eski: 33 }, { eski: 'Devam ediyor' }),
+      iki: gorevler({ gorev1: 1, yeni: 33 }),
+      alan: 'gorevler.eski',
+      birDeger: { no: 33, ad: 'eski', grup: 9, durum: 'Devam ediyor' },
+      sonuc: { bir: gorevler({ gorev1: 1, eski: 33, yeni: 34 }, { eski: 'Devam ediyor' }), iki: gorevler({ gorev1: 1, yeni: 33 }) },
+      secilmeyen: undefined
     }
   ]
   describe.each(YANIT_ORNEKLERI)('çakışma yanıtı · $ad', ({ temel, bir, iki, alan, birDeger, sonuc, secilmeyen }) => {
@@ -344,6 +360,13 @@ describe('yazma yolları (MIM-54, D13)', () => {
 
   // ─── Sorusuz birleştirme ─────────────────────────────────────────────────────────────────────────────────────
   const SORUSUZ_ORNEKLER = [
+    {
+      ad: 'iki yazar aynı anda görev ekledi, numara aynı (F2-16d)',
+      temel: gorevler({ gorev1: 1 }),
+      bir: gorevler({ gorev1: 1, once: 33 }),
+      iki: gorevler({ gorev1: 1, sonra: 33 }),
+      sonuc: gorevler({ gorev1: 1, once: 33, sonra: 34 })
+    },
     { ad: 'farklı alanlar', temel: { a: 'A0', b: 'B0' }, bir: { a: 'A1', b: 'B0' }, iki: { a: 'A0', b: 'B1' }, sonuc: { a: 'A1', b: 'B1' } },
     {
       ad: 'açıklama kutusu: aynı metin, farklı tarih ve farklı geçmiş (F2-16c)',
