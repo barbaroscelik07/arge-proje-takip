@@ -2,6 +2,14 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 13:44 (Baş tasarımcı, KP-116 üzerine)
+
+- F2-P14, F2-P15 ve F2-P15a soruları cevaplandı. Ayrıntı: TASARIM.md "Görevler, sürükleme, doküman ekleme ve geri alma ayrıntıları". Ajanın önerilerinden farklı ya da ek olanlar:
+  - Tamamlanmış görev yeniden açılınca gerçekleşen bitiş aynı işlemde boşaltılır (geçmişte durur). Sebep: Bitmemiş görevde bitiş tarihi kalması raporu yanıltır.
+  - Tamamlanmış ama tarihsiz görev varsa Milestone adımında tarih yerine "Tarih girilmedi" yazar.
+  - Öncül görev silinince bağlı görevlerin hesaplanmış başlangıcı kaybolmaz, elle girilmiş gibi kalır.
+  - Çalıştırılabilir dosya listesi genişletildi; denetim açarken de yapılır.
+
 ## 23.12.2026 13:43 (Mimar, süreç; PR #91 üzerine)
 
 - Programın davranışını değiştirmeyen biçim kusurları (işin commit'lere bölünüşü, PR metni, işaret ya da numara eksikliği) artık RET sebebi değildir. Sebep: PR #91 (F2-P13) programda hata bulunmadığı halde yalnızca commit bölünüşü yüzünden reddedildi; PR squash ile birleştiği için bunun `main` dalına etkisi yok. `ajanlar/denetleme.md` ve DENETIM.md A1 güncellendi.

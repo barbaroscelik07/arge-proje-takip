@@ -293,6 +293,23 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 9. **Yeni tedarik satırı:** Kategori boş ("—") gelir, zorunlu değildir.
 10. **Üst satırdaki sayılar:** "Bekleyen", durumu Sipariş edilecek ya da Sipariş edildi olan satırlardır.
 
+### Görevler, sürükleme, doküman ekleme ve geri alma ayrıntıları (23.12.2026, KP-116)
+
+1. **Tabloda düzenleme:** Durum, Sorumlu ve Gerçekleşen bitiş hücreleri çift tıklanarak tabloda da düzenlenir. Bu üç hücreye tek tıklamak yalnızca hücreyi seçer; ayrıntı satırın öteki hücrelerine tıklanınca açılır. Öteki bilgiler yalnızca ayrıntıda düzenlenir.
+2. **Durum ve gerçekleşen tarihler:** Gerçekleşen bitiş girilince durum "Tamamlandı", gerçekleşen başlangıç girilince yalnızca "Başlamadı" olan görev "Devam ediyor" olur. "Uygulanamaz" tarihle değişmez. Tarih silinince durum değişmez. Durumu "Tamamlandı" yapmak tarih yazmaz.
+3. **Görevi yeniden açma:** "Tamamlandı" görevin durumu Başlamadı, Devam ediyor ya da Beklemede yapılırsa gerçekleşen bitiş de aynı işlemde boşaltılır. Önceki tarih geçmişte durur; tek Ctrl+Z durumu ve tarihi birlikte geri getirir.
+4. **Tarihi olmayan tamamlanmış görev:** Görev tablosunda Gerçekleşen bitiş yerinde gri "Tarih girilmedi" yazar. Milestone adımına bağlı görevlerden biri bile tarihsizse adım ✔ alır, ama tarih yerinde "Tarih girilmedi" yazar; eksik bilgiyle tarih gösterilmez.
+5. **Öncül görev:** Projenin bütün görevleri "17 · Pivotal BE çalışması" biçiminde listelenir; seçilince zinciri kendine döndürecek görevler listede çıkmaz. Eşzamanlı değişiklik yine de döngü oluşturursa döngüdeki görevlerin hesaplanan tarihi "—" olur, program takılmaz. Hesaplanan tarihin yanında ayrıntıda küçük gri "hesaplandı" yazar; elle tarih girilince kalkar, tarih silinince hesap geri gelir.
+6. **Öncülün silinmesi:** Onay metni "Bu görev 2 görevin öncülü" der. O görevlerin son hesaplanan planlanan başlangıcı elle girilmiş tarih gibi kalır, plan bozulmaz. Ctrl+Z öncül bağını ve hesabı geri getirir.
+7. **Geciken görev ve sapma:** Tamamlanmamış uygulanabilir görevde bugünden önceki planlanan bitiş kırmızı yazılır. Sapma renksizdir: "+5 g", "0 g", "−3 g".
+8. **Uygulanamaz görev:** Girilmiş sorumlu ve tarihler silinmez; tabloda "—" görünür, ayrıntıda durur, durum değişince geri gelir.
+9. **Görev çoğaltma:** Kopyaya ad, sorumlu, süre ve açıklama geçer. Durum "Başlamadı" olur; tarihler, öncül, dokümanlar ve Milestone bağlantısı geçmez.
+10. **Grup:** Görev sonradan başka gruba taşınmaz; sıralama kendi grubunun içindedir.
+11. **Sürükleme yeri:** Bölümler soldaki bölüm listesinden sürüklenir. Alanın tutamacı, fare alanın üstündeyken adın solunda görünür; alan yalnızca kendi bölümünde taşınır.
+12. **Kopyalama sürerken:** Pencere açık kalır, "Ekle" düğmesinde "Kopyalanıyor…" yazar ve basılamaz. "Vazgeç" kopyalamayı durdurur; yarım kalan dosya silinmeye çalışılır, silinemese de listeye girmez. Dosya boyutu sınırı yoktur.
+13. **Çalıştırılabilir dosyalar:** `.exe`, `.bat`, `.cmd`, `.com`, `.scr`, `.ps1`, `.vbs`, `.vbe`, `.js`, `.jse`, `.wsf`, `.hta`, `.msi`, `.reg`, `.lnk`, `.url` ve `.jar` ne kopya ne bağlantı olarak eklenir ("Bu dosya türü eklenemez."). Aynı denetim dosya açılırken de yapılır.
+14. **Geri alma başka sekmedeyse:** Program o sekmeye geçer ve değişen yeri görünür hale getirir. Doküman ekleme geri alınırsa yalnızca kayıt listeden çıkar, kopya klasörde kalır.
+
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 
 - Kontrol Paneli'nde bir kişi listesi tutulur: kişinin adı, farklı yazılışları ve rolü (Formülasyon sorumlusu, Analitik sorumlusu, Analist). Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır. Yeni kişiyi Barbaros ekler; program değişikliği gerekmez.
