@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 12:45 (Barbaros; Mimar uyguladı)
+
+- Yeni adım F2-41c onaylandı: Ctrl+Z proje kartının bütün sekmelerinde kullanıcının kendi son değişikliğini geri alır. F2-P15a'nın ilk adımıdır.
+
 ## 23.12.2026 12:42 (Mimar, BT-037 üzerine)
 
 - F2-P15 iki pakete bölündü: F2-P15 (Kritik; F2-43a geçmiş kaydının içeriği, F2-42 doküman verisi ve dosya işlemleri, kural tablolarıyla) ve F2-P15a (Basit; F2-42a Dokümanlar sekmesi, F2-42b görev dokümanı, F2-43 Geçmiş sekmesi). İçerik Barbaros'un 12:39'da onayladığı tasarımdan alındı.

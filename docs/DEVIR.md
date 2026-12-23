@@ -210,7 +210,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 - (Mimar, 23.12.2026) GitHub Actions hakkı 10:47'de 12 $'ın 10,76 $'ıydı, 1 Ocak'ta sıfırlanıyor. F2-P12b birleşti; kullanıcı programı paketinin testi 9 dakikadan 2 dk 40 sn'ye indi (PR #86). Hak biterse Mimar Barbaros'a sorar.
 - (Mimar, 23.12.2026; BT-037 → MIM-73) F2-P15 kapısı kapandı; F2-P15 ve F2-P15a yol haritasında. F2-P4h (F2-11l, ARY) paralel verildi.
-- (Mimar, 23.12.2026) Tasarım, listeden kaldırılan dokümanın Ctrl+Z ile geri geldiğini söylüyor; F2-32'nin Ctrl+Z'si yalnızca Projeler tablosunda çalışıyor. Ctrl+Z'nin proje kartında da çalışması için F2-41c (F2-P15a) Barbaros'un onayına sunuldu.
+- (Mimar, 23.12.2026) Proje kartında Ctrl+Z (F2-41c) Barbaros onaylı (12:45), F2-P15a'da.
 
 
 - (Mimar, 23.12.2026; KP-106 → BT-035, BT-036 → MIM-66, MIM-67) Proje kartının planı güncellendi (Barbaros onaylı 09:59). F2-P4f (ARY) ile F2-P12 (KP) paralel. F2-P12a ikisi de birleşince verilir; son birleşen paketi birleştiren Denetleme ajanı verir.
