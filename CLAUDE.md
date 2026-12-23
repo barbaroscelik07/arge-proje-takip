@@ -10,10 +10,10 @@ Her oturum bu dosyayı ve kendi `ajanlar/` dosyasında yazan okuma listesini oku
 ## Herkes için kurallar
 
 - Barbaros ile Türkçe ve kısa yazışılır.
-- Barbaros "KODLA" demeden kod yazılmaz. KODLA faz başına bir kez söylenir: Mimar fazı adımlara bölüp Barbaros'a gösterir, Barbaros KODLA deyince o fazın yol haritasındaki bütün adımları ayrı onay beklemeden yürür. Yol haritasında olmayan yeni bir adım ya da içeriği değişen bir adım için yeniden Barbaros'un onayı gerekir.
+- Barbaros "KODLA" demeden kod yazılmaz. KODLA faz başına bir kez söylenir: Mimar fazı adımlara bölüp Barbaros'a gösterir, Barbaros KODLA deyince o fazın yol haritasındaki bütün adımları ayrı onay beklemeden yürür. Yeni özellik, kapsam değişikliği, veri kaybı riski ya da değişmez bir karar söz konusuysa yeniden Barbaros'un onayı gerekir. Baş tasarımcının yazılı kararının adım metnine geçirilmesi ve onaylı davranışı bozan bir hatanın tek adımlık düzeltmesi için onay gerekmez; Mimar yapar ve Barbaros'a bilgi verir (KARARLAR.md 23.12.2026 10:39).
 - İşler 2–5 dakikalık adımlara bölünür. Her adım `docs/YOL_HARITASI.md` dosyasında bir satırdır.
 - Doğrulanmamış bir bilgi gerçek gibi yazılmaz; "doğrulanmadı" diye işaretlenir.
-- Tasarımda olmayan özellik eklenmez. Tasarım değişikliği gerekiyorsa istek Mimar üzerinden Baş tasarımcıya iletilir.
+- Tasarımda olmayan özellik eklenmez. Tasarım soruları doğrudan Baş tasarımcıya yazılır (KARARLAR.md 23.12.2026 10:39); yeni adım ya da kapsam değişikliği gerekiyorsa istek Mimar'a iletilir.
 - Oturum sonunda `docs/DEVIR.md` güncellenir. `YOL_HARITASI.md` ve `DEVIR.md` yalnızca güncel fazı içerir; biten fazların adımları ve eski devir notları `docs/arsiv/` klasörüne taşınır. Alınan her karar tarihiyle birlikte `docs/KARARLAR.md` dosyasına yazılır.
 - Barbaros GitHub'da işlem yapmaz. Commit, PR, birleştirme ve workflow çalıştırma ajanların işidir.
 - Gerçek proje verisi (şirketin Excel dosyaları) Barbaros'un açık onayı olmadan repoya konmaz.

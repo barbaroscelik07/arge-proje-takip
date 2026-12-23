@@ -2,6 +2,53 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 10:55 (Mimar teknik kararı; Barbaros'un isteği: GitHub hakkı daha tasarruflu kullanılsın)
+
+- F2-34a genişletildi: PR'da beş ayrı iş yerine tek Windows işi, yalnızca değişen klasörün testleri; Faz 0 testleri PR'dan çıkar; ağır kapanış taramaları PR'da hiç çalışmaz, ajanın ortamında ve Windows'ta yalnızca sürümden önce çalışır; çıktı silme işi haftalık olur. 10:47 kararındaki "ağır taramalar kayıt kodu değişince Actions'ta çalışır" ifadesinin yerine geçer.
+- Windows testi tamamen kaldırılmadı: 21–23 Aralık'ta kullanıcı programı işi Windows'ta yedi kez kaldı (ikisi tip denetimi); ajanlar PR'dan önce testleri kendi ortamlarında çalıştırıyor, yani Windows çalışması ek hata yakalıyor (ajan ortamındaki sonuçlar ayrıca doğrulanmadı).
+
+## 23.12.2026 10:47 (Barbaros; Mimar uyguladı)
+
+- Yeni paket F2-P12b onaylandı (KP, Basit): F2-34a, ağır kapanış taramalarının ayrılması, test işlerinin yalnızca ilgili klasör değişince çalışması, derlemenin yalnızca paketleme ayarları değişince ve sürümden önce çalışması. F2-P12a'dan önce yapılır.
+- Denetleme ajanı testleri yeniden çalıştırmaz, ara commit'leri tek tek denemez; Actions sonucunu son commit'te kontrol eder. Kritik paketlerde kendi ek denemeleri sürer.
+- Kod doğruysa ve yalnızca test eksikse paket birleşir; test sonraki pakete eklenir ("Eklenecek testler" listesi).
+- Bilinen bedel: Kapanışla ilgili dolaylı bir bozulma, ağır taramalar çalışana kadar, en geç sürümden önce fark edilir.
+- GitHub Actions hakkı (Barbaros'un ekran görüntüsü, 23.12.2026 10:47): ayda 12 $ dahil kullanımın 10,76 $'ı kullanıldı, sıfırlanmasına 9 gün var; Actions depolaması 0,5 / 0,5 GB. Repoda saklanan derleme çıktısı yok (API: 0). Dallar bu yüzden ancak paket bitince, tek seferde gönderilir.
+
+## 23.12.2026 10:39 (Barbaros; Mimar uyguladı)
+
+Verimlilik kararları (Barbaros: zaman kaybettiren yöntemler gözden geçirilsin):
+
+- Önce sor, sonra başla: Kodlama ajanı paketi baştan sona okur, bütün tasarım sorularını tek mesajda yazar ve durur; cevap gelmeden paketin hiçbir adımını kodlamaz. 21.12.2026'daki "soruya bağlı olmayan adımlara devam edebilir" ifadesinin yerine geçer.
+- Tasarım soruları doğrudan Baş tasarımcıya gider, cevap doğrudan ajana döner. Mimar'a yalnızca yeni adım, başka ajanın klasöründe değişiklik, teknik soru ve sapma gelir.
+- Onay gerekmeyenler (Mimar yapar, Barbaros'a bilgi verir): Baş tasarımcının yazılı kararını adım metnine geçirmek; onaylı davranışı bozan bir hatanın tek adımlık düzeltmesi. Yeni özellik, kapsam değişikliği, veri kaybı riski ve değişmez kararlar yine Barbaros'a sorulur.
+- Faz 3'ten itibaren KODLA'dan önce fazın tamamı için tek soru turu yapılır.
+
+## 23.12.2026 10:27 (Barbaros; Mimar uyguladı)
+
+- Yeni paket F2-P4g onaylandı (ARY, Basit; ARY-11): F2-11k, açılır listede duran farenin seçeneği vurgulamaması. Olağan kullanımda yanlış değer kaydedebildiği için ihmal sınırı içinde sayılmadı. Paralel yürür; onu birleştiren Denetleme ajanı sıradaki paketi vermez.
+
+## 23.12.2026 09:59 (Barbaros; Mimar uyguladı)
+
+- Proje kartının planı BT-035 ve BT-036'ya göre güncellendi ve onaylandı:
+  - Yeni paket F2-P4f (ARY): F2-11h satır menüsü, F2-11i alan menüsü ve soluk seçenek, F2-11j görev durumu etiketleri. F2-P12 ile paralel; F2-P12a'dan önce birleşir.
+  - F2-P12 = F2-32a, F2-33, F2-34. Yeni paket F2-P12a = F2-35 (bölüm işlemleri), F2-35a (alan işlemleri).
+  - F2-36, F2-37, F2-38 metnine satır ekleme, satır menüsü, ekleme pencereleri ve kart menüleri yazıldı.
+  - F2-P14 = F2-17a ("Beklemede" görev durumu), F2-39, F2-40, F2-41, F2-41b. F2-41a kalktı (çoğaltma her tablonun kendi adımında), F2-P14a kalktı.
+  - Kullanıcının kendi tablosu ve sütunu ile dosya/bağlantı alan türü Faz 3'ün son paketi olur.
+- F2-P4f'yi birleştiren Denetleme ajanı sıradaki paketi vermez. F2-P12a, F2-P12 ve F2-P4f ikisi de birleşince verilir: hangisi son birleşirse onu birleştiren Denetleme ajanı verir.
+
+## 23.12.2026 09:57 (Baş tasarımcı, MIM-65 üzerine)
+
+- MIM-64'ün kalan maddeleri (13 devamı–16) kabul edildi: Uygulanamaz etiketi, "+ Görev ekle" penceresi (ad ve grup), görev adının satır ayrıntısında düzenlenmesi. Görev dokümanı Dokümanlar sekmesinin tasarımında ele alınır. Görev eklemede boş satır yöntemi kullanılmaz.
+
+## 23.12.2026 10:05 (Baş tasarımcı, MIM-64 üzerine)
+
+- Proje kartında ekleme, silme ve menülerin çizilmemiş halleri kararlaştırıldı (MIM-64 1–13). Ayrıntı: TASARIM.md "Proje kartında ekleme, silme ve menüler". MIM-64'ün 13. maddeden sonrası Baş tasarımcıya eksik ulaştı; o kısım henüz cevaplanmadı.
+- Programın kullandığı alanlar silinemediği gibi yeniden adlandırılamaz. Sebep: Projeler tablosundaki sütun adıyla karttaki ad farklılaşır.
+- Kullanıcının kendi tablosu, sütunu ve dosya/bağlantı alanı Faz 7'ye bırakılmaz (Mimar'ın önerisi kabul edilmedi); Faz 4'ten önce yapılır. Sebep: Barbaros'un özellik listesinde var ve Proje Raporu bu tabloları yazacak.
+- Görev durumlarına "Beklemede" eklendi (Mimar'ın dört durumlu listesinde yoktu; Barbaros'un özellik listesinde var).
+
 ## 23.12.2026 09:46 (Kullanıcı programı ajanının karar önerisi, PR #84; Denetleme ekledi)
 
 - Özetin güncellik denetimi, program açıkken bakım bitince bir kez daha yapılır (F2-16f).

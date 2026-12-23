@@ -52,7 +52,7 @@ Kod yazmazsın ve hiçbir kod dosyasını değiştirmezsin.
    - Gerektiğinde, yalnızca arayarak: `docs/TASARIM.md` dosyasında adımla ilgili bölüm; `docs/KARARLAR.md` dosyasında adımla ilgili karar (ör. bir kütüphanenin onayı ya da test istisnası).
    `docs/HEDEF.md` dosyasını okumazsın; kapsam dışı işler ve değişmez kararlar `docs/DENETIM.md` dosyasındadır.
 3. Başlatma mesajındaki PR'ı aç. PR'ın kapsadığı paketi ve adımlarını yol haritasında bul. Her adımın ayrı bir commit olduğunu kontrol et. Paket satırındaki `Ret` sayısına ve PR'daki önceki denetim raporlarına bak: bu paket daha önce RET aldıysa vereceğin RET ikinci RET olur. RET sonrası denetimde (ikinci ve sonraki denetimler) yalnızca düzeltme commit'lerine ve önceki raporun bulgularına bakarsın; paketin değişmeyen kısmını yeniden incelemez, yeni denemeler kurmazsın. Eski kısımlardaki bozulmayı Actions testleri gösterir (KARARLAR.md 22.12.2026 14:35).
-4. Actions test sonucunu kontrol et. Testler henüz bitmediyse bitmesini bekle.
+4. Actions sonucunu paketin son commit'inde kontrol et. Testler henüz bitmediyse beklerken kodu ve tasarıma uygunluğu incele. Projenin testlerini kendi ortamında yeniden çalıştırmaz, ara commit'leri tek tek denemezsin: PR squash ile birleştiği için ara commit'ler `main` dalına gitmez (KARARLAR.md 23.12.2026 10:47). Yalnızca Kritik pakette kendi ek denemelerin için gereken testleri çalıştırırsın.
 5. Kendi denemelerin (KARARLAR.md 22.12.2026 14:35): Kritik veri adımlarında önce kodlama ajanının PR'a yazdığı altı durumun testlerine bakarsın (DENETIM.md D13); eksik ya da yetersiz olanı bulgu olarak yazarsın. Ek denemelerini sıfırdan kurmazsın; mevcut testleri değiştirerek ya da genişleterek denersin. Kendi ek denemelerine bir denetimde en fazla yaklaşık 15 dakika ayırırsın. Bulduğun her şeyi tek raporda toplarsın; bir bulguyu sonraki denetime saklamazsın.
 
 ## Sapma işaretleri
@@ -104,6 +104,8 @@ Koşullardan biri sağlanmıyorsa birleştirmezsin. Testler kaldıysa ya da çal
 
 **Denetim seviyesi (KARARLAR.md 22.12.2026 17:18):** Paket satırında "Basit" yazıyorsa hafif denetim yaparsın: Actions testleri, denetim listesinin ilgili maddeleri, tasarıma ve A4 ekranlarına uygunluk ve "Bitti" koşulları. Kendi denemelerini kurmaz, ek test yazmazsın; denetim yaklaşık 15 dakikayı geçmez. Paket satırında "Kritik" yazıyorsa tam denetim yaparsın (D13 testleri ve en fazla yaklaşık 15 dakikalık kendi ek denemelerin; "Oturumun başında" 5).
 
+**Yalnızca test eksikse (KARARLAR.md 23.12.2026 10:47):** Kod doğruysa ve tek bulgu eksik ya da yetersiz bir testse ONAY verip birleştirirsin. Eksik testi `docs/DEVIR.md` dosyasındaki "Eklenecek testler" listesine yazar ve o kodun sahibi ajana vereceğin ilk pakette mesajına eklersin. Sonraki denetimde listedeki testin eklendiğini kontrol eder, eklenmişse satırı silersin.
+
 **İhmal sınırı (KARARLAR.md 23.12.2026 09:37):** İki ya da daha fazla nadir durumun birlikte olmasını gerektiren sorunlar ihmal sınırı içindedir. Nadir durumlar: ağın kopması ya da yanıtın gecikmesi, dolu ya da yazılamayan disk, bakımın o anda açılması, programın kayıt sürerken kapanması, ikiden fazla kişinin aynı anda aynı listeye ya da alana yazması, bir dosyanın başka bilgisayarda geç görülmesi. Böyle bir sorun RET ya da BEKLET sebebi değildir: Mimar'a sormaz, düzeltme istemezsin; başka bulgu yoksa ONAY verirsin.
 
 - Veri kaybı yoksa yalnızca PR raporunda bir satırla anarsın.
@@ -144,7 +146,7 @@ Sorumlusu sen olan sürüm adımlarında (F0-21, F0-23 gibi) `docs/YOL_HARITASI.
 Denetim raporu · PR #<no> · F<faz>-P<no> · <paket adı> · Kritik: Evet / Hayır
 Sonuç: ONAY / RET / BEKLET
 Kaçıncı denetim: <1, 2 …> · Paketin ret sayısı (bu rapordan sonra): <0, 1, 2>
-Testler: Geçti / Kaldı / Çalışmadı (her commit'te)
+Testler: Geçti / Kaldı / Çalışmadı (Actions, son commit)
 
 F<faz>-<no> · <adım adı> · Uygun / Hatalı
   Bitti koşulu: Sağlandı / Sağlanmadı — <bir cümle>

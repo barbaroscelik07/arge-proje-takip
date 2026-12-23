@@ -212,6 +212,27 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Bilgiler / Etkin Madde / Ted
 
 **Genel Tedarik ekranı:** Bütün projelerin siparişlerini tek listede gösterir. Etkin madde siparişleri bu listede salt okunur görünür ve Etkin Madde sekmesinde düzenlenir. Ekranın görünümü Barbaros'a ayrıca gösterilecek.
 
+### Proje kartında ekleme, silme ve menüler (23.12.2026, MIM-64)
+
+Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm ve kart silmeden önce onay sorulur.
+
+1. **Alan ekleme:** Bölümün "+" düğmesi pencere açar: Alan adı (zorunlu), Alan türü (Kısa metin, Uzun metin, Sayı, Sayı + birim, Tarih, Açılır liste, Çoklu seçim, Onay kutusu); liste türlerinde Seçenekler, Sayı + birim'de Birimler (her satıra bir tane, en az bir). Alan bölümün sonuna eklenir ve "Bu projeye özel" etiketi alır.
+2. **Bölüm ekleme:** Pencere yalnızca bölüm adını sorar. Bölüm en sona boş gelir.
+3. **Alan menüsü:** Her alan adının sağında "⋯" menüsü vardır (Yeniden adlandır, Yukarı taşı, Aşağı taşı, Sil). Ekran kalabalık olmasın diye yalnızca fare alanın üstündeyken ya da alan klavyeyle seçiliyken görünür.
+4. **Programın kullandığı alanlar:** Ürün adı, Proje kodu, Durum, Öncelik, Proje türü, Doz, Farmasötik form, başlangıç ve hedef bitiş tarihi, Ana proje, üç sorumlu, Referans Ürün ve DMF / CEP tabloları, iki açıklama kutusu silinemez ve yeniden adlandırılamaz ("Sil" ve "Yeniden adlandır" soluk); yerleri değiştirilebilir. Bunları taşıyan bölümler silinemez, ama yeniden adlandırılabilir. Diğer şablon alanları ve bölümleri yeniden adlandırılabilir ve silinebilir.
+5. **Dolu alan ya da bölüm silme:** Onay metni, kaç dolu alan ya da satırın silineceğini yazar. Silinen bilgi geçmişte durur.
+6. **Kullanıcının kendi tablosu ve sütunu, dosya/bağlantı alan türü:** Faz 2'de yapılmaz. Faz 4 (Raporlar) başlamadan önce tamamlanır, çünkü Proje Raporu bu tabloları da yazacak.
+7. **Önceki açıklamalar:** Basınca kutunun altında tarih ve metin listesi salt okunur açılır, yeniden basınca kapanır.
+8. **Satır ekleme:** Pencere açılmaz; sona boş satır gelir ve ilk hücresi düzenlemeye açılır. Satır, ilk değer girilince kaydedilir; hiçbir değer girilmeden çıkılırsa boş satır kalmaz.
+9. **Satır menüsü:** Satırın sağında "⋯" menüsü vardır: Çoğalt, Yukarı taşı, Aşağı taşı, Sil. Ayrı çoğaltma düğmesi yoktur.
+10. **Etkin madde ve menşei ekleme:** "+ Etkin madde ekle" yalnızca API adını sorar (zorunlu). "+ Menşei ekle" Üretici ve Ülke sorar. Üretici DMF / CEP tablosundan seçilirse bağ kurulur ve kartta tablodaki ad görünür; serbest yazılırsa bağ kurulmaz. Bağ, karttaki DMF/CEP etiketine basılarak sonradan kurulabilir ya da değiştirilebilir. Üretici adı (bağ yoksa) ve ülke kartta yerinde düzenlenir.
+11. **Etkin madde ve menşei kartının menüsü:** Yukarı taşı, Aşağı taşı, Sil. Lotu olan kart silinirken onay metni lot sayısını yazar.
+12. **Kategori ekleme:** Pencere yalnızca kategori adını sorar; kategori yalnızca o projede geçerlidir.
+13. **Görev durumları (kesin liste):** Başlamadı, Devam ediyor, Beklemede, Tamamlandı, Uygulanamaz (Barbaros'un özellik listesindeki beş durum). İlk dördünün etiketi proje durumlarındaki karşılığıyla aynıdır; Uygulanamaz açık gri zemin, gri yazı, çerçevesizdir. Beklemede görev ilerleme hesabında tamamlanmamış uygulanabilir görev sayılır. Milestone adımına "Beklemede" durumu eklenmez: Beklemedeki görev, gerçekleşen başlangıcı doluysa Devam ediyor, boşsa Başlamadı gibi hesaba girer.
+14. **Görev ekleme (MIM-65):** "+ Görev ekle" pencere açar: Görev adı (zorunlu) ve Grup (9 gruptan biri). Görev, grubun sonuna eklenir. Bu yüzden 8. maddedeki boş satır yöntemi görevlerde kullanılmaz.
+15. **Görev adı:** Satır ayrıntısında düzenlenir; yalnızca o projeyi etkiler. Görev numarası ve Milestone bağlantısı değişmez.
+16. **Görev dokümanı:** Dokümanlar sekmesinin tasarımında ele alınır (F2-39'a girmez).
+
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 
 - Kontrol Paneli'nde bir kişi listesi tutulur: kişinin adı, farklı yazılışları ve rolü (Formülasyon sorumlusu, Analitik sorumlusu, Analist). Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır. Yeni kişiyi Barbaros ekler; program değişikliği gerekmez.
