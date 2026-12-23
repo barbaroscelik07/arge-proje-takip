@@ -8,7 +8,12 @@
 // Alan türleri: metin; tarih; kisi (kişi adı; kişi listesinden önerilir, F2-14); proje (ana proje); proje_durumu ve
 // oncelik (TASARIM'daki listeler); proje_turu (serbest yazılabilen liste: PROJE_TURLERI ya da kullanıcının yazdığı tür;
 // F2-12a); aciklama (Proje Durumu kutuları: güncel metin, tarih ve önceki haller, F2-13).
-export type BilgiAlanTuru = 'metin' | 'tarih' | 'kisi' | 'proje' | 'proje_durumu' | 'oncelik' | 'proje_turu' | 'aciklama'
+// F2-35a: Kullanıcının eklediği alanların türleri (TASARIM.md "Proje kartında ekleme, silme ve menüler" 1): metin (kısa
+// metin), uzun_metin, sayi, sayi_birim ({ sayi, birim }), tarih, liste (secenekler'den biri), coklu_secim (secenekler'den
+// birkaçı) ve onay_kutusu (true/false).
+export const EKLENEN_ALAN_TURLERI = ['metin', 'uzun_metin', 'sayi', 'sayi_birim', 'tarih', 'liste', 'coklu_secim', 'onay_kutusu'] as const
+export type EklenenAlanTuru = (typeof EKLENEN_ALAN_TURLERI)[number]
+export type BilgiAlanTuru = EklenenAlanTuru | 'kisi' | 'proje' | 'proje_durumu' | 'oncelik' | 'proje_turu' | 'aciklama'
 
 // F2-12a: "Proje türü" listesinin seçenekleri (TASARIM.md "Bilgiler sekmesi" → Proje türü; BT-031).
 export const PROJE_TURLERI = ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'] as const
@@ -156,6 +161,8 @@ export interface ProjeBilgiAlani {
   sablondan: boolean // false: kullanıcının bu projeye eklediği alan ("Bu projeye özel")
   deger: unknown // boş alan: null
   gecmis?: unknown[] // yalnızca aciklama türünde: önceki haller (F2-13)
+  secenekler?: string[] // yalnızca liste ve coklu_secim türünde (F2-35a)
+  birimler?: string[] // yalnızca sayi_birim türünde (F2-35a)
 }
 
 export interface ProjeBilgiSutunu {

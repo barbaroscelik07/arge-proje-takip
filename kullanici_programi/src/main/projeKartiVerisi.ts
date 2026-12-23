@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { BILGI_DOSYALARI, bilgiBolumleriniOku, bilgiIslemiUygula, kartGenelBilgisi, kartUstBolumu } from '@arge/veri'
+import { BILGI_DOSYALARI, bilgiIslemiUygula, kartBolumleri, kartGenelBilgisi, kartUstBolumu } from '@arge/veri'
 import type { ArayuzProje, ArayuzProjeKarti, BilgiDosyalari, BilgiIstegi, BilgiSonucu } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { projeVerileri } from './projelerEkraniVerisi'
@@ -9,7 +9,7 @@ import type { VeriOrtami } from './veriIsleyicileri'
 // dosya verilerini (dayandığı kaydın adıyla) ve yapılan işlemi gönderir; işlem burada veriye uygulanır ve otomatik
 // kayda (F2-24) verilir. Yazma kuralları orada ve merkezi yazma işlevindedir; burada dosya yazılmaz.
 
-const bolumleriOku = (d: BilgiDosyalari): ReturnType<typeof bilgiBolumleriniOku> => bilgiBolumleriniOku(verileri(d))
+const bolumleriOku = (d: BilgiDosyalari): ReturnType<typeof kartBolumleri> => kartBolumleri(verileri(d))
 const verileri = (d: BilgiDosyalari): Record<string, unknown> => Object.fromEntries(Object.entries(d).map(([ad, x]) => [ad, x.veri]))
 
 // okundu: okunan proje (bozuk dosya uyarısı için; F2-23).
@@ -29,5 +29,5 @@ export function bilgiDegistir(oto: OtomatikKayit, { kimlik, dosyalar, islem }: B
     if (r.durum !== 'alındı') return { durum: 'yazılmadı', hata: r.hata }
   }
   const yeni = { ...dosyalar, [s.dosya]: { dayanak: once.dayanak, veri: s.veri } }
-  return { durum: 'alındı', dosyalar: yeni, bolumler: bolumleriOku(yeni), genel: kartGenelBilgisi(yeni.genel?.veri) }
+  return { durum: 'alındı', dosyalar: yeni, bolumler: bolumleriOku(yeni), genel: kartGenelBilgisi(yeni.genel?.veri), ...(s.eklenen === undefined ? {} : { eklenen: s.eklenen }) }
 }

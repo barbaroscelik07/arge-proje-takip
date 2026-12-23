@@ -4,7 +4,7 @@ import type { ArayuzProjeKarti, BilgiIslemi } from '../../kopru'
 export interface AcikKart {
   kart: ArayuzProjeKarti | null // null: ilk okuma sürüyor
   yenidenOku: () => void
-  degistir: (islem: BilgiIslemi) => void
+  degistir: (islem: BilgiIslemi) => Promise<string | undefined> // eklenen bölümün ya da alanın kimliği (F2-35)
   yazilmadi: boolean // son işlem alınmadı: ekrandaki değer eski halindedir
 }
 
@@ -16,7 +16,7 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
   const [okuma, setOkuma] = useState(0)
   const [yazilmadi, setYazilmadi] = useState(false)
   const son = useRef<ArayuzProjeKarti | null>(null)
-  const sira = useRef<Promise<void>>(Promise.resolve())
+  const sira = useRef<Promise<unknown>>(Promise.resolve())
   const islemSayisi = useRef(0)
   const yenidenOku = useCallback(() => setOkuma((n) => n + 1), [])
   const goster = (k: ArayuzProjeKarti): void => {
@@ -40,15 +40,19 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
   }, [kimlik, surum, okuma, yenidenOku])
 
   const degistir = useCallback(
-    (islem: BilgiIslemi): void => {
+    (islem: BilgiIslemi): Promise<string | undefined> => {
       islemSayisi.current++
-      sira.current = sira.current.then(async () => {
+      const bu = sira.current.then(async () => {
         const k = son.current
-        if (k === null || 'hata' in k) return
+        if (k === null || 'hata' in k) return undefined
         const s = await window.arge.bilgiDegistir({ kimlik, dosyalar: k.dosyalar, islem }).catch(() => ({ durum: 'yazılmadı' }) as const)
         setYazilmadi(s.durum === 'yazılmadı')
-        if (s.durum === 'alındı') goster({ ...k, dosyalar: s.dosyalar, bolumler: s.bolumler, ust: { ...k.ust, ...s.genel } })
+        if (s.durum !== 'alındı') return undefined
+        goster({ ...k, dosyalar: s.dosyalar, bolumler: s.bolumler, ust: { ...k.ust, ...s.genel } })
+        return s.eklenen
       })
+      sira.current = bu
+      return bu
     },
     [kimlik]
   )

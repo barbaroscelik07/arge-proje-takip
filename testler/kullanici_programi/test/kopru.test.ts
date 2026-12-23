@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bekleyenleriGonder, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimiOku, projeIlerlemesi, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
-import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
+import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru, type BilgiIslemi, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
 import { kaydet, kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
@@ -201,6 +201,62 @@ describe('köprü (F2-21)', () => {
     expect(doz(sonra)).toBe('10 mg')
     expect(sonra.dosyalar.genel.dayanak).not.toBe(kart.dosyalar.genel.dayanak)
   }, 20_000)
+
+  it('F2-35: eklenen, adlandırılan, taşınan ve silinen bölüm kaydediliyor ve yalnızca o projede görünüyor; silinen bilgi geçmişte', async () => {
+    const [a, b] = [(await arge.yeniProje('A')) as { kimlik: string }, (await arge.yeniProje('B')) as { kimlik: string }]
+    const oku = async (kimlik: string): Promise<ProjeKartiVerisi> => (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    const once = (await oku(b.kimlik)).bolumler
+    let { dosyalar } = await oku(a.kimlik)
+    const yap = async (islem: BilgiIslemi): Promise<string | undefined> => {
+      const s = await arge.bilgiDegistir({ kimlik: a.kimlik, dosyalar, islem })
+      if (s.durum !== 'alındı') throw new Error(s.hata)
+      dosyalar = s.dosyalar
+      return s.eklenen
+    }
+    await yap({ tur: 'deger', bolum: 'formulasyon', alan: 'uretim_yontemi', deger: 'Kuru granülasyon' })
+    const yeni = (await yap({ tur: 'bolumEkle', ad: 'Stabilite' }))!
+    await yap({ tur: 'bolumTasi', bolum: yeni, yon: 'yukari' })
+    await yap({ tur: 'bolumAdi', bolum: 'patent', ad: 'Patentler' })
+    await yap({ tur: 'bolumSil', bolum: 'grls' })
+    const klasor = join(ortam.agYolu, 'projeler', a.kimlik)
+    const kayitlar = async (): Promise<number[]> => Promise.all(['genel', 'patent', 'grls', 'formulasyon'].map(async (x) => (await bolumuOku(klasor, x)).kayitlar.size))
+    await vi.waitFor(async () => expect(await kayitlar()).toEqual([2, 2, 2, 2]), { timeout: 10_000, interval: 100 })
+    const { dosyalar: _, ...son } = await oku(a.kimlik)
+    expect(son.bolumler.map((x) => x.ad)).toEqual(['Genel Proje Bilgileri', 'Proje Sorumluları', 'Referans Ürün Bilgileri', 'Patentler', 'DMF / CEP Bilgileri', 'Formülasyon ve Üretim', 'Stabilite', 'Proje Durumu ve Açıklamalar'])
+    expect((await oku(b.kimlik)).bolumler).toEqual(once)
+    dosyalar = (await oku(a.kimlik)).dosyalar
+    await yap({ tur: 'bolumSil', bolum: 'formulasyon' })
+    await vi.waitFor(async () => expect((await kayitlar())[3]).toBe(3), { timeout: 10_000, interval: 100 })
+    await vi.waitFor(async () => {
+      const girisler = ((await bolumuOku(klasor, 'gecmis_2026')).esas!.kayit.veri as { girisler: { bolum: string; alan: string; onceki?: unknown }[] }).girisler
+      expect(JSON.stringify(girisler.find((g) => g.bolum === 'formulasyon' && g.alan === 'bilgiBolumleri.formulasyon')?.onceki)).toContain('Kuru granülasyon')
+    }, { timeout: 5000 })
+  }, 30_000)
+
+  it('F2-35a: eklenen alan ve değeri kaydediliyor ve yalnızca o projede görünüyor; silinen dolu alan geçmişte duruyor', async () => {
+    const [a, b] = [(await arge.yeniProje('A')) as { kimlik: string }, (await arge.yeniProje('B')) as { kimlik: string }]
+    const oku = async (kimlik: string): Promise<ProjeKartiVerisi> => (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    const once = (await oku(b.kimlik)).bolumler
+    const klasor = join(ortam.agYolu, 'projeler', a.kimlik)
+    const yap = async (dosyalar: ProjeKartiVerisi['dosyalar'], islem: BilgiIslemi): Promise<{ dosyalar: ProjeKartiVerisi['dosyalar']; eklenen?: string }> => {
+      const s = await arge.bilgiDegistir({ kimlik: a.kimlik, dosyalar, islem })
+      if (s.durum !== 'alındı') throw new Error(s.hata)
+      return s
+    }
+    const kayit = (n: number): Promise<void> => vi.waitFor(async () => expect((await bolumuOku(klasor, 'formulasyon')).esas!.kayit.n).toBe(n), { timeout: 10_000, interval: 100 })
+    const e = await yap((await oku(a.kimlik)).dosyalar, { tur: 'alanEkle', bolum: 'formulasyon', ad: 'Tablet sertliği', alanTuru: 'sayi_birim', secenekler: ['N', 'kp'] })
+    await yap(e.dosyalar, { tur: 'deger', bolum: 'formulasyon', alan: e.eklenen!, deger: { sayi: 95, birim: 'N' } })
+    await kayit(2)
+    const son = await oku(a.kimlik)
+    expect(son.bolumler.find((x) => x.kimlik === 'formulasyon')!.alanlar.at(-1)).toMatchObject({ ad: 'Tablet sertliği', sablondan: false, birimler: ['N', 'kp'], deger: { sayi: 95, birim: 'N' }, dolu: true, korunan: false })
+    expect((await oku(b.kimlik)).bolumler).toEqual(once)
+    await yap(son.dosyalar, { tur: 'alanSil', bolum: 'formulasyon', alan: e.eklenen! })
+    await kayit(3)
+    await vi.waitFor(async () => {
+      const girisler = ((await bolumuOku(klasor, 'gecmis_2026')).esas!.kayit.veri as { girisler: { alan: string; onceki?: unknown; yeni?: unknown }[] }).girisler
+      expect(girisler.find((g) => g.alan === `bilgiBolumleri.formulasyon.alanlar.${e.eklenen}` && g.yeni === undefined)?.onceki).toMatchObject({ ad: 'Tablet sertliği', deger: { sayi: 95, birim: 'N' } })
+    }, { timeout: 5000 })
+  }, 30_000)
 
   it('Ağ klasörüne ulaşılamıyorsa proje yerel kopyadan okunuyor, kayıt bekletiliyor', async () => {
     await arge.yeniProje('Ürün')
