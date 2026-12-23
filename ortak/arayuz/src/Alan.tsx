@@ -34,6 +34,9 @@ export type AlanOzellikleri = AlanTuru & {
   kapaliIslemler?: readonly Islem[]
   // Menüdeki ek seçenek (F2-11n), ör. "Seçenekleri düzenle", "Birimleri düzenle". Yalnızca onIslem ile birlikte görünür.
   ekIslem?: EkIslem
+  // Alanın sürükleme tutamacı (F2-11o), TasinabilirListe'den gelir. "⋯" menüsü gibi yalnızca fare alanın üstündeyken ya
+  // da alan klavyeyle seçiliyken, adın solunda görünür; adın yerini değiştirmez.
+  tutamac?: ReactNode
 }
 // onDegis verilmezse alan salt okunurdur (ör. bakım modu, başka sekmeden okunan bilgi).
 
@@ -150,14 +153,15 @@ export function Alan(o: AlanOzellikleri) {
   return (
     <div
       ref={kap}
-      {...(o.onIslem && {
+      {...((o.onIslem || o.tutamac) && {
         onMouseEnter: () => setFareUstunde(true),
         onMouseLeave: () => setFareUstunde(false),
         onFocus: () => setOdakIcinde(true),
         onBlur: (e: FocusEvent) => setOdakIcinde(e.currentTarget.contains(e.relatedTarget))
       })}
-      style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}
+      style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}
     >
+      {o.tutamac && <span style={{ position: 'absolute', left: -20, top: -5, opacity: fareUstunde || odakIcinde ? 1 : 0 }}>{o.tutamac}</span>}
       <span style={AD_STILI}>
         <span id={adKimligi}>
           {o.ad}

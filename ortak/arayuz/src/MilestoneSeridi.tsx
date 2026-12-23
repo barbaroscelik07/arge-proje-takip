@@ -9,7 +9,7 @@ export interface MilestoneAdimi {
   no: number
   ad: string
   durum: MilestoneAdimDurumu
-  tamamlanmaTarihi: string | null // "YYYY-AA-GG"
+  tamamlanmaTarihi: string | null // "YYYY-AA-GG"; bağlı görevlerden birinin bile gerçekleşen bitişi yoksa null
   planlananBitis: string | null
   gecikmeli: boolean
   // Bağlı görevler; uygulanamaz olanın yanında "(uygulanamaz)" yazar.
@@ -100,7 +100,7 @@ function AdimKarti({ adim: a }: { adim: MilestoneAdimi }) {
           <TamamIkonu />
         </Isaret>
       ),
-      tarih: satir(tarihYaz(a.tamamlanmaTarihi) || '—', RENKLER.lacivert)
+      tarih: a.tamamlanmaTarihi ? satir(tarihYaz(a.tamamlanmaTarihi), RENKLER.lacivert) : satir('Tarih girilmedi', RENKLER.yaziIkincil)
     },
     Başlamadı: bekliyor,
     'Devam ediyor': bekliyor,

@@ -294,6 +294,13 @@ describe('MilestoneSeridi (F2-11l; TASARIM.md "Milestone sekmesi ve DMF / CEP et
     expect(kart(5).style.background).toBe(rgb(RENKLER.pasifZemin))
   })
 
+  it('tamamlanan adımın tarihi yoksa ✔ ile birlikte gri "Tarih girilmedi" (F2-11p)', () => {
+    kur([{ no: 1, ad: 'Klinik', tamamlanan: 1, uygulanabilir: 1, yuzde: 100, adimlar: [adim(1, { durum: 'Tamamlandı' })] }])
+    expect(within(kart(1)).getByRole('img', { name: 'Tamamlandı' })).toBeTruthy()
+    expect(screen.getByText('Tarih girilmedi').style.color).toBe(rgb(RENKLER.yaziIkincil))
+    expect(kart(1).textContent).toBe('Adım 1Tarih girilmediGörev 1')
+  })
+
   it('kırmızı yalnızca geciken tarih yazısında; ekranda sarı yok (G2)', () => {
     kur([{ no: 1, ad: 'Klinik', tamamlanan: 0, uygulanabilir: 2, yuzde: 0, adimlar: [adim(1, { gecikmeli: true, planlananBitis: '2026-12-14' }), adim(2, {})] }])
     const kirmizilar = [...document.querySelectorAll<HTMLElement>('*')].filter((o) => o.style.color === rgb(RENKLER.gecikmeKirmizi))

@@ -62,7 +62,10 @@ export interface TabloOzellikleri<S> {
   onTasi?: (satir: string, yeniSira: number) => void
   // Yeni eklenen satır: satır tabloya gelince düzenlenebilen ilk hücresi bir kez düzenlemeye açılır (F2-11h).
   duzenlenecekSatir?: string
-  // İsteğe bağlı satır altı ayrıntısı (F2-11c, Görevler tablosu): verilirse satıra tıklanınca altında bu içerik açılır.
+  // Gösterilecek satır (F2-11r), ör. geri almanın değiştirdiği satır: satır tablodaysa bir kez ekrana kaydırılır ve
+  // seçilir; düzenleme açılmaz. Aynı satırı yeniden göstermek için arada undefined verilir.
+  gosterilecekSatir?: string
+  // İsteğe bağlı satır altı ayrıntısı (F2-11c, Görevler tablosu): verilirse satırın salt okunur bir hücresine tıklanınca altında bu içerik açılır.
   ayrinti?: (satir: S) => ReactNode
   // Proje kartındaki daha alçak satırlar.
   sik?: boolean
@@ -89,7 +92,7 @@ function hucreOgesinde(olay: { target: EventTarget }): boolean {
 // Excel benzeri tablo (A4). Klavye: oklar, Home/End; Shift+ok ya da sürükleme ile çoklu hücre seçimi; Enter, F2, çift
 // tıklama ya da doğrudan yazmak düzenlemeyi açar; Enter alta, Tab yana geçerek bitirir; Esc vazgeçer. Seçilen
 // hücrelerin satırları seçili satırdır; Ctrl+tıklama (ya da Ctrl+Boşluk) tek tek satır ekler ve çıkarır. Ayrıntı
-// verilen tabloda tıklama (ya da salt okunur hücrede Enter) satırın ayrıntısını açıp kapatır, Esc kapatır; aynı anda
+// verilen tabloda salt okunur hücreye tıklamak (ya da orada Enter) satırın ayrıntısını açıp kapatır, Esc kapatır; aynı anda
 // tek ayrıntı açıktır (BT-024).
 export function Tablo<S>(o: TabloOzellikleri<S>) {
   const { sutunlar, satirlar, satirKimligi, seciliSatirlar = [], satirMenusu, onTasi } = o
@@ -191,6 +194,20 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
     duzenlemeyiAc({ satir, sutun })
   }, [o.duzenlenecekSatir, acilacakVar])
 
+  const gosterilen = useRef<string | undefined>(undefined)
+  const gosterilecekVar = o.gosterilecekSatir !== undefined && kimlikler.includes(o.gosterilecekSatir)
+  useLayoutEffect(() => {
+    const satir = o.gosterilecekSatir
+    if (satir === undefined) gosterilen.current = undefined
+    if (satir === undefined || !gosterilecekVar || gosterilen.current === satir || sutunlar.length === 0) return
+    gosterilen.current = satir
+    sec({ satir, sutun: sutunKimlikleri[0] })
+    const oge = govde.current?.querySelectorAll('tr:not([data-ayrinti])')[kimlikler.indexOf(satir)]
+    const kutu = oge?.getBoundingClientRect()
+    // Satır zaten ekrandaysa ekran oynamaz.
+    if (kutu && (kutu.top < 0 || kutu.bottom > window.innerHeight)) oge?.scrollIntoView({ block: 'center' })
+  }, [o.gosterilecekSatir, gosterilecekVar])
+
   // Düzenleme klavyeyle ya da listeden seçerek bittiyse odak hücreye döner; başka yere tıklanarak bittiyse dönmez.
   const duzenlemeyiKapat = (y: Yer) => {
     const hucre = govde.current?.querySelector('[data-duzenlenen="true"]')
@@ -250,10 +267,10 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
     else sec(y, olay.shiftKey)
   }
 
-  const tiklandi = (olay: MouseEvent, satir: string) => {
+  const tiklandi = (olay: MouseEvent, { satir, sutun }: Yer) => {
     // Çift tıklamanın ikincisi, seçim tıklamaları ve hücredeki düğme ya da bağlantılar ayrıntıyı açıp kapatmaz.
     if (!o.ayrinti || olay.detail > 1 || olay.ctrlKey || olay.metaKey || olay.shiftKey) return
-    if (hucreOgesinde(olay)) return
+    if (hucreOgesinde(olay) || duzenlenir(sutun)) return // düzenlenebilen hücreye tıklamak yalnızca seçer (F2-11q)
     ayrintiyiAcKapat(satir)
   }
 
@@ -422,12 +439,12 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                           // Tabloya klavyeyle (Tab) ilk kez girilince üzerinde durulan hücre seçilir.
                           if (!gecerli && olay.target === olay.currentTarget) sec(y)
                         }}
-                        onClick={duzenleniyor ? undefined : (olay) => tiklandi(olay, kimlik)}
+                        onClick={duzenleniyor ? undefined : (olay) => tiklandi(olay, y)}
                         onDoubleClick={duzenleniyor ? undefined : () => duzenlemeyiAc(y)}
                         onKeyDown={(olay) => tus(olay, y)}
                         style={{
                           ...hucreStili,
-                          ...(duzenleniyor ? { padding: '4px 6px' } : { cursor: o.ayrinti ? 'pointer' : 'default', userSelect: 'none' }),
+                          ...(duzenleniyor ? { padding: '4px 6px' } : { cursor: o.ayrinti && !duzenlenir(s.kimlik) ? 'pointer' : 'default', userSelect: 'none' }),
                           ...(aralikta && cokluSecim ? { background: RENKLER.vurguZemini } : {}),
                           outline: 'none',
                           // Seçimin son hücresi çerçevelidir; tabloya hiç dokunulmadıysa çerçeve görünmez.
