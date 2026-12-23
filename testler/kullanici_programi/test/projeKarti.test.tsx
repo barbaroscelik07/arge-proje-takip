@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArayuzProjeKarti, ArgeKopru, OzetSatiri, ProgramDurumu, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
-import { farkliAlanlar, kartBolumleri, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from '@arge/veri'
+import { farkliAlanlar, kartBilgiBolumleri, kartGorunumu, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from '@arge/veri'
 import { bilgiDegistir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
 import type { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { ProjeDurumuEtiketi } from '@arge/arayuz'
@@ -28,10 +28,10 @@ const UST: ProjeKartiVerisi['ust'] = {
 // Bölümler veri katmanının kendi işlevlerinden; Bilgiler sekmesindeki işlem ana süreçteki gibi uygulanır (kayıt taklit).
 const degisiklik = vi.fn(() => ({ durum: 'alındı' }) as const)
 const kartVerisi = (ust: Partial<ProjeKartiVerisi['ust']> = {}): ProjeKartiVerisi => {
-  const veriler = yeniProjeBilgiVerileri(VARSAYILAN_BILGI_BOLUMLERI)
+  const veriler = { ...yeniProjeBilgiVerileri(VARSAYILAN_BILGI_BOLUMLERI) }
   veriler.genel.bilgiBolumleri.genel.alanlar.urun_adi.deger = 'Ürün A'
-  const dosyalar = Object.fromEntries(Object.entries(veriler).map(([d, veri]) => [d, { dayanak: `${d}_r1_00000000.dat`, veri }]))
-  return { ust: { ...UST, ...ust }, dosyalar, bolumler: kartBolumleri(veriler), okunamayanVar: false, cakismaVar: false }
+  const dosyalar = Object.fromEntries(Object.entries({ ...veriler, etkin_madde: {}, tedarik: {} }).map(([d, veri]) => [d, { dayanak: `${d}_r1_00000000.dat`, veri }]))
+  return { ust: { ...UST, ...ust }, dosyalar, ...kartGorunumu(veriler), okunamayanVar: false, cakismaVar: false }
 }
 
 let durum: ProgramDurumu
@@ -237,7 +237,8 @@ describe('Bilgiler sekmesi (F2-34)', () => {
 
   it('A4: Formülasyon ve Üretim bölümündeki tablonun üstünde "Birim formül" yazıyor; yalnızca tablosu olan bölümlerde tablo adı ayrıca yazılmıyor', async () => {
     await kartiAc()
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Birim formül'])
+    // Açıklama kutularının adları da üçüncü düzey başlıktır (F2-36).
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Birim formül', 'Formülasyon', 'Analitik'])
     const bolum = screen.getByRole('region', { name: 'Formülasyon ve Üretim' })
     const baslik = within(bolum).getByRole('heading', { level: 3 })
     expect(baslik.compareDocumentPosition(within(bolum).getByRole('grid', { name: 'Birim formül' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -427,7 +428,7 @@ describe('alan işlemleri (F2-35a)', () => {
     expect(satirlar()).toHaveLength(0)
     fireEvent.click(screen.getByRole('button', { name: 'Patent Bilgileri: satır ekle' }))
     expect(satirlar()).toHaveLength(1)
-    expect(satirlar()[0].textContent).toMatch(/^—+$/)
+    expect(screen.getByRole('combobox')).toBeTruthy() // ilk hücre düzenlemede
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(degisiklik).not.toHaveBeenCalled()
   })
@@ -504,7 +505,7 @@ describe('bölüm işlemleri (F2-35)', () => {
     const f = (k.dosyalar.formulasyon.veri as BilgiDosyasiVerisi).bilgiBolumleri.formulasyon
     f.alanlar.uretim_yontemi.deger = 'Yaş granülasyon'
     f.tablolar.birim_formul.satirlar = { a: { madde: 'Laktoz' }, b: { madde: 'Nişasta' } }
-    projeKarti.mockResolvedValue({ ...k, bolumler: kartBolumleri(Object.fromEntries(Object.entries(k.dosyalar).map(([d, x]) => [d, x.veri]))) })
+    projeKarti.mockResolvedValue({ ...k, bolumler: kartBilgiBolumleri(Object.fromEntries(Object.entries(k.dosyalar).map(([d, x]) => [d, x.veri]))) })
     await kartiAc()
     await sec('Formülasyon ve Üretim', 'Sil')
     expect(within(pencere()).getByRole('heading').textContent).toBe('"Formülasyon ve Üretim" bölümü silinsin mi?')

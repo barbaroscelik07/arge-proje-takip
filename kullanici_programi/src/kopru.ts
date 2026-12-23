@@ -1,7 +1,7 @@
-import type { BilgiIslemi, EklenenAlanTuru, GuncellemeGerekiyor, KartBolumu, KartGenelBilgisi, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, TabloAlani, TabloDegeri, YeniProjeSonucu } from '@arge/veri'
+import type { EklenenAlanTuru, GuncellemeGerekiyor, KartBilgiBolumu, KartEtkinMadde, KartGenelBilgisi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, SiparisSutunu, TabloAlani, TabloDegeri, TabloYeri, UreticiSecimi, YeniProjeSonucu } from '@arge/veri'
 
 export type { TabloAlani, TabloDegeri } // F2-29
-export type { BilgiIslemi, EklenenAlanTuru, KartBolumu } // F2-34, F2-35
+export type { EklenenAlanTuru, KartBilgiBolumu, KartEtkinMadde, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, SiparisSutunu, TabloYeri, UreticiSecimi } // F2-34 – F2-38
 export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
 
 // F2-02: Ana süreç ile arayüz arasındaki köprü (kanal adları ve türler). Arayüz dosyalara doğrudan erişmez; her şey
@@ -62,13 +62,13 @@ export interface OzetSatiri {
 export type ArayuzProjeAyrintisi = ProjeAyrintisi | { hata: string }
 
 // F2-33: Açılan proje kartı (ana süreçte hazırlanır); proje okunamadıysa hata.
-// F2-34: dosyalar, Bilgiler sekmesinin dosyalarıdır (ekranın gördüğü veri ve dayandığı kaydın adı); ekran bunları
-// değiştirmeden, yaptığı işlemle birlikte geri gönderir. bolumler: aynı verinin ekrandaki sıralı görünümü.
+// F2-34, F2-36: dosyalar, kartta düzenlenen dosyalardır (Bilgiler, Etkin Madde, Tedarik; ekranın gördüğü veri ve dayandığı
+// kaydın adı); ekran bunları değiştirmeden, yaptığı işlemle birlikte geri gönderir. KartGorunumu: aynı verinin
+// sekmelerdeki sıralı görünümü.
 export type BilgiDosyalari = Record<string, { dayanak: string; veri: unknown }>
-export interface ProjeKartiVerisi {
+export interface ProjeKartiVerisi extends KartGorunumu {
   ust: KartUstBolumu
   dosyalar: BilgiDosyalari
-  bolumler: KartBolumu[]
   okunamayanVar: boolean // projenin bazı dosyaları okunamadı
   cakismaVar: boolean // birleştirilmemiş kayıt var
 }
@@ -77,11 +77,11 @@ export type ArayuzProjeKarti = ProjeKartiVerisi | { hata: string }
 export interface BilgiIstegi {
   kimlik: string
   dosyalar: BilgiDosyalari
-  islem: BilgiIslemi
+  islem: KartIslemi
 }
 // alındı: işlem otomatik kayda (F2-24) verildi; dönen değerler ekranın yeni halidir. eklenen: eklenen
-// bölümün ya da alanın kimliği (F2-35, F2-35a).
-export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; bolumler: KartBolumu[]; genel: KartGenelBilgisi; eklenen?: string } | { durum: 'yazılmadı'; hata: string }
+// bölümün, alanın ya da satırın kimliği (F2-35, F2-35a, F2-36).
+export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; gorunum: KartGorunumu; ust: KartGenelBilgisi & Pick<KartUstBolumu, 'etkinMaddeler'>; eklenen?: string } | { durum: 'yazılmadı'; hata: string }
 
 // F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
 // türleri ve adları ekran özetlerden ekler.
@@ -202,7 +202,7 @@ export interface ArgeKopru {
   projeAcildi: (kimlik: string) => Promise<void> // F2-22: açılan projenin özeti hemen denetlenir
   projeAyrintisi: (kimlik: string) => Promise<ArayuzProjeAyrintisi> // F2-27
   projeKarti: (kimlik: string) => Promise<ArayuzProjeKarti> // F2-33
-  bilgiDegistir: (istek: BilgiIstegi) => Promise<BilgiSonucu> // F2-34: Bilgiler sekmesinde düzenleme (otomatik kayıtla)
+  bilgiDegistir: (istek: BilgiIstegi) => Promise<BilgiSonucu> // F2-34: kartta düzenleme (otomatik kayıtla)
   filtreSecenekleri: () => Promise<FiltreSecenekleri> // F2-27
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
   programDurumu: () => Promise<ProgramDurumu> // F2-23

@@ -1,0 +1,122 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { OnayPenceresi, RENKLER, SATIR_ISLEMLERI, Tablo, YAZI_BOYUTU, type SatirIslemi, type TabloSutunu } from '@arge/arayuz'
+import type { KartIslemi, TabloYeri } from '../../kopru'
+
+// F2-36: Proje kartındaki düzenlenebilen tablolar (Bilgiler, Etkin Madde lotları, Tedarik; TASARIM.md "Proje kartında
+// ekleme, silme ve menüler" 8 ve 9). Yeni satır sona boş gelir ve ilk hücresi düzenlemeye açılır; ilk değer girilince
+// kaydedilir, değer girilmeden satırdan çıkılırsa kalmaz. Satır menüsü: Çoğalt, Yukarı taşı, Aşağı taşı, Sil (onayla).
+
+export type KartIslemiYap = (islem: KartIslemi) => Promise<string | undefined>
+
+export interface YeniSatir {
+  kimlik: string | null // ekranda açık olan, henüz kaydı gelmemiş satır
+  ac: () => void
+  kapat: () => void
+}
+
+// Kaydın kimliğini ekran verir: kayıttan sonra da aynı satırda düzenlemeye devam edilir.
+const rastgeleKimlik = (): string => [...crypto.getRandomValues(new Uint8Array(4))].map((b) => b.toString(16).padStart(2, '0')).join('')
+
+export function useYeniSatir(): YeniSatir {
+  const [kimlik, setKimlik] = useState<string | null>(null)
+  return { kimlik, ac: () => setKimlik(rastgeleKimlik()), kapat: () => setKimlik(null) }
+}
+
+export interface KartTablosuOzellikleri<S extends { kimlik: string }> {
+  ad: string
+  yer: TabloYeri
+  sutunlar: readonly TabloSutunu<S>[]
+  satirlar: readonly S[]
+  bosSatir: (kimlik: string) => S // yeni satırın ekrandaki boş hali
+  yeni: YeniSatir
+  yap: KartIslemiYap
+  duzenlemeAcik: boolean
+  enAzGenislik: number
+  silMetni: (satir: S) => ReactNode // silme onayının yazısı
+  // Hücrenin değeri satirDeger yerine başka bir işlemse (ör. bağ kurma); undefined: olağan işlem.
+  ozelIslem?: (satir: string, sutun: string, deger: unknown) => (() => void) | undefined
+  bosYazi: string // satır yokken
+}
+
+export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikleri<S>) {
+  const { satirlar, yeni, yap, yer, duzenlemeAcik } = o
+  const [silinecek, setSilinecek] = useState<string | null>(null)
+  const kutu = useRef<HTMLDivElement>(null)
+  const yazildi = useRef<string | null>(null) // ilk değeri gönderilmiş yeni satır
+  const kaydiGeldi = yeni.kimlik !== null && satirlar.some((s) => s.kimlik === yeni.kimlik)
+  const bosKimlik = duzenlemeAcik && !kaydiGeldi ? yeni.kimlik : null
+  const gorunen = bosKimlik === null ? satirlar : [...satirlar, o.bosSatir(bosKimlik)]
+  useEffect(() => {
+    if (kaydiGeldi || !duzenlemeAcik) yeni.kapat()
+  }, [kaydiGeldi, duzenlemeAcik])
+
+  const bosuBirak = (): void => {
+    if (bosKimlik !== null && yazildi.current !== bosKimlik) yeni.kapat()
+  }
+  const duzenlendi = (satir: string, sutun: string, ham: unknown): void => {
+    const deger = ham === '' ? null : ham
+    const ilk = satir === bosKimlik && yazildi.current !== satir
+    if (ilk && deger === null) return
+    if (!ilk) {
+      const ozel = o.ozelIslem?.(satir, sutun, deger)
+      if (ozel !== undefined) return ozel()
+      void yap({ tur: 'satirDeger', yer, satir, sutun, deger })
+      return
+    }
+    yazildi.current = satir
+    void yap({ tur: 'satirEkle', yer, satir, sutun, deger }).then((k) => {
+      if (k === undefined) yeni.kapat() // yazılamadı: uyarı kartta görünür
+    })
+  }
+  const menude = (satir: string, islem: SatirIslemi): void => {
+    if (islem === 'sil') setSilinecek(satir)
+    else if (islem === 'cogalt') void yap({ tur: 'satirCogalt', yer, satir })
+    else void yap({ tur: 'satirTasi', yer, satir, yon: islem === 'yukariTasi' ? 'yukari' : 'asagi' })
+  }
+  const silinen = satirlar.find((s) => s.kimlik === silinecek)
+
+  return (
+    <div
+      ref={kutu}
+      // Odak tablonun dışına çıkınca boş satır kalkar. Düzenleme kutusu kapanırken odak bir an boşta kalır; bu yüzden
+      // yeni yerine geçmesi beklenir.
+      onBlur={() => void setTimeout(() => kutu.current?.contains(document.activeElement) === false && bosuBirak(), 0)}
+    >
+      <Tablo
+        sik
+        ad={o.ad}
+        enAzGenislik={o.enAzGenislik}
+        sutunlar={o.sutunlar}
+        satirlar={gorunen}
+        satirKimligi={(s) => s.kimlik}
+        onDuzenle={duzenlemeAcik ? duzenlendi : undefined}
+        duzenlenecekSatir={bosKimlik ?? undefined}
+        onHucreSec={(secim) => void (bosKimlik !== null && !secim.satirlar.includes(bosKimlik) && bosuBirak())}
+        satirMenusu={
+          duzenlemeAcik
+            ? {
+                islemler: SATIR_ISLEMLERI,
+                onSec: menude,
+                kapali: (s) => (s === bosKimlik ? SATIR_ISLEMLERI : bosKimlik !== null && s === satirlar.at(-1)?.kimlik ? ['asagiTasi'] : [])
+              }
+            : undefined
+        }
+      />
+      {gorunen.length === 0 && <p style={{ margin: 0, padding: '12px 20px', fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>{o.bosYazi}</p>}
+      {silinen !== undefined && (
+        <OnayPenceresi
+          baslik="Satır silinsin mi?"
+          onayAdi="Sil"
+          onayKapali={!duzenlemeAcik}
+          onOnay={() => {
+            setSilinecek(null)
+            void yap({ tur: 'satirSil', yer, satir: silinen.kimlik })
+          }}
+          onVazgec={() => setSilinecek(null)}
+        >
+          {o.silMetni(silinen)}
+        </OnayPenceresi>
+      )}
+    </div>
+  )
+}

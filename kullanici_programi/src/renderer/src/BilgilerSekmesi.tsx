@@ -1,49 +1,69 @@
 import { useEffect, useRef, useState } from 'react'
-import { BolumBasligi, Dugme, RENKLER, Tablo, tarihYaz, YAZI_BOYUTU, YAZI_KALINLIGI, type Islem } from '@arge/arayuz'
-import type { BilgiIslemi, FiltreSecenekleri, KartBolumu } from '../../kopru'
+import { BolumBasligi, Dugme, EkleDugmesi, RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI, type Islem } from '@arge/arayuz'
+import type { KartIslemi, KartTabloSatiri, FiltreSecenekleri, KartBilgiBolumu } from '../../kopru'
+import { AciklamaKutusu } from './AciklamaKutusu'
 import { BilgiAlani } from './BilgiAlani'
 import { BilgiPencereleri, type AcikPencere } from './BilgiPencereleri'
-import { metin } from './projelerListesi'
+import { bilgiSutunlari, satirAdi } from './bilgiSutunlari'
+import { KartTablosu, useYeniSatir, type KartIslemiYap, type YeniSatir } from './KartTablosu'
 
 // F2-34: Proje kartının Bilgiler sekmesi (A4): solda bölüm listesi, sağda bölüm kartları. Listeden seçilen bölüm ekranın
-// ortasına kaydırılır (en alttakiler sayfa sonuna kadar; ekrandan uzun bölüm baştan) ve listede vurgulanır. Tabloların
-// ve açıklama kutularının düzenlenmesi F2-36'dadır; burada salt okunur görünürler.
+// ortasına kaydırılır (en alttakiler sayfa sonuna kadar; ekrandan uzun bölüm baştan) ve listede vurgulanır. F2-36: tablolar
+// (KartTablosu) ve açıklama kutuları (AciklamaKutusu) düzenlenir.
 // F2-35: "+ Bölüm ekle" ve bölüm başlığındaki "⋯". F2-35a: bölümün "+" düğmesi ve alan adının "⋯" menüsü. Pencereler
-// BilgiPencereleri.tsx'tedir. Tablolu bölümde "+" sona boş satır açar; satır, ilk değer girilince kaydedilir (F2-36).
-type Bolum = KartBolumu
+// BilgiPencereleri.tsx'tedir. Tablolu bölümde "+" sona boş satır açar.
+type Bolum = KartBilgiBolumu
 const KUTU = { background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14 } as const
 const KALIN = { fontWeight: YAZI_KALINLIGI.yariKalin, color: RENKLER.menuSecili } as const
 const NOT = { margin: 0, fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil } as const
 
-// adli: tablonun adı üstünde yazar ve tablo çerçeve içindedir (A4: Formülasyon ve Üretim › Birim formül). Bölümde alan ya
-// da başka tablo yoksa tabloyu bölümün adı anlatır, ayrıca ad yazılmaz.
-const BOS_SATIR = 'bos-satir'
-function BolumTablosu({ t, adli }: { t: Bolum['tablolar'][number]; adli: boolean }) {
-  if (adli) {
-    return (
-      <div style={{ padding: '0 20px 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <h3 style={{ margin: 0, fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil }}>{t.ad}</h3>
-        <div style={{ border: `1px solid ${RENKLER.cizgi}`, borderRadius: 10, overflow: 'clip' }}>
-          <TabloIcerigi t={t} enAzGenislik={520} />
-        </div>
-      </div>
-    )
-  }
-  return <TabloIcerigi t={t} enAzGenislik={640} />
+// Tabloların altındaki notlar (A4). Bölüm → not.
+const BOLUM_NOTLARI: Readonly<Record<string, string>> = {
+  referans: 'Referans ürün siparişleri Tedarik sekmesinde girilir; durumu burada kendiliğinden görünür.',
+  dmf_cep: "Üreticinin DMF / CEP durumu Etkin Madde sekmesinde, o üreticinin menşei kartında da görünür.",
+  grls: 'Henüz çalışılmayan alternatif üreticiler burada tutulur.',
+  durum: 'Önceki açıklamalar tarihleriyle saklanır; raporda güncel açıklamalar yer alır.'
 }
 
-function TabloIcerigi({ t, enAzGenislik }: { t: Bolum['tablolar'][number]; enAzGenislik: number }) {
+interface BolumTablosuOzellikleri {
+  bolum: string
+  t: Bolum['tablolar'][number]
+  adli: boolean
+  yeni: YeniSatir
+  yap: KartIslemiYap
+  duzenlemeAcik: boolean
+}
+
+// adli: tablonun adı üstünde yazar ve tablo çerçeve içindedir (A4: Formülasyon ve Üretim › Birim formül). Bölümde alan ya
+// da başka tablo yoksa tabloyu bölümün adı anlatır, ayrıca ad yazılmaz.
+function BolumTablosu({ bolum, t, adli, yeni, yap, duzenlemeAcik }: BolumTablosuOzellikleri) {
+  const bagli = bolum === 'dmf_cep' ? 'üreticiye bağlı' : 'ürüne bağlı'
+  const tablo = (
+    <KartTablosu<KartTabloSatiri>
+      ad={t.ad}
+      yer={{ tur: 'bilgi', bolum, tablo: t.kimlik }}
+      enAzGenislik={adli ? 520 : 640}
+      sutunlar={bilgiSutunlari(t)}
+      satirlar={t.satirlar}
+      bosSatir={(kimlik) => ({ kimlik })}
+      yeni={yeni}
+      yap={yap}
+      duzenlemeAcik={duzenlemeAcik}
+      silMetni={(s) => (
+        <>
+          "{satirAdi(t, s)}" silinecek. Silinen bilgi geçmişte durur.
+          {s.bagli ? ` Bu ${bagli} ${s.bagli} ${bolum === 'dmf_cep' ? 'menşei kartı' : 'sipariş'} var.` : ''}
+        </>
+      )}
+      bosYazi="Henüz satır yok."
+    />
+  )
+  if (!adli) return tablo
   return (
-    <div style={{ overflowX: 'auto' }}>
-      <Tablo
-        sik
-        ad={t.ad}
-        enAzGenislik={enAzGenislik}
-        satirlar={t.satirlar}
-        satirKimligi={(s) => s.kimlik}
-        sutunlar={t.sutunlar.map((s) => ({ kimlik: s.kimlik, baslik: s.ad, hucre: (satir: Record<string, unknown>) => (s.tur === 'tarih' ? tarihYaz(metin(satir[s.kimlik]) || null) : metin(satir[s.kimlik])) || '—' }))}
-      />
-      {t.satirlar.length === 0 && <p style={{ ...NOT, padding: '12px 20px' }}>Henüz satır yok.</p>}
+    <div style={{ padding: '0 20px 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <h3 style={{ margin: 0, fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil }}>{t.ad}</h3>
+      <div style={{ border: `1px solid ${RENKLER.cizgi}`, borderRadius: 10, overflow: 'clip' }}>{tablo}</div>
+      {duzenlemeAcik && <EkleDugmesi ad="Satır ekle" onTikla={yeni.ac} />}
     </div>
   )
 }
@@ -58,13 +78,13 @@ interface BolumKartiOzellikleri {
   son: boolean
   secenekler: FiltreSecenekleri
   kutu: (oge: HTMLElement | null) => void
-  yap: (islem: BilgiIslemi) => Promise<void>
+  yap: KartIslemiYap
   setPencere: (p: AcikPencere) => void
   duzenlemeAcik: boolean
 }
 
 function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeAcik }: BolumKartiOzellikleri) {
-  const [bosSatir, setBosSatir] = useState(false) // "+" ile açılan, henüz kaydedilmemiş satır
+  const yeni = useYeniSatir()
   const tablolu = b.tablolar.length > 0 && b.alanlar.length === 0
   const bolumIslemi = (islem: Islem): void => {
     if (islem === 'yukariTasi' || islem === 'asagiTasi') void yap({ tur: 'bolumTasi', bolum: b.kimlik, yon: YON[islem] })
@@ -84,28 +104,37 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
         ad={b.ad}
         kimlik={`bolum-${b.kimlik}`}
         eklenen={tablolu ? 'satır' : 'alan'}
-        onEkle={duzenlemeAcik ? () => (tablolu ? setBosSatir(true) : setPencere({ tur: 'alanEkle', bolum: b.kimlik })) : undefined}
+        onEkle={duzenlemeAcik ? () => (tablolu ? yeni.ac() : setPencere({ tur: 'alanEkle', bolum: b.kimlik })) : undefined}
         onIslem={duzenlemeAcik ? bolumIslemi : undefined}
         kapaliIslemler={kapaliIslemler(ilk, son, b.korunan ? ['sil'] : [])}
       />
       {b.alanlar.length === 0 && b.tablolar.length === 0 && <p style={{ ...NOT, padding: '18px 20px' }}>Henüz alan yok.</p>}
       {b.alanlar.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${b.alanlar.every((a) => a.tur === 'aciklama') ? 300 : 200}px, 1fr))`, gap: '18px 24px', padding: '18px 20px' }}>
-          {b.alanlar.map((a, i) => (
-            <BilgiAlani
-              key={a.kimlik}
-              a={a}
-              secenekler={secenekler}
-              onIslem={duzenlemeAcik ? (islem) => alanIslemi(a.kimlik, islem) : undefined}
-              kapaliIslemler={kapaliIslemler(i === 0, i === b.alanlar.length - 1, a.korunan ? ['yenidenAdlandir', 'sil'] : [])}
-              onDegis={duzenlemeAcik ? (deger) => void yap({ tur: 'deger', bolum: b.kimlik, alan: a.kimlik, deger }) : undefined}
-            />
-          ))}
+        <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${b.alanlar.some((a) => a.tur === 'aciklama') ? 300 : 200}px, 1fr))`, gap: '18px 24px', padding: '18px 20px' }}>
+          {b.alanlar.map((a, i) => {
+            const menu = {
+              onIslem: duzenlemeAcik ? (islem: Islem) => alanIslemi(a.kimlik, islem) : undefined,
+              kapaliIslemler: kapaliIslemler(i === 0, i === b.alanlar.length - 1, a.korunan ? ['yenidenAdlandir', 'sil'] : [])
+            }
+            if (a.tur === 'aciklama') {
+              return <AciklamaKutusu key={a.kimlik} ad={a.ad} deger={a.deger} gecmis={a.gecmis} {...menu} onDegis={duzenlemeAcik ? (m) => void yap({ tur: 'aciklama', alan: a.kimlik, metin: m }) : undefined} />
+            }
+            return (
+              <BilgiAlani
+                key={a.kimlik}
+                {...menu}
+                a={a}
+                secenekler={secenekler}
+                onDegis={duzenlemeAcik ? (deger) => void yap({ tur: 'deger', bolum: b.kimlik, alan: a.kimlik, deger }) : undefined}
+              />
+            )
+          })}
         </div>
       )}
       {b.tablolar.map((t) => (
-        <BolumTablosu key={t.kimlik} t={bosSatir && t === b.tablolar[0] ? { ...t, satirlar: [...t.satirlar, { kimlik: BOS_SATIR }] } : t} adli={b.alanlar.length > 0 || b.tablolar.length > 1} />
+        <BolumTablosu key={t.kimlik} bolum={b.kimlik} t={t} adli={b.alanlar.length > 0 || b.tablolar.length > 1} yeni={yeni} yap={yap} duzenlemeAcik={duzenlemeAcik} />
       ))}
+      {b.kimlik in BOLUM_NOTLARI && <p style={{ ...NOT, fontSize: YAZI_BOYUTU.etiket, padding: '10px 20px 14px' }}>{BOLUM_NOTLARI[b.kimlik]}</p>}
     </section>
   )
 }
@@ -114,7 +143,7 @@ function ortala(kart: HTMLElement): void {
   kart.scrollIntoView({ block: kart.offsetHeight > window.innerHeight ? 'start' : 'center', behavior: 'smooth' })
 }
 
-export function BilgilerSekmesi({ bolumler, degistir }: { bolumler: readonly Bolum[]; degistir?: (islem: BilgiIslemi) => Promise<string | undefined> }) {
+export function BilgilerSekmesi({ bolumler, degistir }: { bolumler: readonly Bolum[]; degistir?: (islem: KartIslemi) => Promise<string | undefined> }) {
   const [secili, setSecili] = useState<string | null>(null)
   const [secenekler, setSecenekler] = useState<FiltreSecenekleri>({ turler: [], kisiler: [] })
   const kartlar = useRef(new Map<string, HTMLElement>())
@@ -130,10 +159,11 @@ export function BilgilerSekmesi({ bolumler, degistir }: { bolumler: readonly Bol
     setSecili(kimlik)
     setOrtalanacak({ kimlik })
   }
-  const yap = async (islem: BilgiIslemi): Promise<void> => {
+  const yap: KartIslemiYap = async (islem) => {
     const eklenen = await degistir?.(islem)
     if (islem.tur === 'bolumEkle') bolumuGoster(eklenen)
     else if (islem.tur === 'bolumTasi') bolumuGoster(islem.bolum)
+    return eklenen
   }
   const vurgulanan = bolumler.some((b) => b.kimlik === secili) ? secili : bolumler[0]?.kimlik
 
