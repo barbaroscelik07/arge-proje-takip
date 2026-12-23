@@ -62,6 +62,9 @@ export interface TabloOzellikleri<S> {
   onTasi?: (satir: string, yeniSira: number) => void
   // Yeni eklenen satır: satır tabloya gelince düzenlenebilen ilk hücresi bir kez düzenlemeye açılır (F2-11h).
   duzenlenecekSatir?: string
+  // Gösterilecek satır (F2-11r), ör. geri almanın değiştirdiği satır: satır tablodaysa bir kez ekrana kaydırılır ve
+  // seçilir; düzenleme açılmaz. Aynı satırı yeniden göstermek için arada undefined verilir.
+  gosterilecekSatir?: string
   // İsteğe bağlı satır altı ayrıntısı (F2-11c, Görevler tablosu): verilirse satırın salt okunur bir hücresine tıklanınca altında bu içerik açılır.
   ayrinti?: (satir: S) => ReactNode
   // Proje kartındaki daha alçak satırlar.
@@ -190,6 +193,20 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
     odakIste.current = false // odak hücrede değil, açılan kutuda olacak
     duzenlemeyiAc({ satir, sutun })
   }, [o.duzenlenecekSatir, acilacakVar])
+
+  const gosterilen = useRef<string | undefined>(undefined)
+  const gosterilecekVar = o.gosterilecekSatir !== undefined && kimlikler.includes(o.gosterilecekSatir)
+  useLayoutEffect(() => {
+    const satir = o.gosterilecekSatir
+    if (satir === undefined) gosterilen.current = undefined
+    if (satir === undefined || !gosterilecekVar || gosterilen.current === satir || sutunlar.length === 0) return
+    gosterilen.current = satir
+    sec({ satir, sutun: sutunKimlikleri[0] })
+    const oge = govde.current?.querySelectorAll('tr:not([data-ayrinti])')[kimlikler.indexOf(satir)]
+    const kutu = oge?.getBoundingClientRect()
+    // Satır zaten ekrandaysa ekran oynamaz.
+    if (kutu && (kutu.top < 0 || kutu.bottom > window.innerHeight)) oge?.scrollIntoView({ block: 'center' })
+  }, [o.gosterilecekSatir, gosterilecekVar])
 
   // Düzenleme klavyeyle ya da listeden seçerek bittiyse odak hücreye döner; başka yere tıklanarak bittiyse dönmez.
   const duzenlemeyiKapat = (y: Yer) => {
