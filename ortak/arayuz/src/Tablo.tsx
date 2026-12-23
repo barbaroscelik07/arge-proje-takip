@@ -36,8 +36,9 @@ export interface HucreSecimi {
 
 // Satırın sağındaki "⋯" menüsü (F2-11h).
 export interface SatirMenusu {
-  // Görünecek seçenekler, sırasıyla; hepsi için SATIR_ISLEMLERI.
-  islemler: readonly SatirIslemi[]
+  // Görünecek seçenekler, sırasıyla; tablolardaki dördü için SATIR_ISLEMLERI. Satırdan satıra değişiyorsa işlev verilir
+  // (F2-11l), ör. "Bağlantıyı değiştir" yalnızca bağlantı olan dokümanda.
+  islemler: readonly SatirIslemi[] | ((satir: string) => readonly SatirIslemi[])
   // Seçim yalnızca bildirilir. "sil" de silmez: program önce OnayPenceresi ile sorar.
   onSec: (satir: string, islem: SatirIslemi) => void
   // O satırda yapılamayan işlemler; soluk görünür. İlk satırda "Yukarı taşı", son satırda "Aşağı taşı" zaten soluktur.
@@ -458,7 +459,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                         kucuk
                         sekmeDisi={!etkinSatir}
                         ad={`${r + 1}. satır: işlemler`}
-                        islemler={satirMenusu.islemler}
+                        islemler={typeof satirMenusu.islemler === 'function' ? satirMenusu.islemler(kimlik) : satirMenusu.islemler}
                         kapali={[
                           ...(r === 0 ? (['yukariTasi'] as const) : []),
                           ...(sonSatir ? (['asagiTasi'] as const) : []),

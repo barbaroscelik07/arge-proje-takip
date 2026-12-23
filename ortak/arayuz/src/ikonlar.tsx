@@ -111,3 +111,29 @@ export function UcNoktaIkonu() {
     </Cizim>
   )
 }
+
+// Açılıp kapanan bölümün oku: açıkken aşağı, kapalıyken sağa bakar.
+export function AcKapaIkonu({ acik }: { acik: boolean }) {
+  return (
+    <Cizim kalinlik={2} boy={16}>
+      <path d={acik ? 'M6 9l6 6 6-6' : 'M9 6l6 6-6 6'} />
+    </Cizim>
+  )
+}
+
+export function TamamIkonu() {
+  return (
+    <Cizim kalinlik={2.4}>
+      <path d="M5 12l4.5 4.5L19 7" />
+    </Cizim>
+  )
+}
+
+export function BekliyorIkonu() {
+  return (
+    <Cizim kalinlik={2}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4l3 2" />
+    </Cizim>
+  )
+}

@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from 'react'
 import { useAcilirYer } from './acilirYer'
-import { sayiOku, sayiYaz, tarihOku, tarihYaz } from './bicim'
+import { ayOku, ayYaz, sayiOku, sayiYaz, tarihOku, tarihYaz } from './bicim'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 import { BOS_BIRAKILAMAZ, GIRIS_STILI, GirisHatasi, YaziliGiris, type GirisOzellikleri } from './YaziliGiris'
 
@@ -15,6 +15,11 @@ export function SayiGirisi(o: GirisOzellikleri<number | null>) {
 
 export function TarihGirisi(o: GirisOzellikleri<string | null>) {
   return <YaziliGiris {...o} yaz={tarihYaz} oku={tarihOku} bosMu={(t) => t === null} />
+}
+
+// Ay ve yıl, ör. SKT (F2-11l).
+export function AyGirisi(o: GirisOzellikleri<string | null>) {
+  return <YaziliGiris {...o} yaz={ayYaz} oku={ayOku} bosMu={(a) => a === null} />
 }
 
 const odakIceride = (o: FocusEvent) => o.currentTarget.contains(o.relatedTarget)

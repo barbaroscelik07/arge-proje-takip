@@ -9,12 +9,16 @@ const ISLEM_ADLARI = {
   cogalt: 'Çoğalt',
   yukariTasi: 'Yukarı taşı',
   asagiTasi: 'Aşağı taşı',
-  sil: 'Sil'
+  sil: 'Sil',
+  // Doküman satırının menüsü (F2-11l).
+  ac: 'Aç',
+  baglantiyiDegistir: 'Bağlantıyı değiştir',
+  listedenKaldir: 'Listeden kaldır'
 } as const
 
 export type MenuIslemi = keyof typeof ISLEM_ADLARI
 // Bölüm ve alan menüsündeki işlemler.
-export type Islem = Exclude<MenuIslemi, 'cogalt'>
+export type Islem = 'yenidenAdlandir' | 'yukariTasi' | 'asagiTasi' | 'sil'
 // Tablo satırının menüsündeki işlemler.
 export type SatirIslemi = Exclude<MenuIslemi, 'yenidenAdlandir'>
 
