@@ -5,6 +5,7 @@ import { VERI_SEMA_SURUMU } from './kayitDosyasi'
 import { kayitYaz } from './kayitYazma'
 import { projeKimligi, siradakiProjeNumarasi, type NumaraKaynagi } from './projeNumarasi'
 import { BILGI_DOSYALARI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from './bilgiBolumleri'
+import { bosDokumanlar } from './dokumanlar'
 import { sonSablonuOku, VARSAYILAN_SABLON_V1, type Sablon } from './sablon'
 
 // F1-18: Yeni proje. projeler\P-<no>\ klasörü, dokumanlar\ alt klasörü ve her bölümün ilk kaydı (n=1, dayanaksız)
@@ -15,7 +16,7 @@ import { sonSablonuOku, VARSAYILAN_SABLON_V1, type Sablon } from './sablon'
 // bölümleri boş değerlerle kopyalanır.
 // F1-25: gorevler bölümünün ilk kaydına en son şablonun grupları ve görevleri kopyalanır (sistem\sablonlar\). Şablon
 // henüz kurulmamışsa varsayılan şablon v1 kullanılır. Şablon klasörü ya da en son sürüm okunamazsa proje oluşturulmaz.
-export const PROJE_BOLUMLERI = ['genel', 'etkin_madde', 'referans', 'patent', 'dmf_cep', 'grls', 'formulasyon', 'tedarik', 'gorevler'] as const
+export const PROJE_BOLUMLERI = ['genel', 'etkin_madde', 'referans', 'patent', 'dmf_cep', 'grls', 'formulasyon', 'tedarik', 'gorevler', 'dokumanlar'] as const
 export type ProjeBolumu = (typeof PROJE_BOLUMLERI)[number]
 
 export const PROJE_NUMARASI_DENEME_SAYISI = 100
@@ -89,7 +90,7 @@ export async function yeniProjeOlustur(kok: string, ayar: YeniProjeAyarlari = {}
       return { durum: 'okunamadı', kaynaklar: [{ kaynak: 'sablon', hata: kod }] }
     }
   }
-  const sablonVerileri: Partial<Record<ProjeBolumu, unknown>> = { gorevler: projeGorevleri(sablon), ...yeniProjeBilgiVerileri(sablon.bilgiler) }
+  const sablonVerileri: Partial<Record<ProjeBolumu, unknown>> = { gorevler: projeGorevleri(sablon), ...yeniProjeBilgiVerileri(sablon.bilgiler), dokumanlar: bosDokumanlar() }
   const ilkVeri = (bolum: ProjeBolumu): unknown => ayar.veriler?.[bolum] ?? sablonVerileri[bolum] ?? {}
   if (ayar.urunAdi !== undefined) {
     const genel = structuredClone(ilkVeri('genel')) as BilgiDosyasiVerisi

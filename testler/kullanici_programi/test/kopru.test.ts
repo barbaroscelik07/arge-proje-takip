@@ -60,7 +60,7 @@ describe('köprü (F2-21)', () => {
 
     const p = await arge.projeOku('P-0001')
     expect(invoke).toHaveBeenCalledWith(KOPRU_KANALLARI.projeOku, 'P-0001')
-    expect(Object.keys(p.bolumler).sort()).toEqual(['dmf_cep', 'etkin_madde', 'formulasyon', 'genel', 'gorevler', 'grls', 'patent', 'referans', 'tedarik'])
+    expect(Object.keys(p.bolumler).sort()).toEqual(['dmf_cep', 'dokumanlar', 'etkin_madde', 'formulasyon', 'genel', 'gorevler', 'grls', 'patent', 'referans', 'tedarik'])
     expect(p).toMatchObject({ yereldenOkundu: false, okunamayanBolumler: [] })
     const genel = p.bolumler.genel
 
@@ -178,7 +178,7 @@ describe('köprü (F2-21)', () => {
     const { kimlik } = (await arge.yeniProje('Ürün')) as { kimlik: string }
     const kart = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
     expect(kart.bolumler.map((b) => b.ad)).toHaveLength(8)
-    expect(Object.keys(kart.dosyalar).sort()).toEqual(['dmf_cep', 'etkin_madde', 'formulasyon', 'genel', 'gorevler', 'grls', 'patent', 'referans', 'tedarik'])
+    expect(Object.keys(kart.dosyalar).sort()).toEqual(['dmf_cep', 'dokumanlar', 'etkin_madde', 'formulasyon', 'genel', 'gorevler', 'grls', 'patent', 'referans', 'tedarik'])
     const klasor = join(ortam.agYolu, 'projeler', kimlik)
     const kayitSayisi = async (bolum: string): Promise<number> => (await bolumuOku(klasor, bolum)).kayitlar.size
     const doz = (k: ProjeKartiVerisi): unknown => k.bolumler[0].alanlar.find((a) => a.kimlik === 'doz')!.deger

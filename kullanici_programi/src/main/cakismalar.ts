@@ -3,9 +3,9 @@ import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import {
   atalar,
+  BAGLI_DOSYALAR,
   bekleyenleriListele,
   bellektekiBekleyenler,
-  BILGI_DOSYALARI,
   birlestirmeyiHazirla,
   bolumAdlari,
   bolumuYereldenOku,
@@ -96,15 +96,16 @@ function soru(kimlik: string, s: BolumOkumaSonucu, esas: string, dal: string, ca
 }
 
 // Birleşik kaydı geçmişiyle (seçilmeyen değerler dahil) merkezi yazma işleviyle yazar. bizim: kullanıcının seçimi.
-function birlesigiYaz(o: VeriOrtami, kimlik: string, s: BolumOkumaSonucu, esas: string, kayit: Kayit, secilmeyenler: SecilmeyenDeger[], bizim: boolean) {
+async function birlesigiYaz(o: VeriOrtami, kimlik: string, s: BolumOkumaSonucu, uclar: { esas: string; dal: string }, kayit: Kayit, secilmeyenler: SecilmeyenDeger[], bizim: boolean) {
   const ad = kayitAdiUret(kayit.bolum, kayit.n)
-  const girisler = gecmisGirisleriUret(ad, kayit, s.kayitlar.get(esas)!.kayit.veri, secilmeyenler)
+  const { ag, yerel } = klasorler(o, kimlik)
+  const veri = (uc: string): unknown => s.kayitlar.get(uc)!.kayit.veri
+  const bagli = await bagliVeriler(ag, yerel, kayit.bolum)
+  const girisler = gecmisGirisleriUret(ad, kayit, veri(uclar.esas), secilmeyenler, { bagli, dalVerisi: veri(uclar.dal) }) // F2-43a
   return merkeziYaz(o, { kimlik, ad, kayit, girisler, yerelKopyaya: kayit.dayanak.every((d) => s.kayitlar.has(d)), bizim })
 }
 
-// F2-25a: Bölümün kayıtlarında adı geçen öteki dosyalar: Tedarik → referans ürünler, Etkin Madde → DMF / CEP üreticileri,
-// bölüm sırası → Bilgiler bölümlerinin adları. Okunamayan dosyanın adları genel bir sözle yazılır.
-const BAGLI_DOSYALAR: Readonly<Record<string, readonly string[]>> = { tedarik: ['referans'], etkin_madde: ['dmf_cep'], genel: BILGI_DOSYALARI.filter((d) => d !== 'genel') }
+// F2-25a: Bölümün kayıtlarında adı geçen öteki dosyalar. Okunamayan dosyanın adları genel bir sözle yazılır.
 async function bagliVeriler(ag: string, yerel: string, bolum: string): Promise<Record<string, unknown>> {
   const oku = async (d: string): Promise<[string, unknown]> => [d, await bolumuYereldenOku(ag, yerel, d).then((s) => s.esas?.kayit.veri).catch(() => undefined)]
   return Object.fromEntries(await Promise.all((BAGLI_DOSYALAR[bolum] ?? []).map(oku)))
@@ -159,7 +160,7 @@ async function sorulariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSoru
         for (const dal of c.dalUclari) {
           const h = birlestirmeyiHazirla(s, esas, dal, null, ayar())
           if (h.durum === 'hazır') {
-            const y = await birlesigiYaz(o, kimlik, s, esas, h.kayit, h.secilmeyenler, false)
+            const y = await birlesigiYaz(o, kimlik, s, { esas, dal }, h.kayit, h.secilmeyenler, false)
             if (y.durum !== 'yazıldı') return sorular // bakım, kapanış ya da ağ hatası: bu açılışta başka bir şey yazılmaz
             birlesti = true
             break
@@ -199,7 +200,7 @@ async function yanitiYaz(o: VeriOrtami, y: CakismaYaniti): Promise<CakismaYanitS
     }
     if (h.durum === 'soru gerekiyor') return { durum: 'soru değişti' }
     if (h.durum !== 'hazır') return h
-    const r = await birlesigiYaz(o, y.kimlik, s, y.esas, h.kayit, h.secilmeyenler, true) // kullanıcının seçimi: bu bilgisayarın kaydı
+    const r = await birlesigiYaz(o, y.kimlik, s, y, h.kayit, h.secilmeyenler, true) // kullanıcının seçimi: bu bilgisayarın kaydı
     if (r.durum === 'yazıldı' || r.durum === 'bekliyor' || r.durum === 'bellekte') return { durum: 'birleştirildi', ad: r.ad }
     if (r.durum === 'bakım modu' || r.durum === 'güncelleme gerekiyor') return r
     if (r.durum === 'kaydedilemedi' || r.durum === 'geçersiz istek') return r

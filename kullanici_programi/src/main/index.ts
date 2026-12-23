@@ -1,5 +1,5 @@
 import { dirname, join } from 'node:path'
-import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { OLAY_KANALLARI } from '../kopru'
 import { baglantiAyariniHazirla, YEREL_KOK } from './baglantiAyari'
 import { kapanisDenetimi, kapanistaKaydet, kopruyuKur } from './kurulum'
@@ -16,6 +16,13 @@ const programKlasoru = (): string => (app.isPackaged ? dirname(process.execPath)
 // F2-04: Bağlantı ayarı dosyası yoksa ortak klasörün yolu bir kez sorulur (klasör seçme penceresi).
 async function yoluSor(): Promise<string | null> {
   const secim = await dialog.showOpenDialog({ title: 'Ortak ağ klasörünü seçin', properties: ['openDirectory'] })
+  return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
+}
+
+// F2-42: Doküman için dosya seçme penceresi; program penceresine bağlı açılır.
+async function dosyaSec(): Promise<string | null> {
+  const pencere = BrowserWindow.getAllWindows()[0]
+  const secim = await dialog.showOpenDialog(pencere, { title: 'Dosya seçin', properties: ['openFile', 'dontAddToRecent'] })
   return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
 }
 
@@ -37,7 +44,7 @@ app.whenReady().then(() => {
   const baglanti = baglantiAyariniHazirla(programKlasoru(), yoluSor)
   // F2-23: Uyarıların kaynağı olan durumlar izlenir (açılışta ve düzenli); değişince arayüze bildirilir.
   const bildir = (kanal: string) => () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(kanal))
-  const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti) })
+  const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti) }, { dosyaSec, ac: (yol) => shell.openPath(yol) })
   // F2-24: Kapanırken bekleyen değişiklikler kaybolmaz (bekleyen\ klasörüne yazılır); sonra program kapanır. MIM-54:
   // pencere çarpıyla kapatılınca da kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir.
   kapanmaIstegi = kapanisDenetimi(

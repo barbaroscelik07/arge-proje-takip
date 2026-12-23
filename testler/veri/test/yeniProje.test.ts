@@ -34,7 +34,7 @@ describe('yeni proje (F1-18; yerel geçici klasör)', () => {
     }
   }
 
-  it('Boş projeler klasöründe P-0001 oluşuyor: dokumanlar\\ ve dokuz bölümün ilk kaydı', async () => {
+  it('Boş projeler klasöründe P-0001 oluşuyor: dokumanlar\\ ve on bölümün ilk kaydı', async () => {
     const s = await projeOlustur(kok, { veriler: { genel: { ad: 'Deneme' } }, tarih: new Date('2026-12-21T09:00:00Z') })
     expect(s.kimlik).toBe('P-0001')
     expect(Object.keys(s.kayitlar)).toEqual([...PROJE_BOLUMLERI])
@@ -53,7 +53,7 @@ describe('yeni proje (F1-18; yerel geçici klasör)', () => {
     await projeyiDenetle('P-0001')
     await projeyiDenetle('P-0002')
     const okunan = await projeleriOku(projeler)
-    expect(okunan.map((p) => p.bolumler.size)).toEqual([9, 9])
+    expect(okunan.map((p) => p.bolumler.size)).toEqual([10, 10])
   })
 
   it('Beş yazar aynı anda: beş ayrı proje, her biri eksiksiz', async () => {

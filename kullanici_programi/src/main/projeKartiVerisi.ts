@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { KART_DOSYALARI, kartGorunumu, kartIslemiUygula, kartUstBolumu, type MilestoneTanimi } from '@arge/veri'
+import { BAGLI_DOSYALAR, KART_DOSYALARI, kartGorunumu, kartIslemiUygula, kartUstBolumu, type MilestoneTanimi } from '@arge/veri'
 import type { ArayuzProje, ArayuzProjeKarti, BilgiDosyalari, BilgiIstegi, BilgiSonucu } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { projeVerileri, yerelGun } from './projelerEkraniVerisi'
@@ -30,11 +30,12 @@ export function bilgiDegistir(oto: OtomatikKayit, { kimlik, dosyalar, islem }: B
   const s = kartIslemiUygula(verileri(dosyalar), islem, simdi)
   if ('hata' in s) return { durum: 'yazılmadı', hata: s.hata }
   const yeni = { ...dosyalar }
+  const son: Record<string, unknown> = { ...verileri(dosyalar), ...s.degisen }
   for (const [bolum, veri] of Object.entries(s.degisen)) {
     const once = dosyalar[bolum]
     if (once === undefined) return { durum: 'yazılmadı', hata: 'DOSYA_YOK' }
     if (isDeepStrictEqual(once.veri, veri)) continue
-    const r = oto.degisiklik({ kimlik, bolum, dayanak: once.dayanak, onceki: once.veri, veri })
+    const r = oto.degisiklik({ kimlik, bolum, dayanak: once.dayanak, onceki: once.veri, veri, bagli: Object.fromEntries((BAGLI_DOSYALAR[bolum] ?? []).map((d) => [d, son[d]])) }) // F2-43a: geçmişteki görünen adlar
     if (r.durum !== 'alındı') return { durum: 'yazılmadı', hata: r.hata }
     yeni[bolum] = { dayanak: once.dayanak, veri }
   }

@@ -54,11 +54,11 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
 
   it('Bitti: özet yazılıp okunuyor; güncelse yeniden yazılmıyor', async () => {
     const s = await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)
-    expect(s).toMatchObject({ durum: 'yazıldı', ozet: { ad: 'Ürün X', bolumSayisi: 9 } })
+    expect(s).toMatchObject({ durum: 'yazıldı', ozet: { ad: 'Ürün X', bolumSayisi: 10 } })
     expect(ozetDosyalari().length).toBe(1)
-    expect(await ozetiOku(ozetler, 'P-0001')).toEqual({ kimlik: 'P-0001', ozet: { ad: 'Ürün X', bolumSayisi: 9 }, kaynaklar: s.durum === 'yazıldı' ? s.kaynaklar : null, cakismaVar: false, bozukDosyaVar: false })
-    expect(s.durum === 'yazıldı' && Object.keys(s.kaynaklar).length).toBe(9) // F1-19a: dokuz bölümün esas kaydı
-    expect(await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)).toMatchObject({ durum: 'aynı', ozet: { ad: 'Ürün X', bolumSayisi: 9 } })
+    expect(await ozetiOku(ozetler, 'P-0001')).toEqual({ kimlik: 'P-0001', ozet: { ad: 'Ürün X', bolumSayisi: 10 }, kaynaklar: s.durum === 'yazıldı' ? s.kaynaklar : null, cakismaVar: false, bozukDosyaVar: false })
+    expect(s.durum === 'yazıldı' && Object.keys(s.kaynaklar).length).toBe(10) // F1-19a: on bölümün esas kaydı
+    expect(await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)).toMatchObject({ durum: 'aynı', ozet: { ad: 'Ürün X', bolumSayisi: 10 } })
     expect(ozetDosyalari().length).toBe(1)
   })
 
@@ -72,7 +72,7 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     expect(b.esas?.kayit.n).toBe(2)
     expect(b.esas?.kayit.dayanak).toEqual([r1])
     expect(b.esas?.kayit.degisenAlanlar).toEqual(['kaynaklar.genel', 'ozet.ad'])
-    expect((await ozetiOku(ozetler, 'P-0001')).ozet).toEqual({ ad: 'Ürün Y', bolumSayisi: 9 })
+    expect((await ozetiOku(ozetler, 'P-0001')).ozet).toEqual({ ad: 'Ürün Y', bolumSayisi: 10 })
   })
 
   it('Bitti: iki yazarın özet kaydı çakışınca proje verisinden yeniden üretilmiş tek bir güncel özet kalıyor', async () => {
@@ -80,12 +80,12 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     const r1 = ozetDosyalari()[0]
     // Proje verisi değişti; iki yazar aynı anda r1'e dayanan birer özet yazdı (biri eski veriden, biri başka bir değerle)
     await kayitYaz(projeKlasoru, kayit('genel', 2, [genelR1], { ad: 'Ürün Y' }))
-    const a = await kayitYaz(ozetler, kayit('P-0001', 2, [r1], { ad: 'Ürün X', bolumSayisi: 9 }))
+    const a = await kayitYaz(ozetler, kayit('P-0001', 2, [r1], { ad: 'Ürün X', bolumSayisi: 10 }))
     const b = await kayitYaz(ozetler, kayit('P-0001', 2, [r1], { ad: 'Elle yazılmış', bolumSayisi: 0 }))
     expect((await ozetiOku(ozetler, 'P-0001')).cakismaVar).toBe(true)
 
     const s = await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)
-    expect(s).toMatchObject({ durum: 'yazıldı', ozet: { ad: 'Ürün Y', bolumSayisi: 9 } })
+    expect(s).toMatchObject({ durum: 'yazıldı', ozet: { ad: 'Ürün Y', bolumSayisi: 10 } })
     if (s.durum !== 'yazıldı') throw new Error('beklenmedik')
     expect(s.yazilanlar.length).toBe(1)
 
@@ -95,8 +95,8 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     expect(c.cakisanlar).toEqual([])
     expect(bolum.esas?.ad).toBe(s.yazilanlar[0])
     expect([...bolum.esas!.kayit.dayanak].sort()).toEqual([a, b].sort())
-    expect((bolum.esas?.kayit.veri as { ozet: unknown }).ozet).toEqual({ ad: 'Ürün Y', bolumSayisi: 9 }) // iki yazarın değeri değil, proje verisi
-    expect(await ozetiOku(ozetler, 'P-0001')).toMatchObject({ ozet: { ad: 'Ürün Y', bolumSayisi: 9 }, cakismaVar: false })
+    expect((bolum.esas?.kayit.veri as { ozet: unknown }).ozet).toEqual({ ad: 'Ürün Y', bolumSayisi: 10 }) // iki yazarın değeri değil, proje verisi
+    expect(await ozetiOku(ozetler, 'P-0001')).toMatchObject({ ozet: { ad: 'Ürün Y', bolumSayisi: 10 }, cakismaVar: false })
   })
 
   it('Üç dal ucu: her uç için bir kayıt zincirleniyor, sonunda tek güncel özet kalıyor', async () => {
@@ -109,7 +109,7 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     const bolum = await bolumuOku(ozetler, 'P-0001')
     expect(cakismalariBul(bolum).dalUclari).toEqual([])
     expect(bolum.esas?.ad).toBe(s.yazilanlar[1])
-    expect((bolum.esas?.kayit.veri as { ozet: unknown }).ozet).toEqual({ ad: 'Ürün X', bolumSayisi: 9 })
+    expect((bolum.esas?.kayit.veri as { ozet: unknown }).ozet).toEqual({ ad: 'Ürün X', bolumSayisi: 10 })
   })
 
   it('İki yazar aynı anda özet güncelleyince oluşan çakışmayı sonraki çağrı tek özete indiriyor', async () => {
@@ -120,7 +120,7 @@ describe('proje özetleri (F1-19; yerel geçici klasör)', () => {
     await ozetiGuncelle(ozetler, projeKlasoru, 'P-0001', uretici)
     const bolum = await bolumuOku(ozetler, 'P-0001')
     expect(cakismalariBul(bolum).dalUclari).toEqual([])
-    expect(await ozetiOku(ozetler, 'P-0001')).toMatchObject({ ozet: { ad: 'Ürün Z', bolumSayisi: 9 }, cakismaVar: false })
+    expect(await ozetiOku(ozetler, 'P-0001')).toMatchObject({ ozet: { ad: 'Ürün Z', bolumSayisi: 10 }, cakismaVar: false })
   })
 
   it('Bütün özetler okunuyor; P-<no> olmayan bölümler ve bozuk özet ötekileri engellemiyor', async () => {
