@@ -277,7 +277,7 @@ Tasarım ayrıntıları (BT-038, BT-039): TASARIM.md "Bilgiler tabloları, Etkin
 - [x] **F2-41** · KP · PR #94 · Milestone sekmesi (A4): 5 faz şeridi ve 16 adım; ✔ ve tarih, bekleyen adımda planlanan tarih, gecikmeli planlanan tarih kırmızı, U.Y. adımlar; her adımda bağlı görev numaraları. Eşleştirilmemiş adım varsa sekmenin üstünde "N adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar" yazar; adım paydada kalır (BT-027, BT-028). Hesaplar F2-19'dan. — *Bitti:* Testte örnek projede adım durumları ve PM yüzdesi F2-19 sonucuyla aynı; eşleştirilmemiş adımda üst yazı görünüyor; kırmızı tarih yanında sarı yok (G2).
 - [x] **F2-41b** · KP · PR #94 · Sürükle-bırak (BT-021): Görevler, Tedarik, Etkin Madde lot satırları ve Bilgiler tablolarında satır sırası, Bilgiler sekmesinde bölüm ve alan sırası sürüklenerek değiştirilir ve kaydedilir. Görev numaraları sıra değişince değişmez. Projeler tablosunda sürükleme yoktur. — *Bitti:* Testte satır, bölüm ve alan sırası sürüklemeyle değişiyor ve yeniden açılışta korunuyor; görev numaraları aynı kalıyor.
 
-**Paket F2-P15** · KP · Kritik · Ret 0 · Geçmiş kaydının içeriği ve doküman verisi (BT-037): F2-43a, F2-42
+**Paket F2-P15** · KP · Kritik · Ret 1 · Geçmiş kaydının içeriği ve doküman verisi (BT-037): F2-43a, F2-42
 
 Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.12.2026 12:39).
 
