@@ -1,10 +1,10 @@
 import { Alan, ProjeDurumuEtiketi, type AlanOzellikleri } from '@arge/arayuz'
-import type { BilgiIslemi, KartBolumu, FiltreSecenekleri } from '../../kopru'
+import type { KartIslemi, KartBilgiBolumu, FiltreSecenekleri } from '../../kopru'
 import { durumOku, metin, oncelikOku } from './projelerListesi'
 import { DURUM_SECENEKLERI, oncelikDegeri, oncelikYazisi, ONCELIK_SECENEKLERI } from './tabloAlanlari'
 
-type Alani = KartBolumu['alanlar'][number]
-export type DegerDegistir = (deger: Extract<BilgiIslemi, { tur: 'deger' }>['deger']) => void
+type Alani = KartBilgiBolumu['alanlar'][number]
+export type DegerDegistir = (deger: Extract<KartIslemi, { tur: 'deger' }>['deger']) => void
 
 // F2-34: Bilgiler sekmesindeki alan: veri katmanındaki alan türü → ortak alan bileşeni (F2-10). onDegis verilmezse alan
 // salt okunurdur (ör. bakım modu).
@@ -27,8 +27,6 @@ export function BilgiAlani({ a, secenekler, onDegis, ...menu }: { a: Alani; sece
       return <Alan {...ortak} tur="liste" serbest deger={yazi} secenekler={secenekler.kisiler} onDegis={metinDegis} />
     case 'proje': // ana ve alt proje Faz 6'dadır; o zamana kadar salt okunur
       return <Alan {...ortak} tur="kisaMetin" deger={yazi} gosterim={yazi === '' ? '— (bu proje bir ana projedir)' : undefined} />
-    case 'aciklama': // kutuların düzenlenmesi ve geçmişi F2-36'dadır
-      return <Alan {...ortak} tur="uzunMetin" deger={metin((a.deger as { metin?: unknown } | null)?.metin)} />
     // F2-35a: kullanıcının eklediği alanların türleri; boş değer null yazılır
     case 'uzun_metin':
       return <Alan {...ortak} tur="uzunMetin" deger={typeof a.deger === 'string' ? a.deger : ''} onDegis={metinDegis} />

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bekleyenleriGonder, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimiOku, projeIlerlemesi, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
-import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru, type BilgiIslemi, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
+import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru, type KartIslemi, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
 import { kaydet, kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 
@@ -178,7 +178,7 @@ describe('köprü (F2-21)', () => {
     const { kimlik } = (await arge.yeniProje('Ürün')) as { kimlik: string }
     const kart = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
     expect(kart.bolumler.map((b) => b.ad)).toHaveLength(8)
-    expect(Object.keys(kart.dosyalar).sort()).toEqual(['dmf_cep', 'formulasyon', 'genel', 'grls', 'patent', 'referans'])
+    expect(Object.keys(kart.dosyalar).sort()).toEqual(['dmf_cep', 'etkin_madde', 'formulasyon', 'genel', 'grls', 'patent', 'referans', 'tedarik'])
     const klasor = join(ortam.agYolu, 'projeler', kimlik)
     const kayitSayisi = async (bolum: string): Promise<number> => (await bolumuOku(klasor, bolum)).kayitlar.size
     const doz = (k: ProjeKartiVerisi): unknown => k.bolumler[0].alanlar.find((a) => a.kimlik === 'doz')!.deger
@@ -186,7 +186,7 @@ describe('köprü (F2-21)', () => {
     expect(await arge.bilgiDegistir({ kimlik, dosyalar: kart.dosyalar, islem: { tur: 'deger', bolum: 'genel', alan: 'urun_adi', deger: null } })).toEqual({ durum: 'yazılmadı', hata: 'GECERSIZ_DEGER' })
     const s = await arge.bilgiDegistir({ kimlik, dosyalar: kart.dosyalar, islem: { tur: 'deger', bolum: 'genel', alan: 'doz', deger: '10 mg' } })
     if (s.durum !== 'alındı') throw new Error(s.hata)
-    expect(s.genel).toMatchObject({ urunAdi: 'Ürün', doz: '10 mg' })
+    expect(s.ust).toMatchObject({ urunAdi: 'Ürün', doz: '10 mg' })
     expect(await kayitSayisi('genel')).toBe(1) // kayıt yaklaşık 2 sn sonra
     const arada = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
     expect([doz(arada), arada.ust.doz]).toEqual(['10 mg', '10 mg'])
@@ -207,7 +207,7 @@ describe('köprü (F2-21)', () => {
     const oku = async (kimlik: string): Promise<ProjeKartiVerisi> => (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
     const once = (await oku(b.kimlik)).bolumler
     let { dosyalar } = await oku(a.kimlik)
-    const yap = async (islem: BilgiIslemi): Promise<string | undefined> => {
+    const yap = async (islem: KartIslemi): Promise<string | undefined> => {
       const s = await arge.bilgiDegistir({ kimlik: a.kimlik, dosyalar, islem })
       if (s.durum !== 'alındı') throw new Error(s.hata)
       dosyalar = s.dosyalar
@@ -238,7 +238,7 @@ describe('köprü (F2-21)', () => {
     const oku = async (kimlik: string): Promise<ProjeKartiVerisi> => (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
     const once = (await oku(b.kimlik)).bolumler
     const klasor = join(ortam.agYolu, 'projeler', a.kimlik)
-    const yap = async (dosyalar: ProjeKartiVerisi['dosyalar'], islem: BilgiIslemi): Promise<{ dosyalar: ProjeKartiVerisi['dosyalar']; eklenen?: string }> => {
+    const yap = async (dosyalar: ProjeKartiVerisi['dosyalar'], islem: KartIslemi): Promise<{ dosyalar: ProjeKartiVerisi['dosyalar']; eklenen?: string }> => {
       const s = await arge.bilgiDegistir({ kimlik: a.kimlik, dosyalar, islem })
       if (s.durum !== 'alındı') throw new Error(s.hata)
       return s

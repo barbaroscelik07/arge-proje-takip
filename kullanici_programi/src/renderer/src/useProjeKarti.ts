@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ArayuzProjeKarti, BilgiIslemi } from '../../kopru'
+import type { ArayuzProjeKarti, KartIslemi } from '../../kopru'
 
 export interface AcikKart {
   kart: ArayuzProjeKarti | null // null: ilk okuma sürüyor
   yenidenOku: () => void
-  degistir: (islem: BilgiIslemi) => Promise<string | undefined> // eklenen bölümün ya da alanın kimliği (F2-35)
+  degistir: (islem: KartIslemi) => Promise<string | undefined> // eklenen bölümün ya da alanın kimliği (F2-35)
   yazilmadi: boolean // son işlem alınmadı: ekrandaki değer eski halindedir
 }
 
@@ -40,7 +40,7 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
   }, [kimlik, surum, okuma, yenidenOku])
 
   const degistir = useCallback(
-    (islem: BilgiIslemi): Promise<string | undefined> => {
+    (islem: KartIslemi): Promise<string | undefined> => {
       islemSayisi.current++
       const bu = sira.current.then(async () => {
         const k = son.current
@@ -48,7 +48,7 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
         const s = await window.arge.bilgiDegistir({ kimlik, dosyalar: k.dosyalar, islem }).catch(() => ({ durum: 'yazılmadı' }) as const)
         setYazilmadi(s.durum === 'yazılmadı')
         if (s.durum !== 'alındı') return undefined
-        goster({ ...k, dosyalar: s.dosyalar, bolumler: s.bolumler, ust: { ...k.ust, ...s.genel } })
+        goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: { ...k.ust, ...s.ust } })
         return s.eklenen
       })
       sira.current = bu

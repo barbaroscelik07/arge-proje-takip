@@ -8,7 +8,7 @@ import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayi
 import { bilgiDegistir, projeKartiniGetir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
 import { izlenenKayit, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { oturumdaYazilanlariUnut } from '../../../kullanici_programi/src/main/yazilanKayitlar'
-import type { BilgiIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
+import type { KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 
 // F2-34: Aynı projenin kartı iki bilgisayarda açıkken Bilgiler sekmesinde düzenleme (gerçek dosyalarla).
 let tmp: string
@@ -56,7 +56,7 @@ it('Aynı alan: başkasının değeri ezilmiyor, çakışma sorusu çıkıyor', 
 
 it('F2-35a: iki bilgisayar aynı bölüme alan ekliyor, biri de bölüm ekliyor: sorusuz birleşiyor, hiçbiri kaybolmuyor', async () => {
   const [ka, kb] = [await kart(A), await kart(B)]
-  const yap = async (o: VeriOrtami, k: ProjeKartiVerisi, islemler: BilgiIslemi[]): Promise<void> => {
+  const yap = async (o: VeriOrtami, k: ProjeKartiVerisi, islemler: KartIslemi[]): Promise<void> => {
     const oto = new OtomatikKayit({ ...izlenenKayit(o), gecikme: 10, yenidenDeneme: 10 })
     let { dosyalar } = k
     for (const islem of islemler) {

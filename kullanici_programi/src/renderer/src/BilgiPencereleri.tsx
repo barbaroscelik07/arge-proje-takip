@@ -1,36 +1,10 @@
 import { useId, useState } from 'react'
-import { GIRIS_STILI, OnayPenceresi, RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
-import type { BilgiIslemi, EklenenAlanTuru, KartBolumu } from '../../kopru'
+import { GIRIS_STILI, OnayPenceresi } from '@arge/arayuz'
+import type { EklenenAlanTuru, KartBilgiBolumu, KartIslemi } from '../../kopru'
+import { AdPenceresi, ETIKET_STILI } from './AdPenceresi'
 
 // F2-35: Bilgiler sekmesinin pencereleri: ad sorma ve silme onayı (TASARIM.md "Proje kartında ekleme, silme ve menüler").
 export type AcikPencere = { tur: 'bolumEkle' } | { tur: 'bolumAdi' | 'bolumSil' | 'alanEkle'; bolum: string } | { tur: 'alanAdi' | 'alanSil'; bolum: string; alan: string }
-
-export const ETIKET_STILI = { fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil } as const
-
-interface AdPenceresiOzellikleri {
-  baslik: string
-  etiket: string
-  onayAdi: string
-  ilk?: string
-  kapali: boolean
-  onOnay: (ad: string) => void
-  onVazgec: () => void
-}
-
-function AdPenceresi({ baslik, etiket, onayAdi, ilk = '', kapali, onOnay, onVazgec }: AdPenceresiOzellikleri) {
-  const [ad, setAd] = useState(ilk)
-  const kimlik = useId()
-  return (
-    <OnayPenceresi baslik={baslik} onayAdi={onayAdi} onayKapali={kapali || ad.trim() === ''} onOnay={() => onOnay(ad.trim())} onVazgec={onVazgec}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <label htmlFor={kimlik} style={ETIKET_STILI}>
-          {etiket}
-        </label>
-        <input id={kimlik} data-odaklan type="text" aria-required value={ad} onChange={(e) => setAd(e.target.value)} style={GIRIS_STILI} />
-      </div>
-    </OnayPenceresi>
-  )
-}
 
 // F2-35a: Alan türleri, penceredeki sırayla. liste: o türde sorulan listenin adı.
 export const ALAN_TURLERI: readonly { tur: EklenenAlanTuru; ad: string; liste?: string }[] = [
@@ -95,14 +69,14 @@ export function silmeMetni(doluAlan: number, doluSatir: number): string {
 
 export interface BilgiPencereleriOzellikleri {
   pencere: AcikPencere
-  bolumler: readonly KartBolumu[]
+  bolumler: readonly KartBilgiBolumu[]
   kapali: boolean // pencere açıkken bakım başladıysa onay düğmesi kapanır
-  onYap: (islem: BilgiIslemi) => Promise<void>
+  onYap: (islem: KartIslemi) => Promise<unknown>
   onKapat: () => void
 }
 
 export function BilgiPencereleri({ pencere: p, bolumler, kapali, onYap, onKapat }: BilgiPencereleriOzellikleri) {
-  const yap = (islem: BilgiIslemi): void => {
+  const yap = (islem: KartIslemi): void => {
     onKapat()
     void onYap(islem)
   }

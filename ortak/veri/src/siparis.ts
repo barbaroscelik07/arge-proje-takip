@@ -94,8 +94,9 @@ export interface LotSatiri {
 }
 
 export interface Mensei {
-  uretici: string
+  uretici: string // bağlıyken son bilinen ad; ekranda bağlı satırdaki ad görünür
   ulke: string | null
+  dmf_satiri?: string | null // F2-36: bağlı olduğu DMF / CEP satırının kimliği (BT-026)
   satirSirasi: string[]
   satirlar: Record<string, LotSatiri>
 }
@@ -154,6 +155,7 @@ export interface TedarikSatiri {
   skt: string | null
   durum: SiparisDurumu
   aciklama: string | null
+  referans_urun?: string | null // F2-36: bağlı olduğu referans ürün satırının kimliği (BT-026)
 }
 
 export interface TedarikVerisi {

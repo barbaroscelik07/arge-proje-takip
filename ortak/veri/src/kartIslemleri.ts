@@ -1,0 +1,227 @@
+import { adiAktar, type BelgeDurumu } from './baglar'
+import { bilgiBolumleriniOku, BILGI_DOSYALARI, type BilgiDosyasiVerisi, type BilgiSutunTuru } from './bilgiBolumleri'
+import { bilgiIslemiUygula, doluMu, kartBolumleri, tasi, yeniKimlik, type BilgiIslemi, type KartBolumu, type TasimaYonu } from './bilgiDuzenleme'
+import { DURUM_KUTULARI, durumAciklamasiniDegistir, type DurumKutusu } from './durumAciklamasi'
+import { etkinMaddeleriOku, tedarikOku, type LotSatiri, type Miktar, type SiparisSutunTuru } from './siparis'
+import { tabloDegeriGecerli } from './tabloAlanlari'
+
+// F2-36: Proje kartında yapılan bir işlemin proje dosyalarının verisine uygulanması. Bilgiler sekmesindeki bölüm ve alan
+// işlemleri bilgiDuzenleme.ts'tedir; burada tablo satırları ve açıklama kutuları vardır. Girdi değişmez; bir işlem birden
+// çok dosyayı değiştirebilir (ör. bağlı ürünün silinmesi). Dosyaya yazmak çağıranın işidir (otomatik kayıt).
+
+// Kartın düzenlenen dosyaları.
+export const KART_DOSYALARI = [...BILGI_DOSYALARI, 'etkin_madde', 'tedarik'] as const
+
+// Satırın durduğu tablo.
+export type TabloYeri = { tur: 'bilgi'; bolum: string; tablo: string }
+// satirEkle: kullanıcı yeni satıra ilk değeri girince (TASARIM.md "Proje kartında ekleme, silme ve menüler" 8); satırın
+// kimliğini ekran verir, böylece kayıttan sonra da aynı satırda düzenlemeye devam edilir.
+export type SatirKartIslemi =
+  | { tur: 'satirEkle' | 'satirDeger'; yer: TabloYeri; satir: string; sutun: string; deger: unknown }
+  | { tur: 'satirCogalt' | 'satirSil'; yer: TabloYeri; satir: string }
+  | { tur: 'satirTasi'; yer: TabloYeri; satir: string; yon: TasimaYonu }
+export type AciklamaIslemi = { tur: 'aciklama'; alan: string; metin: string }
+export type KartIslemi = BilgiIslemi | SatirKartIslemi | AciklamaIslemi
+export type KartIslemiSonucu = { degisen: Record<string, unknown>; eklenen?: string } | { hata: string }
+
+type Dosyalar = Record<string, unknown>
+type Satir = Record<string, unknown>
+
+// F2-36: Bilgiler tablolarındaki değer listeleri (aynı bölüm 3); hepsi serbest de yazılabilir. etiketli: değer tabloda
+// renkli etikettir. Tablo → sütun.
+export const SUTUN_LISTELERI: Readonly<Record<string, Readonly<Record<string, { secenekler: readonly string[]; etiketli: boolean }>>>> = {
+  ureticiler: { degerlendirme: { secenekler: ['Uygun', 'İnceleniyor', 'Uygun değil'], etiketli: true } },
+  patentler: {
+    patent_turu: { secenekler: ['Hammadde', 'Bitmiş ürün'], etiketli: false },
+    inceleme_durumu: { secenekler: ['İncelendi', 'Cevap bekleniyor'], etiketli: true }
+  },
+  alternatif_kaynaklar: { kaynak: { secenekler: ['GRLS', 'Üretici teklifi', 'Literatür'], etiketli: false } }
+}
+
+const metinMi = (v: unknown): v is string => typeof v === 'string' && v.trim() !== ''
+const sayiMi = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const miktarMi = (v: unknown): boolean => typeof v === 'object' && v !== null && sayiMi((v as Miktar).sayi) && metinMi((v as Miktar).birim)
+const metinYaDaBos = (v: unknown): boolean => v === null || metinMi(v)
+
+// Hücreye yazılabilecek değer mi. Boş değer null'dur.
+export function hucreDegeriGecerli(tur: BilgiSutunTuru | SiparisSutunTuru, deger: unknown): boolean {
+  if (tur === 'tedarikten') return false
+  if (deger === null) return true
+  switch (tur) {
+    case 'metin':
+      return metinMi(deger)
+    case 'tarih':
+      return tabloDegeriGecerli('hedef_bitis_tarihi', deger)
+    case 'var_yok_belge': {
+      const d = deger as Partial<BelgeDurumu>
+      return typeof d === 'object' && (d.durum === 'Var' || d.durum === 'Yok' || d.durum === null) && metinYaDaBos(d.belge_no) && metinYaDaBos(d.versiyon)
+    }
+    case 'ay':
+      return typeof deger === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(deger)
+    case 'sayi':
+      return sayiMi(deger)
+    case 'miktar':
+      return miktarMi(deger)
+    case 'siparis_gelen_miktar': {
+      const d = deger as Partial<LotSatiri['miktar']>
+      return typeof d === 'object' && [d.siparis, d.gelen].every((m) => m === null || miktarMi(m))
+    }
+    case 'siparis_durumu':
+    case 'kategori': // listede olup olmadığına tabloda bakılır
+      return metinMi(deger)
+  }
+}
+
+const kirp = (deger: unknown): unknown => (typeof deger === 'string' ? deger.trim() : deger)
+
+// Satırların durduğu yer: değiştirilebilir kopya. yaz: hücrenin değerini satıra uygular (sipariş durumu kuralı gibi).
+interface AcikTablo {
+  dosya: string
+  veri: unknown
+  satirlar: Record<string, Satir>
+  sira: string[] // ekrandaki sıra
+  siraYaz: (sira: string[]) => void
+  bos: () => Satir
+  yaz: (satir: Satir, sutun: string, deger: unknown) => Satir | null // null: değer ya da sütun geçersiz
+}
+
+function tabloyuAc(dosyalar: Dosyalar, yer: TabloYeri): AcikTablo | null {
+  const bolum = bilgiBolumleriniOku(dosyalar).find((b) => b.kimlik === yer.bolum)
+  const gorunum = bolum?.tablolar.find((t) => t.kimlik === yer.tablo)
+  if (bolum === undefined || gorunum === undefined) return null
+  const veri = structuredClone(dosyalar[bolum.dosya]) as BilgiDosyasiVerisi
+  const t = veri.bilgiBolumleri[yer.bolum].tablolar[yer.tablo]
+  return {
+    dosya: bolum.dosya,
+    veri,
+    satirlar: (t.satirlar ??= {}),
+    sira: gorunum.satirlar.map((s) => s.kimlik),
+    siraYaz: (sira) => (t.satirSirasi = sira),
+    bos: () => ({}),
+    yaz: (satir, sutun, deger) => {
+      const s = gorunum.sutunlar.find((x) => x.kimlik === sutun)
+      return s !== undefined && hucreDegeriGecerli(s.tur, deger) ? { ...satir, [sutun]: kirp(deger) } : null
+    }
+  }
+}
+
+function satirIslemi(dosyalar: Dosyalar, islem: SatirKartIslemi): KartIslemiSonucu {
+  const t = tabloyuAc(dosyalar, islem.yer)
+  if (t === null) return { hata: 'TABLO_YOK' }
+  const { satirlar, sira } = t
+  const sonuc = (degisen: Dosyalar = {}, eklenen?: string): KartIslemiSonucu => ({ degisen: { ...degisen, [t.dosya]: t.veri }, ...(eklenen === undefined ? {} : { eklenen }) })
+  if (islem.tur === 'satirEkle') {
+    if (!/^[0-9a-f]{8}$/.test(islem.satir) || Object.hasOwn(satirlar, islem.satir)) return { hata: 'GECERSIZ_KIMLIK' }
+    if (!doluMu(islem.deger)) return { hata: 'BOS_SATIR' } // değer girilmeden satır kaydedilmez
+    const yeni = t.yaz(t.bos(), islem.sutun, islem.deger)
+    if (yeni === null) return { hata: 'GECERSIZ_DEGER' }
+    satirlar[islem.satir] = yeni
+    t.siraYaz([...sira, islem.satir])
+    return sonuc({}, islem.satir)
+  }
+  const satir = Object.hasOwn(satirlar, islem.satir) ? satirlar[islem.satir] : undefined
+  if (satir === undefined) return { hata: 'SATIR_YOK' }
+  switch (islem.tur) {
+    case 'satirDeger': {
+      const yeni = t.yaz(satir, islem.sutun, islem.deger)
+      if (yeni === null) return { hata: 'GECERSIZ_DEGER' }
+      satirlar[islem.satir] = yeni
+      return sonuc()
+    }
+    case 'satirCogalt': {
+      const kimlik = yeniKimlik([...Object.keys(satirlar), ...sira])
+      satirlar[kimlik] = structuredClone(satir)
+      const i = sira.indexOf(islem.satir) + 1
+      t.siraYaz([...sira.slice(0, i), kimlik, ...sira.slice(i)]) // kopya hemen altına
+      return sonuc({}, kimlik)
+    }
+    case 'satirTasi': {
+      const yeni = tasi(sira, islem.satir, islem.yon)
+      if (yeni === null) return { hata: 'TASINAMAZ' }
+      t.siraYaz(yeni)
+      return sonuc()
+    }
+    case 'satirSil': {
+      const baglilar = adiAktar(dosyalar, islem.yer.tablo, islem.satir)
+      delete satirlar[islem.satir]
+      t.siraYaz(sira.filter((k) => k !== islem.satir))
+      return sonuc(baglilar)
+    }
+  }
+}
+
+// ---- Ekrandaki görünüm ----
+
+// Referans ürünün bir siparişi (TASARIM.md aynı bölüm 5).
+export interface UrunSiparisi {
+  kimlik: string
+  durum: string
+  gelis_tarihi: string | null
+  skt: string | null
+  tahmini_gelis: string | null
+}
+
+export type KartTabloSatiri = Satir & { kimlik: string; siparisler?: UrunSiparisi[]; bagli?: number }
+export type KartTablosuGorunumu = Omit<KartBolumu['tablolar'][number], 'sutunlar' | 'satirlar'> & {
+  sutunlar: (KartBolumu['tablolar'][number]['sutunlar'][number] & { secenekler?: readonly string[]; etiketli?: boolean })[]
+  satirlar: KartTabloSatiri[] // bagli: satıra bağlı sipariş ya da menşei kartı sayısı (silme onayı için)
+}
+export type KartBilgiBolumu = Omit<KartBolumu, 'tablolar'> & { tablolar: KartTablosuGorunumu[] }
+
+// Bilgiler sekmesinin bölümleri; tablolar değer listeleri, referans ürünün siparişleri ve bağ sayılarıyla.
+export function kartBilgiBolumleri(dosyalar: Dosyalar): KartBilgiBolumu[] {
+  const siparisler = tedarikOku(dosyalar.tedarik).satirlar
+  const menseiler = etkinMaddeleriOku(dosyalar.etkin_madde).flatMap((em) => em.menseiListesi)
+  const satir = (bolum: string, tablo: string, s: Satir & { kimlik: string }): KartTabloSatiri => {
+    if (bolum === 'referans' && tablo === 'referans_urunler') {
+      const bagli = siparisler.filter((x) => x.referans_urun === s.kimlik).sort((a, b) => (a.siparis_tarihi === b.siparis_tarihi ? 0 : (a.siparis_tarihi ?? '') > (b.siparis_tarihi ?? '') ? -1 : 1))
+      return { ...s, siparisler: bagli.map((x) => ({ kimlik: x.kimlik, durum: x.durum.metin, gelis_tarihi: x.gelis_tarihi, skt: x.skt, tahmini_gelis: x.tahmini_gelis })), bagli: bagli.length }
+    }
+    if (bolum === 'dmf_cep' && tablo === 'ureticiler') return { ...s, bagli: menseiler.filter((m) => m.dmf_satiri === s.kimlik).length }
+    return s
+  }
+  return kartBolumleri(dosyalar).map((b) => ({
+    ...b,
+    tablolar: b.tablolar.map((t) => ({
+      ...t,
+      sutunlar: t.sutunlar.map((s) => ({ ...s, ...(SUTUN_LISTELERI[t.kimlik]?.[s.kimlik] ?? {}) })),
+      satirlar: t.satirlar.map((s) => satir(b.kimlik, t.kimlik, s))
+    }))
+  }))
+}
+
+// Kartın düzenlenen sekmelerinin ekrandaki görünümü.
+export interface KartGorunumu {
+  bolumler: KartBilgiBolumu[]
+}
+export const kartGorunumu = (dosyalar: Dosyalar): KartGorunumu => ({ bolumler: kartBilgiBolumleri(dosyalar) })
+
+// ---- İşlemler ----
+
+const BILGI_ISLEMLERI: readonly string[] = ['deger', 'bolumEkle', 'bolumAdi', 'bolumTasi', 'bolumSil', 'alanEkle', 'alanAdi', 'alanTasi', 'alanSil'] satisfies BilgiIslemi['tur'][]
+
+// dosyalar: kartın dosyaları (KART_DOSYALARI) → verisi. simdi: açıklamanın tarihi.
+export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: Date): KartIslemiSonucu {
+  switch (islem?.tur) {
+    case 'satirEkle':
+    case 'satirDeger':
+    case 'satirCogalt':
+    case 'satirTasi':
+    case 'satirSil':
+      return satirIslemi(dosyalar, islem)
+    case 'aciklama': {
+      const kutu = (Object.keys(DURUM_KUTULARI) as DurumKutusu[]).find((k) => DURUM_KUTULARI[k] === islem.alan)
+      if (kutu === undefined || typeof islem.metin !== 'string') return { hata: 'GECERSIZ_DEGER' }
+      try {
+        return { degisen: { genel: durumAciklamasiniDegistir(dosyalar.genel, kutu, islem.metin.trimEnd(), simdi) } }
+      } catch {
+        return { hata: 'ALAN_YOK' }
+      }
+    }
+    default: {
+      if (!BILGI_ISLEMLERI.includes(islem?.tur)) return { hata: 'BILINMEYEN_ISLEM' }
+      const s = bilgiIslemiUygula(dosyalar, islem)
+      return 'hata' in s ? s : { degisen: { [s.dosya]: s.veri }, ...(s.eklenen === undefined ? {} : { eklenen: s.eklenen }) }
+    }
+  }
+}

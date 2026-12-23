@@ -91,7 +91,7 @@ export function bilgiDegeriGecerli(alan: Pick<ProjeBilgiAlani, 'tur' | 'zorunlu'
 
 const adOku = (ad: unknown): string => (typeof ad === 'string' ? ad.trim() : '')
 
-function yeniKimlik(kullanilan: readonly string[]): string {
+export function yeniKimlik(kullanilan: readonly string[]): string {
   for (;;) {
     const k = randomBytes(4).toString('hex')
     if (!kullanilan.includes(k)) return k
@@ -99,7 +99,7 @@ function yeniKimlik(kullanilan: readonly string[]): string {
 }
 
 // Kimliği listede bir yer yukarı ya da aşağı taşır; taşınamıyorsa (ilk ya da son) null.
-function tasi(liste: readonly string[], kimlik: string, yon: TasimaYonu): string[] | null {
+export function tasi(liste: readonly string[], kimlik: string, yon: TasimaYonu): string[] | null {
   const i = liste.indexOf(kimlik)
   const j = yon === 'yukari' ? i - 1 : i + 1
   if (i < 0 || j < 0 || j >= liste.length) return null
