@@ -384,3 +384,59 @@ describe('yeni proje (F2-28)', () => {
     expect(dugme().disabled).toBe(false)
   })
 })
+
+// F2-32a: jsdom yerleşim hesaplamaz; tablonun ve çubukların genişliği taklit edilir (gerçek ölçüm Electron'da yapıldı).
+describe('dar pencerede ilerleme çubukları (F2-32a)', () => {
+  let cubuk: (tur: string) => number
+  let gozlemci: (g: number) => void
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1000)
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.getAttribute('role') === 'progressbar' ? cubuk(this.getAttribute('aria-label')!) : 0
+    })
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(f: (x: { contentRect: { width: number } }[]) => void) {
+        gozlemci = (g) => act(() => f([{ contentRect: { width: g } }]))
+      }
+      observe(): void {}
+      disconnect(): void {}
+    })
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+  const tablo = (): HTMLElement => screen.getByRole('grid', { name: 'Projeler' })
+  const cubuklar = (): number => within(tablo()).queryAllByRole('progressbar').length
+
+  it('Bitti: iki çubuk da en az 40 px ise görünüyor; biri 40 px\'ten darsa bütün satırlarda ikisi birlikte gizli, yüzde ve sayı kalıyor; genişleyince geri geliyor', async () => {
+    cubuk = () => 40
+    await ac()
+    const satirSayisi = within(tablo()).getAllByRole('row').length - 1
+    const yazilar = (): string[] => within(tablo()).getAllByRole('row').slice(1).map((r) => [...r.children].map((h) => h.textContent).join('|'))
+    const genisYazilar = yazilar()
+    const genisSayi = cubuklar()
+    expect(genisSayi).toBeGreaterThan(satirSayisi) // iki sütunda da
+    cubuk = (tur) => (tur === 'PM ilerleme' ? 39 : 60) // yalnızca biri sığmıyor
+    gozlemci(951)
+    expect(cubuklar()).toBe(0)
+    expect(yazilar()).toEqual(genisYazilar) // yüzde ve sayı bütün satırlarda aynı
+    cubuk = () => 41
+    gozlemci(1111)
+    expect(cubuklar()).toBe(genisSayi)
+  })
+
+  it('Çubuklar gizliyken açılan yer Proje, Formülasyon ve Analitik sütunlarında; toplam genişlik iki halde de %100', async () => {
+    const genislikler = (): Record<string, number> => Object.fromEntries(within(tablo()).getAllByRole('columnheader').map((h) => [h.textContent, parseFloat(h.style.width)]))
+    const toplam = (g: Record<string, number>): number => Object.values(g).reduce((a, b) => a + b, 0)
+    cubuk = () => 50
+    await ac()
+    const genis = genislikler()
+    cubuk = () => 10
+    gozlemci(951)
+    const dar = genislikler()
+    expect([toplam(genis), toplam(dar)]).toEqual([100, 100])
+    for (const s of ['Proje', 'Formülasyon', 'Analitik']) expect(dar[s]).toBeGreaterThan(genis[s])
+    for (const s of ['Genel ilerleme', 'PM ilerleme']) expect(dar[s]).toBeLessThan(genis[s])
+  })
+})
