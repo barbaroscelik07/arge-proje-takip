@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 23.12.2026 10:05 (Baş tasarımcı, MIM-64 üzerine)
+
+- Proje kartında ekleme, silme ve menülerin çizilmemiş halleri kararlaştırıldı (MIM-64 1–13). Ayrıntı: TASARIM.md "Proje kartında ekleme, silme ve menüler". MIM-64'ün 13. maddeden sonrası Baş tasarımcıya eksik ulaştı; o kısım henüz cevaplanmadı.
+- Programın kullandığı alanlar silinemediği gibi yeniden adlandırılamaz. Sebep: Projeler tablosundaki sütun adıyla karttaki ad farklılaşır.
+- Kullanıcının kendi tablosu, sütunu ve dosya/bağlantı alanı Faz 7'ye bırakılmaz (Mimar'ın önerisi kabul edilmedi); Faz 4'ten önce yapılır. Sebep: Barbaros'un özellik listesinde var ve Proje Raporu bu tabloları yazacak.
+- Görev durumlarına "Beklemede" eklendi (Mimar'ın dört durumlu listesinde yoktu; Barbaros'un özellik listesinde var).
+
 ## 23.12.2026 09:46 (Kullanıcı programı ajanının karar önerisi, PR #84; Denetleme ekledi)
 
 - Özetin güncellik denetimi, program açıkken bakım bitince bir kez daha yapılır (F2-16f).

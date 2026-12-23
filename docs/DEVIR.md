@@ -242,3 +242,4 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - (henüz yok)
 - (Baş tasarımcı, 22.12.2026) MIM-60 cevaplandı (BT-032): Projeler tablosunda düzenleme; sorumlular iki sütun. F2-P11 başlayabilir.
 - (Baş tasarımcı, 23.12.2026) MIM-62 cevaplandı (BT-033): dar pencerede ilerleme çubukları gizlenir; düzeltme adımını Barbaros onayladı (BT-034).
+- (Baş tasarımcı, 23.12.2026) MIM-64'ün 1–13. maddeleri cevaplandı (BT-035). Mesajın 13. maddeden sonrası eksik geldi; Mimar kalanını yeni mesajla gönderecek. F2-35 – F2-38 beklemez.
