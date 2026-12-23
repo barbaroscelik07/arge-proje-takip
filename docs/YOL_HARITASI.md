@@ -131,7 +131,7 @@ F2-P4f, F2-P12 ile paralel yürür; F2-P12a'dan önce birleşmelidir.
 
 **Paket F2-P4h** · ARY · Basit · Ret 0 · Kalan proje kartı ekranlarının görsel parçaları: F2-11l
 
-- [ ] **F2-11l** · ARY · PR — · Etkin Madde, Tedarik, Görevler, Milestone, Dokümanlar ve Geçmiş A4 çizimleri bugünkü ortak bileşenlerle karşılaştırılır. Çizimde olup bileşenlerde olmayan ve programın ekranı kurmak için ihtiyaç duyacağı görsel parçalar eklenir (ör. dosya seçme alanı, dosya türü rozeti, "Dosya bulunamadı" ve geçmiş türü etiketleri, gün ya da grup başlıklı tablo, faz şeridi). Var olan parça yeniden yazılmaz; çizimde olmayan özellik eklenmez; veri ve hesap içermez. Kullanıcı programı ajanının paketleriyle paralel yürür. — *Bitti:* PR'da ekran–parça tablosu var (var / eklendi); eklenen her parçanın testi geçiyor; görünümler A4 çizimine uyuyor.
+- [~] **F2-11l** · ARY · PR — · Etkin Madde, Tedarik, Görevler, Milestone, Dokümanlar ve Geçmiş A4 çizimleri bugünkü ortak bileşenlerle karşılaştırılır. Çizimde olup bileşenlerde olmayan ve programın ekranı kurmak için ihtiyaç duyacağı görsel parçalar eklenir (ör. dosya seçme alanı, dosya türü rozeti, "Dosya bulunamadı" ve geçmiş türü etiketleri, gün ya da grup başlıklı tablo, faz şeridi). Var olan parça yeniden yazılmaz; çizimde olmayan özellik eklenmez; veri ve hesap içermez. Kullanıcı programı ajanının paketleriyle paralel yürür. — *Bitti:* PR'da ekran–parça tablosu var (var / eklendi); eklenen her parçanın testi geçiyor; görünümler A4 çizimine uyuyor.
 
 **Paket F2-P5** · KP · Basit · Ret 0 · Şablon ve kişi listesi: F2-12, F2-13, F2-14
 
