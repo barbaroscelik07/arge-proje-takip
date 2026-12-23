@@ -208,7 +208,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Açık noktalar
 
-- (Mimar, 23.12.2026 → MIM-70) GitHub Actions hakkı bitmek üzere (12 $'ın 10,76 $'ı kullanıldı, 9 gün sonra sıfırlanıyor). F2-P12b (F2-34a, KP) öncelikli; F2-P12a'nın PR'ı F2-P12b birleşmeden açılmaz. Hak biterse Mimar Barbaros'a sorar (bütçe açmak ya da sıfırlanmayı beklemek).
+- (Mimar, 23.12.2026) GitHub Actions hakkı 10:47'de 12 $'ın 10,76 $'ıydı, 1 Ocak'ta sıfırlanıyor. F2-P12b birleşti; kullanıcı programı paketinin testi 9 dakikadan 2 dk 40 sn'ye indi (PR #86). Hak biterse Mimar Barbaros'a sorar.
+- (Mimar, 23.12.2026 → MIM-72) F2-P15 kapısı öne alındı: Dokümanlar ve Geçmiş sekmelerinin tasarımı F2-P14 beklenmeden Baş tasarımcıdan istendi. Görünüm TASARIM.md'ye yazılmadan F2-P15 yine verilmez.
 
 
 - (Mimar, 23.12.2026; KP-106 → BT-035, BT-036 → MIM-66, MIM-67) Proje kartının planı güncellendi (Barbaros onaylı 09:59). F2-P4f (ARY) ile F2-P12 (KP) paralel. F2-P12a ikisi de birleşince verilir; son birleşen paketi birleştiren Denetleme ajanı verir.
