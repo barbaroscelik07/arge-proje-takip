@@ -281,7 +281,7 @@ Tasarım ayrıntıları (BT-038, BT-039): TASARIM.md "Bilgiler tabloları, Etkin
 
 Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.12.2026 12:39).
 
-- [ ] **F2-43a** · KP · PR — · Geçmiş kaydının içeriği: Her geçmiş girişi, Geçmiş sekmesinin göstereceği bilgiyi taşır: tarih ve saat, sekme ve bölüm, alanın görünen adı, türü (değişti, eklendi, silindi, çakışma çözüldü), önceki ve yeni değer. Önce bugün hangilerinin tutulduğu kontrol edilir; yalnızca eksik olan eklenir, eksik yoksa yalnızca testleri yazılır (sonuç PR'da). Kişi ya da bilgisayar bilgisi yazılmaz (S5). — *Bitti:* Testte tablodaki her durum geçmişte beklenen bilgiyle tam bir kez duruyor; eski biçimdeki giriş hatasız okunuyor.
+- [~] **F2-43a** · KP · PR — · Geçmiş kaydının içeriği: Her geçmiş girişi, Geçmiş sekmesinin göstereceği bilgiyi taşır: tarih ve saat, sekme ve bölüm, alanın görünen adı, türü (değişti, eklendi, silindi, çakışma çözüldü), önceki ve yeni değer. Önce bugün hangilerinin tutulduğu kontrol edilir; yalnızca eksik olan eklenir, eksik yoksa yalnızca testleri yazılır (sonuç PR'da). Kişi ya da bilgisayar bilgisi yazılmaz (S5). — *Bitti:* Testte tablodaki her durum geçmişte beklenen bilgiyle tam bir kez duruyor; eski biçimdeki giriş hatasız okunuyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -293,7 +293,7 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
   | Alan sonradan yeniden adlandırıldı ya da silindi | Eski giriş, değişikliğin yapıldığı andaki adla görünür |
   | Eski biçimde yazılmış giriş | Okunur; eksik bilgi boş kalır, etiketsiz gösterilir |
 
-- [ ] **F2-42** · KP · PR — · Doküman verisi ve dosya işlemleri: Projenin doküman listesi ayrı bir bölümde tutulur (ad, saklama türü, dosya yolu, görev kimliği, eklenme tarihi, açıklama) ve listeler gibi birleşir (Kayıt kuralları 6. madde). İşlevler: projeye kopyala, ağdaki dosyaya bağla, dosya var mı kontrolü, varsayılan programla aç, bağlantıyı değiştir, listeden kaldır. — *Bitti:* Testte tablodaki her durum beklenen sonucu veriyor. Harfli sürücünün ağ adresine çevrilmesi Windows'ta denenmediyse PR'a "doğrulanmadı" yazılır.
+- [~] **F2-42** · KP · PR — · Doküman verisi ve dosya işlemleri: Projenin doküman listesi ayrı bir bölümde tutulur (ad, saklama türü, dosya yolu, görev kimliği, eklenme tarihi, açıklama) ve listeler gibi birleşir (Kayıt kuralları 6. madde). İşlevler: projeye kopyala, ağdaki dosyaya bağla, dosya var mı kontrolü, varsayılan programla aç, bağlantıyı değiştir, listeden kaldır. — *Bitti:* Testte tablodaki her durum beklenen sonucu veriyor. Harfli sürücünün ağ adresine çevrilmesi Windows'ta denenmediyse PR'a "doğrulanmadı" yazılır.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
