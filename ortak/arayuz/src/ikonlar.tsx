@@ -70,15 +70,6 @@ export function AsagiOkIkonu() {
   )
 }
 
-export function CogaltIkonu() {
-  return (
-    <Cizim boy={16}>
-      <rect x="9" y="9" width="11" height="11" rx="2" />
-      <path d="M5 15H4V5a1 1 0 0 1 1-1h10v1" />
-    </Cizim>
-  )
-}
-
 export function TutamacIkonu() {
   return (
     <Cizim kalinlik={3} boy={16}>

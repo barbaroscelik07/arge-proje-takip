@@ -1,5 +1,6 @@
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import { AsagiOkIkonu, CogaltIkonu, TutamacIkonu, YukariOkIkonu } from './ikonlar'
+import { AsagiOkIkonu, TutamacIkonu, YukariOkIkonu } from './ikonlar'
+import { IslemMenusu, KUCUK_DUGME, type SatirIslemi } from './IslemMenusu'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
 export interface TabloSirasi {
@@ -33,6 +34,16 @@ export interface HucreSecimi {
   sutunlar: string[]
 }
 
+// Satırın sağındaki "⋯" menüsü (F2-11h).
+export interface SatirMenusu {
+  // Görünecek seçenekler, sırasıyla; hepsi için SATIR_ISLEMLERI.
+  islemler: readonly SatirIslemi[]
+  // Seçim yalnızca bildirilir. "sil" de silmez: program önce OnayPenceresi ile sorar.
+  onSec: (satir: string, islem: SatirIslemi) => void
+  // O satırda yapılamayan işlemler; soluk görünür. İlk satırda "Yukarı taşı", son satırda "Aşağı taşı" zaten soluktur.
+  kapali?: (satir: string) => readonly SatirIslemi[]
+}
+
 export interface TabloOzellikleri<S> {
   ad: string
   sutunlar: readonly TabloSutunu<S>[]
@@ -45,9 +56,11 @@ export interface TabloOzellikleri<S> {
   seciliSatirlar?: readonly string[]
   onSatirSec?: (satirlar: string[]) => void
   onHucreSec?: (secim: HucreSecimi) => void
-  // İsteğe bağlı iki davranış (BT-021): verilmezse düğmesi ve tutamacı hiç görünmez.
-  onCogalt?: (satir: string) => void
+  // İsteğe bağlı iki davranış (BT-021, BT-035): verilmezse menüsü ve tutamacı hiç görünmez.
+  satirMenusu?: SatirMenusu
   onTasi?: (satir: string, yeniSira: number) => void
+  // Yeni eklenen satır: satır tabloya gelince düzenlenebilen ilk hücresi bir kez düzenlemeye açılır (F2-11h).
+  duzenlenecekSatir?: string
   // İsteğe bağlı satır altı ayrıntısı (F2-11c, Görevler tablosu): verilirse satıra tıklanınca altında bu içerik açılır.
   ayrinti?: (satir: S) => ReactNode
   // Proje kartındaki daha alçak satırlar.
@@ -61,19 +74,6 @@ interface Yer {
 }
 
 const DAR_HUCRE = 40
-const KUCUK_DUGME: CSSProperties = {
-  width: 26,
-  height: 26,
-  padding: 0,
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  border: 'none',
-  borderRadius: 6,
-  background: 'transparent',
-  color: RENKLER.yaziIkincil,
-  cursor: 'pointer'
-}
 
 // İki sıra arasındaki (ikisi de dahil) öğeler; yön önemli değildir.
 function arasi<T>(dizi: readonly T[], a: number, b: number): T[] {
@@ -91,7 +91,7 @@ function hucreOgesinde(olay: { target: EventTarget }): boolean {
 // verilen tabloda tıklama (ya da salt okunur hücrede Enter) satırın ayrıntısını açıp kapatır, Esc kapatır; aynı anda
 // tek ayrıntı açıktır (BT-024).
 export function Tablo<S>(o: TabloOzellikleri<S>) {
-  const { sutunlar, satirlar, satirKimligi, seciliSatirlar = [], onCogalt, onTasi } = o
+  const { sutunlar, satirlar, satirKimligi, seciliSatirlar = [], satirMenusu, onTasi } = o
   const kimlikler = satirlar.map(satirKimligi)
   const sutunKimlikleri = sutunlar.map((s) => s.kimlik)
 
@@ -175,6 +175,20 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
     bitti.current = false
     setDuzenlenen({ ...y, ilkMetin })
   }
+
+  const acilan = useRef<string | undefined>(undefined)
+  const acilacakVar = o.duzenlenecekSatir !== undefined && kimlikler.includes(o.duzenlenecekSatir)
+  useLayoutEffect(() => {
+    const satir = o.duzenlenecekSatir
+    if (satir === undefined) acilan.current = undefined
+    if (satir === undefined || !acilacakVar || acilan.current === satir) return
+    acilan.current = satir
+    const sutun = sutunKimlikleri.find(duzenlenir)
+    if (sutun === undefined) return
+    sec({ satir, sutun })
+    odakIste.current = false // odak hücrede değil, açılan kutuda olacak
+    duzenlemeyiAc({ satir, sutun })
+  }, [o.duzenlenecekSatir, acilacakVar])
 
   // Düzenleme klavyeyle ya da listeden seçerek bittiyse odak hücreye döner; başka yere tıklanarak bittiyse dönmez.
   const duzenlemeyiKapat = (y: Yer) => {
@@ -310,7 +324,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                 </th>
               )
             })}
-            {onCogalt && <th aria-label="Satır işlemleri" style={{ ...baslikStili, width: DAR_HUCRE, padding: 0 }} />}
+            {satirMenusu && <th aria-label="Satır işlemleri" style={{ ...baslikStili, width: DAR_HUCRE, padding: 0 }} />}
           </tr>
         </thead>
         <tbody ref={govde}>
@@ -433,18 +447,25 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                       </Hucre>
                     )
                   })}
-                  {onCogalt && (
-                    <td style={{ ...hucreStili, padding: 0, textAlign: 'center' }}>
-                      <button
-                        type="button"
-                        tabIndex={etkinSatir ? 0 : -1}
-                        aria-label="Satırı çoğalt"
-                        title="Satırı çoğalt"
-                        onClick={() => onCogalt(kimlik)}
-                        style={KUCUK_DUGME}
-                      >
-                        <CogaltIkonu />
-                      </button>
+                  {satirMenusu && (
+                    <td
+                      style={{ ...hucreStili, padding: 0, textAlign: 'center' }}
+                      onKeyDown={(olay) => {
+                        if (olay.key === 'Escape' && acikAyrinti !== null) ayrintiyiDegistir(null)
+                      }}
+                    >
+                      <IslemMenusu
+                        kucuk
+                        sekmeDisi={!etkinSatir}
+                        ad={`${r + 1}. satır: işlemler`}
+                        islemler={satirMenusu.islemler}
+                        kapali={[
+                          ...(r === 0 ? (['yukariTasi'] as const) : []),
+                          ...(sonSatir ? (['asagiTasi'] as const) : []),
+                          ...(satirMenusu.kapali?.(kimlik) ?? [])
+                        ]}
+                        onSec={(islem) => satirMenusu.onSec(kimlik, islem)}
+                      />
                     </td>
                   )}
                 </tr>
@@ -464,7 +485,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                     }}
                   >
                     <td
-                      colSpan={sutunlar.length + (onTasi ? 1 : 0) + (onCogalt ? 1 : 0)}
+                      colSpan={sutunlar.length + (onTasi ? 1 : 0) + (satirMenusu ? 1 : 0)}
                       style={{
                         padding: '4px 16px 16px',
                         background: RENKLER.ayrintiZemini,
