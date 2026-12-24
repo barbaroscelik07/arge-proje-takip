@@ -401,3 +401,4 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 - (Baş tasarımcı, 24.12.2026) KP-124 cevaplandı (BT-042): Milestone tanımı ve yarım kalan proje. F2-P17 PR'ı açılabilir.
 - (Baş tasarımcı, 24.12.2026) MIM-83 cevaplandı (BT-043): iki yerden düzenlenen bilgiler, Tedarik'te Kategori ilk sütun. Mimar F2-P19'u adımlara bölebilir.
 - (Baş tasarımcı, 24.12.2026) MIM-86 uygulandı: TASARIM.md'de çalışan adı ve sunucu adı kalmadı.
+- (Baş tasarımcı, 24.12.2026) RAP-3 okundu, cevap bekliyor: Excel'den aktarma ekranları çizildi (tasarım sayfası, en alt satır) ve Barbaros'un onayına sunuldu. Cevap onaydan sonra RAP kutusuna yazılacak. Sonra sıra üç raporun tasarımında (Faz 4 kapısı; Milestone aynen kalır, Barbaros 24.12.2026).
