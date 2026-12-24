@@ -25,3 +25,7 @@ export { etkinMaddeOku, lotlariOku, lotlariBirlestir, lotVeGelisOku, formulasyon
 export type { LotSonucu } from './aktarim/durumAlanlari.js'
 export { gorevleriOku, gorevDurumu, sorumlulariAyir, yuzdeleriOku } from './aktarim/gorev.js'
 export type { GorevSonucu } from './aktarim/gorev.js'
+export { milestoneRaporu, milestoneRaporuHucreleri } from './milestone/rapor.js'
+export type { MilestoneRaporuGirdisi } from './milestone/rapor.js'
+export { xlsxHucreYaz } from './milestone/hucreYazma.js'
+export type { HucreYazimi, HucreYazimlari } from './milestone/hucreYazma.js'
