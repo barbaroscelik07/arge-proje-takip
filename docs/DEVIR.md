@@ -309,6 +309,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+PR #110 (F3-P3a, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, fc92751; Denetleme, 24.12.2026 19:05). F3-13a `[x]`. Var olan projeye eklerken görevin dolu sorumlusu, süresi ve planlanan tarihleri her durumda sorulur; sorumlu, kişinin rolüne bakılmadan tek alan olarak karşılaştırılır. Yeni paket verilmedi (paket "birleşince yeni paket verme" kuralıyla bitti). Devir notu ve doğrulanmayan: yok.
+
 PR #108 (F2-P21, KP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 19:03). Hatalı adımlar: F2-65 ve F2-66 (0.1.2'de oluşmuş, adı boş referans ürün ve üretici yeniden bağlanamıyor; adı boş bağlı üründe kalem düğmesi pencereyi açmıyor). F2-64, F2-64a, F2-66a uygun. Düzeltme DEN-157 ile KP'de. F2-67 (sürüm 0.1.3) ve F3-P5, F2-P21 birleşmeden başlamaz.
 
 PR #109 (F3-P3, RAP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 65747a7; Denetleme, 24.12.2026 18:57). F3-10, F3-11, F3-12, F3-13 `[x]`. Yeni paket verilmedi: F3-P5 (KP) için F2-P21 (PR #108) de birleşmeli; F3-P5'i PR #108'i birleştiren Denetleme sohbeti, Kullanıcı programı ajanının yeni sohbetine verir (KARARLAR.md 24.12.2026 18:26).
