@@ -154,3 +154,12 @@ export function YuklemeIkonu() {
     </Cizim>
   )
 }
+
+// Satırı çıkarma düğmesi (Tablo ekle penceresi, F3-25).
+export function CarpiIkonu() {
+  return (
+    <Cizim kalinlik={2} boy={16}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </Cizim>
+  )
+}

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { useAcilirYer } from './acilirYer'
 import { ACILIR_STILI, SECENEK_STILI } from './girisler'
 import { UcNoktaIkonu } from './ikonlar'
@@ -15,14 +15,19 @@ const ISLEM_ADLARI = {
   baglantiyiDegistir: 'Bağlantıyı değiştir',
   listedenKaldir: 'Listeden kaldır',
   // Proje satırının ve kartının menüsü (F3-16a).
-  copeTasi: 'Çöp kutusuna taşı'
+  copeTasi: 'Çöp kutusuna taşı',
+  // Bölümün "+" menüsü (F3-25).
+  alanEkle: 'Alan ekle',
+  tabloEkle: 'Tablo ekle'
 } as const
 
 export type MenuIslemi = keyof typeof ISLEM_ADLARI
 // Bölüm ve alan menüsündeki işlemler.
 export type Islem = 'yenidenAdlandir' | 'yukariTasi' | 'asagiTasi' | 'sil'
+// Bölümün "+" menüsündeki işlemler.
+export type EklemeIslemi = 'alanEkle' | 'tabloEkle'
 // Tablo satırının menüsündeki işlemler.
-export type SatirIslemi = Exclude<MenuIslemi, 'yenidenAdlandir'>
+export type SatirIslemi = Exclude<MenuIslemi, 'yenidenAdlandir' | EklemeIslemi>
 
 const ISLEMLER: readonly Islem[] = ['yenidenAdlandir', 'yukariTasi', 'asagiTasi', 'sil']
 export const SATIR_ISLEMLERI: readonly SatirIslemi[] = ['cogalt', 'yukariTasi', 'asagiTasi', 'sil']
@@ -75,6 +80,10 @@ export interface IslemMenusuOzellikleri<I extends MenuIslemi> {
   hiza?: 'sol' | 'sag'
   // Düğme Tab sırasında değil (ör. tabloda yalnızca üzerinde durulan satırın düğmesi sıradadır).
   sekmeDisi?: boolean
+  // Düğmenin simgesi; verilmezse "⋯".
+  ikon?: ReactNode
+  // Menü açıkken düğme vurgulanır (F3-25).
+  acikVurgusu?: boolean
 }
 
 // "⋯" menüsü (BT-024). Bölüm başlığında, alanda ve tablo satırında kullanılabilir. Klavye: Enter, Boşluk ya da aşağı ok
@@ -136,9 +145,9 @@ export function IslemMenusu<I extends MenuIslemi = Islem>(o: IslemMenusuOzellikl
         aria-haspopup="menu"
         aria-expanded={acik}
         onClick={() => (acik ? kapat() : setSira(0))}
-        style={kucuk ? KUCUK_DUGME : IKON_DUGMESI}
+        style={{ ...(kucuk ? KUCUK_DUGME : IKON_DUGMESI), ...(o.acikVurgusu && acik ? { border: `1px solid ${RENKLER.camgobegi}`, background: RENKLER.vurguZemini } : {}) }}
       >
-        <UcNoktaIkonu />
+        {o.ikon ?? <UcNoktaIkonu />}
       </button>
       {acik && (
         <div role="menu" aria-label={ad} style={{ ...ACILIR_STILI, ...yer }}>
