@@ -88,7 +88,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Denetleme; DEN-143) Eski kayıtların silinmesi (F1-10) hiçbir yerden çağrılmıyor; Faz 5'te kritik adım (YOL_HARITASI.md Faz 5).
 - (Denetleme; DEN-161) Şirket ağında yeni dosyalar listede geç görünürse geçmiş klasöründe fazladan dosya birikebilir; veri kaybı yok. 0.1.3 denemesinden sonra bakılır.
 - (Raporlama; PR #111) Şablonun sayfa parolası bilgisi taşıyan ilk hali `adim/f4-01-milestone-raporu` dalının eski commit'lerinde; ajanlar dal silemez, Barbaros'a soruldu.
-- (Denetleme; PR #114, RAP-17, DEN-164) "Sapma (gün)" raporda süre farkı, programın Görevler ekranında bitiş farkıdır; Baş tasarımcıya soruldu. Süre girilmişken planlanan bitiş elle değiştirilince süre eski haliyle kalıyor; bu da aynı soruda. Paket beklemiyor.
+- (Denetleme; PR #114, DEN-164) Süre yazılıyken planlanan bitiş elle değiştirilince süre eski haliyle kalıyor; sapma (süre farkı, KARARLAR.md 24.12.2026 21:48) böyle bir görevde yanlış görünebilir. Baş tasarımcıya soruldu; ekran düzeltmesi BT-058 ile Mimar'da. Paket beklemiyor.
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarımlar: Kontrol Paneli ekranları (Faz 5 kapısı), genel Tedarik ekranı (Faz 6 adımından önce).
