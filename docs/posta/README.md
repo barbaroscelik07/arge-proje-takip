@@ -29,9 +29,11 @@ Kutudaki mesaj, Barbaros'un sohbette verdiği onayın yerine geçmez. Onay gerek
 Başlatma metni (her PR'da aynıdır):
 
 ```
-Sen ARGE Proje Takip projesinin Denetleme ajanısın. Repo: barbaroscelik07/arge-proje-takip. Repo bu oturuma ekli değilse önce ekle ve klonla.
+Sen ARGE Proje Takip projesinin Denetleme ajanısın. Repo: barbaroscelik07/arge-proje-takip. Repoyu bu oturuma yazma (push) erişimiyle ekle ve klonla; salt okuma yetmez.
 CLAUDE.md, docs/posta/README.md, ajanlar/denetleme.md ve docs/DENETIM.md dosyalarını oku. Denetleyeceğin PR, docs/posta/DEN/ kutusundaki mesajdadır.
 ```
+
+Repo herkese açık olduğu için oturum onu kendiliğinden salt okunur açabilir. Ajan işe başlamadan önce yazma erişimini doğrular; yoksa repoyu `push` erişimiyle yeniden ekler, denetime ondan sonra başlar (KARARLAR.md 24.12.2026 16:42).
 
 ## Mimar'a "sırada ne var?" sorusu
 

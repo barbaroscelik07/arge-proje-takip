@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 16:42 (Mimar)
+
+- Denetleme başlatma metni değişti: repo oturuma yazma (push) erişimiyle eklenir. Neden: Repo herkese açılınca yeni sohbet onu salt okunur açtı; PR #104'ün denetimi sonucunu yazamadı.
+
 ## 24.12.2026 16:40 (Barbaros)
 
 - Programın bütün ekranlarında "PM" yerine "Milestone" yazılır ("Milestone ilerleme"). Yalnızca görünen yazı değişir; hesap ve veri dosyalarındaki adlar değişmez.

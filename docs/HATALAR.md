@@ -48,6 +48,7 @@ Amaç (Barbaros, 24.12.2026): Projede yaptığımız hataları tek yerde toplama
 | No | Tarih | Ne oldu | Neden | Bedeli | Alınan önlem |
 | --- | --- | --- | --- | --- | --- |
 | H17 | 14.12 | Ajanların etiket ve Release oluşturamadığı iş sırasında anlaşıldı | Araç yetkileri baştan denenmemişti | Sürüm akışı yeniden kuruldu | Etiket ve Release'i iş akışı oluşturur |
+| H23 | 24.12 | Denetleme sohbeti PR #104'ü inceledi ama sonucu yazamadı | Repo herkese açılınca oturum salt okunur açıldı; başlatma metni yazma erişimi istemiyordu | Bir denetim yarıda kaldı | Başlatma metni push erişimi ister |
 | H18 | 20–23.12 | GitHub test kotası ay bitmeden dolmak üzereydi | Her gönderimde bütün testler çalışıyordu; sürenin çoğu üç ağır taramadaydı | Kota sıkıntısı, uzun bekleme | Yalnızca değişen klasör test edilir; ağır taramalar ayrıldı; dal bitince bir kez gönderilir |
 | H19 | 23.12 | Kota konusunda herkese açık depo seçeneği ve sakıncaları Barbaros'a geç söylendi | Mimar seçeneklerin tamamını araştırmadan sundu | Güven kaybı | Maliyet sorununda bütün seçenekler sakıncalarıyla baştan sunulur |
 | H20 | 23.12 | Depo açılınca çalışan adları da herkese açık oldu; zip'i tanınmayan biri indirdi | Mimar'ın taraması yalnızca ağ yolu, parola ve Excel'e bakmıştı | Dört çalışanın adı ve görevi sızdı, geri alınamaz | Adlar güncel dosyalardan çıkarılıyor (F2-55); açık depoda kişi adı bulunamaz |

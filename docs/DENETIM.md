@@ -79,7 +79,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 
 - **E1** Planlanan bitiş = başlangıç + süre − 1 gün.
 - **E2** Proje ilerlemesi = tamamlanan görev / uygulanabilir görev. "Uygulanamaz" görevler hesaba girmez.
-- **E3** PM ilerlemesi = tamamlanan Milestone / uygulanabilir Milestone. Bağlı görevlerin hepsi "Uygulanamaz" ise adım "U.Y." olur ve hesaba girmez.
+- **E3** Milestone ilerlemesi = tamamlanan Milestone / uygulanabilir Milestone. Bağlı görevlerin hepsi "Uygulanamaz" ise adım "U.Y." olur ve hesaba girmez.
 - **E4** Milestone ✔, bağlı uygulanabilir görevlerin hepsi tamamlanınca konur; gösterilen tarih en geç gerçekleşen bitiştir.
 - **E5** Görev–Milestone bağlantıları merkezi dosyadan okunur; 16 adım ve 5 faz sabittir.
 - **E6** Hesaplar yalnızca `ortak/veri/` katmanında yapılır; başka klasörde aynı hesabın ikinci bir kopyası yoktur.
@@ -117,7 +117,7 @@ Faz 0 test programı sade arayüzle yapılır (Barbaros ve Baş tasarımcı kara
 - **H4** PDF, Electron'un printToPDF özelliğiyle üretilir.
 - **H5** Raporlar internet ya da yapay zekâ kullanmaz; Durum Raporu metni hazır cümle kalıplarından oluşur.
 - **H6** Kaynak Excel dosyalarına yazılmaz.
-- **H7** Raporların içeriği ve görünümü TASARIM.md "Raporlar" bölümüyle aynıdır (Barbaros onaylı, 24.12.2026). Raporlarda "PM" yazmaz, "Milestone" yazar.
+- **H7** Raporların içeriği ve görünümü TASARIM.md "Raporlar" bölümüyle aynıdır (Barbaros onaylı, 24.12.2026). Raporlarda ve ekranlarda "PM" yazmaz, "Milestone" yazar (ekranlar F2-64a ile).
 - **H8** Var olan bir dosyanın üzerine yazılmaz; dosya adı kuralı "Raporlar › Ortak kurallar" 4. maddedir.
 - **H9** Excel aktarımında programda yeri olmayan dolu hücre "Excel'den aktarılan notlar"a yazılır, sessizce atlanmaz.
 
