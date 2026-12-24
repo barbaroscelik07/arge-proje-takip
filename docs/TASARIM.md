@@ -565,6 +565,15 @@ Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. 
 9. Boş bilgi "—" yazılır. Geciken tarih kırmızı (#B42318). Sarı kullanılmaz.
 10. Hücrelere formül değil, raporun alındığı andaki değer yazılır. Tarih gerçek tarih (GG.AA.YYYY), sayı gerçek sayıdır.
 
+11. **Ekran ayrıntıları (24.12.2026 19:05, ARY-26):**
+    - **Raporlar ekranı:** Yan yana üç beyaz kart (dar pencerede alt alta): ad ve gri biçim etiketi, cümle, "Rapor al". Proje Raporu · Excel: "Projenin bütün bilgileri, görevleri ve siparişleri; üç sayfa." Milestone Raporu · Excel: "5 faz ve 16 adım, şirketin MILESTONE şablonunda." Durum Raporu · PDF: "Projelerin genel özeti ve her proje için bir sayfa."
+    - **Proje listesi:** "Proje ara" kutusu ve kaydırılan, onay kutulu liste; hiçbiri seçili gelmez. Başlıkta sayı: "Seçili projeler (3)". Arşivdekiler sonda, gri "Arşiv" etiketiyle. Arama seçimi bozmaz. "Aramaya uyan proje yok." / "Programda proje yok." Seçim yokken "Raporu al" soluktur.
+    - **Seçili projelerin adları:** En çok 3 ad, sonra "ve 12 proje daha"; liste açıkken "Listeden seçin."
+    - **Çok dosyada** Kayıt yeri altında: "3 dosya, her proje için ayrı: Proje Raporu - <proje adı> - 2026-12-24.xlsx".
+    - **Hazırlanırken:** Pencere kapanır, "Rapor hazırlanıyor…" ya da "Raporlar hazırlanıyor… 2 / 5" yazar. Durdurma yoktur, kullanıcı çalışmaya devam eder; bitene kadar "Rapor al" düğmeleri soluktur. Program bu sırada kapatılırsa yarım dosya bırakılmaz.
+    - **Sonuç satırı:** Açık olan ekranın en üstünde durur; kullanıcı ekran değiştirirse onunla gelir. "×" ile ya da yeni rapor alınınca kalkar, kendiliğinden kaybolmaz.
+    - **Alınamayan rapor:** Aynı beyaz satır, sarı ve kırmızı yok. Tek rapor: "Rapor alınamadı. Ürün A: <neden>". Bir kısmı: "3 rapor hazır, 1 rapor alınamadı.", altında ad ve neden satırları, "Klasörü aç" (yalnızca biri hazırsa "Dosyayı aç" da). Hiçbiri: "Raporlar alınamadı." ve adlar, düğme yok. En çok 5 ad yazılır, sonra "ve 4 proje daha". "Yeniden dene" yoktur.
+
 ### Proje Raporu (Excel)
 
 - **Görünüm:** Yazı tipi Arial 10 (IBM Plex Sans şirket bilgisayarlarında bulunmayabilir). Üstte grafit bant: logo, proje adı, sayfa adı ve rapor tarihi; altında ince camgöbeği çizgi. Bölüm başlığı #1F2933, tablo başlığı #334155, etiket hücresi #E8F6F9, çizgiler #D3DBE5. Excel kılavuz çizgileri kapalı, başlıklar dondurulmuş.
