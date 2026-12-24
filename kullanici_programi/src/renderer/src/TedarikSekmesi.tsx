@@ -5,7 +5,7 @@ import { AdPenceresi } from './AdPenceresi'
 import { KartTablosu, useYeniSatir, type KartIslemiYap } from './KartTablosu'
 import { adliSecenekler, siparisSutunu } from './siparisSutunlari'
 
-// F2-38: Tedarik sekmesi (A4): etkin madde dışındaki siparişler. Satır Bilgiler tablolarındaki gibi eklenir (KartTablosu).
+// F2-38, F2-56: Tedarik sekmesi (A4): etkin madde dışındaki siparişler; Kategori ilk sütundur. Satır Bilgiler tablolarındaki gibi eklenir (KartTablosu).
 type Veri = KartGorunumu['tedarik']
 type Satir = Veri['satirlar'][number]
 
@@ -38,8 +38,8 @@ export function TedarikSekmesi({ veri, degistir }: { veri: Veri; degistir?: Kart
   const acik = degistir !== undefined
   const yap: KartIslemiYap = async (islem) => degistir?.(islem)
   const urunler = adliSecenekler(veri.urunler)
-  const sutunlar = veri.sutunlar.map((s, i): TabloSutunu<Satir> => {
-    const sutun = siparisSutunu<Satir>(s, i === 0, veri)
+  const sutunlar = veri.sutunlar.map((s): TabloSutunu<Satir> => {
+    const sutun = siparisSutunu<Satir>(s, s.kimlik === 'malzeme', veri)
     if (s.kimlik !== 'malzeme') return sutun
     // Kategori "Referans ürün" ise malzeme, Referans Ürün bölümünden seçilir; bağlı satırda ad bölümden gelir.
     // Bağsız satırda kutu boş açılır: seçim yapılmazsa yazılı ad durur, aynı adlı ürün de seçilebilir.
@@ -85,6 +85,7 @@ export function TedarikSekmesi({ veri, degistir }: { veri: Veri; degistir?: Kart
           yap={yap}
           duzenlemeAcik={acik}
           ozelIslem={ozelIslem}
+          ilkHucredenSonra="malzeme" // yeni satır kategori listesiyle açılır, seçilince malzemeye geçilir (F2-56)
           silMetni={(s) => `"${s.malzeme ?? s.lot ?? 'Bu sipariş'}" silinecek. Silinen bilgi geçmişte durur.`}
           bosYazi="Henüz sipariş yok."
         />
@@ -100,6 +101,7 @@ export function TedarikSekmesi({ veri, degistir }: { veri: Veri; degistir?: Kart
           onayAdi="Ekle"
           kapali={!acik}
           kullanilan={veri.kategoriler.map((k) => k.ad)}
+          kullanilanYazisi="Bu kategori zaten var. Satır ekleyip Kategori hücresinden seçin."
           onOnay={(ad) => {
             setPencere(null)
             void yap({ tur: 'kategoriEkle', ad })

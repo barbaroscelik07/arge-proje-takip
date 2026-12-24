@@ -12,13 +12,14 @@ interface AdPenceresiOzellikleri {
   ilk?: string
   kapali: boolean
   kullanilan?: readonly string[] // bu adlardan biri yeniden verilemez
+  kullanilanYazisi?: string // o durumda görünen uyarı
   onOnay: (ad: string) => void
   onVazgec: () => void
 }
 
 const adAnahtari = (ad: string): string => ad.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR')
 
-export function AdPenceresi({ baslik, etiket, onayAdi, ilk = '', kapali, kullanilan = [], onOnay, onVazgec }: AdPenceresiOzellikleri) {
+export function AdPenceresi({ baslik, etiket, onayAdi, ilk = '', kapali, kullanilan = [], kullanilanYazisi = 'Bu ad zaten var.', onOnay, onVazgec }: AdPenceresiOzellikleri) {
   const [ad, setAd] = useState(ilk)
   const kimlik = useId()
   const kullanildi = kullanilan.some((k) => adAnahtari(k) === adAnahtari(ad))
@@ -29,7 +30,7 @@ export function AdPenceresi({ baslik, etiket, onayAdi, ilk = '', kapali, kullani
           {etiket}
         </label>
         <input id={kimlik} data-odaklan type="text" aria-required aria-invalid={kullanildi} value={ad} onChange={(e) => setAd(e.target.value)} style={GIRIS_STILI} />
-        <GirisHatasi metin={kullanildi ? 'Bu ad zaten var.' : null} />
+        <GirisHatasi metin={kullanildi ? kullanilanYazisi : null} />
       </div>
     </OnayPenceresi>
   )

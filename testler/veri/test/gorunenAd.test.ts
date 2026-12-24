@@ -70,7 +70,7 @@ describe('görünen ad (F2-25a)', () => {
     const g = gorunenAlan('tedarik', ['satirlar', 'e0000001'], veriler(), once)
     expect(gorunenAd(g)).toBe('Tedarik · C18 kolon · Satır')
     expect(g.yazi(undefined)).toBe('(silindi)')
-    expect(g.yazi((once as { satirlar: Record<string, unknown> }).satirlar.e0000001)).toBe('Malzeme / madde: C18 kolon\nKategori: Kolon\nDurum: Sipariş edilecek')
+    expect(g.yazi((once as { satirlar: Record<string, unknown> }).satirlar.e0000001)).toBe('Kategori: Kolon\nMalzeme / madde: C18 kolon\nDurum: Sipariş edilecek')
   })
 
   it('Değer yazıları: tarih, ay, sayı, birim, kategori ve bağlar görünen halleriyle; sıra listesi adlarla', () => {

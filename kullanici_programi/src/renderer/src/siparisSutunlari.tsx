@@ -41,7 +41,8 @@ export const miktarYaz = (m: SiparisMiktari | null | undefined): string => (m ==
 const girise = (m: SiparisMiktari | null | undefined): SayiBirim => m ?? { sayi: null, birim: '' }
 const kayda = ({ sayi, birim }: SayiBirim): SiparisMiktari | null => (sayi === null ? null : { sayi, birim })
 
-export function siparisSutunu<S extends SiparisSatiri>(s: SiparisSutunu, ilk: boolean, l: Listeler): TabloSutunu<S> {
+// adi: satırın adı olan sütun.
+export function siparisSutunu<S extends SiparisSatiri>(s: SiparisSutunu, adi: boolean, l: Listeler): TabloSutunu<S> {
   const ortak = { kimlik: s.kimlik, baslik: s.ad }
   const deger = (satir: S): unknown => (satir as Record<string, unknown>)[s.kimlik]
   const yazi = (satir: S): string => metin(deger(satir))
@@ -78,8 +79,8 @@ export function siparisSutunu<S extends SiparisSatiri>(s: SiparisSutunu, ilk: bo
     default:
       return {
         ...ortak,
-        satirBasligi: ilk,
-        hucre: (x) => (yazi(x) === '' ? (s.kimlik === 'aciklama' ? '' : BOS) : ilk ? <span style={{ fontWeight: YAZI_KALINLIGI.orta }}>{yazi(x)}</span> : yazi(x)),
+        satirBasligi: adi,
+        hucre: (x) => (yazi(x) === '' ? (s.kimlik === 'aciklama' ? '' : BOS) : adi ? <span style={{ fontWeight: YAZI_KALINLIGI.orta }}>{yazi(x)}</span> : yazi(x)),
         duzenle: (x, g) => <MetinGirisi {...g} deger={yazi(x)} />
       }
   }

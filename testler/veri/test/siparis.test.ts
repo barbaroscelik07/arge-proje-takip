@@ -104,7 +104,7 @@ describe('etkin madde ve tedarik veri yapıları (F2-15)', () => {
     ])
     expect(t.satirlar[0]).toMatchObject({ siparis_miktari: { sayi: 20, birim: 'kg' }, gelen_miktar: null, siparis_tarihi: '2026-12-10', aciklama: 'Pilot için' })
     expect(t.satirlar[1].durum).toEqual({ metin: 'Tedarikçide stok yok', elle: true })
-    expect(TEDARIK_SUTUNLARI.map((s) => s.ad)).toEqual(['Malzeme / madde', 'Kategori', 'Sipariş miktarı', 'Gelen miktar', 'Sipariş tarihi', 'Tahmini geliş', 'Geliş tarihi', 'Lot', 'SKT', 'Durum', 'Açıklama'])
+    expect(TEDARIK_SUTUNLARI.map((s) => s.ad)).toEqual(['Kategori', 'Malzeme / madde', 'Sipariş miktarı', 'Gelen miktar', 'Sipariş tarihi', 'Tahmini geliş', 'Geliş tarihi', 'Lot', 'SKT', 'Durum', 'Açıklama'])
   })
 
   it('Toplam: birimler ayrı toplanıyor (dönüştürülmüyor), birim yazılışındaki harf ve boşluk farkı aynı birim; boş miktar atlanıyor', () => {

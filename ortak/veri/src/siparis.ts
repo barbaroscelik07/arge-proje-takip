@@ -139,11 +139,11 @@ export const VARSAYILAN_TEDARIK_KATEGORILERI: { kimlik: string; ad: string }[] =
   { kimlik: 'diger', ad: 'Diğer' }
 ]
 
-// Tedarik satırının sütunları (TASARIM: Malzeme / madde, Kategori, Sipariş miktarı, Gelen miktar, Sipariş tarihi,
+// Tedarik satırının sütunları (TASARIM: Kategori, Malzeme / madde, Sipariş miktarı, Gelen miktar, Sipariş tarihi,
 // Tahmini geliş, Geliş tarihi, Lot, SKT, Durum, Açıklama).
 export const TEDARIK_SUTUNLARI: SiparisSutunu[] = [
-  sutun('malzeme', 'Malzeme / madde'),
   sutun('kategori', 'Kategori', 'kategori'),
+  sutun('malzeme', 'Malzeme / madde'),
   sutun('siparis_miktari', 'Sipariş miktarı', 'miktar'),
   sutun('gelen_miktar', 'Gelen miktar', 'miktar'),
   sutun('siparis_tarihi', 'Sipariş tarihi', 'tarih'),
