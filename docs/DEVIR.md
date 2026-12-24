@@ -336,6 +336,8 @@ Yeni paket verildi: F3-P3 (RAP, DEN-154). F3-P5 için F3-P3 (RAP) ve F2-P21 (KP)
 
 ## Açık noktalar
 
+- (Mimar, 24.12.2026; KP-133) Milestone sekmesindeki "Product Management" yazısının "Milestone" olup olmayacağı Barbaros'a soruldu. Evet derse Arayüz ajanına adım yazılır (`MilestoneSeridi.tsx`).
+
 
 - (Denetleme, 24.12.2026; PR #107) `testler/arayuz/test/tema.test.ts` içindeki "paketin kaynağında internet adresi yok" denetimine yalnızca `DosyaAlani.tsx` için bir istisna eklendi; onaylı "http:// ya da https://" uyarısını geçiyor, sunucu adı gelen adresleri hâlâ yakalıyor. Mimar'ın bilmesi için; ek bir işlem gerekmiyor.
 
