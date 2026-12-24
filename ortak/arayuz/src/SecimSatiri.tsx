@@ -34,14 +34,13 @@ export function SecimSatiri({ ad, metin, children, eylemler = [] }: SecimSatiriO
   )
 }
 
-const EN_COK_AD = 10
-
-// Onay penceresindeki ad listesi (F3-16a): en çok 10 ad, sonra "ve 5 proje daha". nesne: sayılan şey, ör. "proje".
-export function AdListesi({ adlar, nesne }: { adlar: readonly string[]; nesne: string }) {
-  const kalan = adlar.length - EN_COK_AD
+// Onay penceresindeki ve rapor sonucundaki ad listesi (F3-16a): en çok enCok ad, sonra "ve 5 proje daha". nesne: sayılan
+// şey, ör. "proje".
+export function AdListesi({ adlar, nesne, enCok = 10 }: { adlar: readonly string[]; nesne: string; enCok?: number }) {
+  const kalan = adlar.length - enCok
   return (
     <ul style={{ margin: '8px 0', padding: '0 0 0 18px', overflowWrap: 'anywhere' }}>
-      {adlar.slice(0, EN_COK_AD).map((ad, i) => (
+      {adlar.slice(0, enCok).map((ad, i) => (
         <li key={i}>{ad}</li>
       ))}
       {kalan > 0 && (
