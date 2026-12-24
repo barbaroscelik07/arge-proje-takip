@@ -1,11 +1,11 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { DURUM_GORUNUSLERI } from './DurumEtiketi'
 import { kucuk } from './girisler'
 import { AcKapaIkonu } from './ikonlar'
 import { IKON_DUGMESI } from './IslemMenusu'
 import type { VarYokBelge } from './ParcaliGirisler'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
-import { MetinGirisi } from './YaziliGiris'
+import { YerindeBaslik } from './YerindeBaslik'
 
 // Etkin Madde sekmesinin kartları (F2-11l, A4). Kartların düğmeleri ve "⋯" menüsü (IslemMenusu) "eylemler" olarak verilir.
 
@@ -117,49 +117,6 @@ export function DaraltDugmesi({ ad, acik, onTikla }: { ad: string; acik: boolean
   )
 }
 
-// Başlık yazısı; onDegis verilirse tıklanınca yerinde düzenlenir.
-function BaslikMetni({ ad, deger, zorunlu, onDegis }: { ad: string; deger: string; zorunlu?: boolean; onDegis?: (deger: string) => void }) {
-  const [duzenleniyor, setDuzenleniyor] = useState(false)
-  const kap = useRef<HTMLSpanElement>(null)
-  const odakIste = useRef(false)
-  useLayoutEffect(() => {
-    if (duzenleniyor || !odakIste.current) return
-    odakIste.current = false
-    kap.current?.querySelector('button')?.focus()
-  }, [duzenleniyor])
-  const kapat = () => {
-    odakIste.current = kap.current?.contains(document.activeElement) ?? false // başka yere tıklanarak bittiyse odak dönmez
-    setDuzenleniyor(false)
-  }
-  if (!onDegis) return <>{deger || '—'}</>
-  return (
-    <span ref={kap} style={duzenleniyor ? { flex: '0 1 220px' } : undefined}>
-      {duzenleniyor ? (
-        <MetinGirisi
-          ad={ad}
-          deger={deger}
-          zorunlu={zorunlu}
-          onVazgec={kapat}
-          onBitir={(yeni) => {
-            kapat()
-            onDegis(yeni)
-          }}
-        />
-      ) : (
-        <button
-          type="button"
-          aria-label={`${ad}: ${deger || 'boş'}`}
-          title="Düzenlemek için tıklayın"
-          onClick={() => setDuzenleniyor(true)}
-          style={{ padding: 0, border: 'none', background: 'transparent', font: 'inherit', color: 'inherit', textAlign: 'left', overflowWrap: 'anywhere', cursor: 'text' }}
-        >
-          {deger || '—'}
-        </button>
-      )}
-    </span>
-  )
-}
-
 export interface MenseiKartiOzellikleri {
   uretici: string
   ulke: string
@@ -183,10 +140,10 @@ export function MenseiKarti(o: MenseiKartiOzellikleri) {
         <DaraltDugmesi ad={`${o.uretici} menşeini`} acik={o.acik} onTikla={o.onAcKapat} />
         <div style={{ flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 3 }}>
           <h3 style={{ margin: 0, width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 5, fontSize: 15, fontWeight: YAZI_KALINLIGI.yariKalin }}>
-            <BaslikMetni ad="Üretici" deger={o.uretici} zorunlu onDegis={o.onUretici} />
+            <YerindeBaslik ad="Üretici" deger={o.uretici} zorunlu onDegis={o.onUretici} />
             <span style={{ display: 'contents', fontWeight: YAZI_KALINLIGI.normal, color: RENKLER.yaziIkincil }}>
               <span>·</span>
-              <BaslikMetni ad="Ülke" deger={o.ulke} onDegis={o.onUlke} />
+              <YerindeBaslik ad="Ülke" deger={o.ulke} onDegis={o.onUlke} />
             </span>
           </h3>
           {o.etiketler}

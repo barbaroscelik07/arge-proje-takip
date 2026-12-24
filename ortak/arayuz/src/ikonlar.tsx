@@ -137,3 +137,12 @@ export function BekliyorIkonu() {
     </Cizim>
   )
 }
+
+export function KalemIkonu() {
+  return (
+    <Cizim boy={16}>
+      <path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z" />
+      <path d="M13.5 7l3.5 3.5" />
+    </Cizim>
+  )
+}
