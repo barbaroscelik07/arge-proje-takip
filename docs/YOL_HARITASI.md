@@ -107,7 +107,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 - [~] **F3-16c** · ARY · PR — · "Tanınmayan dosya" kutusunda açılamayan dosyanın yazısı (E 6). — *Bitti:* Bileşen testi var.
 - [~] **F3-16d** · ARY · PR — · Önizlemedeki proje listesinde "Okunamadı" (E 6). — *Bitti:* Bileşen testi var; sarı ve kırmızı yok.
 
-**Paket F3-P5** · KP · Kritik · Ret 0 · Aktarılan projenin yazılması: F3-17, F3-18
+**Paket F3-P5** · KP · Kritik · Ret 1 · Aktarılan projenin yazılması: F3-17, F3-18
 
 - [d] **F3-17** · KP · PR #115 · Aktarım modelinden yeni proje oluşturma (`ortak/veri`). — *Bitti:* Tablodaki her satırın testi var.
 - [d] **F3-18** · KP · PR #115 · Aktarım modelini var olan projeye ekleme; tek işlem olarak geçmişe yazılır. — *Bitti:* Tablodaki her satırın testi var.

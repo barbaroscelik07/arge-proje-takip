@@ -15,6 +15,10 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+PR #115 (F3-P5, KP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 22:47). F3-17 uygun. Hatalı adım F3-18: aktarım projeyi yeniden okurken kullanıcı aynı alanı değiştirirse değeri sessizce kayboluyor; üreticisi boş kart ikinci aktarımda yineleniyor. Düzeltme DEN-166 ile KP'de. F3-P6, F3-P5 birleşince verilir.
+
+Devir notu (Denetleme; F3-P6, KP): Dosyalar okunurken görevler ortak klasördeki en son şablonla eşlenmelidir; yeni proje de o şablonla yazılır, numaralar aynı görevleri göstermelidir.
+
 Sıradaki KP paketi F3-P5 (Kritik; DEN-160), yeni sohbette. ARY ve RAP'ın bekleyen paketi yok: F4-P2a (RAP), F3-P8c birleşince verilir.
 
 PR #114 (F4-P2, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 028418c; Denetleme, 24.12.2026 21:50). F4-03, F4-05, F4-06 `[x]`. Yeni paket verilmedi: F4-P2a F3-P8c'yi, F4-P5 (KP) Faz 3'ün bütün KP paketlerini bekliyor. F4-P1 – F4-P4 birleşti.
@@ -81,6 +85,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 
 ## Açık noktalar
 
+- (Denetleme; DEN-167) Önizlemede "Referans ürün" kategorisi seçilen malzeme, aynı dosya aynı projeye yeniden eklenince ikinci kez satır oluyor (`ortak/raporlar`, F3-13). Veri kaybı yok; Mimar'a yazıldı.
 - (Baş tasarımcı, 24.12.2026 21:56) Kontrol Paneli onaylandı ve TASARIM.md'ye yazıldı (BT-059). Bekleyen tasarım: genel Tedarik ekranı ve öteki Faz 6 ekranları (Faz 6 öncesi).
 
 - (Mimar, 24.12.2026 21:35) Barbaros'un 0.1.3 şirket denemesi bekleniyor. Bakılacaklar: bilgi bir yerde değişince her yerde hemen değişiyor mu, "Hangi değer kalsın?" sorusu tek kullanıcıda çıkıyor mu, kapanışta ikinci pencere görünüyor mu, kart ikinci açılışta hemen geliyor mu.
