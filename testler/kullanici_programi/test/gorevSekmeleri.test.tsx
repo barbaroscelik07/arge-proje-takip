@@ -191,7 +191,7 @@ describe('Milestone sekmesi (F2-41)', () => {
     return v
   }
 
-  it('Bitti: 5 faz ve 16 adım; adım durumları ve PM yüzdesi hesapla aynı; eşleştirilmemiş adım üstte yazıyor; kırmızı tarihin yanında sarı yok', () => {
+  it('Bitti: 5 faz ve 16 adım; adım durumları ve Milestone yüzdesi hesapla aynı; eşleştirilmemiş adım üstte yazıyor; kırmızı tarihin yanında sarı yok', () => {
     const v = milestone({ 15: { durum: 'Uygulanamaz' }, 17: { gerceklesen_bitis: '2026-12-01', durum: 'Tamamlandı' }, 8: { durum: 'Tamamlandı' }, 9: { durum: 'Tamamlandı', gerceklesen_bitis: '2026-09-05' }, 21: { planlanan_bitis: '2026-12-01' } }, ['24'])
     const h = milestoneHesabi(TANIM, v, '2026-12-23')
     expect(screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual(['Faz 1', 'Faz 2', 'Faz 3', 'Faz 4', 'Faz 5'])

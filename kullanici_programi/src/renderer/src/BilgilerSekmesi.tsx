@@ -4,9 +4,10 @@ import type { KartIslemi, KartTabloSatiri, FiltreSecenekleri, KartBilgiBolumu } 
 import { AciklamaKutusu } from './AciklamaKutusu'
 import { BilgiAlani } from './BilgiAlani'
 import { BilgiPencereleri, secenekDuzenlemeAdi, type AcikPencere } from './BilgiPencereleri'
-import { bilgiSutunlari, satirAdi, siparisDurumuMu } from './bilgiSutunlari'
+import { bilgiSutunlari, satirAdi } from './bilgiSutunlari'
 import { alanYeri, ortala, YER_OZELLIGI } from './gosterilecekYer'
 import { BOS_SECENEKLER } from './projeFiltresi'
+import { KAYNAK_SEKMELERI, KaynakTablosu } from './KaynakTablosu'
 import { KartTablosu, useYeniSatir, type KartIslemiYap, type YeniSatir } from './KartTablosu'
 
 // F2-34: Proje kartının Bilgiler sekmesi (A4): solda bölüm listesi, sağda bölüm kartları. Listeden seçilen bölüm ekranın
@@ -22,8 +23,6 @@ const NOT = { margin: 0, fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkin
 
 // Tabloların altındaki notlar (A4). Bölüm → not.
 const BOLUM_NOTLARI: Readonly<Record<string, string>> = {
-  referans: 'Tarih, miktar, lot ve SKT Tedarik sekmesinde girilir.',
-  dmf_cep: "Üreticinin DMF / CEP durumu Etkin Madde sekmesinde, o üreticinin menşei kartında da görünür.",
   grls: 'Henüz çalışılmayan alternatif üreticiler burada tutulur.',
   durum: 'Önceki açıklamalar tarihleriyle saklanır; raporda güncel açıklamalar yer alır.'
 }
@@ -40,26 +39,18 @@ interface BolumTablosuOzellikleri {
 // adli: tablonun adı üstünde yazar ve tablo çerçeve içindedir (A4: Formülasyon ve Üretim › Birim formül). Bölümde alan ya
 // da başka tablo yoksa tabloyu bölümün adı anlatır, ayrıca ad yazılmaz.
 function BolumTablosu({ bolum, t, adli, yeni, yap, duzenlemeAcik }: BolumTablosuOzellikleri) {
-  const basilanSiparis = useRef<string | null>(null)
-  const bagli = bolum === 'dmf_cep' ? 'üreticiye bağlı' : 'ürüne bağlı'
   const tablo = (
     <KartTablosu<KartTabloSatiri>
       ad={t.ad}
       yer={{ tur: 'bilgi', bolum, tablo: t.kimlik }}
       enAzGenislik={adli ? 520 : 640}
-      sutunlar={bilgiSutunlari(t, basilanSiparis)}
+      sutunlar={bilgiSutunlari(t)}
       satirlar={t.satirlar}
       bosSatir={(kimlik) => ({ kimlik })}
       yeni={yeni}
       yap={yap}
       duzenlemeAcik={duzenlemeAcik}
-      ozelIslem={(satir, _sutun, deger) => (siparisDurumuMu(deger) ? () => yap({ tur: 'referansDurumu', urun: satir, siparis: deger.siparis, durum: deger.durum }) : undefined)} // F2-57
-      silMetni={(s) => (
-        <>
-          "{satirAdi(t, s)}" silinecek. Silinen bilgi geçmişte durur.
-          {s.bagli ? ` Bu ${bagli} ${s.bagli} ${bolum === 'dmf_cep' ? 'menşei kartı' : 'sipariş'} var.` : ''}
-        </>
-      )}
+      silMetni={(s) => `"${satirAdi(t, s)}" silinecek. Silinen bilgi geçmişte durur.`}
       bosYazi="Henüz satır yok."
     />
   )
@@ -86,11 +77,13 @@ interface BolumKartiOzellikleri {
   yap: KartIslemiYap
   setPencere: (p: AcikPencere) => void
   duzenlemeAcik: boolean
+  onSekme: (sekme: string) => void
 }
 
-function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeAcik }: BolumKartiOzellikleri) {
+function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeAcik, onSekme }: BolumKartiOzellikleri) {
   const yeni = useYeniSatir()
   const tablolu = b.tablolar.length > 0 && b.alanlar.length === 0
+  const kaynakli = b.kimlik in KAYNAK_SEKMELERI // başka sekmede girilir: burada eklenmez
   const bolumIslemi = (islem: Islem): void => {
     if (islem === 'yukariTasi' || islem === 'asagiTasi') void yap({ tur: 'bolumTasi', bolum: b.kimlik, yon: YON[islem] })
     else setPencere({ tur: islem === 'sil' ? 'bolumSil' : 'bolumAdi', bolum: b.kimlik })
@@ -110,7 +103,7 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
         ad={b.ad}
         kimlik={`bolum-${b.kimlik}`}
         eklenen={tablolu ? 'satır' : 'alan'}
-        onEkle={duzenlemeAcik ? () => (tablolu ? yeni.ac() : setPencere({ tur: 'alanEkle', bolum: b.kimlik })) : undefined}
+        onEkle={duzenlemeAcik && !kaynakli ? () => (tablolu ? yeni.ac() : setPencere({ tur: 'alanEkle', bolum: b.kimlik })) : undefined}
         onIslem={duzenlemeAcik ? bolumIslemi : undefined}
         kapaliIslemler={kapaliIslemler(ilk, son, b.korunan ? ['sil'] : [])}
       />
@@ -152,16 +145,21 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
           }}
         </TasinabilirListe>
       )}
-      {b.tablolar.map((t) => (
-        <BolumTablosu key={t.kimlik} bolum={b.kimlik} t={t} adli={b.alanlar.length > 0 || b.tablolar.length > 1} yeni={yeni} yap={yap} duzenlemeAcik={duzenlemeAcik} />
-      ))}
+      {b.tablolar.map((t) =>
+        kaynakli ? (
+          <KaynakTablosu key={t.kimlik} bolum={b.kimlik} t={t} yap={yap} duzenlemeAcik={duzenlemeAcik} onSekme={onSekme} />
+        ) : (
+          <BolumTablosu key={t.kimlik} bolum={b.kimlik} t={t} adli={b.alanlar.length > 0 || b.tablolar.length > 1} yeni={yeni} yap={yap} duzenlemeAcik={duzenlemeAcik} />
+        )
+      )}
       {b.kimlik in BOLUM_NOTLARI && <p style={{ ...NOT, fontSize: YAZI_BOYUTU.etiket, padding: '10px 20px 14px' }}>{BOLUM_NOTLARI[b.kimlik]}</p>}
     </section>
   )
 }
 
 // gosterilecekBolum: geri almanın değiştirdiği bölüm (F2-41c); listede vurgulanır.
-export function BilgilerSekmesi({ bolumler, gosterilecekBolum, degistir }: { bolumler: readonly Bolum[]; gosterilecekBolum?: string; degistir?: (islem: KartIslemi) => Promise<string | undefined> }) {
+// onSekme: kartın başka bir sekmesini açar (F2-65).
+export function BilgilerSekmesi({ bolumler, gosterilecekBolum, degistir, onSekme }: { bolumler: readonly Bolum[]; gosterilecekBolum?: string; degistir?: (islem: KartIslemi) => Promise<string | undefined>; onSekme: (sekme: string) => void }) {
   const [secili, setSecili] = useState<string | null>(null)
   useEffect(() => {
     if (gosterilecekBolum !== undefined) setSecili(gosterilecekBolum)
@@ -255,6 +253,7 @@ export function BilgilerSekmesi({ bolumler, gosterilecekBolum, degistir }: { bol
               yap={yap}
               setPencere={setPencere}
               duzenlemeAcik={degistir !== undefined}
+              onSekme={onSekme}
             />
           ))}
         </div>

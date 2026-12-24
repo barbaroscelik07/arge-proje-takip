@@ -249,5 +249,5 @@ describe('bekleyen kayıtlarda yarım dosya (F2-23a; yerel geçici klasörler)',
       expect(cakismalariBul(s).dalUclari).toEqual([])
       expect(s.esas!.kayit.veri).toEqual({ adim: 3 })
     }
-  })
+  }, 20_000) // 40 tur; yavaş Windows makinesinde 3–5 sn sürer
 })

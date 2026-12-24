@@ -273,7 +273,7 @@ describe('kartın ekranda açılışı, yavaş ağ (F2-52)', () => {
 })
 
 describe('sorumlu önerileri role göre (F2-51)', () => {
-  it('Bitti: üç alanın önerileri ayrı; projede yazılmış analist öneriliyor, listede başka rolü olan kişi analistte önerilmiyor', async () => {
+  it('Bitti: rollerin önerileri ayrı; projede yazılmış analist öneriliyor, listede başka rolü olan kişi analistte önerilmiyor', async () => {
     const okuyucu = new OzetOkuyucu(A)
     await kisiListesiYaz(ag)
     await yaz(B, 'analist', 'Deneme Analist', 'sorumlular')
@@ -291,8 +291,9 @@ describe('sorumlu önerileri role göre (F2-51)', () => {
     }
     await screen.findByRole('heading', { level: 1, name: /Deneme Ürün/ })
     await act(() => new Promise<void>((r) => setTimeout(r, 200)))
-    expect(await oneriler('Formülasyon sorumlusu')).toEqual(['Işıl Deneme', 'Ege Deneme'])
-    expect(await oneriler('Analitik sorumlusu')).toEqual(['İnci Örnek'])
+    // İki sorumlu Projeler listesinden girilir (F2-64); önerileri aynı kaynaktandır
+    const { roller } = await window.arge.filtreSecenekleri()
+    expect([roller.formulasyon_sorumlusu, roller.analitik_sorumlusu]).toEqual([['Işıl Deneme', 'Ege Deneme'], ['İnci Örnek']])
     expect(await oneriler('Analist')).toEqual(['Deneme Analist', 'Kaya Analist'])
   }, 15_000)
 })

@@ -120,6 +120,8 @@ export async function sekme(ad: string): Promise<void> {
   fireEvent.click([...document.querySelectorAll<HTMLElement>('[role="tab"]')].find((x) => x.textContent === ad)!)
   await bekle()
 }
+// Bilgiler'de, Projeler listesinden girilen bilginin değeri (F2-64).
+export const listeden = (ad: string): HTMLElement => document.querySelector<HTMLElement>(`[role="tabpanel"] button[aria-label="${ad}"]`)!
 // Bilgiler sekmesindeki alanın düğmesi (değeri).
 export const alan = (ad: string): HTMLElement =>
   [...document.querySelectorAll<HTMLElement>('button[aria-labelledby]')].find((x) => document.getElementById(x.getAttribute('aria-labelledby')!.split(' ')[0])?.textContent?.replace(/\s*\*$/, '') === ad)!

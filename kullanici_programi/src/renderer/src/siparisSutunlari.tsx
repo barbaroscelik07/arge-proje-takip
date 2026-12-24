@@ -86,6 +86,9 @@ export function siparisSutunu<S extends SiparisSatiri>(s: SiparisSutunu, adi: bo
   }
 }
 
+// Listelerde adı girilmemiş kayıt (TASARIM.md'deki "adsız satır").
+export const ADSIZ = 'adsız satır'
+
 // Aynı adlı seçenekler ayırt edilsin diye adın yanına ek (ör. DMF belge no), yoksa sırası yazılır: yazı → kimlik.
 export function adliSecenekler(liste: readonly { kimlik: string; ad: string; ek?: string | null }[]): Map<string, string> {
   const secenekler = new Map<string, string>()

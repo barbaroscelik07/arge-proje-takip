@@ -232,18 +232,39 @@ describe('Tedarik sekmesi (F2-38)', () => {
   it('Bitti: "+ Yeni referans ürün" ürünü bölüme ekliyor ve satırı bağlıyor', () => {
     const { k, hucre, ilk } = kur()
     hucre('kategori', 'referans_urun')
-    const urun = k.yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: ' Ürün Y ' })
-    expect(k.tedarik().urunler).toEqual([{ kimlik: urun, ad: 'Ürün Y' }])
+    const urun = k.yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: ' Ürün Y ', doz_form: ' 10 mg tablet ', aciklama: '' })
+    expect(k.tedarik().urunler).toEqual([{ kimlik: urun, ad: 'Ürün Y', doz_form: '10 mg tablet', aciklama: '', bagli: 1 }])
     expect(ilk()).toMatchObject({ malzeme: 'Ürün Y', referans_urun: urun })
-    expect(k.dene({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: '' })).toEqual({ hata: 'GECERSIZ_AD' })
+    expect(k.dene({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: '', doz_form: null, aciklama: null })).toEqual({ hata: 'GECERSIZ_AD' })
     hucre('malzeme', null)
     expect(ilk()).toMatchObject({ malzeme: null, referans_urun: null })
+  })
+
+  it('Bitti (F2-65): bağlı ürünün yalnızca değişen bilgisi yazılıyor; durumu boş satır yeni üründe "Sipariş edilecek" oluyor, dolu durum değişmiyor', () => {
+    const { k, hucre, ilk } = kur()
+    hucre('kategori', 'referans_urun')
+    hucre('durum', 'İptal')
+    const urun = k.yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: 'Ürün Y', doz_form: '10 mg', aciklama: 'Not' })
+    expect(ilk().durum.metin).toBe('İptal')
+    const [referans, tedarik] = [k.dosya('referans'), k.dosya('tedarik')]
+    k.yap({ tur: 'referansUrunDuzenle', satir: 'e0000001', urun, degisen: { ad: 'Ürün Z', aciklama: null } })
+    expect([farkliAlanlar(referans, k.dosya('referans')).map((y) => y.split('.').at(-1)), k.dosya('tedarik')]).toEqual([['aciklama', 'referans_urun'], tedarik])
+    expect([k.tedarik().urunler, ilk().malzeme]).toEqual([[{ kimlik: urun, ad: 'Ürün Z', doz_form: '10 mg', aciklama: '', bagli: 1 }], 'Ürün Z'])
+    for (const [ek, hata] of [[{ ad: ' ' }, 'GECERSIZ_AD'], [{ urun: 'olmayan' }, 'BAG_YOK'], [{ satir: 'olmayan' }, 'SATIR_YOK']] as const) {
+      const { ad = 'X', ...yeri } = ek as { ad?: string; urun?: string; satir?: string }
+      expect(k.dene({ tur: 'referansUrunDuzenle', satir: 'e0000001', urun, degisen: { ad }, ...yeri })).toEqual({ hata })
+    }
+    const bos = structuredClone(k.dosya('tedarik')) as { satirlar: Record<string, { durum: unknown }> }
+    bos.satirlar.e0000001.durum = { metin: '', elle: false }
+    k.geriAl('tedarik', bos)
+    k.yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: 'Ürün Q', doz_form: null, aciklama: null })
+    expect(ilk().durum).toEqual({ metin: 'Sipariş edilecek', elle: false })
   })
 
   it('Bitti: boş satır kaydedilmiyor; dört satır işlemi; kopya bağı da taşıyor', () => {
     const { k, hucre } = kur()
     hucre('kategori', 'referans_urun')
-    const urun = k.yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: 'Ürün Y' })
+    const urun = k.yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: 'Ürün Y', doz_form: null, aciklama: null })
     expect(k.dene({ tur: 'satirEkle', yer, satir: 'e0000002', sutun: 'siparis_miktari', deger: null })).toEqual({ hata: 'BOS_SATIR' })
     const kopya = k.yap({ tur: 'satirCogalt', yer, satir: 'e0000001' })
     expect(k.tedarik().satirlar[1]).toMatchObject({ kimlik: kopya, referans_urun: urun })

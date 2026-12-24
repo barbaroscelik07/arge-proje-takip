@@ -331,7 +331,7 @@ describe('köprü (F2-21)', () => {
     }
     const yer = { tur: 'tedarik' } as const
     await yap({ tur: 'satirEkle', yer, satir: 'e0000001', sutun: 'kategori', deger: 'referans_urun' })
-    const urun = (await yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: 'Ürün X' }))!
+    const urun = (await yap({ tur: 'yeniReferansUrun', satir: 'e0000001', ad: 'Ürün X', doz_form: null, aciklama: null }))!
     await yap({ tur: 'satirDeger', yer, satir: 'e0000001', sutun: 'gelis_tarihi', deger: '2026-12-20' })
     const em = (await yap({ tur: 'etkinMaddeEkle', ad: 'Madde A' }))!
     await yap({ tur: 'menseiEkle', etkinMadde: em, uretici: { ad: 'Üretici A' }, ulke: 'Çin' })

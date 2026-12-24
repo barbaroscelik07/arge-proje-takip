@@ -5,7 +5,7 @@ vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardi
 import { tabloAlaniDegeri } from '@arge/veri'
 import { webdav } from '../../veri/test/yardimci/webdav'
 import type { ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
-import { agda, alan, alanaYaz, baslik, bekle, dugmeyeBas, ekraniAc, hucre, kartiAc, listedeYaz, listeyeDon, listeYazisi, olunca, P, program, programiKaldir, programKur, sekme, soruCikmiyor, tabloSatirlari, yavas, yazildi, yazmaSuruyor, yenile } from './yardimci/program'
+import { agda, alan, alanaYaz, baslik, bekle, dugmeyeBas, ekraniAc, hucre, kartiAc, listeden, listedeYaz, listeyeDon, listeYazisi, olunca, P, program, programiKaldir, programKur, sekme, soruCikmiyor, tabloSatirlari, yavas, yazildi, yazmaSuruyor, yenile } from './yardimci/program'
 
 // F2-61: Bir ekranda değişen değer, ağa yazılmayı beklemeden bütün ekranlarda görünür (YOL_HARITASI.md'deki tablonun her
 // satırı). Çalışan programın tamamı denenir (yardimci/program.tsx). Ağ yavaştır: yazma 0,6–2,5 sn; yeni dosya klasör
@@ -38,9 +38,9 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
     await kartiAc()
     await bekle(20)
     expect(yazmaSuruyor()).toBe(true)
-    expect([alan('Durum').textContent, alan('Öncelik').textContent, baslik().parentElement!.textContent]).toEqual(['Devam ediyor', expect.stringContaining('2'), expect.stringContaining('Devam ediyor')])
+    expect([listeden('Durum').textContent, listeden('Öncelik').textContent, baslik().parentElement!.textContent]).toEqual(['Devam ediyor', expect.stringContaining('2'), expect.stringContaining('Devam ediyor')])
     await yazildi()
-    expect(alan('Durum').textContent).toBe('Devam ediyor')
+    expect(listeden('Durum').textContent).toBe('Devam ediyor')
   })
 
   it('Kartta ürün adı değişiyor, yazma bitmeden listeye dönülüyor: liste ve seçilen projenin özeti yeni adı gösteriyor', async () => {
@@ -74,7 +74,7 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
     expect(kac).toBeGreaterThan(0)
     for (const i of Array(kac).keys()) await goreviBitir(i)
     const yuzde = (ad: string): string => document.querySelector(`section[aria-label="${ad}"] span + span`)!.textContent!
-    const [genel, pm] = [yuzde('Genel ilerleme'), yuzde('PM ilerleme')]
+    const [genel, pm] = [yuzde('Genel ilerleme'), yuzde('Milestone ilerleme')]
     expect([genel, pm].every((y) => y !== '%0')).toBe(true)
     await sekme('Milestone')
     expect(document.querySelector('[role="tabpanel"]')!.textContent).not.toBe(once)
@@ -82,7 +82,7 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
     await bekle(30)
     expect(yazmaSuruyor()).toBe(true)
     expect(listeYazisi('Genel ilerleme')).toContain(genel)
-    const [biten, hepsi] = listeYazisi('PM ilerleme').match(/\d+/g)!.map(Number)
+    const [biten, hepsi] = listeYazisi('Milestone ilerleme').match(/\d+/g)!.map(Number)
     expect(`%${Math.round((biten / hepsi) * 100)}`).toBe(pm)
   })
 
@@ -103,27 +103,22 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
   it.each([
     ['yazma bitmeden', false],
     ['ilk değer kaydedildikten sonra', true]
-  ])('Aynı alan arka arkaya iki ekrandan değişiyor (%s): son değer kalıyor, soru çıkmıyor', async (_, kaydedilince) => {
+  ])('Durum listede arka arkaya değişiyor, arada kart açılıyor (%s): kart hep son değeri gösteriyor, soru çıkmıyor', async (_, kaydedilince) => {
     yavas()
     await ekraniAc()
-    await kartiAc()
-    await alanaYaz('Durum', 'Devam ediyor')
-    await listeyeDon()
-    await bekle(30)
-    expect(listeYazisi('Durum')).toBe('Devam ediyor')
-    if (kaydedilince) await yazildi()
-    await listedeYaz('Durum', 'Beklemede')
-    if (kaydedilince) await yazildi()
-    await kartiAc()
-    expect(alan('Durum').textContent).toBe('Beklemede')
-    await alanaYaz('Durum', 'Tamamlandı') // listedeki değişikliğin ağ okuması sürerken de
+    for (const durum of ['Devam ediyor', 'Beklemede', 'Tamamlandı']) {
+      await listedeYaz('Durum', durum)
+      if (kaydedilince) await yazildi()
+      await kartiAc()
+      expect(listeden('Durum').textContent).toBe(durum)
+      if (durum === 'Beklemede') await alanaYaz('Farmasötik form', 'Tablet') // aynı dosyadaki başka alan, listedeki değişikliğin ağ okuması sürerken de
+      await listeyeDon()
+      expect(listeYazisi('Durum')).toBe(durum)
+    }
     await soruCikmiyor()
-    expect(alan('Durum').textContent).toBe('Tamamlandı')
-    await listeyeDon()
-    expect(listeYazisi('Durum')).toBe('Tamamlandı')
     await yazildi()
     const { genel, ozet, dallar } = await agda()
-    expect([tabloAlaniDegeri(genel, 'durum'), ozet.durum, dallar]).toEqual(['Tamamlandı', 'Tamamlandı', []])
+    expect([tabloAlaniDegeri(genel, 'durum'), ozet.durum, ozet.farmasotik_form, dallar]).toEqual(['Tamamlandı', 'Tamamlandı', 'Tablet', []])
   })
 
   it('Ekranda eskimiş değer görünürken yapılan değişiklik: alandaki değeri bu program yazdıysa soru çıkmıyor', async () => {
@@ -153,11 +148,11 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
     expect([tabloAlaniDegeri(genel, 'durum'), tabloAlaniDegeri(genel, 'oncelik'), dallar]).toEqual(['Tamamlandı', 4, []])
   })
 
-  it('Kartta değişen durum listede de değiştirildikten sonra kartta Ctrl+Z: soru çıkmıyor', async () => {
+  it('Kartta bir alan, sonra listede durum değişiyor; kartta Ctrl+Z yalnızca karttaki alanı geri alıyor, soru çıkmıyor', async () => {
     yavas()
     await ekraniAc()
     await kartiAc()
-    await alanaYaz('Durum', 'Devam ediyor')
+    await alanaYaz('Farmasötik form', 'Tablet')
     await yazildi()
     await listeyeDon()
     await listedeYaz('Durum', 'Beklemede')
@@ -167,16 +162,14 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
     await soruCikmiyor()
     expect(document.querySelector('[role="alert"]')).toBeNull()
     await yazildi()
-    const { genel, dallar } = await agda()
-    expect([alan('Durum').textContent, tabloAlaniDegeri(genel, 'durum') ?? 'Başlamadı', dallar]).toEqual(['Başlamadı', 'Başlamadı', []])
+    const { genel, ozet, dallar } = await agda()
+    expect([alan('Farmasötik form').textContent, listeden('Durum').textContent, tabloAlaniDegeri(genel, 'durum'), ozet.farmasotik_form ?? null, dallar]).toEqual(['—', 'Beklemede', 'Beklemede', null, []])
   })
 
-  it('Durum iki ekrandan değiştirildikten sonra doküman ekleniyor (0.1.2 denemesi): soru çıkmıyor, hepsi kaydediliyor', async () => {
+  it('Durum arka arkaya değiştirildikten sonra doküman ekleniyor (0.1.2 denemesi): soru çıkmıyor, hepsi kaydediliyor', async () => {
     yavas()
     await ekraniAc()
-    await kartiAc()
-    await alanaYaz('Durum', 'Devam ediyor')
-    await listeyeDon()
+    await listedeYaz('Durum', 'Devam ediyor')
     await yazildi()
     await listedeYaz('Durum', 'Beklemede')
     await kartiAc()

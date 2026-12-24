@@ -27,6 +27,11 @@ import {
 // (TASARIM.md "Bilgiler tabloları, Etkin Madde ve Tedarik ayrıntıları"). Satır işlemleri kartIslemleri.ts'tedir.
 // uretici: DMF / CEP tablosundan seçildiyse satırın kimliği (bağ kurulur), serbest yazıldıysa ad.
 export type UreticiSecimi = { satir: string } | { ad: string }
+export interface ReferansUrunBilgisi {
+  ad: string
+  doz_form: string | null
+  aciklama: string | null
+}
 export type SiparisIslemi =
   | { tur: 'etkinMaddeEkle'; ad: string }
   | { tur: 'etkinMaddeAlani'; etkinMadde: string; alan: string; deger: unknown }
@@ -38,9 +43,12 @@ export type SiparisIslemi =
   | { tur: 'menseiSil'; etkinMadde: string; mensei: string }
   | { tur: 'kategoriEkle'; ad: string }
   | { tur: 'referansBagla'; satir: string; urun: string }
-  | { tur: 'yeniReferansUrun'; satir: string; ad: string }
+  // F2-65: Referans ürün yalnızca Tedarik'ten girilir (TASARIM.md "Başka sekmede girilen bilgiler" 3). degisen: yalnızca
+  // değiştirilen bilgiler; satir: düzenlemenin açıldığı sipariş.
+  | ({ tur: 'yeniReferansUrun'; satir: string } & ReferansUrunBilgisi)
+  | { tur: 'referansUrunDuzenle'; satir: string; urun: string; degisen: Partial<ReferansUrunBilgisi> }
 export const SIPARIS_ISLEMLERI: readonly string[] = [
-  'etkinMaddeEkle', 'etkinMaddeAlani', 'etkinMaddeTasi', 'etkinMaddeSil', 'menseiEkle', 'menseiAlani', 'menseiTasi', 'menseiSil', 'kategoriEkle', 'referansBagla', 'yeniReferansUrun'
+  'etkinMaddeEkle', 'etkinMaddeAlani', 'etkinMaddeTasi', 'etkinMaddeSil', 'menseiEkle', 'menseiAlani', 'menseiTasi', 'menseiSil', 'kategoriEkle', 'referansBagla', 'yeniReferansUrun', 'referansUrunDuzenle'
 ] satisfies SiparisIslemi['tur'][]
 
 // DMF / CEP satırının değerlendirme listesi (serbest de yazılabilir): tabloda ve menşei kartının penceresinde (F2-59).
@@ -74,7 +82,8 @@ export function siparisIslemi(dosyalar: Dosyalar, islem: SiparisIslemi): Sonuc {
       }
     }
     case 'referansBagla':
-    case 'yeniReferansUrun': {
+    case 'yeniReferansUrun':
+    case 'referansUrunDuzenle': {
       const veri = tedarikVerisi(dosyalar.tedarik)
       const satir = oku(veri.satirlar, islem.satir)
       if (satir === undefined) return { hata: 'SATIR_YOK' }
@@ -86,15 +95,27 @@ export function siparisIslemi(dosyalar: Dosyalar, islem: SiparisIslemi): Sonuc {
         Object.assign(satir, { malzeme: urun.ad || satir.malzeme, referans_urun: islem.urun })
         return { degisen: { tedarik: veri } }
       }
-      const ad = metin(islem.ad)
-      if (ad === '') return { hata: 'GECERSIZ_AD' }
+      const bilgi = islem.tur === 'yeniReferansUrun' ? islem : islem.degisen
+      const ad = metin(bilgi.ad)
+      if (ad === '' && (islem.tur === 'yeniReferansUrun' || 'ad' in bilgi)) return { hata: 'GECERSIZ_AD' }
+      const yaz = (urun: Record<string, unknown>): void => {
+        if ('ad' in bilgi) urun.referans_urun = ad
+        for (const k of ['doz_form', 'aciklama'] as const) if (k in bilgi && (metin(bilgi[k]) || null) !== (urun[k] ?? null)) urun[k] = metin(bilgi[k]) || null
+      }
       const referans = structuredClone(dosyalar.referans) as BilgiDosyasiVerisi | undefined
       const t = referans?.bilgiBolumleri?.referans?.tablolar?.referans_urunler
       if (t === undefined) return { hata: 'TABLO_YOK' }
+      if (islem.tur === 'referansUrunDuzenle') {
+        const urun = oku(t.satirlar as Record<string, Record<string, unknown>> | undefined, islem.urun)
+        if (urun === undefined || satir.referans_urun !== islem.urun) return { hata: 'BAG_YOK' }
+        yaz(urun)
+        return { degisen: { referans } }
+      }
       const kimlik = yeniKimlik([...urunler.keys(), ...Object.keys((t.satirlar ??= {}))])
-      t.satirlar[kimlik] = { referans_urun: ad }
+      yaz((t.satirlar[kimlik] = {}))
       t.satirSirasi = [...urunler.keys(), kimlik]
       Object.assign(satir, { malzeme: ad, referans_urun: kimlik })
+      if (satir.durum.metin.trim() === '') satir.durum = { metin: SIPARIS_DURUMLARI[0], elle: false }
       return { degisen: { referans, tedarik: veri }, eklenen: kimlik }
     }
     case 'etkinMaddeEkle': {
@@ -214,9 +235,18 @@ export interface EtkinMaddeSekmesi {
   birimler: readonly string[]
   durumlar: readonly string[]
   etkinMaddeler: KartEtkinMadde[]
-  ureticiler: KartUreticisi[] // DMF / CEP tablosunun adı yazılmış satırları; bir karta bağlı adsız satır da vardır
+  ureticiler: KartUreticisi[] // DMF / CEP tablosunun satırları; adı girilmemiş satırda ad ''
   degerlendirmeler: readonly string[]
   ozet: { etkinMadde: number; mensei: number; lot: number; bekleyen: number }
+}
+
+// Referans Ürün bölümünün satırı: malzeme listesinde ve "Referans ürün" penceresinde (F2-65).
+export interface KartReferansUrunu {
+  kimlik: string
+  ad: string
+  doz_form: string
+  aciklama: string
+  bagli: number // bağlı sipariş sayısı
 }
 
 export interface TedarikSekmesi {
@@ -225,7 +255,7 @@ export interface TedarikSekmesi {
   durumlar: readonly string[]
   kategoriler: { kimlik: string; ad: string }[]
   satirlar: (TedarikSatiri & { kimlik: string; kategoriAdi: string | null })[] // malzeme: bağlıysa bölümdeki ad
-  urunler: { kimlik: string; ad: string }[]
+  urunler: KartReferansUrunu[] // Referans Ürün bölümünün satırları; adı girilmemiş üründe ad ''
   ozet: { siparis: number; teminEdildi: number; bekleyen: number }
 }
 
@@ -282,8 +312,7 @@ export function etkinMaddeSekmesi(dosyalar: Dosyalar): EtkinMaddeSekmesi {
           degerlendirme: metin(u.degerlendirme),
           bagli: menseiler.filter((m) => m.bag === kimlik).length
         }
-      })
-      .filter((u) => u.ad !== '' || u.bagli > 0),
+      }),
     degerlendirmeler: DMF_CEP_DEGERLENDIRMELERI,
     ozet: {
       etkinMadde: etkinMaddeler.length,
@@ -306,7 +335,7 @@ export function tedarikSekmesi(dosyalar: Dosyalar): TedarikSekmesi {
       const urun = s.referans_urun == null ? undefined : urunler.get(s.referans_urun)
       return { ...s, malzeme: urun?.ad || s.malzeme, referans_urun: urun === undefined ? null : s.referans_urun }
     }),
-    urunler: [...urunler].filter(([, u]) => u.ad !== '').map(([kimlik, u]) => ({ kimlik, ad: u.ad })),
+    urunler: [...urunler].map(([kimlik, u]) => ({ kimlik, ad: u.ad, doz_form: metin(u.doz_form), aciklama: metin(u.aciklama), bagli: satirlar.filter((s) => s.referans_urun === kimlik).length })),
     ozet: { siparis: satirlar.length, teminEdildi: satirlar.filter((s) => durumMu(s, 'Temin edildi')).length, bekleyen: satirlar.filter(bekliyor).length }
   }
 }

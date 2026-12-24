@@ -38,7 +38,7 @@ function Ilerleme({ s, tur, deger, secili, cubuklu }: { s: ProjeSatiri; tur: 'ge
   }
   return (
     <IlerlemeCubugu
-      ad={tur === 'genel' ? 'Genel ilerleme' : 'PM ilerleme'}
+      ad={tur === 'genel' ? 'Genel ilerleme' : 'Milestone ilerleme'}
       tur={tur}
       yuzde={deger.yuzde}
       metin={metin}
@@ -105,7 +105,7 @@ function sutunlar(bugun: string, secenekler: FiltreSecenekleri, cubuklu: boolean
       duzenle: duzenle((s, g) => <ListeGirisi {...g} serbest deger={s.tur} secenekler={secenekler.turler} />)
     },
     { kimlik: 'genel', baslik: 'Genel ilerleme', genislik: g.genel, siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="genel" deger={s.genel} secili={secili} cubuklu={cubuklu} /> },
-    { kimlik: 'pm', baslik: 'PM ilerleme', genislik: g.pm, siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="pm" deger={s.pm} secili={secili} cubuklu={cubuklu} /> },
+    { kimlik: 'pm', baslik: 'Milestone ilerleme', genislik: g.pm, siralanir: true, hucre: (s, secili) => <Ilerleme s={s} tur="pm" deger={s.pm} secili={secili} cubuklu={cubuklu} /> },
     {
       kimlik: 'formulasyon_sorumlusu',
       baslik: DUZENLENEN_SUTUNLAR.formulasyon_sorumlusu,

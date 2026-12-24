@@ -2,7 +2,7 @@ import { useId, useState, type InputHTMLAttributes } from 'react'
 import { GIRIS_STILI, GirisHatasi, OnayPenceresi, RENKLER, tarihOku, tarihYaz, YAZI_BOYUTU } from '@arge/arayuz'
 import type { KartGorunumu, KartIslemi, KartMensei, UreticiSecimi } from '../../kopru'
 import { ETIKET_STILI, PENCERE_KUTUSU } from './AdPenceresi'
-import { adliSecenekler } from './siparisSutunlari'
+import { ADSIZ, adliSecenekler } from './siparisSutunlari'
 
 // F2-37: Etkin Madde sekmesinin pencereleri (TASARIM.md "Proje kartında ekleme, silme ve menüler" 10; "Bilgiler
 // tabloları, Etkin Madde ve Tedarik ayrıntıları" 6).
@@ -79,8 +79,7 @@ export interface BelgePenceresiOzellikleri {
   onVazgec: () => void
 }
 
-export function BelgePenceresi({ mensei, ureticiler: hepsi, degerlendirmeler, kapali, onOnay, onVazgec }: BelgePenceresiOzellikleri) {
-  const ureticiler = hepsi.filter((u) => u.ad !== '' || u.kimlik === mensei.bag)
+export function BelgePenceresi({ mensei, ureticiler, degerlendirmeler, kapali, onOnay, onVazgec }: BelgePenceresiOzellikleri) {
   const belgesi = (secim: string): Belgesi => {
     const u = ureticiler.find((x) => x.kimlik === secim)
     return u === undefined ? BOS_BELGE : { dmf: u.dmf, cep: u.cep, tarih: tarihYaz(u.gelis_tarihi), degerlendirme: u.degerlendirme }
@@ -101,7 +100,7 @@ export function BelgePenceresi({ mensei, ureticiler: hepsi, degerlendirmeler, ka
   const degisen = degisenler(ilk, b)
   const degisti = Object.keys(degisen).length > 0
   const hazir = secim === BAG_YOK ? mensei.bag !== null : 'deger' in tarih && (secim === YENI ? degisti : uretici !== undefined && (degisti || secim !== mensei.bag))
-  const secenekler = adliSecenekler(ureticiler.map((u) => ({ kimlik: u.kimlik, ad: [u.ad || mensei.uretici, u.belgeNo].filter(Boolean).join(' · ') })))
+  const secenekler = adliSecenekler(ureticiler.map((u) => ({ kimlik: u.kimlik, ad: [u.ad || (u.kimlik === mensei.bag ? mensei.uretici : ADSIZ), u.belgeNo].filter(Boolean).join(' · ') })))
 
   const sec = (yeni: string): void => {
     setSecim(yeni)

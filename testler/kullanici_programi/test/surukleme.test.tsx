@@ -20,7 +20,7 @@ afterEach(() => {
   delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
 })
 const goster = (sekme: (g: KartGorunumu, degistir?: Degistir) => JSX.Element, acik = true) => render(<Sahne ilk={dosyalar({ gorevler: projeGorevleri(VARSAYILAN_SABLON_V1) })} acik={acik}>{sekme}</Sahne>)
-const bilgiler = (g: KartGorunumu, degistir?: Degistir) => <BilgilerSekmesi bolumler={g.bolumler} degistir={degistir} />
+const bilgiler = (g: KartGorunumu, degistir?: Degistir) => <BilgilerSekmesi bolumler={g.bolumler} degistir={degistir} onSekme={() => undefined} />
 const aktarim = { setData: () => {}, effectAllowed: '' }
 const kutu = (i: number): DOMRect => ({ left: 0, right: 100, width: 100, top: i * 40, bottom: i * 40 + 40, height: 40 }) as DOMRect
 

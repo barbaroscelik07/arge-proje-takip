@@ -5,7 +5,7 @@ vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardi
 import { tabloAlaniDegeri, tabloAlaniniDegistir, type BilgiDosyasiVerisi } from '@arge/veri'
 import { webdav } from '../../veri/test/yardimci/webdav'
 import { kaydet, projeOku } from '../../../kullanici_programi/src/main/veriIsleyicileri'
-import { agda, alan, baskaBilgisayar, bekle, dugmeyeBas, ekraniAc, kartiAc, listedeYaz, listeyeDon, listeYazisi, olunca, P, program, programiAc, programiKaldir, programKur, soruCikmiyor, soruPenceresi, yavas } from './yardimci/program'
+import { agda, baskaBilgisayar, bekle, dugmeyeBas, ekraniAc, kartiAc, listeden, listedeYaz, listeyeDon, listeYazisi, olunca, P, program, programiAc, programiKaldir, programKur, soruCikmiyor, soruPenceresi, yavas } from './yardimci/program'
 
 // F2-62: Çakışma penceresi çalışan programda, yavaş ağda. Seçim kaydedildiği halde yeni dosya ağın listesinde geç
 // göründüğü için aynı soru yeniden açılıyordu; düğmeler çalışmıyor gibi görünüyordu.
@@ -35,7 +35,7 @@ describe('çakışma penceresi çalışan programda (F2-62)', { timeout: 60_000 
     await soruCikmiyor()
     await kartiAc()
     await soruCikmiyor()
-    expect(alan('Durum').textContent).toBe(secilen)
+    expect(listeden('Durum').textContent).toBe(secilen)
     await listeyeDon()
     expect(listeYazisi('Durum')).toBe(secilen)
     const { genel, dallar } = await agda()
@@ -62,7 +62,7 @@ describe('çakışma penceresi çalışan programda (F2-62)', { timeout: 60_000 
     await bekle()
     expect(soruPenceresi()).toBeNull()
     await soruCikmiyor()
-    expect(alan('Durum').textContent).toBe('Beklemede')
+    expect(listeden('Durum').textContent).toBe('Beklemede')
     expect((await agda()).dallar).toEqual([])
   })
 })

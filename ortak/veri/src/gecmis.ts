@@ -104,17 +104,23 @@ export interface GecmisYazmaSonucu {
 // dayanaklı yeni bir kayıt yazar. Soru sorulmaz. Son okuma sonucunu döndürür. Bölüm programdan yeni şemalıysa (F1-13)
 // hiçbir şey yazmaz.
 // F1-22: Bakım açıksa birleştirme yazılmaz; okuma sonucu olduğu gibi döner.
+// F2-66a: Aynı anda birleştiren iki iş (iki bölümün kaydı ya da iki bilgisayar) birbirinin birleşik kaydını dal olarak
+// görür; ikisi de birleştirmeyi sürdürürse bu hiç bitmez ve klasör dolar. Bu yüzden iş, kendi birleşimini yazdıktan sonra
+// kalan iki ucun içeriği aynıysa ya da yazdığı kayıt ağın listesinde henüz görünmüyorsa durur. Kaybolan giriş yoktur;
+// kalan dal, geçmişe sonraki yazmada ya da proje açılınca birleşir.
 export async function gecmisBolumunuBirlestir(klasor: string, bolum: string, ayar: GecmisAyarlari = {}): Promise<BolumOkumaSonucu> {
   if ((await bakimDenetimi(ayar)) !== null) return bolumuOku(klasor, bolum)
+  let yazilan: string | null = null // bu işin yazdığı son birleşik kayıt
   for (let tur = 0; tur < 1000; tur++) {
     const s = await bolumuOku(klasor, bolum)
     const c = cakismalariBul(s)
     if (c.dalUclari.length === 0 || semaDenetimi(s, ayar.programSemasi) !== null) return s
     const esas = s.kayitlar.get(c.bagli[0])!
     const uc = s.kayitlar.get(c.dalUclari[0])!
+    if (yazilan !== null && (!s.kayitlar.has(yazilan) || isDeepStrictEqual(girisleriAl(esas), girisleriAl(uc)))) return s
     const n = Math.max(...[...s.kayitlar.values()].map((o) => o.kayit.n)) + 1
     const girisler = gecmisBirlesimi(girisleriAl(esas), girisleriAl(uc))
-    await kayitYaz(
+    yazilan = await kayitYaz(
       klasor,
       {
         sema: VERI_SEMA_SURUMU,

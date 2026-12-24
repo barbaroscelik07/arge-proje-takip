@@ -92,17 +92,6 @@ describe('DMF / CEP bilgisi menşei kartından (F2-59)', () => {
     expect((await tabloda())[0].slice(2)).toEqual([expect.stringContaining('CEP 5'), '01.12.2026', 'Uygun'])
   })
 
-  it('Bilgiler tablosunda değişen bilgi kartta ve pencerede', async () => {
-    await ac(kur([{ ad: 'Üretici A', dmf: 'A-1' }], [{ ad: '', bagli: 'b0000001' }]))
-    await sekmeAc('Bilgiler')
-    fireEvent.doubleClick(hucreler(satirlar('Üreticiler')[0])[4])
-    await yaz('İnceleniyor')
-    await sekmeAc('Etkin Madde')
-    expect(etiketler()[0]).toBe('DMF: Var · v2 · İnceleniyor')
-    await pencereAc()
-    expect(alan('Değerlendirme').value).toBe('İnceleniyor')
-  })
-
   it('Kart bağlı değil, tabloda aynı adlı tek üretici var: pencere onun bilgileriyle dolu açılıyor; Kaydet bağlıyor, yeni satır açılmıyor', async () => {
     await ac(kur([{ ad: 'İLAÇ Üretici', dmf: 'A-1' }, { ad: 'Üretici B' }], [{ ad: ' ilaç üretici ' }]))
     expect(etiketler()).toEqual(['DMF/CEP: girilmedi'])

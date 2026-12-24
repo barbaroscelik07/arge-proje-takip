@@ -9,7 +9,7 @@ import { usttekileriSuz, USTTE_KALMA_MS } from '../../../kullanici_programi/src/
 
 // F2-P11: Projeler tablosunda Excel benzeri kullanımın ekran tarafı; köprü taklit edilir, projeler uydurmadır.
 
-const SUTUNLAR = ['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'PM ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş']
+const SUTUNLAR = ['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş']
 const DURUM: ProgramDurumu = { baglanti: 'hazır', bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false, sonYenileme: null }
 
 function ozet(i: number, ek: Partial<ProjeOzeti> = {}): OzetSatiri {
@@ -119,7 +119,7 @@ describe('tabloda hücre düzenleme (F2-29)', () => {
   it('Bitti: Proje ve iki ilerleme düzenlenmiyor; bakımda ve kapanışta hiçbir hücre düzenlenmiyor', async () => {
     await ac()
     const saltOkunur = (): string[] => SUTUNLAR.filter((s) => hucre(1, s).getAttribute('aria-readonly') === 'true')
-    expect(saltOkunur()).toEqual(['Proje', 'Genel ilerleme', 'PM ilerleme'])
+    expect(saltOkunur()).toEqual(['Proje', 'Genel ilerleme', 'Milestone ilerleme'])
     for (const s of saltOkunur()) {
       fireEvent.doubleClick(hucre(1, s))
       fireEvent.keyDown(hucre(1, s), { key: 'x' })

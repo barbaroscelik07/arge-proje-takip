@@ -116,6 +116,9 @@ describe('Etkin Madde sekmesi (F2-37)', () => {
 
   it('Menşei kartı daraltılıp genişletiliyor; "+ Sipariş / lot ekle" daralmış kartı açıyor', async () => {
     goster(menseili())
+    expect(screen.queryByRole('grid')).toBeNull() // lotu ve siparişi yok: kapalı gelir (F2-66)
+    await bas(dugme('Üretici A menşeini genişlet'))
+    expect(lotlar()).toHaveLength(0)
     await bas(dugme('Üretici A menşeini daralt'))
     expect(screen.queryByRole('grid')).toBeNull()
     await bas(dugme('+ Sipariş / lot ekle'))

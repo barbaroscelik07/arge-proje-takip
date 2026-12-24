@@ -102,7 +102,7 @@ export function ProjeOzetPaneli({ satir, surum, onAc }: { satir: ProjeSatiri; su
         <h2 style={{ margin: 0, fontSize: YAZI_BOYUTU.altBaslik, fontWeight: YAZI_KALINLIGI.kalin }}>{satir.ad}</h2>
         {satir.durum !== null && <ProjeDurumuEtiketi durum={satir.durum} />}
         <span style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>
-          Genel {yuzde(satir.genel)} · PM {yuzde(satir.pm)}
+          Genel {yuzde(satir.genel)} · Milestone {yuzde(satir.pm)}
         </span>
         <div style={{ marginLeft: 'auto' }}>
           <Dugme onTikla={onAc}>Proje kartını aç →</Dugme>
