@@ -483,10 +483,12 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
   | Var olan projede alan dolu | Kullanıcı seçmedikçe değişmez |
   | Var olan projeyi bu sırada başkası değiştirmiş | Genel birleştirme kuralı geçerli; hiçbir değer sessizce ezilmez |
 
-**Paket F3-P6** · KP · Basit · Ret 0 · Aktarma ekranları: F3-19, F3-20
+**Paket F3-P6** · KP · Basit · Ret 0 · Aktarma ekranları: F3-19, F3-20, F3-20a
 
 - [ ] **F3-19** · KP · PR — · "Excel'den aktar" düğmesi ve Dosyalar ekranı (E1). — *Bitti:* Testte iki kutu, eşleştirme, ad düzeltme ve işlem seçimi çalışıyor.
 - [ ] **F3-20** · KP · PR — · Önizleme ekranı (E2). — *Bitti:* Testte bu ekranda ağa hiçbir şey yazılmıyor; bakılmamış soru varsa onay çıkıyor.
+
+- [ ] **F3-20a** · KP · PR — · Milestone sekmesinin üstünde "Product Management" yerine "Milestone" yazar (Barbaros, 24.12.2026 18:59). Yazı `ortak/arayuz/src/MilestoneSeridi.tsx` dosyasındadır; tek satır olduğu için ayrı Arayüz paketi açılmaz, Kullanıcı programı ajanı bu yazıyı değiştirebilir (Mimar'ın izni). — *Bitti:* Testte hiçbir ekranda "Product Management" yok.
 
 **Paket F3-P7** · KP · Kritik · Ret 0 · Aktarım: F3-21, F3-22
 

@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 18:59 (Barbaros)
+
+- Milestone sekmesindeki "Product Management" yazısı "Milestone" olur (F3-20a, sürüm 0.2.0). Ortak bileşendeki bu tek yazıyı Kullanıcı programı ajanı değiştirir (Mimar'ın izni).
+
 ## 24.12.2026 18:26 (Barbaros)
 
 - F2-P21 birleşince Kullanıcı programı ajanı yeni bir sohbette açılır; Faz 3'ün paketlerini (F3-P5'ten başlayarak) yeni sohbet yürütür. Eski sohbet, birleşmeden önce devir notunu tamamlar. Başlatma metnini Mimar verir.
