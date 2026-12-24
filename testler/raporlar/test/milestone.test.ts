@@ -21,7 +21,7 @@ const bitti = (t: string | null) => ({ durum: 'Tamamlandı', gerceklesen_bitis: 
 const GUN = { '2026-01-15': 46037, '2027-01-01': 46388 }
 
 describe('F4-01 Milestone şablonu', () => {
-  it('şablon boştur: formül, değer, tarih, kişi, ağ yolu ve gereksiz parça yok', () => {
+  it('şablon boştur: formül, değer, tarih, kişi, ağ yolu, koruma parolası bilgisi ve gereksiz parça yok', () => {
     const p = parcalar(SABLON)
     expect([...p.keys()].sort()).toEqual([
       '[Content_Types].xml', '_rels/.rels', 'docProps/app.xml', 'docProps/core.xml', 'xl/_rels/workbook.xml.rels', 'xl/drawings/drawing1.xml', 'xl/sharedStrings.xml',
@@ -39,6 +39,11 @@ describe('F4-01 Milestone şablonu', () => {
     ].sort())
     expect(metin(SABLON, 'docProps/core.xml')).not.toMatch(/<(dc|dcterms|cp):(?!coreProperties)/)
     expect(metin(SABLON, 'xl/workbook.xml')).not.toMatch(/absPath|\\\\|PM/)
+    // Sayfa koruması şablondaki gibi açık ama parolasız: parola özeti ya da onunla ilgili bilgi yok (DEN-158).
+    expect(/<sheetProtection[^>]*>/.exec(sayfa)![0]).toBe('<sheetProtection sheet="1" objects="1" scenarios="1"/>')
+    for (const [ad, icerik] of p) {
+      expect(icerik.toString('utf8'), ad).not.toMatch(/(algorithmName|hashValue|saltValue|spinCount|password|workbookProtection|fileSharing)|"[A-Za-z0-9+/]{20,}={1,2}"/i)
+    }
   })
 
   it('yalnızca doldurulan hücreler değişir: öteki parçalar bayt bayt aynı, faz okları duruyor, formül yok', () => {
