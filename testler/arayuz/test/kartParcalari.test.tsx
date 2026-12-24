@@ -359,6 +359,7 @@ describe('Etkin Madde kartları (F2-11l)', () => {
     expect(screen.getByRole('heading').textContent).toBe('Üretici A·Hindistan')
     expect(screen.getByText('15 kg + 500 g')).toBeTruthy()
     expect(screen.getByText('Lot tablosu')).toBeTruthy()
+    expect(dugme('DMF/CEP: girilmedi').title).toBe('DMF / CEP bilgisi') // etiketin açtığı pencerenin adı (F2-11u)
     await userEvent.click(dugme('DMF/CEP: girilmedi'))
     expect(onBelgeTikla).toHaveBeenCalledOnce()
     await userEvent.click(dugme('Üretici A menşeini daralt'))

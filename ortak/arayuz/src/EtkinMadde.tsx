@@ -52,7 +52,7 @@ const ETIKET_GORUNUSLERI: Readonly<Record<BelgeEtiketiGorunusu, CSSProperties>> 
 export interface BelgeEtiketiOzellikleri {
   gorunus: BelgeEtiketiGorunusu
   metin: string
-  // Program bağı kurma ya da değiştirme penceresini açar. Verilmezse etiket basılamaz.
+  // Program "DMF / CEP bilgisi" penceresini açar. Verilmezse etiket basılamaz.
   onTikla?: () => void
 }
 
@@ -69,7 +69,7 @@ export function BelgeEtiketi({ gorunus, metin, onTikla }: BelgeEtiketiOzellikler
     ...ETIKET_GORUNUSLERI[gorunus]
   }
   return onTikla ? (
-    <button type="button" title="DMF / CEP bağı" onClick={onTikla} style={{ ...stil, cursor: 'pointer' }}>
+    <button type="button" title="DMF / CEP bilgisi" onClick={onTikla} style={{ ...stil, cursor: 'pointer' }}>
       {metin}
     </button>
   ) : (
@@ -120,7 +120,7 @@ export function DaraltDugmesi({ ad, acik, onTikla }: { ad: string; acik: boolean
 export interface MenseiKartiOzellikleri {
   uretici: string
   ulke: string
-  // Verilirse kartta yerinde düzenlenir. Üretici, DMF / CEP satırına bağlıysa verilmez.
+  // Verilirse kartta yerinde düzenlenir (bağlı kartta üretici adı DMF / CEP tablosunda da değişir). Bakım modunda verilmez.
   onUretici?: (deger: string) => void
   onUlke?: (deger: string) => void
   // DMF ve CEP etiketleri: BelgeEtiketleri ya da BelgeEtiketi.
