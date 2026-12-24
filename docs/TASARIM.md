@@ -334,6 +334,8 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
    - Siparişi henüz verilmemiş ürün de Tedarik'te satır olarak eklenir. Yeni ürün eklenince satırın durumu boşsa "Sipariş edilecek" olur; kullanıcı değiştirebilir.
 4. **Bağsız kayıtlar:** Siparişi olmayan referans ürün ve menşei kartı olmayan üretici (0.1.2'de eklenenler, ya da siparişi / kartı sonradan silinenler) Bilgiler'de görünmeye devam eder. Yalnızca bu satırlarda "Sil" düğmesi vardır, onay sorulur. Düzenlemek için Tedarik'teki ürün listesinden ya da menşei kartının Üretici listesinden seçilip bağlanır. Sipariş ya da kart silinince ürün ve DMF / CEP kaydı silinmez.
 5. **Ürün adı** iki yerden düzenlenir (Bilgiler › Genel Proje Bilgileri ve kartın üst bandı). Kartın üstündeki adın yanında her zaman görünen küçük bir kalem düğmesi vardır. Ada ya da kaleme basınca ad yerinde düzenlenir; Enter kaydeder, Esc vazgeçer. Boş ad kabul edilmez. Projeler tablosunda Proje sütunu salt okunur kalır.
+6. **Projeler listesinden girilen altı bilgi (Barbaros, 24.12.2026 15:46; MIM-92):** Durum, Öncelik, Tür, Formülasyon, Analitik ve Hedef bitiş yalnızca Projeler listesinden değişir. Kartın üst bandında ve Bilgiler sekmesinde salt okunur görünür; Bilgiler'de bu alana tıklanınca "Projeler listesinden değiştirilir." yazar. Analist ve öteki alanlar kartta düzenlenir. Bu altı bilgiyi kartta düzenlenir gösteren önceki cümlelerin ve çizimlerin yerine geçer.
+7. **Anında görünme (Barbaros, 24.12.2026 15:46; MIM-92):** Bir bilgi değişince programın bütün ekranlarında hemen değişir; ağa kayıt arkada sürer ve kapanışta beklenir.
 
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 

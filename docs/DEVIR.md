@@ -402,3 +402,4 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 - (Baş tasarımcı, 24.12.2026) MIM-83 cevaplandı (BT-043): iki yerden düzenlenen bilgiler, Tedarik'te Kategori ilk sütun. Mimar F2-P19'u adımlara bölebilir.
 - (Baş tasarımcı, 24.12.2026) MIM-86 uygulandı: TASARIM.md'de çalışan adı ve sunucu adı kalmadı.
 - (Baş tasarımcı, 24.12.2026) RAP-3 cevaplandı (BT-044), MIM-90 cevaplandı (BT-045). Sıra üç raporun tasarımında (Faz 4 kapısı; Milestone aynen kalır, Barbaros 24.12.2026).
+- (Baş tasarımcı, 24.12.2026 15:57) MIM-92 TASARIM.md'ye işlendi. Proje Raporu ve Durum Raporu çizildi (tasarım sayfası, en alt iki satır), Barbaros'un onayı bekleniyor. Onaydan sonra TASARIM.md "Raporlar" yazılacak ve Mimar'a haber verilecek.

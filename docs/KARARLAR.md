@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 15:53 (Barbaros)
+
+- Birden fazla proje seçilip Milestone alınırsa her proje için ayrı dosya çıkar. Üç rapor birbirinden bağımsız alınır.
+
 ## 24.12.2026 15:46 (Barbaros, 0.1.2 denemesi)
 
 - Bir bilgi değişince programın bütün bölümlerinde aynı anda değişir; ağa kayıt arkada sürer ve kapanışta beklenir (F2-61).
