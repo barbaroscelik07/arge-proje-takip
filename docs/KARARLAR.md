@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 19:02 (Barbaros)
+
+- Faz 4 için KODLA verildi. Raporlama (F4-P1) ve Arayüz (F4-P4) paketleri Faz 3 ile paralel yürür (Mimar).
+- MILESTONE.xlsx şablonu herkese açık repoda durabilir. Mimar'ın koşulu: şablon boşaltılmış olur; ürün, kişi ve tarih değeri ile dosya özelliklerindeki yazar ve şirket bilgisi bulunmaz.
+
 ## 24.12.2026 18:59 (Barbaros)
 
 - Milestone sekmesindeki "Product Management" yazısı "Milestone" olur (F3-20a, sürüm 0.2.0). Ortak bileşendeki bu tek yazıyı Kullanıcı programı ajanı değiştirir (Mimar'ın izni).

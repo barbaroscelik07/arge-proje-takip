@@ -551,15 +551,15 @@ Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve D
 
 **Kapı açıldı (BT-049, 24.12.2026):** Barbaros üç raporun içeriğini ve görünümünü onayladı. Tasarım: TASARIM.md "Raporlar" (aşağıda R).
 
-**KODLA istenirken Barbaros'a sorulacak:** Milestone Raporu için boşaltılmış MILESTONE.xlsx şablonu programın içinde, yani repoda durmak zorunda. Repo herkese açık; şablon repoya konabilir mi, yoksa o sırada repo gizlenecek mi?
+**Şablon (Barbaros, 24.12.2026 19:02):** Boşaltılmış MILESTONE.xlsx herkese açık repoda durabilir. Repoya konmadan önce ürün, kişi ve tarih değerleri ile dosya özelliklerindeki yazar ve şirket bilgisi silinir.
 
-### Faz 4 adımları (Mimar, 24.12.2026 16:31; KODLA bekleniyor)
+### Faz 4 adımları (KODLA: Barbaros, 24.12.2026 19:02)
 
 Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma kullanıcı programındadır. Testler uydurma projelerle yapılır. Alt projelerin ayrı sayfa olması (R Milestone 8) Faz 6'da, ana ve alt proje gelince yapılır. Raporlarda "PM" yazmaz.
 
 **Paket F4-P1** · RAP · Kritik · Ret 0 · Milestone Raporu: F4-01, F4-02
 
-- [ ] **F4-01** · RAP · PR — · Şablonun hücrelerini XML düzeyinde doldurma (Faz 0'da denenen yöntem). — *Bitti:* Doldurulan hücreler dışında dosyanın içindeki bütün parçalar şablonla bayt bayt aynı; faz okları duruyor; formül kalmıyor.
+- [ ] **F4-01** · RAP · PR — · Boşaltılmış şablon `ortak/raporlar/` içine konur; şablonun hücrelerini XML düzeyinde doldurma (Faz 0'da denenen yöntem). — *Bitti:* Doldurulan hücreler dışında dosyanın içindeki bütün parçalar şablonla bayt bayt aynı; faz okları duruyor; formül kalmıyor.
 - [ ] **F4-02** · RAP · PR — · Adım, faz başlığı ve genel ilerleme değerleri (R Milestone 1–6). — *Bitti:* Tablodaki her satırın testi var.
 
   | Durum | Beklenen sonuç |
@@ -595,7 +595,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [ ] **F4-13** · KP · PR — · Durum Raporu'nun PDF'e yazdırılması; yazı tipi gömülü. — *Bitti:* Windows testinde PDF oluşuyor, sayfa sayısı doğru.
 - [ ] **F4-14** · KP · PR — · Baştan sona test: uydurma projelerle üç rapor, ağ varken ve yokken; arşiv ve çöp kuralları. — *Bitti:* Üç dosya açılıyor, ağ yokken uyarı yazısı çıkıyor.
 
-**Sıra:** F4-P1 → F4-P3 → F4-P2 (RAP); F4-P4 (ARY) paralel; F4-P5 hepsi birleşince. Sonra sürüm 0.3.0 ve şirkette deneme.
+**Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2, F3-P8c birleşmemişse verilmez. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir. Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
 
 ## Faz 5 – Kontrol Paneli `[ ]`
 Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları ve parola yapılır.
