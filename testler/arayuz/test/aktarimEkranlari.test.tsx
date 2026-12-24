@@ -174,6 +174,23 @@ describe('AktarilacakProjeler (F3-15)', () => {
   })
 })
 
+describe('AktarilacakProjeler: okunamayan proje (F3-16d)', () => {
+  it('sorusu olsa da "Okunamadı" yazıyor; sarı ve kırmızı yok', () => {
+    const html = renderToStaticMarkup(
+      <AktarilacakProjeler
+        secili="a"
+        onSec={() => {}}
+        projeler={[{ kimlik: 'a', ad: 'Ürün A', soruSayisi: 3, bakildi: false, okunamadi: true }, { kimlik: 'b', ad: 'Ürün B', soruSayisi: 0, bakildi: false, okunamadi: true }]}
+      />
+    )
+    document.body.innerHTML = html
+    expect(screen.getAllByRole('button').map((d) => d.textContent)).toEqual(['Ürün AOkunamadı', 'Ürün BOkunamadı'])
+    const siniflar = renkSiniflari(html)
+    expect([siniflar.has('sarı'), siniflar.has('kırmızı')]).toEqual([false, false])
+    document.body.innerHTML = ''
+  })
+})
+
 describe('SoruListesi (F3-15)', () => {
   const SORULAR: AktarimSorusu[] = [
     {
