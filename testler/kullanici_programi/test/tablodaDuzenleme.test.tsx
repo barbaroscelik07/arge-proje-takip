@@ -51,7 +51,7 @@ beforeEach(() => {
     ozetler: vi.fn(async () => ozetler),
     programDurumu: vi.fn(async () => durum),
     projeAyrintisi: vi.fn(async () => ({ etkinMaddeler: [], doz: null, farmasotikForm: null, baslangicTarihi: null, hedefBitisTarihi: null, oncelik: null, fazlar: null, siradakiAdimlar: null })),
-    filtreSecenekleri: vi.fn(async () => ({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Kişi A1', 'Kaan Örnek', 'Deneme Kişi', 'Işıl Örnek'] })),
+    filtreSecenekleri: vi.fn(async () => ({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Kişi A1', 'Kaan Örnek', 'Deneme Kişi', 'Işıl Örnek'], roller: { formulasyon_sorumlusu: ['Kişi A1', 'Kaan Örnek'], analitik_sorumlusu: ['Kamer Deneme'], analist: ['Kaya Analist'] } })),
     hucreleriDegistir,
     cakismalar,
     ozetlerDegisti: (f) => ((ozetlerDegisti = f), () => undefined),
@@ -102,16 +102,18 @@ describe('tabloda hücre düzenleme (F2-29)', () => {
     expect(istekler().at(-1)!.hucreler).toEqual([{ alan: 'oncelik', gorulen: 2, yeni: 5 }]) // sayı olarak
   })
 
-  it('Bitti: sorumlu hücresinde "Ka" yazınca kişi listesinden öneri geliyor; seçilen öneri yazılıyor', async () => {
+  it('Bitti (F2-51): sorumlu hücresinde "Ka" yazınca yalnızca o rolün kişileri öneriliyor; seçilen öneri yazılıyor; listede olmayan ad da yazılabiliyor', async () => {
     await ac()
-    for (const sutun of ['Formülasyon', 'Analitik']) {
+    for (const [sutun, kisi] of [['Formülasyon', 'Kaan Örnek'], ['Analitik', 'Kamer Deneme']]) {
       fireEvent.doubleClick(hucre(1, sutun))
       fireEvent.change(within(hucre(1, sutun)).getByRole('combobox'), { target: { value: 'Ka' } })
-      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Kaan Örnek'])
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([kisi])
       fireEvent.click(screen.getByRole('option'))
       await bosta()
-      expect(istekler().at(-1)!.hucreler[0].yeni).toBe('Kaan Örnek')
+      expect(istekler().at(-1)!.hucreler[0].yeni).toBe(kisi)
     }
+    await duzenle(1, 'Analitik', 'Yeni Biri')
+    expect(istekler().at(-1)!.hucreler[0].yeni).toBe('Yeni Biri')
   })
 
   it('Bitti: Proje ve iki ilerleme düzenlenmiyor; bakımda ve kapanışta hiçbir hücre düzenlenmiyor', async () => {
@@ -350,7 +352,7 @@ describe('kopyala ve yapıştır (F2-30)', () => {
     expect(panoOku('a\n\nb')).toEqual([['a'], [''], ['b']])
     expect(panoOku('"A" Projesi\t"yarım')).toEqual([['"A" Projesi', '"yarım']])
     expect(panoOku('a\t')).toEqual([['a', '']])
-    const s = { turler: ['Yeni Ürün'], kisiler: ['Işıl Örnek'] }
+    const s = { turler: ['Yeni Ürün'], kisiler: ['Işıl Örnek'], roller: { formulasyon_sorumlusu: [], analitik_sorumlusu: [], analist: [] } }
     expect([degerOku('formulasyon_sorumlusu', 'ışıl örnek', s), degerOku('proje_turu', 'yeni\nürün', s), degerOku('oncelik', '', s), degerOku('durum', '', s), degerOku('hedef_bitis_tarihi', '2027-01-01', s)]).toEqual(['Işıl Örnek', 'Yeni Ürün', null, undefined, undefined])
   })
 })

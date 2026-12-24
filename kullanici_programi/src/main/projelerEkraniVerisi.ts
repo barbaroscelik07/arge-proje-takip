@@ -1,7 +1,8 @@
 import { join } from 'node:path'
-import { kisiListesiniOku, milestoneTanimKaydiniOku, type MilestoneTanimi, PROJE_TURLERI, projeAyrintisi, VARSAYILAN_KISI_LISTESI, yerelKopyayaEkle } from '@arge/veri'
+import { kisiListesiniOku, kisiyiBul, milestoneTanimKaydiniOku, type KisiListesi, type KisiRolu, type MilestoneTanimi, PROJE_TURLERI, projeAyrintisi, type ProjeOzeti, VARSAYILAN_KISI_LISTESI, yerelKopyayaEkle } from '@arge/veri'
 import type { ArayuzProje, ArayuzProjeAyrintisi, FiltreSecenekleri } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
+import { yerelOzetListesi } from './ozetOkuyucu'
 import { projeOku, projeyiHizliOku, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
 // F2-27: Projeler ekranının ana süreçte hazırlanan verileri: seçilen projenin özeti ve filtre seçenekleri.
@@ -65,14 +66,29 @@ export async function projeAyrintisiniGetir(o: VeriOrtami, kimlik: string, oto?:
   return 'hata' in p ? p : projeAyrintisi(p.veriler, p.tanim, p.bugun)
 }
 
-export const varsayilanFiltreSecenekleri = (): FiltreSecenekleri => ({ turler: [...PROJE_TURLERI], kisiler: VARSAYILAN_KISI_LISTESI.kisiler.map((k) => k.ad) })
+// F2-51: Listedeki kişi yalnızca kendi rolünün alanında önerilir (TASARIM.md "Kişi listesi"). Analist alanında ayrıca
+// projelerde analist olarak yazılmış adlar önerilir; listede başka rolü olan kişi orada önerilmez.
+function secenekleriKur(liste: KisiListesi, yazilmisAnalistler: readonly string[]): FiltreSecenekleri {
+  const roldekiler = (rol: KisiRolu): string[] => liste.kisiler.filter((k) => k.rol === rol).map((k) => k.ad)
+  const listedeOlmayanlar = yazilmisAnalistler.filter((ad) => ad !== '' && kisiyiBul(ad, liste) === null)
+  return {
+    turler: [...PROJE_TURLERI],
+    kisiler: liste.kisiler.map((k) => k.ad),
+    roller: {
+      formulasyon_sorumlusu: roldekiler('Formülasyon sorumlusu'),
+      analitik_sorumlusu: roldekiler('Analitik sorumlusu'),
+      analist: [...new Set([...roldekiler('Analist'), ...listedeOlmayanlar])].sort((a, b) => a.localeCompare(b, 'tr-TR'))
+    }
+  }
+}
+
+export const varsayilanFiltreSecenekleri = (): FiltreSecenekleri => secenekleriKur(VARSAYILAN_KISI_LISTESI, [])
 
 // Kişi listesi okunamazsa (ör. ağ yok) varsayılan liste kullanılır.
 export async function filtreSecenekleri(o: VeriOrtami): Promise<FiltreSecenekleri> {
-  const varsayilan = varsayilanFiltreSecenekleri()
-  const kisiler = await kisiListesiniOku(o.agYolu).then(
-    (l) => l.kisiler.map((k) => k.ad),
-    () => varsayilan.kisiler
+  const [liste, ozetler] = await Promise.all([kisiListesiniOku(o.agYolu).catch(() => VARSAYILAN_KISI_LISTESI), yerelOzetListesi(o.yerelKok)])
+  return secenekleriKur(
+    liste,
+    ozetler.map(({ ozet }) => (ozet as Partial<ProjeOzeti> | null)?.analist).map((ad) => (typeof ad === 'string' ? ad.trim() : ''))
   )
-  return { ...varsayilan, kisiler }
 }

@@ -15,6 +15,7 @@ import { bilgiDegistir, projeKartiniGetir } from '../../../kullanici_programi/sr
 import { izlenenKayit, sonKayitlariUnut, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { oturumdaYazilanlariUnut } from '../../../kullanici_programi/src/main/yazilanKayitlar'
 import { ProjeKarti } from '../../../kullanici_programi/src/renderer/src/ProjeKarti'
+import { kisiListesiYaz } from './yardimci/kisiler'
 
 // F2-52: Proje kartının açılışı yavaş ağda (WebDAV taklidi). Ana süreç işlevleri ve ekran gerçektir; proje uydurmadır.
 const P = 'P-0001'
@@ -200,4 +201,29 @@ describe('kartın ekranda açılışı, yavaş ağ (F2-52)', () => {
     expect(soru.textContent).toContain('10 mg')
     expect(soru.textContent).toContain('20 mg')
   }, 30_000)
+})
+
+describe('sorumlu önerileri role göre (F2-51)', () => {
+  it('Bitti: üç alanın önerileri ayrı; projede yazılmış analist öneriliyor, listede başka rolü olan kişi analistte önerilmiyor', async () => {
+    const okuyucu = new OzetOkuyucu(A)
+    await kisiListesiYaz(ag)
+    await yaz(B, 'analist', 'Deneme Analist', 'sorumlular')
+    await yeniProje(B, 'İkinci')
+    await yaz(B, 'analist', 'inci örnek', 'sorumlular', 'P-0002') // listede analitik sorumlusu
+    await okuyucu.yenile()
+    render(<ProjeKarti kimlik={P} ad={P} surum={null} duzenlemeAcik onProjeler={() => undefined} />)
+    const oneriler = async (ad: string): Promise<string[]> => {
+      fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${ad} `) }))
+      const kutu = screen.getByRole('combobox', { name: ad })
+      fireEvent.change(kutu, { target: { value: '' } })
+      const s = screen.queryAllByRole('option').map((x) => x.textContent!)
+      fireEvent.keyDown(kutu, { key: 'Escape' })
+      return s
+    }
+    await screen.findByRole('heading', { level: 1, name: 'Deneme Ürün' })
+    await act(() => new Promise<void>((r) => setTimeout(r, 200)))
+    expect(await oneriler('Formülasyon sorumlusu')).toEqual(['Işıl Deneme', 'Ege Deneme'])
+    expect(await oneriler('Analitik sorumlusu')).toEqual(['İnci Örnek'])
+    expect(await oneriler('Analist')).toEqual(['Deneme Analist', 'Kaya Analist'])
+  }, 15_000)
 })

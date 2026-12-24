@@ -24,7 +24,7 @@ export function BilgiAlani({ a, secenekler, onDegis, ...menu }: { a: Alani; sece
     case 'proje_turu':
       return <Alan {...ortak} tur="liste" serbest deger={yazi} secenekler={secenekler.turler} onDegis={metinDegis} />
     case 'kisi':
-      return <Alan {...ortak} tur="liste" serbest deger={yazi} secenekler={secenekler.kisiler} onDegis={metinDegis} />
+      return <Alan {...ortak} tur="liste" serbest deger={yazi} secenekler={secenekler.roller[a.kimlik as keyof FiltreSecenekleri['roller']] ?? secenekler.kisiler} onDegis={metinDegis} />
     case 'proje': // ana ve alt proje Faz 6'dadır; o zamana kadar salt okunur
       return <Alan {...ortak} tur="kisaMetin" deger={yazi} gosterim={yazi === '' ? '— (bu proje bir ana projedir)' : undefined} />
     // F2-35a: kullanıcının eklediği alanların türleri; boş değer null yazılır

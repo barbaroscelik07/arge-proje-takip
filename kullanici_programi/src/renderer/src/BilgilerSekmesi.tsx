@@ -6,6 +6,7 @@ import { BilgiAlani } from './BilgiAlani'
 import { BilgiPencereleri, secenekDuzenlemeAdi, type AcikPencere } from './BilgiPencereleri'
 import { bilgiSutunlari, satirAdi } from './bilgiSutunlari'
 import { alanYeri, ortala, YER_OZELLIGI } from './gosterilecekYer'
+import { BOS_SECENEKLER } from './projeFiltresi'
 import { KartTablosu, useYeniSatir, type KartIslemiYap, type YeniSatir } from './KartTablosu'
 
 // F2-34: Proje kartının Bilgiler sekmesi (A4): solda bölüm listesi, sağda bölüm kartları. Listeden seçilen bölüm ekranın
@@ -163,7 +164,7 @@ export function BilgilerSekmesi({ bolumler, gosterilecekBolum, degistir }: { bol
   useEffect(() => {
     if (gosterilecekBolum !== undefined) setSecili(gosterilecekBolum)
   }, [gosterilecekBolum])
-  const [secenekler, setSecenekler] = useState<FiltreSecenekleri>({ turler: [], kisiler: [] })
+  const [secenekler, setSecenekler] = useState<FiltreSecenekleri>(BOS_SECENEKLER)
   const kartlar = useRef(new Map<string, HTMLElement>())
   useEffect(() => void window.arge.filtreSecenekleri().then(setSecenekler), [])
   const [pencere, setPencere] = useState<AcikPencere | null>(null)

@@ -72,7 +72,7 @@ beforeEach(() => {
     programDurumu: vi.fn(async () => durum),
     projeAyrintisi,
     yeniProje,
-    filtreSecenekleri: vi.fn(async () => ({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Barbaros Çelik', 'Kişi F1'] })),
+    filtreSecenekleri: vi.fn(async () => ({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Işıl Deneme', 'Kişi F1'], roller: { formulasyon_sorumlusu: ['Işıl Deneme', 'Kişi F1'], analitik_sorumlusu: ['Işıl Deneme', 'Kişi F1'], analist: [] } })),
     ozetlerDegisti: (f) => ((ozetlerDegisti = f), () => undefined),
     durumDegisti: (f) => ((durumDegisti = f), () => undefined)
   }
@@ -270,7 +270,7 @@ describe('filtre (F2-27)', () => {
     expect(secenekler('Durum')).toEqual(DURUMLAR)
     expect(secenekler('Öncelik')).toEqual(['1', '2', '3', '4', '5', 'Belirlenmedi'])
     expect(secenekler('Tür')).toEqual(['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün', 'Ortak geliştirme'])
-    expect(secenekler('Sorumlu')).toEqual(['Barbaros Çelik', 'Kişi A0', 'Kişi A1', 'Kişi A2', 'Kişi A3', 'Kişi F0', 'Kişi F1', 'Kişi F2', 'Kişi N0', 'Kişi N1'])
+    expect(secenekler('Sorumlu')).toEqual(['Işıl Deneme', 'Kişi A0', 'Kişi A1', 'Kişi A2', 'Kişi A3', 'Kişi F0', 'Kişi F1', 'Kişi F2', 'Kişi N0', 'Kişi N1'])
   })
 })
 

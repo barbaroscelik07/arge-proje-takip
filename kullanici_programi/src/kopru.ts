@@ -127,7 +127,8 @@ export type DokumanAcSonucu = { durum: 'açıldı' | 'açılamadı' | 'açılama
 // türleri ve adları ekran özetlerden ekler.
 export interface FiltreSecenekleri {
   turler: string[]
-  kisiler: string[]
+  kisiler: string[] // kişi listesindeki bütün adlar (Sorumlu filtresi, görev sorumlusu)
+  roller: Record<'formulasyon_sorumlusu' | 'analitik_sorumlusu' | 'analist', string[]> // F2-51: alanın önerileri
 }
 
 // F2-21: Arayüze giden proje okuması (ağ yolu ve dosya adları dışında; kayıt adları dayanak olarak geri gönderilir).

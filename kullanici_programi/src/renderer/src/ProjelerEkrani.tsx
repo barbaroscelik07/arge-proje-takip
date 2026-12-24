@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type MutableRefObject } from 'react'
 import { AramaKutusu, ArtiIkonu, Dugme, DurumOzeti, DurumOzetKarti, FiltreDugmesi, UstAlan, type TabloSirasi } from '@arge/arayuz'
 import type { FiltreSecenekleri, HucreSonucu } from '../../kopru'
 import { FiltreSatiri } from './FiltreSatiri'
-import { BOS_FILTRE, filtrele, filtreListeleri } from './projeFiltresi'
+import { BOS_FILTRE, BOS_SECENEKLER, filtrele, filtreListeleri } from './projeFiltresi'
 import type { GeriAlinabilir } from './geriAlma'
 import { ProjelerTablosu } from './ProjelerTablosu'
 import { ProjeOzetPaneli } from './ProjeOzetPaneli'
@@ -36,7 +36,7 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis, onKartAc,
   const [secili, setSecili] = useState<string[]>([])
   const [filtreAcik, setFiltreAcik] = useState(false)
   const [filtre, setFiltre] = useState(BOS_FILTRE)
-  const [secenekler, setSecenekler] = useState<FiltreSecenekleri>({ turler: [], kisiler: [] })
+  const [secenekler, setSecenekler] = useState<FiltreSecenekleri>(BOS_SECENEKLER)
   const [yeniProjeAcik, setYeniProjeAcik] = useState(false)
   const gorunen = useMemo(() => sirala(filtrele(ara(satirlar, aranan), filtre), siralama), [satirlar, aranan, filtre, siralama])
   const secilen = secili.length === 1 ? gorunen.find((s) => s.kimlik === secili[0]) : undefined

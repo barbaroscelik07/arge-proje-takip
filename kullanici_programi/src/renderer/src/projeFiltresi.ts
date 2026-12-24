@@ -7,6 +7,7 @@ import { BELIRLENMEDI, type ProjeSatiri } from './projelerListesi'
 export const OLCUTLER = ['Durum', 'Öncelik', 'Tür', 'Sorumlu'] as const
 export type Olcut = (typeof OLCUTLER)[number]
 export type Filtre = Readonly<Record<Olcut, readonly string[]>>
+export const BOS_SECENEKLER: FiltreSecenekleri = { turler: [], kisiler: [], roller: { formulasyon_sorumlusu: [], analitik_sorumlusu: [], analist: [] } }
 export const BOS_FILTRE: Filtre = { Durum: [], Öncelik: [], Tür: [], Sorumlu: [] }
 
 const sorumlular = (s: ProjeSatiri): string[] => [s.formulasyon, s.analitik, s.analist].filter((k) => k !== '')
