@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 21:35 (Mimar)
+
+- Faz 2 kapandı ve arşivlendi (F2-47). Barbaros'un 0.1.3 denemesinden çıkan bulgular Faz 3'e ek paket olarak girer.
+
 ## 24.12.2026 19:02 (Barbaros)
 
 - Faz 4 için KODLA verildi. Raporlama (F4-P1) ve Arayüz (F4-P4) paketleri Faz 3 ile paralel yürür (Mimar).

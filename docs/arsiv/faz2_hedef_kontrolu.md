@@ -1,0 +1,10 @@
+# Faz 2 — Hedef kontrolü (F2-47)
+
+Mimar, 24.12.2026 21:35. Baş tasarımcıya MIM-110 ile gönderildi, Barbaros'a özet olarak verildi. Kaynak: `docs/arsiv/faz2_yol_haritasi.md`, Denetleme raporları (PR #66 – #108), `docs/KARARLAR.md`, `docs/HATALAR.md`.
+
+1. **Faz işini yaptı mı?** Evet. Kullanıcı programı çalışıyor: Projeler listesi, yeni proje, proje kartının yedi sekmesi, ilerleme ve Milestone hesapları, geçmiş ve Ctrl+Z, dokümanlar, ağ yokken çalışma, tek pencereyle kapanış. Barbaros 0.1.0, 0.1.1 ve 0.1.2'yi şirkette denedi; 0.1.0 proje oluşturamadı, 0.1.1 ve 0.1.2'de kayıt çalıştı.
+   Eksik kalanlar: 0.1.3 şirkette denenmedi. İki kişinin gerçek ağda aynı anda çalışması denenmedi (Barbaros'tan istenmiyor). Eski kayıtların silinmesi hiçbir yerden çağrılmıyor (Faz 5).
+2. **Tasarımda olmayan bir şey eklendi mi?** Hayır. Yalnızca hata düzeltmesinin parçası olan iki küçük ek var: proje oluşturma başarısız olunca yerel tanı dosyası ve programın tek pencerede çalışması. İkisi de KARARLAR.md'de.
+3. **Değişmez kararlardan biri zorlandı mı?** S2 (hiçbir veri sessizce ezilmez) zorlandı: kapanışta ve çakışmada veri kaybı yolları denetimde bulundu, birleşmeden kapatıldı. İki kaydın birbirini kovalaması 0.1.2'ye girdi, 0.1.3'te düzeltildi; veri kaybı görülmedi. Repo Barbaros'un kararıyla herkese açıldı; bu, değişmez bir karar değil ama çalışan adlarının ve sunucu adının açığa çıkmasına yol açtı.
+4. **Süre sapması:** Plan 49 adımdı, faz 111 adımla bitti. 21.12.2026 16:32'de başladı, 24.12.2026 21:20'de bitti. 40 paketin 30'u ilk denetimde geçti; toplam 20 RET'in 11'i iki pakette (F2-P8: 4, F2-P9: 7). Başlıca nedenler: baştan çizilmemiş ekran halleri, eksik kural tabloları, şirket denemesinden gelen istekler. Önlemler HATALAR.md'de.
+5. **Sonraki faz hedefe hizmet ediyor mu?** Evet. Faz 3 var olan projeleri Excel'den programa taşır, Faz 4 üç raporu üretir. İkisi paralel sürüyor ve bütün tasarım soruları baştan soruldu. Risk: Kullanıcı programı ajanına ait beş paket arka arkaya bekliyor; süreyi onlar belirleyecek.
