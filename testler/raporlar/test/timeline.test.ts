@@ -15,10 +15,12 @@ describe('F3-03 Timeline okuma', () => {
       expect(basliklar).toEqual([
         'GENEL PROJE BİLGİLERİ',
         'HAMMADDE PATENT BİLGİLERİ',
+        'BİTMİŞ ÜRÜN PATENT BİLGİLERİ',
         'DMF BİLGİLERİ',
         'REFERANS ÜRÜN BİLGİLERİ',
-        'API HAMMADDE / REFERANS STANDART / KOLON',
-        'API HAMMADDE / REFERANS STANDART / KOLON'
+        'HAMMADDE KAYNAK ARAŞTIRMASI',
+        'API HAMMADDE / REFERANS STANDART / KOLON / REAKTİF / İMPÜRİTE SİPARİŞLERİ',
+        'API HAMMADDE / REFERANS STANDART / KOLON / REAKTİF / İMPÜRİTE SİPARİŞLERİ'
       ])
 
       const genel = t.bolumler[0]!.satirlar

@@ -1,0 +1,178 @@
+// Excel aktarımının modeli: dosyalardan okunan bilgilerin programdaki yerlerine göre düzenlenmiş hali.
+// Ham okunuş (sayfa.ts, timeline.ts, durum.ts) yorumlanmadan döner; bu türler yorumlanmış sonucu tutar.
+// F3-06 … F3-09 bu türleri doldurur. Tarihler ISO (yyyy-mm-dd) metin olarak, sayılar sayı olarak tutulur.
+import type { BilgiDosyasi, KisiRolu } from '../../../veri/src/index.js'
+
+// Bir uyarı ya da sorunun kararlı kimliği; önizleme ve testler bu kimliği kullanır.
+export interface AktarimSorusu {
+  kod: string              // kararlı kimlik, ör. 'gorev-bitis-yuzde-eksik'
+  metin: string            // kullanıcıya gösterilen soru
+  secenekler: string[]     // seçilebilir değerler
+  onerilen: string | null  // önerilen seçenek (önizlemede işaretli gelir)
+  kaynak: string           // yapı bilgisi (sayfa ve satır), değer içermez
+}
+
+// Kullanıcıya bildirilen, soru sorulmayan durum (ör. mükerrer kayıt, eksik bilgi).
+export interface AktarimUyarisi {
+  kod: string
+  metin: string
+  kaynak: string
+}
+
+// Programda yeri olmayan ya da ayrıştırılamayan bilgi; "Excel'den aktarılan notlar" alanına yazılır.
+export interface AktarimNotu {
+  baslik: string
+  metin: string
+  kaynak: string
+}
+
+export interface AktarimMiktar {
+  deger: number
+  birim: string | null     // birim yazılmamışsa null; önizlemede uyarılır
+}
+
+export interface AktarimSorumlu {
+  ad: string
+  rol: KisiRolu
+}
+
+// Genel Proje Bilgileri ve Proje Sorumluları. Ürün adı ve proje kodu dosyadan gelir.
+export interface AktarimGenel {
+  urunAdi: string | null
+  projeKodu: string | null
+  doz: string | null
+  farmasotikForm: string | null
+  baslangicTarihi: string | null
+  projeSorumlulari: AktarimSorumlu[]
+}
+
+// Patent Bilgileri: Hammadde ya da Bitmiş ürün tablosundaki bir satır.
+export interface AktarimPatent {
+  tur: 'Hammadde' | 'Bitmiş ürün'
+  ad: string | null
+  talepTarihi: string | null
+  cevapTarihi: string | null
+  incelemeDurumu: string | null  // metin olduğu gibi; listede yoksa gri yazılır
+  incelemeListede: boolean
+}
+
+// DMF / CEP: üretici başına bir kayıt (menşei kartının parçası).
+export interface AktarimDmfCep {
+  var: boolean
+  belgeNo: string | null
+}
+
+// Menşei kartı: Etkin Madde sekmesinde üretici başına bir kart. Batch / SKT satırları (lotlar) buraya bağlanır.
+export interface AktarimMenseiKarti {
+  uretici: string | null         // boşsa önizlemede sorulur; kart "Üretici belirtilmemiş" adıyla açılır
+  dmf: AktarimDmfCep | null
+  cep: AktarimDmfCep | null
+  gelisTarihi: string | null
+  notlar: string[]               // başlıksız sütun ve kalan açıklama
+  lotlar: AktarimLot[]
+}
+
+// Etkin madde lotu (Etkin Madde sekmesi; durum dosyasındaki lot tablosu ve Batch / SKT satırları).
+export interface AktarimLot {
+  uretici: string | null
+  lot: string | null
+  miktar: AktarimMiktar | null
+  gelisTarihi: string | null
+  skt: string | null
+  d10: number | null
+  d50: number | null
+  d90: number | null
+  kaliteDegerlendirmesi: string | null
+}
+
+// GRLS ve Alternatif Kaynaklar satırı (API üreticisi, Menşei, İlgili ürün, Kaynak, Durum / açıklama).
+export interface AktarimKaynak {
+  apiUreticisi: string | null
+  mensei: string | null
+  ilgiliUrun: string | null
+  kaynak: string | null          // GRLS, Üretici teklifi, Literatür ya da serbest metin
+  durum: string | null
+}
+
+// Tedarik satırı (etkin madde dışındaki siparişler: yardımcı madde, referans ürün, standart, kolon, reaktif, impürite).
+export interface AktarimSiparis {
+  kategori: string | null        // addan önerilir; anlaşılamazsa null (zorunlu değil)
+  ad: string
+  miktar: AktarimMiktar | null
+  siparisTarihi: string | null
+  gelisTarihi: string | null
+  durum: 'Sipariş edilecek' | 'Sipariş edildi' | 'Temin edildi' | null
+}
+
+// Etkin Madde sekmesi: API adı, formu, BCS sınıfı ve hedef PSD.
+export interface AktarimEtkinMadde {
+  api: string | null
+  formu: string | null
+  bcs: string | null
+  hedefPsd: { d10: number | null; d50: number | null; d90: number | null } | null
+}
+
+// Görev durumu: programdaki beş durumun aynısı.
+export type AktarimGorevDurumu = 'Başlamadı' | 'Devam ediyor' | 'Beklemede' | 'Tamamlandı' | 'Uygulanamaz'
+
+// Görev (Görevler sekmesi): 32 şablon görevinden biri ya da şablonda olmayan yeni satır.
+export interface AktarimGorev {
+  no: number | null              // şablon numarası; yeni satırda null
+  ad: string
+  grup: number | null
+  sorumlular: AktarimSorumlu[]
+  planlananBaslangic: string | null
+  planlananSure: number | null   // boşsa null; proje başına tek uyarı yazılır
+  planlananBitis: string | null
+  gerceklesenBaslangic: string | null
+  gerceklesenBitis: string | null
+  durum: AktarimGorevDurumu
+  yuzde: number | null
+  aciklama: string | null        // yüzde ve tarih notları buraya yazılır
+}
+
+// Formülasyon ve Üretim ile Proje Durumu ve Açıklamalar (Formülasyon kutusu).
+export interface AktarimFormulasyon {
+  uretimYontemi: string | null
+  uretimFormati: string | null
+  projeDurumu: string | null
+}
+
+// Bir dosya çiftinden (ya da tekinden) çıkan tek proje. Kaynak sayfa yalnızca yapı bilgisidir.
+export interface AktarimProjesi {
+  kaynakSayfa: string
+  genel: AktarimGenel
+  patentler: AktarimPatent[]
+  menseiKartlari: AktarimMenseiKarti[]
+  kaynaklar: AktarimKaynak[]
+  siparisler: AktarimSiparis[]
+  etkinMadde: AktarimEtkinMadde
+  referansUrunler: AktarimSiparis[]
+  formulasyon: AktarimFormulasyon
+  gorevler: AktarimGorev[]
+  notlar: AktarimNotu[]
+  uyarilar: AktarimUyarisi[]
+  sorular: AktarimSorusu[]
+}
+
+// Boş bir proje: okuyucular ve testler bu iskeleti doldurur.
+export function bosAktarimProjesi(kaynakSayfa: string): AktarimProjesi {
+  return {
+    kaynakSayfa,
+    genel: { urunAdi: null, projeKodu: null, doz: null, farmasotikForm: null, baslangicTarihi: null, projeSorumlulari: [] },
+    patentler: [],
+    menseiKartlari: [],
+    kaynaklar: [],
+    siparisler: [],
+    etkinMadde: { api: null, formu: null, bcs: null, hedefPsd: null },
+    referansUrunler: [],
+    formulasyon: { uretimYontemi: null, uretimFormati: null, projeDurumu: null },
+    gorevler: [],
+    notlar: [],
+    uyarilar: [],
+    sorular: []
+  }
+}
+
+// Bilgi dosyası adları (ortak/veri) ile aktarım alanlarının hangi dosyaya düştüğü; önizlemede gruplamak için.
+export type AktarimBolgesi = BilgiDosyasi | 'genel_sorumlu' | 'gorev'
