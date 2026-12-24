@@ -309,7 +309,15 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #109 (F3-P3, RAP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 18:12). Hatalı adımlar: F3-10 (birebir aynı ad öncelikli değil), F3-11 (etkin madde adı önerisi ve soru / uyarı metinleri çizime uymuyor), F3-13 (bitiş tarihi ve ürün adı kayboluyor, adı değiştirilmiş görev ikinci kez ekleniyor). F3-12 uygun. Düzeltme DEN-155 ile RAP'ta. F3-P5, F3-P3 birleşmeden verilmez.
+PR #109 (F3-P3, RAP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 65747a7; Denetleme, 24.12.2026 18:57). F3-10, F3-11, F3-12, F3-13 `[x]`. Yeni paket verilmedi: F3-P5 (KP) için F2-P21 (PR #108) de birleşmeli; F3-P5'i PR #108'i birleştiren Denetleme sohbeti, Kullanıcı programı ajanının yeni sohbetine verir (KARARLAR.md 24.12.2026 18:26).
+
+Devir notu (PR #109; F3-P5 ve F3-P6, KP):
+- Sorular ortak bileşen `SoruListesi`'nin alanlarını taşır (`kod` → `kimlik`); cevap, seçeneğin `kimlik` değeridir. Ekran her cevapta `onizlemeHazirla(dosyadaki, cevaplar, mevcut)` çağırır; dönen `proje` yazılacak son haldir. `mevcut`, programdaki projenin aynı modele çevrilmiş halidir ve satırlarında `kimlik` taşır; kimliği olmayan satır yenidir.
+- Tedarik kategorisi önizlemede seçilince dönen `proje.siparisler` satırına yazılır. `aktarimOnayi` yalnızca açılıp bakılmamış projelerin sorularını sayar. Notlar `proje.notlar` listesindedir.
+- (Denetleme) Ad dosya adından geldiyse onaylı çizim "Adı kontrol edin · Dosyada ürün adı yok; dosya adından önerildi." gösterir; `projeAdiBul` bunu `kaynak: 'dosya-adi'` ile bildirir, `dosyalariEsle` sonucunda yoktur (F3-P6).
+- (Denetleme) Bir durum dosyasında birden çok proje sayfası olabilir; `dosyalariEsle` yalnızca dosya adını taşır, sayfayı ekran ayırt etmelidir (F3-P6).
+
+Doğrulanmayanlar (PR #109): Gerçek dosyalarla yalnızca Raporlama ajanının ortamında, bir Timeline ve bir durum örneğiyle denendi.
 
 PR #106 (F3-P2, RAP, Ret 1) ONAY aldı ve birleşti (squash, 2c84942; Denetleme, 24.12.2026 17:16). F3-05, F3-06, F3-07, F3-08, F3-09 `[x]`. Sıradaki paket F3-P3 (RAP, Basit, Ret 0; F3-10, F3-11, F3-12, F3-13) DEN-154 ile RAP'a verildi. Dal: `adim/f3-10-eslestirme`.
 
@@ -331,7 +339,7 @@ PR #105 (F2-P20, KP, Kritik) ilk denetimde ONAY aldı ve birleşti (squash, 5d3b
 
 Sıradaki paket F2-P21 (F2-64, F2-64a, F2-65, F2-66; Basit; KP) DEN-152 ile verildi. Dal: `adim/f2-64-liste-tek-giris`. F2-67 (sürüm 0.1.3) Denetleme ajanında.
 
-Yeni paket verildi: F3-P3 (RAP, DEN-154). F3-P5 için F3-P3 (RAP) ve F2-P21 (KP) birleşmiş olmalı.
+F3-P5 için yalnızca F2-P21 (KP, PR #108) bekleniyor; F3-P3 birleşti.
 
 
 ## Açık noktalar
@@ -418,7 +426,7 @@ Yeni paket verildi: F3-P3 (RAP, DEN-154). F3-P5 için F3-P3 (RAP) ve F2-P21 (KP)
 
 Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi ajan. Test eklenince satır silinir.
 
-- F3-07 (PR #106) · "Referans Ürünlerin Durumu" notu ve referans ürün testi yok; kod okunuyor (`referansUrunleriOku`) · RAP (F3-P3 paketinde eklenecek).
+- (henüz yok)
 
 (F2-52 ve F2-54 testleri PR #101 ile eklendi, 24.12.2026 14:19.)
 
