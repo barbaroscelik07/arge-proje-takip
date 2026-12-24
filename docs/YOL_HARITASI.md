@@ -387,7 +387,31 @@ Tasarım: TASARIM.md "İki yerden düzenlenen bilgiler" (BT-043). Kayıt tektir;
 
 - [x] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
   - Sonuç (24.12.2026 14:18): DEVIR.md "Zamanlama bulguları" listesi boş, 0.1.1 denemesinde de veri kaybı görülmedi. Yapılacak düzeltme yok.
-**Paket F2-P20** · KP · Baş tasarımcının cevabı bekleniyor (MIM-90) · Referans ürün ve DMF / CEP tek yerden girilir, Bilgiler'de salt okunur. 0.1.2 denemesinin öteki bulguları da bu pakete eklenir; adımlar cevaptan sonra yazılır.
+**Paket F2-P20** · KP · Kritik · Ret 0 · Değişikliğin bütün ekranlarda anında görünmesi: F2-61, F2-62, F2-63 (0.1.2 denemesi; Barbaros, 24.12.2026 15:46)
+
+- [ ] **F2-61** · KP · PR — · Bir ekranda değişen değer, ağa yazılmayı beklemeden aynı programın bütün ekranlarında (Projeler listesi, kartın üst bandı, bütün sekmeler, ilerleme ve Milestone hesapları) hemen görünür; kayıt arkada sürer, kapanışta beklenir. Program içinde değerlerin tek kaynağı olur, ekranlar kendi eski kopyalarından göstermez ve yazmaz. Kayıt, birleştirme ve kapanış kuralları değişmez. Testler yavaş ağ taklidiyle yapılır (yazma 0,6–2,5 sn, liste geç güncelleniyor). — *Bitti:* Tablodaki her satırın testi var; `npm run test:agir` geçiyor.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Projeler listesinde değer değişir, yazma bitmeden kart açılır | Kart yeni değeri gösterir |
+  | Kartta ürün adı değişir, yazma bitmeden listeye dönülür | Liste yeni adı gösterir |
+  | Kartta görev durumu değişir | Üst banttaki ilerleme, Milestone sekmesi ve listedeki yüzde hemen değişir |
+  | Aynı bilgisayarda yazma bitmeden başka ekrandan başka alan değişir | İkisi de kaydedilir, soru çıkmaz |
+  | Aynı bilgisayarda aynı alan arka arkaya iki ekrandan değişir | Son değer kalır, soru çıkmaz |
+  | Durum değiştirildikten sonra doküman eklenir (Barbaros'un gördüğü) | Soru çıkmaz, ikisi de kaydedilir |
+  | Yazma bitmeden arkadan ağ yenilemesi gelir | Ekrandaki yeni değer eskisine dönmez |
+  | Ağa yazılamıyor | Yeni değer ekranda kalır, "Kaydedilmeyi bekliyor" görünür |
+  | Başka bilgisayar aynı alanı değiştirmiş | Bugünkü çakışma sorusu çıkar |
+
+- [ ] **F2-62** · KP · PR — · Çakışma penceresinde iki seçenek tıklanamıyor, yalnızca "Sonra karar ver" çalışıyor. Neden bulunur ve düzeltilir; neden ortak bileşendeyse Arayüz ajanına yazılır. — *Bitti:* Testte pencere çalışan programın içinde açılıyor, iki seçenek de tıklanıp kaydediliyor; önceden "Sonra karar ver" denmiş soru yeniden açılıp yanıtlanabiliyor.
+- [ ] **F2-63** · KP · PR — · Program kapatılınca ikinci bir program açılmış gibi görünüyor ve kapanması bekleniyor. Neden bulunur. Kapanış yalnızca açık olan pencerede "Kaydediliyor…" gösterir, yeni pencere açılmaz; kaydedilecek bir şey yoksa program beklemeden kapanır. — *Bitti:* Testte kapanışta pencere sayısı artmıyor; bekleyen iş yokken kapanış beklemiyor.
+
+**Paket F2-P21** · KP · Basit · Ret 0 · Tek giriş yeri ve sürüm 0.1.3: F2-64, F2-65, F2-66 (F2-P20 birleşince başlar)
+
+- [ ] **F2-64** · KP · PR — · Projeler listesinde düzenlenen altı bilgi (Durum, Öncelik, Tür, Formülasyon, Analitik, Hedef bitiş) yalnızca listeden değişir; kartın üst bandında ve Bilgiler sekmesinde salt okunur görünür (Barbaros, 24.12.2026 15:46). Bilgiler'deki bu alanlara tıklanınca "Projeler listesinden değiştirilir." yazar. Analist ve öteki alanlar kartta düzenlenmeye devam eder. — *Bitti:* Testte altı alan kartta düzenlenemiyor, listeden değişince kartta yeni değer var.
+- [ ] **F2-65** · KP · PR — · Referans ürün yalnızca Tedarik'ten girilir; Bilgiler'de salt okunur (TASARIM.md "Başka sekmede girilen bilgiler"). — *Bitti:* Testte Bilgiler'den düzenlenemiyor; Tedarik'ten eklenen ürün bütün bilgileriyle Bilgiler'de görünüyor; 0.1.2'de eklenmiş bağsız kayıt kaybolmuyor ve yeniden bağlanabiliyor.
+- [ ] **F2-66** · KP · PR — · DMF / CEP yalnızca Etkin Madde sekmesinden girilir; Bilgiler'de salt okunur (aynı bölüm). Paket ayarlarında sürüm 0.1.3 olur. — *Bitti:* F2-65'teki testlerin DMF / CEP karşılığı var; sürüm 0.1.3.
+- [ ] **F2-67** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.3 yazılır. — *Bitti:* `v0.1.3` Release'i zip ile oluştu; Barbaros'a deneme için bildirildi.
 
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
 
@@ -402,6 +426,8 @@ Dikkat (Mimar bu fazı adımlara bölerken kullanır):
 - Aktarılan miktar birimleri TASARIM.md'deki yazılış kuralına uyar (BT-039).
 - **Ön inceleme (24.12.2026 14:46, MIM-89):** Raporlama ajanı örnek dosyaları kod yazmadan inceler; yapı bulgularını Mimar'a, bütün tasarım sorularını tek mesajda Baş tasarımcıya yazar. Mimar fazı bu cevaplardan sonra adımlara böler ve Barbaros'tan KODLA ister (KARARLAR.md 23.12.2026 10:39).
 - **Ön inceleme sonucu (RAP-4, 24.12.2026):** Timeline'da 30 adımın adları tasarımla birebir; süre, bitiş ve sapma hesapları aynı (DEN-99 sorusu kapandı). Planlanan süre sütunu örnek dosyada kırık formül olduğu için planlanan tarihler dosyadan gelmeyebilir; önizleme bunu bildirir. Ürün adı Timeline'da boş; dosyaların nasıl eşleşeceği Baş tasarımcıda (RAP-3). Önerilen sıra: okuma, hesap kontrolü, tek dosya önizlemesi, çift dosya, toplu aktarım, kullanıcı tablosu ve dosya/bağlantı alanı.
+- **Tasarım cevapları (BT-044, BT-045, 24.12.2026):** TASARIM.md "Excel'den aktarma ekranları" ve "Excel alanlarının yeri"; ekranlar çizildi. Her proje ayrı yazılır; yarıda kalma ve yeniden deneme kritik adımdır. Toplu aktarımdan önce şirkette 1–2 projeyle deneme yapılır.
+- **Plan gösterilirken Barbaros'a sorulacak (BT-045):** Yanlış aktarımı geri alabilmek için "projeyi çöp kutusuna taşı" işlemi Faz 5'ten Faz 3'e alınsın mı?
 - Fazın son paketi, Faz 4'ten önce tamamlanır (BT-035; Barbaros onaylı 23.12.2026 09:59): kullanıcının Bilgiler sekmesine kendi tablosunu ve sütununu eklemesi; dosya/bağlantı alan türü. Proje Raporu bu tabloları da yazacak. Görünümü çizili değilse Baş tasarımcıya sorulur.
 
 - F2-17'deki gerçekleşen süre (+1 gün sayımı) ve sapma işareti (artı = gecikme) şirketin Timeline dosyasındaki formüllerle karşılaştırılır; Barbaros örnek dosyaları bu fazda ajana yükler (KARARLAR.md 21.12.2026 13:38; DEN-99).

@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 15:46 (Barbaros, 0.1.2 denemesi)
+
+- Bir bilgi değişince programın bütün bölümlerinde aynı anda değişir; ağa kayıt arkada sürer ve kapanışta beklenir (F2-61).
+- Durum, Öncelik, Tür, Formülasyon, Analitik ve Hedef bitiş yalnızca Projeler listesinden değiştirilir; proje kartında salt okunur görünür (F2-64).
+- Ürün adı yalnızca proje kartından değişir (bugünkü hali kalır).
+- Bu değişiklikler ertelenmez, testleri ve denetimiyle şimdi yapılır.
+
 ## 24.12.2026 15:28 (Baş tasarımcı; RAP-3 ve MIM-90 üzerine)
 
 - Excel'den aktarma ekranları çizildi. Timeline ve durum dosyaları için iki ayrı sürükleme kutusu vardır (Barbaros, 24.12.2026 15:26). Bitiş tarihi dolu ama %100 olmayan görev Devam ediyor sayılır, tarih açıklamaya yazılır (Barbaros, 24.12.2026 15:26). Ayrıntı: TASARIM.md "Excel'den aktarma ekranları" ve "Excel alanlarının yeri". Aktarımda yeri olmayan hiçbir bilgi kaybolmaz, "Excel'den aktarılan notlar" alanına yazılır.
