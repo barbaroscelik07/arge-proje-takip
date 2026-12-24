@@ -46,6 +46,7 @@ import { kartiGeriAl } from './kartGeriAlma'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
 import { dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
 import { OtomatikKayit } from './otomatikKayit'
+import { taniIle } from './taniKaydi'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
@@ -589,20 +590,23 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
 // yalnızca ağ klasöründe oluşturulur (bekletilmez; F1-18); ilk kayıtların geçmişi yoktur.
 // F2-28: urunAdi verilirse ilk kayda yazılır. F2-48: Özet, bellekteki ilk kayıtlardan yazılır; yazılamazsa proje yine
 // geçerlidir ve listede görünür; özet arkada yeniden yazılır (OzetOkuyucu; BT-042).
+// F2-49: Oluşturma başarısız olursa tanı dosyası yazılır.
 export async function yeniProje(o: VeriOrtami, urunAdi?: string, ozetEklendi?: (ozet: YeniOzet) => Promise<void>): Promise<ArayuzYeniProjeSonucu> {
-  const is = yazmaIsi(o, async () => {
-    const tarih = o.simdi?.()
-    const [sonuc, tanim] = await Promise.all([yeniProjeOlustur(o.agYolu, { urunAdi, bakimKoku: o.agYolu, tarih }), milestoneTanimKaydiniOku(o.agYolu)])
-    if (sonuc.durum !== 'oluşturuldu') return sonuc
-    const { ilkKayitlar, ...proje } = sonuc
-    try {
-      const ozet = await yeniProjeninOzetiniYaz(join(o.agYolu, 'ozetler'), proje.kimlik, proje.kayitlar, ilkKayitlar, projeOzetiUreticisi(tanim), { tarih })
-      await ozetEklendi?.(ozet)
-    } catch {
-      // özet hazırlanamadı: proje oluştu, özeti güncellik denetiminde üretilir (F1-19a)
-    }
-    return proje
-  })
+  const is = yazmaIsi(o, () =>
+    taniIle(o, 'proje_olusturma', async () => {
+      const tarih = o.simdi?.()
+      const [sonuc, tanim] = await Promise.all([yeniProjeOlustur(o.agYolu, { urunAdi, bakimKoku: o.agYolu, tarih }), milestoneTanimKaydiniOku(o.agYolu)])
+      if (sonuc.durum !== 'oluşturuldu') return sonuc
+      const { ilkKayitlar, ...proje } = sonuc
+      try {
+        const ozet = await yeniProjeninOzetiniYaz(join(o.agYolu, 'ozetler'), proje.kimlik, proje.kayitlar, ilkKayitlar, projeOzetiUreticisi(tanim), { tarih })
+        await ozetEklendi?.(ozet)
+      } catch {
+        // özet hazırlanamadı: proje oluştu, özeti güncellik denetiminde üretilir (F1-19a)
+      }
+      return proje
+    })
+  )
   return is ?? { durum: 'geçersiz istek', hata: 'KAPANIS' }
 }
 
