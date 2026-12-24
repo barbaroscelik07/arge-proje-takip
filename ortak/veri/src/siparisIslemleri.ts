@@ -34,15 +34,17 @@ export type SiparisIslemi =
   | { tur: 'etkinMaddeSil'; etkinMadde: string }
   | { tur: 'menseiEkle'; etkinMadde: string; uretici: UreticiSecimi; ulke: string | null }
   | { tur: 'menseiAlani'; etkinMadde: string; mensei: string; alan: 'uretici' | 'ulke'; deger: string | null }
-  | { tur: 'menseiBagla'; etkinMadde: string; mensei: string; satir: string | null } // null: bağ yok
   | { tur: 'menseiTasi'; etkinMadde: string; mensei: string; yon: TasimaYonu }
   | { tur: 'menseiSil'; etkinMadde: string; mensei: string }
   | { tur: 'kategoriEkle'; ad: string }
   | { tur: 'referansBagla'; satir: string; urun: string }
   | { tur: 'yeniReferansUrun'; satir: string; ad: string }
 export const SIPARIS_ISLEMLERI: readonly string[] = [
-  'etkinMaddeEkle', 'etkinMaddeAlani', 'etkinMaddeTasi', 'etkinMaddeSil', 'menseiEkle', 'menseiAlani', 'menseiBagla', 'menseiTasi', 'menseiSil', 'kategoriEkle', 'referansBagla', 'yeniReferansUrun'
+  'etkinMaddeEkle', 'etkinMaddeAlani', 'etkinMaddeTasi', 'etkinMaddeSil', 'menseiEkle', 'menseiAlani', 'menseiTasi', 'menseiSil', 'kategoriEkle', 'referansBagla', 'yeniReferansUrun'
 ] satisfies SiparisIslemi['tur'][]
+
+// DMF / CEP satırının değerlendirme listesi (serbest de yazılabilir): tabloda ve menşei kartının penceresinde (F2-59).
+export const DMF_CEP_DEGERLENDIRMELERI = ['Uygun', 'İnceleniyor', 'Uygun değil'] as const
 
 type Dosyalar = Record<string, unknown>
 type Sonuc = { degisen: Dosyalar; eklenen?: string } | { hata: string }
@@ -143,14 +145,13 @@ export function siparisIslemi(dosyalar: Dosyalar, islem: SiparisIslemi): Sonuc {
     case 'menseiAlani': {
       const deger = metin(islem.deger)
       if (islem.alan === 'ulke') m.ulke = deger || null
-      else if (islem.alan !== 'uretici' || deger === '' || bagli !== undefined) return { hata: 'GECERSIZ_DEGER' } // bağlıyken ad tablodan gelir
-      else Object.assign(m, { uretici: deger, dmf_satiri: null })
-      return sonuc
-    }
-    case 'menseiBagla': {
-      const yeni = islem.satir === null ? bagli : ureticiler.get(islem.satir)
-      if (islem.satir !== null && yeni === undefined) return { hata: 'BAG_YOK' }
-      Object.assign(m, { uretici: yeni?.ad || m.uretici, dmf_satiri: islem.satir })
+      else if (islem.alan !== 'uretici' || deger === '') return { hata: 'GECERSIZ_DEGER' }
+      else if (bagli !== undefined) {
+        // F2-59: Bağlıyken ad DMF / CEP tablosunda durur, orada değişir.
+        const dmfCep = structuredClone(dosyalar.dmf_cep) as BilgiDosyasiVerisi
+        dmfCep.bilgiBolumleri.dmf_cep.tablolar.ureticiler.satirlar![m.dmf_satiri!].uretici = deger
+        return { degisen: { dmf_cep: dmfCep } }
+      } else Object.assign(m, { uretici: deger, dmf_satiri: null })
       return sonuc
     }
     case 'menseiTasi': {
@@ -180,6 +181,15 @@ export interface KartUreticiBelgeleri {
   degerlendirme: string
 }
 
+// DMF / CEP tablosunun satırı: üretici seçiminde ve menşei kartının "DMF / CEP bilgisi" penceresinde (F2-59).
+export interface KartUreticisi extends KartUreticiBelgeleri {
+  kimlik: string
+  ad: string
+  belgeNo: string | null // seçimde adın yanında görünen DMF belge no
+  gelis_tarihi: string | null
+  bagli: number // bağlı menşei kartı sayısı
+}
+
 export interface KartMensei {
   kimlik: string
   uretici: string // bağlıysa tablodaki ad
@@ -204,7 +214,8 @@ export interface EtkinMaddeSekmesi {
   birimler: readonly string[]
   durumlar: readonly string[]
   etkinMaddeler: KartEtkinMadde[]
-  ureticiler: { kimlik: string; ad: string; belgeNo: string | null }[] // DMF / CEP tablosunun adı yazılmış satırları
+  ureticiler: KartUreticisi[] // DMF / CEP tablosunun adı yazılmış satırları; bir karta bağlı adsız satır da vardır
+  degerlendirmeler: readonly string[]
   ozet: { etkinMadde: number; mensei: number; lot: number; bekleyen: number }
 }
 
@@ -258,10 +269,22 @@ export function etkinMaddeSekmesi(dosyalar: Dosyalar): EtkinMaddeSekmesi {
     birimler: MIKTAR_BIRIMLERI,
     durumlar: SIPARIS_DURUMLARI,
     etkinMaddeler,
-    ureticiler: [...ureticiler].filter(([, u]) => u.ad !== '').map(([kimlik, u]) => {
-      const dmf = belge(u.dmf)
-      return { kimlik, ad: u.ad, belgeNo: (dmf.durum === 'Var' && dmf.belge_no) || null }
-    }),
+    ureticiler: [...ureticiler]
+      .map(([kimlik, u]) => {
+        const dmf = belge(u.dmf)
+        return {
+          kimlik,
+          ad: u.ad,
+          belgeNo: (dmf.durum === 'Var' && dmf.belge_no) || null,
+          dmf,
+          cep: belge(u.cep),
+          gelis_tarihi: metin(u.gelis_tarihi) || null,
+          degerlendirme: metin(u.degerlendirme),
+          bagli: menseiler.filter((m) => m.bag === kimlik).length
+        }
+      })
+      .filter((u) => u.ad !== '' || u.bagli > 0),
+    degerlendirmeler: DMF_CEP_DEGERLENDIRMELERI,
     ozet: {
       etkinMadde: etkinMaddeler.length,
       mensei: menseiler.length,

@@ -25,7 +25,7 @@ import {
   type SiparisTarihleri,
   type TedarikSatiri
 } from './siparis'
-import { etkinMaddeSekmesi, siparisIslemi, SIPARIS_ISLEMLERI, tedarikSekmesi, type EtkinMaddeSekmesi, type SiparisIslemi, type TedarikSekmesi } from './siparisIslemleri'
+import { DMF_CEP_DEGERLENDIRMELERI, etkinMaddeSekmesi, siparisIslemi, SIPARIS_ISLEMLERI, tedarikSekmesi, type EtkinMaddeSekmesi, type SiparisIslemi, type TedarikSekmesi } from './siparisIslemleri'
 import { tabloDegeriGecerli } from './tabloAlanlari'
 
 // F2-36: Proje kartında yapılan bir işlemin proje dosyalarının verisine uygulanması. Bilgiler sekmesindeki bölüm ve alan
@@ -47,7 +47,16 @@ export type AciklamaIslemi = { tur: 'aciklama'; alan: string; metin: string }
 // F2-57: Referans ürünün sipariş durumu Bilgiler'den (TASARIM.md "İki yerden düzenlenen bilgiler" 1). urun: ürünün satırı;
 // siparis: durumu değişen Tedarik satırı, ürünün siparişi yoksa null (ürüne bağlı yeni satır açılır).
 export type ReferansDurumuIslemi = { tur: 'referansDurumu'; urun: string; siparis: string | null; durum: string | null }
-export type KartIslemi = BilgiIslemi | SatirKartIslemi | ReferansDurumuIslemi | AciklamaIslemi | SiparisIslemi | GorevIslemi | DokumanIslemi
+// F2-59: Menşei kartından DMF / CEP bilgisi (aynı bölüm 2). kayit: kartın bağlanacağı DMF / CEP satırı; 'yeni': bu
+// üretici için satır açılır; null: yalnızca bağ kalkar. degisen: yalnızca değiştirilen bilgiler.
+export type MenseiBelgesiIslemi = {
+  tur: 'menseiBelgesi'
+  etkinMadde: string
+  mensei: string
+  kayit: { satir: string } | 'yeni' | null
+  degisen: { dmf?: Partial<BelgeDurumu>; cep?: Partial<BelgeDurumu>; gelis_tarihi?: string | null; degerlendirme?: string | null }
+}
+export type KartIslemi = BilgiIslemi | SatirKartIslemi | ReferansDurumuIslemi | MenseiBelgesiIslemi | AciklamaIslemi | SiparisIslemi | GorevIslemi | DokumanIslemi
 export type KartIslemiSonucu = { degisen: Record<string, unknown>; eklenen?: string } | { hata: string }
 
 type Dosyalar = Record<string, unknown>
@@ -56,7 +65,7 @@ type Satir = Record<string, unknown>
 // F2-36: Bilgiler tablolarındaki değer listeleri (aynı bölüm 3); hepsi serbest de yazılabilir. etiketli: değer tabloda
 // renkli etikettir. Tablo → sütun.
 export const SUTUN_LISTELERI: Readonly<Record<string, Readonly<Record<string, { secenekler: readonly string[]; etiketli: boolean }>>>> = {
-  ureticiler: { degerlendirme: { secenekler: ['Uygun', 'İnceleniyor', 'Uygun değil'], etiketli: true } },
+  ureticiler: { degerlendirme: { secenekler: DMF_CEP_DEGERLENDIRMELERI, etiketli: true } },
   patentler: {
     patent_turu: { secenekler: ['Hammadde', 'Bitmiş ürün'], etiketli: false },
     inceleme_durumu: { secenekler: ['İncelendi', 'Cevap bekleniyor'], etiketli: true }
@@ -253,6 +262,44 @@ function referansDurumu(dosyalar: Dosyalar, { urun, siparis, durum }: ReferansDu
   return { degisen: { ...(yeniUrun ? { [urunler.dosya]: urunler.veri } : {}), [t.dosya]: t.veri }, eklenen: kimlik }
 }
 
+// Kayıt tektir: bilgi DMF / CEP satırına, bağ menşei kartına yazılır; ikisi tek işlemdir (bir Ctrl+Z geri alır). Yalnızca
+// değişen dosya döner.
+function menseiBelgesi(dosyalar: Dosyalar, { etkinMadde, mensei, kayit, degisen }: MenseiBelgesiIslemi): KartIslemiSonucu {
+  const veri = etkinMaddeVerisi(dosyalar.etkin_madde)
+  const m = oku(oku(veri.etkinMaddeler, etkinMadde)?.menseiler, mensei)
+  if (m === undefined) return { hata: 'KART_YOK' }
+  const ureticiler = bagSatirlari(dosyalar, 'ureticiler')
+  const ad = (m.dmf_satiri == null ? undefined : ureticiler.get(m.dmf_satiri)?.ad) || m.uretici // karttaki ad
+  if (kayit === null) {
+    Object.assign(m, { uretici: ad, dmf_satiri: null })
+    return { degisen: { etkin_madde: veri } }
+  }
+  const t = tabloyuAc(dosyalar, { tur: 'bilgi', bolum: 'dmf_cep', tablo: 'ureticiler' })
+  if (t === null) return { hata: 'TABLO_YOK' }
+  const yeniMi = kayit === 'yeni'
+  const satirKimligi = yeniMi ? yeniKimlik([...Object.keys(t.satirlar), ...t.sira]) : kayit.satir
+  let satir: Satir | null | undefined = yeniMi ? { ...t.bos(), uretici: ad } : ureticiler.has(satirKimligi) ? oku(t.satirlar, satirKimligi) : undefined
+  if (satir === undefined) return { hata: 'BAG_YOK' }
+  const metni = (v: unknown): unknown => (typeof v === 'string' ? v.trim() || null : v)
+  for (const [sutun, deger] of Object.entries(degisen)) {
+    let yeni = metni(deger)
+    if (sutun === 'dmf' || sutun === 'cep') {
+      const b: BelgeDurumu = { durum: null, belge_no: null, versiyon: null, ...(satir[sutun] as Partial<BelgeDurumu> | null), ...Object.fromEntries(Object.entries(deger as object).map(([k, v]) => [k, metni(v)])) }
+      yeni = Object.values(b).every((v) => v === null) ? null : b
+    }
+    satir = t.yaz(satir, sutun, yeni)
+    if (satir === null) return { hata: 'GECERSIZ_DEGER' }
+  }
+  t.satirlar[satirKimligi] = satir
+  if (yeniMi) t.siraYaz([...t.sira, satirKimligi])
+  const bagDegisti = m.dmf_satiri !== satirKimligi
+  if (bagDegisti) Object.assign(m, { uretici: satir.uretici || m.uretici, dmf_satiri: satirKimligi })
+  return {
+    degisen: { ...(yeniMi || Object.keys(degisen).length > 0 ? { [t.dosya]: t.veri } : {}), ...(bagDegisti ? { etkin_madde: veri } : {}) },
+    ...(yeniMi ? { eklenen: satirKimligi } : {})
+  }
+}
+
 // ---- Ekrandaki görünüm ----
 
 // Referans ürünün bir siparişi (TASARIM.md aynı bölüm 5).
@@ -328,6 +375,8 @@ export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: D
       return satirIslemi(dosyalar, islem)
     case 'referansDurumu':
       return referansDurumu(dosyalar, islem)
+    case 'menseiBelgesi':
+      return menseiBelgesi(dosyalar, islem)
     case 'aciklama': {
       const kutu = (Object.keys(DURUM_KUTULARI) as DurumKutusu[]).find((k) => DURUM_KUTULARI[k] === islem.alan)
       if (kutu === undefined || typeof islem.metin !== 'string') return { hata: 'GECERSIZ_DEGER' }

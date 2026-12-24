@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { etkinMaddeSekmesi, kartIslemiUygula, tedarikSekmesi, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type KartIslemi, type TabloYeri } from '../../../ortak/veri/src/index'
+import { etkinMaddeSekmesi, farkliAlanlar, kartIslemiUygula, tedarikSekmesi, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type KartIslemi, type TabloYeri } from '../../../ortak/veri/src/index'
 
 // F2-37, F2-38: Etkin Madde ve Tedarik sekmelerinin işlemleri ve görünümleri. Veriler uydurmadır.
 type Dosyalar = Record<string, unknown>
@@ -52,20 +52,63 @@ describe('Etkin Madde sekmesi (F2-37)', () => {
     expect(m().belgeler).toEqual({ dmf: { durum: 'Var', belge_no: 'A-DMF-07', versiyon: 'v2' }, cep: bos, degerlendirme: 'Uygun' })
   })
 
-  it('Bitti: üretici adı Bilgiler\'de değişince bağ bozulmuyor; bağ kaldırılınca DMF / CEP bilgisi gidiyor, ad kalıyor; yeniden bağlanıyor', () => {
+  it('Bitti: üretici adı Bilgiler\'de değişince bağ bozulmuyor; bağ kaldırılınca DMF / CEP bilgisi gidiyor, ad kalıyor', () => {
     const { k, em, mensei, dmfYaz, m } = kur()
     dmfYaz('uretici', 'Üretici A Ltd.')
     expect(m()).toMatchObject({ uretici: 'Üretici A Ltd.', bag: 'b0000001', ulke: 'Hindistan' })
-    expect(k.dene({ tur: 'menseiAlani', etkinMadde: em, mensei, alan: 'uretici', deger: 'x' })).toEqual({ hata: 'GECERSIZ_DEGER' }) // bağlıyken ad tablodan
-    k.yap({ tur: 'menseiBagla', etkinMadde: em, mensei, satir: null })
-    expect(m()).toMatchObject({ uretici: 'Üretici A Ltd.', bag: null, belgeler: null })
+    // F2-59: bağlıyken kartta değişen ad yalnızca tabloya yazılıyor
+    expect(k.dene({ tur: 'menseiAlani', etkinMadde: em, mensei, alan: 'uretici', deger: ' ' })).toEqual({ hata: 'GECERSIZ_DEGER' })
+    const s = k.dene({ tur: 'menseiAlani', etkinMadde: em, mensei, alan: 'uretici', deger: ' Üretici B ' }) as { degisen: Dosyalar }
+    expect([Object.keys(s.degisen), farkliAlanlar(k.dosya('dmf_cep'), s.degisen.dmf_cep)]).toEqual([['dmf_cep'], ['bilgiBolumleri.dmf_cep.tablolar.ureticiler.satirlar.b0000001.uretici']])
+    k.yap({ tur: 'menseiAlani', etkinMadde: em, mensei, alan: 'uretici', deger: ' Üretici B ' })
+    expect(m()).toMatchObject({ uretici: 'Üretici B', bag: 'b0000001' })
+    k.yap({ tur: 'menseiBelgesi', etkinMadde: em, mensei, kayit: null, degisen: {} })
+    expect(m()).toMatchObject({ uretici: 'Üretici B', bag: null, belgeler: null })
     k.yap({ tur: 'menseiAlani', etkinMadde: em, mensei, alan: 'uretici', deger: 'Üretici C' })
     k.yap({ tur: 'menseiAlani', etkinMadde: em, mensei, alan: 'ulke', deger: '' })
     expect(m()).toMatchObject({ uretici: 'Üretici C', ulke: null })
     expect(k.dene({ tur: 'menseiAlani', etkinMadde: em, mensei, alan: 'uretici', deger: ' ' })).toEqual({ hata: 'GECERSIZ_DEGER' })
-    k.yap({ tur: 'menseiBagla', etkinMadde: em, mensei, satir: 'b0000001' })
-    expect(m()).toMatchObject({ uretici: 'Üretici A Ltd.', bag: 'b0000001' })
-    expect(k.dene({ tur: 'menseiBagla', etkinMadde: em, mensei, satir: 'olmayan' })).toEqual({ hata: 'BAG_YOK' })
+  })
+
+  it('Bitti (F2-59): menşei kartından DMF / CEP bilgisi: yalnızca değişen bilgi yazılıyor; bağ kuruluyor, kaldırılıyor; yeni satır açılıyor', () => {
+    const { k, em, mensei, dmfYaz, m } = kur()
+    const belgesi = (kayit: { satir: string } | 'yeni' | null, degisen: Record<string, unknown> = {}, kart = mensei) => ({ tur: 'menseiBelgesi', etkinMadde: em, mensei: kart, kayit, degisen }) as KartIslemi
+    const fark = (islem: KartIslemi): Record<string, string[]> => {
+      const s = k.dene(islem) as { degisen: Dosyalar }
+      return Object.fromEntries(Object.entries(s.degisen).map(([d, veri]) => [d, farkliAlanlar(k.dosya(d), veri).map((y) => y.replace('bilgiBolumleri.dmf_cep.tablolar.ureticiler.', ''))]))
+    }
+    const tablo = () => (k.dosya('dmf_cep') as { bilgiBolumleri: { dmf_cep: { tablolar: { ureticiler: { satirlar: Record<string, Dosyalar>; satirSirasi: string[] } } } } }).bilgiBolumleri.dmf_cep.tablolar.ureticiler
+    dmfYaz('dmf', belge('Var', 'A-DMF-07', 'v2'))
+    // Bağlı kart: yalnızca o alan
+    expect(fark(belgesi({ satir: 'b0000001' }, { degerlendirme: 'Uygun' }))).toEqual({ dmf_cep: ['satirlar.b0000001.degerlendirme'] })
+    k.yap(belgesi({ satir: 'b0000001' }, { dmf: { versiyon: ' v3 ' }, gelis_tarihi: '2026-12-01' }))
+    expect(tablo().satirlar.b0000001).toEqual({ uretici: 'Üretici A', dmf: belge('Var', 'A-DMF-07', 'v3'), gelis_tarihi: '2026-12-01' })
+    k.yap(belgesi({ satir: 'b0000001' }, { dmf: { durum: 'Yok' } })) // "Yok" öteki bilgileri silmiyor
+    expect(tablo().satirlar.b0000001.dmf).toEqual(belge('Yok', 'A-DMF-07', 'v3'))
+    k.yap(belgesi({ satir: 'b0000001' }, { dmf: { durum: null, belge_no: ' ', versiyon: null } }))
+    expect(tablo().satirlar.b0000001.dmf).toBeNull()
+    // Bağsız kart: var olan satıra bağlanma
+    const kart2 = k.yap({ tur: 'menseiEkle', etkinMadde: em, uretici: { ad: 'üretici a' }, ulke: null })
+    expect(fark(belgesi({ satir: 'b0000001' }, {}, kart2))).toEqual({ etkin_madde: [`etkinMaddeler.${em}.menseiler.${kart2}.dmf_satiri`, `etkinMaddeler.${em}.menseiler.${kart2}.uretici`] })
+    k.yap(belgesi({ satir: 'b0000001' }, { cep: { durum: 'Var', belge_no: 'CEP 1' } }, kart2))
+    expect(k.em().etkinMaddeler[0].menseiler.map((x) => [x.uretici, x.belgeler?.cep.belge_no])).toEqual([['Üretici A', 'CEP 1'], ['Üretici A', 'CEP 1']])
+    expect(k.em().ureticiler).toMatchObject([{ kimlik: 'b0000001', bagli: 2, gelis_tarihi: '2026-12-01' }])
+    // "Bağ yok": tablo satırı duruyor
+    expect(fark(belgesi(null, {}, kart2))).toEqual({ etkin_madde: [`etkinMaddeler.${em}.menseiler.${kart2}.dmf_satiri`] })
+    k.yap(belgesi(null, {}, kart2))
+    // Yeni kayıt: tek satır, kartın adıyla, sona
+    k.yap({ tur: 'menseiAlani', etkinMadde: em, mensei: kart2, alan: 'uretici', deger: 'Üretici Z' })
+    const yeni = k.yap(belgesi('yeni', { dmf: { durum: 'Var', belge_no: 'Z-1' } }, kart2))
+    expect([tablo().satirSirasi, tablo().satirlar[yeni]]).toEqual([['b0000001', yeni], { uretici: 'Üretici Z', dmf: belge('Var', 'Z-1') }])
+    expect(k.em().etkinMaddeler[0].menseiler[1]).toMatchObject({ uretici: 'Üretici Z', bag: yeni })
+    expect(m().bag).toBe('b0000001')
+    for (const [islem, hata] of [
+      [belgesi({ satir: 'olmayan' }), 'BAG_YOK'],
+      [belgesi({ satir: 'b0000001' }, {}, 'olmayan'), 'KART_YOK'],
+      [belgesi({ satir: 'b0000001' }, { dmf: { durum: 'Belki' } }), 'GECERSIZ_DEGER'],
+      [belgesi({ satir: 'b0000001' }, { gelis_tarihi: '01.12.2026' }), 'GECERSIZ_DEGER'],
+      [belgesi({ satir: 'b0000001' }, { olmayan: 'x' }), 'GECERSIZ_DEGER']
+    ] as const) expect(k.dene(islem)).toEqual({ hata })
   })
 
   it('Bağlı satır silinince kart son bilinen adla kalıyor, bağsız görünüyor; satır geri gelince bağ da geliyor', () => {
@@ -82,7 +125,7 @@ describe('Etkin Madde sekmesi (F2-37)', () => {
     dmfYaz('dmf', belge('Var', 'A-DMF-07'))
     k.yap({ tur: 'menseiEkle', etkinMadde: em, uretici: { ad: 'Üretici A' }, ulke: null })
     expect(k.em().etkinMaddeler[0].menseiler[1]).toMatchObject({ uretici: 'Üretici A', bag: null })
-    expect(k.em().ureticiler).toEqual([{ kimlik: 'b0000001', ad: 'Üretici A', belgeNo: 'A-DMF-07' }])
+    expect(k.em().ureticiler).toEqual([{ kimlik: 'b0000001', ad: 'Üretici A', belgeNo: 'A-DMF-07', dmf: { durum: 'Var', belge_no: 'A-DMF-07', versiyon: '' }, cep: { durum: null, belge_no: '', versiyon: '' }, gelis_tarihi: null, degerlendirme: '', bagli: 1 }])
     expect(k.dene({ tur: 'etkinMaddeEkle', ad: ' ' })).toEqual({ hata: 'GECERSIZ_AD' })
     expect(k.dene({ tur: 'menseiEkle', etkinMadde: em, uretici: { ad: '' }, ulke: 'Çin' })).toEqual({ hata: 'GECERSIZ_AD' })
   })

@@ -61,7 +61,7 @@ export function gosterilecekYer(islem: KartIslemi, g: KartGorunumu): Gosterilece
     case 'menseiEkle':
       return { sekme: 'etkin_madde', ogeler: [islem.etkinMadde] }
     case 'menseiAlani':
-    case 'menseiBagla':
+    case 'menseiBelgesi':
     case 'menseiTasi':
     case 'menseiSil':
       return { sekme: 'etkin_madde', ogeler: [islem.mensei, islem.etkinMadde] }

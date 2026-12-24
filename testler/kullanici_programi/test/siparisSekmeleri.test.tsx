@@ -66,9 +66,10 @@ describe('Etkin Madde sekmesi (F2-37)', () => {
       girdi('Ülke', ulke)
       await bas(pencerede('Ekle'))
     }
-    // Tablodaki üretici bağlanır: adı burada düzenlenmez. Serbest yazılan bağlanmaz: adı yerinde düzenlenir.
+    // Tablodaki üretici bağlanır, serbest yazılan bağlanmaz; adı ikisinde de yerinde düzenlenir (F2-59).
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Üretici A·Hindistan', 'Üretici Z·—'])
-    expect(screen.getAllByRole('button', { name: /^Üretici: / }).map((b) => b.textContent)).toEqual(['Üretici Z'])
+    expect(screen.getAllByRole('button', { name: /^Üretici: / }).map((b) => b.textContent)).toEqual(['Üretici A', 'Üretici Z'])
+    expect([dugme(/^DMF: /).textContent, dugme('DMF/CEP: girilmedi').textContent]).toEqual(['DMF: —', 'DMF/CEP: girilmedi'])
     await bas(dugme('Üretici: Üretici Z'))
     await yaz('Üretici Y')
     await bas(screen.getAllByRole('button', { name: /^Ülke: / })[1])
@@ -111,28 +112,6 @@ describe('Etkin Madde sekmesi (F2-37)', () => {
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'D90' }), { key: 'Enter' })
     await bekle()
     expect(dugme(/^Hedef PSD/).textContent).toBe('≤ 5 · — · ≤ 45')
-  })
-
-  it('Bitti: DMF / CEP etiketi bağlı satırdan geliyor; etikete basınca bağ kaldırılıyor, kuruluyor; tablo boşsa yazı', async () => {
-    const ilk = menseili()
-    const s = kartIslemiUygula({ dmf_cep: ilk.dmf_cep.veri }, { tur: 'satirDeger', yer: DMF, satir: 'b0000001', sutun: 'dmf', deger: { durum: 'Var', belge_no: 'A-DMF-07', versiyon: 'v2' } }, new Date())
-    if ('hata' in s) throw new Error(s.hata)
-    goster({ ...ilk, dmf_cep: { ...ilk.dmf_cep, veri: s.degisen.dmf_cep } })
-    expect(dugme(/^DMF/).textContent).toBe('DMF: Var · v2')
-    expect(dugme(/^CEP/).textContent).toBe('CEP: —')
-    await bas(dugme(/^DMF/))
-    expect(within(pencere()).getAllByRole('radio').map((r) => [r.closest('label')!.textContent, (r as HTMLInputElement).checked])).toEqual([['Üretici AA-DMF-07', true], ['Bağ yok', false]])
-    expect(pencerede('Kaydet').disabled).toBe(true)
-    fireEvent.click(within(pencere()).getByRole('radio', { name: 'Bağ yok' }))
-    await bas(pencerede('Kaydet'))
-    await bas(dugme('DMF/CEP: girilmedi'))
-    fireEvent.click(within(pencere()).getAllByRole('radio')[0])
-    await bas(pencerede('Kaydet'))
-    expect(dugme(/^DMF/).textContent).toBe('DMF: Var · v2')
-    cleanup()
-    goster(kur(() => ({ tur: 'etkinMaddeEkle', ad: 'Madde A' }), (e) => ({ tur: 'menseiEkle', etkinMadde: e[0], uretici: { ad: 'Üretici Z' }, ulke: null })))
-    await bas(dugme('DMF/CEP: girilmedi'))
-    expect(pencere().textContent).toContain('Önce Bilgiler › DMF / CEP tablosuna üretici ekleyin.')
   })
 
   it('Menşei kartı daraltılıp genişletiliyor; "+ Sipariş / lot ekle" daralmış kartı açıyor', async () => {
