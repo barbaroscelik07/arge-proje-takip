@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArayuzProjeKarti, ArgeKopru, OzetSatiri, ProgramDurumu, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { farkliAlanlar, kartBilgiBolumleri, kartGorunumu, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from '@arge/veri'
 import { bilgiDegistir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
+import { CanliDegerler } from '../../../kullanici_programi/src/main/canliDegerler'
 import type { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { ProjeDurumuEtiketi } from '@arge/arayuz'
 import { Uygulama } from '../../../kullanici_programi/src/renderer/src/Uygulama'
@@ -57,7 +58,7 @@ beforeEach(() => {
     projeAcildi,
     cakismalar,
     gecmis: async () => ({ yil: 2026, eskiYil: null, satirlar: [] }),
-    bilgiDegistir: async (istek) => bilgiDegistir({ degisiklik } as unknown as OtomatikKayit, istek)
+    bilgiDegistir: async (istek) => bilgiDegistir({ degisiklik, canli: new CanliDegerler() } as unknown as OtomatikKayit, istek)
   }
 })
 afterEach(cleanup)

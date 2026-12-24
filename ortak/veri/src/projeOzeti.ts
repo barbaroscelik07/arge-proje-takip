@@ -2,6 +2,7 @@ import { bakimDenetimi, type BakimModu } from './bakimModu'
 import { readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
+import { listele } from './agIslemi'
 import { farkliAlanlar } from './birlestirme'
 import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
 import { cakismalariBul } from './cakismaBulma'
@@ -86,6 +87,10 @@ export interface OzetAyarlari extends KayitYazmaAyarlari {
   tarih?: Date
   programSemasi?: number // testte değiştirilebilir (varsayılan OZET_SEMA_SURUMU)
   kuyruk?: OzetKuyrugu // varsayılan: varsayilanOzetKuyrugu
+  // F2-61: Ağın klasör listesi programın az önce yazdığı dosyayı geç gösterebilir; özet yine de o kayıttan üretilir.
+  projeyiOku?: () => Promise<ProjeOkumaSonucu> // verilirse proje bununla okunur
+  yeniYazilanlar?: ReadonlySet<string> // programın proje klasörüne yazdığı, listede henüz görünmeyebilen dosyalar
+  kendiOzetleri?: Map<string, Kayit> // programın yazdığı, listede henüz görünmeyebilen özet kayıtları; yazılan özet eklenir, listede görünen çıkar
   zorunluBolum?: string // F2-48: projede bu bölümün kaydı yoksa özet yazılmaz ("proje tamamlanmamış")
 }
 
@@ -138,10 +143,10 @@ export function ozetiGuncelle(
 async function guncelle(ozetlerKlasoru: string, projeKlasoru: string, kimlik: string, uretici: OzetUretici, ayar: OzetAyarlari): Promise<OzetGuncellemeSonucu> {
   const bakim = await bakimDenetimi(ayar)
   if (bakim !== null) return bakim
-  const s = await bolumuOku(ozetlerKlasoru, kimlik)
+  const s = await ozetBolumu(ozetlerKlasoru, kimlik, ayar)
   const guncelleme = semaDenetimi(s, ayar.programSemasi ?? OZET_SEMA_SURUMU)
   if (guncelleme !== null) return guncelleme
-  const proje = await projeyiOku(projeKlasoru, kimlik)
+  const proje = await (ayar.projeyiOku?.() ?? projeyiOku(projeKlasoru, kimlik))
   if (proje.hata !== undefined) return { durum: 'proje okunamadı', hata: proje.hata }
   const zorunlu = ayar.zorunluBolum
   if (zorunlu !== undefined && !proje.bolumler.has(zorunlu) && !proje.okunamayanBolumler.some((b) => b.bolum === zorunlu)) return { durum: 'proje tamamlanmamış' }
@@ -155,11 +160,9 @@ async function guncelle(ozetlerKlasoru: string, projeKlasoru: string, kimlik: st
   let n = Math.max(0, ...[...s.kayitlar.values()].map((o) => o.kayit.n)) + 1
   const yazilanlar: string[] = []
   const yaz = async (dayanak: string[]): Promise<string> => {
-    const ad = await kayitYaz(
-      ozetlerKlasoru,
-      { sema: programSemasi, bolum: kimlik, n: n++, dayanak, tarih, veri, degisenAlanlar: esas === null ? [] : farkliAlanlar(esas.kayit.veri, veri) },
-      ayar
-    )
+    const kayit: Kayit = { sema: programSemasi, bolum: kimlik, n: n++, dayanak, tarih, veri, degisenAlanlar: esas === null ? [] : farkliAlanlar(esas.kayit.veri, veri) }
+    const ad = await kayitYaz(ozetlerKlasoru, kayit, ayar)
+    ayar.kendiOzetleri?.set(ad, kayit)
     yazilanlar.push(ad)
     return ad
   }
@@ -168,6 +171,14 @@ async function guncelle(ozetlerKlasoru: string, projeKlasoru: string, kimlik: st
   let onceki = esas?.ad
   for (const uc of c.dalUclari) onceki = await yaz([onceki!, uc])
   return { durum: 'yazıldı', ...veri, yazilanlar }
+}
+
+// F2-61: Özet bölümü; programın yazdığı özetler listede görünmese de okunur.
+async function ozetBolumu(ozetlerKlasoru: string, kimlik: string, { kendiOzetleri }: Pick<OzetAyarlari, 'kendiOzetleri'>): Promise<BolumOkumaSonucu> {
+  if (kendiOzetleri === undefined) return bolumuOku(ozetlerKlasoru, kimlik)
+  const adlar = await listele(ozetlerKlasoru)
+  for (const ad of adlar) kendiOzetleri.delete(ad)
+  return bolumuOku(ozetlerKlasoru, kimlik, adlar, kendiOzetleri)
 }
 
 function ozetKaydiVerisi(proje: ProjeOkumaSonucu, uretici: OzetUretici): OzetKaydiVerisi {
@@ -221,14 +232,14 @@ function okumaSonucu(kimlik: string, s: BolumOkumaSonucu): OzetOkumaSonucu {
 }
 
 // Ham okuma: özetin güncel olup olmadığına bakmaz (bkz. guncelOzetiOku).
-export async function ozetiOku(ozetlerKlasoru: string, kimlik: string): Promise<OzetOkumaSonucu> {
-  return okumaSonucu(kimlik, await bolumuOku(ozetlerKlasoru, kimlik))
+export async function ozetiOku(ozetlerKlasoru: string, kimlik: string, ayar: Pick<OzetAyarlari, 'kendiOzetleri'> = {}): Promise<OzetOkumaSonucu> {
+  return okumaSonucu(kimlik, await ozetBolumu(ozetlerKlasoru, kimlik, ayar))
 }
 
 // F2-20: Özet kaydı, üretildiği şema sürümünü taşır (kaydın "sema" alanı; KARARLAR.md 21.12.2026 10:05). Okuma ile
 // birlikte esas kaydın şema sürümü (özet yoksa null).
-async function ozetiSemasiylaOku(ozetlerKlasoru: string, kimlik: string): Promise<{ okuma: OzetOkumaSonucu; sema: number | null }> {
-  const s = await bolumuOku(ozetlerKlasoru, kimlik)
+async function ozetiSemasiylaOku(ozetlerKlasoru: string, kimlik: string, ayar: OzetAyarlari): Promise<{ okuma: OzetOkumaSonucu; sema: number | null }> {
+  const s = await ozetBolumu(ozetlerKlasoru, kimlik, ayar)
   return { okuma: okumaSonucu(kimlik, s), sema: s.esas?.kayit.sema ?? null }
 }
 
@@ -247,8 +258,8 @@ export function sonKayitAdlari(dosyaAdlari: string[]): Record<string, string> {
 
 // Özetin kaynakları, projedeki bölümlerin en son kayıtları mı? Yalnızca proje klasörünün dosya listesi alınır.
 // Bölüm sayısı ya da herhangi bir bölümün en son kaydı farklıysa güncel değildir.
-export async function ozetGuncelMi(projeKlasoru: string, kaynaklar: OzetKaynaklari): Promise<boolean> {
-  return isDeepStrictEqual(sonKayitAdlari(await readdir(projeKlasoru)), kaynaklar)
+export async function ozetGuncelMi(projeKlasoru: string, kaynaklar: OzetKaynaklari, yeniYazilanlar: ReadonlySet<string> = new Set()): Promise<boolean> {
+  return isDeepStrictEqual(sonKayitAdlari([...(await readdir(projeKlasoru)), ...yeniYazilanlar]), kaynaklar)
 }
 
 // F2-16f: Özet, tanımın en son kaydıyla mı üretilmiş? ozettekiAd: özetin taşıdığı ad; tanimAdi: bu programın gördüğü en son
@@ -282,13 +293,13 @@ export async function guncelOzetiOku(
   uretici: OzetUretici,
   ayar: OzetAyarlari = {}
 ): Promise<GuncelOzetOkumaSonucu> {
-  const { okuma: ilk, sema } = await ozetiSemasiylaOku(ozetlerKlasoru, kimlik)
+  const { okuma: ilk, sema } = await ozetiSemasiylaOku(ozetlerKlasoru, kimlik, ayar)
   let gerekli = ilk.cakismaVar || ilk.kaynaklar === null || (sema !== null && sema < (ayar.programSemasi ?? OZET_SEMA_SURUMU))
   const milestone = milestoneGuncelligi(ilk.milestone, uretici.milestone)
   gerekli ||= milestone === 'eski'
   if (!gerekli) {
     try {
-      gerekli = !(await ozetGuncelMi(projeKlasoru, ilk.kaynaklar!))
+      gerekli = !(await ozetGuncelMi(projeKlasoru, ilk.kaynaklar!, ayar.yeniYazilanlar))
     } catch (e) {
       // proje listelenemiyor: özet olduğu gibi kalır (proje okunamadığı için yeniden üretilemez)
       return { ...ilk, yenidenUretildi: false, guncel: false, hata: hataKodu(e) }
@@ -302,7 +313,7 @@ export async function guncelOzetiOku(
     if ((e as NodeJS.ErrnoException).code === undefined) throw e
     return { ...ilk, yenidenUretildi: false, guncel: false, hata: hataKodu(e) } // yeni özet ağa yazılamadı
   }
-  const son = await ozetiOku(ozetlerKlasoru, kimlik)
+  const son = await ozetiOku(ozetlerKlasoru, kimlik, ayar)
   const guncel = (guncelleme.durum === 'yazıldı' || guncelleme.durum === 'aynı') && son.guncelDegil !== true
   return { ...son, yenidenUretildi: guncelleme.durum === 'yazıldı', guncel, guncelleme }
 }

@@ -31,6 +31,8 @@ import {
   VERI_SEMA_SURUMU,
   ILK_KAYDI_EN_SON_YAZILAN,
   yeniProjeninOzetiniYaz,
+  type OzetAyarlari,
+  type ProjeOkumaSonucu,
   type YeniOzet,
   yeniProjeOlustur,
   yerelKopyayaEkle,
@@ -41,10 +43,11 @@ import {
   type Kayit
 } from '@arge/veri'
 import { hucreDuzenleyici } from './hucreDuzenleme'
-import { filtreSecenekleri, projeAyrintisiniGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
+import { filtreSecenekleri, projeAyrintisiniGetir, projeAyrintisiniHizliGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
 import { bilgiDegistir, sonTanim, projeKartiniGetir, projeKartiniHizliGetir } from './projeKartiVerisi'
 import { gecmisiGetir } from './gecmisVerisi'
 import { kartiGeriAl } from './kartGeriAlma'
+import { canliListe, yerelOzetler } from './canliOzet'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
 import { dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
 import { OtomatikKayit } from './otomatikKayit'
@@ -74,6 +77,30 @@ export interface VeriOrtami {
 }
 
 export const yerelKopyaKlasoru = (o: Pick<VeriOrtami, 'yerelKok'>): string => join(o.yerelKok, 'yerel_kopya')
+// F2-61: Ağın klasör listesi, programın az önce yazdığı dosyayı geç gösterebilir. Programın ağa yazdığı dosyaların adları
+// (klasör → adlar) listede görünene kadar tutulur; dosyanın yerel kopyası o zamana kadar silinmez ve okumalarda yer alır.
+// Böylece ekran, çakışma soruları ve özet programın kendi kaydını eksik görmez.
+const yeniYazilanDosyalar = new Map<string, Set<string>>()
+const kendiOzetKayitlari = new Map<string, Map<string, Kayit>>()
+function ortamin<T>(harita: Map<string, T>, o: VeriOrtami, klasor: string, yeni: () => T): T {
+  const k = `${o.agYolu}|${o.yerelKok}|${klasor}`
+  if (!harita.has(k)) harita.set(k, yeni())
+  return harita.get(k)!
+}
+const projeKlasoru = (kimlik: string): string => `projeler/${kimlik}`
+export const yeniYazilanlar = (o: VeriOrtami, klasor: string): Set<string> => ortamin(yeniYazilanDosyalar, o, klasor, () => new Set())
+
+// Ağa yazılan kaydı yerel kopyaya ekler. Eklenemezse (yerel diske yazılamıyor) dosya listede görününce okunur.
+export async function kendiDosyasiniEkle(o: VeriOrtami, klasor: string, ad: string, kayit: Kayit): Promise<void> {
+  const adlar = yeniYazilanlar(o, klasor)
+  adlar.add(ad)
+  if (!(await yerelKopyayaEkle(join(yerelKopyaKlasoru(o), klasor), ad, kayit))) adlar.delete(ad)
+}
+
+// Projenin bölümü ve bütün bölümleri, yerel kopya üzerinden. Ağa ulaşılamazsa hata fırlatılır.
+export const agdanBolum = (o: VeriOrtami, kimlik: string, bolum: string): ReturnType<typeof bolumuYereldenOku> => bolumuYereldenOku(join(o.agYolu, projeKlasoru(kimlik)), join(yerelKopyaKlasoru(o), projeKlasoru(kimlik)), bolum, yeniYazilanlar(o, projeKlasoru(kimlik)))
+export const agdanProje = (o: VeriOrtami, kimlik: string, secim?: (bolum: string) => boolean): ReturnType<typeof klasoruYereldenOku> => klasoruYereldenOku(join(o.agYolu, projeKlasoru(kimlik)), join(yerelKopyaKlasoru(o), projeKlasoru(kimlik)), secim, yeniYazilanlar(o, projeKlasoru(kimlik)))
+
 export const bekleyenKlasoru = (o: VeriOrtami): string => join(o.yerelKok, 'bekleyen')
 
 const hataKodu = (e: unknown): string => (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
@@ -95,7 +122,7 @@ export async function projeOku(o: VeriOrtami, kimlik: string, secim: (bolum: str
   if (!projeKimligiGecerli(kimlik)) return { ...sonuc, hata: 'GECERSIZ_PROJE' }
   const yerel = join(yerelKopyaKlasoru(o), 'projeler', kimlik)
   try {
-    for (const [bolum, s] of await klasoruYereldenOku(join(o.agYolu, 'projeler', kimlik), yerel, secim)) sonuc.bolumler[bolum] = arayuzBolumu(s)
+    for (const [bolum, s] of await agdanProje(o, kimlik, secim)) sonuc.bolumler[bolum] = arayuzBolumu(s)
   } catch (e) {
     sonuc.yereldenOkundu = true
     let adlar: string[]
@@ -128,10 +155,10 @@ async function kendiKayitlariyla(o: VeriOrtami, p: ArayuzProje): Promise<ArayuzP
 }
 
 // F2-52: Açılan kartın ilk okuması (TASARIM.md "Kilitsiz kayıt yöntemi" 7). Kartın bütün dosyaları bu bilgisayardaki yerel
-// kopyada sağlamsa ağ beklenmeden oradan okunur. Eksik ya da bozuksa ağdan okunur; geçmiş dosyaları beklenmez. Asıl okuma
+// kopyada sağlamsa ağ beklenmeden oradan okunur. Eksik ya da bozuksa null döner, ağdan okunur. Asıl okuma
 // (projeOku) hemen ardından yapılır; uyarılar ve çakışmalar ona göre gösterilir. Yerel kopya o sırada eşitleniyor olabilir:
 // yarım yazılmış bir dosya bozuk görünür, o zaman da ağdan okunur.
-export async function projeyiHizliOku(o: VeriOrtami, kimlik: string): Promise<ArayuzProje> {
+export async function projeyiYereldenOku(o: VeriOrtami, kimlik: string): Promise<ArayuzProje | null> {
   if (projeKimligiGecerli(kimlik)) {
     const yerel = join(yerelKopyaKlasoru(o), 'projeler', kimlik)
     try {
@@ -145,14 +172,14 @@ export async function projeyiHizliOku(o: VeriOrtami, kimlik: string): Promise<Ar
       // yerel kopya yok ya da okunamadı
     }
   }
-  return projeOku(o, kimlik, (bolum) => !GECMIS_BOLUMU.test(bolum))
+  return null
 }
 
 // Bölümü yerel kopya üzerinden okur; ağa ulaşılamıyorsa yerel kopyadan; o da okunamazsa null.
 export async function bolumuBul(o: VeriOrtami, kimlik: string, bolum: string): Promise<BolumOkumaSonucu | null> {
   const yerel = join(yerelKopyaKlasoru(o), 'projeler', kimlik)
   try {
-    return await bolumuYereldenOku(join(o.agYolu, 'projeler', kimlik), yerel, bolum)
+    return await agdanBolum(o, kimlik, bolum)
   } catch {
     return bolumuOku(yerel, bolum).catch(() => null)
   }
@@ -180,11 +207,13 @@ function sonKayitEkle(o: VeriOrtami, kimlik: string, ad: string, kayit: Kayit): 
 export function sonKayitlariUnut(): void {
   sonKayitlar.clear()
   soyAgaci.clear()
+  yeniYazilanDosyalar.clear()
+  kendiOzetKayitlari.clear()
   yazmaDurumlari.clear()
 }
 
 // Programın bu bölüme bu oturumda yazdığı ya da beklettiği son kayıt.
-const kendiSonKaydi = (o: VeriOrtami, kimlik: string, bolum: string): { ad: string; kayit: Kayit } | undefined => sonKayitlar.get(sonKayitAnahtari(o, kimlik, bolum))?.at(-1)
+export const kendiSonKaydi = (o: VeriOrtami, kimlik: string, bolum: string): { ad: string; kayit: Kayit } | undefined => sonKayitlar.get(sonKayitAnahtari(o, kimlik, bolum))?.at(-1)
 
 // "ata", programın bu oturumdaki kayıt zinciri üzerinden "uc" kaydının atası mı (ya da kendisi mi). Bekleyen bir kaydın
 // ağdaki adı (eşleşme) da aynı kayıt sayılır. ata null ise zincirin dayanaksız ilk kayda ulaşması aranır.
@@ -357,6 +386,7 @@ async function gecmisiAgaYaz(o: VeriOrtami, kimlik: string, girisler: GecmisGiri
     const r = await kayitYazVeyaBeklet(o.agYolu, hedef, kayit, bekleyenKlasoru(o), { bakimKoku: o.agYolu, ad: h.ad })
     if (r.durum === 'bakım modu') await birimiBeklet(o, kimlik, h, async () => [], 'BAKIM')
     else if (r.durum === 'bekliyor' || r.durum === 'bellekte') sonKayitEkle(o, kimlik, r.ad, kayit)
+    else if (r.durum === 'yazıldı') await kendiDosyasiniEkle(o, hedef, r.ad, kayit)
     k.tamam?.()
   } catch {
     if (h === undefined && k.iptal?.() === true) return // kapanışta bekletiliyor
@@ -366,10 +396,32 @@ async function gecmisiAgaYaz(o: VeriOrtami, kimlik: string, girisler: GecmisGiri
   }
 }
 
+// F2-61: Özet üretilirken programın listede henüz görünmeyen kendi kayıtları da okunur (yoksa özet eski değerle yazılır,
+// liste program yeniden açılana kadar eski kalırdı).
+export const ozetAyarlari = (o: VeriOrtami, kimlik: string): OzetAyarlari => ({
+  zorunluBolum: ILK_KAYDI_EN_SON_YAZILAN,
+  bakimKoku: o.agYolu,
+  tarih: o.simdi?.(),
+  yeniYazilanlar: yeniYazilanlar(o, projeKlasoru(kimlik)),
+  kendiOzetleri: ortamin(kendiOzetKayitlari, o, kimlik, () => new Map()),
+  projeyiOku: async () => {
+    const sonuc: ProjeOkumaSonucu = { kimlik, bolumler: new Map(), bozukBolumler: [], okunamayanBolumler: [] }
+    try {
+      for (const [bolum, s] of await agdanProje(o, kimlik)) {
+        sonuc.bolumler.set(bolum, s)
+        if (s.bozukDosyaVar) sonuc.bozukBolumler.push(bolum)
+      }
+    } catch (e) {
+      sonuc.hata = hataKodu(e)
+    }
+    return sonuc
+  }
+})
+
 export async function ozetiYenile(o: VeriOrtami, kimlik: string): Promise<void> {
   try {
     const tanim = await milestoneTanimKaydiniOku(o.agYolu) // okunamazsa null: özet "güncel değil" işaretiyle yazılır (F2-16f)
-    await ozetiGuncelle(join(o.agYolu, 'ozetler'), join(o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), { zorunluBolum: ILK_KAYDI_EN_SON_YAZILAN, bakimKoku: o.agYolu, tarih: o.simdi?.() })
+    await ozetiGuncelle(join(o.agYolu, 'ozetler'), join(o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), ozetAyarlari(o, kimlik))
   } catch {
     // özet yazılamadı: kayıt geçerli; özet sonraki güncellik denetiminde yeniden üretilir (F1-19a)
   }
@@ -434,7 +486,7 @@ interface SurenYazma {
 interface YazmaDurumu {
   kapaniyor: boolean // tek kapanış işareti (1. adım)
   devralindi: boolean // bekleme bitti, yazma adımı başladı (3. adım)
-  isler: Set<Promise<unknown>> // kapanıştan önce başlamış işler
+  isler: Set<Promise<unknown>> // kapanıştan önce başlamış, kapanışın beklediği işler
   surenler: Set<SurenYazma>
 }
 const yazmaDurumlari = new Map<string, YazmaDurumu>()
@@ -517,7 +569,7 @@ export async function merkeziYaz(o: VeriOrtami, b: YazmaBirimi, ayar: { kapanis?
     if (sonuc.durum !== 'yazıldı') return sonuc
     if (b.bizim === true) await yazilanKayitEkle(o.yerelKok, b.kimlik, sonuc.ad) // F2-25: bu bilgisayarın kaydı
     // Ağa yazılan kayıt yerel kopyaya da eklenir; dayanağı ağdaki adla çevrildiyse (ağdaki içerik farklıdır) eklenmez.
-    if (b.yerelKopyaya === true) await yerelKopyayaEkle(join(yerelKopyaKlasoru(o), 'projeler', b.kimlik), sonuc.ad, b.kayit)
+    if (b.yerelKopyaya === true) await kendiDosyasiniEkle(o, hedef, sonuc.ad, b.kayit)
     // Veri kaydı saklandı: geçmişin bir hatası kaydı geçersiz kılmaz (kayıt ikinci kez yazılmasın diye hata fırlatılmaz).
     await gecmisiAgaYaz(o, b.kimlik, b.girisler, {
       iptal: devralindi,
@@ -671,15 +723,16 @@ export interface SistemIslevleri {
 export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici, otomatik?: OtomatikKayit, sistem?: SistemIslevleri): Partial<Record<KopruIslevi, Isleyici>> {
   const kayit = izlenenKayit(o, izleyici)
   const oto = otomatik ?? new OtomatikKayit(kayit)
+  if (okuyucu !== undefined) oto.canli.dinleyici = () => okuyucu.listeDegisti() // F2-61
   return {
-    ...(okuyucu === undefined ? {} : { ozetler: () => okuyucu.yereldenListe(), projeAcildi: (kimlik: string) => okuyucu.projeyiDenetle(kimlik) }),
+    ...(okuyucu === undefined ? {} : { ozetler: async () => canliListe(o, oto, await yerelOzetler(o.yerelKok)), projeAcildi: (kimlik: string) => okuyucu.projeyiDenetle(kimlik) }),
     ...(izleyici === undefined ? {} : { programDurumu: async () => izleyici.durum() }),
     projeOku: async (kimlik: string) => {
       const p = await projeOku(o, kimlik)
       izleyici?.projeOkundu(p)
       return p
     },
-    projeAyrintisi: (kimlik: string) => projeAyrintisiniGetir(o, kimlik, oto), // F2-27
+    projeAyrintisi: (kimlik: string, ilk?: boolean) => (ilk === true ? projeAyrintisiniHizliGetir(o, kimlik, oto, sonTanim(o)) : projeAyrintisiniGetir(o, kimlik, oto)), // F2-27, F2-61
     projeKarti: (kimlik: string, ilk?: boolean) => (ilk === true ? projeKartiniHizliGetir(o, kimlik, oto) : projeKartiniGetir(o, kimlik, oto, (p) => izleyici?.projeOkundu(p))), // F2-33, F2-52
     bilgiDegistir: async (istek: BilgiIstegi): Promise<BilgiSonucu> => bilgiDegistir(oto, istek, o.simdi?.(), sonTanim(o)), // F2-34
     kartiGeriAl: (istek: Pick<BilgiIstegi, 'kimlik' | 'dosyalar'>): Promise<GeriAlmaSonucu> => kartiGeriAl(o, oto, istek, o.simdi?.(), sonTanim(o)), // F2-41c
@@ -701,7 +754,11 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     hucreleriDegistir: hucreDuzenleyici(o, oto), // F2-29
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
     cakismalar: (kimlik: string): Promise<CakismaSorusu[]> => cakismalariGetir(o, kimlik), // F2-25
-    cakismaYanitla: (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> => cakismaYanitla(o, yanit),
+    cakismaYanitla: async (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> => {
+      const s = await cakismaYanitla(o, yanit)
+      if (s.durum === 'birleştirildi') oto.canli.yazildi(yanit.kimlik, yanit.bolum, kendiSonKaydi(o, yanit.kimlik, yanit.bolum)?.kayit.veri, Object.keys(yanit.secimler)) // F2-61
+      return s
+    },
     // F2-28: Ürün adı zorunludur. Yeni projenin özeti listeye hemen eklenir.
     yeniProje: async (urunAdi: string): Promise<ArayuzYeniProjeSonucu> => {
       const ad = typeof urunAdi === 'string' ? urunAdi.trim() : ''

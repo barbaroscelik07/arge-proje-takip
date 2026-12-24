@@ -14,7 +14,7 @@ interface Ayarlar {
   okumaMs: number
   yokKodu: string // olmayan dosya ya da klasör (Windows'ta ENOENT)
   varKodu: string // zaten var olan klasör (Windows'ta EEXIST)
-  gecListe: boolean // yeni oluşan ad, gorunsun() çağrılana kadar üst klasörün listesinde yok
+  gecListe: boolean | number // yeni oluşan ad, gorunsun() çağrılana kadar (sayı verilirse bu kadar ms) üst klasörün listesinde yok
   hata: (islem: Islem, yol: string) => string | null // bu işlem bu kodla başarısız olur (dosya sistemine dokunulmaz)
   sonHata: (islem: Islem, yol: string) => string | null // işlem yapılır, ağ yine de bu hatayı bildirir
 }
@@ -55,7 +55,10 @@ export function webdavTaklidi(asil: Fs): Fs {
         const verilen = ayar.hata(islem, kayit.yol)
         if (verilen !== null) throw hataUret(verilen)
         const s = await f(yol, ...kalan)
-        if (YAZMALAR.includes(islem) && ayar.gecListe) webdav.gizliler.add(tam)
+        if (YAZMALAR.includes(islem) && ayar.gecListe !== false) {
+          webdav.gizliler.add(tam)
+          if (typeof ayar.gecListe === 'number') setTimeout(() => webdav.gizliler.delete(tam), ayar.gecListe)
+        }
         const sonra = ayar.sonHata(islem, kayit.yol)
         if (sonra !== null) throw hataUret(sonra)
         return islem === 'readdir' ? (s as (string | { name: string })[]).filter((x) => !webdav.gizliler.has(join(tam, typeof x === 'string' ? x : x.name))) : s

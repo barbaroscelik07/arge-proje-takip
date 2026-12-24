@@ -63,7 +63,7 @@ export function degisiklikleriVer(oto: OtomatikKayit, { kimlik, dosyalar }: Pick
     const once = dosyalar[bolum]
     if (once === undefined) return { durum: 'yazılmadı', hata: 'DOSYA_YOK' }
     if (isDeepStrictEqual(once.veri, veri)) continue
-    const r = oto.degisiklik({ kimlik, bolum, dayanak: once.dayanak, onceki: once.veri, veri, bagli: bagliVeriler(bolum, son) }, surenIsten)
+    const r = oto.degisiklik({ kimlik, bolum, dayanak: once.dayanak, onceki: oto.canli.yoldakilersiz(kimlik, bolum, once.veri), veri, bagli: bagliVeriler(bolum, son) }, surenIsten)
     if (r.durum !== 'alındı') return { durum: 'yazılmadı', hata: r.hata }
     yeni[bolum] = { dayanak: once.dayanak, veri }
   }

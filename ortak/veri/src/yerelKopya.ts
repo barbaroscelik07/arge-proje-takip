@@ -156,10 +156,12 @@ export interface YerelBolumOkumaSonucu extends BolumOkumaSonucu {
 // Ağdan okunamayan dosyalar bölümün bozuk dosyalarına eklenir (F1-16). Aynı yerel klasörün okumaları sırayla çalışır.
 // Yerel diskte bir işlem başarısız olursa (ör. disk dolu) ya da yerel bir kayıt dosyası okunamazsa (F1-20b) hata
 // vermez: bölüm doğrudan ağdan okunur. Ağ klasörü okunamıyorsa hata fırlatılır.
-export function bolumuYereldenOku(agKlasoru: string, yerelKlasor: string, bolum: string): Promise<YerelBolumOkumaSonucu> {
+// yeniYazilanlar (F2-61): programın bu klasöre yazdığı ve yerel kopyaya eklediği, ağ listesinde henüz görünmeyebilen
+// dosyalar; okumada yer alırlar.
+export function bolumuYereldenOku(agKlasoru: string, yerelKlasor: string, bolum: string, yeniYazilanlar?: Set<string>): Promise<YerelBolumOkumaSonucu> {
   return sirayla(yerelKlasor, async () => {
     try {
-      return await esitlenmisBolum(agKlasoru, yerelKlasor, bolum, await esitle(agKlasoru, yerelKlasor, { bolum }))
+      return await esitlenmisBolum(agKlasoru, yerelKlasor, bolum, await esitle(agKlasoru, yerelKlasor, { bolum, yeniYazilanlar }))
     } catch (e) {
       if (!(e instanceof YerelKopyaHatasi)) throw e
       return { ...(await bolumuOku(agKlasoru, bolum)), esitleme: null, yerelKopyaHatasi: e.kod }
@@ -181,14 +183,14 @@ async function esitlenmisBolum(agKlasoru: string, yerelKlasor: string, bolum: st
 // F2-52: Klasörün bütün bölümlerini yerel kopya üzerinden okur (bölüm → sonuç; ada göre sıralı). bolumuYereldenOku ile
 // aynı kurallar geçerlidir; ağ klasörünün listesi bölüm başına değil bir kez alınır ve yeni dosyalar birlikte okunur.
 // secim: yalnızca bu bölümler. Okuma sürerken ağ koptuysa (dosya okunamadı ve liste de artık alınamıyor) hata fırlatılır;
-// okunamayan yeni dosya "bozuk" sanılmaz.
-export function klasoruYereldenOku(agKlasoru: string, yerelKlasor: string, secim: (bolum: string) => boolean = () => true): Promise<Map<string, YerelBolumOkumaSonucu>> {
+// okunamayan yeni dosya "bozuk" sanılmaz. yeniYazilanlar: bkz. bolumuYereldenOku.
+export function klasoruYereldenOku(agKlasoru: string, yerelKlasor: string, secim: (bolum: string) => boolean = () => true, yeniYazilanlar?: Set<string>): Promise<Map<string, YerelBolumOkumaSonucu>> {
   return sirayla(yerelKlasor, async () => {
     const agAdlari = await readdir(agKlasoru)
-    const bolumler = bolumAdlari(agAdlari).filter(secim)
+    const bolumler = bolumAdlari([...agAdlari, ...(yeniYazilanlar ?? [])]).filter(secim)
     const hepsi = async (oku: (bolum: string) => Promise<YerelBolumOkumaSonucu>): Promise<Map<string, YerelBolumOkumaSonucu>> => new Map(await Promise.all(bolumler.map(async (b) => [b, await oku(b)] as const)))
     try {
-      const esitleme = await esitle(agKlasoru, yerelKlasor, { secim }, agAdlari)
+      const esitleme = await esitle(agKlasoru, yerelKlasor, { secim, yeniYazilanlar }, agAdlari)
       if (esitleme.agdanOkunamayanlar.length > 0) await readdir(agKlasoru)
       return await hepsi((b) => esitlenmisBolum(agKlasoru, yerelKlasor, b, esitleme, agAdlari))
     } catch (e) {

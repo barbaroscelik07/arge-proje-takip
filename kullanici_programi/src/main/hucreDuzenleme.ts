@@ -1,6 +1,7 @@
 import { join } from 'node:path'
-import { ayniTabloDegeri, bolumuOku, tabloAlaniDegeri, tabloAlaniMi, tabloAlaniniDegistir, tabloDegeriGecerli, type BilgiDosyasiVerisi, type BolumOkumaSonucu } from '@arge/veri'
+import { ayniTabloDegeri, bolumuOku, farkliAlanlar, tabloAlaniDegeri, tabloAlaniMi, tabloAlaniniDegistir, tabloDegeriGecerli, type BilgiDosyasiVerisi, type BolumOkumaSonucu } from '@arge/veri'
 import { hicbiriYazilmadi, type DegisiklikIstegi, type HucreIstegi, type HucreSonucu } from '../kopru'
+import type { YoldakiHucre } from './canliDegerler'
 import type { OtomatikKayit } from './otomatikKayit'
 import { bolumuBul, devamEdenKendiKaydi, istekHatasi, yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
@@ -11,6 +12,8 @@ import { bolumuBul, devamEdenKendiKaydi, istekHatasi, yazmaIsi, yerelKopyaKlasor
 //   da yazılamayan hücre ötekilerin yazılmasını engellemez.
 // - Alanın değeri ekranda görülenle aynıysa (ya da görülen, programın henüz saklanmamış kendi değişikliğiyse) değişiklik
 //   son kaydın üstüne uygulanır.
+// - F2-61: Değilse ama alandaki değeri bu program yazdıysa (ör. kartta; ekran henüz yenilenmedi) başkasının değişikliği
+//   sayılmaz: soru çıkmaz, son değer kalır.
 // - Değilse alanı bu arada başkası değiştirmiştir (D12): değişiklik, görülen değerin durduğu kayda dayanan bir dal
 //   olarak hemen yazılır. Başkasının değeri ezilmez; çakışma sorusu çıkar (F2-25). Görülen değerin durduğu kayıt
 //   bulunamazsa o hücre yazılmaz.
@@ -25,7 +28,7 @@ export function hucreDuzenleyici(o: VeriOrtami, oto: OtomatikKayit, okumaSuresi 
     const hata = istegiDenetle(istek)
     if (hata !== null) return hicbiriYazilmadi(Array.isArray(istek?.hucreler) ? istek.hucreler : [], hata)
     const is = yazmaIsi(o, () => {
-      const bu = (siralar.get(istek.kimlik) ?? Promise.resolve()).then(() => degistir(o, oto, istek, okumaSuresi)).catch((): HucreSonucu => hicbiriYazilmadi(istek.hucreler, 'BEKLENMEYEN'))
+      const bu = (siralar.get(istek.kimlik) ?? Promise.resolve()).then(() => oto.canli.yoldayken(istek, (yoldakiler) => degistir(o, oto, istek.kimlik, yoldakiler, okumaSuresi))).catch((): HucreSonucu => hicbiriYazilmadi(istek.hucreler, 'BEKLENMEYEN'))
       siralar.set(istek.kimlik, bu)
       return bu
     })
@@ -52,12 +55,19 @@ function uygula(veri: unknown, hucreler: Hucreler, hangi: 'gorulen' | 'yeni'): B
   return hucreler.reduce((v, h) => tabloAlaniniDegistir(v, h.alan, h[hangi]) ?? v, veri as BilgiDosyasiVerisi)
 }
 
-async function degistir(o: VeriOrtami, oto: OtomatikKayit, { kimlik, hucreler }: HucreIstegi, okumaSuresi: number): Promise<HucreSonucu> {
+async function degistir(o: VeriOrtami, oto: OtomatikKayit, kimlik: string, yoldakiler: readonly YoldakiHucre[], okumaSuresi: number): Promise<HucreSonucu> {
   const tutulanOnce = oto.tutulanVeri(kimlik, BOLUM) // okuma sürerken kaydı bitebilir
   const s = await bolumuSureliOku(o, kimlik, BOLUM, okumaSuresi)
-  if (s === null || s.esas === null) return hicbiriYazilmadi(hucreler, 'OKUNAMADI')
+  if (s === null || s.esas === null) return hicbiriYazilmadi(yoldakiler, 'OKUNAMADI')
   const kendi = await devamEdenKendiKaydi(o, kimlik, BOLUM, s.esas.ad)
   const son = kendi ?? s.esas
+  const guncel = oto.tutulanVeri(kimlik, BOLUM) ?? son.kayit.veri
+  const hucreler: Hucreler = yoldakiler
+    .filter((h) => !h.gecersiz) // F2-61: okuma sürerken alan kartta değişti; son değer kalır
+    .map(({ alan, gorulen, yeni }) => {
+      const kendimiz = oto.canli.bizimMi(kimlik, BOLUM, guncel, farkliAlanlar(uygula(guncel, [{ alan, gorulen, yeni }], 'gorulen'), guncel))
+      return { alan, gorulen: kendimiz ? tabloAlaniDegeri(guncel, alan) : gorulen, yeni }
+    })
   const veriler = [son.kayit.veri, oto.tutulanVeri(kimlik, BOLUM), tutulanOnce].filter((v) => v !== undefined)
   const sonuc: HucreSonucu = { cakisma: [], yazilmayan: [] }
   const yazilmadi = (liste: Hucreler, hata: string): void => void sonuc.yazilmayan.push(...hicbiriYazilmadi(liste, hata).yazilmayan)

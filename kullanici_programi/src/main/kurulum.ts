@@ -105,10 +105,12 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     const otomatik = new OtomatikKayit(izlenenKayit(ortam, izleyici))
     return { okuyucu, izleyici, otomatik, ortam, isleyiciler: veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem) }
   })
+  let canliOzetler: Isleyici | undefined
+  void hazir.then((h) => (canliOzetler = h.okuyucu === null ? undefined : h.isleyiciler.ozetler))
   const bekleyen = (ad: KopruIslevi): Isleyici => async (...a) => (await hazir).isleyiciler[ad]!(...a)
   kanallariKaydet(ipc, {
     baglantiDurumu: async () => (await baglanti).durum,
-    ozetler: () => yerelOzetListesi(yerelKok),
+    ozetler: () => (canliOzetler ?? (() => yerelOzetListesi(yerelKok)))(), // bağlantı hazır olunca programda değişen değerlerle (F2-61)
     ...Object.fromEntries(BAGLANTIYI_BEKLEYENLER.map((ad) => [ad, bekleyen(ad)]))
   })
   const temizlik = acilisTemizligi(yerelKok)

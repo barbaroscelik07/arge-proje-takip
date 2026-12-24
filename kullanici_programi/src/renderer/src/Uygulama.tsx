@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ProgramCercevesi } from '@arge/arayuz'
 import type { OzetSatiri, ProgramDurumu } from '../../kopru'
 import { Menu } from './Menu'
@@ -21,7 +21,11 @@ export function Uygulama() {
     return window.arge.durumDegisti(oku)
   }, [])
   useEffect(() => {
-    const oku = (): void => void window.arge.ozetler().then(setOzetler)
+    let son = 0 // art arda okumalarda geç gelen eski yanıt kullanılmaz (F2-61)
+    const oku = (): void => {
+      const bu = ++son
+      void window.arge.ozetler().then((o) => bu === son && setOzetler(o))
+    }
     oku()
     return window.arge.ozetlerDegisti(oku)
   }, [])
@@ -36,8 +40,7 @@ export function Uygulama() {
   useLayoutEffect(() => {
     document.documentElement.scrollTop = acikProje === null ? listeninYeri.current : 0
   }, [acikProje])
-  const sonYenileme = durum?.sonYenileme
-  const surum = useMemo(() => ({ ozetler, sonYenileme }), [ozetler, sonYenileme]) // değişince açık kart yeniden okunur
+  const surum = durum?.sonYenileme // değişince (ağ yenilenince) açık kart yeniden okunur
 
   return (
     <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} onProjeler={kartKapat} />}>

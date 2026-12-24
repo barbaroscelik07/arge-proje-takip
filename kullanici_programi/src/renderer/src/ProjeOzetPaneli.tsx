@@ -81,10 +81,11 @@ export function ProjeOzetPaneli({ satir, surum, onAc }: { satir: ProjeSatiri; su
   const { kimlik } = satir
   useEffect(() => {
     let guncel = true // başka proje seçildiyse ya da daha yeni bir istek varsa geç gelen yanıt kullanılmaz
-    window.arge.projeAyrintisi(kimlik).then(
-      (ayrinti) => guncel && setAlinan({ kimlik, ayrinti }),
-      () => guncel && setAlinan({ kimlik, ayrinti: { hata: 'OKUNAMADI' } })
-    )
+    const goster = (ayrinti: ArayuzProjeAyrintisi | null): void => void (guncel && ayrinti !== null && setAlinan({ kimlik, ayrinti }))
+    void (async () => {
+      goster(await window.arge.projeAyrintisi(kimlik, true).catch(() => null)) // F2-61: ağ beklenmeden
+      goster(await window.arge.projeAyrintisi(kimlik).catch(() => ({ hata: 'OKUNAMADI' })))
+    })()
     return () => {
       guncel = false
     }

@@ -6,13 +6,11 @@ import {
   bekleyenleriListele,
   bellektekiBekleyenler,
   birlestirmeyiHazirla,
-  bolumuYereldenOku,
   cakismalariBul,
   gecmisBolumunuBirlestir,
   gecmisGirisleriUret,
   gorunenAd,
   gorunenAlan,
-  klasoruYereldenOku,
   kayitAdiUret,
   ortakDayanak,
   PROJE_BOLUMLERI,
@@ -24,7 +22,8 @@ import {
   type SecilmeyenDeger
 } from '@arge/veri'
 import type { CakismaSorusu, CakismaYaniti, CakismaYanitSonucu } from '../kopru'
-import { bekleyenKlasoru, GECMIS_BOLUMU, kapanisBasladi, merkeziYaz, yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
+import { degerAl } from './canliDegerler'
+import { agdanBolum, agdanProje, bekleyenKlasoru, GECMIS_BOLUMU, kapanisBasladi, merkeziYaz, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
 import { yazilanKayitlar } from './yazilanKayitlar'
 
 // F2-25: Çakışma sorusu (TASARIM.md "Kilitsiz kayıt yöntemi" 5, "Çakışma sorusunun etiketleri"; BT-029).
@@ -47,15 +46,6 @@ import { yazilanKayitlar } from './yazilanKayitlar'
 //   birleştirme ve geçmiş bölümü birleştirmesi yapılmaz, yanıt kabul edilmez.
 // - Bölümün bu bilgisayarda bekleyen (henüz ağa gönderilmemiş) kaydı varsa o bölüm için soru sorulmaz ve birleştirme
 //   yapılmaz: çakışma resmi gönderimden sonra tamamlanır (aynı soru iki kez yanıtlanıp iki birleşik kayıt oluşmasın).
-
-function degerAl(veri: unknown, yol: string[]): unknown {
-  let x = veri
-  for (const k of yol) {
-    if (typeof x !== 'object' || x === null || Array.isArray(x) || !Object.hasOwn(x, k)) return undefined
-    x = (x as Record<string, unknown>)[k]
-  }
-  return x
-}
 
 // Alanın "uc" tarafındaki değerini yazan kayıt (ortak dayanaklar ve ataları "ortak" kümesinde).
 function degeriYazan(s: BolumOkumaSonucu, uc: string, ortak: Set<string>, yol: string[]): string {
@@ -95,16 +85,15 @@ function soru(kimlik: string, s: BolumOkumaSonucu, esas: string, dal: string, ca
 // Birleşik kaydı geçmişiyle (seçilmeyen değerler dahil) merkezi yazma işleviyle yazar. bizim: kullanıcının seçimi.
 async function birlesigiYaz(o: VeriOrtami, kimlik: string, s: BolumOkumaSonucu, uclar: { esas: string; dal: string }, kayit: Kayit, secilmeyenler: SecilmeyenDeger[], bizim: boolean) {
   const ad = kayitAdiUret(kayit.bolum, kayit.n)
-  const { ag, yerel } = klasorler(o, kimlik)
   const veri = (uc: string): unknown => s.kayitlar.get(uc)!.kayit.veri
-  const bagli = await bagliVeriler(ag, yerel, kayit.bolum)
+  const bagli = await bagliVeriler(o, kimlik, kayit.bolum)
   const girisler = gecmisGirisleriUret(ad, kayit, veri(uclar.esas), secilmeyenler, { bagli, dalVerisi: veri(uclar.dal) }) // F2-43a
   return merkeziYaz(o, { kimlik, ad, kayit, girisler, yerelKopyaya: kayit.dayanak.every((d) => s.kayitlar.has(d)), bizim })
 }
 
 // F2-25a: Bölümün kayıtlarında adı geçen öteki dosyalar. Okunamayan dosyanın adları genel bir sözle yazılır.
-async function bagliVeriler(ag: string, yerel: string, bolum: string): Promise<Record<string, unknown>> {
-  const oku = async (d: string): Promise<[string, unknown]> => [d, await bolumuYereldenOku(ag, yerel, d).then((s) => s.esas?.kayit.veri).catch(() => undefined)]
+async function bagliVeriler(o: VeriOrtami, kimlik: string, bolum: string): Promise<Record<string, unknown>> {
+  const oku = async (d: string): Promise<[string, unknown]> => [d, await agdanBolum(o, kimlik, d).then((s) => s.esas?.kayit.veri).catch(() => undefined)]
   return Object.fromEntries(await Promise.all((BAGLI_DOSYALAR[bolum] ?? []).map(oku)))
 }
 
@@ -120,8 +109,6 @@ async function bekleyenKaydiVar(o: VeriOrtami, kimlik: string, bolum: string): P
   }
 }
 
-const klasorler = (o: VeriOrtami, kimlik: string): { ag: string; yerel: string } => ({ ag: join(o.agYolu, 'projeler', kimlik), yerel: join(yerelKopyaKlasoru(o), 'projeler', kimlik) })
-
 // Kapanış başladıysa soru dönmez, birleştirme yapılmaz; süren iş kapanışta beklenir (MIM-55).
 export async function cakismalariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSorusu[]> {
   if (typeof kimlik !== 'string' || projeNumarasi(kimlik) === null) return []
@@ -129,11 +116,10 @@ export async function cakismalariGetir(o: VeriOrtami, kimlik: string): Promise<C
 }
 
 async function sorulariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSorusu[]> {
-  const { ag, yerel } = klasorler(o, kimlik)
   // F2-52: Proje bir kez, birlikte okunur; yalnızca çakışması olan bölüm yeniden okunup ele alınır.
   let okunan: Map<string, BolumOkumaSonucu>
   try {
-    okunan = await klasoruYereldenOku(ag, yerel)
+    okunan = await agdanProje(o, kimlik)
   } catch {
     return [] // ağ yok: birleşik kayıt yazılamaz
   }
@@ -146,11 +132,11 @@ async function sorulariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSoru
       if (kapanisBasladi(o)) return sorular // kapanış başladı: sonraki bölümler yazılmaz (iş erken biter)
       if (await bekleyenKaydiVar(o, kimlik, bolum)) continue
       if (GECMIS_BOLUMU.test(bolum)) {
-        await gecmisBolumunuBirlestir(ag, bolum, ayar())
+        await gecmisBolumunuBirlestir(join(o.agYolu, 'projeler', kimlik), bolum, ayar())
         continue
       }
       for (let tur = 0; tur < 1000; tur++) {
-        const s = await bolumuYereldenOku(ag, yerel, bolum)
+        const s = await agdanBolum(o, kimlik, bolum)
         const c = cakismalariBul(s)
         if (c.dalUclari.length === 0 || s.esas === null || semaDenetimi(s) !== null) break
         const esas = s.esas.ad
@@ -165,7 +151,7 @@ async function sorulariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSoru
             break
           }
           if (h.durum !== 'soru gerekiyor') return sorular // yeni şema
-          buTur.push(soru(kimlik, s, esas, dal, h.cakismalar, yazilan, await bagliVeriler(ag, yerel, bolum)))
+          buTur.push(soru(kimlik, s, esas, dal, h.cakismalar, yazilan, await bagliVeriler(o, kimlik, bolum)))
         }
         if (!birlesti) {
           sorular.push(...buTur)
@@ -187,9 +173,8 @@ export async function cakismaYanitla(o: VeriOrtami, y: CakismaYaniti): Promise<C
 }
 
 async function yanitiYaz(o: VeriOrtami, y: CakismaYaniti): Promise<CakismaYanitSonucu> {
-  const { ag, yerel } = klasorler(o, y.kimlik)
   try {
-    const s = await bolumuYereldenOku(ag, yerel, y.bolum)
+    const s = await agdanBolum(o, y.kimlik, y.bolum)
     if (s.esas?.ad !== y.esas || !cakismalariBul(s).dalUclari.includes(y.dal)) return { durum: 'soru değişti' }
     let h: ReturnType<typeof birlestirmeyiHazirla>
     try {
