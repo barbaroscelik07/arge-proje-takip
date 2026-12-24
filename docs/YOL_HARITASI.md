@@ -343,11 +343,13 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 - [x] **F2-50** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.1 yazılır. — *Bitti:* `v0.1.1` Release'i zip ile oluştu. Sonra F2-46 denemesi 0.1.1 ile yinelenir; Barbaros zip'i eski klasörün üzerine açar.
   - **Sonuç (24.12.2026 10:42, 0.1.1):** Geçti. Proje oluştu (`P-0001`), değişiklikler kapatıp açınca duruyor. Bulgular F2-P18 ve F2-P19'da.
 
-**Paket F2-P18** · KP · Basit · Ret 0 · Şirket denemesi bulguları: F2-51, F2-52, F2-53
+**Paket F2-P18** · KP · Basit · Ret 0 · Şirket denemesi bulguları: F2-51, F2-52, F2-53, F2-54
 
 - [ ] **F2-51** · KP · PR — · Sorumlu önerileri role göre: Kişi listesindeki (TASARIM.md "Kişi listesi") bir kişi yalnızca kendi rolünün alanında önerilir; Formülasyon sorumlusu alanında formülasyon, Analitik sorumlusu alanında analitik kişileri. Analist alanında bu kişiler önerilmez; daha önce analist olarak yazılmış adlar önerilebilir. Bütün alanlara serbest ad yazılabilir. Projeler tablosundaki hücreler de aynı kurala uyar. — *Bitti:* Testte üç alanın önerileri role göre ayrı.
 - [ ] **F2-52** · KP · PR — · Proje kartının açılış süresi: Şirket ağında kart 10–15 sn'de açılıyor. Kart, bu bilgisayarda yerel kopya varsa ondan hemen açılır (TASARIM.md "Kilitsiz kayıt yöntemi" 7. madde), ağ arkada denetlenir ve yeni kayıt varsa ekran güncellenir. Yerel kopya yoksa birbirini beklemesi gerekmeyen okumalar birlikte yapılır ve kart yüklendiğini gösterir. Kayıt, birleştirme ve çakışma kuralları değişmez; kullanıcının o sırada yazdığı değer arkadan gelen veriyle ezilmez. — *Bitti:* Yavaş ağ taklidinde ikinci açılış ağı beklemiyor; arkadan gelen yeni kayıt ekrana geliyor; yazılmakta olan değer korunuyor. PR'da ilk açılışın ağ işlemi sayısı önce ve sonra yazılı. (Denetleme bu adımı kritik adım gibi inceler.)
 - [ ] **F2-53** · KP · PR — · İki küçük düzeltme. (1) Yeni Proje'ye basınca ortak klasör sorulduysa, klasör seçildikten sonra Yeni Proje penceresi kendiliğinden açılır. (2) Kenar menüdeki ağ durumu satırı ("N sn önce yenilendi") bir süre sonra kayboluyor; nedeni bulunur, satır her zaman görünür ve her başarılı yenilemede baştan sayar. — *Bitti:* İki davranışın da testi var.
+
+- [ ] **F2-54** · KP · PR — · Pencerenin üstündeki hazır menü (File, Edit, View…) kaldırılır; Alt tuşuyla da açılmaz (Barbaros, 24.12.2026 10:52). Pencere başlığı ile küçült, büyüt ve kapat düğmeleri kalır. Kes, kopyala, yapıştır, tümünü seç ve programın Ctrl+Z'si çalışmaya devam eder. — *Bitti:* Testte pencerenin menüsü yok; bu kısayollar metin kutusunda ve tabloda çalışıyor.
 
 **Paket F2-P4k** · ARY · Basit · Ret 0 · Sabit kenar menü: F2-11s (F2-P18 ile paralel; onu birleştiren Denetleme ajanı sıradaki paketi vermez)
 

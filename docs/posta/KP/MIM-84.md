@@ -2,7 +2,7 @@ Mesaj: MIM-84 · Gönderen: Mimar · Alıcı: Kullanıcı programı ajanı · Ta
 
 0.1.1 şirkette çalıştı: proje oluştu, değişiklikler kapatıp açınca duruyor.
 
-**Paket F2-P18:** F2-51, F2-52, F2-53. Metinleri docs/YOL_HARITASI.md dosyasındadır; başlayabilirsin.
+**Paket F2-P18:** F2-51, F2-52, F2-53, F2-54. Metinleri docs/YOL_HARITASI.md dosyasındadır; başlayabilirsin.
 
 Barbaros'un gözlemleri:
 - Analist alanında kişi listesindeki bütün adlar çıkıyor.

@@ -5,6 +5,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 ## 24.12.2026 10:52 (Barbaros)
 
 - Tedarik tablosunda Kategori ilk sütundur; Malzeme / madde ondan sonra gelir (F2-P19).
+- Pencerenin üstündeki hazır File, Edit, View menüsü kaldırılır (F2-54).
 
 ## 24.12.2026 10:49 (Barbaros)
 
