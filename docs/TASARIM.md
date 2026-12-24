@@ -135,11 +135,24 @@ Açık sorular:
 ### Projeler tablosunda düzenleme (22.12.2026, MIM-60)
 
 1. **Sütunlar:** Proje, Durum, Öncelik, Tür, Genel ilerleme, PM ilerleme, Formülasyon, Analitik, Hedef bitiş. A4 çizimindeki tek "Sorumlular" sütununun yerine iki ayrı sütun gelir. Proje, Genel ilerleme ve PM ilerleme salt okunurdur; diğerleri tabloda düzenlenir. Formülasyon ve Analitik hücreleri kişi listesinden öneren, Tür hücresi dört seçeneği gösteren, serbest yazılabilen açılır listedir.
-2. **Toplu değiştirme:** En az iki proje seçilince tablonun üstünde "N proje seçili" yazısı, Durum ve Öncelik alanlarıyla bir satır açılır. Değer seçilince onay penceresi çıkar. Seçim tek projeye inince satır kapanır.
+2. **Toplu değiştirme:** En az iki proje seçilince tablonun üstünde "N proje seçili" yazısı, Durum ve Öncelik alanlarıyla bir satır açılır. Değer seçilince onay penceresi çıkar. Seçim tek projeye inince Durum ve Öncelik alanları gizlenir, yalnızca "Çöp kutusuna taşı" kalır (24.12.2026, MIM-96); seçim boşalınca satır kapanır.
 3. **Yapıştırma:** Birden fazla projenin durumunu ya da önceliğini değiştirecek yapıştırma aynı onayı ister; onaylanmazsa hiçbir hücre yazılmaz. Yalnızca başka sütunlar yapıştırılıyorsa onay istenmez. Uygun olmayan değerler yazılmaz ve tablonun üstündeki uyarı şeridinde listelenir (proje, sütun, değer).
 4. **Onaydaki sayı:** Onay penceresinde yalnızca değeri gerçekten değişecek projeler sayılır.
 5. **Geri alma:** Toplu değişiklik ve yapıştırma tek işlemdir; bir Ctrl+Z hepsini geri alır. Birden fazla projenin durumu ya da önceliği geri dönecekse onay istenir. Alanı bu arada başkası değiştirmişse çakışma penceresi açılır; başkasının değeri sessizce ezilmez.
 6. **Dar pencere (23.12.2026, MIM-62):** Genel ilerleme ve PM ilerleme çubukları en az 40 px genişlikte çizilebiliyorsa görünür. İkisinden biri sığmıyorsa bütün satırlarda iki çubuk birlikte gizlenir, yalnızca yüzde ve sayı kalır; açılan yer Proje, Formülasyon ve Analitik sütunlarına verilir. Kenar menünün davranışı değişmez.
+
+### Projeyi çöp kutusuna taşıma (24.12.2026 16:04, MIM-96)
+
+1. **Nereden:** Projeler listesinde bir ya da daha çok proje seçilince çıkan satırda "Çöp kutusuna taşı" düğmesi; tek proje için satırın ve kartın işlem menüsünde de vardır. Tek proje seçiliyken satırda yalnızca bu düğme görünür. Her kullanıcı yapabilir.
+2. **Onay penceresi:** "3 proje çöp kutusuna taşınsın mı?", altında proje adları (en çok 10, sonra "ve 5 proje daha") ve "Projeler silinmez, çöp kutusundan geri yüklenebilir." Düğmeler: "Vazgeç" (seçili gelir) ve "Çöp kutusuna taşı" (grafit). Kırmızı kullanılmaz.
+3. **Ağda ne olur:** Klasör taşınmaz, hiçbir dosya silinmez. Projeye normal kayıt kurallarıyla ayrı bir bölüm kaydı yazılır: çöpte ya da değil, kim, ne zaman. Aynı bilgi özet kaydına da yazılır, böylece liste proje klasörünü açmadan ayıklanır. İkisi uyuşmazsa proje klasöründeki kayıt geçerlidir.
+4. **Toplu taşıma:** Projeler sırayla yazılır. Yazılamayan proje listede kalır ve uyarı şeridinde adıyla yazılır; ötekiler etkilenmez.
+5. **Geri getirme:** İşlemden sonra "3 proje çöp kutusuna taşındı · Geri al" görünür; Ctrl+Z de çalışır. Projeler listesindeki "Çöp kutusu" filtresi bu projeleri salt okunur gösterir (kim, ne zaman); "Geri yükle" tek ya da toplu çalışır, onay istemez.
+6. **Çöpteki proje** listelerde, sayılarda, genel ekranlarda, raporlarda, ana proje seçiminde ve Excel aktarımının "Programda var" denetiminde yer almaz. Alt projeleri taşınmaz; onlarda ana proje adının yanında "(çöp kutusunda)" yazar.
+7. **Başka bilgisayarda açıksa:** Sonraki yenilemede kart salt okunur olur ve üstünde "Bu proje çöp kutusuna taşındı (A. Demir, 24.12.2026 16:10)", "Geri yükle" ve "Projelere dön" görünür. O ana kadar girilen, henüz ağa yazılmamış değişiklikler yine yazılır; proje çöpte kalır.
+8. **Aynı anda taşıma ve geri yükleme:** Soru sorulmaz, geri yükleme geçerli olur. Birlikte iki kez taşıma tek işlem sayılır.
+9. **Geçmiş:** İki işlem de projenin Geçmiş sekmesine yazılır.
+10. Kalıcı silme yalnızca Kontrol Paneli'ndedir (Faz 5).
 
 ### Proje durumları, öncelik ve menü (21.12.2026, MIM-29)
 
@@ -379,6 +392,15 @@ Görünüm: tasarım sayfasındaki "Excel'den aktar · 1 Dosyalar / 2 Önizleme 
 2. **Önizleme:** Bu ekranda hiçbir şey yazılmaz. Solda projeler ve soru sayıları; sağda Sorular, Uyarılar, Aktarılacak bilgiler (bölüm bölüm açılır; Tedarik'te kategori burada seçilebilir) ve Programda yeri olmayan bilgiler. Sorularda önerilen seçenek işaretli gelir. Kullanıcının açıp bakmadığı sorular varsa "Aktar"a basınca onay sorulur: "9 soruda önerilen seçenek kullanılacak."
 3. **Aktarım:** Projeler sırayla yazılır, ilerleme görünür. Bir projedeki sorun ötekileri durdurmaz; "Aktarılamadı" ve "Yeniden dene" görünür. "Durdur" yazılmakta olan projeyi bitirir, kalanları bırakır. Yeniden denemede aktarılmış projeler ikinci kez yazılmaz.
 4. **Hiçbir bilgi sessizce kaybolmaz:** Programda yeri olmayan dolu hücreler, ayrıştırılamayan metinler ve sorularda seçilmeyen değerler, Genel Proje Bilgileri'ne eklenen "Excel'den aktarılan notlar" alanına (uzun metin, "Bu projeye özel") başlığıyla yazılır. Yazılacak not yoksa alan eklenmez.
+5. **Ayrıntılar (24.12.2026 16:04, ARY-21):**
+   - **Renkler:** Yeni renk eklenmez. Aşama çizgisi #B8C2D0, biten aşamanın dairesi #E6F6F9, sürüklenirken kutunun zemini #ECF7F9.
+   - **Okuma sürerken** "5 dosya eklendi" satırının yerinde "Dosyalar okunuyor…" yazar, kutunun düğmeleri kapalıdır. Dosya eklenmemişken satır görünmez.
+   - **Satırdaki dosya listesi:** En üstte "Dosya yok", altında o türün eşleşmemiş dosyaları. "Dosya yok" seçilince eşleşme ayrılır, dosya kendi satırına geçer.
+   - **Bakılmış sorular:** Proje açılınca soruları bakılmış sayılır, sarı "3 soru" etiketi gri olur. ✔ ve yeşil kullanılmaz.
+   - **Yazı isteyen soru (boş üretici):** "Üretici belirtilmemiş (önerilen)" ve "Üretici adını yazın". İkincisinde giriş kutusu açılır, dosyadaki öteki üreticiler önerilir; boş bırakılırsa ilk seçenek geçerlidir.
+   - **Boş bölümler** görünmez. Genel proje bilgileri, Proje sorumluları ve Durum açıklaması salt okunur alanlardır; ötekiler salt okunur tablo, ilk 3 satır ve "25 satır daha göster".
+   - **Durdur:** Yazılan proje bitene kadar düğme kapalıdır, "Durduruluyor…" yazar. Kalanlar "Aktarılmadı" olur; bitişte "2 proje aktarıldı, 3 proje aktarılmadı", "Projelere dön" ve "Kalanları aktar".
+   - **Yeniden dene:** Aktarım sürerken basılırsa proje "Bekliyor" olur ve sıranın sonuna geçer. Bitişte birden çok aktarılamayan varsa "Aktarılamayanları yeniden dene"; durdurulan da varsa yalnızca "Kalanları aktar" (ikisini kapsar); hepsi aktarıldıysa yalnızca "Projelere dön".
 
 #### Excel alanlarının yeri (24.12.2026, RAP-3)
 
@@ -723,7 +745,7 @@ v0.0.4 testinde kilit dosyası WebDAV'da işe yaramadı: bir bilgisayar 94 saniy
 2. **Yeni numara:** `projeler\`, `cop_kutusu\` ve `ozetler\` içindeki numaralar ile `sistem\` altındaki `son_proje_no` kaydının en büyüğü alınır, bir fazlası verilir. Klasör ya da kayıt henüz yoksa 0 sayılır. Var olduğu halde okunamıyorsa numara verilmez, proje oluşturulmaz ve kullanıcı uyarılır.
 3. **`son_proje_no` kaydını yalnızca Kontrol Paneli yazar:** Kayıt, kalıcı silmeden hemen önce o andaki en büyük numarayla yazılır (2. maddedeki dört kaynağın en büyüğü). Kayıt yazılamazsa kalıcı silme yapılmaz. Kullanıcı programı bu kaydı yalnızca okur; proje oluştururken yazmaz. Numara ancak kalıcı silmede klasörlerden kaybolduğu için bu yeterlidir.
 4. **Kayıt küçülmez:** Kayıt, diğer bölümlerle aynı kilitsiz yöntemle yazılır; çakışmada soru sorulmaz, büyük olan alınır. Yedekten geri yüklemede de geri yüklemeden önceki en büyük numara korunur.
-5. **Geri yükleme:** Çöp kutusundan geri yüklenen proje kendi numarasıyla döner. Çöp kutusundaki klasörün adından proje numarası okunabilir olmalıdır.
+5. **Geri yükleme:** Çöp kutusundan geri yüklenen proje kendi numarasıyla döner. Çöpteki projenin klasörü yerinde ve kendi adıyla kaldığı için numarası okunabilir ("Projeyi çöp kutusuna taşıma").
 
 ### Genel bakış ekranının okuma yöntemi (21.12.2026, MIM-26)
 

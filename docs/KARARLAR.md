@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 16:04 (Baş tasarımcı)
+
+- Projeyi çöp kutusuna taşıma: ağda klasör taşınmaz, "çöpte" kaydı yazılır; her kullanıcı taşıyabilir ve geri yükleyebilir (MIM-96). Ayrıntı: TASARIM.md "Projeyi çöp kutusuna taşıma".
+- Excel'den aktarma ekranlarının ayrıntıları kesinleşti (ARY-21).
+
 ## 24.12.2026 16:00 (Barbaros)
 
 - Durum Raporu'nda yalnızca genel özet alınabilir.
