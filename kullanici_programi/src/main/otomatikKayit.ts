@@ -71,7 +71,7 @@ export class OtomatikKayit {
     if (hata !== null) return { durum: 'geçersiz istek', hata }
     if (surenIsten ? this.yaziliyor : this.kapaniyor) return { durum: 'geçersiz istek', hata: 'KAPANIS' } // kapanış başladı: yeni değişiklik alınmaz (MIM-53)
     const k = anahtar(istek)
-    const yeni: DegisiklikIstegi = { kimlik: istek.kimlik, bolum: istek.bolum, dayanak: istek.dayanak, onceki: istek.onceki, veri: istek.veri, ...(istek.dalda ? { dalda: true } : {}), ...(istek.bagli === undefined ? {} : { bagli: istek.bagli }) }
+    const yeni: DegisiklikIstegi = { kimlik: istek.kimlik, bolum: istek.bolum, dayanak: istek.dayanak, onceki: istek.onceki, veri: istek.veri, ...(istek.dalda ? { dalda: true } : {}), ...(istek.bagli === undefined ? {} : { bagli: istek.bagli }), ...(istek.tarih === undefined ? {} : { tarih: istek.tarih }) }
     const onceki = this.bekleyen.get(k)
     this.bekleyen.set(k, onceki === undefined ? yeni : birlestir(onceki, yeni))
     if (!this.kapaniyor) this.zamanla(k, this.ayar.gecikme ?? OTOMATIK_KAYIT_GECIKMESI_MS)
