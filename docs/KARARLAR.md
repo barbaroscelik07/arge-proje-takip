@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 16:00 (Barbaros)
+
+- Durum Raporu'nda yalnızca genel özet alınabilir.
+- Tek proje seçilince genel özet sayfası çıkmaz, yalnızca o projenin sayfası çıkar.
+- PDF'in altında "Design by Barbaros ÇELİK" kalır, göze batmayacak kadar küçük ve soluk yazılır.
+- Raporların son biçimi örnek Excel ve PDF dosyaları üzerinden kesinleşir; onay bekleniyor.
+
 ## 24.12.2026 15:59 (Barbaros)
 
 - Faz 3 için KODLA verildi. Raporlama (F3-P1) ve Arayüz (F3-P4) paketleri, Faz 2'nin son paketleriyle paralel yürür (Mimar).
