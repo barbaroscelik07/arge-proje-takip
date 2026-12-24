@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 17:02 (Mimar, DEN-153; F3-09)
+
+- Listede olmayan sorumlu Analist olur. Bu kural zaten yazılıydı (TASARIM.md "Kişi listesi"); PR #106'daki davranış doğrudur, kaldırılmaz ve soru yapılmaz.
+- Excel'deki yüzde (teknik kural): Hücre yüzde biçimindeyse değer kesirdir (0,5 = %50). Yüzde biçiminde değilse ve sütunda 1'den büyük değer varsa sayılar doğrudan yüzdedir (50 = %50). Yüzde biçiminde değilse ve sütunun bütün değerleri 0–1 arasındaysa kesir sayılır. Metin olarak yazılmış "50%" ya da "%50" okunur. 0'dan küçük, 100'den büyük ya da okunamayan değer önizlemede sorulur. Raporlama ajanı kuralı örnek dosyalarla doğrular.
+
 ## 24.12.2026 16:51 (Mimar, KP-132; Barbaros'a bildirildi)
 
 - Program bir bilgisayarda bir kez çalışır; yeniden başlatılınca yeni pencere açılmaz, açık pencere öne gelir (F2-63, onaylı "kapanışta ikinci program görünmesin" düzeltmesinin parçası; DENETIM.md A3 ihlali değildir).
