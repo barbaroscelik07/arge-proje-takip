@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 16:51 (Mimar, KP-132; Barbaros'a bildirildi)
+
+- Program bir bilgisayarda bir kez çalışır; yeniden başlatılınca yeni pencere açılmaz, açık pencere öne gelir (F2-63, onaylı "kapanışta ikinci program görünmesin" düzeltmesinin parçası; DENETIM.md A3 ihlali değildir).
+- Ağ yokken değişiklik yapılıp program kapatılır ve yine ağ yokken açılırsa ekranda eski değer görünür; değişiklik kaybolmaz, ağ gelince gönderilir. İhmal sınırı içindedir, adım açılmadı.
+
 ## 24.12.2026 16:47 (Barbaros)
 
 - Bilgiler sekmesinde kullanıcının kendi tablosu, kendi sütunu ve dosya / bağlantı alanı çizimdeki gibi onaylandı; internet adresi seçeneği dahildir. Ayrıntı: TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı".
