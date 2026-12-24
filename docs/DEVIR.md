@@ -303,7 +303,13 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #104 (F3-P4, ARY) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 16:43; DEN-150). Hatalı adımlar F3-15 ("Yalnızca Timeline" / "Yalnızca Durum" sonuç metinleri tasarımda yok; BEKLET sorusu Mimar'da) ve F3-16 ("Projeyi aç" düğmesi tasarımda yok; A3). F3-14 ve F3-16a uygun görünüyor. Düzeltme Arayüz ajanında. F3-P4 birleşmediği için yeni paket verilmedi; F3-P4 satırları `[d]` kalır.
+PR #104 (F3-P4, ARY) yeniden denetimde ONAY aldı ve birleşti (squash, 26055b1; Denetleme, 24.12.2026 16:55). İlk denetimdeki RET (DEN-150) Mimar'ın MIM-101 kararıyla geçersiz sayıldı; A3 çizime bakma kuralıyla güncellendi (KARARLAR.md 24.12.2026 16:45). F3-14, F3-15, F3-16, F3-16a `[x]`.
+
+Devir notu (PR #104): Bırakılan klasör `File` olarak gelir; yolunu ve dosya mı klasör mü olduğunu program bulur (F3-P6, KP). Eşleşmemiş dosyaların listesi ve yüzde program tarafından verilir; "Dosya yok" seçilince `onDosya` null verir (F3-P6, KP). `TopluDegistirme` içindeki satır yerine `SecimSatiri` kullanılabilir (F3-P9, KP).
+
+Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.tsx değişikliklerinin mevcut ekranlardaki görünümü çizimle karşılaştırılmadı; kullanıcı programı testleri geçti.
+
+Yeni paket verilmedi: F3-P3 (RAP) ve F2-P21 birleşmeden F3-P5 verilmez. Sıra: F3-P2 (RAP, DEN-149) sürüyor.
 
 F3-P1 (PR #103) yeniden denetimde ONAY aldı ve birleşti (squash, dfddbca; Denetleme, 24.12.2026 16:30). `test.yml` izni KARARLAR.md 24.12.2026 16:18 kaydında. F3-01…F3-04 `[x]`. Sıradaki paket F3-P2 (F3-05…F3-09, Basit) Raporlama ajanına DEN-149 ile verildi. Dal: `adim/f3-05-alanlarin-yeri`.
 
@@ -311,8 +317,6 @@ F3-P1 (PR #103) yeniden denetimde ONAY aldı ve birleşti (squash, dfddbca; Dene
 2. Sonraki paketleri Denetleme ajanı birleştirdikten sonra sırayla verir.
 
 ## Açık noktalar
-
-- (Denetleme, 24.12.2026; DEN-150) PR #104 (F3-P4) için tasarımda yazılı olmayan iki yazı: sonuç satırlarında "Yalnızca Timeline" ve "Yalnızca Durum" (F3-15), ve sürükleme kutusunda "Buraya sürükleyin" / "Bırakın, eklensin" (F3-14). Yeni değer listesi olduğu için A8 gereği karar Mimar'da (DEN-151). Cevap gelene kadar bu metinler değiştirilmez.
 
 - (Denetleme, 24.12.2026; DEN-149) F3-P2'nin üç açık sorusu (üretici adı satırları, GRLS menşei, Format Bilgileri/Üretim Yöntemi çakışması) Baş tasarımcıya gitti; cevap Raporlama kutusuna gelecek. exceljs `dependencies` eklemesi F3-P2'nin ilk adımında (MIM-99).
 
