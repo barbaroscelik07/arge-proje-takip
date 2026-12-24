@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 11:02 (Barbaros)
+
+- DMF / CEP bilgisi Etkin Madde sekmesindeki menşei kartından girilebilir. Bilgiler › DMF / CEP tablosuyla tek kayıttır; hangisinde değişirse ötekinde de değişir (F2-P19). Menşei kartının yalnızca okuma kuralının yerine geçer; ayrıntıyı Baş tasarımcı yazar.
+
 ## 24.12.2026 10:52 (Barbaros)
 
 - Tedarik tablosunda Kategori ilk sütundur; Malzeme / madde ondan sonra gelir (F2-P19).

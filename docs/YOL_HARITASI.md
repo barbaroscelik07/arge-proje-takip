@@ -355,7 +355,7 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 - [ ] **F2-11s** · ARY · PR — · Kenar menü sabit durur (Barbaros, 24.12.2026 10:49): Sayfa aşağı kaydırılınca yalnızca içerik kayar, menü yerinde kalır. Pencere menüden kısaysa menü kendi içinde kayar; ağ durumu satırı ve imza her zaman görünür. Dar pencerede menünün içeriğin üstüne açılması değişmez. — *Bitti:* Testte uzun içerik kaydırılınca menü aynı yerde; kısa pencerede ağ durumu ve imza görünüyor.
 
-**Paket F2-P19** · KP · Baş tasarımcının cevabı bekleniyor (MIM-83) · Sipariş durumunun iki yerden değişmesi, ürün adının değiştirilmesi, Tedarik'te Kategori'nin ilk sütun olması. Adımlar cevaptan sonra yazılır. Sonra sürüm 0.1.2 (DEN).
+**Paket F2-P19** · KP · Baş tasarımcının cevabı bekleniyor (MIM-83) · Sipariş durumunun iki yerden değişmesi, ürün adının değiştirilmesi, Tedarik'te Kategori'nin ilk sütun olması, DMF / CEP bilgisinin Etkin Madde sekmesinden girilmesi. Adımlar cevaptan sonra yazılır. Sonra sürüm 0.1.2 (DEN).
 
 - [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
