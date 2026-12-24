@@ -127,7 +127,6 @@ export interface DmfCepSonucu {
 }
 
 export const URETICI_BELIRTILMEMIS = 'Üretici belirtilmemiş'
-export const URETICI_YAZIN = 'Üretici adını yazın'
 
 // DMF tablosu: Kaynağı = üretici; her üretici için bir menşei kartı. Versiyon No → DMF;
 // "U.Y" → DMF yok; açıklamada "CEP" ile başlayan metin → CEP (metnin tamamı); kalanlar üreticinin adıyla notlara.
@@ -199,12 +198,20 @@ export function kartaKat(hedef: AktarimMenseiKarti, ek: AktarimMenseiKarti, kayn
 
 // Üreticisi boş kart için soru (TASARIM "Yazı isteyen soru"): dosyadaki öteki üreticiler önerilir.
 export function bosUreticiSorusu(kartlar: AktarimMenseiKarti[], kart: number, kaynak: string): AktarimSorusu {
+  const k = kartlar[kart]!
+  const taninan = [k.dmf?.belgeNo, k.cep?.belgeNo, ...k.lotlar.map((l) => l.lot && `Lot ${l.lot}`)].filter((x) => x).join(', ')
   return {
     kod: `uretici-bos:${kart}`,
-    metin: 'Üretici adı dosyada boş. Kart hangi adla açılsın?',
-    secenekler: [URETICI_BELIRTILMEMIS, URETICI_YAZIN],
-    onerilen: URETICI_BELIRTILMEMIS,
+    baslik: 'DMF / CEP · Üretici',
+    aciklama: `Dosyada üretici adı boş${taninan === '' ? '' : ` (${taninan})`}.`,
+    onerilen: 'belirtilmemis',
     kaynak,
-    yazi: { secenek: URETICI_YAZIN, ad: 'Üretici adı', tur: 'uretici', kart, oneriler: kartlar.flatMap((k) => (k.uretici === null || k.uretici === URETICI_BELIRTILMEMIS ? [] : [k.uretici])) }
+    secenekler: [
+      { kimlik: 'belirtilmemis', ad: URETICI_BELIRTILMEMIS, aciklama: 'Kart bu adla açılır; adı sonra değiştirebilirsiniz.' },
+      {
+        kimlik: 'yazin', ad: 'Üretici adını yazın', aciklama: 'Kart yazdığınız adla açılır.',
+        yazi: { ad: 'Üretici adı', tur: 'uretici', kart, oneriler: kartlar.flatMap((x) => (x.uretici === null || x.uretici === URETICI_BELIRTILMEMIS ? [] : [x.uretici])) }
+      }
+    ]
   }
 }

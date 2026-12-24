@@ -8,7 +8,7 @@ import { adAnahtari, kopyalariBirlestir, malzemeOku, referansUrun, referansUrunl
 import { durumNotlari, etiketDegeri, etkinMaddeOku, formulasyonOku, grlsOku, lotlariBirlestir, lotlariOku, type LotAlani } from './durumAlanlari.js'
 import { gorevleriOku, sorumlulariAyir } from './gorev.js'
 import { degerYazisi, metinOku, tarihOku } from './yardimci.js'
-import type { KisiListesi } from '../../../veri/src/index.js'
+import { kisiyiBul, type KisiListesi } from '../../../veri/src/index.js'
 
 // F3-11: Okunan bir dosya çiftini (ya da tek dosyayı) programdaki yerlerine göre tek projede toplar. Sorularda önerilen
 // seçenek modele yazılmış gelir; cevaplar onizleme.ts'te işlenir. Hiçbir dosyaya yazılmaz.
@@ -63,16 +63,16 @@ export function aktarimProjesiKur(girdi: ProjeGirdisi): AktarimProjesi {
   if (durum) {
     const em = etkinMaddeOku(durum, iz)
     const timelineApi = p.etkinMadde.api
-    p.etkinMadde = { ...em, api: timelineApi ?? em.api }
+    p.etkinMadde = { ...em, api: em.api ?? timelineApi }
     if (timelineApi !== null && em.api !== null && !ayni(timelineApi, em.api)) {
+      const secenek = (kimlik: string, deger: string, aciklama: string) => ({ kimlik, ad: deger, aciklama, degisiklikler: [{ yol: ['etkinMadde', 'api'], deger }], not: { baslik: 'Etkin madde adı', metin: `${deger} (${aciklama.toLocaleLowerCase('tr-TR')})` } })
       p.sorular.push({
         kod: 'api-adi-farkli',
-        metin: 'Etkin madde adı iki dosyada farklı yazıyor.',
-        secenekler: [timelineApi, em.api],
-        onerilen: timelineApi,
+        baslik: 'Etkin madde adı',
+        aciklama: 'İki dosyada farklı yazılmış.',
+        onerilen: 'durum',
         kaynak: p.kaynakSayfa,
-        degisiklikler: [timelineApi, em.api].map((deger) => [{ yol: ['etkinMadde', 'api'], deger }]),
-        notBasligi: 'Etkin madde adı'
+        secenekler: [secenek('durum', em.api, 'Durum dosyasından'), secenek('timeline', timelineApi, 'Timeline dosyasından')]
       })
     }
     p.formulasyon = formulasyonOku(durum, iz)
@@ -99,7 +99,16 @@ export function aktarimProjesiKur(girdi: ProjeGirdisi): AktarimProjesi {
     const kaynak = `Durum · ${durum.sayfaAdi}`
     p.notlar.push(...satirKalanlari(durum.ustAlanlar, 'Durum dosyası', kaynak, iz), ...tabloKalanlari(durum.lotlar, durum.lotBasliklari ?? [], 'Lot tablosu', kaynak, iz), ...satirKalanlari(durum.digerSatirlar ?? [], 'Durum dosyası', kaynak, iz))
   }
+  ozetUyarilari(p, girdi.kisiListesi)
   return p
+}
+
+// Bütün proje için tek satırlık uyarılar (onaylı "2 Önizleme" çizimi).
+function ozetUyarilari(p: AktarimProjesi, liste: KisiListesi): void {
+  const kategorisiz = p.siparisler.filter((s) => s.kategori === null).length
+  if (kategorisiz > 0) p.uyarilar.push({ kod: 'kategori-anlasilamadi', metin: `${kategorisiz} malzemenin kategorisi anlaşılamadı; boş gelir, aşağıda seçebilirsiniz.`, kaynak: URUN_SAYFASI })
+  const adlar = new Map([...p.genel.projeSorumlulari, ...p.gorevler.flatMap((g) => g.sorumlular)].filter((s) => kisiyiBul(s.ad, liste) === null).map((s) => [adAnahtari(s.ad), s.ad]))
+  if (adlar.size > 0) p.uyarilar.push({ kod: 'kisi-listede-yok', metin: `${adlar.size} kişi listede yok: ${[...adlar.values()].map((a) => `“${a}”`).join(', ')} Analist alanına yazılacak.`, kaynak: p.kaynakSayfa })
 }
 
 // Ürün Bilgisi bölümlerinin modele yazılmamış hücreleri. Tablo başlığı satırı formun kendi yazısıdır.
@@ -148,15 +157,17 @@ function lotlariKartlaraDagit(p: AktarimProjesi, durumLotlari: AktarimLot[], tim
   p.menseiKartlari.forEach((k, i) => {
     k.lotlar.forEach((lot, j) => {
       for (const f of farklar.filter((x) => x.lot === lot)) {
-        const ad = `${k.uretici} · Lot ${lot.lot}`
+        const baslik = `Etkin madde · ${k.uretici} · Lot ${lot.lot} · ${LOT_ALAN_ADLARI[f.alan]}`
+        const secenek = (kimlik: string, deger: unknown, aciklama: string) => ({
+          kimlik, ad: degerYazisi(deger, f.alan), aciklama, degisiklikler: [{ yol: ['menseiKartlari', i, 'lotlar', j, f.alan], deger }], not: { baslik, metin: degerYazisi(deger, f.alan) }
+        })
         p.sorular.push({
-          kod: `lot-farki:${f.alan}:${adAnahtari(ad)}`,
-          metin: `${ad}: ${LOT_ALAN_ADLARI[f.alan]} iki dosyada farklı.`,
-          secenekler: [lot[f.alan], f.oteki].map((v) => degerYazisi(v, f.alan)),
-          onerilen: degerYazisi(lot[f.alan], f.alan),
+          kod: `lot-farki:${f.alan}:${adAnahtari(`${k.uretici} ${lot.lot}`)}`,
+          baslik,
+          aciklama: 'İki dosyada farklı yazılmış.',
+          onerilen: 'durum',
           kaynak: p.kaynakSayfa,
-          degisiklikler: [lot[f.alan], f.oteki].map((deger) => [{ yol: ['menseiKartlari', i, 'lotlar', j, f.alan], deger }]),
-          notBasligi: `${ad} · ${LOT_ALAN_ADLARI[f.alan]}`
+          secenekler: [secenek('durum', lot[f.alan], 'Durum dosyasından'), secenek('timeline', f.oteki, 'Timeline dosyasından')]
         })
       }
     })

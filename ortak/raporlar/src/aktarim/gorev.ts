@@ -25,50 +25,39 @@ export function sorumlulariAyir(v: HamDeger, liste: KisiListesi): AktarimSorumlu
 //   "50%" ya da "%50" metni yüzde olarak okunur;
 //   0'ın altı, 100'ün üstü ya da okunamayan değer önizlemede soru olur.
 export interface YuzdeGirdisi { deger: HamDeger; bicimli: boolean; etiket: string }
-export interface YuzdeSonucu { degerler: Array<number | null>; sorular: AktarimSorusu[] }
+export interface YuzdeSonucu { degerler: Array<number | null>; okunamayan: string[] /* etiketler */ }
 
-export function yuzdeleriOku(girdiler: YuzdeGirdisi[], kaynak: string): YuzdeSonucu {
-  const sorular: AktarimSorusu[] = []
-  const biciimsizSayilar = girdiler
-    .filter((g) => typeof g.deger === 'number' && !g.bicimli)
-    .map((g) => g.deger as number)
-  const sutundaBuyuk = biciimsizSayilar.some((n) => n > 1)
-  const soru = (g: YuzdeGirdisi, neden: string) => {
-    sorular.push({
-      kod: `gorev-yuzde:${g.etiket}`,
-      metin: `${g.etiket}: yüzde değeri ${neden}. Değer girilsin mi?`,
-      secenekler: [],
-      onerilen: 'boş',
-      kaynak
-    })
-  }
+export function yuzdeleriOku(girdiler: YuzdeGirdisi[]): YuzdeSonucu {
+  const okunamayan: string[] = []
+  const sutundaBuyuk = girdiler.some((g) => typeof g.deger === 'number' && !g.bicimli && g.deger > 1)
+  const okunamadi = (g: YuzdeGirdisi) => { okunamayan.push(g.etiket); return null }
   const degerler = girdiler.map((g) => {
     const d = g.deger
     if (d === null || (typeof d === 'string' && d.trim() === '')) return null
     if (typeof d === 'string') {
       const m = d.trim().match(/^%\s*(\d+(?:[.,]\d+)?)$|^(\d+(?:[.,]\d+)?)\s*%$/)
-      if (!m) { soru(g, 'okunamadı'); return null }
+      if (!m) return okunamadi(g)
       const n = Number((m[1] ?? m[2]!).replace(',', '.'))
-      if (n > 100) { soru(g, 'aralık dışında'); return null }
+      if (n > 100) return okunamadi(g)
       return n
     }
-    if (typeof d !== 'number') { soru(g, 'okunamadı'); return null }
+    if (typeof d !== 'number') return okunamadi(g)
     if (g.bicimli) {
-      if (d < 0 || d > 1) { soru(g, 'aralık dışında'); return null }
+      if (d < 0 || d > 1) return okunamadi(g)
       return Math.round(d * 10000) / 100
     }
     if (sutundaBuyuk) {
-      if (d < 0 || d > 100) { soru(g, 'aralık dışında'); return null }
+      if (d < 0 || d > 100) return okunamadi(g)
       return Math.round(d * 100) / 100
     }
-    if (d < 0) { soru(g, 'aralık dışında'); return null }
+    if (d < 0) return okunamadi(g)
     return Math.round(d * 10000) / 100
   })
-  return { degerler, sorular }
+  return { degerler, okunamayan }
 }
 
 // Durum kuralları (TASARIM "Excel alanlarının yeri" ve BT-044):
-//   %100 → Tamamlandı (bitiş yoksa açıklamaya "Tarih girilmedi")
+//   %100 → Tamamlandı (bitiş yoksa program "Tarih girilmedi" gösterir; açıklamaya yazılmaz, KARARLAR 24.12.2026 18:21)
 //   %1–99 → Devam ediyor, yüzde açıklamaya
 //   %0 ama gerçekleşen başlangıç var → Devam ediyor
 //   diğer → Başlamadı
@@ -91,8 +80,7 @@ export function gorevYorumla(temel: GorevTemeli, yuzde: number | null): Pick<Akt
   const ekler = [
     temel.aciklama,
     !bitti && temel.gerceklesenBitis !== null ? `Bitiş tarihi: ${degerYazisi(temel.gerceklesenBitis, 'gerceklesenBitis')}` : null,
-    !bitti && yuzde !== null && (yuzde > 0 || temel.gerceklesenBitis !== null) ? `Yüzde: %${degerYazisi(yuzde)}` : null,
-    bitti && temel.gerceklesenBitis === null ? 'Tarih girilmedi' : null
+    !bitti && yuzde !== null && (yuzde > 0 || temel.gerceklesenBitis !== null) ? `Yüzde: %${degerYazisi(yuzde)}` : null
   ].filter((x) => x !== null)
   return { durum, yuzde, gerceklesenBitis: bitti ? temel.gerceklesenBitis : null, aciklama: ekler.join(' · ') || null }
 }
@@ -105,8 +93,6 @@ export interface GorevSonucu {
 }
 
 type SablonGorevi = { no: number; ad: string; grup: number }
-export const YUZDE_BOS = 'Boş bırak'
-export const YUZDE_YAZIN = 'Yüzdeyi yazın'
 
 // Görevler önce ada, sonra numaraya göre şablonla eşlenir. Adı şablonda olan satırın numarası kaymış olabilir.
 function sablonlaEsle(satirlar: HamGorev[], sablon: SablonGorevi[]): Map<HamGorev, SablonGorevi> {
@@ -129,8 +115,7 @@ export function gorevleriOku(hamSatirlar: HamGorev[], sablonGorevleri: SablonGor
   const eslesen = sablonlaEsle(hamSatirlar, sablonGorevleri)
   // Adı da numarasının şablon karşılığı da olmayan satır görev değildir; dolu hücreleri notlara gider.
   const satirlar = hamSatirlar.filter((h) => metinOku(h.ad) !== null || eslesen.has(h))
-  const yuzde = yuzdeleriOku(satirlar.map((h, i) => ({ deger: h.yuzde, bicimli: h.yuzdeBicimli, etiket: String(i) })), kaynak)
-  const okunamayanYuzde = new Set(yuzde.sorular.map((q) => q.kod))
+  const yuzde = yuzdeleriOku(satirlar.map((h, i) => ({ deger: h.yuzde, bicimli: h.yuzdeBicimli, etiket: String(i) })))
   // Şablonda olmayan satır, üstündeki görevin grubuna eklenir.
   let sonGrup: number | null = null
 
@@ -158,27 +143,35 @@ export function gorevleriOku(hamSatirlar: HamGorev[], sablonGorevleri: SablonGor
     }
     const yorum = gorevYorumla(temel, yuzde.degerler[i] ?? null)
     const gorev = sonuc.gorevler.length
-    if (okunamayanYuzde.has(`gorev-yuzde:${i}`)) {
+    if (yuzde.okunamayan.includes(String(i))) {
       notEt('Tamamlanma %', h.yuzde)
       sonuc.sorular.push({
         kod: `gorev-yuzde:${sablon?.no ?? ad}`,
-        metin: `${gorevAdi}: tamamlanma yüzdesi okunamadı (${hucreYazisi(h.yuzde)}).`,
-        secenekler: [YUZDE_BOS, YUZDE_YAZIN],
-        onerilen: YUZDE_BOS,
+        baslik: gorevAdi,
+        aciklama: `Tamamlanma yüzdesi okunamadı (${hucreYazisi(h.yuzde)}).`,
+        onerilen: 'bos',
         kaynak,
-        yazi: { secenek: YUZDE_YAZIN, ad: 'Yüzde (0–100)', oneriler: [], tur: 'yuzde', gorev, temel }
+        secenekler: [
+          { kimlik: 'bos', ad: 'Boş bırak', aciklama: `Görev "${yorum.durum}" olur; dosyadaki yazı notlara yazılır.` },
+          { kimlik: 'yazin', ad: 'Yüzdeyi yazın', aciklama: 'Görevin durumu yazdığınız yüzdeye göre belirlenir.', yazi: { ad: 'Yüzde (0–100)', oneriler: [], tur: 'yuzde', gorev, temel } }
+        ]
       })
     } else if (temel.gerceklesenBitis !== null && yorum.durum !== 'Tamamlandı') {
+      const bitis = degerYazisi(temel.gerceklesenBitis, 'gerceklesenBitis')
+      const yuzdesi = yorum.yuzde === null ? null : `%${degerYazisi(yorum.yuzde)}`
       sonuc.sorular.push({
         kod: `gorev-bitis-yuzde:${sablon?.no ?? ad}`,
-        metin: `${gorevAdi}: bitiş tarihi dolu (${degerYazisi(temel.gerceklesenBitis, 'gerceklesenBitis')}) ama tamamlanma ${yorum.yuzde === null ? 'boş' : `%${degerYazisi(yorum.yuzde)}`}.`,
-        secenekler: ['Devam ediyor', 'Tamamlandı'],
-        onerilen: 'Devam ediyor',
+        baslik: gorevAdi,
+        aciklama: `Bitiş tarihi dolu (${bitis}) ama tamamlanma ${yuzdesi ?? 'boş'}.`,
+        onerilen: 'devam',
         kaynak,
-        degisiklikler: [[], [
-          { yol: ['gorevler', gorev, 'durum'], deger: 'Tamamlandı' },
-          { yol: ['gorevler', gorev, 'gerceklesenBitis'], deger: temel.gerceklesenBitis }
-        ]]
+        secenekler: [
+          { kimlik: 'devam', ad: 'Devam ediyor', aciklama: `Bitiş tarihi${yuzdesi === null ? '' : ` ve ${yuzdesi}`}, görevin açıklamasına yazılır.` },
+          {
+            kimlik: 'tamam', ad: 'Tamamlandı', aciklama: `Gerçekleşen bitiş ${bitis} olur.`,
+            degisiklikler: [{ yol: ['gorevler', gorev, 'durum'], deger: 'Tamamlandı' }, { yol: ['gorevler', gorev, 'gerceklesenBitis'], deger: temel.gerceklesenBitis }]
+          }
+        ]
       })
     }
 
@@ -208,6 +201,7 @@ export function gorevleriOku(hamSatirlar: HamGorev[], sablonGorevleri: SablonGor
   for (const g of sablonGorevleri) {
     if (g.no <= 30 && !bulunan.has(g.no)) sonuc.uyarilar.push({ kod: 'gorev-eksik', metin: `Görev ${g.no} · ${g.ad} dosyada yok; "Başlamadı" olarak kalacak.`, kaynak })
   }
-  if (sonuc.gorevler.some((g) => g.planlananSure === null)) sonuc.uyarilar.push({ kod: 'planlanan-sure-bos', metin: 'Bazı görevlerde planlanan süre boş.', kaynak })
+  const suresiz = sonuc.gorevler.filter((g) => g.planlananSure === null).length
+  if (suresiz > 0) sonuc.uyarilar.push({ kod: 'planlanan-sure-bos', metin: `${suresiz} görevin planlanan süresi dosyada yok; boş gelir.`, kaynak })
   return sonuc
 }

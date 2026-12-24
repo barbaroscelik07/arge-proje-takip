@@ -111,23 +111,23 @@ describe('F3-09 görevler', () => {
   it('yüzde kuralı (MIM-103): biçimli kesir, sayı 50, biçimsiz 0–1, metin, aralık dışı', () => {
     const g = (deger: HamDeger, bicimli = false, etiket = 'g') => ({ deger, bicimli, etiket })
     // Biçimli kesir
-    expect(yuzdeleriOku([g(0.5, true)], 'k').degerler).toEqual([50])
+    expect(yuzdeleriOku([g(0.5, true)]).degerler).toEqual([50])
     // Biçimsiz sayı 50 (sütunda 1'den büyük değer var): doğrudan yüzde
-    expect(yuzdeleriOku([g(50), g(0.5)], 'k').degerler).toEqual([50, 0.5])
+    expect(yuzdeleriOku([g(50), g(0.5)]).degerler).toEqual([50, 0.5])
     // Biçimsiz 0–1 (sütunun hepsi 0–1): kesir
-    expect(yuzdeleriOku([g(0.5), g(1)], 'k').degerler).toEqual([50, 100])
+    expect(yuzdeleriOku([g(0.5), g(1)]).degerler).toEqual([50, 100])
     // Metin: "50%" ve "%50"
-    expect(yuzdeleriOku([g('50%'), g('%50')], 'k').degerler).toEqual([50, 50])
+    expect(yuzdeleriOku([g('50%'), g('%50')]).degerler).toEqual([50, 50])
     // Aralık dışı ve okunamayan: önizlemede soru, değer boş
-    const aralik = yuzdeleriOku([g(5, true, 'a'), g('abc', false, 'b')], 'k')
+    const aralik = yuzdeleriOku([g(5, true, 'a'), g('abc', false, 'b')])
     expect(aralik.degerler).toEqual([null, null])
-    expect(aralik.sorular.map((q) => q.kod)).toEqual(['gorev-yuzde:a', 'gorev-yuzde:b'])
+    expect(aralik.okunamayan).toEqual(['a', 'b'])
   })
 
   it('bitiş dolu ama tamamlanmamış görevde bitiş ve yüzde açıklamaya yazılır, bitiş alanı boş kalır; "Tamamlandı" seçeneği bitişi geri koyar', () => {
     const s = gorevleriOku([bos({ ad: 'Görev 1', yuzde: 0.9, yuzdeBicimli: true, gerceklesenBitis: new Date(2026, 3, 27), aciklama: 'Not' })], [{ no: 1, ad: 'Görev 1', grup: 1 }], liste, 'k')
     expect(s.gorevler[0]).toMatchObject({ durum: 'Devam ediyor', gerceklesenBitis: null, aciklama: 'Not · Bitiş tarihi: 27.04.2026 · Yüzde: %90' })
-    expect(s.sorular[0]!.degisiklikler![1]).toContainEqual({ yol: ['gorevler', 0, 'gerceklesenBitis'], deger: '2026-04-27' })
+    expect(s.sorular[0]!.secenekler[1]!.degisiklikler).toContainEqual({ yol: ['gorevler', 0, 'gerceklesenBitis'], deger: '2026-04-27' })
   })
 
   it('önce ada, sonra numaraya göre eşlenir: numarası kaymış görev doğru yerine gider', () => {
@@ -149,7 +149,7 @@ describe('F3-09 görevler', () => {
 
   it('planlanan süre boşsa proje başına tek uyarı', () => {
     const s = gorevleriOku([bos({ no: 1, ad: 'G1', planlananSure: null }), bos({ no: 2, ad: 'G2', planlananSure: null })], [{ no: 1, ad: 'G1', grup: 1 }, { no: 2, ad: 'G2', grup: 1 }], liste, 'k')
-    expect(s.uyarilar.map((u) => u.kod)).toEqual(['planlanan-sure-bos'])
+    expect(s.uyarilar.map((u) => u.metin)).toEqual(['2 görevin planlanan süresi dosyada yok; boş gelir.'])
   })
 
   it('sorumlu ad listesinde varsa rolü alır; yoksa Analist', () => {
@@ -159,7 +159,7 @@ describe('F3-09 görevler', () => {
     ])
   })
 
-  it('bitiş dolu ama %100 değilse Devam ediyor + soru; %100 ve bitiş yoksa Tarih girilmedi; eksik görev uyarılır', () => {
+  it('bitiş dolu ama %100 değilse Devam ediyor + soru; %100 ve bitiş yoksa açıklamaya bir şey yazılmaz; eksik görev uyarılır', () => {
     const sablon = [{ no: 1, ad: 'Görev 1', grup: 1 }, { no: 2, ad: 'Görev 2', grup: 1 }]
     const s = gorevleriOku([
       bos({ no: 1, ad: 'Görev 1', gerceklesenBitis: new Date(2026, 1, 1) as unknown as HamGorev['gerceklesenBitis'], yuzde: 0.5 as unknown as HamGorev['yuzde'] }),
@@ -168,7 +168,7 @@ describe('F3-09 görevler', () => {
     expect(s.gorevler[0]!.durum).toBe('Devam ediyor')
     expect(s.sorular).toHaveLength(1)
     expect(s.gorevler[1]!.durum).toBe('Tamamlandı')
-    expect(s.gorevler[1]!.aciklama).toContain('Tarih girilmedi')
+    expect(s.gorevler[1]!.aciklama).toBeNull() // "Tarih girilmedi" yazılmaz; program kendisi gösterir (MIM-105)
     expect(s.uyarilar).toEqual([])
   })
 })

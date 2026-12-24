@@ -32,7 +32,7 @@ describe('F3-07 malzeme listeleri', () => {
     expect(s.siparisler[0]!.gelisTarihi).toBe('2026-02-01')
     expect(s.siparisler[0]!.durum).toBe('Temin edildi')
     expect(s.sorular.map((q) => q.kod)).toEqual(['malzeme-kopya-farki:siparisTarihi:madde x#0'])
-    expect(s.sorular[0]!.secenekler).toEqual(['01.01.2026', '02.01.2026'])
+    expect(s.sorular[0]!.secenekler.map((x) => x.ad)).toEqual(['01.01.2026', '02.01.2026'])
   })
 
   it('farklı tarihte önerilen değer, tarih/miktar sütunu olan kopyadan gelir', () => {
@@ -40,7 +40,10 @@ describe('F3-07 malzeme listeleri', () => {
     const b: AktarimSiparis = { kategori: null, ad: 'Madde Z', miktar: null, siparisTarihi: '2026-01-02', gelisTarihi: null, durum: 'Sipariş edildi', skt: null, aciklama: null }
     const s = kopyalariBirlestir([[a], [b]], [false, true])
     expect(s.siparisler[0]!.siparisTarihi).toBe('2026-01-02')
-    expect(s.sorular[0]!.onerilen).toBe('02.01.2026')
+    expect(s.sorular[0]).toMatchObject({
+      baslik: 'Tedarik · Madde Z · Sipariş tarihi', aciklama: "Timeline'daki iki malzeme listesinde farklı.", onerilen: 'liste2',
+      secenekler: [{ kimlik: 'liste2', ad: '02.01.2026', aciklama: 'İkinci liste (miktar ve tarih sütunu olan)' }, { kimlik: 'liste1', ad: '01.01.2026', aciklama: 'Birinci liste' }]
+    })
   })
 
   it('aynı listede yinelenen ad silinmez, uyarılır', () => {
@@ -66,7 +69,7 @@ describe('F3-07 malzeme listeleri', () => {
         { kategori: 'Kolon', ad: 'KOLON MARKASI', miktar: { deger: 1, birim: null }, siparisTarihi: null, gelisTarihi: null, skt: null, durum: null, aciklama: null },
         { kategori: 'Kolon', ad: 'Marka 150 mm 4,6 mm 3 µm', miktar: null, siparisTarihi: '2025-11-04', gelisTarihi: null, skt: null, durum: 'Sipariş edildi', aciklama: null }
       ])
-      expect(s.sorular.map((q) => [q.secenekler, q.onerilen])).toEqual([[['Eski not', 'Yeni not'], 'Yeni not']])
+      expect(s.sorular.map((q) => [q.secenekler.map((x) => x.ad), q.onerilen])).toEqual([[['Yeni not', 'Eski not'], 'liste2']])
     } finally {
       await k.temizle()
     }

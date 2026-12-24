@@ -155,13 +155,15 @@ export interface BirlestirSonucu {
   sorular: AktarimSorusu[]
 }
 
-// Kopyaları ad ve sırayla eşler. Boş alanlar ötekinden dolar. Farklı dolu alanlar soru olur; soruda
-// önerilen değer, miktar/tarih sütunu olan kopyanın değeridir (TASARIM "Excel alanlarının yeri").
-// Aynı kopyada yinelenen ad silinmez, uyarılır.
+const LISTE_ALANLARI = [['miktar', 'Miktar'], ['siparisTarihi', 'Sipariş tarihi'], ['gelisTarihi', 'Geliş tarihi'], ['aciklama', 'Açıklama']] as const
+const SIRALAR = ['Birinci', 'İkinci', 'Üçüncü', 'Dördüncü']
+
+// Kopyaları ad ve sırayla eşler. Boş alanlar ötekinden dolar. Farklı dolu alanlar soru olur; miktar/tarih sütunu olan
+// kopyanın değeri seçili gelir (TASARIM "Excel alanlarının yeri"). Aynı kopyada yinelenen ad silinmez, uyarılır.
 export function kopyalariBirlestir(listeler: AktarimSiparis[][], miktarTarihSutunlu: boolean[] = [], kaynakAdi = 'Ürün Bilgisi'): BirlestirSonucu {
   const sonuc: BirlestirSonucu = { siparisler: [], uyarilar: [], sorular: [] }
   const secili = Math.max(0, miktarTarihSutunlu.indexOf(true))
-  const kayitlar = new Map<string, { kayit: AktarimSiparis; kopya: number }>()
+  const satirlar = new Map<string, Array<{ kopya: number; kalem: AktarimSiparis }>>()
 
   listeler.forEach((liste, kopya) => {
     const sayac = new Map<string, number>()
@@ -172,43 +174,42 @@ export function kopyalariBirlestir(listeler: AktarimSiparis[][], miktarTarihSutu
       sayac.set(anahtar, k + 1)
       if (k > 0) yinelenen.add(kalem.ad)
       const kimlik = `${anahtar}#${k}`
-      const mevcut = kayitlar.get(kimlik)
-      if (!mevcut) {
-        kayitlar.set(kimlik, { kayit: { ...kalem }, kopya })
-        continue
-      }
-      birlestirAlanlari(mevcut, kalem, kopya, kimlik, secili, kaynakAdi, sonuc, [...kayitlar.keys()].indexOf(kimlik))
+      satirlar.set(kimlik, [...(satirlar.get(kimlik) ?? []), { kopya, kalem }])
     }
     for (const ad of yinelenen) {
       sonuc.uyarilar.push({ kod: 'malzeme-yinelenen-ad', metin: `${ad} aynı listede birden çok kez yazıyor; ayrı siparişler olarak aktarılacak.`, kaynak: kaynakAdi })
     }
   })
 
-  sonuc.siparisler = [...kayitlar.values()].map((v) => v.kayit)
-  return sonuc
-}
-
-const BIRLESTIRILEN_ALANLAR = [['miktar', 'Miktar'], ['siparisTarihi', 'Sipariş tarihi'], ['gelisTarihi', 'Geliş tarihi'], ['aciklama', 'Açıklama']] as const
-
-function birlestirAlanlari(mevcut: { kayit: AktarimSiparis; kopya: number }, kaynak: AktarimSiparis, kaynakKopya: number, kimlik: string, secili: number, kaynakAdi: string, sonuc: BirlestirSonucu, satir: number) {
-  const hedef = mevcut.kayit
-  for (const [alan, alanAdi] of BIRLESTIRILEN_ALANLAR) {
-    const a = hedef[alan]
-    const b = kaynak[alan]
-    if (b === null || degerYazisi(a) === degerYazisi(b)) continue
-    if (a === null) { hedef[alan] = b as never; continue }
-    // Önerilen değer seçili kopyanın değeri; seçili kopya bu iki kopyadan biri değilse ilk kopya.
-    const onerilen = mevcut.kopya === secili || kaynakKopya !== secili ? a : b
-    sonuc.sorular.push({
-      kod: `malzeme-kopya-farki:${alan}:${kimlik}`,
-      metin: `${hedef.ad}: iki malzeme listesinde farklı ${alanAdi.toLocaleLowerCase('tr-TR')} yazıyor.`,
-      secenekler: [a, b].map((v) => degerYazisi(v, alan)),
-      onerilen: degerYazisi(onerilen, alan),
-      kaynak: kaynakAdi,
-      degisiklikler: [a, b].map((deger) => [{ yol: ['siparisler', satir, alan], deger }]),
-      notBasligi: `${hedef.ad} · ${alanAdi}`
-    })
-    hedef[alan] = onerilen as never
+  for (const [kimlik, kopyalar] of satirlar) {
+    const satir = sonuc.siparisler.length
+    const kayit = { ...kopyalar[0]!.kalem }
+    for (const [alan, alanAdi] of LISTE_ALANLARI) {
+      // Farklı dolu değerler; seçili kopyanınki (doluysa) başa gelir ve önerilir.
+      const degerler = kopyalar
+        .filter(({ kalem }) => kalem[alan] !== null)
+        .sort((a, b) => Number(b.kopya === secili) - Number(a.kopya === secili))
+        .filter(({ kalem }, i, d) => d.findIndex((x) => degerYazisi(x.kalem[alan]) === degerYazisi(kalem[alan])) === i)
+      kayit[alan] = (degerler[0]?.kalem[alan] ?? null) as never
+      if (degerler.length < 2) continue
+      const baslik = `Tedarik · ${kayit.ad} · ${alanAdi}`
+      sonuc.sorular.push({
+        kod: `malzeme-kopya-farki:${alan}:${kimlik}`,
+        baslik,
+        aciklama: "Timeline'daki iki malzeme listesinde farklı.",
+        onerilen: `liste${degerler[0]!.kopya + 1}`,
+        kaynak: kaynakAdi,
+        secenekler: degerler.map(({ kopya, kalem }) => ({
+          kimlik: `liste${kopya + 1}`,
+          ad: degerYazisi(kalem[alan], alan),
+          aciklama: `${SIRALAR[kopya] ?? `${kopya + 1}.`} liste${miktarTarihSutunlu[kopya] ? ' (miktar ve tarih sütunu olan)' : ''}`,
+          degisiklikler: [{ yol: ['siparisler', satir, alan], deger: kalem[alan] }],
+          not: { baslik, metin: degerYazisi(kalem[alan], alan) }
+        }))
+      })
+    }
+    kayit.durum = siparisDurumu(kayit.siparisTarihi, kayit.gelisTarihi)
+    sonuc.siparisler.push(kayit)
   }
-  hedef.durum = siparisDurumu(hedef.siparisTarihi, hedef.gelisTarihi)
+  return sonuc
 }

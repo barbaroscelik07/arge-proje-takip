@@ -4,19 +4,24 @@
 // sayılar sayı olarak tutulur.
 import type { BilgiDosyasi, KisiRolu } from '../../../veri/src/index.js'
 
-// Bir uyarı ya da sorunun kararlı kimliği; önizleme ve testler bu kimliği kullanır.
+// Önizlemedeki soru. Başlık, açıklama ve seçenek açıklamaları onaylı "2 Önizleme" çizimindeki gibidir (ortak bileşen
+// SoruListesi'nin istediği bilgiler). Önerilen seçenek ilk sıradadır.
 export interface AktarimSorusu {
-  kod: string              // kararlı kimlik, ör. 'gorev-bitis-yuzde-eksik'
-  metin: string            // kullanıcıya gösterilen soru
-  secenekler: string[]     // seçilebilir değerler
-  onerilen: string | null  // önerilen seçenek (önizlemede işaretli gelir)
-  kaynak: string           // yapı bilgisi (sayfa ve satır), değer içermez
-  // F3-11: seçilince modele yazılacak değişiklikler; secenekler ile aynı sırada. Boş liste: model olduğu gibi kalır.
-  degisiklikler?: AktarimDegisikligi[][]
-  // Seçilmeyen değerler bu başlıkla notlara yazılır (değer içermeyen seçeneklerde yoktur).
-  notBasligi?: string
-  // Yazı isteyen soru: bu seçenek seçilince yazı kutusu açılır. Boş ya da geçersiz yazıda önerilen seçenek geçerlidir.
-  yazi?: AktarimYazisi
+  kod: string        // kararlı kimlik; önizleme ve testler bu kimliği kullanır
+  baslik: string     // ör. "Görev 5 · Hammadde analizleri"
+  aciklama: string   // ör. "Bitiş tarihi dolu (27.04.2026) ama tamamlanma %90."
+  secenekler: AktarimSecenegi[]
+  onerilen: string   // önerilen seçeneğin kimliği
+  kaynak: string     // yapı bilgisi (sayfa ve satır), değer içermez
+}
+
+export interface AktarimSecenegi {
+  kimlik: string
+  ad: string
+  aciklama: string   // ör. "Durum dosyasından"
+  degisiklikler?: AktarimDegisikligi[] // seçilince modele yazılır; yoksa model olduğu gibi kalır
+  not?: { baslik: string; metin: string } // seçilmezse notlara yazılır (hiçbir değer kaybolmaz)
+  yazi?: AktarimYazisi // seçilince yazı kutusu açılır; boş ya da geçersiz yazıda önerilen seçenek geçerlidir
 }
 
 // Modelde bir yere değer yazma. yol: ör. ['siparisler', 3, 'gelisTarihi']. rol verilirse yol bir sorumlu listesidir ve
@@ -27,7 +32,7 @@ export interface AktarimDegisikligi {
   rol?: KisiRolu
 }
 
-export type AktarimYazisi = { secenek: string; ad: string; oneriler: string[] } & (
+export type AktarimYazisi = { ad: string; oneriler: string[] } & (
   | { tur: 'uretici'; kart: number }
   | { tur: 'yuzde'; gorev: number; temel: { aciklama: string | null; gerceklesenBaslangic: string | null; gerceklesenBitis: string | null } }
 )
