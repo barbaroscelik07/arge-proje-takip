@@ -313,6 +313,12 @@ PR #106 (F3-P2, RAP, Ret 1) ONAY aldı ve birleşti (squash, 2c84942; Denetleme,
 
 Devir notu (PR #106): referans ürün satırları okunuyor, ama "Referans Ürünlerin Durumu" notu ve referans ürün testi yok. Eksik test "Eklenecek testler" listesinde; F3-P3 ile eklenecek.
 
+PR #107 (F3-P8a, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, aabc203; Denetleme, 24.12.2026 17:40). F3-25, F3-26, F3-27 `[x]`. Yeni paket verilmedi (paket "birleşince yeni paket verme" kuralıyla bitti). Sıradaki paketler değişmedi: F3-P3 (RAP) sürüyor.
+
+Devir notu (PR #107): Bileşenler henüz bir ekrana bağlı değil; F3-P8b (F3-28, F3-29, KP) bunları kullanacak. Sütun menüsünde soluk olacakları program verir (ilk sütunda "Sola taşı", son sütunda "Sağa taşı", tek sütunda "Sil"). Dosya penceresi adresi açmaz; ana süreçte `http` / `https` kontrolü F3-29'da yapılacak.
+
+Doğrulanmayanlar (PR #107): Electron penceresinde ve gerçek Windows'ta görünüm.
+
 PR #104 (F3-P4, ARY) yeniden denetimde ONAY aldı ve birleşti (squash, 26055b1; Denetleme, 24.12.2026 16:55). İlk denetimdeki RET (DEN-150) Mimar'ın MIM-101 kararıyla geçersiz sayıldı; A3 çizime bakma kuralıyla güncellendi (KARARLAR.md 24.12.2026 16:45). F3-14, F3-15, F3-16, F3-16a `[x]`.
 
 Devir notu (PR #104): Bırakılan klasör `File` olarak gelir; yolunu ve dosya mı klasör mü olduğunu program bulur (F3-P6, KP). Eşleşmemiş dosyaların listesi ve yüzde program tarafından verilir; "Dosya yok" seçilince `onDosya` null verir (F3-P6, KP). `TopluDegistirme` içindeki satır yerine `SecimSatiri` kullanılabilir (F3-P9, KP).
@@ -327,6 +333,8 @@ Yeni paket verildi: F3-P3 (RAP, DEN-154). F3-P5 için F3-P3 (RAP) ve F2-P21 (KP)
 
 
 ## Açık noktalar
+
+- (Denetleme, 24.12.2026; PR #107) `testler/arayuz/test/tema.test.ts` içindeki "paketin kaynağında internet adresi yok" denetimine yalnızca `DosyaAlani.tsx` için bir istisna eklendi; onaylı "http:// ya da https://" uyarısını geçiyor, sunucu adı gelen adresleri hâlâ yakalıyor. Mimar'ın bilmesi için; ek bir işlem gerekmiyor.
 
 - (Denetleme, 24.12.2026; DEN-149) F3-P2'nin üç açık sorusu (üretici adı satırları, GRLS menşei, Format Bilgileri/Üretim Yöntemi çakışması) Baş tasarımcıya gitti; cevap Raporlama kutusuna gelecek. exceljs `dependencies` eklemesi F3-P2'nin ilk adımında (MIM-99).
 
