@@ -35,6 +35,7 @@ export function CakismaSorulari({ kimlik, projeAdi, onBitti }: { kimlik: string;
       setAlanNo(alanNo + 1)
       return
     }
+    setSorular([]) // F2-62: seçim alındı; pencere yazılmasını (yavaş ağda saniyeler) beklemeden kapanır
     const r = await window.arge.cakismaYanitla({ kimlik, bolum: s.bolum, esas: s.esas, dal: s.dal, secimler: secimler.current })
     if (r.durum === 'birleştirildi' || r.durum === 'soru değişti') getir()
     else kapat() // bakım, yeni şema ya da yazılamadı: soru sonraki açılışta
