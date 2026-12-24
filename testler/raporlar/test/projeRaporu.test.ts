@@ -1,5 +1,5 @@
 import ExcelJS from 'exceljs'
-import { describe, it, expect } from 'vitest'
+import { beforeAll, describe, it, expect } from 'vitest'
 import { projeRaporu } from '../../../ortak/raporlar/src/index.js'
 import { gorevEkle, VARSAYILAN_MILESTONE_TANIMI, type ProjeGorevleriVerisi, type ProjeGorevi } from '../../../ortak/veri/src/index.js'
 import { KAYNAKLAR } from './yardimci/kaynaklar.js'
@@ -24,6 +24,44 @@ const gorevSatiri = (ws: ExcelJS.Worksheet, no: number): ExcelJS.Row => {
 const degerler = (satir: ExcelJS.Row): unknown[] => Array.from({ length: 10 }, (_, i) => satir.getCell(i + 1).value)
 // Takvim satırı: G gerçekleşen, P planlanan, . boş
 const cubuk = (ws: ExcelJS.Worksheet, no: number): string => Array.from({ length: ws.columnCount - 10 }, (_, i) => ({ '0E7490': 'G', BFE7EE: 'P' })[dolgu(gorevSatiri(ws, no).getCell(11 + i)) ?? ''] ?? '.').join('')
+
+describe('F4-03 ortak görünüm', () => {
+  let kitap: ExcelJS.Workbook
+  beforeAll(async () => { kitap = await rapor({ ad: 'Uydurma Alfa', gorevler: { 1: g('Başlamadı', '2026-12-01', 60) } }) })
+
+  it('bant: grafit zemin, logo, proje adı, sayfa adı, rapor tarihi ve camgöbeği çizgi', () => {
+    for (const ws of kitap.worksheets) {
+      expect(ws.getImages()).toHaveLength(1)
+      const bant: unknown[] = []
+      for (let c = 1; c <= ws.columnCount; c++) {
+        expect([dolgu(ws.getCell(1, c)), dolgu(ws.getCell(2, c)), dolgu(ws.getCell(3, c))]).toEqual(['1F2933', '1F2933', '22B8CF'])
+        for (const r of [1, 2]) if (ws.getCell(r, c).master === ws.getCell(r, c) && ws.getCell(r, c).value !== null) bant.push(ws.getCell(r, c).value)
+      }
+      expect(bant).toEqual(expect.arrayContaining(['Uydurma Alfa', `Proje Raporu · ${ws.name}`, 'Rapor tarihi', new Date(Date.UTC(2026, 11, 24, 15, 5))]))
+    }
+  })
+
+  it('sayfa ayarları: yatay A4, bir sayfa genişliği, kılavuz çizgisi yok, başlık dondurulmuş ve yinelenir, "Sayfa 1 / 3"', () => {
+    expect(kitap.worksheets.map((w) => w.name)).toEqual(['Görevler', 'Tedarik'])
+    for (const [ws, baslik] of [[kitap.getWorksheet('Görevler')!, '5:6'], [kitap.getWorksheet('Tedarik')!, '5:5']] as const) {
+      expect(ws.pageSetup).toMatchObject({ paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, printTitlesRow: baslik })
+      expect(ws.views[0]).toMatchObject({ state: 'frozen', ySplit: Number(baslik.split(':')[1]), showGridLines: false })
+      expect(ws.headerFooter.oddFooter).toBe('&R&"Arial,Regular"&8Sayfa &P / &N')
+    }
+  })
+
+  it('renkler ve yazı tipi: tablo başlığı #334155, etiket #E8F6F9, çizgi #D3DBE5, Arial 10', () => {
+    const ws = kitap.getWorksheet('Görevler')!
+    expect([dolgu(ws.getCell('A5')), ws.getCell('A5').font.color?.argb, dolgu(ws.getCell('A7'))]).toEqual(['334155', 'FFFFFFFF', 'E8F6F9'])
+    expect(ws.getCell('B8').font).toMatchObject({ name: 'Arial', size: 10 })
+    expect(ws.getCell('B8').border.top).toMatchObject({ style: 'thin', color: { argb: 'FFD3DBE5' } })
+    expect(dolgu(kitap.getWorksheet('Tedarik')!.getCell('A5'))).toBe('334155')
+  })
+
+  it('formül yok; "PM" yazmaz', () => {
+    for (const ws of kitap.worksheets) ws.eachRow((r) => r.eachCell((h) => { expect(h.formula).toBeFalsy(); if (h.value !== null) expect(h.text).not.toMatch(/\bPM\b/) }))
+  })
+})
 
 describe('F4-05 görevler sayfası ve takvim', () => {
   it('9 grup; grup satırında tamamlanan ve uygulanamaz sayısı; görevler grubunun altında', async () => {
@@ -97,5 +135,38 @@ describe('F4-05 görevler sayfası ve takvim', () => {
     const ek = (await rapor({}, (v) => { v['gorevler'] = gorevEkle(v['gorevler'] as ProjeGorevleriVerisi, { ad: 'Uydurma ek görev', grup: 9 }).veri })).getWorksheet('Görevler')!
     expect(ek.pageSetup.fitToHeight).toBe(0)
     expect(gorevSatiri(ek, 33).getCell(2).value).toBe('Uydurma ek görev')
+  })
+})
+
+describe('F4-06 tedarik sayfası', () => {
+  const p: UydurProje = {
+    etkin: { ad: 'Uydurma etken', durum: 'Temin edildi', tahmini_gelis: '2026-06-20' },
+    tedarik: [{ malzeme: 'Kolon K', durum: 'Sipariş edilecek' }, { malzeme: 'Reaktif R', durum: 'Sipariş edildi', kategori: 'reaktif', tahmini_gelis: '2027-01-10' }, { malzeme: 'Standart S', durum: 'Temin edildi', kategori: 'referans_standart' }, { malzeme: 'Vazgeçilen', durum: 'İptal' }]
+  }
+  const lot = (v: Record<string, any>) => Object.assign(v['etkin_madde'].etkinMaddeler.e.menseiler.m.satirlar.l, { miktar: { siparis: { sayi: 5, birim: 'kg' }, gelen: { sayi: 4.5, birim: 'kg' } }, siparis_tarihi: '2026-06-02', gelis_tarihi: '2026-06-26', lot: 'L001', skt: '2029-06' })
+
+  it('iki kaynaktan gelen siparişler tek tabloda; sayılar doğru', async () => {
+    const ws = (await rapor(p, lot)).getWorksheet('Tedarik')!
+    expect(ws.getCell('A4').text).toBe('5 kayıt · 2 temin edildi · 2 bekliyor')
+    const satir = (r: number) => Array.from({ length: 11 }, (_, i) => ws.getCell(r, i + 1).value)
+    expect(satir(5)).toEqual(['Kategori', 'Malzeme / madde', 'Sipariş miktarı', 'Gelen miktar', 'Sipariş tarihi', 'Tahmini geliş', 'Geliş tarihi', 'Lot', 'SKT', 'Durum', 'Açıklama'])
+    expect(satir(6)).toEqual(['Etkin madde', 'Uydurma etken', 5, 4.5, gun('2026-06-02'), gun('2026-06-20'), gun('2026-06-26'), 'L001', gun('2029-06-01'), 'Temin edildi', 'Üretici A'])
+    expect([ws.getCell('C6').numFmt, ws.getCell('I6').numFmt]).toEqual(['General" kg"', 'mm.yyyy'])
+    expect(satir(7)).toEqual(['Kolon', 'Kolon K', '—', '—', '—', '—', '—', '—', '—', 'Sipariş edilecek', '—'])
+    expect([8, 9, 10].map((r) => ws.getCell(r, 2).value)).toEqual(['Reaktif R', 'Standart S', 'Vazgeçilen'])
+    expect(ws.rowCount).toBe(10)
+  })
+
+  it('Excel süzgeci açık; sipariş yoksa yalnızca başlık', async () => {
+    expect((await rapor(p)).getWorksheet('Tedarik')!.autoFilter).toBe('A5:K10')
+    const bos = (await rapor({})).getWorksheet('Tedarik')!
+    expect([bos.getCell('A4').text, bos.rowCount]).toEqual(['0 kayıt · 0 temin edildi · 0 bekliyor', 5])
+  })
+
+  it('uzun metin sığacağı satır yüksekliğini alır; Excel sınırını aşan metin kısaltılır', async () => {
+    const ws = (await rapor({ tedarik: [{ malzeme: 'Kısa', durum: 'İptal' }, { malzeme: 'Uzun uydurma malzeme adı '.repeat(8), durum: 'İptal' }, { malzeme: 'a '.repeat(20_000), durum: 'İptal' }] })).getWorksheet('Tedarik')!
+    expect(ws.getRow(6).height).toBe(18)
+    expect(ws.getRow(7).height).toBeGreaterThan(80)
+    expect(String(ws.getCell('B8').value)).toHaveLength(32_767)
   })
 })
