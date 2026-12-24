@@ -446,11 +446,11 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 **Paket F3-P2** · RAP · Basit · Ret 0 · Verildi (DEN-149) · Alanların yeri: F3-05, F3-06, F3-07, F3-08, F3-09
 
-- [ ] **F3-05** · RAP · PR — · Aktarım modelinin türleri: programdaki bölümlerin karşılığı, sorular, uyarılar, notlar. Türler `ortak/veri` yapılarını kullanır; Kullanıcı programı ajanı F3-P5'te bunu yazar. — *Bitti:* Türler dışa açık ve kısa açıklamalı.
-- [ ] **F3-06** · RAP · PR — · Genel bilgiler, patent, kaynak araştırması ve GRLS, DMF / CEP ve menşei kartları (Y). — *Bitti:* Y'deki her kuralın testi var.
-- [ ] **F3-07** · RAP · PR — · Malzeme listeleri: iki kopyanın birleşmesi, Batch / SKT satırları, kategori önerisi, sipariş durumu, referans ürün (Y). — *Bitti:* Y'deki her kuralın testi var.
-- [ ] **F3-08** · RAP · PR — · Lotlar ve durum dosyasının öteki alanları (Y). — *Bitti:* Y'deki her kuralın testi var.
-- [ ] **F3-09** · RAP · PR — · Görevler ve durumları; sorumluların role göre dağılımı (Y; "Kişi listesi"). Bitişi dolu ama %100 olmayan görev soru olur. — *Bitti:* Y'deki her kuralın testi var.
+- [~] **F3-05** · RAP · PR — · Aktarım modelinin türleri: programdaki bölümlerin karşılığı, sorular, uyarılar, notlar. Türler `ortak/veri` yapılarını kullanır; Kullanıcı programı ajanı F3-P5'te bunu yazar. — *Bitti:* Türler dışa açık ve kısa açıklamalı.
+- [~] **F3-06** · RAP · PR — · Genel bilgiler, patent, kaynak araştırması ve GRLS, DMF / CEP ve menşei kartları (Y). — *Bitti:* Y'deki her kuralın testi var.
+- [~] **F3-07** · RAP · PR — · Malzeme listeleri: iki kopyanın birleşmesi, Batch / SKT satırları, kategori önerisi, sipariş durumu, referans ürün (Y). — *Bitti:* Y'deki her kuralın testi var.
+- [~] **F3-08** · RAP · PR — · Lotlar ve durum dosyasının öteki alanları (Y). — *Bitti:* Y'deki her kuralın testi var.
+- [~] **F3-09** · RAP · PR — · Görevler ve durumları; sorumluların role göre dağılımı (Y; "Kişi listesi"). Bitişi dolu ama %100 olmayan görev soru olur. — *Bitti:* Y'deki her kuralın testi var.
 
 **Paket F3-P3** · RAP · Basit · Ret 0 · Eşleştirme ve önizleme verisi: F3-10, F3-11, F3-12, F3-13
 
