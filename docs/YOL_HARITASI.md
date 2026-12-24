@@ -355,9 +355,9 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 **Paket F2-P4k** · ARY · Basit · Ret 0 · Sabit kenar menü ve ad düzenleme: F2-11s, F2-11t (F2-P18 ile paralel; onu birleştiren Denetleme ajanı sıradaki paketi vermez)
 
-- [~] **F2-11s** · ARY · PR — · Kenar menü sabit durur (Barbaros, 24.12.2026 10:49): Sayfa aşağı kaydırılınca yalnızca içerik kayar, menü yerinde kalır. Pencere menüden kısaysa menü kendi içinde kayar; ağ durumu satırı ve imza her zaman görünür. Dar pencerede menünün içeriğin üstüne açılması değişmez. — *Bitti:* Testte uzun içerik kaydırılınca menü aynı yerde; kısa pencerede ağ durumu ve imza görünüyor.
+- [d] **F2-11s** · ARY · PR #99 · Kenar menü sabit durur (Barbaros, 24.12.2026 10:49): Sayfa aşağı kaydırılınca yalnızca içerik kayar, menü yerinde kalır. Pencere menüden kısaysa menü kendi içinde kayar; ağ durumu satırı ve imza her zaman görünür. Dar pencerede menünün içeriğin üstüne açılması değişmez. — *Bitti:* Testte uzun içerik kaydırılınca menü aynı yerde; kısa pencerede ağ durumu ve imza görünüyor.
 
-- [~] **F2-11t** · ARY · PR — · Başlıkta yerinde düzenlenen ad (TASARIM.md "İki yerden düzenlenen bilgiler" 3. madde): adın yanında her zaman görünen küçük kalem düğmesi; ada ya da kaleme basınca giriş kutusu açılır, Enter kaydeder, Esc vazgeçer, boş ad kabul edilmez. Kaydetme programdan verilir. — *Bitti:* Bileşen testinde bu davranışlar var.
+- [d] **F2-11t** · ARY · PR #99 · Başlıkta yerinde düzenlenen ad (TASARIM.md "İki yerden düzenlenen bilgiler" 3. madde): adın yanında her zaman görünen küçük kalem düğmesi; ada ya da kaleme basınca giriş kutusu açılır, Enter kaydeder, Esc vazgeçer, boş ad kabul edilmez. Kaydetme programdan verilir. — *Bitti:* Bileşen testinde bu davranışlar var.
 
 **Paket F2-P19** · KP · Basit · Ret 0 · İki yerden düzenlenen bilgiler ve sürüm 0.1.2: F2-56, F2-57, F2-58, F2-59 (F2-P18 ve F2-P4k birleşince başlar)
 
