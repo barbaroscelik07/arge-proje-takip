@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 15:59 (Barbaros)
+
+- Faz 3 için KODLA verildi. Raporlama (F3-P1) ve Arayüz (F3-P4) paketleri, Faz 2'nin son paketleriyle paralel yürür (Mimar).
+- "Projeyi çöp kutusuna taşı" işlemi Faz 5'ten Faz 3'e alındı (F3-P9). Kalan çöp kutusu işleri (Kontrol Paneli ekranı, kalıcı silme) Faz 5'te kalır.
+
 ## 24.12.2026 15:53 (Barbaros)
 
 - Birden fazla proje seçilip Milestone alınırsa her proje için ayrı dosya çıkar. Üç rapor birbirinden bağımsız alınır.
