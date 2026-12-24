@@ -149,7 +149,7 @@ F2-P4f, F2-P12 ile paralel yürür; F2-P12a'dan önce birleşmelidir.
 
 - [x] **F2-12** · KP · PR #72 · Varsayılan şablon v1'e Bilgiler sekmesinin 8 bölümü ve alanları (TASARIM.md "Proje kartı sekmeleri"; alanlar tasarım sayfasındaki "Proje kartı · Bilgiler" ekranından). Bölüm–dosya eşleşmesi: Genel Proje Bilgileri, Proje Sorumluları ve Proje Durumu → `genel`; Referans → `referans`; Patent → `patent`; DMF/CEP → `dmf_cep`; GRLS → `grls`; Formülasyon ve Üretim → `formulasyon`. Yalnızca ürün adı zorunludur. Şablon v1 yerinde değişir. — *Bitti:* Testte yeni projede 8 bölüm ve alanlar tasarımdakiyle aynı; "Proje sorumlusu" alanı yok; Formülasyon sorumlusu, Analitik sorumlusu ve Analist alanları var.
 - [x] **F2-13** · KP · PR #72 · Durum açıklaması iki kutu (BT-020): `genel` bölümünde Formülasyon ve Analitik açıklamaları ayrı tutulur; her birinin güncel metni, son güncelleme tarihi ve kendi önceki halleri vardır (F1-23 kuralı ikisine ayrı uygulanır). — *Bitti:* Testte iki kutudan birinin değişmesi yalnızca onun geçmişine yazılıyor.
-- [x] **F2-14** · KP · PR #72 · Kişi listesi (TASARIM.md "Kişi listesi"; KARARLAR.md 21.12.2026): `sistem\` altında `kisi_listesi` bölümü okunur; kullanıcı programı bu bölümü yazmaz. Bölüm yoksa programa gömülü varsayılan liste (TASARIM.md'deki başlangıç listesi) kullanılır. İsimden rol bulan işlev: farklı yazılışlar dahil; listede olmayan isim Analist. — *Bitti:* Testte bölüm yokken varsayılan liste geliyor; "Kadir Coşkan" Formülasyon sorumlusu, listede olmayan bir isim Analist çıkıyor; bölüm varken onun içeriği kullanılıyor.
+- [x] **F2-14** · KP · PR #72 · Kişi listesi (TASARIM.md "Kişi listesi"; KARARLAR.md 21.12.2026): `sistem\` altında `kisi_listesi` bölümü okunur; kullanıcı programı bu bölümü yazmaz. Bölüm yoksa programa gömülü varsayılan liste (TASARIM.md'deki başlangıç listesi) kullanılır. İsimden rol bulan işlev: farklı yazılışlar dahil; listede olmayan isim Analist. — *Bitti:* Testte bölüm yokken varsayılan liste geliyor; listedeki bir adın farklı yazılışı doğru rolü alıyor, listede olmayan bir isim Analist çıkıyor; bölüm varken onun içeriği kullanılıyor.
 
 **Paket F2-P6** · KP · Basit · Ret 0 · Etkin madde ve sipariş: F2-15, F2-16
 
@@ -353,11 +353,33 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 - [ ] **F2-55** · KP · PR — · Çalışan adları repodan çıkar (KARARLAR.md 24.12.2026 11:05): Programa gömülü başlangıç kişi listesi boş olur; testlerdeki gerçek adlar uydurma adlarla değişir. Program listeyi bugünkü gibi ortak klasördeki `sistem\` › `kisi_listesi` kaydından okur, kayıt yoksa öneri çıkmaz. Ajan, bugünkü listeyi içeren geçerli ilk kayıt dosyasını üretir ve repoya koymadan Barbaros'a sohbette gönderir. — *Bitti:* Kodda ve testlerde gerçek çalışan adı yok (Barbaros'un imzası hariç); üretilen dosya, uydurma adlı örneğiyle testte okunuyor.
 
-**Paket F2-P4k** · ARY · Basit · Ret 0 · Sabit kenar menü: F2-11s (F2-P18 ile paralel; onu birleştiren Denetleme ajanı sıradaki paketi vermez)
+**Paket F2-P4k** · ARY · Basit · Ret 0 · Sabit kenar menü ve ad düzenleme: F2-11s, F2-11t (F2-P18 ile paralel; onu birleştiren Denetleme ajanı sıradaki paketi vermez)
 
 - [ ] **F2-11s** · ARY · PR — · Kenar menü sabit durur (Barbaros, 24.12.2026 10:49): Sayfa aşağı kaydırılınca yalnızca içerik kayar, menü yerinde kalır. Pencere menüden kısaysa menü kendi içinde kayar; ağ durumu satırı ve imza her zaman görünür. Dar pencerede menünün içeriğin üstüne açılması değişmez. — *Bitti:* Testte uzun içerik kaydırılınca menü aynı yerde; kısa pencerede ağ durumu ve imza görünüyor.
 
-**Paket F2-P19** · KP · Baş tasarımcının cevabı bekleniyor (MIM-83) · Sipariş durumunun iki yerden değişmesi, ürün adının değiştirilmesi, Tedarik'te Kategori'nin ilk sütun olması, DMF / CEP bilgisinin Etkin Madde sekmesinden girilmesi. Adımlar cevaptan sonra yazılır. Sonra sürüm 0.1.2 (DEN).
+- [ ] **F2-11t** · ARY · PR — · Başlıkta yerinde düzenlenen ad (TASARIM.md "İki yerden düzenlenen bilgiler" 3. madde): adın yanında her zaman görünen küçük kalem düğmesi; ada ya da kaleme basınca giriş kutusu açılır, Enter kaydeder, Esc vazgeçer, boş ad kabul edilmez. Kaydetme programdan verilir. — *Bitti:* Bileşen testinde bu davranışlar var.
+
+**Paket F2-P19** · KP · Basit · Ret 0 · İki yerden düzenlenen bilgiler ve sürüm 0.1.2: F2-56, F2-57, F2-58, F2-59 (F2-P18 ve F2-P4k birleşince başlar)
+
+Tasarım: TASARIM.md "İki yerden düzenlenen bilgiler" (BT-043). Kayıt tektir; aynı anda değiştirme için ayrı test yazılmaz (Barbaros).
+
+- [ ] **F2-56** · KP · PR — · Tedarik'te Kategori ilk sütun olur; yeni satırda kategori listesi açık gelir, seçilince Malzeme / madde hücresine geçilir. Var olan kategori adı yazılınca uyarı TASARIM.md'deki yeni metinle çıkar. — *Bitti:* Testte sütun sırası, açık gelen liste ve uyarı metni doğru.
+- [ ] **F2-57** · KP · PR — · Referans ürünün sipariş durumu Bilgiler'den de düzenlenir (aynı bölüm, 1. madde). — *Bitti:* Testte iki yönde de değişiklik ötekinde görünüyor; siparişsiz üründe durum seçilince Tedarik'te bağlı tek satır açılıyor; durumu boş siparişte yeni satır açılmıyor.
+- [ ] **F2-58** · KP · PR — · Ürün adı kartın üst bandından düzenlenir (3. madde; kalem düğmesi F2-11t). — *Bitti:* Testte ad iki yerde ve Projeler tablosunda değişiyor; boş ad kabul edilmiyor; Esc vazgeçiyor.
+- [ ] **F2-59** · KP · PR — · DMF / CEP bilgisi menşei kartından düzenlenir (2. madde); paket ayarlarında sürüm 0.1.2 olur. Denetleme bu adımı kritik adım gibi inceler. — *Bitti:* Tablodaki her satırın testi var; sürüm 0.1.2.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Kart bağlı, bir alan değişti | Yalnızca o alan yazılır; Bilgiler tablosunda da değişir |
+  | Kart bağlı değil, tabloda aynı adlı tek üretici var | Pencere onun bilgileriyle dolu açılır; Kaydet bağlar, yeni satır açılmaz |
+  | Kart bağlı değil, aynı adlı birden çok satır var | Kullanıcı seçer; kendiliğinden bağlanmaz |
+  | Kart bağlı değil, aynı ad yok | Kaydet'te tek satır açılır ve kart bağlanır |
+  | "Bağ yok" kaydedildi | Yalnızca bağ kalkar; tablo satırı durur |
+  | Aynı satıra iki kart bağlı | Pencerede ortak bilgi yazısı var; değişiklik iki kartta da görünür |
+  | Kaydet'ten sonra Ctrl+Z | Açılan satır ve bağ birlikte geri alınır |
+  | Vazgeç | Hiçbir şey yazılmaz |
+
+- [ ] **F2-60** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.2 yazılır. — *Bitti:* `v0.1.2` Release'i zip ile oluştu; Barbaros'a deneme için bildirildi.
 
 - [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
