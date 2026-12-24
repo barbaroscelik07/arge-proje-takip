@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { useAcilirYer } from './acilirYer'
 import { ACILIR_STILI, SECENEK_STILI } from './girisler'
 import { AcKapaIkonu } from './ikonlar'
@@ -8,19 +8,26 @@ export interface SecimDugmesiOzellikleri<K extends string> {
   // Neyin seçildiği, ör. "Sekme"; düğmede "Sekme: Hepsi" yazar.
   ad: string
   secenekler: readonly { kimlik: K; ad: string }[]
-  secili: K
+  // null: henüz seçilmedi; düğmede yerTutucu görünür.
+  secili: K | null
+  yerTutucu?: string
+  // Tablo hücresindeki, hücre genişliğindeki düğme (F3-15); yalnızca seçili değer yazar.
+  hucrede?: boolean
   onSec: (kimlik: K) => void
 }
 
+const HUCREDE: CSSProperties = { width: '100%', height: 'auto', minHeight: 34, boxSizing: 'border-box', padding: '6px 10px', justifyContent: 'space-between', borderRadius: 8, textAlign: 'left', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+
 // Seçili değerini gösteren düğme; basınca liste açılır (Geçmiş › "Sekme: Hepsi"). Odak hep düğmededir. Klavye: Enter,
 // Boşluk ya da ok açar; oklar, Home ve End gezer; Enter ya da Boşluk seçer; Esc kapatır.
-export function SecimDugmesi<K extends string>({ ad, secenekler, secili, onSec }: SecimDugmesiOzellikleri<K>) {
+export function SecimDugmesi<K extends string>({ ad, secenekler, secili, yerTutucu = '', hucrede = false, onSec }: SecimDugmesiOzellikleri<K>) {
   const [vurgu, setVurgu] = useState<number | null>(null) // üzerinde durulan seçenek; null: liste kapalı
   const dugme = useRef<HTMLButtonElement>(null)
   const kimlik = useId()
   const acik = vurgu !== null
   const yer = useAcilirYer(dugme, acik)
   const seciliSira = Math.max(0, secenekler.findIndex((s) => s.kimlik === secili))
+  const deger = secenekler.find((s) => s.kimlik === secili)?.ad
 
   const sec = (sira: number) => {
     setVurgu(null)
@@ -46,7 +53,7 @@ export function SecimDugmesi<K extends string>({ ad, secenekler, secili, onSec }
         ref={dugme}
         type="button"
         role="combobox"
-        aria-label={ad}
+        aria-label={hucrede ? `${ad}: ${deger ?? yerTutucu}` : ad}
         aria-haspopup="listbox"
         aria-expanded={acik}
         aria-controls={acik ? kimlik : undefined}
@@ -67,10 +74,12 @@ export function SecimDugmesi<K extends string>({ ad, secenekler, secili, onSec }
           fontSize: YAZI_BOYUTU.yardimci,
           color: RENKLER.lacivert,
           whiteSpace: 'nowrap',
-          cursor: 'pointer'
+          cursor: 'pointer',
+          ...(hucrede ? HUCREDE : {}),
+          ...(deger === undefined ? { color: RENKLER.yaziIkincil } : {})
         }}
       >
-        {ad}: {secenekler[seciliSira]?.ad}
+        {hucrede ? <span style={{ minWidth: 0 }}>{deger ?? yerTutucu}</span> : `${ad}: ${deger ?? yerTutucu}`}
         <AcKapaIkonu acik />
       </button>
       {acik && (
