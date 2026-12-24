@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 22:39 (Barbaros)
+
+- Excel aktarımı, Barbaros'un vereceği dolu 2–3 ya da daha fazla gerçek projenin dosyalarıyla bir ajan tarafından programda denenir; eksik bilgi olup olmadığı kontrol edilir (F3-32, F3-33). Barbaros'un şirket denemesinden önce yapılır.
+
 ## 24.12.2026 22:02 (Barbaros)
 
 - Faz 5 şimdi başlamaz; Faz 3 ve Faz 4 bitmeden KODLA istenmez. Neden: Aynı anda çok iş karışıklık yapıyor.
