@@ -2,6 +2,14 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 11:05 (Baş tasarımcı, MIM-83 üzerine; istekler Barbaros'un)
+
+- Referans ürün sipariş durumu, DMF / CEP bilgisi ve ürün adı iki yerden düzenlenir; kayıt tektir. Ayrıntı: TASARIM.md "İki yerden düzenlenen bilgiler". Mimar'ın önerileri kabul edildi; ekler:
+  - Aynı adlı üretici varsa pencere onun bilgileriyle dolu açılır (var olan bilgi görülmeden ezilmesin).
+  - Bağlı menşei kartında üretici adı da düzenlenebilir; tabloda da değişir.
+  - Kartın üstündeki ürün adının yanında her zaman görünen kalem düğmesi (Barbaros yeri bulamadığı için).
+- Tedarik'te Kategori ilk sütundur; yeni satırda kategori listesi açık gelir. Böylece "Referans ürün" seçeneği hemen görünür. Var olan kategori adı için uyarı metni değişti.
+
 ## 24.12.2026 11:02 (Barbaros)
 
 - DMF / CEP bilgisi Etkin Madde sekmesindeki menşei kartından girilebilir. Bilgiler › DMF / CEP tablosuyla tek kayıttır; hangisinde değişirse ötekinde de değişir (F2-P19). Menşei kartının yalnızca okuma kuralının yerine geçer; ayrıntıyı Baş tasarımcı yazar.
