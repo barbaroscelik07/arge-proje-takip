@@ -5,6 +5,9 @@
   "description": "ARGE Proje Takip - raporlar ve Excel aktarımı (Node.js; Electron'a bağlı değildir)",
   "type": "module",
   "main": "src/index.ts",
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  },
   "engines": {
     "node": ">=22"
   }
