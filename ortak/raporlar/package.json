@@ -1,0 +1,11 @@
+{
+  "name": "@arge/raporlar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ARGE Proje Takip - raporlar ve Excel aktarımı (Node.js; Electron'a bağlı değildir)",
+  "type": "module",
+  "main": "src/index.ts",
+  "engines": {
+    "node": ">=22"
+  }
+}
