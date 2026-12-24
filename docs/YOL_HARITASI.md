@@ -214,9 +214,9 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [x] **F4-08** · RAP · PR #113 · Genel özet sayfası. — *Bitti:* Testte sıra, kutular ve yinelenen tablo başlığı doğru.
 - [x] **F4-09** · RAP · PR #113 · Proje sayfası ve alt bilgi. — *Bitti:* Testte bir proje bir sayfaya sığıyor; fazlası "ve N … daha" yazıyor; imza doğru.
 
-**Paket F4-P4** · ARY · Basit · Ret 1 · Rapor ekranlarının ortak parçaları: F4-10
+**Paket F4-P4** · ARY · Basit · Ret 1 · Birleşti (PR #112, 24.12.2026) · Rapor ekranlarının ortak parçaları: F4-10
 
-- [d] **F4-10** · ARY · PR #112 · Rapor kartı, "Rapor al" penceresi ve sonuç satırı (R Ortak 2, 3, 5). — *Bitti:* Bileşen testleri var.
+- [x] **F4-10** · ARY · PR #112 · Rapor kartı, "Rapor al" penceresi ve sonuç satırı (R Ortak 2, 3, 5). — *Bitti:* Bileşen testleri var.
 
 **Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14
 

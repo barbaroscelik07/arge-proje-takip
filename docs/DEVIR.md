@@ -17,13 +17,21 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 Sıradaki KP paketi F3-P5 (Kritik; DEN-160), yeni sohbette. ARY ve RAP: Faz 4 paketleri.
 
-PR #113 (F4-P3, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 640ef4a; Denetleme, 24.12.2026 21:36). F4-07, F4-08, F4-09 `[x]`. Sıradaki RAP paketi F4-P2 (MIM-111). F4-P5 (KP), Faz 3'ün bütün KP paketleri ile F4-P2 ve F4-P4'ü bekliyor.
+PR #113 (F4-P3, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 640ef4a; Denetleme, 24.12.2026 21:36). F4-07, F4-08, F4-09 `[x]`. Sıradaki RAP paketi F4-P2 (MIM-111). F4-P5 (KP), Faz 3'ün bütün KP paketleri ile F4-P2'yi bekliyor.
 
 Devir notu (PR #113; F4-P5, KP): `durumRaporu(...)` çıktısındaki `html` geçici bir dosyaya yazılır, `javascript: false` olan gizli bir pencerede `loadFile` ile açılır (belge veri adresi için büyük), `printToPDF(yazdirma)` çağrılır ve geçici dosya silinir. `yazdirma` alt bilgiyi de içerir; başka ayar eklenmez. `kaynaklar`: `ortak/arayuz/logo/arge_logo.svg` metni ve `ortak/arayuz/yazi_tipi/` içindeki 400, 600 ve 700 ağırlıklı `latin` ve `latin-ext` woff2 dosyaları; eksik dosyada hata verir. `projeler`: her proje için bölüm adı → bölüm verisi; arşiv ve çöp kuralı çağıranındır. F4-13'ün testinde sayfa sayısına Electron'da mutlaka bakılır: sayfa bölünmesi Chrome'da değil yalnızca Electron'da görülmüştü.
 
 Doğrulanmayanlar (PR #113): Windows'taki Electron ile basılan PDF (F4-13). "✔" işareti IBM Plex Sans'ta yok, bilgisayarın yazı tipinden gelir.
 
-PR #112 (F4-P4, ARY, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 21:34). F4-10: Durum Raporu tek proje için alınırken de "İçerik" sorusu çıkıyor; TASARIM.md'ye göre çıkmamalı. Düzeltme DEN-162 ile Arayüz ajanına yazıldı. PR açık; F4-P5 bu paket birleşmeden verilmez.
+PR #112 (F4-P4, ARY, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, a02c073; Denetleme, 24.12.2026 21:45). F4-10 `[x]`. Yeni paket verilmedi (Faz 4 "Sıra"). F4-P5 (KP), Faz 3'ün bütün KP paketlerini ve F4-P2'yi bekliyor.
+
+Devir notu (PR #112; F4-P5, KP):
+- `RaporAlPenceresi`: karttan ve seçim satırından açılırken `projeler` seçili projelerdir. Raporlar ekranından açılırken `secilir` verilir ve arşivdekiler dahil bütün projeler gönderilir (çöptekiler gönderilmez).
+- `butunSayisi`, dosya sayısı ve dosya adı programdan gelir (`dosya(secim)`). "Bütün projeler" seçiliyken `projeler` boş döner; listeyi program bulur.
+- `RaporSonucu` açık olan ekranın en üstüne program tarafından konur. Hazırlanırken `RaporKartlari`'na `hazirlaniyor` verilir; karttaki ve seçim satırındaki "Rapor al" düğmesini program kapatır.
+- İçerik değerlerini program çevirir: `sayfalar` → `ozet-ve-projeler`, `ozet` → `yalnizca-ozet`. Tek projede İçerik sorulmaz, değer hep `sayfalar` gelir.
+
+Doğrulanmayanlar (PR #112): Electron penceresinde ve gerçek Windows'ta görünüm; bileşenler henüz bir ekrana bağlı değil.
 
 PR #111 (F4-P1, RAP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 52f9b49; Denetleme, 24.12.2026 21:15). F4-01, F4-02 `[x]`. İlk denetimdeki bulgu (şablonun sayfa korumasındaki parola bilgisi) giderildi; `main` geçmişinde yok. Sıradaki paket F4-P3 (RAP, Basit, Ret 0; F4-07, F4-08, F4-09) DEN-159 ile RAP'a verildi. Dal: `adim/f4-07-durum-raporu`.
 
