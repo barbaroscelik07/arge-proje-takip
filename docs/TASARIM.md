@@ -341,7 +341,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 
 - Kontrol Paneli'nde bir kişi listesi tutulur: kişinin adı, farklı yazılışları ve rolü (Formülasyon sorumlusu, Analitik sorumlusu, Analist). Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır. Yeni kişiyi Barbaros ekler; program değişikliği gerekmez.
-- Başlangıç listesi (Barbaros, 21.12.2026): Formülasyon sorumlusu: Barbaros Çelik, Ali Malkoç, Abdülkadir Coşkan (diğer yazılışlar: Kadir Coşkan, Abdül Kadir Coşkan). Analitik sorumlusu: Nalan Kandemir, Fatih Kocaman. Listede olmayan isimler analist sayılır.
+- Başlangıç listesi repoda tutulmaz; ortak klasördeki `kisi_listesi` kaydındadır (24.12.2026, MIM-86). Kayıt yoksa ad önerisi çıkmaz, bütün alanlara serbest ad yazılabilir. Listede olmayan isimler analist sayılır.
 
 ### Hesaplar
 
@@ -634,7 +634,7 @@ Her faz 2–5 dakikalık adımlara bölünüp `YOL_HARITASI.md` dosyasına yazı
 
 ## WebDAV kararları (14.12.2026, Faz 0 sonuçları)
 
-Faz 0'da ortak klasöre yalnızca WebDAV ile erişilebildiği görüldü (`\\passiflora\DavWWWRoot\...`). Okuma, yazma, kilit dosyası ve MILESTONE şablonu çalışıyor. Programın `.json` dosyası yazması ve dosya adı değiştirme çalışmıyor; Gezgin ile kopyalamada `.dll` ve `.json` dosyaları gitmiyor. Sebebi doğrulanmadı. Bu bölüm, önceki bölümlerle çeliştiği yerde geçerlidir.
+Faz 0'da ortak klasöre yalnızca WebDAV ile erişilebildiği görüldü (`\\<sunucu>\DavWWWRoot\...`). Okuma, yazma, kilit dosyası ve MILESTONE şablonu çalışıyor. Programın `.json` dosyası yazması ve dosya adı değiştirme çalışmıyor; Gezgin ile kopyalamada `.dll` ve `.json` dosyaları gitmiyor. Sebebi doğrulanmadı. Bu bölüm, önceki bölümlerle çeliştiği yerde geçerlidir.
 
 1. **Önce tanı testi:** Test programına bir tanı testi eklenir. Bu test farklı uzantıları (`.json`, `.dat`, `.txt` vb.) ve farklı yazma yollarını (üzerine yazma, yeni adla yazma, ad değiştirme, silme) dener. Revizyon numaralı dosya yöntemini dener. 100 dosyayı okuma süresini ölçer ve Electron'un ağ işleviyle durum dosyasının okunup okunamadığını dener. Bu test yeni bir test sürümüyle şirkette çalıştırılır.
 2. **Veri dosyaları:** İçerik JSON kalır. Uzantı, tanı testinde çalışan uzantıya göre seçilir. Kayıt ad değiştirmeye dayanmaz. Önerilen yöntem şöyledir: Her kayıtta adında revizyon numarası olan yeni bir dosya yazılır, okuyan program en yüksek numaralıyı alır, eski revizyonlar düzenli olarak silinir. Kilit dosyası yöntemi aynen kalır. Kesin yöntem tanı sonucuna göre belirlenir.

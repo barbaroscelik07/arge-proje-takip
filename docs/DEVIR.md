@@ -375,3 +375,4 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 - (Baş tasarımcı, 23.12.2026) KP-116 cevaplandı (BT-041): F2-P14, F2-P15 ve F2-P15a tasarım soruları kapandı. Faz 4 notu: Milestone Excel'inde "Tarih girilmedi" halinin nasıl yazılacağı rapor tasarımında belirlenecek.
 - (Baş tasarımcı, 24.12.2026) KP-124 cevaplandı (BT-042): Milestone tanımı ve yarım kalan proje. F2-P17 PR'ı açılabilir.
 - (Baş tasarımcı, 24.12.2026) MIM-83 cevaplandı (BT-043): iki yerden düzenlenen bilgiler, Tedarik'te Kategori ilk sütun. Mimar F2-P19'u adımlara bölebilir.
+- (Baş tasarımcı, 24.12.2026) MIM-86 uygulandı: TASARIM.md'de çalışan adı ve sunucu adı kalmadı.
