@@ -3,7 +3,8 @@ import { adAnahtari } from './malzeme.js'
 // Proje adını bulma ve iki dosyayı eşleştirme (TASARIM "Excel'den aktarma ekranları", 1. Dosyalar).
 
 // Dosya adından ad çıkarırken atılan genel sözcükler ve dosyalar arasında ortak olan sözcükler.
-const GENEL_SOZCUKLER = ['yeni', 'ürün', 'urun', 'detay', 'takip', 'timeline', 'durum', 'proje']
+// Karşılaştırma adAnahtari iledir: "TIMELINE", "TAKIP" ve "ÜRÜN" de bulunur.
+const GENEL_SOZCUKLER = ['yeni', 'urun', 'detay', 'takip', 'timeline', 'durum', 'proje']
 
 function sozcukler(metin: string): string[] {
   return metin.split(/[\s_\-.()\[\]]+/u).filter((x) => x !== '')
@@ -12,7 +13,7 @@ function sozcukler(metin: string): string[] {
 // Bütün dosyalarda ortak olan sözcükler (en az iki dosya varsa).
 export function ortakSozcukler(dosyaAdlari: string[]): Set<string> {
   if (dosyaAdlari.length < 2) return new Set()
-  const kumeler = dosyaAdlari.map((d) => new Set(sozcukler(d.replace(/\.xlsx?$/i, '')).map((x) => x.toLocaleLowerCase('tr-TR'))))
+  const kumeler = dosyaAdlari.map((d) => new Set(sozcukler(d.replace(/\.xlsx?$/i, '')).map(adAnahtari)))
   const ilk = [...kumeler[0]!]
   return new Set(ilk.filter((x) => kumeler.every((k) => k.has(x))))
 }
@@ -20,7 +21,7 @@ export function ortakSozcukler(dosyaAdlari: string[]): Set<string> {
 // Dosya adından ad: genel sözcükler ve ortak sözcükler çıkarılır. Kalan yoksa null.
 export function dosyaAdindanAd(dosyaAdi: string, ortak: Set<string>): string | null {
   const kalan = sozcukler(dosyaAdi.replace(/\.xlsx?$/i, ''))
-    .filter((x) => !GENEL_SOZCUKLER.includes(x.toLocaleLowerCase('tr-TR')) && !ortak.has(x.toLocaleLowerCase('tr-TR')))
+    .filter((x) => !GENEL_SOZCUKLER.includes(adAnahtari(x)) && !ortak.has(adAnahtari(x)))
   return kalan.length > 0 ? kalan.join(' ') : null
 }
 
@@ -62,46 +63,40 @@ function anahtar(ad: string | null): string {
   return ad === null ? '' : adAnahtari(ad).replace(/\s+/g, '')
 }
 
-// Eşleştirme: adlar aynıysa (büyük/küçük harf, Türkçe harf ve boşluk farkı sayılmaz) eşleşir.
-// Biri ötekinin içinde geçiyorsa ve tek adaysa eşleşir ama "Adı kontrol edin" yazar. Kalanlar ayrı satır olur.
+// Eşleştirme: önce bütün aynı adlar eşleşir (büyük/küçük harf, Türkçe harf ve boşluk farkı sayılmaz). Sonra kalanlarda
+// biri ötekinin içinde geçiyorsa ve iki dosya da birbirinin tek adayıysa eşleşir ama "Adı kontrol edin" yazar.
+// Ötekiler ayrı satır olur. Aynı ad birden çok dosyada varsa sırayla eşleşir ve adı kontrol edilir.
 export function dosyalariEsle(timeline: EslesmeGirdisi[], durum: EslesmeGirdisi[], programdakiAdlar: string[] = []): EslesmeSatiri[] {
   const programda = new Set(programdakiAdlar.map(anahtar))
-  const satirlar: EslesmeSatiri[] = []
-  const kullanilanDurum = new Set<number>()
-
-  const satirOlustur = (t: EslesmeGirdisi | null, d: EslesmeGirdisi | null, kontrol: boolean): EslesmeSatiri => {
-    const ad = t?.ad ?? d?.ad ?? null
-    return {
-      timeline: t?.dosyaAdi ?? null,
-      durum: d?.dosyaAdi ?? null,
-      ad,
-      adiKontrolEt: kontrol,
-      programdaVar: ad !== null && programda.has(anahtar(ad))
-    }
+  const eslesen = new Map<EslesmeGirdisi, { durum: EslesmeGirdisi; kontrol: boolean }>()
+  const bostaT = new Set(timeline.filter((t) => anahtar(t.ad) !== ''))
+  const bostaD = new Set(durum.filter((d) => anahtar(d.ad) !== ''))
+  const esle = (t: EslesmeGirdisi, d: EslesmeGirdisi, kontrol: boolean) => {
+    eslesen.set(t, { durum: d, kontrol })
+    bostaT.delete(t)
+    bostaD.delete(d)
   }
+  const ayniAdli = (liste: EslesmeGirdisi[], ad: string | null) => liste.filter((x) => anahtar(x.ad) === anahtar(ad)).length
 
   for (const t of timeline) {
-    const ta = anahtar(t.ad)
-    if (ta === '') { satirlar.push(satirOlustur(t, null, false)); continue }
-    const tamAdaylar = durum.map((d, i) => ({ d, i })).filter(({ d, i }) => !kullanilanDurum.has(i) && anahtar(d.ad) === ta)
-    if (tamAdaylar.length >= 1) {
-      kullanilanDurum.add(tamAdaylar[0]!.i)
-      satirlar.push(satirOlustur(t, tamAdaylar[0]!.d, false))
-      continue
-    }
-    const icerenAdaylar = durum.map((d, i) => ({ d, i })).filter(({ d, i }) => {
-      const da = anahtar(d.ad)
-      return !kullanilanDurum.has(i) && da !== '' && (ta.includes(da) || da.includes(ta))
-    })
-    if (icerenAdaylar.length === 1) {
-      kullanilanDurum.add(icerenAdaylar[0]!.i)
-      satirlar.push(satirOlustur(t, icerenAdaylar[0]!.d, true))
-      continue
-    }
-    satirlar.push(satirOlustur(t, null, false))
+    const d = bostaT.has(t) ? [...bostaD].find((x) => anahtar(x.ad) === anahtar(t.ad)) : undefined
+    if (d) esle(t, d, ayniAdli(timeline, t.ad) > 1 || ayniAdli(durum, t.ad) > 1)
   }
-  durum.forEach((d, i) => {
-    if (!kullanilanDurum.has(i)) satirlar.push(satirOlustur(null, d, false))
+
+  const icerir = (a: EslesmeGirdisi, b: EslesmeGirdisi) => anahtar(a.ad).includes(anahtar(b.ad)) || anahtar(b.ad).includes(anahtar(a.ad))
+  const tekAdaylar = [...bostaT].flatMap((t) => {
+    const adaylar = [...bostaD].filter((d) => icerir(t, d))
+    return adaylar.length === 1 && [...bostaT].filter((x) => icerir(x, adaylar[0]!)).length === 1 ? [[t, adaylar[0]!] as const] : []
   })
-  return satirlar
+  tekAdaylar.forEach(([t, d]) => esle(t, d, true))
+
+  const satir = (t: EslesmeGirdisi | null, d: EslesmeGirdisi | null, adiKontrolEt: boolean): EslesmeSatiri => {
+    const ad = t?.ad ?? d?.ad ?? null
+    return { timeline: t?.dosyaAdi ?? null, durum: d?.dosyaAdi ?? null, ad, adiKontrolEt, programdaVar: ad !== null && programda.has(anahtar(ad)) }
+  }
+  const eslesenDurum = new Set([...eslesen.values()].map((e) => e.durum))
+  return [
+    ...timeline.map((t) => satir(t, eslesen.get(t)?.durum ?? null, eslesen.get(t)?.kontrol ?? false)),
+    ...durum.filter((d) => !eslesenDurum.has(d)).map((d) => satir(null, d, false))
+  ]
 }

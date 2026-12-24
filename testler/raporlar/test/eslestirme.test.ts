@@ -28,4 +28,25 @@ describe('F3-10 proje adı ve eşleştirme', () => {
     expect(satirlar.find((s) => s.timeline === 't3.xlsx')).toMatchObject({ durum: null, programdaVar: true })
     expect(satirlar.find((s) => s.durum === 'd3.xlsx')).toMatchObject({ timeline: null })
   })
+
+  it('birebir aynı ad, dosya sırasından bağımsız olarak "içinde geçen" addan önce eşleşir', () => {
+    const satirlar = dosyalariEsle([{ dosyaAdi: 't1', ad: 'Beta 25' }, { dosyaAdi: 't2', ad: 'Beta' }], [{ dosyaAdi: 'd1', ad: 'Beta' }])
+    expect(satirlar.map((s) => [s.timeline, s.durum, s.adiKontrolEt])).toEqual([['t1', null, false], ['t2', 'd1', false]])
+  })
+
+  it('"tek aday" iki yönde de aranır: iki dosyaya uyan ad eşleşmez', () => {
+    const b = { dosyaAdi: 'x', ad: 'Beta' }, b25 = { dosyaAdi: 'y', ad: 'Beta 25' }, b50 = { dosyaAdi: 'z', ad: 'Beta 50' }
+    expect(dosyalariEsle([b25, b50], [b]).map((s) => [s.timeline, s.durum])).toEqual([['y', null], ['z', null], [null, 'x']])
+    expect(dosyalariEsle([b], [b25, b50]).map((s) => [s.timeline, s.durum])).toEqual([['x', null], [null, 'y'], [null, 'z']])
+    expect(dosyalariEsle([b], [b25])).toMatchObject([{ timeline: 'x', durum: 'y', adiKontrolEt: true }])
+  })
+
+  it('aynı ad birden çok dosyada varsa eşleşir ama adı kontrol edilir', () => {
+    expect(dosyalariEsle([{ dosyaAdi: 't1', ad: 'Beta' }, { dosyaAdi: 't2', ad: 'BETA' }], [{ dosyaAdi: 'd1', ad: 'Beta' }]).map((s) => [s.durum, s.adiKontrolEt])).toEqual([['d1', true], [null, false]])
+  })
+
+  it('büyük harfli dosya adında da genel sözcükler çıkarılır', () => {
+    expect(dosyaAdindanAd('YENI ÜRÜN DETAY TAKIP TIMELINE BETA.xlsx', new Set())).toBe('BETA')
+    expect(dosyaAdindanAd('YENİ_URUN_TAKİP_DURUM_BETA.XLSX', ortakSozcukler([]))).toBe('BETA')
+  })
 })
