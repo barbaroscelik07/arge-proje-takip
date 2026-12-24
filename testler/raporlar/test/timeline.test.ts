@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { join } from 'node:path'
-import { xlsxOku, okuTimeline } from '../../../ortak/raporlar/src/index.js'
+import { xlsxOku, okuTimeline, formBasligindanAd } from '../../../ortak/raporlar/src/index.js'
 import { timelineYaz, geciciKlasor, SUREC_ADLARI } from './yardimci/uydur.js'
 
 describe('F3-03 Timeline okuma', () => {
@@ -16,11 +16,11 @@ describe('F3-03 Timeline okuma', () => {
         'GENEL PROJE BİLGİLERİ',
         'HAMMADDE PATENT BİLGİLERİ',
         'BİTMİŞ ÜRÜN PATENT BİLGİLERİ',
+        'HAMMADDE KAYNAK ARAŞTIRMASI',
         'DMF BİLGİLERİ',
         'REFERANS ÜRÜN BİLGİLERİ',
-        'HAMMADDE KAYNAK ARAŞTIRMASI',
         'API HAMMADDE / REFERANS STANDART / KOLON / REAKTİF / İMPÜRİTE SİPARİŞLERİ',
-        'API HAMMADDE / REFERANS STANDART / KOLON / REAKTİF / İMPÜRİTE SİPARİŞLERİ'
+        'ÜRÜN / REFERANS STANDART / KOLON / REAKTİF / İMPÜRİTE SİPARİŞLERİ'
       ])
 
       const genel = t.bolumler[0]!.satirlar
@@ -49,5 +49,10 @@ describe('F3-03 Timeline okuma', () => {
     } finally {
       await k.temizle()
     }
+  })
+
+  it('form başlığındaki ad okunur; yer tutucu ad sayılmaz', () => {
+    expect(formBasligindanAd('Örnek Ürün A – ÜRÜN / PROJE BİLGİ FORMU')).toBe('Örnek Ürün A')
+    expect(formBasligindanAd('[ÜRÜN ADI] – ÜRÜN / PROJE BİLGİ FORMU')).toBeNull()
   })
 })

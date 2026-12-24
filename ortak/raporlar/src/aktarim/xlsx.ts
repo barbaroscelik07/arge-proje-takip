@@ -33,18 +33,22 @@ export async function xlsxOku(yol: string): Promise<SayfaTipi[]> {
     const sutunSayisi = ws.columnCount
     const izgara: HamDeger[][] = [[]]
     const bicimler: Array<Array<string | undefined>> = [[]]
+    const formuller = new Set<string>()
     for (let r = 1; r <= satirSayisi; r++) {
       const satir: HamDeger[] = [null]
       const bicimSatiri: Array<string | undefined> = [undefined]
       for (let c = 1; c <= sutunSayisi; c++) {
         const hucre = ws.getCell(r, c)
-        satir.push(cevir(hucre.value))
+        // Birleşik alanda değer yalnızca sol üst hücrededir; exceljs ötekilerde de aynı değeri verir.
+        const altHucre = hucre.isMerged && hucre.master.address !== hucre.address
+        satir.push(altHucre ? null : cevir(hucre.value))
+        if (!altHucre && hucre.type === ExcelJS.ValueType.Formula) formuller.add(`${r}:${c}`)
         bicimSatiri.push(typeof hucre.numFmt === 'string' ? hucre.numFmt : undefined)
       }
       izgara.push(satir)
       bicimler.push(bicimSatiri)
     }
-    sayfalar.push(new Sayfa(ws.name, satirSayisi, sutunSayisi, izgara, bicimler))
+    sayfalar.push(new Sayfa(ws.name, satirSayisi, sutunSayisi, izgara, bicimler, formuller))
   }
   return sayfalar
 }

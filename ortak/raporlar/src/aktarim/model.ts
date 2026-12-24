@@ -1,16 +1,41 @@
 // Excel aktarımının modeli: dosyalardan okunan bilgilerin programdaki yerlerine göre düzenlenmiş hali.
 // Ham okunuş (sayfa.ts, timeline.ts, durum.ts) yorumlanmadan döner; bu türler yorumlanmış sonucu tutar.
-// F3-06 … F3-09 bu türleri doldurur. Tarihler ISO (yyyy-mm-dd) metin olarak, sayılar sayı olarak tutulur.
+// F3-06 … F3-09 bu türleri doldurur. Tarihler ISO (yyyy-mm-dd), SKT programdaki gibi ay (yyyy-mm) metni olarak,
+// sayılar sayı olarak tutulur.
 import type { BilgiDosyasi, KisiRolu } from '../../../veri/src/index.js'
 
-// Bir uyarı ya da sorunun kararlı kimliği; önizleme ve testler bu kimliği kullanır.
+// Önizlemedeki soru. Başlık, açıklama ve seçenek açıklamaları onaylı "2 Önizleme" çizimindeki gibidir (ortak bileşen
+// SoruListesi'nin istediği bilgiler). Önerilen seçenek ilk sıradadır.
 export interface AktarimSorusu {
-  kod: string              // kararlı kimlik, ör. 'gorev-bitis-yuzde-eksik'
-  metin: string            // kullanıcıya gösterilen soru
-  secenekler: string[]     // seçilebilir değerler
-  onerilen: string | null  // önerilen seçenek (önizlemede işaretli gelir)
-  kaynak: string           // yapı bilgisi (sayfa ve satır), değer içermez
+  kod: string        // kararlı kimlik; önizleme ve testler bu kimliği kullanır
+  baslik: string     // ör. "Görev 5 · Hammadde analizleri"
+  aciklama: string   // ör. "Bitiş tarihi dolu (27.04.2026) ama tamamlanma %90."
+  secenekler: AktarimSecenegi[]
+  onerilen: string   // önerilen seçeneğin kimliği
+  kaynak: string     // yapı bilgisi (sayfa ve satır), değer içermez
 }
+
+export interface AktarimSecenegi {
+  kimlik: string
+  ad: string
+  aciklama: string   // ör. "Durum dosyasından"
+  degisiklikler?: AktarimDegisikligi[] // seçilince modele yazılır; yoksa model olduğu gibi kalır
+  not?: { baslik: string; metin: string } // seçilmezse notlara yazılır (hiçbir değer kaybolmaz)
+  yazi?: AktarimYazisi // seçilince yazı kutusu açılır; boş ya da geçersiz yazıda önerilen seçenek geçerlidir
+}
+
+// Modelde bir yere değer yazma. yol: ör. ['siparisler', 3, 'gelisTarihi']. rol verilirse yol bir sorumlu listesidir ve
+// yalnızca o roldeki kişiler değişir.
+export interface AktarimDegisikligi {
+  yol: Array<string | number>
+  deger: unknown
+  rol?: KisiRolu
+}
+
+export type AktarimYazisi = { ad: string; oneriler: string[] } & (
+  | { tur: 'uretici'; kart: number }
+  | { tur: 'yuzde'; gorev: number; temel: { aciklama: string | null; gerceklesenBaslangic: string | null; gerceklesenBitis: string | null } }
+)
 
 // Kullanıcıya bildirilen, soru sorulmayan durum (ör. mükerrer kayıt, eksik bilgi).
 export interface AktarimUyarisi {
@@ -43,11 +68,13 @@ export interface AktarimGenel {
   doz: string | null
   farmasotikForm: string | null
   baslangicTarihi: string | null
+  hedefBitisTarihi: string | null
   projeSorumlulari: AktarimSorumlu[]
 }
 
 // Patent Bilgileri: Hammadde ya da Bitmiş ürün tablosundaki bir satır.
 export interface AktarimPatent {
+  kimlik?: string  // yalnızca var olan projeden gelen satırda: programdaki satırın kimliği (F3-13)
   tur: 'Hammadde' | 'Bitmiş ürün'
   ad: string | null
   talepTarihi: string | null
@@ -64,16 +91,17 @@ export interface AktarimDmfCep {
 
 // Menşei kartı: Etkin Madde sekmesinde üretici başına bir kart. Batch / SKT satırları (lotlar) buraya bağlanır.
 export interface AktarimMenseiKarti {
+  kimlik?: string  // yalnızca var olan projeden gelen satırda: programdaki satırın kimliği (F3-13)
   uretici: string | null         // boşsa önizlemede sorulur; kart "Üretici belirtilmemiş" adıyla açılır
   dmf: AktarimDmfCep | null
   cep: AktarimDmfCep | null
   gelisTarihi: string | null
-  notlar: string[]               // başlıksız sütun ve kalan açıklama
   lotlar: AktarimLot[]
 }
 
 // Etkin madde lotu (Etkin Madde sekmesi; durum dosyasındaki lot tablosu ve Batch / SKT satırları).
 export interface AktarimLot {
+  kimlik?: string  // yalnızca var olan projeden gelen satırda: programdaki satırın kimliği (F3-13)
   uretici: string | null
   lot: string | null
   miktar: AktarimMiktar | null
@@ -87,6 +115,7 @@ export interface AktarimLot {
 
 // GRLS ve Alternatif Kaynaklar satırı (API üreticisi, Menşei, İlgili ürün, Kaynak, Durum / açıklama).
 export interface AktarimKaynak {
+  kimlik?: string  // yalnızca var olan projeden gelen satırda: programdaki satırın kimliği (F3-13)
   apiUreticisi: string | null
   mensei: string | null
   ilgiliUrun: string | null
@@ -96,12 +125,15 @@ export interface AktarimKaynak {
 
 // Tedarik satırı (etkin madde dışındaki siparişler: yardımcı madde, referans ürün, standart, kolon, reaktif, impürite).
 export interface AktarimSiparis {
+  kimlik?: string  // yalnızca var olan projeden gelen satırda: programdaki satırın kimliği (F3-13)
   kategori: string | null        // addan önerilir; anlaşılamazsa null (zorunlu değil)
   ad: string
   miktar: AktarimMiktar | null
   siparisTarihi: string | null
   gelisTarihi: string | null
-  durum: 'Sipariş edilecek' | 'Sipariş edildi' | 'Temin edildi' | null
+  skt: string | null
+  durum: 'Sipariş edilecek' | 'Sipariş edildi' | 'Temin edildi' | 'İptal' | null
+  aciklama: string | null
 }
 
 // Etkin Madde sekmesi: API adı, formu, BCS sınıfı ve hedef PSD.
@@ -109,7 +141,7 @@ export interface AktarimEtkinMadde {
   api: string | null
   formu: string | null
   bcs: string | null
-  hedefPsd: { d10: number | null; d50: number | null; d90: number | null } | null
+  hedefPsd: { d10: string | null; d50: string | null; d90: string | null } | null  // serbest metin, ör. "≤ 5"
 }
 
 // Görev durumu: programdaki beş durumun aynısı.
@@ -117,6 +149,7 @@ export type AktarimGorevDurumu = 'Başlamadı' | 'Devam ediyor' | 'Beklemede' | 
 
 // Görev (Görevler sekmesi): 32 şablon görevinden biri ya da şablonda olmayan yeni satır.
 export interface AktarimGorev {
+  kimlik?: string  // yalnızca var olan projeden gelen satırda: programdaki satırın kimliği (F3-13)
   no: number | null              // şablon numarası; yeni satırda null
   ad: string
   grup: number | null
@@ -159,7 +192,7 @@ export interface AktarimProjesi {
 export function bosAktarimProjesi(kaynakSayfa: string): AktarimProjesi {
   return {
     kaynakSayfa,
-    genel: { urunAdi: null, projeKodu: null, doz: null, farmasotikForm: null, baslangicTarihi: null, projeSorumlulari: [] },
+    genel: { urunAdi: null, projeKodu: null, doz: null, farmasotikForm: null, baslangicTarihi: null, hedefBitisTarihi: null, projeSorumlulari: [] },
     patentler: [],
     menseiKartlari: [],
     kaynaklar: [],

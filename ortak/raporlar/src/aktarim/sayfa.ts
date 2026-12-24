@@ -9,11 +9,17 @@ export class Sayfa {
     readonly sutunSayisi: number,
     private readonly izgara: HamDeger[][],
     // Hücre sayı biçimi (ör. "0%"); bilinmiyorsa boş. Yüzde kuralı için kullanılır.
-    private readonly bicimIzgarasi: Array<Array<string | undefined>> = []
+    private readonly bicimIzgarasi: Array<Array<string | undefined>> = [],
+    // Formül hücreleri ("satır:sütun"). Programın kendi hesapladığı sütunlarda formül sonucu bilgi sayılmaz.
+    private readonly formuller: ReadonlySet<string> = new Set()
   ) {}
 
   deger(satir: number, sutun: number): HamDeger {
     return this.izgara[satir]?.[sutun] ?? null
+  }
+
+  formulMu(satir: number, sutun: number): boolean {
+    return this.formuller.has(`${satir}:${sutun}`)
   }
 
   bicim(satir: number, sutun: number): string | undefined {
