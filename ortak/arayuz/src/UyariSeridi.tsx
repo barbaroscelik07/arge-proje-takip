@@ -2,17 +2,24 @@ import type { ReactNode } from 'react'
 import { BilgiIkonu, UyariIkonu } from './ikonlar'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
+export interface SeritEylemi {
+  ad: string
+  onSec: () => void
+}
+
 export interface UyariSeridiOzellikleri {
   // "bilgi": A4'teki camgöbeği not. "uyari": sarı zemin ve lacivert yazı (G3). Kırmızı şerit yoktur: iki şerit alt
   // alta gelince sarı ile kırmızı yan yana gelirdi (G2).
   tur: 'bilgi' | 'uyari'
   children: ReactNode
-  // Şeridin sağındaki isteğe bağlı düğme, ör. "Yeniden dene".
-  eylem?: { ad: string; onSec: () => void }
+  // Şeridin sağındaki isteğe bağlı düğme, ör. "Yeniden dene"; birden çoksa dizi (F3-16a), ör. "Geri yükle" ve
+  // "Projelere dön".
+  eylem?: SeritEylemi | readonly SeritEylemi[]
 }
 
 export function UyariSeridi({ tur, children, eylem }: UyariSeridiOzellikleri) {
   const uyari = tur === 'uyari'
+  const eylemler: readonly SeritEylemi[] = eylem === undefined ? [] : 'ad' in eylem ? [eylem] : eylem
   return (
     <div
       role={uyari ? 'alert' : 'note'}
@@ -31,10 +38,11 @@ export function UyariSeridi({ tur, children, eylem }: UyariSeridiOzellikleri) {
     >
       {uyari ? <UyariIkonu /> : <BilgiIkonu />}
       <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
-      {eylem && (
+      {eylemler.map((e) => (
         <button
+          key={e.ad}
           type="button"
-          onClick={eylem.onSec}
+          onClick={e.onSec}
           style={{
             padding: 0,
             border: 'none',
@@ -47,9 +55,9 @@ export function UyariSeridi({ tur, children, eylem }: UyariSeridiOzellikleri) {
             cursor: 'pointer'
           }}
         >
-          {eylem.ad}
+          {e.ad}
         </button>
-      )}
+      ))}
     </div>
   )
 }

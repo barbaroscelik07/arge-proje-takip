@@ -13,7 +13,9 @@ const ISLEM_ADLARI = {
   // Doküman satırının menüsü (F2-11l).
   ac: 'Aç',
   baglantiyiDegistir: 'Bağlantıyı değiştir',
-  listedenKaldir: 'Listeden kaldır'
+  listedenKaldir: 'Listeden kaldır',
+  // Proje satırının ve kartının menüsü (F3-16a).
+  copeTasi: 'Çöp kutusuna taşı'
 } as const
 
 export type MenuIslemi = keyof typeof ISLEM_ADLARI

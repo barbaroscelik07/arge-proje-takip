@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { DurumEtiketi } from './DurumEtiketi'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
@@ -122,65 +122,81 @@ export interface SecenekKarti<K extends string> {
   aciklama: string
   // O an seçilemez, ör. bilgisayardaki dosyada "Ağdaki dosyaya bağlantı".
   kapali?: boolean
+  // Seçiliyken kartın içinde, açıklamanın altında görünen ek (F3-15), ör. yazı kutusu.
+  ek?: ReactNode
 }
 
 export interface SecenekKartlariOzellikleri<K extends string> {
   ad: string
   secenekler: readonly SecenekKarti<K>[]
   secili: K
+  // Kartlar yan yana dizilir, sığmayınca alta geçer; adları ekranda yazmaz (Excel'den aktarma sorusu, F3-15).
+  yanYana?: boolean
   onSec: (kimlik: K) => void
 }
 
 // Açıklamalı seçenekler, alt alta; biri seçilir (Saklama). Klavye: Tab ile girilir, oklarla seçilir.
-export function SecenekKartlari<K extends string>({ ad, secenekler, secili, onSec }: SecenekKartlariOzellikleri<K>) {
+export function SecenekKartlari<K extends string>({ ad, secenekler, secili, yanYana = false, onSec }: SecenekKartlariOzellikleri<K>) {
   const grup = useId()
   return (
-    <div role="radiogroup" aria-label={ad} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <span aria-hidden="true" style={ETIKET}>
-        {ad}
-      </span>
+    <div
+      role="radiogroup"
+      aria-label={ad}
+      style={yanYana ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 } : { display: 'flex', flexDirection: 'column', gap: 8 }}
+    >
+      {!yanYana && (
+        <span aria-hidden="true" style={ETIKET}>
+          {ad}
+        </span>
+      )}
       {secenekler.map((s) => {
         const seciliMi = s.kimlik === secili
         return (
-          <label
+          <div
             key={s.kimlik}
             style={{
-              display: 'flex',
-              gap: 10,
-              padding: seciliMi ? '11px 13px' : '12px 14px', // kalın çerçeve kartın boyunu değiştirmez
               borderRadius: 10,
               border: seciliMi ? `2px solid ${RENKLER.camgobegi}` : `1px solid ${RENKLER.dugmeCizgisi}`,
-              background: seciliMi ? RENKLER.ayrintiZemini : s.kapali ? RENKLER.acikZemin : RENKLER.beyaz,
-              cursor: s.kapali ? 'default' : 'pointer'
+              background: seciliMi ? RENKLER.ayrintiZemini : s.kapali ? RENKLER.acikZemin : RENKLER.beyaz
             }}
           >
-            <input
-              type="radio"
-              name={grup}
-              checked={seciliMi}
-              disabled={s.kapali}
-              onChange={() => onSec(s.kimlik)}
-              aria-label={s.ad}
-              aria-describedby={`${grup}-${s.kimlik}`}
+            <label
               style={{
-                appearance: 'none',
-                flex: 'none',
-                width: 18,
-                height: 18,
-                boxSizing: 'border-box',
-                margin: '1px 0 0',
-                borderRadius: 9,
-                border: seciliMi ? `5px solid ${RENKLER.grafit}` : `1.5px solid ${RENKLER.soluk}`,
-                background: RENKLER.beyaz
+                display: 'flex',
+                gap: 10,
+                padding: seciliMi ? '11px 13px' : '12px 14px', // kalın çerçeve kartın boyunu değiştirmez
+                cursor: s.kapali ? 'default' : 'pointer'
               }}
-            />
-            <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              <span style={{ fontSize: YAZI_BOYUTU.govde, fontWeight: YAZI_KALINLIGI.yariKalin, color: s.kapali ? RENKLER.soluk : RENKLER.lacivert }}>{s.ad}</span>
-              <span id={`${grup}-${s.kimlik}`} style={{ fontSize: YAZI_BOYUTU.etiket, lineHeight: 1.45, color: RENKLER.yaziIkincil }}>
-                {s.aciklama}
+            >
+              <input
+                type="radio"
+                name={grup}
+                checked={seciliMi}
+                disabled={s.kapali}
+                onChange={() => onSec(s.kimlik)}
+                aria-label={s.ad}
+                aria-describedby={`${grup}-${s.kimlik}`}
+                style={{
+                  appearance: 'none',
+                  flex: 'none',
+                  width: 18,
+                  height: 18,
+                  boxSizing: 'border-box',
+                  margin: '1px 0 0',
+                  borderRadius: 9,
+                  border: seciliMi ? `5px solid ${RENKLER.grafit}` : `1.5px solid ${RENKLER.soluk}`,
+                  background: RENKLER.beyaz
+                }}
+              />
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <span style={{ fontSize: YAZI_BOYUTU.govde, fontWeight: YAZI_KALINLIGI.yariKalin, color: s.kapali ? RENKLER.soluk : RENKLER.lacivert }}>{s.ad}</span>
+                <span id={`${grup}-${s.kimlik}`} style={{ fontSize: YAZI_BOYUTU.etiket, lineHeight: 1.45, color: RENKLER.yaziIkincil }}>
+                  {s.aciklama}
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+            {seciliMi && s.ek && <div style={{ padding: '0 13px 11px 39px' }}>{s.ek}</div>}
+          </div>
         )
       })}
     </div>

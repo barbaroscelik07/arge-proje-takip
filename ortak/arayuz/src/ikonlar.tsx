@@ -146,3 +146,11 @@ export function KalemIkonu() {
     </Cizim>
   )
 }
+
+export function YuklemeIkonu() {
+  return (
+    <Cizim kalinlik={1.7} boy={26}>
+      <path d="M12 15V4M8 8l4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+    </Cizim>
+  )
+}

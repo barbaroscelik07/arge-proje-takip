@@ -13,6 +13,7 @@ export type DurumGorunusu =
   | 'bekliyor'
   | 'serbest'
   | 'uygulanamaz'
+  | 'basarisiz'
 
 export const DURUM_GORUNUSLERI: Readonly<Record<DurumGorunusu, CSSProperties>> = {
   baslamadi: { background: RENKLER.beyaz, border: `1px solid ${RENKLER.soluk}`, color: RENKLER.yaziPasif },
@@ -25,7 +26,9 @@ export const DURUM_GORUNUSLERI: Readonly<Record<DurumGorunusu, CSSProperties>> =
   bekliyor: { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme }, // Sipariş edilecek
   serbest: { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme, fontStyle: 'italic' }, // kullanıcının yazdığı durum
   // Çerçevesiz açık gri (TASARIM.md "Proje kartında ekleme, silme ve menüler" 13); A4 ekranında kesik çerçeveliydi.
-  uygulanamaz: { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme }
+  uygulanamaz: { background: RENKLER.pasifZemin, color: RENKLER.yaziSekme },
+  // Excel'den aktarmada "Aktarılamadı": aynı listede sarı olabildiği için kırmızı kullanılmaz (G2).
+  basarisiz: { background: RENKLER.beyaz, color: RENKLER.grafit, boxShadow: `inset 0 0 0 1.5px ${RENKLER.grafit}` }
 }
 
 export interface DurumEtiketiOzellikleri {

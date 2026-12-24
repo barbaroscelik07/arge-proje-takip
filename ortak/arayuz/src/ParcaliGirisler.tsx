@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { useAcilirYer } from './acilirYer'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { sayiOku, sayiYaz } from './bicim'
-import { ACILIR_STILI, kucuk, SECENEK_STILI } from './girisler'
-import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
+import { kucuk } from './girisler'
+import { listeSirasi, OneriliKutu } from './OneriliKutu'
+import { RENKLER, YAZI_BOYUTU } from './tema'
 import { BOS_BIRAKILAMAZ, GIRIS_STILI, GirisHatasi, type GirisOzellikleri } from './YaziliGiris'
 
 // Tek alanda ya da hücrede birden çok kutusu olan girişler. Kutular arasında Tab ile geçilir; Enter, gruptan çıkmak ya
@@ -59,24 +59,7 @@ interface BirimOzellikleri {
   serbestBirim?: boolean
 }
 
-// Birimin listedeki sırası: önce harfi harfine aynısı ("mM" ile "MM" ayrı birimlerdir), yoksa yalnızca büyük/küçük
-// harfte ayrılanı ("KG" → "kg"). Listede yoksa -1.
-function birimSirasi(birim: string, birimler: readonly string[]): number {
-  const ayni = birimler.indexOf(birim.trim())
-  return ayni >= 0 ? ayni : birimler.findIndex((b) => kucuk(b) === kucuk(birim))
-}
-
 function BirimKutusu({ ad, birim, onDegis, birimler, serbestBirim = false }: BirimOzellikleri & { ad: string; birim: string; onDegis: (birim: string) => void }) {
-  const [acik, setAcik] = useState(false)
-  const kutu = useRef<HTMLInputElement>(null)
-  const liste = useRef<HTMLUListElement>(null)
-  const kimlik = useId()
-  const yer = useAcilirYer(kutu, acik)
-  const sira = birimSirasi(birim, birimler)
-  useEffect(() => {
-    if (acik) liste.current?.children[sira]?.scrollIntoView?.({ block: 'nearest' })
-  }, [acik, sira])
-
   if (!serbestBirim) {
     return (
       <select aria-label={ad} value={birim} onChange={(o) => onDegis(o.target.value)} style={{ ...GIRIS_STILI, width: 'auto', padding: '0 6px' }}>
@@ -87,57 +70,7 @@ function BirimKutusu({ ad, birim, onDegis, birimler, serbestBirim = false }: Bir
       </select>
     )
   }
-  return (
-    <>
-      <input
-        ref={kutu}
-        type="text"
-        role="combobox"
-        aria-label={ad}
-        aria-expanded={acik}
-        aria-controls={kimlik}
-        aria-activedescendant={acik && sira >= 0 ? `${kimlik}-${sira}` : undefined}
-        value={birim}
-        onFocus={(o) => {
-          setAcik(true)
-          o.currentTarget.select()
-        }}
-        onBlur={() => setAcik(false)}
-        onChange={(o) => onDegis(o.target.value)}
-        onKeyDown={(o) => {
-          if (o.key !== 'ArrowDown' && o.key !== 'ArrowUp') return
-          o.preventDefault()
-          // Oklar, açılır listedeki gibi değeri doğrudan değiştirir; ayrıca onaylamak gerekmez.
-          const son = birimler.length - 1
-          onDegis(birimler[o.key === 'ArrowDown' ? Math.min(son, sira + 1) : sira < 0 ? son : Math.max(0, sira - 1)] ?? birim)
-        }}
-        style={{ ...GIRIS_STILI, width: 72, flex: 'none', padding: '0 8px' }}
-      />
-      {acik && (
-        <ul ref={liste} id={kimlik} role="listbox" aria-label={ad} style={{ ...ACILIR_STILI, ...yer }}>
-          {birimler.map((b, i) => (
-            <li
-              key={b}
-              id={`${kimlik}-${i}`}
-              role="option"
-              aria-selected={i === sira}
-              onClick={() => {
-                onDegis(b)
-                setAcik(false)
-              }}
-              style={{
-                ...SECENEK_STILI,
-                background: i === sira ? RENKLER.vurguZemini : 'transparent',
-                fontWeight: i === sira ? YAZI_KALINLIGI.yariKalin : YAZI_KALINLIGI.normal
-              }}
-            >
-              {b}
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  )
+  return <OneriliKutu ad={ad} deger={birim} oneriler={birimler} onDegis={onDegis} stil={{ width: 72, flex: 'none' }} />
 }
 
 // Girilen miktarı okur. Listeden seçilen birim olduğu gibi verilir; serbest yazılanın listedeki yazılışı alınır ve sayı
@@ -147,7 +80,7 @@ function miktarOku(eski: SayiBirim, metin: string, birim: string, { birimler, se
   if ('hata' in sayi) return sayi
   if (sayi.deger === eski.sayi && birim === eski.birim) return { deger: eski }
   if (!serbestBirim) return { deger: { sayi: sayi.deger, birim } }
-  const yazilis = birimler[birimSirasi(birim, birimler)] ?? birim.trim()
+  const yazilis = birimler[listeSirasi(birim, birimler)] ?? birim.trim()
   if (sayi.deger !== null && yazilis === '') return { hata: 'Birimi yazın ya da listeden seçin.' }
   return { deger: { sayi: sayi.deger, birim: yazilis } }
 }
