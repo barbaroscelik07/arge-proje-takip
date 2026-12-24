@@ -2,6 +2,14 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 10:42 (Barbaros; Mimar işledi)
+
+- F2-46 denemesi 0.1.1 ile geçti.
+- Kişi listesindeki kişiler yalnızca kendi rolünün alanında önerilir; Analist alanında çıkmazlar (F2-51).
+- Referans ürünün sipariş durumu Bilgiler sekmesinden de girilir; Tedarik'te ya da Referans Ürün'de değişince iki yerde de değişir. BT-026'daki "yalnızca okunur" kuralının yerine geçer; ayrıntıyı Baş tasarımcı yazar. Birden fazla kişinin bunu aynı anda değiştirmesi için ayrı kural ve test yazılmaz.
+- Ürün adı kolayca değiştirilebilmelidir.
+- Proje klasörünün adında ürün adı bulunması: karar bekliyor (Mimar'ın önerisi klasör adının `P-0001` kalması).
+
 ## 24.12.2026 10:05 (Barbaros)
 
 - Projede yapılan hatalar `docs/HATALAR.md` dosyasında liste olarak tutulur (Mimar). Proje bitince liste incelenir; sonraki projelerde de işe yarayacak dersler, en az satırla ve Barbaros'un onayıyla belleğe kaydedilir.

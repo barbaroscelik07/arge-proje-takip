@@ -323,7 +323,7 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 **Sürüm ve kapanış**
 
 - [x] **F2-45** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.0 yazılır (Sürüm akışı). — *Bitti:* `v0.1.0` Release'i zip ile oluştu.
-- [ ] **F2-46** · Barbaros · PR — · Şirkette deneme: zip `C:\ARGE_Takip\` altına açılır; program açılır ve ortak klasörün yolu bir kez girilir, bir deneme projesi oluşturulur, birkaç alan, bir görev ve bir sipariş satırı değiştirilir, program kapatılıp yeniden açılır. Yavaşlık ya da hata görülürse not edilir. — *Bitti:* Barbaros sonucu yazdı.
+- [x] **F2-46** · Barbaros · PR — · Şirkette deneme: zip `C:\ARGE_Takip\` altına açılır; program açılır ve ortak klasörün yolu bir kez girilir, bir deneme projesi oluşturulur, birkaç alan, bir görev ve bir sipariş satırı değiştirilir, program kapatılıp yeniden açılır. Yavaşlık ya da hata görülürse not edilir. — *Bitti:* Barbaros sonucu yazdı.
   - **Sonuç (24.12.2026 08:44, 0.1.0):** Başarısız. Program hızlı açıldı. Proje oluşturma 1–2 dakika bekledi, sonra "Proje oluşturma tamamlanamadı. Ağ bağlantısını denetleyip yeniden deneyin." uyarısı çıktı. Program kapatılıp açıldı, ikinci deneme de aynı uyarıyı verdi. Aynı anda ağ klasörüne Gezgin'den girilebiliyordu. Deneme 0.1.1 ile yinelenecek.
 
 **Paket F2-P17** · KP · Kritik · Ret 0 · Proje oluşturma şirket ağında tamamlanmıyor: F2-48, F2-49
@@ -341,6 +341,16 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 - [x] **F2-49** · KP · PR #98 · Tanı kaydı: Proje oluşturma başarısız olursa program, `C:\ARGE_Takip\` altındaki yerel klasörüne bir tanı dosyası yazar: her ağ işleminin adı, süresi ve hata kodu. Dosya yolu, kullanıcı adı, cihaz kimliği ve proje içeriği yazılmaz (DENETIM.md F6). Ekrana ve ağa yeni bir şey eklenmez. Paket ayarlarındaki sürüm 0.1.1 olur. — *Bitti:* Testte başarısız oluşturma tanı dosyası bırakıyor ve içinde yol ya da ad yok; sürüm 0.1.1.
 - [x] **F2-50** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.1 yazılır. — *Bitti:* `v0.1.1` Release'i zip ile oluştu. Sonra F2-46 denemesi 0.1.1 ile yinelenir; Barbaros zip'i eski klasörün üzerine açar.
+  - **Sonuç (24.12.2026 10:42, 0.1.1):** Geçti. Proje oluştu (`P-0001`), değişiklikler kapatıp açınca duruyor. Bulgular F2-P18 ve F2-P19'da.
+
+**Paket F2-P18** · KP · Basit · Ret 0 · Şirket denemesi bulguları: F2-51, F2-52, F2-53
+
+- [ ] **F2-51** · KP · PR — · Sorumlu önerileri role göre: Kişi listesindeki (TASARIM.md "Kişi listesi") bir kişi yalnızca kendi rolünün alanında önerilir; Formülasyon sorumlusu alanında formülasyon, Analitik sorumlusu alanında analitik kişileri. Analist alanında bu kişiler önerilmez; daha önce analist olarak yazılmış adlar önerilebilir. Bütün alanlara serbest ad yazılabilir. Projeler tablosundaki hücreler de aynı kurala uyar. — *Bitti:* Testte üç alanın önerileri role göre ayrı.
+- [ ] **F2-52** · KP · PR — · Proje kartının açılış süresi: Şirket ağında kart 10–15 sn'de açılıyor. Kart, bu bilgisayarda yerel kopya varsa ondan hemen açılır (TASARIM.md "Kilitsiz kayıt yöntemi" 7. madde), ağ arkada denetlenir ve yeni kayıt varsa ekran güncellenir. Yerel kopya yoksa birbirini beklemesi gerekmeyen okumalar birlikte yapılır ve kart yüklendiğini gösterir. Kayıt, birleştirme ve çakışma kuralları değişmez; kullanıcının o sırada yazdığı değer arkadan gelen veriyle ezilmez. — *Bitti:* Yavaş ağ taklidinde ikinci açılış ağı beklemiyor; arkadan gelen yeni kayıt ekrana geliyor; yazılmakta olan değer korunuyor. PR'da ilk açılışın ağ işlemi sayısı önce ve sonra yazılı. (Denetleme bu adımı kritik adım gibi inceler.)
+- [ ] **F2-53** · KP · PR — · İki küçük düzeltme. (1) Yeni Proje'ye basınca ortak klasör sorulduysa, klasör seçildikten sonra Yeni Proje penceresi kendiliğinden açılır. (2) Kenar menüdeki ağ durumu satırı ("N sn önce yenilendi") bir süre sonra kayboluyor; nedeni bulunur, satır her zaman görünür ve her başarılı yenilemede baştan sayar. — *Bitti:* İki davranışın da testi var.
+
+**Paket F2-P19** · KP · Baş tasarımcının cevabı bekleniyor (MIM-83) · Sipariş durumunun iki yerden değişmesi ve ürün adının değiştirilmesi. Adımlar cevaptan sonra yazılır. Sonra sürüm 0.1.2 (DEN).
+
 - [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
 
