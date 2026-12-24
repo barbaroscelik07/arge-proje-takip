@@ -5,10 +5,11 @@ import { bilgiSutunlari, satirAdi } from './bilgiSutunlari'
 import { GosterilecekSatir } from './gosterilecekYer'
 import type { KartIslemiYap } from './KartTablosu'
 
-// F2-65: Bilgiler sekmesinde yalnızca görünen, başka sekmede girilen tablo (TASARIM.md "Başka sekmede girilen bilgiler" 1
+// F2-65, F2-66: Bilgiler sekmesinde yalnızca görünen, başka sekmede girilen tablo (TASARIM.md "Başka sekmede girilen bilgiler" 1
 // ve 4). Yalnızca bağsız satırda "Sil" düğmesi vardır. Bölüm → girildiği sekme.
 export const KAYNAK_SEKMELERI: Readonly<Record<string, { kimlik: string; ad: string }>> = {
-  referans: { kimlik: 'tedarik', ad: 'Tedarik' }
+  referans: { kimlik: 'tedarik', ad: 'Tedarik' },
+  dmf_cep: { kimlik: 'etkin_madde', ad: 'Etkin Madde' }
 }
 const NOT: CSSProperties = { margin: 0, padding: '10px 20px 14px', fontSize: YAZI_BOYUTU.etiket, color: RENKLER.yaziIkincil }
 

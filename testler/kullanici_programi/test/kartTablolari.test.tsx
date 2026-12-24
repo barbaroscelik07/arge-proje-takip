@@ -40,32 +40,6 @@ describe('Bilgiler tabloları (F2-36)', () => {
     expect(degisiklik).toHaveBeenCalledTimes(3)
   })
 
-  it('Bitti: DMF hücresinde "Yok" seçilince belge bilgisi görünmüyor, yeniden "Var" seçilince geri geliyor', async () => {
-    goster(dosyalar())
-    await ekle('DMF / CEP Bilgileri')
-    await yaz('Üretici A')
-    const uretici = (): HTMLElement => satirlar('Üreticiler')[0]
-    const varYok = async (deger: string, belgeyle = false): Promise<void> => {
-      fireEvent.doubleClick(within(uretici()).getAllByRole('gridcell')[1])
-      const secim = screen.getByRole('combobox', { name: /Var \/ Yok/ })
-      fireEvent.change(secim, { target: { value: deger } })
-      if (belgeyle) {
-        fireEvent.change(screen.getByRole('textbox', { name: /Belge no/ }), { target: { value: 'A-DMF-07' } })
-        fireEvent.change(screen.getByRole('textbox', { name: /Versiyon/ }), { target: { value: 'v2' } })
-      }
-      fireEvent.keyDown(secim, { key: 'Enter' })
-      await bekle()
-    }
-    await varYok('Var', true)
-    expect(yazilar(uretici())[1]).toBe('Var · A-DMF-07 / v2')
-    await varYok('Yok')
-    expect(yazilar(uretici())[1]).toBe('Yok')
-    await varYok('Var')
-    expect(yazilar(uretici())[1]).toBe('Var · A-DMF-07 / v2')
-    fireEvent.doubleClick(within(uretici()).getAllByRole('gridcell')[2])
-    expect(screen.queryByRole('textbox', { name: /Versiyon/ })).toBeNull() // CEP'te versiyon yok
-  })
-
   it('Birim formül tablosunun altındaki "+ Satır ekle" satır açıyor', async () => {
     goster(dosyalar())
     await bas(screen.getByRole('button', { name: '+ Satır ekle' }))

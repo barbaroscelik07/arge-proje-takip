@@ -1,4 +1,4 @@
-import { ayYaz, ListeGirisi, MetinGirisi, RENKLER, SiparisDurumuEtiketi, TarihGirisi, tarihYaz, VarYokBelgeGirisi, YAZI_BOYUTU, YAZI_KALINLIGI, type TabloSutunu, type VarYokBelge } from '@arge/arayuz'
+import { ayYaz, ListeGirisi, MetinGirisi, RENKLER, SiparisDurumuEtiketi, TarihGirisi, tarihYaz, YAZI_BOYUTU, YAZI_KALINLIGI, type TabloSutunu, type VarYokBelge } from '@arge/arayuz'
 import type { KartTabloSatiri, KartTablosuGorunumu } from '../../kopru'
 import { DegerEtiketi } from './DegerEtiketi'
 import { metin } from './projelerListesi'
@@ -36,8 +36,6 @@ const belgeOku = (deger: unknown): VarYokBelge => {
   const b = (deger ?? {}) as Partial<VarYokBelge>
   return { durum: b.durum ?? null, belge_no: metin(b.belge_no), versiyon: metin(b.versiyon) }
 }
-// Kayıtta boş metin null'dur; hiçbir şey girilmemiş hücre de null'dur.
-const belgeYaz = (b: VarYokBelge): unknown => (b.durum === null && b.belge_no === '' && b.versiyon === '' ? null : { durum: b.durum, belge_no: b.belge_no || null, versiyon: b.versiyon || null })
 
 function Belge({ deger }: { deger: unknown }) {
   const { durum, belge_no, versiyon } = belgeOku(deger)
@@ -57,8 +55,8 @@ function sutun(s: Sutun, ilk: boolean): TabloSutunu<KartTabloSatiri> {
   switch (s.tur) {
     case 'tedarikten': // yalnızca görünür (F2-65)
       return { ...ortak, hucre: (satir) => <Siparisler liste={satir.siparisler ?? []} /> }
-    case 'var_yok_belge':
-      return { ...ortak, hucre: (satir) => <Belge deger={satir[s.kimlik]} />, duzenle: (satir, g) => <VarYokBelgeGirisi {...g} versiyonlu={s.kimlik === 'dmf'} deger={belgeOku(satir[s.kimlik])} onBitir={(b) => g.onBitir(belgeYaz(b))} /> }
+    case 'var_yok_belge': // yalnızca görünür (F2-66)
+      return { ...ortak, hucre: (satir) => <Belge deger={satir[s.kimlik]} /> }
     case 'tarih':
       return { ...ortak, hucre: (satir) => tarihYaz(yazi(satir) || null) || BOS, duzenle: (satir, g) => <TarihGirisi {...g} deger={yazi(satir) || null} /> }
     default: {

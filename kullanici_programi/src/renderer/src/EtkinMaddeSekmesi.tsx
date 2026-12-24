@@ -9,7 +9,7 @@ import { metin } from './projelerListesi'
 import { miktarYaz, siparisSutunu } from './siparisSutunlari'
 
 // F2-37: Etkin Madde sekmesi (A4): etkin madde kartı → menşei kartları → sipariş ve lot satırları. DMF / CEP etiketleri
-// Bilgiler › DMF / CEP tablosundaki bağlı satırdan gelir; etikete basınca o bilgi buradan düzenlenir (F2-59).
+// Bilgiler › DMF / CEP tablosundaki bağlı satırdan gelir; o bilgi yalnızca buradan, etikete basılarak girilir (F2-59, F2-66).
 type Veri = KartGorunumu['etkinMadde']
 type LotSatiri = KartMensei['satirlar'][number]
 type KartMenuIslemi = 'yukariTasi' | 'asagiTasi' | 'sil'
@@ -46,11 +46,12 @@ interface MenseiOzellikleri {
   yap: KartIslemiYap
   duzenlemeAcik: boolean
   setPencere: (p: AcikPencere) => void
+  kapaliGelir: boolean
 }
 
-function Mensei({ em, m, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere }: MenseiOzellikleri) {
+function Mensei({ em, m, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere, kapaliGelir }: MenseiOzellikleri) {
   const yeni = useYeniSatir()
-  const [genis, setGenis] = useState(true)
+  const [genis, setGenis] = useState(!kapaliGelir)
   const gosterilecek = useContext(GosterilecekSatir)
   useEffect(() => {
     if (m.satirlar.some((s) => s.kimlik === gosterilecek)) setGenis(true) // F2-41c: satır kapalı kartta kalmasın
@@ -111,9 +112,10 @@ interface EtkinMaddeOzellikleri {
   yap: KartIslemiYap
   duzenlemeAcik: boolean
   setPencere: (p: AcikPencere) => void
+  kapaliGelenler: ReadonlySet<string>
 }
 
-function EtkinMadde({ em, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere }: EtkinMaddeOzellikleri) {
+function EtkinMadde({ em, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere, kapaliGelenler }: EtkinMaddeOzellikleri) {
   const islem = (i: KartMenuIslemi): void => (i === 'sil' ? setPencere({ tur: 'emSil', em: em.kimlik }) : void yap({ tur: 'etkinMaddeTasi', etkinMadde: em.kimlik, yon: YON[i] }))
   return (
     <>
@@ -156,7 +158,7 @@ function EtkinMadde({ em, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere }
           <span style={{ fontSize: YAZI_BOYUTU.yardimci, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil }}>Menşeiler ve lotlar</span>
           {em.menseiler.map((m, i) => (
             <div key={m.kimlik} {...{ [YER_OZELLIGI]: m.kimlik }}>
-              <Mensei em={em.kimlik} m={m} veri={veri} kapaliIslemler={tasinamaz(i, em.menseiler.length)} yap={yap} duzenlemeAcik={duzenlemeAcik} setPencere={setPencere} />
+              <Mensei em={em.kimlik} m={m} veri={veri} kapaliIslemler={tasinamaz(i, em.menseiler.length)} yap={yap} duzenlemeAcik={duzenlemeAcik} setPencere={setPencere} kapaliGelir={kapaliGelenler.has(m.kimlik)} />
             </div>
           ))}
         </div>
@@ -167,6 +169,8 @@ function EtkinMadde({ em, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere }
 
 export function EtkinMaddeSekmesi({ veri, degistir }: { veri: Veri; degistir?: KartIslemiYap }) {
   const [pencere, setPencere] = useState<AcikPencere | null>(null)
+  // F2-66: Lotu ve siparişi olmayan menşei kartları sekme açılınca kapalı gelir; sonradan eklenen kart açıktır.
+  const [kapaliGelenler] = useState(() => new Set(veri.etkinMaddeler.flatMap((x) => x.menseiler).filter((x) => x.satirlar.length === 0).map((x) => x.kimlik)))
   const acik = degistir !== undefined
   const yap: KartIslemiYap = async (islem) => degistir?.(islem)
   const kapat = (): void => setPencere(null)
@@ -190,11 +194,11 @@ export function EtkinMaddeSekmesi({ veri, degistir }: { veri: Veri; degistir?: K
       {veri.etkinMaddeler.length === 0 && <BosHal baslik="Henüz etkin madde yok." />}
       {veri.etkinMaddeler.map((x, i) => (
         <div key={x.kimlik} {...{ [YER_OZELLIGI]: x.kimlik }} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <EtkinMadde em={x} veri={veri} kapaliIslemler={tasinamaz(i, veri.etkinMaddeler.length)} yap={yap} duzenlemeAcik={acik} setPencere={setPencere} />
+          <EtkinMadde em={x} veri={veri} kapaliIslemler={tasinamaz(i, veri.etkinMaddeler.length)} yap={yap} duzenlemeAcik={acik} setPencere={setPencere} kapaliGelenler={kapaliGelenler} />
         </div>
       ))}
       <UyariSeridi tur="bilgi">
-        Etkin madde siparişleri ve lotları yalnızca bu sekmede girilir; sipariş verilince satır açılır, malzeme gelince aynı satıra lot, geliş tarihi ve PSD yazılır. Tarihlerin ve durumun kuralları Tedarik sekmesindekiyle aynıdır. DMF / CEP bilgisi Bilgiler › DMF / CEP tablosuyla ortaktır; etikete basılarak buradan da düzenlenir.
+        Etkin madde siparişleri ve lotları yalnızca bu sekmede girilir; sipariş verilince satır açılır, malzeme gelince aynı satıra lot, geliş tarihi ve PSD yazılır. Tarihlerin ve durumun kuralları Tedarik sekmesindekiyle aynıdır. DMF / CEP bilgisi de yalnızca burada, menşei kartındaki etikete basılarak girilir; Bilgiler › DMF / CEP bölümünde de görünür.
       </UyariSeridi>
       {pencere?.tur === 'emEkle' && <AdPenceresi baslik="Etkin madde ekle" etiket="API adı" onayAdi="Ekle" kapali={!acik} onOnay={(ad) => void yapVeKapat({ tur: 'etkinMaddeEkle', ad })} onVazgec={kapat} />}
       {pencere?.tur === 'menseiEkle' && em !== undefined && (

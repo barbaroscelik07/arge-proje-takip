@@ -6,7 +6,7 @@ import type { BilgiDosyalari } from '../../../kullanici_programi/src/kopru'
 import { ctrlZ, GUN, kart, kartiGoster, kopruKur, seciliSekme, sekmeAc } from './yardimci/kart'
 import { bas, dosyalar, hucreler, menuden, satirlar, yaz, yazilar } from './yardimci/kartSahnesi'
 
-// F2-65: Başka sekmede girilen bilgiler (TASARIM.md aynı adlı bölüm). Kartın tamamıyla denenir. Veriler uydurmadır.
+// F2-65, F2-66: Başka sekmede girilen bilgiler (TASARIM.md aynı adlı bölüm). Kartın tamamıyla denenir. Veriler uydurmadır.
 beforeEach(() => {
   HTMLElement.prototype.scrollIntoView = vi.fn()
 })
@@ -162,5 +162,99 @@ describe('referans ürün yalnızca Tedarik\'ten (F2-65)', () => {
     expect(dugmeler()).toEqual([false, false])
     await bas(within(bolum(REFERANS)).getByRole('button', { name: 'Tedarik' })) // bağlantı bakımda da çalışır
     expect(within(siparisler()[0]).queryByRole('button')).toBeNull()
+  })
+})
+
+describe('DMF / CEP yalnızca Etkin Madde\'den (F2-66)', () => {
+  const DMF_CEP = 'DMF / CEP Bilgileri'
+  const ureticiler = (): string[][] => satirlar('Üreticiler').map((s) => yazilar(s))
+  const uretici = (satir: string, ad: string, ek: Record<string, unknown> = {}): KartIslemi[] => {
+    const yer = { tur: 'bilgi', bolum: 'dmf_cep', tablo: 'ureticiler' } as const
+    return [{ tur: 'satirEkle', yer, satir, sutun: 'uretici', deger: ad }, ...Object.entries(ek).map(([sutun, deger]): KartIslemi => ({ tur: 'satirDeger', yer, satir, sutun, deger }))]
+  }
+  const mensei = (i = 0): HTMLElement => screen.getAllByRole('region', { name: /^Menşei: / })[i]
+  const menseiEkle = async (ad: string): Promise<void> => {
+    await bas(screen.getByRole('button', { name: '+ Menşei ekle' }))
+    gir('Üretici', ad)
+    await bas(pencerede('Ekle'))
+  }
+  const etkinMaddeEkle = async (): Promise<void> => {
+    await sekmeAc('Etkin Madde')
+    await bas(screen.getByRole('button', { name: '+ Etkin madde ekle' }))
+    gir('API adı', 'Madde A')
+    await bas(pencerede('Ekle'))
+  }
+
+  it('Bitti: menşei kartından girilen bilginin tamamı Bilgiler\'de; orada düzenlenemiyor; sekmenin adı o sekmeyi açıyor', async () => {
+    await ac(kur())
+    await etkinMaddeEkle()
+    await menseiEkle('Üretici A') // henüz lotu yok
+    await bas(within(mensei()).getByRole('button', { name: /^DMF\/CEP/ }))
+    for (const [ad, deger] of [['DMF', 'Var'], ['DMF belge no', 'A-1'], ['DMF versiyon', 'v2'], ['CEP', 'Var'], ['CEP belge no', 'C-1'], ['Geliş tarihi', '01.12.2026'], ['Değerlendirme', 'Uygun']]) gir(ad, deger)
+    await bas(pencerede('Kaydet'))
+    await sekmeAc('Bilgiler')
+    expect(ureticiler()).toEqual([['Üretici A', 'Var · A-1 / v2', 'Var · C-1', '01.12.2026', 'Uygun']])
+    await saltOkunur(DMF_CEP, 'Üreticiler')
+    expect(bolum(DMF_CEP).textContent).toContain('Bu bilgiler Etkin Madde sekmesinde girilir.')
+    await bas(within(bolum(DMF_CEP)).getByRole('button', { name: 'Etkin Madde' }))
+    expect(seciliSekme()).toBe('Etkin Madde')
+    // Karttaki ad ve bilgi değişince Bilgiler'de de
+    await bas(within(mensei()).getByRole('button', { name: 'Üretici: Üretici A' }))
+    await yaz('Üretici A Ltd.')
+    await bas(within(mensei()).getByRole('button', { name: /^DMF:/ }))
+    gir('DMF', 'Yok')
+    await bas(pencerede('Kaydet'))
+    await sekmeAc('Bilgiler')
+    expect(ureticiler()[0].slice(0, 2)).toEqual(['Üretici A Ltd.', 'Yok'])
+  })
+
+  it('Bitti: 0.1.2\'de eklenmiş bağsız üretici kaybolmuyor; menşei kartının Üretici listesinden yeniden bağlanıyor; kart silinince kayıt duruyor', async () => {
+    await ac(kur(...uretici('b0000001', 'Üretici A', { dmf: { durum: 'Var', belge_no: 'A-1', versiyon: null }, degerlendirme: 'Uygun' })))
+    const kayit = ['Üretici A', 'Var · A-1', '—', '—', 'Uygun']
+    expect(ureticiler()).toEqual([[...kayit, 'Sil']])
+    await saltOkunur(DMF_CEP, 'Üreticiler')
+    await etkinMaddeEkle()
+    await menseiEkle('Başka ad')
+    await bas(within(mensei()).getByRole('button', { name: /^DMF\/CEP/ }))
+    gir('Üretici', 'b0000001')
+    expect([alan('DMF belge no').value, alan('Değerlendirme').value]).toEqual(['A-1', 'Uygun'])
+    await bas(pencerede('Kaydet'))
+    await sekmeAc('Bilgiler')
+    expect(ureticiler()).toEqual([kayit])
+    await sekmeAc('Etkin Madde')
+    await menuden(mensei(), /menşei işlemleri/, 'Sil')
+    await bas(pencerede('Sil'))
+    await sekmeAc('Bilgiler')
+    expect(ureticiler()).toEqual([[...kayit, 'Sil']])
+  })
+
+  it('"Sil" yalnızca bağsız üreticide; onay soruluyor; Ctrl+Z satırı geri getiriyor', async () => {
+    const d = kur(...uretici('b0000001', 'Üretici A'), ...uretici('b0000002', 'Üretici B'), { tur: 'etkinMaddeEkle', ad: 'Madde A' })
+    const em = Object.keys((d.etkin_madde.veri as { etkinMaddeler: object }).etkinMaddeler)[0]
+    const s = kartIslemiUygula({ etkin_madde: d.etkin_madde.veri, dmf_cep: d.dmf_cep.veri }, { tur: 'menseiEkle', etkinMadde: em, uretici: { satir: 'b0000001' }, ulke: null }, GUN)
+    if ('hata' in s) throw new Error(s.hata)
+    await ac({ ...d, etkin_madde: { ...d.etkin_madde, veri: s.degisen.etkin_madde } })
+    expect(satirlar('Üreticiler').map((x) => within(x).queryByRole('button', { name: 'Sil' }) !== null)).toEqual([false, true])
+    await bas(within(satirlar('Üreticiler')[1]).getByRole('button', { name: 'Sil' }))
+    expect(pencere().textContent).toContain('"Üretici B" silinecek. Silinen bilgi geçmişte durur.')
+    await bas(pencerede('Sil'))
+    expect(ureticiler().map((u) => u[0])).toEqual(['Üretici A'])
+    await ctrlZ()
+    expect(ureticiler().map((u) => u[0])).toEqual(['Üretici A', 'Üretici B'])
+  })
+
+  it('Lotu ve siparişi olmayan menşei kartı sekme açılınca kapalı; satırı olan ve yeni eklenen kart açık', async () => {
+    await ac(kur())
+    await etkinMaddeEkle()
+    const acikMi = (): boolean[] => screen.getAllByRole('region', { name: /^Menşei: / }).map((m) => within(m).queryByRole('grid') !== null)
+    await menseiEkle('Üretici A')
+    await menseiEkle('Üretici B')
+    expect(acikMi()).toEqual([true, true])
+    await bas(within(mensei(1)).getByRole('button', { name: '+ Sipariş / lot ekle' }))
+    await yaz('L-1')
+    await sekmeAc('Bilgiler')
+    await sekmeAc('Etkin Madde')
+    expect(acikMi()).toEqual([false, true])
+    expect(within(mensei(0)).getByRole('button', { name: /^DMF\/CEP/ })).toBeTruthy() // kapalıyken de bilgi girilir
   })
 })

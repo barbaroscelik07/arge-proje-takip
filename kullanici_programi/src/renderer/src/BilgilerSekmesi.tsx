@@ -23,7 +23,6 @@ const NOT = { margin: 0, fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkin
 
 // Tabloların altındaki notlar (A4). Bölüm → not.
 const BOLUM_NOTLARI: Readonly<Record<string, string>> = {
-  dmf_cep: "Üreticinin DMF / CEP durumu Etkin Madde sekmesinde, o üreticinin menşei kartında da görünür.",
   grls: 'Henüz çalışılmayan alternatif üreticiler burada tutulur.',
   durum: 'Önceki açıklamalar tarihleriyle saklanır; raporda güncel açıklamalar yer alır.'
 }
@@ -51,12 +50,7 @@ function BolumTablosu({ bolum, t, adli, yeni, yap, duzenlemeAcik }: BolumTablosu
       yeni={yeni}
       yap={yap}
       duzenlemeAcik={duzenlemeAcik}
-      silMetni={(s) => (
-        <>
-          "{satirAdi(t, s)}" silinecek. Silinen bilgi geçmişte durur.
-          {s.bagli ? ` Bu üreticiye bağlı ${s.bagli} menşei kartı var.` : ''}
-        </>
-      )}
+      silMetni={(s) => `"${satirAdi(t, s)}" silinecek. Silinen bilgi geçmişte durur.`}
       bosYazi="Henüz satır yok."
     />
   )
