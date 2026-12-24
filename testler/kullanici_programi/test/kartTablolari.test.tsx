@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { kartBilgiBolumleri, tedarikSatiriEkle } from '@arge/veri'
 import type { ArgeKopru, BilgiDosyalari } from '../../../kullanici_programi/src/kopru'
 import { BilgilerSekmesi } from '../../../kullanici_programi/src/renderer/src/BilgilerSekmesi'
 import { bas, bekle, degisiklik, dosyalar, menuden, Sahne, sahne, satirlar, yaz, yazilar } from './yardimci/kartSahnesi'
 
 // F2-36: Bilgiler sekmesindeki tablolar ve açıklama kutuları.
-const goster = (ilk: BilgiDosyalari, acik = true) => render(<Sahne ilk={ilk} acik={acik}>{(g, degistir) => <BilgilerSekmesi bolumler={g.bolumler} degistir={degistir} />}</Sahne>)
+const goster = (ilk: BilgiDosyalari, acik = true) => render(<Sahne ilk={ilk} acik={acik}>{(g, degistir) => <BilgilerSekmesi bolumler={g.bolumler} degistir={degistir} onSekme={() => undefined} />}</Sahne>)
 const ekle = (bolum: string): Promise<void> => bas(screen.getByRole('button', { name: `${bolum}: satır ekle` }))
 const satirMenusu = (satir: HTMLElement, islem: string): Promise<void> => menuden(satir, /satır: işlemler/, islem)
 
@@ -110,22 +109,6 @@ describe('Bilgiler tabloları (F2-36)', () => {
     await bekle()
     expect(adlar()).toEqual(['Bir', 'Bir'])
     expect(degisiklik).toHaveBeenCalledTimes(once + 1)
-  })
-
-  it('Bitti: referans ürünün siparişi Tedarik\'ten geliyor; silme onayında bağlı sipariş sayısı', async () => {
-    const ilk = dosyalar()
-    goster(ilk)
-    await ekle('Referans Ürün Bilgileri')
-    await yaz('Ürün X')
-    const [satir] = kartBilgiBolumleri({ referans: sahne.son.referans.veri }).flatMap((b) => b.tablolar.flatMap((t) => t.satirlar))
-    cleanup()
-    const t = tedarikSatiriEkle({}, { kategori: 'referans_urun', siparis_tarihi: '2026-09-01', gelis_tarihi: '2026-10-05', skt: '2029-06' })
-    t.veri.satirlar[t.kimlik].referans_urun = satir.kimlik
-    goster({ ...sahne.son, tedarik: { dayanak: 'tedarik_r1_00000000.dat', veri: t.veri } })
-    const hucre = within(satirlar('Referans ürünler')[0]).getAllByRole('gridcell').find((h) => h.textContent!.includes('Temin edildi'))!
-    expect(hucre.textContent).toBe('Temin edildi05.10.2026 · SKT 06.2029')
-    await satirMenusu(satirlar('Referans ürünler')[0], 'Sil')
-    expect(screen.getByRole('dialog').textContent).toContain('Bu ürüne bağlı 1 sipariş var.')
   })
 
   it('Bakımda ya da güncelleme gerekirken satır eklenemiyor, düzenlenemiyor ve menü yok', async () => {

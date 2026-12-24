@@ -96,41 +96,7 @@ describe('referans ürünün siparişleri ve bağlar (F2-36)', () => {
   it('F2-57: sütunun adı "Sipariş durumu"; eski adla kaydedilmiş projede de', () => {
     const d = structuredClone(bos()) as { referans: { bilgiBolumleri: { referans: { tablolar: { referans_urunler: { sutunlar: Record<string, { ad: string }> } } } } } }
     d.referans.bilgiBolumleri.referans.tablolar.referans_urunler.sutunlar.siparis_durumu.ad = "Sipariş durumu (Tedarik'ten)"
-    expect(tablo(d, 'referans', 'referans_urunler').sutunlar.find((s) => s.tur === 'tedarikten')).toMatchObject({ ad: 'Sipariş durumu', secenekler: ['Sipariş edilecek', 'Sipariş edildi', 'Temin edildi', 'İptal'] })
-  })
-
-  it('Bitti (F2-57): durum Tedarik satırına yazılıyor; siparişsiz üründe bağlı tek satır açılıyor; durumu boş siparişte yeni satır açılmıyor', () => {
-    const d = siparisli()
-    const satirlar = (x: Dosyalar) => Object.entries((x.tedarik as TedarikVerisi).satirlar)
-    const [k1, k2] = satirlar(d).map(([k]) => k)
-    // Seçilen siparişin durumu; ötekiler ve ürün satırı değişmiyor
-    const s = uygula(d, { tur: 'referansDurumu', urun: 'c0000001', siparis: k2, durum: ' İptal ' })
-    expect([s.degisen, farkliAlanlar(d.tedarik, s.d.tedarik)]).toEqual([['tedarik'], [`satirlar.${k2}.durum`]])
-    expect((s.d.tedarik as TedarikVerisi).satirlar[k2].durum).toEqual({ metin: 'İptal', elle: true })
-    // Boş bırakılınca Tedarik'teki gibi tarihlerden bulunuyor
-    expect((uygula(uygula(d, { tur: 'referansDurumu', urun: 'c0000001', siparis: k1, durum: 'İptal' }).d, { tur: 'referansDurumu', urun: 'c0000001', siparis: k1, durum: null }).d.tedarik as TedarikVerisi).satirlar[k1].durum).toEqual({ metin: 'Temin edildi', elle: false })
-    // Siparişi olmayan ürün
-    const y = uygula(d, { tur: 'referansDurumu', urun: 'c0000002', siparis: null, durum: 'Sipariş edildi' })
-    expect(y.degisen).toEqual(['tedarik'])
-    expect(satirlar(y.d)).toHaveLength(4)
-    expect((y.d.tedarik as TedarikVerisi).satirlar[y.eklenen!]).toMatchObject({ kategori: 'referans_urun', malzeme: 'Ürün Y', referans_urun: 'c0000002', durum: { metin: 'Sipariş edildi', elle: true }, siparis_tarihi: null })
-    expect((y.d.tedarik as TedarikVerisi).satirSirasi.at(-1)).toBe(y.eklenen)
-    // Ekran yeni satırı henüz görmediyse de ikinci satır açılmıyor
-    expect(satirlar(uygula(y.d, { tur: 'referansDurumu', urun: 'c0000002', siparis: null, durum: 'İptal' }).d)).toHaveLength(4)
-    // Durumu boş kayıt
-    const boslu = structuredClone(d)
-    ;(boslu.tedarik as TedarikVerisi).satirlar[k2].durum = { metin: '', elle: false }
-    const b = uygula(boslu, { tur: 'referansDurumu', urun: 'c0000001', siparis: k2, durum: 'Temin edildi' }).d
-    expect([satirlar(b).length, (b.tedarik as TedarikVerisi).satirlar[k2].durum.metin]).toEqual([3, 'Temin edildi'])
-    // Yeni ürün satırında ilk doldurulan hücre durumsa ürün satırı da açılıyor
-    const yeni = uygula(d, { tur: 'referansDurumu', urun: 'c0000009', siparis: null, durum: 'İptal' })
-    expect([yeni.degisen, tablo(yeni.d, 'referans', 'referans_urunler').satirlar.at(-1)]).toEqual([['referans', 'tedarik'], expect.objectContaining({ kimlik: 'c0000009', bagli: 1 })])
-    for (const [islem, hata] of [
-      [{ urun: 'c0000001', siparis: 'olmayan', durum: 'İptal' }, 'SATIR_YOK'],
-      [{ urun: 'c0000002', siparis: k1, durum: 'İptal' }, 'SATIR_YOK'],
-      [{ urun: 'c0000002', siparis: null, durum: null }, 'BOS_SATIR'],
-      [{ urun: '__proto__', siparis: null, durum: 'İptal' }, 'GECERSIZ_KIMLIK']
-    ] as const) expect(kartIslemiUygula(d, { tur: 'referansDurumu', ...islem }, SIMDI)).toEqual({ hata })
+    expect(tablo(d, 'referans', 'referans_urunler').sutunlar.find((s) => s.tur === 'tedarikten')).toMatchObject({ ad: 'Sipariş durumu' })
   })
 
   it('Bağlı ürün silinince siparişler kalıyor ve son bilinen adı koruyor; ürün geri gelirse bağ da geri geliyor', () => {

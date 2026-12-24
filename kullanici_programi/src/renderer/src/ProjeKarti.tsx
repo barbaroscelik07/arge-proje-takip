@@ -150,7 +150,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
           <div role="tabpanel" aria-label={SEKMELER.find((s) => s.kimlik === sekme)!.ad}>
             <GosterilecekSatir.Provider value={gosterilecek?.satir}>
               {sekme === 'bilgiler' ? (
-                <BilgilerSekmesi bolumler={okunan.bolumler} gosterilecekBolum={gosterilecek?.bolum} degistir={duzenlemeAcik ? degistir : undefined} />
+                <BilgilerSekmesi onSekme={sekmeSec} bolumler={okunan.bolumler} gosterilecekBolum={gosterilecek?.bolum} degistir={duzenlemeAcik ? degistir : undefined} />
               ) : sekme === 'etkin_madde' ? (
                 <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
               ) : sekme === 'gorevler' ? (
