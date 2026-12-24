@@ -383,7 +383,7 @@ Tasarım: TASARIM.md "İki yerden düzenlenen bilgiler" (BT-043). Kayıt tektir;
   | Kaydet'ten sonra Ctrl+Z | Açılan satır ve bağ birlikte geri alınır |
   | Vazgeç | Hiçbir şey yazılmaz |
 
-- [ ] **F2-60** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.2 yazılır. — *Bitti:* `v0.1.2` Release'i zip ile oluştu; Barbaros'a deneme için bildirildi.
+- [x] **F2-60** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.2 yazılır. — *Bitti:* `v0.1.2` Release'i zip ile oluştu; Barbaros'a deneme için bildirildi.
 
 - [x] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
   - Sonuç (24.12.2026 14:18): DEVIR.md "Zamanlama bulguları" listesi boş, 0.1.1 denemesinde de veri kaybı görülmedi. Yapılacak düzeltme yok.
