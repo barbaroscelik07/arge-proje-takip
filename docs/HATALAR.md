@@ -31,6 +31,7 @@ Amaç (Barbaros, 24.12.2026): Projede yaptığımız hataları tek yerde toplama
 | H22 | 24.12 | 0.1.2'de değişiklik öteki ekranlara geç yansıdı; tek kullanıcı kendi değişikliğiyle çakışma sorusu aldı ve seçenekler tıklanamadı | Testler ekranları tek tek ve hızlı taklit ağda deniyordu; ekranlar arası geçiş yavaş ağla denenmemişti (kod nedeni doğrulanmadı, F2-61) | Ek paket ve sürüm | F2-P20: ekranlar arası testler yavaş ağ taklidiyle |
 | H09 | 22–23.12 | Birkaç nadir durumun üst üste gelmesini gerektiren açıklar RET sebebi oldu | Denetimin nerede duracağı yazılı değildi | Çok sayıda RET ve ek kural | İhmal sınırı (D14) |
 | H10 | 23.12 | PR #91, programda hata yokken yalnızca commit bölünüşü yüzünden reddedildi | Biçim kuralı RET sebebi sayılıyordu | Bir ek denetim | Biçim kusuru RET sebebi değildir (A1). Yinelendi 24.12: PR #103, Mimar'ın verdiği izin bulunamadığı için reddedildi; izin git geçmişinden aranır, süreç sorusu BEKLET olur |
+| H24 | 24.12 | PR #104, çizimde bulunan bir düğme "tasarımda yok" denerek reddedildi | Denetleme ajanı yalnızca yazılı tasarıma baktı, çizimi açmadı | Bir denetim turu | A3: çizime bakılmadan "tasarımda yok" denmez |
 | H11 | 15.12 | Eşzamanlı yazma testini Barbaros iki bilgisayarda elle yapmak zorunda kaldı | Otomatik yapılabilecek test insana verilmişti | Barbaros'un zamanı | Barbaros'tan yalnızca normal kullanım denemesi istenir |
 
 ## Süreç ve iletişim

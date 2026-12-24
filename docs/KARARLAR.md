@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 16:45 (Mimar, DEN-150 ve DEN-151)
+
+- PR #104'ün RET'i geçersizdir, ret sayısı 0'a alındı. Reddedilen "Projeyi aç" (Aktarım çizimi) ile sorulan "Yalnızca Timeline", "Buraya sürükleyin" ve "Bırakın, eklensin" (Dosyalar çizimi) onaylı çizimlerde yazılıdır. "Yalnızca Durum", "Yalnızca Timeline"ın öteki dosya için karşılığıdır ve kabul edildi.
+- DENETIM.md A3'e çizime bakma kuralı eklendi.
+
 ## 24.12.2026 16:42 (Mimar)
 
 - Denetleme başlatma metni değişti: repo oturuma yazma (push) erişimiyle eklenir. Neden: Repo herkese açılınca yeni sohbet onu salt okunur açtı; PR #104'ün denetimi sonucunu yazamadı.

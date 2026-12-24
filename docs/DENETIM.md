@@ -38,7 +38,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 
 - **A1** PR tek bir paketi kapsar ve paket ile adımları `docs/YOL_HARITASI.md` dosyasında yazılıdır. Paketteki bütün adımlar yapılmıştır. İşin commit'lere bölünüşü ve öteki biçim kusurları RET sebebi değildir (KARARLAR.md 23.12.2026 13:43).
 - **A2** Paketteki her adımın "Bitti" koşulu ayrı ayrı sağlanmıştır.
-- **A3** Tasarımda olmayan özellik, ekran, alan ya da ayar eklenmemiştir.
+- **A3** Tasarımda olmayan özellik, ekran, alan ya da ayar eklenmemiştir. Tasarım, `docs/TASARIM.md` ile birlikte orada bağlantısı verilen çizimlerdir. "Tasarımda yok" demeden önce ilgili çizim açılıp içindeki yazılara bakılır; çizim açılamıyorsa karar RET değil BEKLET'tir (KARARLAR.md 24.12.2026 16:45).
 - **A4** Dal adı `adim/<faz>-<ilk adım no>-<kisa-ad>`, PR başlığı `F<faz>-P<no> · <paket adı>`, commit başlıkları `F<faz>-<no> · <adım adı>` biçimindedir. (Paket akışından önceki tek adımlı PR'lar `F<faz>-<no>` başlığını taşır.)
 - **A5** PR açıklaması şablona göre, paketteki her adım için ayrı blokla doldurulmuştur. Doğrulanmamış bir bilgi "doğrulanmadı" diye işaretlenmiştir.
 - **A6** İş, yukarıdaki kapsam dışı maddelerine (K1–K7) girmez ve değişmez kararlardan (S1–S7) hiçbirini zorlamaz.
