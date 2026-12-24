@@ -309,7 +309,13 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #111 (F4-P1, RAP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 21:11). Hatalı adım: F4-01 (şablonun sayfa korumasında parola bilgisi kalmış; silinecek, koruma parolasız kalacak). F4-02 uygun. Düzeltme DEN-158 ile RAP'ta. F4-P3 (RAP), F4-P1 birleşince verilir.
+PR #111 (F4-P1, RAP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 52f9b49; Denetleme, 24.12.2026 21:15). F4-01, F4-02 `[x]`. İlk denetimdeki bulgu (şablonun sayfa korumasındaki parola bilgisi) giderildi; `main` geçmişinde yok. Sıradaki paket F4-P3 (RAP, Basit, Ret 0; F4-07, F4-08, F4-09) DEN-159 ile RAP'a verildi. Dal: `adim/f4-07-durum-raporu`.
+
+Devir notu (PR #111; F4-P5, KP): Program `ortak/raporlar/sablon/MILESTONE.xlsx` dosyasını kendi içinde taşır ve içeriğini `milestoneRaporu`'na verir. İşlev dosya yazmaz; dosya adı ve kayıt programdadır.
+
+Doğrulanmayanlar (PR #111): Raporun gerçek Excel'de açılışı.
+
+Açık nokta (PR #111): Şablonun parola bilgisi taşıyan ilk hali `adim/f4-01-milestone-raporu` dalının eski commit'lerinde duruyor. Raporlama ajanı dalın silinmesini istedi; Denetleme ajanı dal silmez. Barbaros'a bildirildi.
 
 PR #110 (F3-P3a, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, fc92751; Denetleme, 24.12.2026 19:05). F3-13a `[x]`. Var olan projeye eklerken görevin dolu sorumlusu, süresi ve planlanan tarihleri her durumda sorulur; sorumlu, kişinin rolüne bakılmadan tek alan olarak karşılaştırılır. Yeni paket verilmedi (paket "birleşince yeni paket verme" kuralıyla bitti). Devir notu ve doğrulanmayan: yok.
 
