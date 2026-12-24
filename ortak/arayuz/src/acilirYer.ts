@@ -7,8 +7,8 @@ const KENAR_PAYI = 8
 // Açılan listenin ve menünün yeri. Kaydırılan bir tablonun içinde kesilmesin diye pencereye göre (fixed) yerleştirilir
 // ve bağlı olduğu kutuyu izler. Altta yer yoksa üstte açılır.
 //   'kutu': kutunun sol kenarına hizalanır ve en az kutu kadar geniştir (açılır liste).
-//   'sol', 'sag': MENU_GENISLIGI genişliğindeki menü düğmenin o kenarına hizalanır; pencereye sığmazsa öteki kenarına.
-export function useAcilirYer(kutu: RefObject<HTMLElement>, acik: boolean, hiza: 'kutu' | 'sol' | 'sag' = 'kutu'): CSSProperties {
+//   'sol', 'sag': genislik kadar geniş (verilmezse MENU_GENISLIGI) menü düğmenin o kenarına hizalanır; pencereye sığmazsa öteki kenarına.
+export function useAcilirYer(kutu: RefObject<HTMLElement>, acik: boolean, hiza: 'kutu' | 'sol' | 'sag' = 'kutu', genislik = MENU_GENISLIGI): CSSProperties {
   const [yer, setYer] = useState<CSSProperties>({ visibility: 'hidden' })
   useLayoutEffect(() => {
     if (!acik) return
@@ -17,10 +17,10 @@ export function useAcilirYer(kutu: RefObject<HTMLElement>, acik: boolean, hiza: 
       if (!k) return
       const altta = window.innerHeight - k.bottom
       const uste = altta < EN_COK_YUKSEKLIK && k.top > altta
-      const genislik = document.documentElement.clientWidth
-      const saga = hiza === 'sag' ? k.right - MENU_GENISLIGI >= KENAR_PAYI : hiza === 'sol' && k.left + MENU_GENISLIGI > genislik - KENAR_PAYI
+      const pencere = document.documentElement.clientWidth
+      const saga = hiza === 'sag' ? k.right - genislik >= KENAR_PAYI : hiza === 'sol' && k.left + genislik > pencere - KENAR_PAYI
       setYer({
-        ...(hiza === 'kutu' ? { left: k.left, minWidth: k.width } : { width: MENU_GENISLIGI, ...(saga ? { right: genislik - k.right } : { left: k.left }) }),
+        ...(hiza === 'kutu' ? { left: k.left, minWidth: k.width } : { width: genislik, ...(saga ? { right: pencere - k.right } : { left: k.left }) }),
         maxHeight: Math.min(EN_COK_YUKSEKLIK, (uste ? k.top : altta) - 12),
         ...(uste ? { bottom: window.innerHeight - k.top + 4 } : { top: k.bottom + 4 })
       })
@@ -32,6 +32,6 @@ export function useAcilirYer(kutu: RefObject<HTMLElement>, acik: boolean, hiza: 
       window.removeEventListener('scroll', yerlestir, true)
       window.removeEventListener('resize', yerlestir)
     }
-  }, [kutu, acik, hiza])
+  }, [kutu, acik, hiza, genislik])
   return { position: 'fixed', zIndex: 10, boxSizing: 'border-box', overflowY: 'auto', ...yer }
 }
