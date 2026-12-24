@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 25.12.2026 01:43 (Kullanıcı programı ajanının önerisi, PR #115; Denetleme)
+
+- `ortak/veri`, Excel aktarım modelinin yalnızca türlerini `ortak/raporlar` klasöründen alır; program çalışırken iki klasör arasında bağımlılık oluşmaz.
+
 ## 24.12.2026 22:48 (Mimar, DEN-166 ve DEN-167)
 
 - Var olan projeye aktarım yazılırken o proje, aktarımı yapan bilgisayarda birkaç saniye salt okunur olur; önce bekleyen değişiklikler yazılır. Neden: Kullanıcının aynı anda yazdığı değer sorusuz kayboluyordu (PR #115). Her zamanlama için ayrı yama yapmak yerine durum baştan önlenir (HATALAR.md H05). Başka bilgisayardaki değişiklik genel birleştirme kuralıyla korunur.

@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 24.12.2026 · Denetleme ajanı
+**Son güncelleme:** 25.12.2026 · Denetleme ajanı
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -15,11 +15,19 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #115 (F3-P5, KP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 22:47). F3-17 uygun. Hatalı adım F3-18: aktarım projeyi yeniden okurken kullanıcı aynı alanı değiştirirse değeri sessizce kayboluyor; üreticisi boş kart ikinci aktarımda yineleniyor. Düzeltme DEN-166 ile KP'de. F3-P6, F3-P5 birleşince verilir.
+Sıradaki KP paketi F3-P6 (Basit, Ret 0; F3-19, F3-20, F3-20a), DEN-170 ile KP'de. Dal: `adim/f3-19-aktarma-ekranlari`. F4-P2a (RAP), F3-P8c birleşince verilir.
 
-Devir notu (Denetleme; F3-P6, KP): Dosyalar okunurken görevler ortak klasördeki en son şablonla eşlenmelidir; yeni proje de o şablonla yazılır, numaralar aynı görevleri göstermelidir.
+PR #115 (F3-P5, KP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 6c5d949; Denetleme, 25.12.2026 01:43). F3-17, F3-18 `[x]`. İlk denetimdeki veri kaybı giderildi: aktarım yazılırken proje o bilgisayarda salt okunurdur.
 
-Sıradaki KP paketi F3-P5 (Kritik; DEN-160), yeni sohbette. ARY ve RAP'ın bekleyen paketi yok: F4-P2a (RAP), F3-P8c birleşince verilir.
+Devir notu (PR #115; F3-P6 ve F3-P7, KP):
+- Önizleme: var olan projede `aktarimTabani(o, oto, kimlik, dosyadaki)` çağrılır (`dosyadaki`: dosyadan kurulan proje); `taban.hedef.mevcut`, `onizlemeHazirla`'nın üçüncü bağımsız değişkenidir. Taban, önizlemeden aktarıma kadar saklanır.
+- Aktarım: proje başına bir `yeniDeneme()`; "Yeniden dene"de aynı nesne verilir. Yeni proje `aktarilanYeniProje`, var olan `aktarimiEkle`. `cakisma: true` dönerse proje açılınca soru çıkar.
+- `aktarimiEkle` "yazılmadı" dönerse yazılmış bölümler durur, kalanlar yalnızca "Yeniden dene" ile yazılır (kendiliğinden denenmez). Kullanıcı yeniden denemezse proje yarım aktarılmış kalır; aynı dosya sonradan yeniden eklenerek tamamlanır. Kapanışta kalanlar bekleyen klasörüne yazılır.
+- Aktarım sürerken o projede kart, tablo, geri alma ve çakışma yanıtı `AKTARILIYOR` ile geri çevrilir. "Excel'den aktarılıyor…" yazısı F3-P6'da eklenir.
+- F3-20c (süre–bitiş bağı): dosyadaki bitiş hesaplanandan farklıysa elle girilmiş bitiş olarak yazılır; süresi boş görevde bitiş yine yazılır.
+- (Denetleme; F3-P6) Dosyalar okunurken görevler ortak klasördeki en son şablonla eşlenmelidir; yeni proje de o şablonla yazılır, numaralar aynı görevleri göstermelidir.
+
+Doğrulanmayanlar (PR #115): Şirket ağında denenmedi. İki bilgisayardan gerçek eşzamanlı yazma, yeni dosyanın listede görünme süresi ve aktarımın gerçek süresi bilinmiyor. Yeni proje aktarımı yarıda kalıp program kapatılırsa o proje tamamlanamaz: listede görünmeden kalır, sonraki aktarım yeni numara alır.
 
 PR #117 (F3-P3b, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 3ace294; Denetleme, 24.12.2026 23:07). F3-13b `[x]`; DEN-167 kapandı. Yeni paket verilmedi (paket kuralı). RAP'ın sıradaki işi F3-32 Barbaros'un dosyalarını bekliyor.
 
@@ -103,7 +111,6 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Baş tasarımcı, 24.12.2026 21:56) Kontrol Paneli onaylandı ve TASARIM.md'ye yazıldı (BT-059). Bekleyen tasarım: genel Tedarik ekranı ve öteki Faz 6 ekranları (Faz 6 öncesi).
 
 - (Mimar, 24.12.2026 21:35) Barbaros'un 0.1.3 şirket denemesi bekleniyor. Bakılacaklar: bilgi bir yerde değişince her yerde hemen değişiyor mu, "Hangi değer kalsın?" sorusu tek kullanıcıda çıkıyor mu, kapanışta ikinci pencere görünüyor mu, kart ikinci açılışta hemen geliyor mu.
-- (Mimar) F3-P5 yeni Kullanıcı programı sohbetinde yürür (KARARLAR.md 24.12.2026 18:26; DEN-160).
 - Büyük dosyanın (119 MB zip) programdan ortak klasöre yazılması denenmedi; Faz 5'te, F5-P4 ve F5-P9'dan önce. Gezgin'le ağdan kopyalama çalışmıyor, tarayıcıyla indirme çalışıyor (biliniyor).
 - (Denetleme; DEN-161) Şirket ağında yeni dosyalar listede geç görünürse geçmiş klasöründe fazladan dosya birikebilir; veri kaybı yok. 0.1.3 denemesinden sonra bakılır.
 - (Raporlama; PR #111) Şablonun sayfa parolası bilgisi taşıyan ilk hali `adim/f4-01-milestone-raporu` dalının eski commit'lerinde; ajanlar dal silemez, Barbaros'a soruldu.
