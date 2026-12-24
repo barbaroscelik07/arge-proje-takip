@@ -328,7 +328,7 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 **Paket F2-P17** · KP · Kritik · Ret 0 · Proje oluşturma şirket ağında tamamlanmıyor: F2-48, F2-49
 
-- [d] **F2-48** · KP · PR #98 · Proje oluşturma hatasının düzeltilmesi: Kök neden bulunur ve düzeltilir. Testlere, WebDAV'ı taklit eden bir dosya katmanı eklenir (aşağıdaki tablo); bugünkü hata önce bu taklitle üretilir. Uzun sürme de aynı adımdadır: birbirini beklemesi gerekmeyen yazma ve okumalar birlikte yürür, gereksiz ağ işlemi kaldırılır. Kural değişmesi gerekiyorsa (numara kuralı, kayıt yöntemi) kodlamadan önce Baş tasarımcıya sorulur. — *Bitti:* Tablodaki her satırın testi var; taklit WebDAV'da proje oluşuyor. PR açıklamasında ağ işlemi sayısı önce ve sonra yazılı.
+- [x] **F2-48** · KP · PR #98 · Proje oluşturma hatasının düzeltilmesi: Kök neden bulunur ve düzeltilir. Testlere, WebDAV'ı taklit eden bir dosya katmanı eklenir (aşağıdaki tablo); bugünkü hata önce bu taklitle üretilir. Uzun sürme de aynı adımdadır: birbirini beklemesi gerekmeyen yazma ve okumalar birlikte yürür, gereksiz ağ işlemi kaldırılır. Kural değişmesi gerekiyorsa (numara kuralı, kayıt yöntemi) kodlamadan önce Baş tasarımcıya sorulur. — *Bitti:* Tablodaki her satırın testi var; taklit WebDAV'da proje oluşuyor. PR açıklamasında ağ işlemi sayısı önce ve sonra yazılı.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -339,7 +339,7 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
   | Oluşturma yarıda kaldı | Yarım klasör sonraki denemeyi engellemez, numarası yeniden kullanılmaz ve hiçbir dosya silinmez; ekranda nasıl görüneceği tasarımda yoksa Baş tasarımcıya sorulur |
   | Ağ gerçekten yok | Bugünkü uyarı çıkar |
 
-- [d] **F2-49** · KP · PR #98 · Tanı kaydı: Proje oluşturma başarısız olursa program, `C:\ARGE_Takip\` altındaki yerel klasörüne bir tanı dosyası yazar: her ağ işleminin adı, süresi ve hata kodu. Dosya yolu, kullanıcı adı, cihaz kimliği ve proje içeriği yazılmaz (DENETIM.md F6). Ekrana ve ağa yeni bir şey eklenmez. Paket ayarlarındaki sürüm 0.1.1 olur. — *Bitti:* Testte başarısız oluşturma tanı dosyası bırakıyor ve içinde yol ya da ad yok; sürüm 0.1.1.
+- [x] **F2-49** · KP · PR #98 · Tanı kaydı: Proje oluşturma başarısız olursa program, `C:\ARGE_Takip\` altındaki yerel klasörüne bir tanı dosyası yazar: her ağ işleminin adı, süresi ve hata kodu. Dosya yolu, kullanıcı adı, cihaz kimliği ve proje içeriği yazılmaz (DENETIM.md F6). Ekrana ve ağa yeni bir şey eklenmez. Paket ayarlarındaki sürüm 0.1.1 olur. — *Bitti:* Testte başarısız oluşturma tanı dosyası bırakıyor ve içinde yol ya da ad yok; sürüm 0.1.1.
 - [ ] **F2-50** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.1 yazılır. — *Bitti:* `v0.1.1` Release'i zip ile oluştu. Sonra F2-46 denemesi 0.1.1 ile yinelenir; Barbaros zip'i eski klasörün üzerine açar.
 - [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
