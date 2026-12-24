@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 14:52 (Mimar, DEN-147)
+
+- Geçmiş ve çakışma ekranındaki "DMF / CEP bağı" alan adı değişmez: O alan bilginin kendisi değil, menşei kartının hangi tablo satırına bağlı olduğudur. Pencere ve ipucunun adı "DMF / CEP bilgisi" olarak kalır.
+
 ## 24.12.2026 11:05 (Barbaros)
 
 - Repo, proje üzerinde çalışılırken herkese açık kalır. 00:42'deki "repo gizli" kaydının yerine geçer.
