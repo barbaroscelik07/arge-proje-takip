@@ -309,6 +309,10 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+PR #106 (F3-P2, RAP, Ret 1) ONAY aldı ve birleşti (squash, 2c84942; Denetleme, 24.12.2026 17:16). F3-05, F3-06, F3-07, F3-08, F3-09 `[x]`. Sıradaki paket F3-P3 (RAP, Basit, Ret 0; F3-10, F3-11, F3-12, F3-13) DEN-154 ile RAP'a verildi. Dal: `adim/f3-10-eslestirme`.
+
+Devir notu (PR #106): referans ürün satırları okunuyor, ama "Referans Ürünlerin Durumu" notu ve referans ürün testi yok. Eksik test "Eklenecek testler" listesinde; F3-P3 ile eklenecek.
+
 PR #104 (F3-P4, ARY) yeniden denetimde ONAY aldı ve birleşti (squash, 26055b1; Denetleme, 24.12.2026 16:55). İlk denetimdeki RET (DEN-150) Mimar'ın MIM-101 kararıyla geçersiz sayıldı; A3 çizime bakma kuralıyla güncellendi (KARARLAR.md 24.12.2026 16:45). F3-14, F3-15, F3-16, F3-16a `[x]`.
 
 Devir notu (PR #104): Bırakılan klasör `File` olarak gelir; yolunu ve dosya mı klasör mü olduğunu program bulur (F3-P6, KP). Eşleşmemiş dosyaların listesi ve yüzde program tarafından verilir; "Dosya yok" seçilince `onDosya` null verir (F3-P6, KP). `TopluDegistirme` içindeki satır yerine `SecimSatiri` kullanılabilir (F3-P9, KP).
@@ -319,7 +323,7 @@ PR #105 (F2-P20, KP, Kritik) ilk denetimde ONAY aldı ve birleşti (squash, 5d3b
 
 Sıradaki paket F2-P21 (F2-64, F2-64a, F2-65, F2-66; Basit; KP) DEN-152 ile verildi. Dal: `adim/f2-64-liste-tek-giris`. F2-67 (sürüm 0.1.3) Denetleme ajanında.
 
-Yeni paket verilmedi: F3-P5 için F3-P3 (RAP) ve F2-P21 (KP) birleşmiş olmalı. Sıra: F3-P2 (RAP, DEN-149) sürüyor.
+Yeni paket verildi: F3-P3 (RAP, DEN-154). F3-P5 için F3-P3 (RAP) ve F2-P21 (KP) birleşmiş olmalı.
 
 
 ## Açık noktalar
@@ -401,7 +405,9 @@ Yeni paket verilmedi: F3-P5 için F3-P3 (RAP) ve F2-P21 (KP) birleşmiş olmalı
 
 Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi ajan. Test eklenince satır silinir.
 
-(Boş: F2-52 ve F2-54 testleri PR #101 ile eklendi, 24.12.2026 14:19.)
+- F3-07 (PR #106) · "Referans Ürünlerin Durumu" notu ve referans ürün testi yok; kod okunuyor (`referansUrunleriOku`) · RAP (F3-P3 paketinde eklenecek).
+
+(F2-52 ve F2-54 testleri PR #101 ile eklendi, 24.12.2026 14:19.)
 
 ## Zamanlama bulguları
 
