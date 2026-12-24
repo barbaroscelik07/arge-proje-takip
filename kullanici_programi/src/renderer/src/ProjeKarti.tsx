@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { IlerlemeCubugu, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
+import { IlerlemeCubugu, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI, YerindeBaslik } from '@arge/arayuz'
 import type { ProjeKartiVerisi } from '../../kopru'
 import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
@@ -130,7 +130,10 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
           {` / ${baslik}`}
         </nav>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-          <h1 style={{ margin: 0, fontSize: YAZI_BOYUTU.sayfaBasligi, fontWeight: YAZI_KALINLIGI.kalin, overflowWrap: 'anywhere' }}>{baslik}</h1>
+          <h1 style={{ margin: 0, fontSize: YAZI_BOYUTU.sayfaBasligi, fontWeight: YAZI_KALINLIGI.kalin, overflowWrap: 'anywhere' }}>
+            {/* F2-58: Bilgiler › Genel Proje Bilgileri › Ürün adı ile aynı alandır. */}
+            <YerindeBaslik kalem zorunlu ad="Ürün adı" deger={baslik} onDegis={ust !== null && duzenlemeAcik ? (deger) => void degistir({ tur: 'deger', bolum: 'genel', alan: 'urun_adi', deger }) : undefined} />
+          </h1>
           {durum !== null && <ProjeDurumuEtiketi durum={durum} />}
           {ust !== null && <OncelikIsareti uzun oncelik={oncelikOku(ust.oncelik)} soluk={durum === 'İptal edildi'} />}
         </div>

@@ -155,7 +155,7 @@ describe('kartın ekranda açılışı, yavaş ağ (F2-52)', () => {
   it('Yerel kopya hemen görünüyor, öteki bilgisayarın yeni kaydı arkadan ekrana geliyor', async () => {
     goster()
     expect(screen.getByText('Proje okunuyor…')).toBeTruthy()
-    expect((await screen.findByRole('heading', { level: 1, name: 'Deneme Ürün' }, { timeout: 250 })).textContent).toBe('Deneme Ürün')
+    expect((await screen.findByRole('heading', { level: 1, name: /Deneme Ürün/ }, { timeout: 250 })).textContent).toBe('Deneme Ürün')
     expect(alan('Doz').textContent).toBe('—')
     await vi.waitFor(() => expect(alan('Doz').textContent).toBe('10 mg'), { timeout: 8000, interval: 200 })
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -220,7 +220,7 @@ describe('sorumlu önerileri role göre (F2-51)', () => {
       fireEvent.keyDown(kutu, { key: 'Escape' })
       return s
     }
-    await screen.findByRole('heading', { level: 1, name: 'Deneme Ürün' })
+    await screen.findByRole('heading', { level: 1, name: /Deneme Ürün/ })
     await act(() => new Promise<void>((r) => setTimeout(r, 200)))
     expect(await oneriler('Formülasyon sorumlusu')).toEqual(['Işıl Deneme', 'Ege Deneme'])
     expect(await oneriler('Analitik sorumlusu')).toEqual(['İnci Örnek'])
