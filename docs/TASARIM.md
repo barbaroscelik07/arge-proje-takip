@@ -134,12 +134,12 @@ Açık sorular:
 
 ### Projeler tablosunda düzenleme (22.12.2026, MIM-60)
 
-1. **Sütunlar:** Proje, Durum, Öncelik, Tür, Genel ilerleme, PM ilerleme, Formülasyon, Analitik, Hedef bitiş. A4 çizimindeki tek "Sorumlular" sütununun yerine iki ayrı sütun gelir. Proje, Genel ilerleme ve PM ilerleme salt okunurdur; diğerleri tabloda düzenlenir. Formülasyon ve Analitik hücreleri kişi listesinden öneren, Tür hücresi dört seçeneği gösteren, serbest yazılabilen açılır listedir.
+1. **Sütunlar:** Proje, Durum, Öncelik, Tür, Genel ilerleme, Milestone ilerleme, Formülasyon, Analitik, Hedef bitiş. A4 çizimindeki tek "Sorumlular" sütununun yerine iki ayrı sütun gelir. Proje, Genel ilerleme ve Milestone ilerleme salt okunurdur; diğerleri tabloda düzenlenir. Formülasyon ve Analitik hücreleri kişi listesinden öneren, Tür hücresi dört seçeneği gösteren, serbest yazılabilen açılır listedir.
 2. **Toplu değiştirme:** En az iki proje seçilince tablonun üstünde "N proje seçili" yazısı, Durum ve Öncelik alanlarıyla bir satır açılır. Değer seçilince onay penceresi çıkar. Seçim tek projeye inince Durum ve Öncelik alanları gizlenir, yalnızca "Çöp kutusuna taşı" kalır (24.12.2026, MIM-96); seçim boşalınca satır kapanır.
 3. **Yapıştırma:** Birden fazla projenin durumunu ya da önceliğini değiştirecek yapıştırma aynı onayı ister; onaylanmazsa hiçbir hücre yazılmaz. Yalnızca başka sütunlar yapıştırılıyorsa onay istenmez. Uygun olmayan değerler yazılmaz ve tablonun üstündeki uyarı şeridinde listelenir (proje, sütun, değer).
 4. **Onaydaki sayı:** Onay penceresinde yalnızca değeri gerçekten değişecek projeler sayılır.
 5. **Geri alma:** Toplu değişiklik ve yapıştırma tek işlemdir; bir Ctrl+Z hepsini geri alır. Birden fazla projenin durumu ya da önceliği geri dönecekse onay istenir. Alanı bu arada başkası değiştirmişse çakışma penceresi açılır; başkasının değeri sessizce ezilmez.
-6. **Dar pencere (23.12.2026, MIM-62):** Genel ilerleme ve PM ilerleme çubukları en az 40 px genişlikte çizilebiliyorsa görünür. İkisinden biri sığmıyorsa bütün satırlarda iki çubuk birlikte gizlenir, yalnızca yüzde ve sayı kalır; açılan yer Proje, Formülasyon ve Analitik sütunlarına verilir. Kenar menünün davranışı değişmez.
+6. **Dar pencere (23.12.2026, MIM-62):** Genel ilerleme ve Milestone ilerleme çubukları en az 40 px genişlikte çizilebiliyorsa görünür. İkisinden biri sığmıyorsa bütün satırlarda iki çubuk birlikte gizlenir, yalnızca yüzde ve sayı kalır; açılan yer Proje, Formülasyon ve Analitik sütunlarına verilir. Kenar menünün davranışı değişmez.
 
 ### Projeyi çöp kutusuna taşıma (24.12.2026 16:04, MIM-96)
 
@@ -179,7 +179,7 @@ Durum etiketlerinde kırmızı kullanılmaz. Kırmızı yalnızca geciken tarih 
 
 | Ekran | Gösterdiği |
 | --- | --- |
-| Genel Bakış | Durumlara göre proje sayıları, öncelik grupları, genel ve PM ilerleme yüzdeleri, sorumlular, son açıklamalar, görev ve tedarik durumu |
+| Genel Bakış | Durumlara göre proje sayıları, öncelik grupları, genel ve Milestone ilerleme yüzdeleri, sorumlular, son açıklamalar, görev ve tedarik durumu |
 | Projeler | Tablo (Excel gibi hücre içi düzenleme), Kanban (duruma ya da önceliğe göre), Gantt ve Takvim görünümleri |
 | Proje kartı | Sekmeler: Bilgiler, Etkin Madde, Görevler, Milestone, Tedarik, Dokümanlar, Geçmiş |
 | Tedarik | Bütün projelerin malzeme ve sipariş satırları tek listede |
@@ -361,7 +361,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 - **Önerim:** Her görevin isteğe bağlı bir "öncül görevi" olur ve planlanan başlangıç, öncülün bitişinden bir gün sonraya kendiliğinden ayarlanır. Timeline bugün görevleri bu şekilde zincirliyor. Elle girilen tarih bu hesabın önüne geçer.
 - Varsayılan görev süreleri boş gelir; isteyen kullanıcı girer. Yönetici şablonda varsayılan süre tanımlayabilir.
 - Proje ilerlemesi = tamamlanan görev / uygulanabilir görev. "Uygulanamaz" görevler hesaba girmez.
-- PM ilerlemesi = tamamlanan Milestone / uygulanabilir Milestone.
+- Milestone ilerlemesi = tamamlanan Milestone / uygulanabilir Milestone.
 - Proje durumu ile ilerleme yüzdesi birbirinden bağımsızdır.
 
 ### Ana ve alt proje (Önerim)
@@ -430,7 +430,7 @@ Görünüm: tasarım sayfasındaki "Excel'den aktar · 1 Dosyalar / 2 Önizleme 
 
 ## Görevler, gruplar ve Milestone eşleşmesi (Önerim)
 
-32 görevden 20'si Milestone'lara bağlıdır, 12'si yalnızca genel ilerlemeyi etkiler. Bir Milestone'a bağlı uygulanabilir görevlerin hepsi tamamlandığında o adıma ✔ konur ve en geç gerçekleşen bitiş tarihi yazılır. Bağlı görevlerden en az biri tamamlanmamışsa planlanan bitiş tarihi gösterilir: Excel'deki Milestone raporunda her zaman kırmızı (şablondaki gibi), program ekranında yalnızca tarihi geçmişse kırmızı, değilse gri (23.12.2026, ARY-13). Bağlı görevlerin hepsi "Uygulanamaz" ise adım "U.Y." olarak gösterilir ve PM ilerlemesine dahil edilmez.
+32 görevden 20'si Milestone'lara bağlıdır, 12'si yalnızca genel ilerlemeyi etkiler. Bir Milestone'a bağlı uygulanabilir görevlerin hepsi tamamlandığında o adıma ✔ konur ve en geç gerçekleşen bitiş tarihi yazılır. Bağlı görevlerden en az biri tamamlanmamışsa planlanan bitiş tarihi gösterilir: Excel'deki Milestone raporunda her zaman kırmızı (şablondaki gibi), program ekranında yalnızca tarihi geçmişse kırmızı, değilse gri (23.12.2026, ARY-13). Bağlı görevlerin hepsi "Uygulanamaz" ise adım "U.Y." olarak gösterilir ve Milestone ilerlemesine dahil edilmez.
 
 ### 16 Milestone ve bağlı görevler
 
@@ -522,7 +522,7 @@ Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. 
 5. Bitince "Rapor hazır." yazısı, "Dosyayı aç" ve "Klasörü aç" görünür; çok dosyada "3 rapor hazır." ve "Klasörü aç". Alınamayan proje adıyla yazılır, ötekiler etkilenmez.
 6. Arşivdeki projeler "Bütün projeler"e girmez, tek tek seçilebilir. Çöpteki projeler hiç girmez.
 7. Raporlar programdaki en son bilgiyi yazar. Ağa ulaşılamıyorsa yerel kopyadan alınır ve pencerede "Ağa ulaşılamıyor, rapor bu bilgisayardaki son bilgilerle hazırlanacak." yazar.
-8. **Raporlarda "PM" yazılmaz, "Milestone" yazılır (Barbaros):** "Milestone ilerleme"; dar tablo sütununda "Milestone". Programın ekranlarındaki "PM ilerleme" yazısı bu karara girmez.
+8. **Raporlarda "PM" yazılmaz, "Milestone" yazılır (Barbaros):** "Milestone ilerleme"; dar tablo sütununda "Milestone". Aynı yazı programın ekranlarında da kullanılır (Barbaros, 24.12.2026 16:40). Çizimlerde görülen "PM ilerleme" yazısının yerine geçer.
 9. Boş bilgi "—" yazılır. Geciken tarih kırmızı (#B42318). Sarı kullanılmaz.
 10. Hücrelere formül değil, raporun alındığı andaki değer yazılır. Tarih gerçek tarih (GG.AA.YYYY), sayı gerçek sayıdır.
 
@@ -588,7 +588,7 @@ Kontrol Paneli sistemi yönetmek için kullanılır, günlük proje takibi için
 - Şablonda yapılan her kayıt yeni bir sürüm oluşturur (sablon\_v1, v2 …). Yeni projeler her zaman son sürümü kullanır.
 - Mevcut projelere aktarım sadece **ekleme** yapar: yeni alan, yeni bölüm ya da yeni görev eklenir, önizlemeyle ve seçilen projelere. Silme ve yeniden adlandırma mevcut projelere uygulanmaz, çünkü kullanıcının girdiği veri kaybolabilir.
 - Eski bir sürüme dönmek, o sürümün yeni bir sürüm olarak yayımlanması demektir; geçmiş silinmez.
-- Milestone bağlantıları merkezi tutulur ve değişince bütün projelerin PM yüzdesi yeni bağlantılara göre hesaplanır. Gerekçe: Milestone raporları projeler arasında karşılaştırılabilir kalır.
+- Milestone bağlantıları merkezi tutulur ve değişince bütün projelerin Milestone yüzdesi yeni bağlantılara göre hesaplanır. Gerekçe: Milestone raporları projeler arasında karşılaştırılabilir kalır.
 
 ### Program güncelleme (Önerim)
 
@@ -794,7 +794,7 @@ Eski projenin karar kaydı (K04–K73) incelendi. Bizim tasarımla örtüşmeyen
 - **Menü modülleri:** Görevler, Takvim, Dokümanlar ve Raporlar, bütün projeleri kapsayan ayrı modüllerdir. Kaynaklar, Patent ve DMF/CEP ayrı modül değildir; bu bilgiler proje kartındadır.
 - **Veri sürümü:** Her veri dosyası bir şema sürümü taşır. Program, şemayı dönüştürmeden önce yedek alır. Dönüşüm başarısız olursa eski veri olduğu gibi kalır. Eski sürüm bir program, kendisinden yeni şemalı veriye yazamaz; kullanıcıya güncelleme yapması gerektiğini söyler.
 - **Ağ yolunun dağıtılması:** Ortak ağ klasörünün yolunu yönetici Kontrol Paneli'nde belirler. Yol, yayımlanan sürümle birlikte bir bağlantı ayarı dosyası olarak dağıtılır. Kullanıcı programı yolu sormaz, ağ taraması yapmaz; klasöre ulaşamazsa uyarır. (Faz 0 test programı yolu sormaya devam eder.) Kontrol Paneli gelene kadarki deneme sürümlerinde (21.12.2026): Bağlantı ayarı dosyası yoksa program ortak klasörün yolunu bir kez sorar ve dosyayı kendi klasörüne yazar; sonraki açılışlarda sormaz. Şirketin ağ yolu repoya ve sürüm dosyasına konmaz. Kontrol Paneli fazından sonra bu soru kaldırılır.
-- **Milestone ara durumları:** Programda her Milestone adımı şu durumlardan birinde gösterilir: Başlamadı, Devam ediyor, Tamamlandı, Uygulanamaz, Eşleştirilmemiş. Uygulanamaz adımlar PM ilerlemesinin paydasından çıkarılır. Excel çıktısı MILESTONE.xlsx ile birebir aynı kalır. Eşleştirilmemiş adımlar paydada kalır (22.12.2026, MIM-39): Böyle bir adım varken PM ilerlemesi %100 olmaz; PM ilerleme kartının alt yazısına ve Milestone sekmesinin üstüne "N adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar" yazılır. Kullanıcı programında yeni bir işlem yoktur; bağlantıyı yalnızca yönetici kurar (Şablon kuralları). Milestone adımına elle durum verilmez.
+- **Milestone ara durumları:** Programda her Milestone adımı şu durumlardan birinde gösterilir: Başlamadı, Devam ediyor, Tamamlandı, Uygulanamaz, Eşleştirilmemiş. Uygulanamaz adımlar Milestone ilerlemesinin paydasından çıkarılır. Excel çıktısı MILESTONE.xlsx ile birebir aynı kalır. Eşleştirilmemiş adımlar paydada kalır (22.12.2026, MIM-39): Böyle bir adım varken Milestone ilerlemesi %100 olmaz; Milestone ilerleme kartının alt yazısına ve Milestone sekmesinin üstüne "N adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar" yazılır. Kullanıcı programında yeni bir işlem yoktur; bağlantıyı yalnızca yönetici kurar (Şablon kuralları). Milestone adımına elle durum verilmez.
 - **İlerlemede kenar durumlar:** Uygulanabilir görevi olmayan bir projede ilerleme %100 değil "—" gösterilir. Milestone'a bağlı bir görev silinirken uyarı çıkar. Grup başlıkları ilerlemede görev sayılmaz.
 - **Durum açıklaması geçmişi:** Proje durum açıklamasının önceki halleri tarihleriyle saklanır. Raporda güncel açıklama yer alır.
 - **Geri alma:** Ctrl+Z yalnızca kullanıcının kendi değişikliğini geri alır, başkasının değişikliğini ezmez.
