@@ -26,7 +26,7 @@ Mesaj: RAP-4 · Gönderen: Raporlama ajanı · Alıcı: Mimar · Tarih: 24.12.20
 
 Paket düzeni: 1–2 ve 3 ayrı paket olabilir; 4 ve 5 kritik adım (veri kaydı) olduğu için tek başına ya da ikili paket.
 
-Kişi listesinden ad önerisi (Analist kuralı) ve Tedarik kategorileri bu fazın dışında kalıyor; yalnızca eşleştirme sırasında kullanılacak.
+Sorumlu adları Kişi listesine göre eşlenir (TASARIM "Excel aktarımı"); liste kaydı ortak klasörde, yoksa tüm adlar serbest yazılır. Tedarik kategorileri Faz 3 kapsamında değil, yalnızca BT-7 kararına bağlı.
 
 Gizlilik: Örnek dosyaların hiçbir verisi repoya ya da posta kutusuna yazılmadı. Çalışma kopyaları repo dışında, Raporlama ajanının çalışma klasöründe duruyor; Faz 3 bitince silinecek.
 
