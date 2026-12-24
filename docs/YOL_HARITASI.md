@@ -359,6 +359,10 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 - [x] **F2-11t** · ARY · PR #99 · Başlıkta yerinde düzenlenen ad (TASARIM.md "İki yerden düzenlenen bilgiler" 3. madde): adın yanında her zaman görünen küçük kalem düğmesi; ada ya da kaleme basınca giriş kutusu açılır, Enter kaydeder, Esc vazgeçer, boş ad kabul edilmez. Kaydetme programdan verilir. — *Bitti:* Bileşen testinde bu davranışlar var.
 
+**Paket F2-P4l** · ARY · Basit · Ret 0 · DMF / CEP etiketinin ipucu (KP-129): F2-11u (F2-P19 ile paralel; birleştiren Denetleme ajanı sıradaki paketi vermez)
+
+- [~] **F2-11u** · ARY · PR — · Menşei kartındaki DMF / CEP etiketinin ipucu "DMF / CEP bağı" yerine "DMF / CEP bilgisi" olur (TASARIM.md "İki yerden düzenlenen bilgiler" 2); aynı dosyada eskiyen yorumlar düzeltilir. — *Bitti:* Bileşen testinde basılabilen etiketin ipucu "DMF / CEP bilgisi".
+
 **Paket F2-P19** · KP · Basit · Ret 1 · İki yerden düzenlenen bilgiler ve sürüm 0.1.2: F2-56, F2-57, F2-58, F2-59 (F2-P18 ve F2-P4k birleşince başlar)
 
 Tasarım: TASARIM.md "İki yerden düzenlenen bilgiler" (BT-043). Kayıt tektir; aynı anda değiştirme için ayrı test yazılmaz (Barbaros).
