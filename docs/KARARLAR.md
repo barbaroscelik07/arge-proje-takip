@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 21:40 (Baş tasarımcı, DEN-163)
+
+- Bekleyen sipariş: durumu yazılmış ama "Temin edildi" ya da "İptal" olmayan her satır; elle yazılan durumlar dahil. Elle yazılmış durumda Geliş tarihi doluysa ya da durum boşsa bekleyen sayılmaz. Programda ve raporlarda aynıdır.
+
 ## 24.12.2026 21:35 (Mimar)
 
 - Faz 2 kapandı ve arşivlendi (F2-47). Barbaros'un 0.1.3 denemesinden çıkan bulgular Faz 3'e ek paket olarak girer.

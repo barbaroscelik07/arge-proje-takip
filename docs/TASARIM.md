@@ -342,7 +342,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 7. **Bağlı satırın silinmesi:** Silinebilir. Onay metni bağlı kayıt sayısını yazar ("Bu üreticiye bağlı 2 menşei kartı var" / "Bu ürüne bağlı 1 sipariş var"). Kart ve sipariş silinmez, son bilinen adı korur; kartın etiketi "DMF/CEP: girilmedi" olur. Ctrl+Z satırla birlikte bağları da geri getirir.
 8. **Tedarik'te referans ürün seçimi:** Kategori "Referans ürün" olunca Malzeme / madde hücresi açılır listeye döner: Referans Ürün bölümündeki ürünler ve en sonda "+ Yeni referans ürün" (yalnızca ürün adını soran pencere; ürün bölüme eklenir, satır ona bağlanır). Bağlı satırda ad bölümden okunur. Kategori sonradan "Referans ürün" yapılırsa yazılmış malzeme adı seçim yapılana kadar durur. Başka kategoriye geçilirse bağ kalkar, ad kalır.
 9. **Yeni tedarik satırı:** Kategori ilk hücredir; satır eklenince kategori listesi açık gelir, seçilince Malzeme / madde hücresine geçilir. Kategori zorunlu değildir, boş bırakılıp geçilebilir (24.12.2026, MIM-83). "+ Kategori ekle" penceresine var olan bir ad yazılırsa uyarı: "Bu kategori zaten var. Satır ekleyip Kategori hücresinden seçin."
-10. **Üst satırdaki sayılar:** "Bekleyen", durumu Sipariş edilecek ya da Sipariş edildi olan satırlardır.
+10. **Üst satırdaki sayılar:** "Bekleyen", durumu yazılmış ama Temin edildi ya da İptal olmayan bütün satırlardır; elle yazılan durumlar ("Tedarikçide stok yok" gibi) dahildir. Elle yazılmış durumda Geliş tarihi doluysa satır bekleyen sayılmaz. Durumu boş satır bekleyen sayılmaz. Aynı kural programda ve bütün raporlarda geçerlidir (24.12.2026 21:40, DEN-163).
 
 ### Görevler, sürükleme, doküman ekleme ve geri alma ayrıntıları (23.12.2026, KP-116)
 
@@ -586,7 +586,7 @@ Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. 
    - **Sapma** = gerçekleşen süre − planlanan süre (Timeline'daki gibi); +7, −2, 0. Tamamlanmamış ya da tarihi eksik görevde "—".
    - **Takvim:** Her ay iki sütun (1–15, 16–ay sonu). Aralık, projedeki en erken ve en geç tarihin ayıdır. Planlanan #BFE7EE, gerçekleşen #0E7490 (üstte); süren görevde gerçekleşen bugüne kadar boyanır. Bugünün sütununda solda koyu dik çizgi, ay başlığı camgöbeği.
    - Uygulanamaz görev gri yazılır, tarihleri "—". Tarihsiz tamamlanmış görevde Gerçekleşen bitiş "Tarih girilmedi".
-3. **Tedarik:** Etkin madde siparişleri dahil bütün siparişler tek tabloda. Üstte "10 kayıt · 5 temin edildi · 5 bekliyor". Sütunlar: Kategori, Malzeme / madde, Sipariş miktarı, Gelen miktar, Sipariş tarihi, Tahmini geliş, Geliş tarihi, Lot, SKT, Durum, Açıklama. Excel süzgeci açıktır.
+3. **Tedarik:** Etkin madde siparişleri dahil bütün siparişler tek tabloda. Üstte "10 kayıt · 5 temin edildi · 5 bekliyor"; iptal edilen ve durumu boş satırlar yalnızca kayıt sayısına girer. Sütunlar: Kategori, Malzeme / madde, Sipariş miktarı, Gelen miktar, Sipariş tarihi, Tahmini geliş, Geliş tarihi, Lot, SKT, Durum, Açıklama. Excel süzgeci açıktır.
 
 ### Milestone Raporu (Excel)
 
