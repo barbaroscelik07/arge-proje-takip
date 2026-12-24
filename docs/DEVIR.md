@@ -21,6 +21,15 @@ Devir notu (Denetleme; F3-P6, KP): Dosyalar okunurken görevler ortak klasördek
 
 Sıradaki KP paketi F3-P5 (Kritik; DEN-160), yeni sohbette. ARY ve RAP'ın bekleyen paketi yok: F4-P2a (RAP), F3-P8c birleşince verilir.
 
+PR #116 (F3-P4a, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, b46ab2b; Denetleme, 24.12.2026 23:07). F3-16b, F3-16c, F3-16d `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-168 ile bildirildi. F3-P6, F3-P5 (PR #115) birleşince verilir.
+
+Devir notu (PR #116; F3-P6, KP):
+- `EslestirmeTablosu`: satırda `proje` ve `projeUyarisi`; tabloda zorunlu `projeler` ve `onProje(satir, proje)`. Projenin adı ve numarası tek yazıdır ("Ürün A · P-0012"). Arşiv ve çöp süzmesi, kendiliğinden seçme, çift seçim denetimi ve programda proje yokken "Var olan projeye ekle"nin çıkmaması programdadır.
+- `TaninmayanDosyalar`: `adlar` yerine `dosyalar` (`ad`, `neden`: `duzen` ya da `acilamadi`).
+- `AktarilacakProje.okunamadi`: soru etiketinin yerinde "Okunamadı". Sağdaki yazı ve "Yeniden dene" için `UyariSeridi` (`eylem`) yeterlidir.
+
+Doğrulanmayanlar (PR #116): Electron penceresinde ve gerçek Windows'ta görünüm; bileşenler henüz bir ekrana bağlı değil.
+
 PR #114 (F4-P2, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 028418c; Denetleme, 24.12.2026 21:50). F4-03, F4-05, F4-06 `[x]`. Yeni paket verilmedi: F4-P2a F3-P8c'yi, F4-P5 (KP) Faz 3'ün bütün KP paketlerini bekliyor. F4-P1 – F4-P4 birleşti.
 
 Devir notu (PR #114; F4-P5, KP): `projeRaporu({ veriler, tanim, simdi }, { logoPng })` bir projenin `.xlsx` içeriğini `Uint8Array` olarak döner; diske yazmak ve dosya adı çağıranındır. `logoPng`: `ortak/arayuz/logo/arge_logo_1200.png`. `veriler`: bölüm adı → bölüm verisi. Kart sayfası F4-P2a'da eklenecek, işlevin girdisi değişmeyecek.

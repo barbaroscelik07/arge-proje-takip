@@ -105,11 +105,11 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 - [x] **F3-16a** · ARY · PR #104 · Çöp kutusu için ortak parçalar (TASARIM.md "Projeyi çöp kutusuna taşıma" 1, 2, 5, 7): seçim satırında ek düğme (tek seçimde de görünür), onay penceresinde ad listesi, kartın üstünde düğmeli bilgi şeridi. Var olan bileşen yetiyorsa yenisi yapılmaz. Kişi adı gösterilmez. — *Bitti:* Bileşen testleri var; kırmızı yok.
 
-**Paket F3-P4a** · ARY · Basit · Ret 0 · Aktarma ekranlarının ek bileşen halleri (KP-138, BT-061): F3-16b, F3-16c, F3-16d (F3-P5 ve F3-P6 ile paralel; F3-P6 bunlar birleşmeden tamamlanamaz. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
+**Paket F3-P4a** · ARY · Basit · Ret 0 · Birleşti (PR #116, 24.12.2026) · Aktarma ekranlarının ek bileşen halleri (KP-138, BT-061): F3-16b, F3-16c, F3-16d (F3-P5 ve F3-P6 ile paralel; F3-P6 bunlar birleşmeden tamamlanamaz. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
 
-- [d] **F3-16b** · ARY · PR #116 · Eşleştirme tablosunda "Var olan projeye ekle" için aranabilir proje listesi ve altında uyarı (E 6). — *Bitti:* Bileşen testleri var; arama ad ve numarada, harf farkı sayılmadan buluyor.
-- [d] **F3-16c** · ARY · PR #116 · "Tanınmayan dosya" kutusunda açılamayan dosyanın yazısı (E 6). — *Bitti:* Bileşen testi var.
-- [d] **F3-16d** · ARY · PR #116 · Önizlemedeki proje listesinde "Okunamadı" (E 6). — *Bitti:* Bileşen testi var; sarı ve kırmızı yok.
+- [x] **F3-16b** · ARY · PR #116 · Eşleştirme tablosunda "Var olan projeye ekle" için aranabilir proje listesi ve altında uyarı (E 6). — *Bitti:* Bileşen testleri var; arama ad ve numarada, harf farkı sayılmadan buluyor.
+- [x] **F3-16c** · ARY · PR #116 · "Tanınmayan dosya" kutusunda açılamayan dosyanın yazısı (E 6). — *Bitti:* Bileşen testi var.
+- [x] **F3-16d** · ARY · PR #116 · Önizlemedeki proje listesinde "Okunamadı" (E 6). — *Bitti:* Bileşen testi var; sarı ve kırmızı yok.
 
 **Paket F3-P5** · KP · Kritik · Ret 1 · Aktarılan projenin yazılması: F3-17, F3-18
 
