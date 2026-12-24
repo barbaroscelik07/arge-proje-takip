@@ -6,7 +6,7 @@ vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardi
 import { BAKIM_BOLUMU, bekleyenleriListele, bilgiAlaniDegeri, bolumuOku, cakismalariBul, farkliAlanlar, gecmisiOku, kayitYaz, klasorYapisiniKur, projeleriOku, VERI_SEMA_SURUMU } from '@arge/veri'
 import type { AktarimProjesi } from '../../../ortak/raporlar/src/aktarim/model'
 import { onizlemeHazirla } from '../../../ortak/raporlar/src/aktarim/onizleme'
-import type { BilgiDosyalari, KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
+import type { BilgiDosyalari, HucreSonucu, KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { aktarilanYeniProje, aktarimiEkle, aktarimTabani, yeniDeneme, type AktarimDenemesi, type AktarimEklemeSonucu, type AktarimTabani } from '../../../kullanici_programi/src/main/aktarimYazma'
 import { cakismalariGetir } from '../../../kullanici_programi/src/main/cakismalar'
 import { kapanistaKaydet } from '../../../kullanici_programi/src/main/kurulum'
@@ -14,8 +14,8 @@ import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayi
 import { OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
 import { bilgiDegistir, projeKartiniGetir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
-import { izlenenKayit, kapanisiBaslat, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
-import { aktarim, doluAktarim, siparis } from '../../veri/test/yardimci/aktarim'
+import { izlenenKayit, kapanisiBaslat, sonKayitlariUnut, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { aktarim, doluAktarim, kart, lot, siparis } from '../../veri/test/yardimci/aktarim'
 import { webdav } from '../../veri/test/yardimci/webdav'
 
 // F3-17, F3-18: Aktarılan projenin programın yazma yollarıyla yazılması; yol haritasındaki tablo ve DENETIM.md D13'ün altı
@@ -34,14 +34,14 @@ describe('aktarımın yazılması', { timeout: 60_000 }, () => {
     readonly o: VeriOrtami
     readonly oto: OtomatikKayit
     readonly izleyici: ProgramDurumuIzleyici
-    constructor(readonly ad: string, agYolu = ag, yerelKok = join(tmp, ad)) {
+    constructor(readonly ad: string, agYolu = ag, yerelKok = join(tmp, ad), gecikme = 10_000) {
       this.o = { agYolu, yerelKok, simdi: () => new Date((saat += 1000)) }
       this.izleyici = new ProgramDurumuIzleyici(this.o, 'hazır')
-      this.oto = new OtomatikKayit({ ...izlenenKayit(this.o), gecikme: 10_000, yenidenDeneme: 10_000 }) // zamanlayıcı testte çalışmaz
+      this.oto = new OtomatikKayit({ ...izlenenKayit(this.o), gecikme, yenidenDeneme: 10_000 }) // zamanlayıcı testte çalışmaz (gecikme verilmezse)
       acik.push(this)
     }
     async taban(p: AktarimProjesi): Promise<AktarimTabani> {
-      const t = await aktarimTabani(this.o, this.oto, KIMLIK, p.etkinMadde.api)
+      const t = await aktarimTabani(this.o, this.oto, KIMLIK, p)
       if ('hata' in t) throw new Error(t.hata)
       return t
     }
@@ -244,7 +244,7 @@ describe('aktarımın yazılması', { timeout: 60_000 }, () => {
       await tekKezYazildi()
     })
 
-    it('(5) Yazılırken bakım açıldı: kalan bölümler tutuluyor; yeniden denemede yalnızca onlar yazılıyor', async () => {
+    it('(5) Yazılırken bakım açıldı: kalan bölümler programda kalmıyor; yeniden denemede yalnızca onlar yazılıyor, tarihleri aynı', async () => {
       const t = await A.taban(doluAktarim())
       const d = yeniDeneme()
       webdav.kur(ag, { yazmaMs: 15 })
@@ -254,10 +254,12 @@ describe('aktarımın yazılması', { timeout: 60_000 }, () => {
       expect(await is).toEqual({ durum: 'yazılmadı', hata: 'SAKLANAMADI' })
       const yazilan = readdirSync(proje()).filter((a) => /_r2_/.test(a) && !a.startsWith('gecmis'))
       expect(yazilan.length).toBeLessThan(DEGISEN.length)
-      expect(await A.ekle(t, doluAktarim(), d)).toEqual({ durum: 'yazılmadı', hata: 'SAKLANAMADI' })
+      expect(A.oto.bekleyenDegisiklikVar()).toBe(false)
+      expect(await A.ekle(t, doluAktarim(), d)).toEqual({ durum: 'yazılmadı', hata: 'BAKIM' })
       await bakim(false)
       expect(await A.ekle(t, doluAktarim(), d)).toMatchObject({ durum: 'aktarıldı' })
       expect(readdirSync(proje())).toEqual(expect.arrayContaining(yazilan))
+      expect(new Set(await Promise.all(DEGISEN.map(async (b) => (await bolumuOku(proje(), b)).esas!.kayit.tarih))).size).toBe(1)
       await hepsiProjede(A)
       for (const b of DEGISEN) expect([b, (await bolumuOku(proje(), b)).kayitlar.size]).toEqual([b, 2])
     })
@@ -405,10 +407,164 @@ describe('aktarımın yazılması', { timeout: 60_000 }, () => {
       expect((await cakismalariGetir(A.o, KIMLIK)).map((s) => s.alanlar.map((a) => a.alan))).toEqual([['bilgiBolumleri.genel.alanlar.doz.deger']])
     })
 
+    // DEN-166, MIM-113: Kullanıcı, aktarım sürerken aynı projeyi değiştiriyor. Proje yazılırken salt okunurdur: değişiklik ya
+    // geri çevrilir ya da hiçbir değer kaybolmaz. an: değişikliğin aktarımın başlamasından sonraki zamanı (okumaMs'nin katı).
+    const degistir = async (C: Bilgisayar, dosyalar: BilgiDosyalari, islem: KartIslemi): Promise<boolean> => {
+      const r = bilgiDegistir(C.oto, { kimlik: KIMLIK, dosyalar, islem }, C.o.simdi!())
+      if (r.durum !== 'alındı') expect(r.hata).toBe('AKTARILIYOR')
+      return r.durum === 'alındı'
+    }
+    const dozDegistir = (deger: string): KartIslemi => ({ tur: 'deger', bolum: 'genel', alan: 'doz', deger })
+    const kartDosyalari = async (C: Bilgisayar): Promise<BilgiDosyalari> => ((await projeKartiniGetir(C.o, KIMLIK, C.oto)) as ProjeKartiVerisi).dosyalar
+    // Alanın bölümün bütün kayıtlarındaki değerleri (öteki dal ve eski kayıtlar da).
+    const degerleri = async (alan: string): Promise<unknown[]> => [...(await bolumuOku(proje(), 'genel')).kayitlar.values()].map((x) => bilgiAlaniDegeri(x.kayit.veri, 'genel', alan))
+    const sorulan = async (C: Bilgisayar): Promise<unknown[]> => (await cakismalariGetir(C.o, KIMLIK)).flatMap((x) => x.alanlar.map((a) => [a.gorunen.ad, [a.gorunen.esas, a.gorunen.dal].sort()]))
+    const DOZ_SORUSU = ['Genel Proje Bilgileri · Doz', ['10 mg', '55 mg']]
+
+    describe.each([
+      { okumaMs: 15, gecikme: 2000 },
+      { okumaMs: 15, gecikme: 20 } // değişiklik, okuma bitmeden kaydedilmiş olabilir
+    ])('Aktarım sürerken kullanıcı kartta değiştiriyor ($okumaMs ms okuma, $gecikme ms kayıt gecikmesi)', ({ okumaMs, gecikme }) => {
+      const ANLAR = [0, 1, 4, 25, 80]
+      let C: Bilgisayar
+      beforeEach(() => (C = new Bilgisayar('A', ag, join(tmp, 'A'), gecikme)))
+      async function sirasinda(kat: number, t: AktarimTabani, ...islemler: KartIslemi[]): Promise<{ s: AktarimEklemeSonucu; kabul: boolean[] }> {
+        const dosyalar = await kartDosyalari(C)
+        webdav.kur(ag, { okumaMs })
+        const is = C.ekle(t, doluAktarim())
+        await bekle(kat * okumaMs)
+        const kabul: boolean[] = []
+        for (const islem of islemler) kabul.push(await degistir(C, dosyalar, islem))
+        const s = await is
+        for (const b of DEGISEN) await C.oto.hemenKaydet(KIMLIK, b)
+        webdav.kapat()
+        expect(C.oto.bekleyenDegisiklikVar()).toBe(false)
+        return { s, kabul }
+      }
+
+      it.each(ANLAR)('aynı alan (okumanın %d katı sonra): alınan değer geçerli ya da soruda; dosyadaki de kayıtlarda', async (kat) => {
+        const { s, kabul } = await sirasinda(kat, await C.taban(doluAktarim()), dozDegistir('55 mg'))
+        expect(s).toMatchObject({ durum: 'aktarıldı' })
+        expect(await degerleri('doz')).toContain('10 mg')
+        const sorular = await sorulan(C)
+        if (sorular.length > 0) expect([sorular, kabul]).toEqual([[DOZ_SORUSU], [true]])
+        else expect(bilgiAlaniDegeri(await veri('genel'), 'genel', 'doz')).toBe(kabul[0] ? '55 mg' : '10 mg')
+      })
+
+      it.each(ANLAR)('önizlemeden sonra kaydedilmiş değer, o sırada başka alan değişiyor (okumanın %d katı sonra): soru çıkıyor', async (kat) => {
+        const t = await C.taban(doluAktarim())
+        await C.yap(dozDegistir('55 mg'))
+        const { s, kabul } = await sirasinda(kat, t, { tur: 'deger', bolum: 'genel', alan: 'proje_kodu', deger: 'KULLANICI' })
+        expect(s).toMatchObject({ durum: 'aktarıldı', cakisma: true })
+        expect(await sorulan(C)).toContainEqual(DOZ_SORUSU)
+        expect((await degerleri('proje_kodu')).includes('KULLANICI')).toBe(kabul[0])
+      })
+
+      it.each(ANLAR)('başka alan ve satır (okumanın %d katı sonra): alınanlar aktarımla birlikte geçerli, soru yok', async (kat) => {
+        const { s, kabul } = await sirasinda(kat, await C.taban(doluAktarim()), { tur: 'aciklama', alan: 'analitik_aciklamasi', metin: 'analitik notu' }, { tur: 'satirEkle', yer: { tur: 'tedarik' }, satir: 'ccccccc1', sutun: 'malzeme', deger: 'Kullanıcı satırı' })
+        expect(s).toMatchObject({ durum: 'aktarıldı', cakisma: false })
+        expect(await sorulan(C)).toEqual([])
+        const genel = await veri('genel')
+        const analitik = bilgiAlaniDegeri(genel, 'durum', 'analitik_aciklamasi') as { metin?: string } | null
+        expect([bilgiAlaniDegeri(genel, 'genel', 'doz'), analitik?.metin === 'analitik notu']).toEqual(['10 mg', kabul[0]])
+        expect((await veri('tedarik')).satirSirasi.includes('ccccccc1')).toBe(kabul[1])
+      })
+    })
+
+    describe('Aktarım yazılırken proje bu bilgisayarda salt okunur (MIM-113)', () => {
+      let C: Bilgisayar
+      let isler: ReturnType<typeof veriIsleyicileri>
+      const sorumlu = (yeni: string): Promise<HucreSonucu> => isler.hucreleriDegistir!({ kimlik: KIMLIK, hucreler: [{ alan: 'formulasyon_sorumlusu', gorulen: null, yeni }] }) as Promise<HucreSonucu>
+      beforeEach(() => {
+        C = new Bilgisayar('A', ag, join(tmp, 'A'))
+        isler = veriIsleyicileri(C.o, undefined, undefined, C.oto)
+      })
+      // Aktarımı başlatır; proje kilitlenince döner.
+      async function basla(t: AktarimTabani, d?: AktarimDenemesi): Promise<Promise<AktarimEklemeSonucu>[]> {
+        webdav.kur(ag, { okumaMs: 40 })
+        const is = C.ekle(t, doluAktarim(), d)
+        const kilitli = async (): Promise<boolean> => (await C.oto.projeIsi(KIMLIK, () => true, async () => false))
+        await vi.waitFor(async () => expect(await kilitli()).toBe(true), { interval: 1 })
+        return [is]
+      }
+
+      it('kart, tablo, geri alma, çakışma yanıtı ve ikinci aktarım geri çevriliyor; bitince hepsi yeniden açık', async () => {
+        const t = await C.taban(doluAktarim())
+        const dosyalar = await kartDosyalari(C)
+        const [is] = await basla(t)
+        expect(await degistir(C, dosyalar, dozDegistir('55 mg'))).toBe(false)
+        expect((await sorumlu('Kişi K')).yazilmayan).toMatchObject([{ hata: 'AKTARILIYOR' }])
+        expect(await isler.kartiGeriAl!({ kimlik: KIMLIK, dosyalar })).toEqual({ durum: 'yazılmadı', hata: 'AKTARILIYOR' })
+        expect(await isler.cakismaYanitla!({ kimlik: KIMLIK, bolum: 'genel', esas: 'x', dal: 'y', secimler: {} })).toEqual({ durum: 'geçersiz istek', hata: 'AKTARILIYOR' })
+        expect(await C.ekle(t, doluAktarim())).toEqual({ durum: 'yazılmadı', hata: 'AKTARILIYOR' })
+        expect(bilgiDegistir(C.oto, { kimlik: 'P-0002', dosyalar, islem: dozDegistir('55 mg') }, C.o.simdi!()).durum).toBe('alındı') // başka proje
+        C.oto.geriCek('P-0002', 'genel')
+        expect(await is).toMatchObject({ durum: 'aktarıldı', cakisma: false })
+        webdav.kapat()
+        await tekKezYazildi()
+        await C.yap(dozDegistir('55 mg'))
+        expect(bilgiAlaniDegeri(await veri('genel'), 'genel', 'doz')).toBe('55 mg')
+      })
+
+      it('Aktarımdan önce tabloda başlamış düzenleme bekleniyor: önce o yazılıyor, aynı alanda soru çıkıyor', async () => {
+        const t = await C.taban(doluAktarim())
+        webdav.kur(ag, { okumaMs: 120 })
+        const duzenleme = sorumlu('Kişi K')
+        const is = C.ekle(t, doluAktarim())
+        expect(await duzenleme).toEqual({ cakisma: [], yazilmayan: [] })
+        expect(await is).toMatchObject({ durum: 'aktarıldı', cakisma: true })
+        webdav.kapat()
+        expect(await sorulan(C)).toEqual([['Proje Sorumluları · Formülasyon sorumlusu', ['Kişi F', 'Kişi K']]])
+      })
+
+      it('Yazılırken bakım açıldı: proje açılıyor; kullanıcının aynı alandaki değişikliği aktarımla birleşmiyor, yeniden denemede soru çıkıyor', async () => {
+        const t = await C.taban(doluAktarim())
+        const d = yeniDeneme()
+        const dosyalar = await kartDosyalari(C)
+        const [is] = await basla(t, d)
+        await bakim(true)
+        expect(await is).toEqual({ durum: 'yazılmadı', hata: 'SAKLANAMADI' })
+        expect(C.oto.bekleyenDegisiklikVar()).toBe(false)
+        expect(await degistir(C, dosyalar, dozDegistir('55 mg'))).toBe(true)
+        await bakim(false)
+        expect(await C.ekle(t, doluAktarim(), d)).toMatchObject({ durum: 'aktarıldı' })
+        webdav.kapat()
+        expect(await degerleri('doz')).toEqual(expect.arrayContaining(['10 mg', '55 mg']))
+        const sorular = await sorulan(C)
+        if (sorular.length === 0) expect(bilgiAlaniDegeri(await veri('genel'), 'genel', 'doz')).toBe('55 mg')
+        else expect(sorular).toEqual([DOZ_SORUSU])
+      })
+
+      it('Kullanıcının bekleyen değişikliği yazılamıyorsa aktarım yazılmıyor; o değişiklik tutuluyor, proje açılıyor', async () => {
+        const t = await C.taban(doluAktarim())
+        expect(await degistir(C, await kartDosyalari(C), dozDegistir('55 mg'))).toBe(true)
+        vi.spyOn(C.oto, 'hemenKaydet').mockResolvedValueOnce(undefined)
+        expect(await C.ekle(t, doluAktarim())).toEqual({ durum: 'yazılmadı', hata: 'SAKLANAMADI' })
+        expect(C.oto.tutulanVeri(KIMLIK, 'genel')).toBeDefined()
+        expect(await C.oto.projeIsi(KIMLIK, () => 'kilitli', async () => 'açık')).toBe('açık')
+      })
+
+      it('Beklenmeyen hata da projeyi açıyor', async () => {
+        await expect(C.oto.saltOkunurken(KIMLIK, () => Promise.reject(new Error('deneme')))).rejects.toThrow('deneme')
+        expect(await C.oto.projeIsi(KIMLIK, () => 'kilitli', async () => 'açık')).toBe('açık')
+      })
+    })
+
+    it.each([null, 'Üretici belirtilmemiş'])('Üreticisi boş kart (dosyada: %s) yeniden aktarılınca ikinci kez açılmıyor', async (uretici) => {
+      const p = aktarim((x) => (x.menseiKartlari = [kart({ uretici, dmf: { var: true, belgeNo: 'D1' }, lotlar: [lot({ uretici, lot: 'L1', skt: '2028-01' })] })]))
+      await A.ekle(await A.taban(p), p)
+      const once = readdirSync(proje())
+      for (let i = 0; i < 2; i++) expect(await A.ekle(await A.taban(p), p)).toEqual({ durum: 'aktarıldı', bolumler: [], cakisma: false })
+      expect(readdirSync(proje())).toEqual(once)
+      const { etkinMadde } = (await projeKartiniGetir(A.o, KIMLIK, A.oto)) as ProjeKartiVerisi
+      expect(etkinMadde.etkinMaddeler[0].menseiler.map((m) => [m.uretici, m.satirlar.length])).toEqual([['Üretici belirtilmemiş', 1]])
+      expect(etkinMadde.ureticiler).toHaveLength(1)
+    })
+
     it('Bir bölümü okunamayan projeye aktarım yapılmıyor', async () => {
       const dosya = readdirSync(proje()).find((a) => a.startsWith('tedarik_'))!
       writeFileSync(join(proje(), dosya), '{ yarım')
-      expect(await aktarimTabani(new Bilgisayar('C').o, A.oto, KIMLIK, null)).toEqual({ hata: 'OKUNAMADI' })
+      expect(await aktarimTabani(new Bilgisayar('C').o, A.oto, KIMLIK, aktarim())).toEqual({ hata: 'OKUNAMADI' })
     })
 
     it('Aktarım yalnızca değişen alanları yazıyor', async () => {

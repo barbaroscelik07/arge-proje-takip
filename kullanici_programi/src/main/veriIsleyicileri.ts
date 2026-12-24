@@ -767,11 +767,12 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     hucreleriDegistir: hucreDuzenleyici(o, oto), // F2-29
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
     cakismalar: (kimlik: string): Promise<CakismaSorusu[]> => cakismalariGetir(o, kimlik), // F2-25
-    cakismaYanitla: async (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> => {
-      const s = await cakismaYanitla(o, yanit)
-      if (s.durum === 'birleştirildi') oto.canli.yazildi(yanit.kimlik, yanit.bolum, kendiSonKaydi(o, yanit.kimlik, yanit.bolum)?.kayit.veri, Object.keys(yanit.secimler)) // F2-61
-      return s
-    },
+    cakismaYanitla: (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> =>
+      oto.projeIsi<CakismaYanitSonucu>(yanit?.kimlik, () => ({ durum: 'geçersiz istek', hata: 'AKTARILIYOR' }), async () => {
+        const s = await cakismaYanitla(o, yanit)
+        if (s.durum === 'birleştirildi') oto.canli.yazildi(yanit.kimlik, yanit.bolum, kendiSonKaydi(o, yanit.kimlik, yanit.bolum)?.kayit.veri, Object.keys(yanit.secimler)) // F2-61
+        return s
+      }),
     // F2-28: Ürün adı zorunludur. Yeni projenin özeti listeye hemen eklenir.
     yeniProje: async (urunAdi: string): Promise<ArayuzYeniProjeSonucu> => {
       const ad = typeof urunAdi === 'string' ? urunAdi.trim() : ''

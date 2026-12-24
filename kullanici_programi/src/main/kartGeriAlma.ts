@@ -16,7 +16,7 @@ import { devamEdenKendiKaydi, yazmaIsi, type VeriOrtami } from './veriIsleyicile
 type Kayit = NonNullable<BolumOkumaSonucu['esas']>
 
 export async function kartiGeriAl(o: VeriOrtami, oto: OtomatikKayit, istek: Pick<BilgiIstegi, 'kimlik' | 'dosyalar'>, simdi = new Date(), tanim: MilestoneTanimi | null = null, okumaSuresi = AG_OKUMA_SURESI_MS): Promise<GeriAlmaSonucu> {
-  const is = yazmaIsi(o, () => geriAl(o, oto, istek, simdi, tanim, okumaSuresi))
+  const is = yazmaIsi(o, () => oto.projeIsi<GeriAlmaSonucu>(istek.kimlik, () => ({ durum: 'yazılmadı', hata: 'AKTARILIYOR' }), () => geriAl(o, oto, istek, simdi, tanim, okumaSuresi)))
   return is ?? { durum: 'yazılmadı', hata: 'KAPANIS' }
 }
 

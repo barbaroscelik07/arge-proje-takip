@@ -27,13 +27,14 @@ export function hucreDuzenleyici(o: VeriOrtami, oto: OtomatikKayit, okumaSuresi 
   return async (istek) => {
     const hata = istegiDenetle(istek)
     if (hata !== null) return hicbiriYazilmadi(Array.isArray(istek?.hucreler) ? istek.hucreler : [], hata)
-    const is = yazmaIsi(o, () => {
+    const kilitliyken = (): HucreSonucu => hicbiriYazilmadi(istek.hucreler, 'AKTARILIYOR') // F3-18
+    const is = yazmaIsi(o, () => oto.projeIsi(istek.kimlik, kilitliyken, () => {
       const sira = siralar.get(istek.kimlik) ?? Promise.resolve()
       // Sırada beklerken de "yolda"dır: kart, listedeki son değeri hemen gösterir (F2-61).
       const bu = oto.canli.yoldayken(istek, (yoldakiler) => sira.then(() => degistir(o, oto, istek.kimlik, yoldakiler, okumaSuresi))).catch((): HucreSonucu => hicbiriYazilmadi(istek.hucreler, 'BEKLENMEYEN'))
       siralar.set(istek.kimlik, bu)
       return bu
-    })
+    }))
     return is ?? hicbiriYazilmadi(istek.hucreler, 'KAPANIS')
   }
 }

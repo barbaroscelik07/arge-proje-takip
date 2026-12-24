@@ -15,7 +15,7 @@ export const GUN = new Date(2026, 11, 23, 12)
 export const kart = { son: {} as BilgiDosyalari, degisiklik: vi.fn(() => ({ durum: 'alındı' }) as const) }
 
 export function kopruKur(ilk: BilgiDosyalari = dosyalar({ dokumanlar: { dokumanlar: {} } }), ek: Partial<ArgeKopru> = {}): void {
-  const oto = { canli: new CanliDegerler(), degisiklik: kart.degisiklik, tutulanVeri: () => undefined } as unknown as OtomatikKayit
+  const oto = { canli: new CanliDegerler(), degisiklik: kart.degisiklik, tutulanVeri: () => undefined, projeIsi: (_kimlik: string, _kilitliyken: unknown, is: () => unknown) => is() } as unknown as OtomatikKayit
   kart.degisiklik.mockClear()
   kart.son = ilk
   const son = <S extends { durum: string }>(s: S): S => {

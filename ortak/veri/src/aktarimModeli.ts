@@ -106,9 +106,17 @@ function menseiKartlari(dosyalar: Dosyalar, etkinMadde: string | null): AktarimM
   return [...kartlar, ...bagsizlar]
 }
 
-// api: dosyadaki etkin madde adı.
-export function aktarimHedefi(veriler: Dosyalar, api: string | null): AktarimHedefi {
-  const etkinMadde = etkinMaddeKarti(veriler, api)
+// Üreticisi boş DMF satırı bu adla kart olur. Dosyada üretici yine boşsa programdaki kart da modelde boş üreticilidir;
+// böylece karşılaştırmada eşleşir ve ikinci kez açılmaz (DEN-166).
+export const URETICI_BELIRTILMEMIS = 'Üretici belirtilmemiş'
+function ureticisiBoslar(kartlar: AktarimMenseiKarti[], dosyadaki: readonly AktarimMenseiKarti[]): AktarimMenseiKarti[] {
+  if (!dosyadaki.some((k) => k.uretici === null)) return kartlar
+  return kartlar.map((k) => (ayniAd(k.uretici, URETICI_BELIRTILMEMIS) ? { ...k, uretici: null, lotlar: k.lotlar.map((l) => ({ ...l, uretici: null })) } : k))
+}
+
+// dosyadaki: dosyadan kurulan proje (etkin madde kartı ve boş üretici ona göre bulunur).
+export function aktarimHedefi(veriler: Dosyalar, dosyadaki: Pick<AktarimProjesi, 'etkinMadde' | 'menseiKartlari'>): AktarimHedefi {
+  const etkinMadde = etkinMaddeKarti(veriler, dosyadaki.etkinMadde.api)
   const alan = (bolum: string, ad: string): string | null => metin(bilgiAlaniDegeri(veriler[bolum === 'formulasyon' ? 'formulasyon' : 'genel'], bolum, ad))
   const tablo = (bolum: string, ad: string) =>
     (bilgiBolumleriniOku(veriler).find((b) => b.kimlik === bolum)?.tablolar.find((t) => t.kimlik === ad)?.satirlar ?? []).map((s) => ({ kimlik: s.kimlik, al: (k: string) => metin(s[k]) }))
@@ -139,7 +147,7 @@ export function aktarimHedefi(veriler: Dosyalar, api: string | null): AktarimHed
       incelemeDurumu: s.al('inceleme_durumu'),
       incelemeListede: true
     })),
-    menseiKartlari: menseiKartlari(veriler, etkinMadde),
+    menseiKartlari: ureticisiBoslar(menseiKartlari(veriler, etkinMadde), dosyadaki.menseiKartlari),
     kaynaklar: tablo('grls', 'alternatif_kaynaklar').map((s) => ({ kimlik: s.kimlik, apiUreticisi: s.al('api_ureticisi'), mensei: s.al('mensei'), ilgiliUrun: s.al('ilgili_urun'), kaynak: s.al('kaynak'), durum: s.al('durum_aciklama') })),
     siparisler: tedarik.filter((s) => s.kategori !== REFERANS_URUN).map((s) => siparis(s, s.malzeme ?? '', s.aciklama)),
     etkinMadde: { api: metin(emAlani('api_adi')), formu: metin(emAlani('api_formu')), bcs: metin(emAlani('bcs_sinifi')), hedefPsd: psd(emAlani('hedef_psd')) },

@@ -23,6 +23,9 @@ import { istekHatasi, saklandi, type KayitKancalari } from './veriIsleyicileri'
 //   girmemiş değişiklik, sonra bekleyen değişiklik. Bunlar tek farkta birleştirilmez (MIM-51); yazma adımı başladıktan
 //   sonra biten bir kayıt yeniden sıraya alınmaz (DEN-117).
 // - Kapanış başlayınca yeni değişiklik alınmaz (ekran düzenlemeye kapanır, "Kaydediliyor…"; MIM-53).
+// - F3-18 (MIM-113): Excel'den aktarım var olan projeye yazılırken proje bu bilgisayarda salt okunurdur (saltOkunurken):
+//   kullanıcının değişikliği "AKTARILIYOR" ile geri çevrilir. Böylece aktarımın değişikliği ile kullanıcınınki aynı
+//   anda beklemez, birlestir ile tek kayda dönüşmez.
 export const OTOMATIK_KAYIT_GECIKMESI_MS = 2000
 export const YENIDEN_DENEME_MS = 15_000
 
@@ -55,6 +58,8 @@ export class OtomatikKayit {
   private readonly zamanlayici = new Map<string, ReturnType<typeof setTimeout>>()
   private readonly calisan = new Map<string, Promise<void>>()
   private readonly kalan = new Map<string, DegisiklikIstegi>() // kapanış başladıktan sonra saklanamadan biten kayıt
+  private readonly saltOkunur = new Set<string>() // Excel'den aktarılan projeler (kimlik)
+  private readonly projeIsleri = new Map<string, Set<Promise<unknown>>>() // kimlik → süren, değişiklik verebilecek işler
   private yaziliyor = false // kapanışın yazma adımı başladı
   private yazilacak: Map<string, DegisiklikIstegi[]> | null = null // yazma adımında yazılacaklar
 
@@ -65,11 +70,12 @@ export class OtomatikKayit {
   }
 
   // surenIsten (F2-29): kapanıştan önce başlamış, kapanışın beklediği bir işten gelen değişiklik. Kapanışın yazma adımına
-  // kadar alınır; o adımda yazılır.
+  // kadar alınır; o adımda yazılır. Salt okunur projede de alınır: ya aktarımın kendisidir ya da aktarımın beklediği iştir.
   degisiklik(istek: DegisiklikIstegi, surenIsten = false): DegisiklikSonucu {
     const hata = istekHatasi(istek) ?? (typeof istek === 'object' && istek !== null && 'onceki' in istek ? null : 'ONCEKI_YOK')
     if (hata !== null) return { durum: 'geçersiz istek', hata }
     if (surenIsten ? this.yaziliyor : this.kapaniyor) return { durum: 'geçersiz istek', hata: 'KAPANIS' } // kapanış başladı: yeni değişiklik alınmaz (MIM-53)
+    if (!surenIsten && this.saltOkunur.has(istek.kimlik)) return { durum: 'geçersiz istek', hata: 'AKTARILIYOR' }
     const k = anahtar(istek)
     const yeni: DegisiklikIstegi = { kimlik: istek.kimlik, bolum: istek.bolum, dayanak: istek.dayanak, onceki: istek.onceki, veri: istek.veri, ...(istek.dalda ? { dalda: true } : {}), ...(istek.bagli === undefined ? {} : { bagli: istek.bagli }), ...(istek.tarih === undefined ? {} : { tarih: istek.tarih }) }
     const onceki = this.bekleyen.get(k)
@@ -102,6 +108,50 @@ export class OtomatikKayit {
     clearTimeout(this.zamanlayici.get(k))
     this.zamanlayici.delete(k)
     await this.calistir(k)
+  }
+
+  // F3-18: Projeyi okuyup sonra değişiklik veren iş (tabloda düzenleme, geri alma, çakışma yanıtı). Proje salt okunursa iş
+  // başlamaz, kilitliyken döner; başladıysa aktarım onu bekler.
+  projeIsi<T>(kimlik: string, kilitliyken: () => T, is: () => Promise<T>): Promise<T> {
+    if (this.saltOkunur.has(kimlik)) return Promise.resolve(kilitliyken())
+    const isler = this.projeIsleri.get(kimlik) ?? new Set()
+    this.projeIsleri.set(kimlik, isler)
+    const p = is()
+    const bitti = (): void => {
+      isler.delete(p)
+      if (isler.size === 0 && this.projeIsleri.get(kimlik) === isler) this.projeIsleri.delete(kimlik)
+    }
+    isler.add(p)
+    p.then(bitti, bitti)
+    return p
+  }
+
+  // F3-18: is (aktarım) sürerken proje bu bilgisayarda salt okunurdur; is bitince ya da hata verince açılır. Önce başlamış
+  // işler biter, sonra bekleyen değişiklikler kaydedilir. kaydedildi: hepsi saklandı mı (değilse tutulmaya devam eder).
+  // Proje zaten aktarılıyorsa null.
+  saltOkunurken<T>(kimlik: string, is: (kaydedildi: boolean) => Promise<T>): Promise<T> | null {
+    if (this.saltOkunur.has(kimlik)) return null
+    this.saltOkunur.add(kimlik)
+    return (async () => {
+      try {
+        await Promise.allSettled([...(this.projeIsleri.get(kimlik) ?? [])])
+        const bolumler = new Set([...this.bekleyen.values(), ...[...this.suren.values()].map((s) => s.istek)].filter((i) => i.kimlik === kimlik).map((i) => i.bolum))
+        await Promise.all([...bolumler].map((b) => this.hemenKaydet(kimlik, b)))
+        return await is([...bolumler].every((b) => this.tutulan(kimlik, b) === undefined))
+      } finally {
+        this.saltOkunur.delete(kimlik)
+      }
+    })()
+  }
+
+  // F3-18: Saklanamamış değişikliği geri alır (yalnızca aktarımın kendi değişikliği; proje salt okunurken). Kapanış
+  // başladıysa geri alınmaz: kapanış onu yazar.
+  geriCek(kimlik: string, bolum: string): void {
+    if (this.kapaniyor) return
+    const k = anahtar({ kimlik, bolum })
+    clearTimeout(this.zamanlayici.get(k))
+    this.zamanlayici.delete(k)
+    this.bekleyen.delete(k)
   }
 
   // Kapanışın 1. adımı (dur): zamanlayıcılar durur; yeni kayıt başlamaz (kapanış işareti merkezde konur).

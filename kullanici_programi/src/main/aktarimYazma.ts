@@ -17,7 +17,9 @@ type AktarimProjesi = AktarimHedefi['mevcut']
 export interface AktarimDenemesi {
   olusturma: ProjeOlusturmaDenemesi
   ozetYazildi?: true
-  verilen?: { bolumler: string[]; cakisma: boolean } // var olan projede otomatik kayda verilmiş bölümler
+  // Var olan projeye ekleme. Yeniden denemede aynı veriler kullanılır: eklenen satırların kimlikleri ve bölümler
+  // arasındaki bağlar aynı kalır, bütün kayıtlar aynı tarihi taşır.
+  ekleme?: { tarih: string; veriler: Record<string, unknown>; kalan: Set<string>; bolumler: string[]; cakisma: boolean }
 }
 export const yeniDeneme = (): AktarimDenemesi => ({ olusturma: {} })
 
@@ -42,12 +44,12 @@ export interface AktarimTabani {
   hedef: AktarimHedefi
 }
 
-// api: dosyadaki etkin madde adı. Bir bölümü bile okunamayan projeye aktarım yapılmaz: dolu alan boş sanılabilir.
-export async function aktarimTabani(o: VeriOrtami, oto: OtomatikKayit, kimlik: string, api: string | null): Promise<AktarimTabani | { hata: string }> {
+// dosyadaki: dosyadan kurulan proje (önizlemeye verilen). Bir bölümü bile okunamayan projeye aktarım yapılmaz: dolu alan boş sanılabilir.
+export async function aktarimTabani(o: VeriOrtami, oto: OtomatikKayit, kimlik: string, dosyadaki: Pick<AktarimProjesi, 'etkinMadde' | 'menseiKartlari'>): Promise<AktarimTabani | { hata: string }> {
   const p = await projeVerileri(o, kimlik, oto)
   if ('hata' in p) return p
   if (p.okunamayanVar || KART_DOSYALARI.some((d) => p.bolumler[d] === undefined)) return { hata: 'OKUNAMADI' }
-  return { kimlik, bolumler: p.bolumler, hedef: aktarimHedefi(p.veriler, api) }
+  return { kimlik, bolumler: p.bolumler, hedef: aktarimHedefi(p.veriler, dosyadaki) }
 }
 
 export type AktarimEklemeSonucu =
@@ -55,51 +57,61 @@ export type AktarimEklemeSonucu =
   | { durum: 'yazılmadı'; hata: string }
 
 // proje: önizlemenin son hali (onizlemeHazirla(…, taban.hedef.mevcut).proje).
-// - Projeyi önizlemeden sonra başkası (ya da kullanıcının kendisi) değiştirdiyse farklı alanlar birleşir. Aynı alan
-//   farklı değiştiyse hiçbir değer ezilmez: aktarım, önizlemenin dayandığı kayıttan dal olarak yazılır ve çakışma sorusu
-//   çıkar (genel birleştirme kuralı).
-// - "yazılmadı" dönerse yeniden denenebilir. Otomatik kayda verilmiş ama saklanamamış bölüm (ör. o sırada bakım açıldı)
-//   programda tutulur ve kendiliğinden de denenir; yeniden denemede ikinci kez verilmez.
+// - Aktarım sürerken proje bu bilgisayarda salt okunurdur (MIM-113; otomatikKayit.ts → saltOkunurken): kullanıcının
+//   bekleyen değişiklikleri önce ayrı kayıt olarak yazılır, sonra proje yeniden okunur ve aktarım yazılır.
+// - Projeyi önizlemeden sonra başkası ya da kullanıcının kendisi değiştirdiyse farklı alanlar birleşir. Aynı alan farklı
+//   değiştiyse hiçbir değer ezilmez: aktarım, önizlemenin dayandığı kayıttan dal olarak yazılır ve çakışma sorusu çıkar
+//   (genel birleştirme kuralı). Yazma sırasında başka bilgisayarın yazdığı da aynı kurala uyar.
+// - "yazılmadı" dönerse yeniden denenebilir: yazılmış bölümler ikinci kez yazılmaz. Saklanamayan bölüm (ör. o sırada
+//   bakım açıldı) otomatik kayıtta bırakılmaz; kullanıcının sonraki değişikliğiyle birleşmesin.
 export async function aktarimiEkle(o: VeriOrtami, oto: OtomatikKayit, taban: AktarimTabani, proje: AktarimProjesi, deneme: AktarimDenemesi): Promise<AktarimEklemeSonucu> {
   const { kimlik } = taban
+  const yazilmadi = (hata: string): AktarimEklemeSonucu => ({ durum: 'yazılmadı', hata })
   const is = yazmaIsi(o, async (): Promise<AktarimEklemeSonucu> => {
-    if (deneme.verilen === undefined) {
-      if ((await bakimDurumu(o.agYolu)).durum === 'açık') return { durum: 'yazılmadı', hata: 'BAKIM' }
-      const istekler = await istekleriHazirla(o, oto, taban, proje)
-      if ('hata' in istekler) return { durum: 'yazılmadı', hata: istekler.hata }
-      // Arada beklemeden hepsi birden verilir: kapanış ya hepsini ya hiçbirini görür.
-      for (const i of istekler) {
-        const r = oto.degisiklik(i, true)
-        if (r.durum !== 'alındı') return { durum: 'yazılmadı', hata: r.hata }
-      }
-      deneme.verilen = { bolumler: istekler.map((i) => i.bolum), cakisma: istekler.some((i) => i.dalda) }
-    }
-    const { bolumler, cakisma } = deneme.verilen
-    for (const b of bolumler) if (oto.tutulanVeri(kimlik, b) !== undefined) await oto.hemenKaydet(kimlik, b)
-    return bolumler.some((b) => oto.tutulanVeri(kimlik, b) !== undefined) ? { durum: 'yazılmadı', hata: 'SAKLANAMADI' } : { durum: 'aktarıldı', bolumler, cakisma }
+    const e = deneme.ekleme
+    if (e !== undefined && e.kalan.size === 0) return { durum: 'aktarıldı', bolumler: e.bolumler, cakisma: e.cakisma }
+    if ((await bakimDurumu(o.agYolu)).durum === 'açık') return yazilmadi('BAKIM')
+    const s = oto.saltOkunurken(kimlik, (kaydedildi) => (kaydedildi ? yaz(o, oto, taban, proje, deneme) : Promise.resolve(yazilmadi('SAKLANAMADI'))))
+    return s ?? yazilmadi('AKTARILIYOR')
   })
-  return is ?? { durum: 'yazılmadı', hata: 'KAPANIS' }
+  return is ?? yazilmadi('KAPANIS')
 }
 
-async function istekleriHazirla(o: VeriOrtami, oto: OtomatikKayit, taban: AktarimTabani, proje: AktarimProjesi): Promise<DegisiklikIstegi[] | { hata: string }> {
+async function yaz(o: VeriOrtami, oto: OtomatikKayit, taban: AktarimTabani, proje: AktarimProjesi, deneme: AktarimDenemesi): Promise<AktarimEklemeSonucu> {
   const { kimlik } = taban
-  const simdi = o.simdi?.() ?? new Date()
-  const yeni = aktarimiUygula(taban.hedef, proje, simdi)
-  // Kullanıcının bekleyen değişikliği aktarımla tek kayıtta birleşmesin: önce o kaydedilir.
-  for (const b of Object.keys(yeni)) {
-    if (oto.tutulanVeri(kimlik, b) !== undefined) await oto.hemenKaydet(kimlik, b)
-    if (oto.tutulanVeri(kimlik, b) !== undefined) return { hata: 'SAKLANAMADI' }
-  }
   const guncel = await projeVerileri(o, kimlik, oto)
-  if ('hata' in guncel) return guncel
-  if (Object.keys(yeni).some((b) => guncel.bolumler[b] === undefined)) return { hata: 'OKUNAMADI' }
-  const istekler: DegisiklikIstegi[] = []
-  for (const [bolum, veri] of Object.entries(yeni)) {
-    const [t, g] = [taban.bolumler[bolum], guncel.bolumler[bolum]]
-    const { birlesik, cakismalar } = ucYonluBirlestir(t.veri, g.veri, veri)
-    const ortak = { kimlik, bolum, tarih: simdi.toISOString(), bagli: bagliVeriler(bolum, { ...guncel.veriler, ...yeni }) }
-    if (cakismalar.length > 0) istekler.push({ ...ortak, dayanak: t.dayanak, dalda: true, onceki: t.veri, veri })
-    else if (!isDeepStrictEqual(birlesik, g.veri)) istekler.push({ ...ortak, dayanak: g.dayanak, onceki: oto.canli.yoldakilersiz(kimlik, bolum, g.veri), veri: birlesik })
+  if ('hata' in guncel) return { durum: 'yazılmadı', hata: guncel.hata }
+  if (deneme.ekleme === undefined) {
+    const tarih = o.simdi?.() ?? new Date()
+    const veriler = aktarimiUygula(taban.hedef, proje, tarih)
+    deneme.ekleme = { tarih: tarih.toISOString(), veriler, kalan: new Set(Object.keys(veriler)), bolumler: [], cakisma: false }
   }
-  return istekler
+  const e = deneme.ekleme
+  if ([...e.kalan].some((b) => guncel.bolumler[b] === undefined)) return { durum: 'yazılmadı', hata: 'OKUNAMADI' }
+  const istekler: DegisiklikIstegi[] = []
+  for (const bolum of [...e.kalan]) {
+    const [t, g, veri] = [taban.bolumler[bolum], guncel.bolumler[bolum], e.veriler[bolum]]
+    const { birlesik, cakismalar } = ucYonluBirlestir(t.veri, g.veri, veri)
+    const ortak = { kimlik, bolum, tarih: e.tarih, bagli: bagliVeriler(bolum, { ...guncel.veriler, ...e.veriler }) }
+    if (cakismalar.length > 0) istekler.push({ ...ortak, dayanak: t.dayanak, dalda: true, onceki: t.veri, veri })
+    else if (!isDeepStrictEqual(birlesik, g.veri)) istekler.push({ ...ortak, dayanak: g.dayanak, onceki: g.veri, veri: birlesik })
+    else e.kalan.delete(bolum) // projede zaten var
+  }
+  // Arada beklemeden hepsi birden verilir: kapanış ya hepsini ya hiçbirini görür.
+  let hata: string | null = null
+  for (const i of istekler) {
+    const r = oto.degisiklik(i, true)
+    if (r.durum !== 'alındı') hata = r.hata
+  }
+  for (const { bolum, dalda } of istekler) {
+    if (hata === null) await oto.hemenKaydet(kimlik, bolum)
+    if (hata !== null || oto.tutulanVeri(kimlik, bolum) !== undefined) {
+      oto.geriCek(kimlik, bolum)
+      continue
+    }
+    e.kalan.delete(bolum)
+    e.bolumler.push(bolum)
+    if (dalda) e.cakisma = true
+  }
+  return e.kalan.size > 0 ? { durum: 'yazılmadı', hata: hata ?? 'SAKLANAMADI' } : { durum: 'aktarıldı', bolumler: e.bolumler, cakisma: e.cakisma }
 }

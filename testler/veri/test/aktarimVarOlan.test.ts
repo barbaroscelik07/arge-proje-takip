@@ -28,7 +28,7 @@ const gorunum = (v: Veriler) => kartGorunumu(v, null, '2026-12-24')
 
 function ekle(veriler: Veriler, dosyadaki: AktarimProjesi, cevaplar: Cevaplar = {}) {
   const once = structuredClone(veriler)
-  const hedef = aktarimHedefi(veriler, dosyadaki.etkinMadde.api)
+  const hedef = aktarimHedefi(veriler, dosyadaki)
   const onizleme = onizlemeHazirla(dosyadaki, cevaplar, hedef.mevcut)
   const degisen = aktarimiUygula(hedef, onizleme.proje, SIMDI)
   expect(veriler).toEqual(once) // girdi değişmez

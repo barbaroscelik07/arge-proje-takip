@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { AktarimDmfCep, AktarimLot, AktarimMenseiKarti, AktarimMiktar, AktarimProjesi, AktarimSiparis } from '../../raporlar/src/aktarim/model'
-import { aktarimHedefi, ayniAd, BAGSIZ, kartinDmfSatiri, REFERANS_URUN, SORUMLU_ALANLARI, sorumluYazisi, type AktarimHedefi } from './aktarimModeli'
+import { aktarimHedefi, ayniAd, BAGSIZ, kartinDmfSatiri, REFERANS_URUN, SORUMLU_ALANLARI, sorumluYazisi, URETICI_BELIRTILMEMIS, type AktarimHedefi } from './aktarimModeli'
 import { bagSatirlari, type BelgeDurumu } from './baglar'
 import { bilgiBolumleriniOku, BILGI_DOSYALARI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi, type ProjeBilgiBolumu, type ProjeBilgiTablosu } from './bilgiBolumleri'
 import { yeniKimlik } from './bilgiDuzenleme'
@@ -168,7 +168,7 @@ class Aktarim {
   // Her üretici için menşei kartı ve ona bağlı DMF / CEP kaydı.
   private menseiKarti(k: AktarimMenseiKarti): void {
     const m = this.mevcut.menseiKartlari.find((x) => k.kimlik !== undefined && x.kimlik === k.kimlik)
-    const uretici = k.uretici ?? 'Üretici belirtilmemiş'
+    const uretici = k.uretici ?? URETICI_BELIRTILMEMIS
     const belgeler = (x: AktarimMenseiKarti | undefined): Nesne => ({ dmf: x?.dmf, cep: x?.cep, gelis_tarihi: x?.gelisTarihi })
     const belge = degisenAlanlar(belgeler(m), belgeler(k))
     const lotlar = k.lotlar.map((l) => ({ l, m: m?.lotlar.find((x) => l.kimlik !== undefined && x.kimlik === l.kimlik) })).filter(({ l, m }) => m === undefined || !isDeepStrictEqual(l, m))
@@ -337,7 +337,7 @@ export function aktarimiUygula(hedef: AktarimHedefi, proje: AktarimProjesi, simd
 export function aktarilanProjeVerileri(proje: AktarimProjesi, sablon: Sablon, simdi: Date): Partial<Record<ProjeBolumu, unknown>> {
   const bosProje = { ...yeniProjeBilgiVerileri(sablon.bilgiler), gorevler: projeGorevleri(sablon), etkin_madde: {}, tedarik: {} }
   const gorevler = proje.gorevler.map((g) => (g.no !== null && Object.hasOwn(bosProje.gorevler.gorevler, String(g.no)) ? { ...g, kimlik: String(g.no) } : g))
-  return aktarimiUygula(aktarimHedefi(bosProje, null), { ...proje, gorevler }, simdi)
+  return aktarimiUygula(aktarimHedefi(bosProje, { etkinMadde: { ...proje.etkinMadde, api: null }, menseiKartlari: [] }), { ...proje, gorevler }, simdi)
 }
 
 // F3-17: Aktarılan projeyi ortak klasörde oluşturur (yeniProje.ts kuralları). deneme: aynı aktarımın bütün denemelerinde
