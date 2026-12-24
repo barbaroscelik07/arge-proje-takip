@@ -449,6 +449,12 @@ Görünüm: tasarım sayfasındaki "Excel'den aktar · 1 Dosyalar / 2 Önizleme 
    - **Durdur:** Yazılan proje bitene kadar düğme kapalıdır, "Durduruluyor…" yazar. Kalanlar "Aktarılmadı" olur; bitişte "2 proje aktarıldı, 3 proje aktarılmadı", "Projelere dön" ve "Kalanları aktar".
    - **Yeniden dene:** Aktarım sürerken basılırsa proje "Bekliyor" olur ve sıranın sonuna geçer. Bitişte birden çok aktarılamayan varsa "Aktarılamayanları yeniden dene"; durdurulan da varsa yalnızca "Kalanları aktar" (ikisini kapsar); hepsi aktarıldıysa yalnızca "Projelere dön".
 
+6. **Ayrıntılar (24.12.2026 22:36, KP-137):**
+   - **Hangi projeye eklenecek:** "Var olan projeye ekle" seçilince satırda, işlemin altında aranabilir proje listesi açılır ("Rupatadin 10 mg Tablet · P-0012"). Adı aynı tek proje varsa seçili gelir; ad farklıysa ya da aynı adla birden çok proje varsa "Proje seçin" yazar, kullanıcı seçer. Arşivdeki ve çöpteki projeler listede yoktur. Seçilmeden önizlemeye geçilmez. Bir proje iki satırda seçilemez: "Bu proje başka satırda seçili." Programda proje yoksa seçenek çıkmaz. Var olan projenin adı dosyadaki adla değişmez.
+   - **Açılamayan dosya** (bozuk, parolalı, eski .xls): "Tanınmayan dosya" kutusunda "Dosya açılamadı, aktarılmaz. Parolası varsa kaldırın, eski biçimdeyse Excel'de .xlsx olarak kaydedin."
+   - **Çıkış:** "Geri" ile Dosyalar'a dönülünce yanıtlar durur; dosyası, adı, işlemi ya da projesi değişen satırınkiler silinir. Bir soru yanıtlandıysa ya da kategori seçildiyse ekrandan çıkarken sorulur: "Aktarımdan çıkılsın mı? Verdiğiniz yanıtlar silinir. Projelere hiçbir şey yazılmadı." (Vazgeç, Çık). Öteki durumlarda sorulmaz.
+   - **Var olan proje okunamadı:** Sol listede kalır, "Okunamadı" yazar. Sağda "Programdaki proje okunamadı; aktarılmayacak." ve "Yeniden dene". "N projeyi aktar" onu saymaz.
+
 #### Excel alanlarının yeri (24.12.2026, RAP-3)
 
 - **Boş sayılanlar:** 0 ya da 00:00 gösteren tarih hücreleri, köşeli parantezli yer tutucular ve hatalı (#REF!) formüller.
