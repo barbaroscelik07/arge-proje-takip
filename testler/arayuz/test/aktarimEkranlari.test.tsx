@@ -6,6 +6,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   AcilirBolum,
+  AktarimBitti,
+  AktarimIlerlemesi,
+  AktarimListesi,
   AktarilacakProjeler,
   EslestirmeTablosu,
   OnizlemeTablosu,
@@ -13,6 +16,8 @@ import {
   TaninmayanDosyalar,
   UyariListesi,
   YeriOlmayanBilgiler,
+  type AktarimBittiOzellikleri,
+  type AktarimSatiri,
   type AktarimSorusu,
   type EslestirmeSatiri,
   type SoruYaniti
@@ -244,5 +249,70 @@ describe('uyarı listesi, yeri olmayan bilgiler, açılır bölüm ve önizleme 
     cleanup()
     render(tablo(3))
     expect(screen.queryByRole('button')).toBeNull()
+  })
+})
+
+describe('Aktarım ekranı (F3-16)', () => {
+  it('ilerleme: sayılar ve çubuk; "Durdur" bir kez basılınca "Durduruluyor…" olup kapanıyor', async () => {
+    const onDurdur = vi.fn()
+    const kart = (durduruluyor: boolean) => <AktarimIlerlemesi islenen={3} toplam={5} aktarilan={2} aktarilamayan={1} yuzde={60} {...{ durduruluyor, onDurdur }} />
+    const { rerender } = render(kart(false))
+    expect(screen.getByRole('status').textContent).toBe('3 / 5 proje işlendi · 2 aktarıldı, 1 aktarılamadı')
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('60')
+    await userEvent.click(dugme('Durdur'))
+    rerender(kart(true))
+    expect((dugme('Durduruluyor…') as HTMLButtonElement).disabled).toBe(true)
+    await userEvent.click(dugme('Durduruluyor…'))
+    expect(onDurdur).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    [[5, 0, 0], '5 proje aktarıldı', null],
+    [[4, 1, 0], '4 proje aktarıldı, 1 proje aktarılamadı', 'Aktarılamayanı yeniden dene'],
+    [[3, 2, 0], '3 proje aktarıldı, 2 proje aktarılamadı', 'Aktarılamayanları yeniden dene'],
+    [[2, 0, 3], '2 proje aktarıldı, 3 proje aktarılmadı', 'Kalanları aktar'],
+    [[1, 1, 3], '1 proje aktarıldı, 1 proje aktarılamadı, 3 proje aktarılmadı', 'Kalanları aktar']
+  ])('bitiş %j: %s', async ([aktarilan, aktarilamayan, aktarilmayan], baslik, ikinci) => {
+    const o = { onProjeler: vi.fn(), onAktarilamayanlar: vi.fn(), onKalanlar: vi.fn() } satisfies Partial<AktarimBittiOzellikleri>
+    render(<AktarimBitti {...{ aktarilan, aktarilamayan, aktarilmayan }} {...o} />)
+    expect(screen.getByRole('status').textContent).toBe(baslik)
+    expect(screen.getAllByRole('button').map((d) => d.textContent)).toEqual(ikinci ? ['Projelere dön', ikinci] : ['Projelere dön'])
+    for (const d of screen.getAllByRole('button')) await userEvent.click(d)
+    expect([o.onProjeler, o.onAktarilamayanlar, o.onKalanlar].map((f) => f.mock.calls.length)).toEqual([1, ikinci && aktarilmayan === 0 ? 1 : 0, aktarilmayan > 0 ? 1 : 0])
+  })
+
+  const SATIRLAR: AktarimSatiri[] = [
+    { kimlik: 'a', ad: 'Ürün A', durum: 'aktarildi', ayrinti: '42 görev' },
+    { kimlik: 'b', ad: 'Ürün B', durum: 'aktarilamadi', ayrinti: 'Ortak klasöre yazılamadı.' },
+    { kimlik: 'c', ad: 'Ürün C', durum: 'aktariliyor', ayrinti: '' },
+    { kimlik: 'd', ad: 'Ürün D', durum: 'bekliyor', ayrinti: '' },
+    { kimlik: 'e', ad: 'Ürün E', durum: 'aktarilmadi', ayrinti: '' }
+  ]
+
+  it('liste: beş durum, ayrıntı ve yalnızca gereken düğmeler', async () => {
+    const [onAc, onYenidenDene] = [vi.fn(), vi.fn()]
+    render(<AktarimListesi satirlar={SATIRLAR} {...{ onAc, onYenidenDene }} />)
+    expect(screen.getAllByRole('row').slice(1).map((r) => [...r.children].map((h) => h.textContent))).toEqual([
+      ['Ürün A', 'Aktarıldı', '42 görev', 'Projeyi aç'],
+      ['Ürün B', 'Aktarılamadı', 'Ortak klasöre yazılamadı.', 'Yeniden dene'],
+      ['Ürün C', 'Aktarılıyor…', '—', ''],
+      ['Ürün D', 'Bekliyor', '—', ''],
+      ['Ürün E', 'Aktarılmadı', '—', '']
+    ])
+    await userEvent.click(dugme('Projeyi aç'))
+    await userEvent.click(dugme('Yeniden dene'))
+    expect([onAc.mock.calls, onYenidenDene.mock.calls]).toEqual([[['a']], [['b']]])
+  })
+
+  it('sarı ve kırmızı yok (G2)', () => {
+    const siniflar = renkSiniflari(
+      renderToStaticMarkup(
+        <>
+          <AktarimIlerlemesi islenen={3} toplam={5} aktarilan={2} aktarilamayan={1} yuzde={60} durduruluyor={false} onDurdur={() => {}} />
+          <AktarimListesi satirlar={SATIRLAR} onAc={() => {}} onYenidenDene={() => {}} />
+        </>
+      )
+    )
+    expect([siniflar.has('sarı'), siniflar.has('kırmızı')]).toEqual([false, false])
   })
 })
