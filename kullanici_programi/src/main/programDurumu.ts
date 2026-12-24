@@ -75,10 +75,11 @@ export class ProgramDurumuIzleyici {
 
   // Ağa ulaşılabilirlik, bakım durumu, bellekteki kayıtların bekleyen\ klasörüne yazılması ve gönderim. Her sonuç
   // bulunduğu anda yazılır; başlangıçtaki durum sonunda geri yazılmaz.
-  // F2-24 (MIM-55): Denetim kapanış işaretinden geçer: kapanış başladıysa başlamaz; süren denetim kapanışta beklenir.
+  // F2-24 (MIM-55): Denetim kapanış işaretinden geçer: kapanış başladıysa başlamaz. F2-63: Süren denetimin yalnızca bekleyen
+  // kayıtları gönderen kısmı kapanışta beklenir; gönderilecek kayıt yoksa kapanış denetimi beklemez.
   async denetle(): Promise<void> {
     if (this.o === null) return
-    await yazmaIsi(this.o, () => this.denetimiYap())
+    await yazmaIsi(this.o, () => this.denetimiYap(), true)
   }
 
   private async denetimiYap(): Promise<void> {
@@ -92,6 +93,14 @@ export class ProgramDurumuIzleyici {
     if (bellekHatasi !== null) this.bellekHatasi = bellekHatasi
     this.yerelDiskDurumunuGuncelle()
     if (ulasilamiyor) return this.bekleyenProjeleriGuncelle()
+    const bekleyenVar = bellektekiBekleyenler(bekleyen).length > 0 || (await bekleyenleriListele(bekleyen).then((l) => l.bekleyenler.length > 0, () => true))
+    await yazmaIsi(this.o, () => this.gonder(bekleyen), !bekleyenVar)
+    this.yerelDiskDurumunuGuncelle()
+    await this.bekleyenProjeleriGuncelle()
+  }
+
+  private async gonder(bekleyen: string): Promise<void> {
+    if (this.o === null) return
     try {
       const g = await (this.ayar.gonder ?? bekleyenleriGonder)(this.o.agYolu, bekleyen, { bakimKoku: this.o.agYolu, yerelYazici: this.ayar.yerelYazici })
       this.gonderimHatasi = null
@@ -108,8 +117,6 @@ export class ProgramDurumuIzleyici {
     } catch (e) {
       this.gonderimHatasi = (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
     }
-    this.yerelDiskDurumunuGuncelle()
-    await this.bekleyenProjeleriGuncelle()
   }
 
   // F2-26: Özetler ağdan yenilendi (kenar menüdeki "N sn önce yenilendi").

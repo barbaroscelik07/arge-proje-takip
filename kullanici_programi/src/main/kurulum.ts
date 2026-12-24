@@ -12,6 +12,9 @@ import { baglantisizIsleyiciler, izlenenKayit, kanallariKaydet, kapanisiBaslat, 
 // bağımsızdır, hemen döner. Ağ yoluna gereken işlevler bağlantı hazır olunca çalışır (o zamana kadar bekler).
 
 // Bağlantı hazır olunca çalışan işlevler.
+// F2-63: Bunlardan biri bağlantıyı beklerken program kapatılırsa kaydedilecek bir şey vardır; kapanış bağlantıyı bekler.
+const YAZANLAR: KopruIslevi[] = ['yeniProje', 'bilgiDegistir', 'kartiGeriAl', 'degisiklik', 'hucreleriDegistir', 'cakismaYanitla', 'dokumanHazirla']
+const yazmaBekliyorMu = new WeakMap<Promise<Kurulum>, () => boolean>()
 const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla']
 
 export interface Kurulum {
@@ -29,7 +32,8 @@ export interface Kurulum {
 // (3) bir kez yaz: bekleme süresi dolduysa süren yazmaların saklanmamış kısımları, sonra otomatik kaydın kalan
 //     değişiklikleri sırayla bekleyen\ klasörüne, sonra bellekteki kayıtlar klasöre yazılır. Bu adım yalnızca yerel diske
 //     yazar; yerel disk takılırsa diye o da en fazla yazmaSuresi (15 sn) beklenir.
-// Bağlantı ayarı hiç hazırlanamadıysa en fazla sure beklenir, kapanış takılmaz.
+// Bağlantı ayarı hiç hazırlanamadıysa en fazla sure beklenir, kapanış takılmaz. F2-63: Kaydedilecek bir şey yoksa
+// beklenmez: bağlantı hazırlanırken yazma isteği gelmediyse ve arkadaki okumalar sürüyorsa (yazmaIsi, arkada) hemen kapanır.
 export const KAPANIS_SURESI_MS = 15_000
 const enFazla = async <T>(is: Promise<T>, sure: number, yedek: T): Promise<T> => {
   let z: ReturnType<typeof setTimeout> | undefined
@@ -38,7 +42,7 @@ const enFazla = async <T>(is: Promise<T>, sure: number, yedek: T): Promise<T> =>
   return r
 }
 export async function kapanistaKaydet(kurulum: Promise<Kurulum>, yerelKok: string, sure = KAPANIS_SURESI_MS, yazmaSuresi = KAPANIS_SURESI_MS): Promise<void> {
-  const k = await enFazla<Kurulum | null>(kurulum, sure, null)
+  const k = await enFazla<Kurulum | null>(kurulum, yazmaBekliyorMu.get(kurulum)?.() === false ? 0 : sure, null)
   if (k === null) return
   const { otomatik, izleyici, ortam } = k
   // (1) Dur
@@ -107,12 +111,20 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
   })
   let canliOzetler: Isleyici | undefined
   void hazir.then((h) => (canliOzetler = h.okuyucu === null ? undefined : h.isleyiciler.ozetler))
-  const bekleyen = (ad: KopruIslevi): Isleyici => async (...a) => (await hazir).isleyiciler[ad]!(...a)
+  let bekleyenYazma = 0
+  const bekleyen = (ad: KopruIslevi): Isleyici => async (...a) => {
+    if (YAZANLAR.includes(ad)) bekleyenYazma++
+    const h = await hazir
+    if (YAZANLAR.includes(ad)) bekleyenYazma--
+    return h.isleyiciler[ad]!(...a)
+  }
   kanallariKaydet(ipc, {
     baglantiDurumu: async () => (await baglanti).durum,
     ozetler: () => (canliOzetler ?? (() => yerelOzetListesi(yerelKok)))(), // bağlantı hazır olunca programda değişen değerlerle (F2-61)
     ...Object.fromEntries(BAGLANTIYI_BEKLEYENLER.map((ad) => [ad, bekleyen(ad)]))
   })
   const temizlik = acilisTemizligi(yerelKok)
-  return Promise.all([hazir, temizlik]).then(([{ okuyucu, izleyici, otomatik, ortam }]) => ({ okuyucu, izleyici, otomatik, ortam }))
+  const kurulum = Promise.all([hazir, temizlik]).then(([{ okuyucu, izleyici, otomatik, ortam }]) => ({ okuyucu, izleyici, otomatik, ortam }))
+  yazmaBekliyorMu.set(kurulum, () => bekleyenYazma > 0)
+  return kurulum
 }

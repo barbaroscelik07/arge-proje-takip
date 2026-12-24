@@ -287,19 +287,19 @@ describe('özetin Milestone tanımı programda (F2-16f)', () => {
     expect(durumDegisti).toHaveBeenCalled()
   })
 
-  it('(1)(2) Kapanış: süren denetim bekleniyor (özet tam yazılıyor); kapanış başladıktan sonra yeni özet yazılmıyor; yeniden açılışta tamamlanıyor', async () => {
+  it('(1)(2) Kapanış: okuması süren denetim beklenmiyor ve özet yazmıyor (F2-63; yazılmakta olan özet: kapanisBeklemesi.test.ts); yeniden açılışta tamamlanıyor', async () => {
     await tanimDegisti()
+    const once = ozetDosyalari()
     const okuyucu = new OzetOkuyucu(ortam)
     const suren = okuyucu.projeyiDenetle('P-0001')
     await kapanistaKaydet(Promise.resolve({ okuyucu, izleyici: new ProgramDurumuIzleyici(ortam, 'hazır'), otomatik: null, ortam }), ortam.yerelKok)
-    expect(await pm()).toBe(1) // kapanış bitmeden yazıldı
     await suren
-    const once = ozetDosyalari()
     await okuyucu.acilisDenetimi()
     expect(ozetDosyalari()).toEqual(once)
     sonKayitlariUnut() // program yeniden açıldı
     await new OzetOkuyucu(ortam).acilisDenetimi()
-    expect(ozetDosyalari().length).toBe(once.length + 1) // P-0002
+    expect(await pm()).toBe(1)
+    expect(ozetDosyalari().length).toBe(once.length + 2) // P-0001 ve P-0002
   })
 
   it('(4) Özet ağa yazılamıyor: hata yok, eski özet duruyor; düzelince sonraki denetimde yenileniyor', async () => {

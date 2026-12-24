@@ -12,7 +12,8 @@ import { ozetAyarlari, yazmaIsi, yeniYazilanlar, yerelKopyaKlasoru, type VeriOrt
 // 3. Güncellik denetimi (F1-19a): program açılınca bir kez, arkada ve projeler tek tek sırayla; ayrıca kullanıcının
 //    açtığı proje için hemen. Liste bu denetimi beklemez; düzeltilen özet geldiğinde "değişti" bildirilir.
 // F2-16f: Bakım açıkken özet yazılmadığı için, program açıkken bakım bitince denetim bir kez daha yapılır. Denetim özet
-// yazabildiği için kapanış işaretinden geçer (yazmaIsi): kapanış başladıktan sonra yeni özet yazılmaz.
+// yazabildiği için kapanış işaretinden geçer (yazmaIsi): kapanış başladıktan sonra yeni özet yazılmaz; yazılmakta
+// olan özet beklenir, yalnızca okuyan denetim beklenmez (F2-63).
 
 export const OZET_YENILEME_ARALIGI_MS = 15_000
 
@@ -110,7 +111,7 @@ export class OzetOkuyucu {
   async projeyiDenetle(kimlik: string): Promise<void> {
     if (projeNumarasi(kimlik) === null) return
     try {
-      if ((await yazmaIsi(this.o, () => this.guncelOku(kimlik)))?.yenidenUretildi) await this.yenile()
+      if ((await yazmaIsi(this.o, () => this.guncelOku(kimlik), true))?.yenidenUretildi) await this.yenile()
     } catch {
       // denetlenemedi: özet olduğu gibi kalır, sonraki açılışta yeniden denenir
     }

@@ -91,6 +91,7 @@ export interface OzetAyarlari extends KayitYazmaAyarlari {
   projeyiOku?: () => Promise<ProjeOkumaSonucu> // verilirse proje bununla okunur
   yeniYazilanlar?: ReadonlySet<string> // programın proje klasörüne yazdığı, listede henüz görünmeyebilen dosyalar
   kendiOzetleri?: Map<string, Kayit> // programın yazdığı, listede henüz görünmeyebilen özet kayıtları; yazılan özet eklenir, listede görünen çıkar
+  yazarken?: (is: () => Promise<OzetGuncellemeSonucu>) => Promise<OzetGuncellemeSonucu> // F2-63: guncelOzetiOku özeti yeniden üretirken; yalnızca okuyorsa çağrılmaz
   zorunluBolum?: string // F2-48: projede bu bölümün kaydı yoksa özet yazılmaz ("proje tamamlanmamış")
 }
 
@@ -308,7 +309,8 @@ export async function guncelOzetiOku(
   if (!gerekli) return { ...ilk, yenidenUretildi: false, guncel: milestone === 'güncel' }
   let guncelleme: OzetGuncellemeSonucu
   try {
-    guncelleme = await ozetiGuncelle(ozetlerKlasoru, projeKlasoru, kimlik, uretici, ayar)
+    const uret = (): Promise<OzetGuncellemeSonucu> => ozetiGuncelle(ozetlerKlasoru, projeKlasoru, kimlik, uretici, ayar)
+    guncelleme = await (ayar.yazarken?.(uret) ?? uret())
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === undefined) throw e
     return { ...ilk, yenidenUretildi: false, guncel: false, hata: hataKodu(e) } // yeni özet ağa yazılamadı

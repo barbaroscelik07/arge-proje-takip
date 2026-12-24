@@ -403,6 +403,7 @@ export const ozetAyarlari = (o: VeriOrtami, kimlik: string): OzetAyarlari => ({
   bakimKoku: o.agYolu,
   tarih: o.simdi?.(),
   yeniYazilanlar: yeniYazilanlar(o, projeKlasoru(kimlik)),
+  yazarken: (is) => yazmaIsi(o, is) ?? Promise.reject(Object.assign(new Error('KAPANIS'), { code: 'KAPANIS' })), // F2-63: kapanış yazılan özeti bekler, yalnızca okumayı beklemez
   kendiOzetleri: ortamin(kendiOzetKayitlari, o, kimlik, () => new Map()),
   projeyiOku: async () => {
     const sonuc: ProjeOkumaSonucu = { kimlik, bolumler: new Map(), bozukBolumler: [], okunamayanBolumler: [] }
@@ -481,6 +482,7 @@ interface SurenYazma {
   veriSaklandi: boolean
   gecmisTamam: boolean
   gecmisHazir?: EkKayit // ağa yazılmakta olan geçmiş kaydı
+  bitti: Promise<void>
 }
 
 interface YazmaDurumu {
@@ -507,10 +509,13 @@ export function kapanisiBaslat(o: VeriOrtami): void {
 }
 
 // Yazma isteğinin ya da işin kapısı: kapanış başladıysa iş başlatılmaz (null); başladıysa kapanış onu bekler.
-export function yazmaIsi<T>(o: VeriOrtami, is: () => Promise<T>): Promise<T> | null {
+// arkada (F2-63): düzenli denetim ve okuma; kaydedilecek bir şey taşımaz, kapanış bitmesini beklemez. Böyle bir iş kayıt
+// yazacaksa o kısmı ayrıca (arkada verilmeden) bu kapıdan geçirir ya da merkeziYaz'a verir; kapanış onu bekler.
+export function yazmaIsi<T>(o: VeriOrtami, is: () => Promise<T>, arkada = false): Promise<T> | null {
   const d = yazmaDurumu(o)
   if (d.kapaniyor) return null
   const p = is()
+  if (arkada) return p
   d.isler.add(p)
   p.then(
     () => d.isler.delete(p),
@@ -525,7 +530,7 @@ export async function surenIsleriBekle(o: VeriOrtami, ek: Promise<unknown>, sure
   const d = yazmaDurumu(o)
   let z: ReturnType<typeof setTimeout> | undefined
   const bitti = await Promise.race([
-    Promise.allSettled([...d.isler, ek]).then(() => true),
+    Promise.allSettled([...d.isler, ek, ...[...d.surenler].map((s) => s.bitti)]).then(() => true),
     new Promise<boolean>((r) => (z = setTimeout(() => r(false), sure)))
   ])
   clearTimeout(z)
@@ -535,7 +540,8 @@ export async function surenIsleriBekle(o: VeriOrtami, ek: Promise<unknown>, sure
 export async function merkeziYaz(o: VeriOrtami, b: YazmaBirimi, ayar: { kapanis?: true; kancalar?: KayitKancalari } = {}): Promise<KaydetSonucu> {
   const d = yazmaDurumu(o)
   if (d.devralindi && ayar.kapanis !== true) return KAPANIS // yazma adımı başladı (bekleme süresi doldu)
-  const suren: SurenYazma = { b, veriSaklandi: false, gecmisTamam: b.girisler.length === 0 }
+  let bitir = (): void => undefined
+  const suren: SurenYazma = { b, veriSaklandi: false, gecmisTamam: b.girisler.length === 0, bitti: new Promise((r) => (bitir = r)) }
   if (ayar.kapanis !== true) d.surenler.add(suren)
   ayar.kancalar?.hazirlandi?.({ ad: b.ad, kayit: b.kayit, girisler: b.girisler })
   try {
@@ -580,6 +586,7 @@ export async function merkeziYaz(o: VeriOrtami, b: YazmaBirimi, ayar: { kapanis?
     return sonuc
   } finally {
     d.surenler.delete(suren)
+    bitir()
   }
 }
 

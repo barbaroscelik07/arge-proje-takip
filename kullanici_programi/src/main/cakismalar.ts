@@ -112,7 +112,7 @@ async function bekleyenKaydiVar(o: VeriOrtami, kimlik: string, bolum: string): P
 // Kapanış başladıysa soru dönmez, birleştirme yapılmaz; süren iş kapanışta beklenir (MIM-55).
 export async function cakismalariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSorusu[]> {
   if (typeof kimlik !== 'string' || projeNumarasi(kimlik) === null) return []
-  return (await yazmaIsi(o, () => sorulariGetir(o, kimlik))) ?? []
+  return (await yazmaIsi(o, () => sorulariGetir(o, kimlik), true)) ?? []
 }
 
 async function sorulariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSorusu[]> {
@@ -123,6 +123,11 @@ async function sorulariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSoru
   } catch {
     return [] // ağ yok: birleşik kayıt yazılamaz
   }
+  if (![...okunan.values()].some((s) => cakismalariBul(s).dalUclari.length > 0)) return []
+  return (await yazmaIsi(o, () => cakismalariEleAl(o, kimlik, okunan))) ?? [] // birleştirme yazabilir: kapanış bekler (F2-63)
+}
+
+async function cakismalariEleAl(o: VeriOrtami, kimlik: string, okunan: Map<string, BolumOkumaSonucu>): Promise<CakismaSorusu[]> {
   const yazilan = await yazilanKayitlar(o.yerelKok, kimlik)
   const ayar = (): { bakimKoku: string; tarih: Date } => ({ bakimKoku: o.agYolu, tarih: o.simdi?.() ?? new Date() })
   const sorular: CakismaSorusu[] = []

@@ -42,7 +42,18 @@ function pencereAc(): BrowserWindow {
   return pencere
 }
 
-app.whenReady().then(() => {
+// F2-63: Program bir bilgisayarda bir kez çalışır. İkinci kez başlatılınca (ör. pencere gecikince yeniden çift tıklama)
+// yeni pencere açılmaz, açık olan öne gelir. Yoksa iki pencere üst üste durur, biri kapatılınca altından öteki çıkar;
+// ayrıca iki program birbirinin değişikliğini başkasınınki sanar.
+const tekProgram = app.requestSingleInstanceLock()
+if (!tekProgram) app.quit()
+app.on('second-instance', () => {
+  const pencere = BrowserWindow.getAllWindows()[0]
+  if (pencere?.isMinimized()) pencere.restore()
+  pencere?.focus()
+})
+
+if (tekProgram) void app.whenReady().then(() => {
   // F2-21: Veri işlevleri ana süreçte çalışır. F2-22: Köprü hemen kurulur ve pencere hemen açılır; bağlantı ayarının
   // hazırlanması (ağ klasörünün denetimi) beklenmez. Yerel özet listesi hemen gelir; ozetler\ klasörü düzenli
   // yenilenir; açılış denetimi arkada ve sırayla.
