@@ -62,34 +62,42 @@ export async function timelineYaz(yol: string, s: UydurSecenek = {}): Promise<vo
     if (deger instanceof Date) tarihHucresi(u, `B${4 + i}`, deger)
     else if (deger !== null) u.getCell(`B${4 + i}`).value = deger
   })
-  baslik(u, 'A11', 'HAMMADDE PATENT BİLGİLERİ')
-  baslik(u, 'B11', 'Talep Edildiği Tarih')
-  baslik(u, 'C11', 'Cevaplanma Tarihi')
-  baslik(u, 'D11', 'İncelenme Durumu')
-  baslik(u, 'A12', 'Patent A')
-  tarihHucresi(u, 'B12', new Date(2025, 8, 10))
-  tarihHucresi(u, 'C12', new Date(2025, 9, 1))
-  baslik(u, 'D12', 'İncelendi')
 
-  baslik(u, 'A14', 'DMF BİLGİLERİ')
-  ;['Kaynağı', 'Versiyon No', 'Geliş Tarihi', 'Durum / Açıklama'].forEach((h, i) => baslik(u, `${'BCDE'[i]}15`, h))
-  baslik(u, 'A16', 'DMF')
-  baslik(u, 'B16', 'Üretici A')
-  baslik(u, 'C16', 'DMF-UYDURMA-001')
-  tarihHucresi(u, 'D16', new Date(2026, 5, 26))
-  baslik(u, 'E16', 'CEP 2024-05, Teklif No: 123')
-  baslik(u, 'A17', 'DMF')
-  baslik(u, 'B17', 'Üretici B')
-  baslik(u, 'C17', 'U.Y')
-  tarihHucresi(u, 'D17', new Date(2026, 6, 17))
+  // Patent tabloları (Hammadde ve Bitmiş ürün). Başlık satırında sütun başlıkları da var.
+  const patent = (satir: number, bolum: string, ad: string, talep: Date, cevap: Date | null, durum: string) => {
+    baslik(u, `A${satir}`, bolum)
+    ;['Talep Edildiği Tarih', 'Cevaplanma Tarihi', 'İncelenme Durumu'].forEach((h, i) => baslik(u, `${'BCD'[i]}${satir}`, h))
+    baslik(u, `A${satir + 1}`, ad)
+    tarihHucresi(u, `B${satir + 1}`, talep)
+    if (cevap) tarihHucresi(u, `C${satir + 1}`, cevap)
+    baslik(u, `D${satir + 1}`, durum)
+  }
+  patent(11, 'HAMMADDE PATENT BİLGİLERİ', 'Patent A', new Date(2025, 8, 10), new Date(2025, 9, 1), 'İncelendi')
+  patent(14, 'BİTMİŞ ÜRÜN PATENT BİLGİLERİ', 'Bitmiş patent B', new Date(2025, 8, 11), null, 'Cevap bekleniyor')
 
-  baslik(u, 'A19', 'REFERANS ÜRÜN BİLGİLERİ')
-  ;['Referans Ürün Adı', 'Sipariş Tarihi', 'Geliş Tarihi'].forEach((h, i) => baslik(u, `${'BCD'[i]}20`, h))
-  baslik(u, 'B21', 'Referans Ürün A')
-  tarihHucresi(u, 'D21', new Date(2025, 9, 1))
+  // DMF tablosu: Kaynağı = üretici, Versiyon No, Geliş tarihi, Durum / Açıklama (başlıksız F sütunu da var)
+  baslik(u, 'A17', 'DMF BİLGİLERİ')
+  ;['Kaynağı', 'Versiyon No', 'Geliş Tarihi', 'Durum / Açıklama'].forEach((h, i) => baslik(u, `${'BCDE'[i]}18`, h))
+  baslik(u, 'G18', 'Teklif No')
+  baslik(u, 'A19', 'DMF'); baslik(u, 'B19', 'Üretici A'); baslik(u, 'C19', 'DMF-UYDURMA-001')
+  tarihHucresi(u, 'D19', new Date(2026, 5, 26)); baslik(u, 'E19', 'CEP 2024-05, Teklif No: 123'); baslik(u, 'G19', 'T-1')
+  baslik(u, 'A20', 'DMF'); baslik(u, 'B20', 'Üretici B'); baslik(u, 'C20', 'U.Y')
+  tarihHucresi(u, 'D20', new Date(2026, 6, 17))
+  baslik(u, 'A21', 'DMF'); baslik(u, 'C21', 'DMF-UYDURMA-002'); baslik(u, 'E21', 'Başka bir not')
 
-  const malzeme = (satir: number) => {
-    baslik(u, `A${satir}`, 'API HAMMADDE / REFERANS STANDART / KOLON')
+  baslik(u, 'A23', 'REFERANS ÜRÜN BİLGİLERİ')
+  ;['Referans Ürün Adı', 'Sipariş Tarihi', 'Geliş Tarihi'].forEach((h, i) => baslik(u, `${'BCD'[i]}24`, h))
+  baslik(u, 'B25', 'Referans Ürün A')
+  tarihHucresi(u, 'D25', new Date(2025, 9, 1))
+
+  // Hammadde kaynak araştırması: Ürün Adı, Menşei, API Kaynak, Durum / Açıklama
+  baslik(u, 'A27', 'HAMMADDE KAYNAK ARAŞTIRMASI')
+  ;['Ürün Adı', 'Menşei', 'API Kaynak', 'Durum / Açıklama'].forEach((h, i) => baslik(u, `${'ABCD'[i]}28`, h))
+  baslik(u, 'A29', 'Kaynak ürün'); baslik(u, 'B29', 'Ülke Z'); baslik(u, 'C29', 'Üretici A'); baslik(u, 'D29', 'Görüşülüyor')
+
+  // Malzeme listesi iki kopya halinde (örnekte olduğu gibi); bir üreticinin Batch satırı da var.
+  const malzeme = (satir: number, batch: boolean) => {
+    baslik(u, `A${satir}`, 'API HAMMADDE / REFERANS STANDART / KOLON / REAKTİF / İMPÜRİTE SİPARİŞLERİ')
     ;['Malzeme / Madde Adı', 'Sipariş Tarihi', 'Geliş Tarihi'].forEach((h, i) => baslik(u, `${'BCD'[i]}${satir + 1}`, h))
     const kalemler: Array<[string, Date | null, Date | null]> = [
       ['Impürite A', new Date(2025, 9, 21), new Date(2025, 11, 10)],
@@ -101,17 +109,19 @@ export async function timelineYaz(yol: string, s: UydurSecenek = {}): Promise<vo
       if (sip) tarihHucresi(u, `C${satir + 2 + i}`, sip)
       if (gel) tarihHucresi(u, `D${satir + 2 + i}`, gel)
     })
-    return satir + 2 + kalemler.length
+    let sonraki = satir + 2 + kalemler.length
+    if (batch) {
+      baslik(u, `A${sonraki}`, 'ÜRETİCİ A')
+      baslik(u, `E${sonraki}`, 'Batch:')
+      baslik(u, `F${sonraki}`, 'LOT-UYDURMA-1')
+      baslik(u, `G${sonraki}`, 'SKT.:')
+      tarihHucresi(u, `H${sonraki}`, new Date(2028, 2, 1))
+      sonraki++
+    }
+    return sonraki
   }
-  let sonraki = malzeme(23)
-  // Batch / SKT satırları: etkin madde lotu (malzeme değil)
-  baslik(u, `A${sonraki}`, 'Üretici A')
-  baslik(u, `E${sonraki}`, 'Batch:')
-  baslik(u, `F${sonraki}`, 'LOT-UYDURMA-1')
-  baslik(u, `G${sonraki}`, 'SKT.:')
-  tarihHucresi(u, `H${sonraki}`, new Date(2028, 2, 1))
-  sonraki++
-  if (ikiKopya) sonraki = malzeme(sonraki + 1)
+  let sonraki = malzeme(31, true)
+  if (s.ikiKopya ?? true) malzeme(sonraki + 1, false)
 
   const surec = kitap.addWorksheet('Süreç Takibi')
   baslik(surec, 'A1', 'SÜREÇ TAKİBİ – ZAMAN ÇİZELGESİ (GANTT)')
