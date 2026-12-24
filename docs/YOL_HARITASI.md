@@ -242,7 +242,7 @@ Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontro
 
 **Kapı açıldı (BT-059, 24.12.2026):** Barbaros ekranları onayladı. Tasarım: TASARIM.md "Kontrol Paneli" (aşağıda KPn) ve çizimleri. DEN-72 ve DEN-143 orada cevaplandı.
 
-**Büyük dosya denemesi (Barbaros, şirkette):** Program zip'i yaklaşık 119 MB. WebDAV'da bu boyutta dosyanın yazılması ve geri okunması denenir. Sonuç gelmeden F5-P4 ve F5-P9 başlamaz; takılırsa Baş tasarımcıya yazılır (parçalara bölme).
+**Büyük dosya:** Program zip'i yaklaşık 119 MB. Barbaros daha önce görmüştü: Windows Gezgini zip'i ağdan masaüstüne kopyalayamıyor, tarayıcıyla ağ adresinden indirmek çalışıyor (TASARIM.md "WebDAV kararları"). Bu boyutta dosyanın programdan ağa yazılması denenmedi; F5-P4 ve F5-P9'dan önce şirkette denenir. Takılırsa Baş tasarımcıya yazılır (parçalara bölme).
 
 **Klasör sahipliği:** Yalnızca yönetim işi yapan veri işlevleri (yedek, geri yükleme, kalıcı silme, temizlik, numara onarma, şablon yayımlama, sürüm yayımlama) yeni `ortak/yonetim/` klasöründe durur; sahibi Yönetici programı ajanıdır. Bunlar yazmayı `ortak/veri`nin merkezi yazma işleviyle yapar. `ortak/veri`de eksik işlev varsa istek Kullanıcı programı ajanına yazılır.
 
