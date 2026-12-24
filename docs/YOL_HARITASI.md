@@ -413,7 +413,7 @@ Tasarım: TASARIM.md "İki yerden düzenlenen bilgiler" (BT-043). Kayıt tektir;
 - [x] **F2-65** · KP · PR #108 · Referans ürün yalnızca Tedarik'ten girilir; Bilgiler'de salt okunur (TASARIM.md "Başka sekmede girilen bilgiler"). — *Bitti:* Testte Bilgiler'den düzenlenemiyor; Tedarik'ten eklenen ürün bütün bilgileriyle Bilgiler'de görünüyor; 0.1.2'de eklenmiş bağsız kayıt kaybolmuyor ve yeniden bağlanabiliyor.
 - [x] **F2-66** · KP · PR #108 · DMF / CEP yalnızca Etkin Madde sekmesinden girilir; Bilgiler'de salt okunur (aynı bölüm). Paket ayarlarında sürüm 0.1.3 olur. — *Bitti:* F2-65'teki testlerin DMF / CEP karşılığı var; sürüm 0.1.3.
 - [x] **F2-66a** · KP · PR #108 · Arada bir takılan geri alma testi (ARY-24): `kartGeriAlma.test.ts` "Bitti: her sekmede bir değişiklik ve bir silme geri alınıyor…" yaklaşık 10 denemede bir 30 saniyede bitmiyor. Neden bulunur: sorun yalnızca testteyse test, kayıt ya da geri alma kodunda bir bekleme varsa kod düzeltilir. 0.1.3 bundan önce yayımlanmaz. — *Bitti:* Test art arda 50 kez geçiyor; neden PR'da yazılı.
-- [ ] **F2-67** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.3 yazılır. — *Bitti:* `v0.1.3` Release'i zip ile oluştu; Barbaros'a deneme için bildirildi.
+- [x] **F2-67** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.3 yazılır. — *Bitti:* `v0.1.3` Release'i zip ile oluştu; Barbaros'a deneme için bildirildi.
 
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
 

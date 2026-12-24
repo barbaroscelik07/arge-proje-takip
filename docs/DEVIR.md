@@ -309,6 +309,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+F2-67 `[x]`: `v0.1.3` Release'i zip ile oluştu (Denetleme, 24.12.2026 21:20); Barbaros'a deneme için bildirildi. Faz 2'de yalnızca F2-47 (Mimar) kaldı (DEN-161). Sıradaki KP paketi F3-P5 (Kritik, Ret 0; F3-17, F3-18) DEN-160 ile verildi. Dal: `adim/f3-17-aktarilan-proje`. Paketi Kullanıcı programı ajanının yeni sohbeti yürütür; başlatma metnini Mimar verir (KARARLAR.md 24.12.2026 18:26).
+
 PR #111 (F4-P1, RAP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 52f9b49; Denetleme, 24.12.2026 21:15). F4-01, F4-02 `[x]`. İlk denetimdeki bulgu (şablonun sayfa korumasındaki parola bilgisi) giderildi; `main` geçmişinde yok. Sıradaki paket F4-P3 (RAP, Basit, Ret 0; F4-07, F4-08, F4-09) DEN-159 ile RAP'a verildi. Dal: `adim/f4-07-durum-raporu`.
 
 Devir notu (PR #111; F4-P5, KP): Program `ortak/raporlar/sablon/MILESTONE.xlsx` dosyasını kendi içinde taşır ve içeriğini `milestoneRaporu`'na verir. İşlev dosya yazmaz; dosya adı ve kayıt programdadır.
@@ -355,7 +357,6 @@ PR #105 (F2-P20, KP, Kritik) ilk denetimde ONAY aldı ve birleşti (squash, 5d3b
 
 Sıradaki paket F2-P21 (F2-64, F2-64a, F2-65, F2-66; Basit; KP) DEN-152 ile verildi. Dal: `adim/f2-64-liste-tek-giris`. F2-67 (sürüm 0.1.3) Denetleme ajanında.
 
-F3-P5 için yalnızca F2-P21 (KP, PR #108) bekleniyor; F3-P3 birleşti.
 
 
 ## Açık noktalar
