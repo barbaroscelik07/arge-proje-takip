@@ -95,3 +95,4 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 İhmal sınırı içinde kalan ama veri kaybı ihtimali olan bulgular (DENETIM.md D14). Faz sonunda Mimar bir kez bakar.
 
 - (henüz yok)
+- (Baş tasarımcı, 24.12.2026 21:47) Kontrol Paneli ekranları çizildi (tasarım sayfası, en alt iki satır). Barbaros'un onayı bekleniyor; onaydan sonra TASARIM.md "Kontrol Paneli" yeniden yazılacak (DEN-72 ve DEN-143 cevapları dahil).
