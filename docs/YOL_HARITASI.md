@@ -381,7 +381,8 @@ Tasarım: TASARIM.md "İki yerden düzenlenen bilgiler" (BT-043). Kayıt tektir;
 
 - [ ] **F2-60** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.2 yazılır. — *Bitti:* `v0.1.2` Release'i zip ile oluştu; Barbaros'a deneme için bildirildi.
 
-- [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
+- [x] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
+  - Sonuç (24.12.2026 14:18): DEVIR.md "Zamanlama bulguları" listesi boş, 0.1.1 denemesinde de veri kaybı görülmedi. Yapılacak düzeltme yok.
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
 
 ## Faz 3 – Excel aktarımı `[ ]`
@@ -406,6 +407,8 @@ Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve D
 
 ## Faz 5 – Kontrol Paneli `[ ]`
 Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları ve parola yapılır.
+
+**Eski kayıtların silinmesi (DEN-143, 24.12.2026):** Silme işlevi (F1-10) yazıldı ama programda hiçbir yerden çağrılmıyor; ortak klasörde eski kayıtlar şimdilik birikir. Silmenin ne zaman ve hangi programda çalışacağı bu fazın bir adımı olur. Adımda şu durumun çözümü ve testi de bulunur: Uzun süre açılmamış projede eski yerel kopya üstünde yapılan değişikliğin dayandığı kayıt ağdan silinmişse değişiklik kaybolmadan kaydedilir. Veri kaybı riski olduğu için kritik adımdır.
 
 **Plan öncesi kapı** (BT-018): Mimar Faz 5'i adımlara bölmeden önce Barbaros'a hatırlatır: "Kontrol Paneli ekranları tasarlanmalı." Barbaros Baş tasarımcıyı başlatır. Aşağıdaki açık soru (en yeni `son_proje_no` kaydı okunamazsa) da bu sırada cevaplanır. Ekranlar tasarlanmadan Faz 5 adımlara bölünmez.
 
