@@ -3,9 +3,10 @@ import { CarpiIkonu } from './ikonlar'
 import { IKON_DUGMESI } from './IslemMenusu'
 import { EkleDugmesi } from './KartParcalari'
 import { OnayPenceresi } from './Pencere'
+import { DIKEY, ETIKET, KUTU, Yildiz } from './pencereParcalari'
 import { SecimDugmesi } from './SecimDugmesi'
-import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
-import { GIRIS_STILI, GirisHatasi } from './YaziliGiris'
+import { RENKLER, YAZI_BOYUTU } from './tema'
+import { GirisHatasi } from './YaziliGiris'
 
 // Kullanıcının kendi tablosu ve sütunu: ekleme pencereleri (F3-25, F3-26). Kaydı program yapar.
 // Yeniden adlandırma, seçenekleri düzenleme ve silme onayı programdaki pencerelerle yapılır.
@@ -27,15 +28,6 @@ export interface YeniSutun<T extends string> {
   // Yalnızca listeli türlerde: seçenekler ya da birimler.
   secenekler?: string[]
 }
-
-const KUTU: CSSProperties = { ...GIRIS_STILI, height: 40, padding: '0 12px', border: `1px solid ${RENKLER.dugmeCizgisi}`, borderRadius: 9, outline: undefined }
-const ETIKET: CSSProperties = { fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil }
-const DIKEY: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6 }
-const Yildiz = () => (
-  <span title="Zorunlu alan" style={{ color: RENKLER.baglanti }}>
-    {' *'}
-  </span>
-)
 
 // Adlar boşluk ve büyük/küçük harf ayrımı olmadan karşılaştırılır: "Ay" ile " ay " aynı addır.
 const anahtar = (ad: string) => ad.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR')

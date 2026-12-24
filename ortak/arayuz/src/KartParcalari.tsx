@@ -24,8 +24,8 @@ export function TabloKarti({ children, alt }: { children: ReactNode; alt?: React
 }
 
 // Kesik çerçeveli ekleme düğmesi; "+" işaretini kendisi yazar. ad: ör. "Satır ekle", "Doküman ekle".
-// kapaliNedeni: verilirse düğme soluktur, basılamaz ve nedeni ipucunda yazar (F3-25), ör. sütun sınırı.
-export function EkleDugmesi({ ad, onTikla, kapaliNedeni }: { ad: string; onTikla: () => void; kapaliNedeni?: string }) {
+// kucuk: alan ya da tablo hücresindeki alçak düğme (F3-27). kapaliNedeni: verilirse düğme soluktur, basılamaz ve nedeni ipucunda yazar (F3-25), ör. sütun sınırı.
+export function EkleDugmesi({ ad, onTikla, kapaliNedeni, kucuk = false }: { ad: string; onTikla: () => void; kapaliNedeni?: string; kucuk?: boolean }) {
   const kapali = kapaliNedeni !== undefined
   return (
     <button
@@ -36,13 +36,13 @@ export function EkleDugmesi({ ad, onTikla, kapaliNedeni }: { ad: string; onTikla
       onClick={kapali ? undefined : onTikla}
       style={{
         alignSelf: 'flex-start',
-        height: 34,
+        height: kucuk ? 30 : 34,
         padding: '0 10px',
         border: `1px dashed ${RENKLER.kesikCizgi}`,
         borderRadius: 8,
         background: 'transparent',
         font: 'inherit',
-        fontSize: YAZI_BOYUTU.yardimci,
+        fontSize: kucuk ? YAZI_BOYUTU.etiket : YAZI_BOYUTU.yardimci,
         color: kapali ? RENKLER.soluk : RENKLER.baglanti,
         cursor: kapali ? 'default' : 'pointer'
       }}

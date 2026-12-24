@@ -21,7 +21,10 @@ const ISLEM_ADLARI = {
   tabloEkle: 'Tablo ekle',
   // Kullanıcının sütununun menüsü (F3-26).
   solaTasi: 'Sola taşı',
-  sagaTasi: 'Sağa taşı'
+  sagaTasi: 'Sağa taşı',
+  // Dosya / bağlantı alanının menüsü (F3-27); "Aç" yukarıdadır.
+  degistir: 'Değiştir',
+  kaldir: 'Kaldır'
 } as const
 
 export type MenuIslemi = keyof typeof ISLEM_ADLARI
@@ -31,8 +34,10 @@ export type Islem = 'yenidenAdlandir' | 'yukariTasi' | 'asagiTasi' | 'sil'
 export type EklemeIslemi = 'alanEkle' | 'tabloEkle'
 // Kullanıcının eklediği sütunun menüsündeki işlemler.
 export type SutunIslemi = 'yenidenAdlandir' | 'solaTasi' | 'sagaTasi' | 'sil'
+// Dosya / bağlantı alanının menüsündeki işlemler.
+export type DosyaIslemi = 'ac' | 'degistir' | 'kaldir'
 // Tablo satırının menüsündeki işlemler.
-export type SatirIslemi = Exclude<MenuIslemi, EklemeIslemi | SutunIslemi> | 'sil'
+export type SatirIslemi = Exclude<MenuIslemi, EklemeIslemi | SutunIslemi | DosyaIslemi> | 'sil' | 'ac'
 
 const ISLEMLER: readonly Islem[] = ['yenidenAdlandir', 'yukariTasi', 'asagiTasi', 'sil']
 export const SATIR_ISLEMLERI: readonly SatirIslemi[] = ['cogalt', 'yukariTasi', 'asagiTasi', 'sil']
