@@ -14,6 +14,7 @@ type Satir = Record<string, unknown>
 
 const SIPARIS_ALANLARI: Alanlar = [['kategori', 'Kategori'], ['miktar', 'Miktar'], ['siparisTarihi', 'Sipariş tarihi'], ['gelisTarihi', 'Geliş tarihi'], ['skt', 'SKT'], ['aciklama', 'Açıklama']]
 const gorevBasligi = (g: AktarimGorev) => (g.no === null ? g.ad : `Görev ${g.no} · ${g.ad}`)
+const kisiKumesi = (l: AktarimSorumlu[]) => l.map((s) => adAnahtari(s.ad)).sort().join('|')
 const bos = (v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)
 const esit = (a: unknown, b: unknown) => (typeof a === 'string' && typeof b === 'string' ? a.trim() === b.trim() : JSON.stringify(a) === JSON.stringify(b))
 const ad = (v: unknown) => (typeof v === 'string' ? adAnahtari(v) : '')
@@ -87,7 +88,8 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
   // Görevler önce ada, sonra numaraya göre: kullanıcı görevin adını o projede değiştirmiş olabilir, numarası değişmez.
   satirlariKarsilastir(sonuc.gorevler, yeni.gorevler, [(g) => ad(g.ad), (g) => (g.no === null ? null : String(g.no))], [['planlananBaslangic', 'Planlanan başlangıç'], ['planlananSure', 'Planlanan süre'], ['planlananBitis', 'Planlanan bitiş'], ['gerceklesenBaslangic', 'Gerçekleşen başlangıç'], ['aciklama', 'Açıklama']], ['gorevler'], gorevBasligi, (h, k, yol, kod) => {
     if (ad(h.ad) !== ad(k.ad)) sonuc.notlar.push({ baslik: `${gorevBasligi(h)} · Dosyadaki adı`, metin: k.ad, kaynak: yeni.kaynakSayfa })
-    sorumlulariKarsilastir(h.sorumlular, k.sorumlular, [...yol, 'sorumlular'], gorevBasligi(k), kod)
+    // Programda görevin tek sorumlu alanı vardır: rolü ne olursa olsun dolu sorumlu sorusuz değişmez, yanına kişi eklenmez.
+    if (kisiKumesi(h.sorumlular) !== kisiKumesi(k.sorumlular)) alanlariKarsilastir(h as unknown as Satir, k as unknown as Satir, [['sorumlular', 'Sorumlu']], yol, gorevBasligi(k), kod)
     // Hiç değiştirilmemiş görev boş sayılır, dosyadaki bilgi sorusuz yazılır (KARARLAR 24.12.2026 18:21).
     if (h.durum === 'Başlamadı' && bos(h.gerceklesenBaslangic) && bos(h.gerceklesenBitis) && bos(h.aciklama)) {
       Object.assign(h, { durum: k.durum, gerceklesenBitis: k.gerceklesenBitis })
@@ -100,12 +102,11 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
     } else if (k.durum === 'Tamamlandı') alanlariKarsilastir(h as unknown as Satir, k as unknown as Satir, [['gerceklesenBitis', 'Gerçekleşen bitiş']], yol, gorevBasligi(k), kod)
   })
 
-  // Sorumlular role göre karşılaştırılır (programda her rolün kendi alanı vardır).
+  // Proje sorumluları role göre karşılaştırılır (programda her rolün kendi alanı vardır).
   function sorumlulariKarsilastir(hedef: AktarimSorumlu[], kaynak: AktarimSorumlu[], yol: Yol, baslik: string, kod: string): void {
     for (const rol of KISI_ROLLERI) {
       const m = hedef.filter((s) => s.rol === rol), y = kaynak.filter((s) => s.rol === rol)
-      const kume = (l: AktarimSorumlu[]) => l.map((s) => adAnahtari(s.ad)).sort().join('|')
-      if (y.length === 0 || kume(m) === kume(y)) continue
+      if (y.length === 0 || kisiKumesi(m) === kisiKumesi(y)) continue
       if (m.length === 0) hedef.push(...structuredClone(y))
       else sor(`${kod}:${rol}`, `${baslik} · ${rol}`, m, y, rol, [{ yol, deger: y, rol }])
     }
