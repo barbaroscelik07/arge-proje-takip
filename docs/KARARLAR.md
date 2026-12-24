@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 21:48 (Baş tasarımcı, RAP-17)
+
+- "Sapma (gün)" ekranda ve raporda aynı hesaplanır: gerçekleşen süre − planlanan süre. Şirketin Timeline örneğindeki formülle doğrulandı. Görevler ekranındaki bitiş farkı hesabı buna göre düzeltilir.
+
 ## 24.12.2026 21:40 (Baş tasarımcı, DEN-163)
 
 - Bekleyen sipariş: durumu yazılmış ama "Temin edildi" ya da "İptal" olmayan her satır; elle yazılan durumlar dahil. Elle yazılmış durumda Geliş tarihi doluysa ya da durum boşsa bekleyen sayılmaz. Programda ve raporlarda aynıdır.

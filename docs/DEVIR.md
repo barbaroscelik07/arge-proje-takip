@@ -75,6 +75,8 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 
 ## Açık noktalar
 
+- (Baş tasarımcı, 24.12.2026 21:47) Kontrol Paneli ekranları çizildi (tasarım sayfası, en alt iki satır). Barbaros'un onayı bekleniyor; onaydan sonra TASARIM.md "Kontrol Paneli" yeniden yazılacak (DEN-72 ve DEN-143 cevapları dahil).
+
 - (Mimar, 24.12.2026 21:35) Barbaros'un 0.1.3 şirket denemesi bekleniyor. Bakılacaklar: bilgi bir yerde değişince her yerde hemen değişiyor mu, "Hangi değer kalsın?" sorusu tek kullanıcıda çıkıyor mu, kapanışta ikinci pencere görünüyor mu, kart ikinci açılışta hemen geliyor mu.
 - (Mimar) F3-P5 yeni Kullanıcı programı sohbetinde yürür (KARARLAR.md 24.12.2026 18:26; DEN-160).
 - (Denetleme; DEN-143) Eski kayıtların silinmesi (F1-10) hiçbir yerden çağrılmıyor; Faz 5'te kritik adım (YOL_HARITASI.md Faz 5).
@@ -95,4 +97,3 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 İhmal sınırı içinde kalan ama veri kaybı ihtimali olan bulgular (DENETIM.md D14). Faz sonunda Mimar bir kez bakar.
 
 - (henüz yok)
-- (Baş tasarımcı, 24.12.2026 21:47) Kontrol Paneli ekranları çizildi (tasarım sayfası, en alt iki satır). Barbaros'un onayı bekleniyor; onaydan sonra TASARIM.md "Kontrol Paneli" yeniden yazılacak (DEN-72 ve DEN-143 cevapları dahil).
