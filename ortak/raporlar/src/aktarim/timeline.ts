@@ -40,6 +40,8 @@ function satirKirp(sayfa: Sayfa, satir: number): HamDeger[] {
   return cikti
 }
 
+// Not: A sütunundaki büyük harfli üretici adları da başlık gibi görünür; her biri kendi satırlarını (ör. lot satırları) taşıyan
+// küçük bir bölüm olarak gelir. Hangi satırın ne olduğu F3-07'de yorumlanır.
 // Bölüm başlığı: A sütununda büyük harfli metin (ör. "GENEL PROJE BİLGİLERİ"). Başlık satırında aynı
 // satırın sağında sütun başlıkları da olabilir (ör. patent tablosu); o durumda bu başlıklar bölümün ilk satırı olur.
 // Sayfanın 1. satırındaki köşeli parantezli yer tutucu ve tek harfli kısaltmalar (ör. "DMF") başlık sayılmaz.
@@ -59,9 +61,16 @@ function bolumBasligi(sayfa: Sayfa, satir: number): string | null {
 export function okuUrunBilgisi(sayfa: Sayfa): HamBolum[] {
   const bolumler: HamBolum[] = []
   let aktif: HamBolum | null = null
+  let sonBaslikSatiri = -10
   for (let r = 2; r <= sayfa.satirSayisi; r++) {
     const baslik = bolumBasligi(sayfa, r)
+    // Birleşik hücrede başlık iki satıra yayılır (ör. A11:A12); hemen alttaki aynı başlık yeni bölüm değildir.
+    if (baslik !== null && aktif !== null && aktif.baslik === baslik && r - sonBaslikSatiri <= 1) {
+      sonBaslikSatiri = r
+      continue
+    }
     if (baslik !== null) {
+      sonBaslikSatiri = r
       aktif = { baslik, satirlar: [] }
       bolumler.push(aktif)
       const ayniSatir = satirKirp(sayfa, r)
