@@ -48,7 +48,7 @@ Her maddenin bir kodu vardır; Denetleme raporunda bulgular bu kodla yazılır. 
 ## B · Klasör sahipliği
 
 - **B1** Değişen bütün dosyalar, PR'ı açan ajanın sahip olduğu klasörlerdedir (`ajanlar/` altındaki talimat dosyaları).
-- **B2** `docs/` ve `ajanlar/` klasörlerinde değişiklik yoktur.
+- **B2** `docs/` ve `ajanlar/` klasörlerinde değişiklik yoktur. İstisna (24.12.2026): Kodlama ajanı `docs/YOL_HARITASI.md`'de kendi paketinin satırlarını, `docs/DEVIR.md`'de kendi devir notunu, `docs/MESAJLAR.md`'de kendi numarasını ve `docs/posta/` dosyalarını değiştirebilir; bunlar PR'ın içinde ya da doğrudan `main`'de olabilir.
 - **B3** Başka bir ajanın kodu kopyalanıp kendi klasörüne konmamıştır; ortak işlevler sahibinin klasöründen kullanılır.
 
 ## C · Testler
