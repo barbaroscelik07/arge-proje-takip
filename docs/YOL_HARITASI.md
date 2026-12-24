@@ -101,6 +101,12 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 - [x] **F3-16a** · ARY · PR #104 · Çöp kutusu için ortak parçalar (TASARIM.md "Projeyi çöp kutusuna taşıma" 1, 2, 5, 7): seçim satırında ek düğme (tek seçimde de görünür), onay penceresinde ad listesi, kartın üstünde düğmeli bilgi şeridi. Var olan bileşen yetiyorsa yenisi yapılmaz. Kişi adı gösterilmez. — *Bitti:* Bileşen testleri var; kırmızı yok.
 
+**Paket F3-P4a** · ARY · Basit · Ret 0 · Aktarma ekranlarının ek bileşen halleri (KP-138, BT-061): F3-16b, F3-16c, F3-16d (F3-P5 ve F3-P6 ile paralel; F3-P6 bunlar birleşmeden tamamlanamaz. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
+
+- [~] **F3-16b** · ARY · PR — · Eşleştirme tablosunda "Var olan projeye ekle" için aranabilir proje listesi ve altında uyarı (E 6). — *Bitti:* Bileşen testleri var; arama ad ve numarada, harf farkı sayılmadan buluyor.
+- [~] **F3-16c** · ARY · PR — · "Tanınmayan dosya" kutusunda açılamayan dosyanın yazısı (E 6). — *Bitti:* Bileşen testi var.
+- [~] **F3-16d** · ARY · PR — · Önizlemedeki proje listesinde "Okunamadı" (E 6). — *Bitti:* Bileşen testi var; sarı ve kırmızı yok.
+
 **Paket F3-P5** · KP · Kritik · Ret 0 · Aktarılan projenin yazılması: F3-17, F3-18
 
 - [d] **F3-17** · KP · PR #115 · Aktarım modelinden yeni proje oluşturma (`ortak/veri`). — *Bitti:* Tablodaki her satırın testi var.
