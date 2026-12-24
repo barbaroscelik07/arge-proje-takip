@@ -18,6 +18,8 @@ export interface AktarilacakProje {
   soruSayisi: number
   // Kullanıcı projeyi açıp sorularını gördü: etiketi sarıdan griye döner.
   bakildi: boolean
+  // Programdaki proje okunamadı (F3-16d): soru etiketinin yerinde "Okunamadı" yazar.
+  okunamadi?: boolean
 }
 
 export interface AktarilacakProjelerOzellikleri {
@@ -59,8 +61,8 @@ export function AktarilacakProjeler({ projeler, secili, onSec }: AktarilacakProj
                 }}
               >
                 <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{p.ad}</span>
-                {p.soruSayisi > 0 ? (
-                  <span style={{ ...DURUM_GORUNUSLERI[p.bakildi ? 'bekliyor' : 'beklemede'], flex: 'none', padding: '2px 8px', borderRadius: 999, fontSize: 11.5, fontWeight: YAZI_KALINLIGI.yariKalin, whiteSpace: 'nowrap' }}>{p.soruSayisi} soru</span>
+                {p.okunamadi || p.soruSayisi > 0 ? (
+                  <span style={{ ...DURUM_GORUNUSLERI[p.okunamadi ? 'basarisiz' : p.bakildi ? 'bekliyor' : 'beklemede'], flex: 'none', padding: '2px 8px', borderRadius: 999, fontSize: 11.5, fontWeight: YAZI_KALINLIGI.yariKalin, whiteSpace: 'nowrap' }}>{p.okunamadi ? 'Okunamadı' : `${p.soruSayisi} soru`}</span>
                 ) : (
                   <span style={{ flex: 'none', fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.normal, color: RENKLER.yaziIkincil, whiteSpace: 'nowrap' }}>Soru yok</span>
                 )}

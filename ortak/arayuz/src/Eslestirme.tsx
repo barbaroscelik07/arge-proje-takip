@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { AramaliSecim } from './AramaliSecim'
 import { BasitTablo } from './BasitTablo'
 import { DurumEtiketi, type DurumGorunusu } from './DurumEtiketi'
 import { SecimDugmesi } from './SecimDugmesi'
 import { TabloKarti } from './KartParcalari'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
-import { GIRIS_STILI } from './YaziliGiris'
+import { GIRIS_STILI, GirisHatasi } from './YaziliGiris'
 
 // "Excel'den aktar" › Dosyalar ekranındaki eşleştirme tablosu (F3-15). Eşleştirmeyi ve sonucu program verir.
 
@@ -39,6 +40,10 @@ export interface EslestirmeSatiri {
   islem: AktarimIslemi
   // Bu satırda seçilebilen işlemler.
   islemler: readonly AktarimIslemi[]
+  // Yalnızca işlem 'ekle' iken görünür (F3-16b): seçilen proje; null ya da verilmemiş: "Proje seçin".
+  proje?: string | null
+  // Proje listesinin altındaki uyarı, ör. "Bu proje başka satırda seçili."
+  projeUyarisi?: string
 }
 
 export interface EslestirmeTablosuOzellikleri {
@@ -49,6 +54,10 @@ export interface EslestirmeTablosuOzellikleri {
   // dosya null: "Dosya yok" seçildi, eşleşme ayrılır.
   onDosya: (satir: string, taraf: DosyaTarafi, dosya: string | null) => void
   onIslem: (satir: string, islem: AktarimIslemi) => void
+  // Eklenebilecek projeler, ör. "Ürün A 10 mg Tablet · P-0012". Hem ad hem numara bu yazıda aranır. Arşivdekileri ve
+  // çöptekileri program çıkarır.
+  projeler: readonly { kimlik: string; ad: string }[]
+  onProje: (satir: string, proje: string) => void
 }
 
 const DOSYA_YOK = ''
@@ -77,7 +86,7 @@ function AdKutusu({ ad, onAd }: { ad: string; onAd: (ad: string) => void }) {
   )
 }
 
-export function EslestirmeTablosu({ satirlar, eslesmemis, onAd, onDosya, onIslem }: EslestirmeTablosuOzellikleri) {
+export function EslestirmeTablosu({ satirlar, eslesmemis, onAd, onDosya, onIslem, projeler, onProje }: EslestirmeTablosuOzellikleri) {
   const dosyaSecimi = (s: EslestirmeSatiri, taraf: DosyaTarafi, ad: string) => {
     const dosya = s[taraf]
     return (
@@ -120,7 +129,25 @@ export function EslestirmeTablosu({ satirlar, eslesmemis, onAd, onDosya, onIslem
             kimlik: 'islem',
             baslik: 'Yapılacak işlem',
             genislik: '18%',
-            hucre: (s) => <SecimDugmesi hucrede ad={`${s.ad}: Yapılacak işlem`} secenekler={s.islemler.map((k) => ({ kimlik: k, ad: ISLEM_ADLARI[k] }))} secili={s.islem} onSec={(k) => onIslem(s.kimlik, k)} />
+            hucre: (s) => (
+              <>
+                <SecimDugmesi hucrede ad={`${s.ad}: Yapılacak işlem`} secenekler={s.islemler.map((k) => ({ kimlik: k, ad: ISLEM_ADLARI[k] }))} secili={s.islem} onSec={(k) => onIslem(s.kimlik, k)} />
+                {s.islem === 'ekle' && (
+                  <div style={{ marginTop: 6 }}>
+                    <AramaliSecim
+                      ad={`${s.ad}: Var olan proje`}
+                      yerTutucu="Proje seçin"
+                      aramaAdi="Proje ara"
+                      uyanYok="Aramaya uyan proje yok."
+                      secenekler={projeler}
+                      secili={s.proje ?? null}
+                      onSec={(p) => onProje(s.kimlik, p)}
+                    />
+                    <GirisHatasi metin={s.projeUyarisi ?? null} />
+                  </div>
+                )}
+              </>
+            )
           }
         ]}
       />
@@ -128,15 +155,26 @@ export function EslestirmeTablosu({ satirlar, eslesmemis, onAd, onDosya, onIslem
   )
 }
 
-// İki düzene de uymayan dosyalar; dosya yoksa görünmez.
-export function TaninmayanDosyalar({ adlar }: { adlar: readonly string[] }) {
-  if (adlar.length === 0) return null
+const AKTARILMAMA_NEDENLERI = {
+  duzen: 'Timeline ya da durum düzeninde değil, aktarılmaz.',
+  // Bozuk, parolalı ya da eski .xls (F3-16c)
+  acilamadi: "Dosya açılamadı, aktarılmaz. Parolası varsa kaldırın, eski biçimdeyse Excel'de .xlsx olarak kaydedin."
+} as const
+
+export interface TaninmayanDosya {
+  ad: string
+  neden: keyof typeof AKTARILMAMA_NEDENLERI
+}
+
+// İki düzene de uymayan ve açılamayan dosyalar; dosya yoksa görünmez.
+export function TaninmayanDosyalar({ dosyalar }: { dosyalar: readonly TaninmayanDosya[] }) {
+  if (dosyalar.length === 0) return null
   return (
     <section aria-label="Tanınmayan dosyalar" style={{ padding: '14px 20px', border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14, background: RENKLER.beyaz, display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <span style={{ fontSize: YAZI_BOYUTU.tablo, fontWeight: YAZI_KALINLIGI.yariKalin }}>Tanınmayan dosya ({adlar.length})</span>
-      {adlar.map((ad, i) => (
+      <span style={{ fontSize: YAZI_BOYUTU.tablo, fontWeight: YAZI_KALINLIGI.yariKalin }}>Tanınmayan dosya ({dosyalar.length})</span>
+      {dosyalar.map((d, i) => (
         <span key={i} style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil, overflowWrap: 'anywhere' }}>
-          {ad} · Timeline ya da durum düzeninde değil, aktarılmaz.
+          {d.ad} · {AKTARILMAMA_NEDENLERI[d.neden]}
         </span>
       ))}
     </section>

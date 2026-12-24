@@ -33,16 +33,18 @@ describe('EslestirmeTablosu (F3-15)', () => {
   const SATIR: EslestirmeSatiri = {
     kimlik: 's1', ad: 'Ürün A', timeline: { kimlik: 't1', ad: 'Timeline A.xlsx' }, durum: null, sonuc: 'yalnizcaTimeline', islem: 'yeni', islemler: ['yeni', 'atla']
   }
+  const PROJELER = [{ kimlik: 'p1', ad: 'Işıl 10 mg Tablet · P-0001' }, { kimlik: 'p2', ad: 'Örnek Şurup · P-0012' }]
   const kur = (...satirlar: Partial<EslestirmeSatiri>[]) => {
-    const [onAd, onDosya, onIslem] = [vi.fn(), vi.fn(), vi.fn()]
+    const [onAd, onDosya, onIslem, onProje] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()]
     render(
       <EslestirmeTablosu
         satirlar={(satirlar.length ? satirlar : [{}]).map((s) => ({ ...SATIR, ...s }))}
         eslesmemis={{ timeline: [{ kimlik: 't9', ad: 'Timeline Z.xlsx' }], durum: [{ kimlik: 'd9', ad: 'Durum Z.xlsx' }] }}
-        {...{ onAd, onDosya, onIslem }}
+        projeler={PROJELER}
+        {...{ onAd, onDosya, onIslem, onProje }}
       />
     )
-    return { onAd, onDosya, onIslem, kisi: userEvent.setup() }
+    return { onAd, onDosya, onIslem, onProje, kisi: userEvent.setup() }
   }
 
   it('beş sonuç etiketi ve açıklaması görünüyor; sarı etiketin yanında kırmızı yok (G2)', () => {
@@ -77,6 +79,56 @@ describe('EslestirmeTablosu (F3-15)', () => {
     expect(onIslem.mock.calls).toEqual([['s1', 'atla']])
   })
 
+  it('proje listesi yalnızca "Var olan projeye ekle"de; aranıyor, seçiliyor (F3-16b)', async () => {
+    const { onProje, kisi } = kur({}, { kimlik: 's2', ad: 'Ürün B', islem: 'ekle', islemler: ['yeni', 'ekle', 'atla'] })
+    expect(screen.getAllByRole('button').map((d) => d.getAttribute('aria-label'))).toEqual(['Ürün B: Var olan proje: Proje seçin'])
+    const adlar = () => screen.queryAllByRole('option').map((s) => s.textContent)
+    await kisi.click(screen.getByRole('button'))
+    const ara = screen.getByRole('combobox', { name: 'Proje ara' })
+    expect(document.activeElement).toBe(ara)
+    expect(adlar()).toEqual(PROJELER.map((p) => p.ad))
+    for (const [yazi, bulunan] of [['ISIL', 0], ['ışıl', 0], ['ornek surup', 1], ['p-0012', 1]] as const) {
+      await kisi.clear(ara)
+      await kisi.type(ara, yazi)
+      expect([yazi, adlar()]).toEqual([yazi, [PROJELER[bulunan].ad]])
+    }
+    await kisi.type(ara, 'x')
+    expect(screen.getByText('Aramaya uyan proje yok.')).toBeTruthy()
+    await kisi.keyboard('{Enter}')
+    expect(onProje).not.toHaveBeenCalled()
+    await kisi.clear(ara)
+    await kisi.click(screen.getByRole('option', { name: PROJELER[1].ad }))
+    expect(onProje.mock.calls).toEqual([['s2', 'p2']])
+    expect(document.activeElement).toBe(screen.getByRole('button'))
+  })
+
+  it('proje listesi klavyeyle: açılıyor, geziliyor, Esc seçmeden kapatıyor; dışarı çıkınca kapanıyor', async () => {
+    const { onProje, kisi } = kur({ islem: 'ekle', proje: 'p1' })
+    const acan = screen.getByRole('button', { name: `Ürün A: Var olan proje: ${PROJELER[0].ad}` })
+    acan.focus()
+    await kisi.keyboard('{ArrowDown}{ArrowDown}{Escape}')
+    expect([screen.queryByRole('listbox'), document.activeElement === acan]).toEqual([null, true])
+    await kisi.keyboard('{Enter}')
+    expect(screen.getByRole('option', { selected: true }).textContent).toBe(PROJELER[0].ad)
+    await kisi.keyboard('{Enter}') // seçili olan yeniden seçilirse bildirilmez
+    await kisi.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+    expect(onProje.mock.calls).toEqual([['s1', 'p2']])
+    await kisi.click(acan)
+    await kisi.click(screen.getByRole('textbox', { name: 'Proje adı' }))
+    expect(screen.queryByRole('listbox')).toBeNull()
+    await kisi.click(acan)
+    await kisi.click(acan)
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
+
+  it('proje uyarısı listenin altında; işlem değişince ikisi de yok', () => {
+    kur({ islem: 'ekle', proje: 'p1', projeUyarisi: 'Bu proje başka satırda seçili.' })
+    expect(screen.getByRole('alert').textContent).toBe('Bu proje başka satırda seçili.')
+    cleanup()
+    kur({ islem: 'yeni', proje: 'p1', projeUyarisi: 'Bu proje başka satırda seçili.' })
+    expect([screen.queryByRole('alert'), screen.queryByRole('button')]).toEqual([null, null])
+  })
+
   it('ad kutusu: Enter ve dışarı çıkmak bir kez veriyor; Esc, boş ve değişmeyen ad vermiyor', async () => {
     const { onAd, kisi } = kur()
     const kutu = screen.getByRole('textbox', { name: 'Proje adı' }) as HTMLInputElement
@@ -91,10 +143,14 @@ describe('EslestirmeTablosu (F3-15)', () => {
     expect(onAd).toHaveBeenCalledTimes(1)
   })
 
-  it('tanınmayan dosyalar sayısıyla görünüyor; yoksa bölüm yok', () => {
-    const { container, rerender } = render(<TaninmayanDosyalar adlar={['Bütçe.xlsx']} />)
-    expect(container.textContent).toBe('Tanınmayan dosya (1)Bütçe.xlsx · Timeline ya da durum düzeninde değil, aktarılmaz.')
-    rerender(<TaninmayanDosyalar adlar={[]} />)
+  it('tanınmayan ve açılamayan dosyalar nedeniyle görünüyor; yoksa bölüm yok (F3-16c)', () => {
+    const { container, rerender } = render(<TaninmayanDosyalar dosyalar={[{ ad: 'Bütçe.xlsx', neden: 'duzen' }, { ad: 'Eski.xls', neden: 'acilamadi' }]} />)
+    expect([...container.querySelectorAll('span')].map((y) => y.textContent)).toEqual([
+      'Tanınmayan dosya (2)',
+      'Bütçe.xlsx · Timeline ya da durum düzeninde değil, aktarılmaz.',
+      "Eski.xls · Dosya açılamadı, aktarılmaz. Parolası varsa kaldırın, eski biçimdeyse Excel'de .xlsx olarak kaydedin."
+    ])
+    rerender(<TaninmayanDosyalar dosyalar={[]} />)
     expect(container.innerHTML).toBe('')
   })
 })
@@ -115,6 +171,23 @@ describe('AktarilacakProjeler (F3-15)', () => {
     expect(document.body.textContent).not.toContain('✔')
     await userEvent.click(liste.getByRole('button', { name: /Ürün C/ }))
     expect(onSec.mock.calls).toEqual([['c']])
+  })
+})
+
+describe('AktarilacakProjeler: okunamayan proje (F3-16d)', () => {
+  it('sorusu olsa da "Okunamadı" yazıyor; sarı ve kırmızı yok', () => {
+    const html = renderToStaticMarkup(
+      <AktarilacakProjeler
+        secili="a"
+        onSec={() => {}}
+        projeler={[{ kimlik: 'a', ad: 'Ürün A', soruSayisi: 3, bakildi: false, okunamadi: true }, { kimlik: 'b', ad: 'Ürün B', soruSayisi: 0, bakildi: false, okunamadi: true }]}
+      />
+    )
+    document.body.innerHTML = html
+    expect(screen.getAllByRole('button').map((d) => d.textContent)).toEqual(['Ürün AOkunamadı', 'Ürün BOkunamadı'])
+    const siniflar = renkSiniflari(html)
+    expect([siniflar.has('sarı'), siniflar.has('kırmızı')]).toEqual([false, false])
+    document.body.innerHTML = ''
   })
 })
 

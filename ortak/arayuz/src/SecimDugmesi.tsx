@@ -17,7 +17,7 @@ export interface SecimDugmesiOzellikleri<K extends string> {
   onSec: (kimlik: K) => void
 }
 
-const HUCREDE: CSSProperties = { width: '100%', height: 'auto', minHeight: 34, boxSizing: 'border-box', padding: '6px 10px', justifyContent: 'space-between', borderRadius: 8, textAlign: 'left', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+export const HUCREDE: CSSProperties = { width: '100%', height: 'auto', minHeight: 34, boxSizing: 'border-box', padding: '6px 10px', justifyContent: 'space-between', borderRadius: 8, textAlign: 'left', whiteSpace: 'normal', overflowWrap: 'anywhere' }
 
 const PENCEREDE: CSSProperties = { ...HUCREDE, minHeight: 40, padding: '8px 12px', borderRadius: 9, fontSize: YAZI_BOYUTU.govde }
 
