@@ -191,14 +191,14 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Bilgiler / Etkin Madde / Ted
 - Bu sekmedeki bölümler: Genel Proje Bilgileri; Proje Sorumluları; Referans Ürün Bilgileri; Patent Bilgileri; DMF / CEP Bilgileri; GRLS ve Alternatif Kaynaklar; Formülasyon ve Üretim; Proje Durumu ve Açıklamalar. Etkin madde ve API menşei/lot bilgileri Etkin Madde sekmesinde, malzeme siparişleri Tedarik sekmesinde, dosyalar Dokümanlar sekmesindedir.
 - **Proje türü (22.12.2026, Barbaros):** Genel Proje Bilgileri bölümünde bir alan. Serbest yazılabilen açılır liste: Pasif, Lansman, Jenerik, Yeni Ürün ya da kullanıcının yazdığı başka bir tür. Projeler tablosunda Öncelik sütunundan hemen sonra "Tür" sütunu olarak, renksiz düz yazıyla görünür; filtre satırında "Tür" seçeneği vardır (çoklu seçim, listedeki ve projelerde yazılmış türler). Proje özetine eklenir. Excel aktarımında boş gelir. Raporlarda yeri Faz 4 öncesi rapor tasarımında belirlenir.
 - **Proje Sorumluları:** Formülasyon sorumlusu, Analitik sorumlusu, Analist. "Proje sorumlusu" alanı yoktur.
-- **Referans Ürün:** Ürünün kendi bilgileri (ad, doz/form, açıklama) burada girilir. Sipariş bilgileri Tedarik sekmesinde girilir; sipariş durumu iki yerden de değiştirilir, ayrıntı: "İki yerden düzenlenen bilgiler" (24.12.2026, MIM-83). Tedarik'te kategori "Referans ürün" seçilince bu bölümdeki ürünlerden biri seçilir (bağ); listede yoksa aynı yerden "+ Yeni referans ürün" ile bu bölüme eklenir (22.12.2026, MIM-37).
+- **Referans Ürün:** Bu bölüm yalnızca görünür; ürün ve sipariş bilgileri Tedarik sekmesinde girilir. Ayrıntı: "Başka sekmede girilen bilgiler" (24.12.2026, MIM-90). Tedarik'te kategori "Referans ürün" seçilince bu bölümdeki ürünlerden biri seçilir (bağ); listede yoksa aynı yerden "+ Yeni referans ürün" ile bu bölüme eklenir (22.12.2026, MIM-37).
 - **GRLS ve Alternatif Kaynaklar:** Henüz çalışılmayan alternatif API üreticileri. Sütunlar: API üreticisi, Menşei, İlgili ürün, Kaynak (ör. GRLS, üretici teklifi, literatür), Durum / açıklama.
-- **DMF / CEP:** Üretici başına bir satır. Sütunlar: Üretici, DMF (Var/Yok, belge/versiyon no), CEP (Var/Yok, belge no), Geliş tarihi, Değerlendirme.
+- **DMF / CEP:** Bu bölüm yalnızca görünür; bilgi Etkin Madde sekmesinde girilir (24.12.2026, MIM-90). Üretici başına bir satır. Sütunlar: Üretici, DMF (Var/Yok, belge/versiyon no), CEP (Var/Yok, belge no), Geliş tarihi, Değerlendirme.
 - **Proje Durumu ve Açıklamalar:** İki ayrı serbest metin kutusu: **Formülasyon** ve **Analitik**. Her kutunun kendi son güncelleme tarihi ve "Önceki açıklamalar" geçmişi vardır. Raporda güncel açıklamalar yer alır.
 
 **Etkin Madde sekmesi**
 - Her etkin madde için bir kart: API adı, API formu (tuz/hidrat/polimorf), BCS sınıfı, hedef PSD (D10/D50/D90, µm).
-- Altında her üretici (menşei) için bir kart. Kart başlığında üretici, ülke, toplam gelen miktar ve iki etiket görünür: "DMF: Var/Yok · versiyon · değerlendirme" ve "CEP: Var/Yok · belge no". Etiketler Bilgiler › DMF / CEP tablosundaki satırı gösterir ve karttan da düzenlenir, ayrıntı: "İki yerden düzenlenen bilgiler" (24.12.2026, MIM-83). Menşei kartı o satıra bir bağla bağlanır; bağlı satır yoksa etiket "DMF/CEP: girilmedi" olarak görünür (22.12.2026, MIM-37). Kart başlığındaki "Toplam gelen" birimler dönüştürülmeden birim birim toplanır (ör. "15 kg + 500 g").
+- Altında her üretici (menşei) için bir kart. Kart başlığında üretici, ülke, toplam gelen miktar ve iki etiket görünür: "DMF: Var/Yok · versiyon · değerlendirme" ve "CEP: Var/Yok · belge no". Etiketler Bilgiler › DMF / CEP tablosundaki satırı gösterir ve yalnızca karttan düzenlenir, ayrıntı: "Başka sekmede girilen bilgiler" (24.12.2026, MIM-90). Menşei kartı o satıra bir bağla bağlanır; bağlı satır yoksa etiket "DMF/CEP: girilmedi" olarak görünür (22.12.2026, MIM-37). Kart başlığındaki "Toplam gelen" birimler dönüştürülmeden birim birim toplanır (ör. "15 kg + 500 g").
 - **Etkin madde siparişleri ve lotları yalnızca bu sekmede girilir.** Sipariş verilince satır açılır; malzeme gelince aynı satıra lot, geliş tarihi, SKT ve PSD yazılır. Sütunlar: Lot, Durum, Sipariş / gelen miktar, Sipariş tarihi, Tahmini geliş, Geliş tarihi, SKT, D10, D50, D90, Kalite değerlendirmesi.
 
 **Tedarik sekmesi**
@@ -287,7 +287,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
    - Renkli listelerde olmayan değer tabloda gri ve eğik yazılı etikettir. Menşei kartındaki etiketlerin rengi "Milestone sekmesi ve DMF / CEP etiketlerinin halleri" bölümündeki kurala uyar.
 4. **Miktar birimleri:** kg, g, mg, L, mL, adet, kutu, şişe, flakon; listede olmayan birim serbest yazılabilir. Yazılan birim listedekiyle büyük/küçük harf farkı dışında aynıysa listedeki yazılışı kullanılır ("KG" → "kg"), böylece birim birim toplam bölünmez.
 5. **Referans Ürün › Sipariş durumu:** Ürünün bütün siparişleri alt alta, sipariş tarihi en yeni olan üstte. Her satırda durum etiketi ve geldiyse "geliş tarihi · SKT", gelmediyse "tahmini geliş …". Sipariş yoksa "—".
-6. **DMF / CEP bağı:** Yerine "İki yerden düzenlenen bilgiler" 2. madde geçti (24.12.2026, MIM-83).
+6. **DMF / CEP bağı:** Yerine "Başka sekmede girilen bilgiler" 2. madde geçti.
 7. **Bağlı satırın silinmesi:** Silinebilir. Onay metni bağlı kayıt sayısını yazar ("Bu üreticiye bağlı 2 menşei kartı var" / "Bu ürüne bağlı 1 sipariş var"). Kart ve sipariş silinmez, son bilinen adı korur; kartın etiketi "DMF/CEP: girilmedi" olur. Ctrl+Z satırla birlikte bağları da geri getirir.
 8. **Tedarik'te referans ürün seçimi:** Kategori "Referans ürün" olunca Malzeme / madde hücresi açılır listeye döner: Referans Ürün bölümündeki ürünler ve en sonda "+ Yeni referans ürün" (yalnızca ürün adını soran pencere; ürün bölüme eklenir, satır ona bağlanır). Bağlı satırda ad bölümden okunur. Kategori sonradan "Referans ürün" yapılırsa yazılmış malzeme adı seçim yapılana kadar durur. Başka kategoriye geçilirse bağ kalkar, ad kalır.
 9. **Yeni tedarik satırı:** Kategori ilk hücredir; satır eklenince kategori listesi açık gelir, seçilince Malzeme / madde hücresine geçilir. Kategori zorunlu değildir, boş bırakılıp geçilebilir (24.12.2026, MIM-83). "+ Kategori ekle" penceresine var olan bir ad yazılırsa uyarı: "Bu kategori zaten var. Satır ekleyip Kategori hücresinden seçin."
@@ -317,26 +317,23 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 3. **Tamamlanmış ama özeti eksik proje:** Zorunlu bölümlerin hepsi yazılmış, yalnızca özet yazılamamışsa proje oluşturulmuş sayılır; hata uyarısı verilmez, özet arkada yeniden yazılır ve proje listede görünür. Hiçbir tam proje gizli kalmaz.
 4. **Hata verdiği halde yazılmış olabilir:** Ağ hata bildirdiğinde dosya yine de yazılmış olabilir (doğrulanmadı). Uyarı gösterilmeden önce eksik bölümler bir kez okunarak kontrol edilir; hepsi varsa 3. madde geçerlidir. Böylece kullanıcı yeniden deneyip aynı projeyi iki kez açmaz.
 
-### İki yerden düzenlenen bilgiler (24.12.2026, Barbaros istedi; MIM-83)
+### Başka sekmede girilen bilgiler (24.12.2026, Barbaros; MIM-83, MIM-90)
 
-İlke: Kayıt tektir, iki ekranda gösterilir ve iki ekranda da düzenlenir. Bilgi iki kez saklanmaz. Aynı anda değiştirme için genel çakışma kuralı yeterlidir; ayrı kural ve test yazılmaz.
+İlke: Bilginin giriş yeri tektir. Bilgiler sekmesindeki Referans Ürün ve DMF / CEP bölümleri yalnızca görünür. Bu bölüm, bu iki konuda önceki bütün "Bilgiler'de girilir / düzenlenir" cümlelerinin ve A4 çizimindeki "+" düğmelerinin yerine geçer.
 
-1. **Referans ürünün sipariş durumu** (Bilgiler › Referans Ürün ve Tedarik)
-   - Sütun başlığı "Sipariş durumu" olur; "(Tedarik'ten)" yazısı kalkar. Tablonun altında "Tarih, miktar, lot ve SKT Tedarik sekmesinde girilir." yazar.
-   - Ürünün her siparişi kendi satırında durur ve durumu ayrı ayrı değiştirilir (Tedarik'teki açılır liste). Burada yalnızca durum düzenlenir.
-   - Hiç sipariş yoksa hücre "—" görünür. Durum seçilince Tedarik'te kategorisi "Referans ürün" olan, bu ürüne bağlı yeni bir satır açılır. İkinci sipariş Tedarik'ten eklenir.
-   - Siparişi olan ama durumu boş kayıt "Durum girilmedi" görünür; durum seçilince yeni satır açılmaz, o kayıt değişir.
-2. **DMF / CEP bilgisi** (Bilgiler › DMF / CEP ve Etkin Madde › menşei kartı)
-   - Menşei kartındaki DMF ya da CEP etiketine basınca "DMF / CEP bilgisi" penceresi açılır ("Doküman ekle" penceresinin görünüşünde). Alanlar sırayla: Üretici; DMF: Var/Yok, Belge no, Versiyon; CEP: Var/Yok, Belge no; Geliş tarihi; Değerlendirme. Düğmeler: Vazgeç, Kaydet.
-   - **Üretici** açılır listesinde DMF / CEP tablosundaki üreticiler (ad ve varsa DMF belge no), "Yeni kayıt" ve "Bağ yok" bulunur. Üretici seçilince o satırın bilgileri alanlara gelir.
-   - Kart bağlı değilse: Tabloda aynı adlı tek bir üretici varsa pencere onu seçili ve bilgileri dolu açar; böylece var olan bilgi görülmeden ezilmez. Aynı adlı birden çok satır varsa kullanıcı seçer. Hiç yoksa "Yeni kayıt" seçili gelir; Kaydet'e basınca tabloda bu üretici için satır açılır ve kart bağlanır. Ad karşılaştırmasında büyük/küçük harf ve baştaki/sondaki boşluk fark etmez.
-   - "Bağ yok" seçilip kaydedilirse yalnızca bağ kalkar; tablodaki satır silinmez.
-   - Aynı satıra birden çok menşei kartı bağlıysa pencerede "Bu bilgi 2 menşei kartında ortaktır." yazar.
-   - Kaydet yalnızca değişen alanları yazar ve tek işlem sayılır; bir Ctrl+Z açılan satırla bağı birlikte geri alır.
-   - "+ Menşei ekle"de üretici serbest yazılınca tabloda satır açılmaz; ilk DMF ya da CEP bilgisi kaydedilince açılır.
-3. **Ürün adı** (Bilgiler › Genel Proje Bilgileri ve kartın üst bandı)
-   - Kartın üstündeki ürün adının yanında her zaman görünen küçük bir kalem düğmesi vardır. Ada ya da kaleme basınca ad yerinde düzenlenir; Enter kaydeder, Esc vazgeçer. Boş ad kabul edilmez.
-   - Projeler tablosunda Proje sütunu salt okunur kalır.
+1. **Bilgiler'deki iki bölüm:** "+" düğmesi, satır menüsü ve hücre düzenleme yoktur. Tablonun altında "Bu bilgiler Tedarik sekmesinde girilir." ya da "Bu bilgiler Etkin Madde sekmesinde girilir." yazar; sekmenin adı o sekmeyi açan bağlantıdır. Bölümün kendisi "⋯" menüsünden yeniden adlandırılabilir ve taşınabilir. Referans Ürün sütun başlığı "Sipariş durumu" olarak kalır.
+2. **DMF / CEP bilgisi (giriş: Etkin Madde › menşei kartı)**
+   - DMF ya da CEP etiketine basınca "DMF / CEP bilgisi" penceresi açılır. Alanlar sırayla: Üretici; DMF: Var/Yok, Belge no, Versiyon; CEP: Var/Yok, Belge no; Geliş tarihi; Değerlendirme. Düğmeler: Vazgeç, Kaydet.
+   - **Üretici** listesinde kayıtlı üreticiler (ad ve varsa DMF belge no), "Yeni kayıt" ve "Bağ yok" bulunur; seçilen üreticinin bilgileri alanlara gelir. Kart bağlı değilse aynı adlı tek üretici seçili ve dolu gelir; aynı adlı birden çok kayıt varsa kullanıcı seçer; hiç yoksa "Yeni kayıt" gelir. Ad karşılaştırmasında büyük/küçük harf ve baştaki/sondaki boşluk fark etmez.
+   - "Bağ yok" kaydedilirse yalnızca bağ kalkar, kayıt silinmez. Aynı kayda birden çok kart bağlıysa "Bu bilgi 2 menşei kartında ortaktır." yazar.
+   - Kaydet yalnızca değişen alanları yazar ve tek işlem sayılır; bir Ctrl+Z açılan kaydı ve bağı birlikte geri alır.
+   - Henüz lotu olmayan üreticinin DMF / CEP bilgisi için de önce menşei kartı açılır. Lotu ve siparişi olmayan kartlar sekme açılınca kapalı (tek satır) gelir; böylece çok sayıda üretici ekranı uzatmaz.
+3. **Referans ürün (giriş: Tedarik)**
+   - Kategorisi "Referans ürün" olan satırda Malzeme / madde hücresi ürün listesidir. "+ Yeni referans ürün" penceresi Ürün adı (zorunlu), Doz / form ve Açıklama sorar.
+   - Bağlı satırda ürün adının yanında küçük bir kalem düğmesi vardır; aynı pencereyi dolu açar. Ürün birden çok siparişe bağlıysa "Bu bilgi 2 siparişte ortaktır." yazar.
+   - Siparişi henüz verilmemiş ürün de Tedarik'te satır olarak eklenir. Yeni ürün eklenince satırın durumu boşsa "Sipariş edilecek" olur; kullanıcı değiştirebilir.
+4. **Bağsız kayıtlar:** Siparişi olmayan referans ürün ve menşei kartı olmayan üretici (0.1.2'de eklenenler, ya da siparişi / kartı sonradan silinenler) Bilgiler'de görünmeye devam eder. Yalnızca bu satırlarda "Sil" düğmesi vardır, onay sorulur. Düzenlemek için Tedarik'teki ürün listesinden ya da menşei kartının Üretici listesinden seçilip bağlanır. Sipariş ya da kart silinince ürün ve DMF / CEP kaydı silinmez.
+5. **Ürün adı** iki yerden düzenlenir (Bilgiler › Genel Proje Bilgileri ve kartın üst bandı). Kartın üstündeki adın yanında her zaman görünen küçük bir kalem düğmesi vardır. Ada ya da kaleme basınca ad yerinde düzenlenir; Enter kaydeder, Esc vazgeçer. Boş ad kabul edilmez. Projeler tablosunda Proje sütunu salt okunur kalır.
 
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 
@@ -363,10 +360,41 @@ Tedarik satırları proje dosyasında tutulur. Etkin madde (API) siparişleri Te
 ### Excel aktarımı
 
 - Timeline.xlsx ve durum.xlsx tek tek ya da çift olarak aktarılır. Aktarımdan önce önizleme gösterilir; çelişkiler kullanıcıya sorulur, mükerrer kayıt ve eksik bilgi bildirilir. Orijinal dosyalara dokunulmaz.
-- **Önerim:** İlk etapta çok sayıda proje yükleneceği için toplu aktarım olsun. Kullanıcı bir klasör seçer, program dosyaları ürün adına göre eşleştirir ve tek bir önizleme listesi gösterir.
-- Timeline'daki "Proje Sorumlusu" hücresinde birden fazla isim olabilir. Her isim kişi listesine göre Formülasyon sorumlusu, Analitik sorumlusu ya da Analist alanına yazılır; listede olmayan isim Analist olur.
-- durum.xlsx'teki tek "Proje Durumu" metni, Proje Durumu ve Açıklamalar bölümünün **Formülasyon** kutusuna yazılır.
-- Timeline'daki tamamlanma yüzdesi şöyle aktarılır: %100 → Tamamlandı; %1–99 → Devam ediyor, yüzde de açıklamaya not olarak yazılır; %0 ve gerçekleşen başlangıç tarihi dolu → Devam ediyor; diğerleri → Başlamadı. 31 ve 32 numaralı görevler Başlamadı durumunda oluşturulur.
+- Ekranlar, eşleştirme ve alan kuralları: aşağıdaki "Excel'den aktarma ekranları" ve "Excel alanlarının yeri". İlk etapta çok sayıda proje yükleneceği için toplu aktarım da vardır.
+- 31 ve 32 numaralı görevler Başlamadı durumunda oluşturulur.
+
+#### Excel'den aktarma ekranları (24.12.2026, RAP-3)
+
+Görünüm: tasarım sayfasındaki "Excel'den aktar · 1 Dosyalar / 2 Önizleme / 3 Aktarım" (https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB). Projeler ekranının başlığında "Yeni Proje"nin yanındaki "Excel'den aktar" düğmesiyle açılır. Tek proje de aynı üç ekrandan geçer.
+
+1. **Dosyalar**
+   - İki kutu vardır: "Timeline dosyaları" ve "Durum dosyaları" (Barbaros). Dosyalar ya da klasör kutuya sürüklenir; "Dosya seç" ve "Klasör seç" de vardır. Sürüklenirken kutunun çerçevesi camgöbeği olur.
+   - Dosyanın türü yine de içindeki düzenden denetlenir. Yanlış kutuya bırakılan dosya doğru tarafa alınır ve uyarı şeridinde yazılır. İki düzene de uymayan dosya "Tanınmayan dosya" listesine girer, aktarılmaz. Aynı dosya iki kez eklenmez.
+   - **Proje adı** sırayla aranır: Timeline › Ürün Adı hücresi; Timeline başlığındaki ad (yer tutucu değilse); durum dosyasının ilk hücresi; dosya adı. Dosya adından bütün dosyalarda ortak olan sözcükler ve "yeni, ürün, detay, takip, timeline, durum, proje" sözcükleri çıkarılır ("Yeni Urun Detay Takip Rupatadin" → "Rupatadin"). Ad her zaman düzeltilebilir.
+   - **Eşleştirme:** Adlar aynıysa (büyük/küçük harf, Türkçe harf ve boşluk farkı sayılmaz) iki dosya eşleşir. Biri ötekinin içinde geçiyorsa ve tek adaysa eşleşir ama "Adı kontrol edin" yazar. Ötekiler ayrı satır olur; kullanıcı satırdaki listeden dosyayı seçer.
+   - **Yapılacak işlem:** Yeni proje oluştur; Var olan projeye ekle; Atla. Aynı adlı proje programda varsa "Programda var" yazar ve "Atla" seçili gelir.
+   - **Var olan projeye ekle:** Yalnızca boş alanlar dolar, tabloda bulunmayan satırlar eklenir. Dolu alan farklıysa önizlemede sorulur ve programdaki değer seçili gelir.
+2. **Önizleme:** Bu ekranda hiçbir şey yazılmaz. Solda projeler ve soru sayıları; sağda Sorular, Uyarılar, Aktarılacak bilgiler (bölüm bölüm açılır; Tedarik'te kategori burada seçilebilir) ve Programda yeri olmayan bilgiler. Sorularda önerilen seçenek işaretli gelir. Kullanıcının açıp bakmadığı sorular varsa "Aktar"a basınca onay sorulur: "9 soruda önerilen seçenek kullanılacak."
+3. **Aktarım:** Projeler sırayla yazılır, ilerleme görünür. Bir projedeki sorun ötekileri durdurmaz; "Aktarılamadı" ve "Yeniden dene" görünür. "Durdur" yazılmakta olan projeyi bitirir, kalanları bırakır. Yeniden denemede aktarılmış projeler ikinci kez yazılmaz.
+4. **Hiçbir bilgi sessizce kaybolmaz:** Programda yeri olmayan dolu hücreler, ayrıştırılamayan metinler ve sorularda seçilmeyen değerler, Genel Proje Bilgileri'ne eklenen "Excel'den aktarılan notlar" alanına (uzun metin, "Bu projeye özel") başlığıyla yazılır. Yazılacak not yoksa alan eklenmez.
+
+#### Excel alanlarının yeri (24.12.2026, RAP-3)
+
+- **Boş sayılanlar:** 0 ya da 00:00 gösteren tarih hücreleri, köşeli parantezli yer tutucular ve hatalı (#REF!) formüller.
+- **Genel (Timeline):** Ürün Adı, Proje Kodu, Proje Başlangıç Tarihi ve Hedef Bitiş Tarihi aynı adlı alanlara. "Doz / Farmasötik Form": rakam içeren bölüm Doz'a, kalanı Farmasötik form'a. Etkin Madde: Etkin Madde sekmesinde API adı.
+- **Patent:** Hammadde ve Bitmiş ürün tabloları Patent türü olur; Talep tarihi, Cevaplanma tarihi, İnceleme durumu aynı adlı sütunlara. durum.xlsx'teki Patent Bilgileri metni notlara.
+- **Hammadde Kaynak Araştırması ve GRLS Menşeileri:** GRLS ve Alternatif Kaynaklar. API Kaynak → API üreticisi, Ürün Adı → İlgili ürün; hammadde adı etkin maddeden farklıysa açıklamaya.
+- **DMF tablosu:** "Kaynağı" sütunu üreticidir. Her üretici için Etkin Madde'de menşei kartı ve ona bağlı DMF / CEP kaydı açılır. Versiyon No → DMF Var ve Belge no (metin bölünmez); "U.Y" ise DMF Yok. Açıklamada "CEP" ile başlayan metin → CEP Var ve belge no (metnin tamamı). Başlıksız sütun ve kalan açıklama notlara. Üretici boşsa önizlemede sorulur; boş bırakılırsa kart "Üretici belirtilmemiş" adıyla açılır.
+- **Referans ürün:** Tedarik'te kategorisi "Referans ürün" olan satır ve bağlı ürün. durum.xlsx'teki "Referans Ürünlerin Durumu" ürünün açıklamasına.
+- **Malzeme listeleri (Timeline'da iki kopya):** Satırlar sıra ve ada göre eşlenip birleştirilir; bir kopyada boş olan bilgi ötekinden dolar, farklıysa sorulur ve miktar/tarih sütunları olan kopya seçili gelir. Aynı kopyada yinelenen ad ayrı siparişler olabileceği için silinmez, uyarıda yazılır.
+- **"Batch" ve "SKT" yazan satırlar** malzeme değil, etkin madde lotudur: ad üretici, Batch lot no, SKT son kullanma tarihidir; Etkin Madde'de o üreticinin kartına yazılır.
+- **Tedarik kategorisi** addan önerilir: impurity/impürite → İmpürite; WS, CRS, RS, standart → Referans standart; C18, kolon, column ya da "mm … µm" ölçüsü → Kolon. Anlaşılamayan satırda boş kalır; önizlemede seçilebilir, zorunlu değildir.
+- **Sipariş durumu:** Geliş tarihi varsa Temin edildi, yalnızca sipariş tarihi varsa Sipariş edildi, ikisi de yoksa boş.
+- **Lotlar (durum.xlsx):** "Lot No / Geliş Bilgisi" içindeki tarih Geliş tarihi'ne, kalanı Lot'a; tarih ayrılamazsa metnin tamamı Lot'a yazılır ve uyarılır. Miktarda birim yazmıyorsa birim boş kalır, uyarılır. Aynı üretici ve lot no iki dosyada da varsa tek satır olur.
+- **durum.xlsx öteki alanlar:** Etken Adı → API adı; Etken Formu → API formu; BCS → BCS sınıfı; PSD Hedefi → hedef PSD (ayrışmazsa notlara); Üretim Yöntemi ve Format Bilgileri → Formülasyon ve Üretim; Etken Sipariş Durumu → notlar; Proje Durumu metni → Formülasyon kutusu.
+- **Görevler:** Önce ada, sonra numaraya göre eşlenir. Dosyada olmayan şablon görevi Başlamadı olarak kalır ve uyarılır; şablonda olmayan satır, üstündeki görevin grubuna yeni görev olarak eklenir. Planlanan süre boşsa boş kalır; proje başına tek uyarı yazar.
+- **Görev durumu:** %100 → Tamamlandı (bitiş yoksa "Tarih girilmedi"). %1–99 → Devam ediyor, yüzde açıklamaya yazılır. %0 ve gerçekleşen başlangıç dolu → Devam ediyor. Ötekiler Başlamadı.
+- **Bitiş tarihi dolu ama %100 değilse (Barbaros):** Devam ediyor; bitiş tarihi ve yüzde görevin açıklamasına yazılır. Önizlemede soru olarak görünür, "Tamamlandı" da seçilebilir.
 
 ### Diğer
 

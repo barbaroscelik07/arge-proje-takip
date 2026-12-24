@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 15:28 (Baş tasarımcı; RAP-3 ve MIM-90 üzerine)
+
+- Excel'den aktarma ekranları çizildi. Timeline ve durum dosyaları için iki ayrı sürükleme kutusu vardır (Barbaros, 24.12.2026 15:26). Bitiş tarihi dolu ama %100 olmayan görev Devam ediyor sayılır, tarih açıklamaya yazılır (Barbaros, 24.12.2026 15:26). Ayrıntı: TASARIM.md "Excel'den aktarma ekranları" ve "Excel alanlarının yeri". Aktarımda yeri olmayan hiçbir bilgi kaybolmaz, "Excel'den aktarılan notlar" alanına yazılır.
+- Referans ürün Tedarik'te, DMF / CEP Etkin Madde'de girilir; Bilgiler'de yalnızca görünür (Barbaros'un 15:20 kararı). Ayrıntı: TASARIM.md "Başka sekmede girilen bilgiler". Bağsız kayıtlar görünmeye devam eder ve silinebilir.
+- Milestone raporunda ✔ kuralı TASARIM'daki gibidir (bağlı görevler tamamlanınca); şablondaki tarih formülü kullanılmaz.
+
 ## 24.12.2026 15:20 (Barbaros, 0.1.2 denemesi)
 
 - Referans ürün ve DMF / CEP bilgileri Bilgiler sekmesinde yalnızca görünür, orada değiştirilmez. Giriş yeri tektir: referans ürün Tedarik'te, DMF / CEP Etkin Madde sekmesinde. 24.12.2026 10:42 ve 11:02'deki "iki yerden düzenleme" kararlarının yerine geçer. Ürün adının iki yerden düzenlenmesi değişmez. Ayrıntıyı Baş tasarımcı yazar (MIM-90).
