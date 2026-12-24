@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 22:02 (Barbaros)
+
+- Faz 5 şimdi başlamaz; Faz 3 ve Faz 4 bitmeden KODLA istenmez. Neden: Aynı anda çok iş karışıklık yapıyor.
+
 ## 24.12.2026 21:59 (Mimar)
 
 - Faz 5 adımlara bölündü (29 adım; KODLA bekliyor). Yönetim işlevleri için `ortak/yonetim/` klasörü ayrıldı; sahibi Yönetici programı ajanıdır.

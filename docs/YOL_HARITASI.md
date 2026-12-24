@@ -241,7 +241,7 @@ Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontro
 
 **Klasör sahipliği:** Yalnızca yönetim işi yapan veri işlevleri (yedek, geri yükleme, kalıcı silme, temizlik, numara onarma, şablon yayımlama, sürüm yayımlama) yeni `ortak/yonetim/` klasöründe durur; sahibi Yönetici programı ajanıdır. Bunlar yazmayı `ortak/veri`nin merkezi yazma işleviyle yapar. `ortak/veri`de eksik işlev varsa istek Kullanıcı programı ajanına yazılır.
 
-### Faz 5 adımları (Mimar, 24.12.2026 21:59; KODLA bekleniyor)
+### Faz 5 adımları (Mimar, 24.12.2026 21:59; Barbaros: Faz 3 ve 4 bitmeden başlamaz)
 
 **Paket F5-P1** · YP · Basit · Ret 0 · Panelin iskeleti ve parola: F5-01, F5-02, F5-03
 
