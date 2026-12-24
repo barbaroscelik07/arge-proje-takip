@@ -361,7 +361,7 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 **Paket F2-P4l** · ARY · Basit · Ret 0 · DMF / CEP etiketinin ipucu (KP-129): F2-11u (F2-P19 ile paralel; birleştiren Denetleme ajanı sıradaki paketi vermez)
 
-- [d] **F2-11u** · ARY · PR #102 · Menşei kartındaki DMF / CEP etiketinin ipucu "DMF / CEP bağı" yerine "DMF / CEP bilgisi" olur (TASARIM.md "İki yerden düzenlenen bilgiler" 2); aynı dosyada eskiyen yorumlar düzeltilir. — *Bitti:* Bileşen testinde basılabilen etiketin ipucu "DMF / CEP bilgisi".
+- [x] **F2-11u** · ARY · PR #102 · Menşei kartındaki DMF / CEP etiketinin ipucu "DMF / CEP bağı" yerine "DMF / CEP bilgisi" olur (TASARIM.md "İki yerden düzenlenen bilgiler" 2); aynı dosyada eskiyen yorumlar düzeltilir. — *Bitti:* Bileşen testinde basılabilen etiketin ipucu "DMF / CEP bilgisi".
 
 **Paket F2-P19** · KP · Basit · Ret 1 · İki yerden düzenlenen bilgiler ve sürüm 0.1.2: F2-56, F2-57, F2-58, F2-59 (F2-P18 ve F2-P4k birleşince başlar)
 
