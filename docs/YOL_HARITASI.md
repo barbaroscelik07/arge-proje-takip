@@ -515,9 +515,53 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 ## Faz 4 – Raporlar `[ ]`
 Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve Durum PDF'i.
 
-**Kapıya ek soru (Barbaros, 24.12.2026 10:49):** Raporların nereye kaydedileceği ve dosya adı rapor tasarımında kararlaştırılır. Mimar'ın önerisi: rapor alınırken kayıt yeri sorulur, son seçilen klasör hatırlanır, dosya adında ürün adı, rapor türü ve tarih bulunur.
+**Kapı açıldı (BT-049, 24.12.2026):** Barbaros üç raporun içeriğini ve görünümünü onayladı. Tasarım: TASARIM.md "Raporlar" (aşağıda R).
 
-**Plan öncesi kapı** (BT-018): Mimar Faz 4'ü adımlara bölmeden önce Barbaros'a hatırlatır: "Üç raporun (Proje, Milestone, Durum) içeriği ve görünümü belirlenmeli." "Proje türü" alanının raporlardaki yeri de bu tasarımda belirlenir (BT-031). Barbaros Baş tasarımcıyı başlatır. Rapor çıktıları belirlenmeden Faz 4 adımlara bölünmez.
+**KODLA istenirken Barbaros'a sorulacak:** Milestone Raporu için boşaltılmış MILESTONE.xlsx şablonu programın içinde, yani repoda durmak zorunda. Repo herkese açık; şablon repoya konabilir mi, yoksa o sırada repo gizlenecek mi?
+
+### Faz 4 adımları (Mimar, 24.12.2026 16:31; KODLA bekleniyor)
+
+Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma kullanıcı programındadır. Testler uydurma projelerle yapılır. Alt projelerin ayrı sayfa olması (R Milestone 8) Faz 6'da, ana ve alt proje gelince yapılır. Raporlarda "PM" yazmaz.
+
+**Paket F4-P1** · RAP · Kritik · Ret 0 · Milestone Raporu: F4-01, F4-02
+
+- [ ] **F4-01** · RAP · PR — · Şablonun hücrelerini XML düzeyinde doldurma (Faz 0'da denenen yöntem). — *Bitti:* Doldurulan hücreler dışında dosyanın içindeki bütün parçalar şablonla bayt bayt aynı; faz okları duruyor; formül kalmıyor.
+- [ ] **F4-02** · RAP · PR — · Adım, faz başlığı ve genel ilerleme değerleri (R Milestone 1–6). — *Bitti:* Tablodaki her satırın testi var.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Adım tamamlandı | ✔ ve gerçekleşen tarih, siyah |
+  | Tamamlandı, tarihi eksik | ✔ ve "Tarih yok" |
+  | Tamamlanmadı | İşaret boş, planlanan tarih kırmızı; plan yoksa "—" |
+  | Uygulanamaz | İşaret boş, "U.Y."; sayılara girmez |
+  | Eşleştirilmemiş | İşaret boş, "—"; sayılara girer |
+  | Fazın bütün adımları uygulanamaz | Faz başlığında "U.Y." |
+
+**Paket F4-P2** · RAP · Basit · Ret 0 · Proje Raporu: F4-03, F4-04, F4-05, F4-06 (F3-P8 birleşmeden başlamaz)
+
+- [ ] **F4-03** · RAP · PR — · Ortak görünüm: bant, renkler, tablo ve etiket biçimi, yazdırma ayarları. — *Bitti:* Testte sayfa ayarları ve renkler tasarımla aynı.
+- [ ] **F4-04** · RAP · PR — · Proje Kartı sayfası; kullanıcının eklediği alan, tablo ve bölümler dahil. — *Bitti:* Testte bütün bölümler sırasıyla var; boş tabloda "Kayıt yok"; silinen alan yok.
+- [ ] **F4-05** · RAP · PR — · Görevler sayfası ve takvim. — *Bitti:* Testte sapma, uygulanamaz ve tarihsiz görev, ay sütunları ve bugünün çizgisi doğru.
+- [ ] **F4-06** · RAP · PR — · Tedarik sayfası; etkin madde siparişleri dahil. — *Bitti:* Testte iki kaynaktan gelen siparişler tek tabloda, sayılar doğru.
+
+**Paket F4-P3** · RAP · Basit · Ret 0 · Durum Raporu: F4-07, F4-08, F4-09
+
+- [ ] **F4-07** · RAP · PR — · Rapor verisi ve hazır özet cümleleri; gecikme ve ortalama kuralları. — *Bitti:* Testte R Durum 3 ve 4'teki her kural var.
+- [ ] **F4-08** · RAP · PR — · Genel özet sayfası. — *Bitti:* Testte sıra, kutular ve yinelenen tablo başlığı doğru.
+- [ ] **F4-09** · RAP · PR — · Proje sayfası ve alt bilgi. — *Bitti:* Testte bir proje bir sayfaya sığıyor; fazlası "ve N … daha" yazıyor; imza doğru.
+
+**Paket F4-P4** · ARY · Basit · Ret 0 · Rapor ekranlarının ortak parçaları: F4-10
+
+- [ ] **F4-10** · ARY · PR — · Rapor kartı, "Rapor al" penceresi ve sonuç satırı (R Ortak 2, 3, 5). — *Bitti:* Bileşen testleri var.
+
+**Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14
+
+- [ ] **F4-11** · KP · PR — · Raporlar menüsü ve ekranı; karttan ve seçim satırından "Rapor al". — *Bitti:* Testte üç yerden de doğru kapsamla açılıyor.
+- [ ] **F4-12** · KP · PR — · Kayıt yeri, dosya adı ve sonuç (R Ortak 3–5). — *Bitti:* Testte var olan dosyanın üzerine yazılmıyor; son klasör hatırlanıyor; biri alınamazsa ötekiler alınıyor.
+- [ ] **F4-13** · KP · PR — · Durum Raporu'nun PDF'e yazdırılması; yazı tipi gömülü. — *Bitti:* Windows testinde PDF oluşuyor, sayfa sayısı doğru.
+- [ ] **F4-14** · KP · PR — · Baştan sona test: uydurma projelerle üç rapor, ağ varken ve yokken; arşiv ve çöp kuralları. — *Bitti:* Üç dosya açılıyor, ağ yokken uyarı yazısı çıkıyor.
+
+**Sıra:** F4-P1 → F4-P3 → F4-P2 (RAP); F4-P4 (ARY) paralel; F4-P5 hepsi birleşince. Sonra sürüm 0.3.0 ve şirkette deneme.
 
 ## Faz 5 – Kontrol Paneli `[ ]`
 Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları ve parola yapılır.
