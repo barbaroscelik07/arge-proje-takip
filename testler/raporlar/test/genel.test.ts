@@ -57,54 +57,50 @@ describe('F3-06 patent, kaynak, DMF / CEP', () => {
     }
   })
 
-  it('kaynak araştırması: API Kaynak → API üreticisi, Ürün Adı → İlgili ürün', async () => {
+  it('kaynak araştırması: API Kaynak → API üreticisi, Ürün Adı → İlgili ürün; farklı hammadde adı açıklamaya', async () => {
     const { t, temizle } = await timeline()
     try {
-      expect(kaynakOku(t.bolumler)).toEqual([
-        { apiUreticisi: 'Üretici A', mensei: 'Ülke Z', ilgiliUrun: 'Kaynak ürün', kaynak: null, durum: 'Görüşülüyor' }
+      expect(kaynakOku(t.bolumler, 'Örnek Etken A')).toEqual([
+        { apiUreticisi: 'Üretici A', mensei: null, ilgiliUrun: 'Kaynak ürün', kaynak: null, durum: 'Görüşülüyor' },
+        { apiUreticisi: 'Üretici D', mensei: null, ilgiliUrun: 'Kaynak ürün 2', kaynak: null, durum: 'Hammadde: Başka hammadde' }
       ])
     } finally {
       await temizle()
     }
   })
 
-  it('DMF: Kaynağı üretici; U.Y → DMF yok; CEP metni tamamı; başlıksız ve kalan açıklama notlara', async () => {
+  it('DMF: Kaynağı üretici; U.Y → DMF yok; CEP metni tamamı; başlıksız sütun ve kalan açıklama notlara', async () => {
     const { t, temizle } = await timeline()
     try {
-      const { kartlar, notlar, uyarilar, sorular } = dmfCepOku(t.bolumler)
+      const { kartlar, notlar, uyarilar } = dmfCepOku(t.bolumler)
       expect(uyarilar).toEqual([])
-      const a = kartlar.find((k) => k.uretici === 'Üretici A')!
-      expect(a.dmf).toEqual({ var: true, belgeNo: 'DMF-UYDURMA-001' })
-      expect(a.cep).toEqual({ var: true, belgeNo: 'CEP 2024-05, Teklif No: 123' })
-      expect(a.gelisTarihi).toBe('2026-06-26')
-      expect(a.notlar).toContain('Teklif No: T-1')
-
-      const b = kartlar.find((k) => k.uretici === 'Üretici B')!
-      expect(b.dmf).toEqual({ var: false, belgeNo: null })
-
-      // Üreticisi boş satır: kart uretici=null (önizlemede sorulur), açıklama notlarda
-      const bos = kartlar.find((k) => k.uretici === URETICI_BELIRTILMEMIS)!
-      expect(bos.dmf).toEqual({ var: true, belgeNo: 'DMF-UYDURMA-002' })
-      expect(bos.notlar).toContain('DMF açıklaması: Başka bir not')
-      expect(sorular.map((q) => q.kod)).toHaveLength(1)
-      expect(notlar).toEqual([])
+      expect(kartlar).toEqual([
+        { uretici: 'Üretici A', dmf: { var: true, belgeNo: 'DMF-UYDURMA-001' }, cep: { var: true, belgeNo: 'CEP 2024-05, Teklif No: 123' }, gelisTarihi: '2026-06-26', lotlar: [] },
+        { uretici: 'Üretici B', dmf: { var: false, belgeNo: null }, cep: null, gelisTarihi: '2026-07-17', lotlar: [] },
+        { uretici: URETICI_BELIRTILMEMIS, dmf: { var: true, belgeNo: 'DMF-UYDURMA-002' }, cep: null, gelisTarihi: null, lotlar: [] }
+      ])
+      expect(notlar.map((n) => [n.baslik, n.metin])).toEqual([
+        ['DMF · Üretici A · 7. sütun', 'T-1'],
+        [`DMF · ${URETICI_BELIRTILMEMIS} · Durum / Açıklama`, 'Başka bir not']
+      ])
     } finally {
       await temizle()
     }
   })
 
-  it('aynı üreticinin ikinci DMF satırı ilk kartta kalır ve uyarılır', () => {
+  it('aynı üreticinin ikinci DMF satırı ilk karta katılır: boş bilgi dolar, farklı bilgi notlara gider, uyarılır', () => {
     const bolum: HamBolum = {
       baslik: 'DMF BİLGİLERİ',
       satirlar: [
         [null, 'Kaynağı', 'Versiyon No', 'Geliş Tarihi', 'Durum / Açıklama'],
         ['DMF', 'Üretici X', 'V-1', null, null],
-        ['DMF', 'Üretici X', 'V-2', null, 'CEP-9']
+        ['DMF', 'ÜRETICI X', 'V-2', null, 'CEP-9']
       ]
     }
     const s = dmfCepOku([bolum])
     expect(s.kartlar).toHaveLength(1)
-    expect(s.kartlar[0]!.dmf).toEqual({ var: true, belgeNo: 'V-1' })
+    expect(s.kartlar[0]).toMatchObject({ dmf: { var: true, belgeNo: 'V-1' }, cep: { var: true, belgeNo: 'CEP-9' } })
+    expect(s.notlar.map((n) => n.metin)).toEqual(['V-2'])
     expect(s.uyarilar.map((u) => u.kod)).toEqual(['dmf-ayni-uretici'])
   })
 })

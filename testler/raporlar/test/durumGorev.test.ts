@@ -26,7 +26,7 @@ describe('F3-08 durum alanları', () => {
       expect(e.bcs).toBe('Sınıf II')
       expect(e.hedefPsd).toBeNull() // "[PSD hedef değeri]" yer tutucu
       const l = lotlariOku(p!)
-      expect(l.lotlar[0]).toMatchObject({ uretici: 'Üretici A', lot: 'LOT-UYDURMA-1', miktar: { deger: 2, birim: 'kg' }, skt: '2028-01-31', d10: 5, d50: 20, d90: 60 })
+      expect(l.lotlar[0]).toMatchObject({ uretici: 'Üretici A', lot: 'LOT-UYDURMA-1', miktar: { deger: 2, birim: 'kg' }, skt: '2028-01', d10: 5, d50: 20, d90: 60 })
       expect(formulasyonOku(p!).uretimYontemi).toBe('Yöntem metni')
       expect(formulasyonOku(p!).uretimFormati).toBeNull()
     } finally {
@@ -48,7 +48,7 @@ describe('F3-08 PSD, notlar, proje durumu', () => {
 
   it('PSD hedefi üç değer olarak okunur; Etken Sipariş Durumu notlara, Proje Durumu Formülasyon kutusuna gider', () => {
     const p = proje([['PSD Hedefi', 'D10 10 / D50 50 / D90 90'], ['Etken Sipariş Durumu', 'Sipariş edildi']], 'Formülasyon metni')
-    expect(etkinMaddeOku(p).hedefPsd).toEqual({ d10: 10, d50: 50, d90: 90 })
+    expect(etkinMaddeOku(p).hedefPsd).toEqual({ d10: '10', d50: '50', d90: '90' })
     expect(durumNotlari(p)).toEqual([{ baslik: 'Etken Sipariş Durumu', metin: 'Sipariş edildi', kaynak: 'Ürün A' }])
     expect(formulasyonOku(p).projeDurumu).toBe('Formülasyon metni')
   })
@@ -66,10 +66,37 @@ describe('F3-08 lot ve geliş tarihi', () => {
 
   it('aynı üretici ve lot iki kaynakta varsa tek satır olur, boşlar dolar', () => {
     const a = [{ uretici: 'Üretici A', lot: 'L1', miktar: null, gelisTarihi: null, skt: null, d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null }]
-    const b = [{ uretici: 'Üretici A', lot: 'L1', miktar: null, gelisTarihi: '2026-03-12', skt: '2028-01-31', d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null }]
+    const b = [{ uretici: 'Üretici A', lot: 'L1', miktar: null, gelisTarihi: '2026-03-12', skt: '2028-01', d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null }]
     const s = lotlariBirlestir(a, b)
     expect(s).toHaveLength(1)
-    expect(s[0]).toMatchObject({ gelisTarihi: '2026-03-12', skt: '2028-01-31' })
+    expect(s[0]).toMatchObject({ gelisTarihi: '2026-03-12', skt: '2028-01' })
+  })
+})
+
+describe('F3-08 ek kurallar', () => {
+  it('hedef PSD programdaki gibi serbest metindir; ayrışmayan ya da fazladan yazı taşıyan metin notlara da gider', () => {
+    const p = (psd: string): HamDurumProje => ({ sayfaAdi: 'S', ustAlanlar: [['PSD Hedefi', psd]], lotlar: [], projeDurumu: null })
+    expect(etkinMaddeOku(p('D10 ≤ 5 µm, D50: 20, D90 <60')).hedefPsd).toEqual({ d10: '≤ 5', d50: '20', d90: '<60' })
+    expect(durumNotlari(p('D10 ≤ 5 µm, D50: 20, D90 <60'))).toEqual([])
+    expect(etkinMaddeOku(p('5 / 20 / 60')).hedefPsd).toEqual({ d10: '5', d50: '20', d90: '60' })
+    expect(durumNotlari(p('5 / 20 / 60 (lazer)')).map((n) => n.metin)).toEqual(['5 / 20 / 60 (lazer)'])
+    expect(etkinMaddeOku(p('mikronize')).hedefPsd).toBeNull()
+    expect(durumNotlari(p('mikronize')).map((n) => n.metin)).toEqual(['mikronize'])
+  })
+
+  it('yalnızca sıra numarası olan lot satırı atlanır; yazıyla yazılmış geliş uyarılır', () => {
+    expect(lotlariOku({ sayfaAdi: 'S', ustAlanlar: [], lotlar: [[1], [2, null, 'Üretici A', 'L-2 Mart 2026']], projeDurumu: null })).toMatchObject({
+      lotlar: [{ lot: 'L-2 Mart 2026', gelisTarihi: null }], uyarilar: [{ kod: 'lot-tarih-ayrilamadi' }]
+    })
+  })
+
+  it('üretici adı farklı yazılsa da aynı lot tek satır olur; iki dosyada farklı değer bildirilir', () => {
+    const lot = { miktar: null, gelisTarihi: null, d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null }
+    const farklar: string[] = []
+    const s = lotlariBirlestir([{ ...lot, uretici: 'Üretici A', lot: 'L1', skt: '2028-01' }], [{ ...lot, uretici: 'ÜRETİCİ A', lot: 'l1', skt: '2028-03' }], (l, alan, oteki) => farklar.push(`${l.lot} ${alan} ${oteki}`))
+    expect(s).toHaveLength(1)
+    expect(s[0]!.skt).toBe('2028-01')
+    expect(farklar).toEqual(['L1 skt 2028-03'])
   })
 })
 
@@ -95,6 +122,23 @@ describe('F3-09 görevler', () => {
     const aralik = yuzdeleriOku([g(5, true, 'a'), g('abc', false, 'b')], 'k')
     expect(aralik.degerler).toEqual([null, null])
     expect(aralik.sorular.map((q) => q.kod)).toEqual(['gorev-yuzde:a', 'gorev-yuzde:b'])
+  })
+
+  it('bitiş dolu ama tamamlanmamış görevde bitiş ve yüzde açıklamaya yazılır, bitiş alanı boş kalır; "Tamamlandı" seçeneği bitişi geri koyar', () => {
+    const s = gorevleriOku([bos({ ad: 'Görev 1', yuzde: 0.9, yuzdeBicimli: true, gerceklesenBitis: new Date(2026, 3, 27), aciklama: 'Not' })], [{ no: 1, ad: 'Görev 1', grup: 1 }], liste, 'k')
+    expect(s.gorevler[0]).toMatchObject({ durum: 'Devam ediyor', gerceklesenBitis: null, aciklama: 'Not · Bitiş tarihi: 27.04.2026 · Yüzde: %90' })
+    expect(s.sorular[0]!.degisiklikler![1]).toContainEqual({ yol: ['gorevler', 0, 'gerceklesenBitis'], deger: '2026-04-27' })
+  })
+
+  it('önce ada, sonra numaraya göre eşlenir: numarası kaymış görev doğru yerine gider', () => {
+    const sablon = [{ no: 1, ad: 'Görev 1', grup: 1 }, { no: 2, ad: 'Görev 2', grup: 2 }, { no: 3, ad: 'Görev 3', grup: 3 }]
+    const s = gorevleriOku([bos({ no: 1, ad: 'Yeni iş' }), bos({ no: 2, ad: 'GÖREV 1' }), bos({ no: 3, ad: 'Görev 2' })], sablon, liste, 'k')
+    expect(s.gorevler.map((g) => [g.no, g.ad, g.grup])).toEqual([[null, 'Yeni iş', null], [1, 'Görev 1', 1], [2, 'Görev 2', 2]])
+    expect(s.uyarilar.map((u) => u.kod)).toEqual(['gorev-eksik'])
+    const farkli = gorevleriOku([bos({ no: 3, ad: 'Başka yazılmış ad' })], sablon.slice(2), liste, 'k')
+    expect(farkli.gorevler[0]).toMatchObject({ no: 3, ad: 'Görev 3' })
+    expect(farkli.uyarilar.map((u) => u.kod)).toEqual(['gorev-adi-farkli'])
+    expect(farkli.notlar.map((n) => n.metin)).toEqual(['Başka yazılmış ad'])
   })
 
   it('şablonda olmayan satır üstündeki görevin grubunu alır', () => {

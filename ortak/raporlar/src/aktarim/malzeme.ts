@@ -1,14 +1,17 @@
 import type { HamDeger } from './sayfa.js'
 import type { HamBolum } from './timeline.js'
 import type { AktarimLot, AktarimSiparis, AktarimSorusu, AktarimUyarisi } from './model.js'
-import { metinOku, tarihOku, bolumBul, tabloBasligi, tabloVeriSatirlari, hucre } from './yardimci.js'
+import { isimAnahtari } from '../../../veri/src/index.js'
+import { bosMu } from './bos.js'
+import { OkumaIzi } from './iz.js'
+import { metinOku, tarihOku, sktOku, miktarOku, bolumBul, tabloBasligi, tabloVeriSatirlari, degerYazisi } from './yardimci.js'
 
 // Tedarik kategorisi addan önerilir (TASARIM "Excel alanlarının yeri"). Anlaşılmazsa null.
 export function kategoriOner(ad: string): string | null {
-  const a = ad.toLocaleLowerCase('tr-TR')
-  if (/impürite|impurity/.test(a)) return 'İmpürite'
-  if (/\bws\b|\bcrs\b|\brs\b|standart/.test(a)) return 'Referans standart'
-  if (/c18|kolon|column|\bµm\b/.test(a) || /\d\s*mm/.test(a)) return 'Kolon'
+  const a = adAnahtari(ad)
+  if (/impurite|impurity/.test(a)) return 'İmpürite'
+  if (/\b(ws|crs|rs)\b|standart/.test(a)) return 'Referans standart'
+  if (/c18|kolon|column|mm.*[µμ]m/.test(a)) return 'Kolon'
   return null
 }
 
@@ -19,115 +22,132 @@ export function siparisDurumu(siparisTarihi: string | null, gelisTarihi: string 
   return null
 }
 
-// Ad anahtarı: büyük/küçük harf ve Türkçe harf farkı, boşluk farkı sayılmaz.
+// Ad anahtarı: büyük/küçük harf, Türkçe harf ("INCI" = "İnci") ve boşluk farkı sayılmaz. Kural ortak/veri'dekiyle aynıdır.
 export function adAnahtari(ad: string): string {
-  return ad.toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim()
+  return isimAnahtari(ad)
 }
 
-const ETIKET_BATCH = 'Batch:'
-const ETIKET_SKT = 'SKT.:'
+// "Batch: …" ya da "SKT.: …" hücresi; değer aynı hücrede ya da sağındaki hücrede olabilir.
+const LOT_ETIKETI = /^(Batch|SKT)\s*\.?\s*:\s*(.*)$/i
+const lotEtiketi = (v: HamDeger | undefined) => (typeof v === 'string' ? LOT_ETIKETI.exec(v.trim()) : null)
+const batchSatiri = (satir: HamDeger[]) => satir.some((v) => lotEtiketi(v) !== null)
 
-function etiketSonrasi(satir: HamDeger[], etiket: string): HamDeger {
-  const idx = satir.findIndex((v) => typeof v === 'string' && v.trim() === etiket)
-  return idx < 0 ? null : (satir[idx + 1] ?? null)
-}
-
-function batchSatiri(satir: HamDeger[]): boolean {
-  return satir.some((v) => typeof v === 'string' && (v.trim() === ETIKET_BATCH || v.trim() === ETIKET_SKT))
+function etiketliDeger<T>(satir: HamDeger[], etiket: 'batch' | 'skt', oku: (v: HamDeger) => T | null, iz: OkumaIzi): T | null {
+  const idx = satir.findIndex((v) => lotEtiketi(v)?.[1]!.toLowerCase() === etiket)
+  if (idx < 0) return null
+  const icindeki = lotEtiketi(satir[idx])![2]!
+  if (icindeki !== '') {
+    const deger = oku(icindeki)
+    if (deger !== null) iz.okundu(satir, idx)
+    return deger
+  }
+  iz.okundu(satir, idx)
+  return lotEtiketi(satir[idx + 1]) ? null : iz.al(satir, idx + 1, oku)
 }
 
 export interface MalzemeSonucu {
-  // Her kopya (ya da ek bölüm) için ayrı liste; birleştirme ayrı yapılır.
+  // Her kopya için ayrı liste; birleştirme ayrı yapılır.
   listeler: AktarimSiparis[][]
   // Her listenin tablosunda miktar ya da tarih sütunu varsa true (kopya seçimi için).
   miktarTarihSutunlu: boolean[]
+  // Batch / SKT satırları. Batch ve SKT'si boş satırın yalnızca üreticisi alınır (ureticiler).
   lotlar: AktarimLot[]
+  ureticiler: string[]
   uyarilar: AktarimUyarisi[]
 }
 
-// Malzeme listeleri: "SİPARİŞLERİ" içeren bölümler (kopyalar) ve Batch / SKT satırları taşıyan bölümler.
-// Üretici satırı (yalnızca ad) altında Batch satırı varsa başlıktır; yoksa malzemedir.
-export function malzemeOku(bolumler: HamBolum[]): MalzemeSonucu {
-  const sonuc: MalzemeSonucu = { listeler: [], miktarTarihSutunlu: [], lotlar: [], uyarilar: [] }
-  const lotAnahtarlari = new Set<string>()
+const MALZEME_BASLIKLARI = ['Malzeme / Madde Adı', 'Miktar', 'Sipariş Tarihi', 'Geliş Tarihi', 'Durum / Açıklama']
+
+// Malzeme listeleri: başlığı "SİPARİŞLERİ" ile biten bölümler (kopyalar). Batch / SKT satırı etkin madde lotudur.
+// Üretici adı lot satırında yazmıyorsa hemen üstündeki, yalnızca ad içeren satır üretici başlığıdır. Lot satırı kendi
+// üreticisini taşıyorsa üstündeki satır malzemedir.
+export function malzemeOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · Siparişler', iz = new OkumaIzi()): MalzemeSonucu {
+  const sonuc: MalzemeSonucu = { listeler: [], miktarTarihSutunlu: [], lotlar: [], ureticiler: [], uyarilar: [] }
+  const ureticiEkle = (u: string) => {
+    if (!sonuc.ureticiler.some((x) => adAnahtari(x) === adAnahtari(u))) sonuc.ureticiler.push(u)
+  }
 
   for (const bolum of bolumler) {
-    const kopyaMi = bolum.baslik.includes('SİPARİŞLERİ')
-    const batchVar = bolum.satirlar.some(batchSatiri)
-    if (!kopyaMi && !batchVar) continue
-
-    const baslik = tabloBasligi(bolum, ['Malzeme / Madde Adı', 'Sipariş Tarihi', 'Geliş Tarihi'])
-    const veriSatirlari = baslik ? tabloVeriSatirlari(bolum, baslik) : bolum.satirlar
-    // Bölüm başlığı (üretici adı) bu bölümün batch satırlarının üreticisidir; kopyalarda üretici yoktur.
-    let uretici: string | null = kopyaMi ? null : bolum.baslik
-
+    if (!bolum.baslik.endsWith('SİPARİŞLERİ')) continue
+    const baslik = tabloBasligi(bolum, MALZEME_BASLIKLARI)
+    if (!baslik) continue
+    const sutun = (ad: string) => baslik.sutunlar.get(ad)
+    const satirlar = tabloVeriSatirlari(bolum, baslik)
+    const adSutunu = sutun('Malzeme / Madde Adı') ?? 0
+    const lotSutunu = (satir: HamDeger[]) => metinOku(satir[adSutunu] ?? null)
+    let uretici: string | null = null
     const liste: AktarimSiparis[] = []
-    for (let i = 0; i < veriSatirlari.length; i++) {
-      const satir = veriSatirlari[i]!
-      if (baslik && satir.some((v) => v === 'Malzeme / Madde Adı')) continue
 
+    satirlar.forEach((satir, i) => {
       if (batchSatiri(satir)) {
-        const u = metinOku(satir[0] ?? null) ?? uretici
-        const lot = metinOku(etiketSonrasi(satir, ETIKET_BATCH))
-        const skt = tarihOku(etiketSonrasi(satir, ETIKET_SKT))
-        const anahtar = `${u ?? ''}|${lot ?? ''}`
-        if (!lotAnahtarlari.has(anahtar)) {
-          lotAnahtarlari.add(anahtar)
-          sonuc.lotlar.push({
-            uretici: u, lot, miktar: null, gelisTarihi: null, skt,
-            d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null
-          })
+        uretici = iz.al(satir, adSutunu, metinOku) ?? uretici
+        const lot = etiketliDeger(satir, 'batch', metinOku, iz)
+        const skt = etiketliDeger(satir, 'skt', sktOku, iz)
+        if (uretici !== null) ureticiEkle(uretici)
+        if (lot !== null || skt !== null) {
+          const yeni: AktarimLot = { uretici, lot, miktar: null, gelisTarihi: null, skt, d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null }
+          if (!sonuc.lotlar.some((l) => JSON.stringify(l) === JSON.stringify(yeni))) sonuc.lotlar.push(yeni)
         }
-        if (u !== null) uretici = u
-        continue
+        return
       }
-
-      const a = metinOku(satir[0] ?? null)
-      const b = metinOku(satir[1] ?? null)
-      const sonrasiDolu = satir.slice(2).some((v) => v !== null)
-      const siraSonrasiBatch = veriSatirlari[i + 1] !== undefined && batchSatiri(veriSatirlari[i + 1]!)
-      // Yalnızca ad içeren satır: altında batch varsa üretici başlığı, yoksa malzeme.
-      if (a !== null && b === null && !sonrasiDolu && siraSonrasiBatch) {
-        uretici = a
-        continue
+      const alt = satirlar[i + 1]
+      const yalnizcaAd = satir.every((v, c) => c === adSutunu || bosMu(v))
+      if (yalnizcaAd && alt !== undefined && batchSatiri(alt) && lotSutunu(alt) === null) {
+        uretici = iz.al(satir, adSutunu, metinOku)
+        return
       }
-      const ad = b ?? a
-      if (ad === null) continue
-      const siparisTarihi = tarihOku(satir[2] ?? null)
-      const gelisTarihi = tarihOku(satir[3] ?? null)
+      uretici = null
+      const ad = iz.al(satir, adSutunu, metinOku)
+      if (ad === null) return // adsız satırın dolu hücreleri notlara gider
+      const miktar = iz.al(satir, sutun('Miktar'), miktarOku)
+      const siparisTarihi = iz.al(satir, sutun('Sipariş Tarihi'), tarihOku)
+      const gelisTarihi = iz.al(satir, sutun('Geliş Tarihi'), tarihOku)
+      if (miktar !== null && miktar.birim === null) sonuc.uyarilar.push({ kod: 'malzeme-birim-yok', metin: `${ad}: miktarda birim yazmıyor.`, kaynak: kaynakAdi })
       liste.push({
         kategori: kategoriOner(ad),
         ad,
-        miktar: null,
+        miktar,
         siparisTarihi,
         gelisTarihi,
-        durum: siparisDurumu(siparisTarihi, gelisTarihi)
+        skt: null,
+        durum: siparisDurumu(siparisTarihi, gelisTarihi),
+        aciklama: iz.al(satir, sutun('Durum / Açıklama'), metinOku)
       })
-    }
+    })
     if (liste.length > 0) {
       sonuc.listeler.push(liste)
-      sonuc.miktarTarihSutunlu.push(baslik !== null && (baslik.sutunlar.has('Sipariş Tarihi') || baslik.sutunlar.has('Geliş Tarihi') || baslik.sutunlar.has('Miktar')))
+      sonuc.miktarTarihSutunlu.push(['Miktar', 'Sipariş Tarihi', 'Geliş Tarihi'].some((ad) => baslik.sutunlar.has(ad)))
     }
   }
   return sonuc
 }
 
+const REFERANS_BASLIKLARI = ['Referans Ürün Adı', 'Son Kullanım Tarihi', 'Sipariş Tarihi', 'Geliş Tarihi', 'Açıklama']
+
 // Referans ürün bölümü: Tedarik'te kategorisi "Referans ürün" olan satırlar.
-export function referansUrunleriOku(bolumler: HamBolum[]): AktarimSiparis[] {
+export function referansUrunleriOku(bolumler: HamBolum[], iz = new OkumaIzi()): AktarimSiparis[] {
   const bolum = bolumBul(bolumler, 'REFERANS ÜRÜN BİLGİLERİ')
-  if (!bolum) return []
-  const baslik = tabloBasligi(bolum, ['Referans Ürün Adı', 'Sipariş Tarihi', 'Geliş Tarihi'])
-  if (!baslik) return []
+  const baslik = bolum && tabloBasligi(bolum, REFERANS_BASLIKLARI)
+  if (!bolum || !baslik) return []
   const sonuc: AktarimSiparis[] = []
   for (const satir of tabloVeriSatirlari(bolum, baslik)) {
-    const ad = metinOku(hucre(satir, baslik, 'Referans Ürün Adı'))
+    const ad = iz.al(satir, baslik.sutunlar.get('Referans Ürün Adı'), metinOku)
     if (ad === null) continue
-    const siparisTarihi = tarihOku(hucre(satir, baslik, 'Sipariş Tarihi'))
-    const gelisTarihi = tarihOku(hucre(satir, baslik, 'Geliş Tarihi'))
-    sonuc.push({ kategori: 'Referans ürün', ad, miktar: null, siparisTarihi, gelisTarihi, durum: siparisDurumu(siparisTarihi, gelisTarihi) })
+    const siparisTarihi = iz.al(satir, baslik.sutunlar.get('Sipariş Tarihi'), tarihOku)
+    const gelisTarihi = iz.al(satir, baslik.sutunlar.get('Geliş Tarihi'), tarihOku)
+    sonuc.push({
+      ...referansUrun(ad),
+      siparisTarihi,
+      gelisTarihi,
+      skt: iz.al(satir, baslik.sutunlar.get('Son Kullanım Tarihi'), sktOku),
+      durum: siparisDurumu(siparisTarihi, gelisTarihi),
+      aciklama: iz.al(satir, baslik.sutunlar.get('Açıklama'), metinOku)
+    })
   }
   return sonuc
 }
+
+export const referansUrun = (ad: string): AktarimSiparis => ({ kategori: 'Referans ürün', ad, miktar: null, siparisTarihi: null, gelisTarihi: null, skt: null, durum: null, aciklama: null })
 
 export interface BirlestirSonucu {
   siparisler: AktarimSiparis[]
@@ -157,10 +177,10 @@ export function kopyalariBirlestir(listeler: AktarimSiparis[][], miktarTarihSutu
         kayitlar.set(kimlik, { kayit: { ...kalem }, kopya })
         continue
       }
-      birlestirAlanlari(mevcut, kalem, kopya, kimlik, secili, kaynakAdi, sonuc)
+      birlestirAlanlari(mevcut, kalem, kopya, kimlik, secili, kaynakAdi, sonuc, [...kayitlar.keys()].indexOf(kimlik))
     }
     for (const ad of yinelenen) {
-      sonuc.uyarilar.push({ kod: 'malzeme-yinelenen-ad', metin: `Aynı listede yinelenen malzeme adı: ${ad}`, kaynak: kaynakAdi })
+      sonuc.uyarilar.push({ kod: 'malzeme-yinelenen-ad', metin: `${ad} aynı listede birden çok kez yazıyor; ayrı siparişler olarak aktarılacak.`, kaynak: kaynakAdi })
     }
   })
 
@@ -168,36 +188,27 @@ export function kopyalariBirlestir(listeler: AktarimSiparis[][], miktarTarihSutu
   return sonuc
 }
 
-const BIRLESTIRILEN_ALANLAR = ['kategori', 'siparisTarihi', 'gelisTarihi'] as const
-type BirlesenAlan = (typeof BIRLESTIRILEN_ALANLAR)[number]
+const BIRLESTIRILEN_ALANLAR = [['miktar', 'Miktar'], ['siparisTarihi', 'Sipariş tarihi'], ['gelisTarihi', 'Geliş tarihi'], ['aciklama', 'Açıklama']] as const
 
-function birlestirAlanlari(
-  mevcut: { kayit: AktarimSiparis; kopya: number },
-  kaynak: AktarimSiparis,
-  kaynakKopya: number,
-  kimlik: string,
-  secili: number,
-  kaynakAdi: string,
-  sonuc: BirlestirSonucu
-) {
+function birlestirAlanlari(mevcut: { kayit: AktarimSiparis; kopya: number }, kaynak: AktarimSiparis, kaynakKopya: number, kimlik: string, secili: number, kaynakAdi: string, sonuc: BirlestirSonucu, satir: number) {
   const hedef = mevcut.kayit
-  for (const alan of BIRLESTIRILEN_ALANLAR as readonly BirlesenAlan[]) {
+  for (const [alan, alanAdi] of BIRLESTIRILEN_ALANLAR) {
     const a = hedef[alan]
     const b = kaynak[alan]
-    if (a === null && b !== null) { hedef[alan] = b as never; continue }
-    if (a !== null && b !== null && a !== b) {
-      // Önerilen değer seçili kopyanın değeri; seçili kopya bu iki kopyadan biri değilse ilk kopya.
-      const hedefOnerilen = mevcut.kopya === secili || kaynakKopya !== secili
-      const onerilen = hedefOnerilen ? a : b
-      sonuc.sorular.push({
-        kod: `malzeme-kopya-farki:${alan}:${kimlik}`,
-        metin: `İki kopyada farklı ${alan} var: ${hedef.ad}`,
-        secenekler: [String(a), String(b)],
-        onerilen: String(onerilen),
-        kaynak: kaynakAdi
-      })
-      hedef[alan] = onerilen as never
-    }
+    if (b === null || degerYazisi(a) === degerYazisi(b)) continue
+    if (a === null) { hedef[alan] = b as never; continue }
+    // Önerilen değer seçili kopyanın değeri; seçili kopya bu iki kopyadan biri değilse ilk kopya.
+    const onerilen = mevcut.kopya === secili || kaynakKopya !== secili ? a : b
+    sonuc.sorular.push({
+      kod: `malzeme-kopya-farki:${alan}:${kimlik}`,
+      metin: `${hedef.ad}: iki malzeme listesinde farklı ${alanAdi.toLocaleLowerCase('tr-TR')} yazıyor.`,
+      secenekler: [a, b].map((v) => degerYazisi(v, alan)),
+      onerilen: degerYazisi(onerilen, alan),
+      kaynak: kaynakAdi,
+      degisiklikler: [a, b].map((deger) => [{ yol: ['siparisler', satir, alan], deger }]),
+      notBasligi: `${hedef.ad} · ${alanAdi}`
+    })
+    hedef[alan] = onerilen as never
   }
   hedef.durum = siparisDurumu(hedef.siparisTarihi, hedef.gelisTarihi)
 }
