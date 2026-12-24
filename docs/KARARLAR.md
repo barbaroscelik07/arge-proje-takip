@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 17:36 (Mimar)
+
+- F2-66a eklendi: arada bir takılan geri alma testinin nedeni 0.1.3'ten önce bulunur (ARY-24); kayıt takılması ihtimali vardır, doğrulanmadı.
+
 ## 24.12.2026 17:02 (Mimar, DEN-153; F3-09)
 
 - Listede olmayan sorumlu Analist olur. Bu kural zaten yazılıydı (TASARIM.md "Kişi listesi"); PR #106'daki davranış doğrudur, kaldırılmaz ve soru yapılmaz.
