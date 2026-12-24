@@ -367,10 +367,10 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 Tasarım: TASARIM.md "İki yerden düzenlenen bilgiler" (BT-043). Kayıt tektir; aynı anda değiştirme için ayrı test yazılmaz (Barbaros).
 
-- [d] **F2-56** · KP · PR #101 · Tedarik'te Kategori ilk sütun olur; yeni satırda kategori listesi açık gelir, seçilince Malzeme / madde hücresine geçilir. Var olan kategori adı yazılınca uyarı TASARIM.md'deki yeni metinle çıkar. — *Bitti:* Testte sütun sırası, açık gelen liste ve uyarı metni doğru.
-- [d] **F2-57** · KP · PR #101 · Referans ürünün sipariş durumu Bilgiler'den de düzenlenir (aynı bölüm, 1. madde). — *Bitti:* Testte iki yönde de değişiklik ötekinde görünüyor; siparişsiz üründe durum seçilince Tedarik'te bağlı tek satır açılıyor; durumu boş siparişte yeni satır açılmıyor.
-- [d] **F2-58** · KP · PR #101 · Ürün adı kartın üst bandından düzenlenir (3. madde; kalem düğmesi F2-11t). — *Bitti:* Testte ad iki yerde ve Projeler tablosunda değişiyor; boş ad kabul edilmiyor; Esc vazgeçiyor.
-- [d] **F2-59** · KP · PR #101 · DMF / CEP bilgisi menşei kartından düzenlenir (2. madde); paket ayarlarında sürüm 0.1.2 olur. Denetleme bu adımı kritik adım gibi inceler. — *Bitti:* Tablodaki her satırın testi var; sürüm 0.1.2.
+- [x] **F2-56** · KP · PR #101 · Tedarik'te Kategori ilk sütun olur; yeni satırda kategori listesi açık gelir, seçilince Malzeme / madde hücresine geçilir. Var olan kategori adı yazılınca uyarı TASARIM.md'deki yeni metinle çıkar. — *Bitti:* Testte sütun sırası, açık gelen liste ve uyarı metni doğru.
+- [x] **F2-57** · KP · PR #101 · Referans ürünün sipariş durumu Bilgiler'den de düzenlenir (aynı bölüm, 1. madde). — *Bitti:* Testte iki yönde de değişiklik ötekinde görünüyor; siparişsiz üründe durum seçilince Tedarik'te bağlı tek satır açılıyor; durumu boş siparişte yeni satır açılmıyor.
+- [x] **F2-58** · KP · PR #101 · Ürün adı kartın üst bandından düzenlenir (3. madde; kalem düğmesi F2-11t). — *Bitti:* Testte ad iki yerde ve Projeler tablosunda değişiyor; boş ad kabul edilmiyor; Esc vazgeçiyor.
+- [x] **F2-59** · KP · PR #101 · DMF / CEP bilgisi menşei kartından düzenlenir (2. madde); paket ayarlarında sürüm 0.1.2 olur. Denetleme bu adımı kritik adım gibi inceler. — *Bitti:* Tablodaki her satırın testi var; sürüm 0.1.2.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
