@@ -8,3 +8,7 @@ export { okuTimeline, okuUrunBilgisi, okuSurecTakibi } from './aktarim/timeline.
 export type { HamTimeline, HamBolum, HamGorev } from './aktarim/timeline.js'
 export { okuDurum, okuDurumProjesi } from './aktarim/durum.js'
 export type { HamDurumProje } from './aktarim/durum.js'
+export { bosAktarimProjesi } from './aktarim/model.js'
+export type * from './aktarim/model.js'
+export { genelBilgiOku, dozVeForm, patentOku, kaynakOku, dmfCepOku } from './aktarim/genel.js'
+export { metinOku, tarihOku, sayiOku } from './aktarim/yardimci.js'
