@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { klasorListesi } from './agIslemi'
 import { bakimDenetimi, type BakimAyari, type BakimModu } from './bakimModu'
 import { bolumuOku } from './bolumOkuma'
-import { kayitAdiCoz, VERI_SEMA_SURUMU } from './kayitDosyasi'
+import { kayitAdiCoz, VERI_SEMA_SURUMU, type Kayit } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
 
 // F1-24: Milestone tanımı (TASARIM.md "16 Milestone ve bağlı görevler"). 16 adım, 5 faz ve görev bağlantıları sistem\
@@ -81,6 +81,7 @@ export async function milestoneTanimiKur(kok: string, ayar: KayitYazmaAyarlari &
 export interface MilestoneTanimKaydi {
   ad: string
   tanim: MilestoneTanimi
+  kayit?: Kayit // tanımın kaydı (F2-52: yerel kopyası için); varsayılan tanımda yok
 }
 
 // F2-48 (KP-124, BT-042): Ortak klasörde tanım kaydı yokken kullanılan program içindeki varsayılan tanımın adı. Kontrol
@@ -96,7 +97,7 @@ export async function milestoneTanimKaydiniOku(kok: string): Promise<MilestoneTa
     if (adlar === null || !adlar.some((ad) => kayitAdiCoz(ad)?.bolum === MILESTONE_BOLUMU)) return { ad: VARSAYILAN_MILESTONE_ADI, tanim: structuredClone(VARSAYILAN_MILESTONE_TANIMI) }
     const { esas } = await bolumuOku<MilestoneTanimi>(join(kok, 'sistem'), MILESTONE_BOLUMU, adlar)
     const t = esas?.kayit.veri
-    return esas !== null && Array.isArray(t?.fazlar) && Array.isArray(t.adimlar) && t.adimlar.every((a) => Array.isArray(a?.gorevler)) ? { ad: esas.ad, tanim: t } : null
+    return esas !== null && Array.isArray(t?.fazlar) && Array.isArray(t.adimlar) && t.adimlar.every((a) => Array.isArray(a?.gorevler)) ? { ad: esas.ad, tanim: t, kayit: esas.kayit } : null
   } catch {
     return null
   }

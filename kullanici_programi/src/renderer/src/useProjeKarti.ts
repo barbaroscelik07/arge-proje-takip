@@ -29,6 +29,13 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
     let guncel = true // daha yeni bir okuma başladıysa geç gelen yanıt kullanılmaz
     void (async () => {
       await sira.current
+      // F2-52: Kart açılırken önce hızlı okuma gösterilir (varsa yerel kopya; ağ beklenmez), ağ ardından okunur.
+      if (son.current === null) {
+        const ilk = await window.arge.projeKarti(kimlik, true).catch((): ArayuzProjeKarti => ({ hata: 'OKUNAMADI' }))
+        if (!guncel) return
+        goster(ilk)
+        await sira.current
+      }
       const once = islemSayisi.current
       const k = await window.arge.projeKarti(kimlik).catch((): ArayuzProjeKarti => ({ hata: 'OKUNAMADI' }))
       if (!guncel) return
@@ -49,7 +56,7 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
         const s = await window.arge.bilgiDegistir({ kimlik, dosyalar: k.dosyalar, islem }).catch(() => ({ durum: 'yazılmadı' }) as const)
         setYazilmadi(s.durum === 'yazılmadı')
         if (s.durum !== 'alındı') return undefined
-        goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: s.ust })
+        goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: s.ust, ilk: undefined })
         return s.eklenen
       })
       sira.current = bu
@@ -65,7 +72,7 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
       const s = await window.arge.kartiGeriAl({ kimlik, dosyalar: k.dosyalar }).catch(() => ({ durum: 'yazılmadı' }) as const)
       setYazilmadi(s.durum === 'yazılmadı')
       if (s.durum !== 'alındı') return null
-      goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: s.ust })
+      goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: s.ust, ilk: undefined })
       return s
     })
     sira.current = bu

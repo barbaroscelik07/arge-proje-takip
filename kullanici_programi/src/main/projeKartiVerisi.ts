@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { BAGLI_DOSYALAR, KART_DOSYALARI, kartGorunumu, kartIslemiUygula, kartUstBolumu, type MilestoneTanimi } from '@arge/veri'
 import type { ArayuzProje, ArayuzProjeKarti, BilgiDosyalari, BilgiIstegi, BilgiSonucu, KartIslemi } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
-import { projeVerileri, yerelGun } from './projelerEkraniVerisi'
+import { projeVerileri, projeVerileriniHizliOku, yerelGun, type ProjeVerileri } from './projelerEkraniVerisi'
 import type { VeriOrtami } from './veriIsleyicileri'
 
 // F2-33, F2-34: Açılan proje kartının ana süreçte hazırlanan verisi ve kartta düzenleme. Ekran, gördüğü
@@ -19,9 +19,21 @@ export const sonTanim = (o: VeriOrtami): MilestoneTanimi | null => sonTanimlar.g
 // okundu: okunan proje (bozuk dosya uyarısı için; F2-23).
 export async function projeKartiniGetir(o: VeriOrtami, kimlik: string, oto?: OtomatikKayit, okundu?: (p: ArayuzProje) => void): Promise<ArayuzProjeKarti> {
   const p = await projeVerileri(o, kimlik, oto, okundu)
+  if (!('hata' in p)) sonTanimlar.set(o, p.tanim)
+  return kartiKur(p)
+}
+
+// F2-52: Açılan kartın ilk gösterimi: varsa yerel kopyadan, ağ beklenmeden. Arayüz hemen ardından projeKartiniGetir'i ister.
+export async function projeKartiniHizliGetir(o: VeriOrtami, kimlik: string, oto?: OtomatikKayit): Promise<ArayuzProjeKarti> {
+  const p = await projeVerileriniHizliOku(o, kimlik, oto, sonTanim(o))
+  if ('hata' in p) return p
+  if (!sonTanimlar.has(o)) sonTanimlar.set(o, p.tanim)
+  return { ...kartiKur(p), ilk: true } as ArayuzProjeKarti
+}
+
+function kartiKur(p: ProjeVerileri | { hata: string }): ArayuzProjeKarti {
   if ('hata' in p) return p
   const dosyalar: BilgiDosyalari = Object.fromEntries(KART_DOSYALARI.flatMap((d) => (p.bolumler[d] === undefined ? [] : [[d, p.bolumler[d]]])))
-  sonTanimlar.set(o, p.tanim)
   return { ust: kartUstBolumu(p.veriler, p.tanim, p.bugun), dosyalar, ...kartGorunumu(verileri(dosyalar), p.tanim, p.bugun), okunamayanVar: p.okunamayanVar, cakismaVar: p.cakismaVar }
 }
 
