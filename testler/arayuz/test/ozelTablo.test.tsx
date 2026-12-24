@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { BolumBasligi, TabloEklePenceresi, type SutunTuru } from '../../../ortak/arayuz'
+import { BolumBasligi, OzelTablo, SatirSutunEkle, SutunEklePenceresi, Tablo, TabloEklePenceresi, type SutunMenusu, type SutunTuru } from '../../../ortak/arayuz'
 
 // Kullanıcının kendi tablosu ve sütunu (F3-P8a). Türleri program verir; buradakiler denemedir.
 afterEach(cleanup)
@@ -91,5 +91,93 @@ describe('TabloEklePenceresi (F3-25)', () => {
     expect(sutunlar().map((_, i) => (adKutusu(i) as HTMLInputElement).value)).toEqual(['S1', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', ''])
     expect(document.activeElement).toBe(adKutusu(0))
     expect(dugme('+ Sütun ekle').getAttribute('aria-disabled')).toBeNull()
+  })
+})
+
+describe('SutunEklePenceresi (F3-26)', () => {
+  const kur = () => {
+    const onOnay = vi.fn()
+    render(<SutunEklePenceresi tabloAdi="Patent Bilgileri" kullanilan={['Patent no']} turler={TURLER} onOnay={onOnay} onVazgec={() => {}} />)
+    return { onOnay, kisi: userEvent.setup(), ad: screen.getByRole('textbox', { name: /Sütun adı/ }) }
+  }
+
+  it('başlıkta tablonun adı var; tabloda olan ad kabul edilmiyor', async () => {
+    const { onOnay, kisi, ad } = kur()
+    expect(screen.getByRole('dialog', { name: 'Sütun ekle · Patent Bilgileri' })).toBeTruthy()
+    expect(document.activeElement).toBe(ad)
+    await kisi.keyboard('patent NO')
+    expect(screen.getByRole('alert').textContent).toBe('Bu ad zaten var.')
+    expect(dugme('Sütun ekle').disabled).toBe(true)
+    await kisi.clear(ad)
+    await kisi.type(ad, 'Koruma bitişi')
+    await kisi.click(dugme('Sütun ekle'))
+    expect(onOnay.mock.calls).toEqual([[{ ad: 'Koruma bitişi', tur: 'metin' }]])
+  })
+
+  it('Sayı + birimde birimler zorunlu', async () => {
+    const { onOnay, kisi, ad } = kur()
+    await kisi.type(ad, 'Miktar')
+    await turSec(document.body, 'Sayı + birim')
+    expect(dugme('Sütun ekle').disabled).toBe(true)
+    await kisi.type(screen.getByRole('textbox', { name: 'Birimler (her satıra bir tane)' }), 'mg{Enter}g')
+    await kisi.click(dugme('Sütun ekle'))
+    expect(onOnay.mock.calls).toEqual([[{ ad: 'Miktar', tur: 'sayi_birim', secenekler: ['mg', 'g'] }]])
+  })
+})
+
+describe('Tablo ve sütun menüleri (F3-26)', () => {
+  const tablo = (menu?: Partial<SutunMenusu>) => (
+    <Tablo
+      ad="T"
+      satirlar={['a']}
+      satirKimligi={(s) => s}
+      sutunlar={[{ kimlik: 'h', baslik: 'Hazır', hucre: (s) => s }, { kimlik: 'k', baslik: 'Koruma bitişi', hucre: () => 'x', menu: menu && { onSec: () => {}, ...menu } }]}
+    />
+  )
+  const adlar = () => screen.getAllByRole('menuitem').map((s) => s.textContent)
+
+  it('sütun menüsü yalnızca kullanıcının sütununda; seçim bildiriliyor, yapılamayan soluk', async () => {
+    const onSec = vi.fn()
+    render(tablo({ onSec, kapali: ['solaTasi'] }))
+    expect(screen.getAllByRole('columnheader').map((b) => b.querySelector('button')?.getAttribute('aria-label') ?? null)).toEqual([null, 'Koruma bitişi sütunu: işlemler'])
+    await userEvent.click(dugme('Koruma bitişi sütunu: işlemler'))
+    expect(adlar()).toEqual(['Yeniden adlandır', 'Sola taşı', 'Sağa taşı', 'Sil'])
+    expect(screen.getAllByRole('separator')).toHaveLength(1)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Sola taşı' }))
+    expect(onSec).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Sağa taşı' }))
+    expect(onSec.mock.calls).toEqual([['sagaTasi']])
+  })
+
+  it('listeli sütunda "Seçenekleri düzenle" adın altında; menü verilmeyen tabloda düğme yok', async () => {
+    const onEk = vi.fn()
+    const { rerender } = render(tablo({ ekIslem: { ad: 'Seçenekleri düzenle', onSec: onEk } }))
+    await userEvent.click(dugme('Koruma bitişi sütunu: işlemler'))
+    expect(adlar()).toEqual(['Yeniden adlandır', 'Seçenekleri düzenle', 'Sola taşı', 'Sağa taşı', 'Sil'])
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Seçenekleri düzenle' }))
+    expect(onEk).toHaveBeenCalledOnce()
+    rerender(tablo())
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('kullanıcının tablosu: ad, "Bu projeye özel", menü ve altındaki düğmeler; 10 sütunda "+ Sütun ekle" kapalı', async () => {
+    const [onIslem, onSatir, onSutun] = [vi.fn(), vi.fn(), vi.fn()]
+    const ozel = (sutunSayisi: number) => (
+      <OzelTablo ad="Stabilite sonuçları" onIslem={onIslem} kapaliIslemler={['yukariTasi']} alt={<SatirSutunEkle {...{ onSatir, onSutun, sutunSayisi }} />}>
+        Henüz satır yok
+      </OzelTablo>
+    )
+    const { rerender } = render(ozel(9))
+    expect(screen.getByRole('region', { name: 'Stabilite sonuçları' }).textContent).toBe('Stabilite sonuçlarıBu projeye özelHenüz satır yok+ Satır ekle+ Sütun ekle')
+    await userEvent.click(dugme('Stabilite sonuçları: tablo işlemleri'))
+    expect(adlar()).toEqual(['Yeniden adlandır', 'Yukarı taşı', 'Aşağı taşı', 'Sil'])
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Sil' }))
+    expect(onIslem.mock.calls).toEqual([['sil']])
+    await userEvent.click(dugme('+ Satır ekle'))
+    await userEvent.click(dugme('+ Sütun ekle'))
+    rerender(ozel(10))
+    expect(dugme('+ Sütun ekle').title).toBe('Bir tabloda en çok 10 sütun olabilir.')
+    await userEvent.click(dugme('+ Sütun ekle'))
+    expect([onSatir.mock.calls.length, onSutun.mock.calls.length]).toEqual([1, 1])
   })
 })

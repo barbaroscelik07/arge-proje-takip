@@ -8,6 +8,7 @@ import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 import { GIRIS_STILI, GirisHatasi } from './YaziliGiris'
 
 // Kullanıcının kendi tablosu ve sütunu: ekleme pencereleri (F3-25, F3-26). Kaydı program yapar.
+// Yeniden adlandırma, seçenekleri düzenleme ve silme onayı programdaki pencerelerle yapılır.
 
 // Hazır sütunlar dahil (Proje Raporu'na sığması için).
 export const EN_COK_SUTUN = 10
@@ -156,6 +157,46 @@ export function TabloEklePenceresi<T extends string>({ turler, kapali = false, o
           <EkleDugmesi ad="Sütun ekle" onTikla={ekle} kapaliNedeni={sutunlar.length >= EN_COK_SUTUN ? SUTUN_SINIRI : undefined} />
           <span style={{ fontSize: YAZI_BOYUTU.etiket, color: RENKLER.yaziIkincil }}>{SUTUN_SINIRI} Sütunları sonra da ekleyebilirsiniz.</span>
         </div>
+      </div>
+    </OnayPenceresi>
+  )
+}
+
+export interface SutunEklePenceresiOzellikleri<T extends string> {
+  tabloAdi: string // ör. "Patent Bilgileri"
+  // Tablodaki sütunların adları (hazır sütunlar dahil); bunlardan biri yeniden verilemez.
+  kullanilan: readonly string[]
+  turler: readonly SutunTuru<T>[]
+  kapali?: boolean
+  onOnay: (sutun: YeniSutun<T>) => void
+  onVazgec: () => void
+}
+
+export function SutunEklePenceresi<T extends string>({ tabloAdi, kullanilan, turler, kapali = false, onOnay, onVazgec }: SutunEklePenceresiOzellikleri<T>) {
+  const [s, setS] = useState<Taslak<T>>({ no: 0, ad: '', tur: turler[0].tur, liste: '' })
+  const kimlik = useId()
+  const ayni = s.ad.trim() !== '' && kullanilan.some((k) => anahtar(k) === anahtar(s.ad))
+  const l = listeAdi(turler, s)
+  return (
+    <OnayPenceresi baslik={`Sütun ekle · ${tabloAdi}`} onayAdi="Sütun ekle" onayKapali={kapali || ayni || eksikMi(turler, s)} onOnay={() => onOnay(sutunYap(turler, s))} onVazgec={onVazgec}>
+      <div style={{ ...DIKEY, gap: 16, paddingTop: 8 }}>
+        <div style={DIKEY}>
+          <label htmlFor={kimlik} style={ETIKET}>
+            Sütun adı
+            <Yildiz />
+          </label>
+          <div>
+            <input id={kimlik} data-odaklan type="text" aria-required aria-invalid={ayni} value={s.ad} onChange={(o) => setS({ ...s, ad: o.target.value })} style={KUTU} />
+            <GirisHatasi metin={ayni ? AYNI_AD : null} />
+          </div>
+        </div>
+        <div style={DIKEY}>
+          <span aria-hidden="true" style={ETIKET}>
+            Tür
+          </span>
+          <SecimDugmesi hucrede="pencere" ad="Sütun türü" secenekler={turSecenekleri(turler)} secili={s.tur} onSec={(tur) => setS({ ...s, tur })} />
+        </div>
+        {l !== undefined && <ListeKutusu ad={l} metin={s.liste} onDegis={(liste) => setS({ ...s, liste })} />}
       </div>
     </OnayPenceresi>
   )
