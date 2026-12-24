@@ -2,6 +2,17 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 16:27 (Barbaros)
+
+- Proje Raporu ve Durum Raporu'nun içeriği ve görünümü örnek dosyalar üzerinden onaylandı. Milestone Raporu şablondaki gibi kalır. Ayrıntı: TASARIM.md "Raporlar". Barbaros sonradan değişiklik isteyebilir.
+- Raporlarda "PM" yerine "Milestone" yazılır.
+
+Aynı tarihte Baş tasarımcı:
+
+- Birden çok proje seçilirse Proje Raporu da her proje için ayrı dosya olur.
+- Çöp kutusu kaydında kişi tutulmaz, yalnızca tarih ve saat (MIM-97; HEDEF.md değişmez karar 5).
+- Excel aktarımının üç açık sorusu yanıtlandı (MIM-100, BT-048).
+
 ## 24.12.2026 16:18 (Mimar, DEN-148)
 
 - Raporlama ajanına `test.yml`'e raporlar test işini ekleme izni MIM-94 ile verildi (24.12.2026 15:59); PR #103'teki değişiklik uygundur. RET kodla ilgili olmadığı için ret sayısı 0'a alındı.

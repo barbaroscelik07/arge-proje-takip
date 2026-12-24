@@ -145,11 +145,11 @@ Açık sorular:
 
 1. **Nereden:** Projeler listesinde bir ya da daha çok proje seçilince çıkan satırda "Çöp kutusuna taşı" düğmesi; tek proje için satırın ve kartın işlem menüsünde de vardır. Tek proje seçiliyken satırda yalnızca bu düğme görünür. Her kullanıcı yapabilir.
 2. **Onay penceresi:** "3 proje çöp kutusuna taşınsın mı?", altında proje adları (en çok 10, sonra "ve 5 proje daha") ve "Projeler silinmez, çöp kutusundan geri yüklenebilir." Düğmeler: "Vazgeç" (seçili gelir) ve "Çöp kutusuna taşı" (grafit). Kırmızı kullanılmaz.
-3. **Ağda ne olur:** Klasör taşınmaz, hiçbir dosya silinmez. Projeye normal kayıt kurallarıyla ayrı bir bölüm kaydı yazılır: çöpte ya da değil, kim, ne zaman. Aynı bilgi özet kaydına da yazılır, böylece liste proje klasörünü açmadan ayıklanır. İkisi uyuşmazsa proje klasöründeki kayıt geçerlidir.
+3. **Ağda ne olur:** Klasör taşınmaz, hiçbir dosya silinmez. Projeye normal kayıt kurallarıyla ayrı bir bölüm kaydı yazılır: çöpte ya da değil ve tarih, saat (kişi yazılmaz, MIM-97). Aynı bilgi özet kaydına da yazılır, böylece liste proje klasörünü açmadan ayıklanır. İkisi uyuşmazsa proje klasöründeki kayıt geçerlidir.
 4. **Toplu taşıma:** Projeler sırayla yazılır. Yazılamayan proje listede kalır ve uyarı şeridinde adıyla yazılır; ötekiler etkilenmez.
-5. **Geri getirme:** İşlemden sonra "3 proje çöp kutusuna taşındı · Geri al" görünür; Ctrl+Z de çalışır. Projeler listesindeki "Çöp kutusu" filtresi bu projeleri salt okunur gösterir (kim, ne zaman); "Geri yükle" tek ya da toplu çalışır, onay istemez.
+5. **Geri getirme:** İşlemden sonra "3 proje çöp kutusuna taşındı · Geri al" görünür; Ctrl+Z de çalışır. Projeler listesindeki "Çöp kutusu" filtresi bu projeleri salt okunur gösterir (tarih ve saatiyle); "Geri yükle" tek ya da toplu çalışır, onay istemez.
 6. **Çöpteki proje** listelerde, sayılarda, genel ekranlarda, raporlarda, ana proje seçiminde ve Excel aktarımının "Programda var" denetiminde yer almaz. Alt projeleri taşınmaz; onlarda ana proje adının yanında "(çöp kutusunda)" yazar.
-7. **Başka bilgisayarda açıksa:** Sonraki yenilemede kart salt okunur olur ve üstünde "Bu proje çöp kutusuna taşındı (A. Demir, 24.12.2026 16:10)", "Geri yükle" ve "Projelere dön" görünür. O ana kadar girilen, henüz ağa yazılmamış değişiklikler yine yazılır; proje çöpte kalır.
+7. **Başka bilgisayarda açıksa:** Sonraki yenilemede kart salt okunur olur ve üstünde "Bu proje çöp kutusuna taşındı (24.12.2026 16:10)", "Geri yükle" ve "Projelere dön" görünür. O ana kadar girilen, henüz ağa yazılmamış değişiklikler yine yazılır; proje çöpte kalır.
 8. **Aynı anda taşıma ve geri yükleme:** Soru sorulmaz, geri yükleme geçerli olur. Birlikte iki kez taşıma tek işlem sayılır.
 9. **Geçmiş:** İki işlem de projenin Geçmiş sekmesine yazılır.
 10. Kalıcı silme yalnızca Kontrol Paneli'ndedir (Faz 5).
@@ -407,15 +407,15 @@ Görünüm: tasarım sayfasındaki "Excel'den aktar · 1 Dosyalar / 2 Önizleme 
 - **Boş sayılanlar:** 0 ya da 00:00 gösteren tarih hücreleri, köşeli parantezli yer tutucular ve hatalı (#REF!) formüller.
 - **Genel (Timeline):** Ürün Adı, Proje Kodu, Proje Başlangıç Tarihi ve Hedef Bitiş Tarihi aynı adlı alanlara. "Doz / Farmasötik Form": rakam içeren bölüm Doz'a, kalanı Farmasötik form'a. Etkin Madde: Etkin Madde sekmesinde API adı.
 - **Patent:** Hammadde ve Bitmiş ürün tabloları Patent türü olur; Talep tarihi, Cevaplanma tarihi, İnceleme durumu aynı adlı sütunlara. durum.xlsx'teki Patent Bilgileri metni notlara.
-- **Hammadde Kaynak Araştırması ve GRLS Menşeileri:** GRLS ve Alternatif Kaynaklar. API Kaynak → API üreticisi, Ürün Adı → İlgili ürün; hammadde adı etkin maddeden farklıysa açıklamaya.
+- **Hammadde Kaynak Araştırması ve GRLS Menşeileri:** GRLS ve Alternatif Kaynaklar. API Kaynak → API üreticisi, Ürün Adı → İlgili ürün; hammadde adı etkin maddeden farklıysa açıklamaya. Dosyada menşei yoksa Menşei boş kalır, uyarı yazılmaz (MIM-100).
 - **DMF tablosu:** "Kaynağı" sütunu üreticidir. Her üretici için Etkin Madde'de menşei kartı ve ona bağlı DMF / CEP kaydı açılır. Versiyon No → DMF Var ve Belge no (metin bölünmez); "U.Y" ise DMF Yok. Açıklamada "CEP" ile başlayan metin → CEP Var ve belge no (metnin tamamı). Başlıksız sütun ve kalan açıklama notlara. Üretici boşsa önizlemede sorulur; boş bırakılırsa kart "Üretici belirtilmemiş" adıyla açılır.
 - **Referans ürün:** Tedarik'te kategorisi "Referans ürün" olan satır ve bağlı ürün. durum.xlsx'teki "Referans Ürünlerin Durumu" ürünün açıklamasına.
 - **Malzeme listeleri (Timeline'da iki kopya):** Satırlar sıra ve ada göre eşlenip birleştirilir; bir kopyada boş olan bilgi ötekinden dolar, farklıysa sorulur ve miktar/tarih sütunları olan kopya seçili gelir. Aynı kopyada yinelenen ad ayrı siparişler olabileceği için silinmez, uyarıda yazılır.
-- **"Batch" ve "SKT" yazan satırlar** malzeme değil, etkin madde lotudur: ad üretici, Batch lot no, SKT son kullanma tarihidir; Etkin Madde'de o üreticinin kartına yazılır.
+- **"Batch" ve "SKT" yazan satırlar** malzeme değil, etkin madde lotudur: ad üretici, Batch lot no, SKT son kullanma tarihidir; Etkin Madde'de o üreticinin kartına yazılır. Bu satırların üstündeki, yalnızca ad içeren üretici satırı başlık sayılır, malzeme olarak aktarılmaz. Altında Batch ya da SKT satırı olmayan ad ise malzemedir (MIM-100).
 - **Tedarik kategorisi** addan önerilir: impurity/impürite → İmpürite; WS, CRS, RS, standart → Referans standart; C18, kolon, column ya da "mm … µm" ölçüsü → Kolon. Anlaşılamayan satırda boş kalır; önizlemede seçilebilir, zorunlu değildir.
 - **Sipariş durumu:** Geliş tarihi varsa Temin edildi, yalnızca sipariş tarihi varsa Sipariş edildi, ikisi de yoksa boş.
 - **Lotlar (durum.xlsx):** "Lot No / Geliş Bilgisi" içindeki tarih Geliş tarihi'ne, kalanı Lot'a; tarih ayrılamazsa metnin tamamı Lot'a yazılır ve uyarılır. Miktarda birim yazmıyorsa birim boş kalır, uyarılır. Aynı üretici ve lot no iki dosyada da varsa tek satır olur.
-- **durum.xlsx öteki alanlar:** Etken Adı → API adı; Etken Formu → API formu; BCS → BCS sınıfı; PSD Hedefi → hedef PSD (ayrışmazsa notlara); Üretim Yöntemi ve Format Bilgileri → Formülasyon ve Üretim; Etken Sipariş Durumu → notlar; Proje Durumu metni → Formülasyon kutusu.
+- **durum.xlsx öteki alanlar:** Etken Adı → API adı; Etken Formu → API formu; BCS → BCS sınıfı; PSD Hedefi → hedef PSD (ayrışmazsa notlara); Üretim Yöntemi → Üretim yöntemi, Format Bilgileri → Üretim formatı (Formülasyon ve Üretim); Etken Sipariş Durumu → notlar; Proje Durumu metni → Formülasyon kutusu.
 - **Görevler:** Önce ada, sonra numaraya göre eşlenir. Dosyada olmayan şablon görevi Başlamadı olarak kalır ve uyarılır; şablonda olmayan satır, üstündeki görevin grubuna yeni görev olarak eklenir. Planlanan süre boşsa boş kalır; proje başına tek uyarı yazar.
 - **Görev durumu:** %100 → Tamamlandı (bitiş yoksa "Tarih girilmedi"). %1–99 → Devam ediyor, yüzde açıklamaya yazılır. %0 ve gerçekleşen başlangıç dolu → Devam ediyor. Ötekiler Başlamadı.
 - **Bitiş tarihi dolu ama %100 değilse (Barbaros):** Devam ediyor; bitiş tarihi ve yüzde görevin açıklamasına yazılır. Önizlemede soru olarak görünür, "Tamamlandı" da seçilebilir.
@@ -505,41 +505,66 @@ Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. 
 
 ## Raporlar
 
-Program üç rapor üretir: iki Excel ve bir PDF. Hiçbiri internet ya da yapay zekâ kullanmaz.
+24.12.2026 16:27: Barbaros örnek dosyalar üzerinden onayladı. Bu bölüm önceki rapor tanımlarının yerine geçer. Görünüm: tasarım sayfasındaki "Raporlar" satırları (https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB). Barbaros sonradan değişiklik isteyebilir.
 
-| Rapor | Biçim | Kapsam |
+| Rapor | Biçim | Birden çok proje seçilirse |
 | --- | --- | --- |
-| Proje Raporu | Excel | Timeline ve durum dosyalarının tek bir düzende birleşimi, bir proje |
-| Milestone Raporu | Excel | MILESTONE.xlsx "PM Şablon" sayfasının birebir aynısı |
-| Durum Raporu | PDF | Bir proje, seçili projeler ya da bütün projeler |
+| Proje Raporu | Excel, 3 sayfa | Her proje için ayrı dosya |
+| Milestone Raporu | Excel, MILESTONE.xlsx ile birebir | Her proje için ayrı dosya |
+| Durum Raporu | PDF | Tek dosya |
+
+### Ortak kurallar
+
+1. Her rapor tek başına alınır. Hiçbiri internet ya da yapay zekâ kullanmaz.
+2. **Nereden alınır:** Proje kartında (o proje), Projeler listesinin seçim satırında (seçili projeler) ve Raporlar ekranında "Rapor al". Raporlar ekranında üç rapor kartı bulunur: ad, biçim, tek cümle açıklama ve "Rapor al".
+3. **Rapor al penceresi:** Kapsam (Seçili projeler / Bütün projeler), yalnızca Durum Raporu'nda İçerik, Kayıt yeri. Raporlar ekranından açılınca "Seçili projeler" altında aranabilir proje listesi vardır. Son kullanılan klasör hatırlanır; ilk seferde Belgeler klasörü gelir.
+4. **Dosya adı:** `<Rapor adı> - <proje adı> - YYYY-AA-GG`. Durum Raporu'nda birden çok proje varsa ad yerine "3 proje", yalnızca genel özet alınırsa "Genel özet - 28 proje" yazılır. Windows'un kabul etmediği karakterler "-" olur. Aynı ad varsa sona "(2)" eklenir, üzerine yazılmaz.
+5. Bitince "Rapor hazır." yazısı, "Dosyayı aç" ve "Klasörü aç" görünür; çok dosyada "3 rapor hazır." ve "Klasörü aç". Alınamayan proje adıyla yazılır, ötekiler etkilenmez.
+6. Arşivdeki projeler "Bütün projeler"e girmez, tek tek seçilebilir. Çöpteki projeler hiç girmez.
+7. Raporlar programdaki en son bilgiyi yazar. Ağa ulaşılamıyorsa yerel kopyadan alınır ve pencerede "Ağa ulaşılamıyor, rapor bu bilgisayardaki son bilgilerle hazırlanacak." yazar.
+8. **Raporlarda "PM" yazılmaz, "Milestone" yazılır (Barbaros):** "Milestone ilerleme"; dar tablo sütununda "Milestone". Programın ekranlarındaki "PM ilerleme" yazısı bu karara girmez.
+9. Boş bilgi "—" yazılır. Geciken tarih kırmızı (#B42318). Sarı kullanılmaz.
+10. Hücrelere formül değil, raporun alındığı andaki değer yazılır. Tarih gerçek tarih (GG.AA.YYYY), sayı gerçek sayıdır.
 
 ### Proje Raporu (Excel)
 
-**Önerim:** Rapor üç sayfadan oluşur ve tüm sayfalarda aynı tasarım dili kullanılır: durum.xlsx'teki lacivert başlık bandı ve açık mavi etiket hücreleri.
+- **Görünüm:** Yazı tipi Arial 10 (IBM Plex Sans şirket bilgisayarlarında bulunmayabilir). Üstte grafit bant: logo, proje adı, sayfa adı ve rapor tarihi; altında ince camgöbeği çizgi. Bölüm başlığı #1F2933, tablo başlığı #334155, etiket hücresi #E8F6F9, çizgiler #D3DBE5. Excel kılavuz çizgileri kapalı, başlıklar dondurulmuş.
+- **Yazdırma:** Proje Kartı dikey A4; Görevler ve Tedarik yatay A4, bir sayfa genişliğinde. 32 görev tek sayfaya sığar; kullanıcı görev eklediyse ikinci sayfaya geçer, tablo başlığı yinelenir. Sağ altta "Sayfa 1 / 3".
 
-1. **Proje Kartı:** Üst bantta ürün, proje kodu, doz/form, durum, öncelik, genel ve PM ilerlemesi yer alır. Altında sırayla genel bilgiler, sorumlular, etkin madde, menşei/lot/PSD tablosu, referans ürün, patent, DMF/CEP, GRLS, formülasyon, durum ve açıklamalar gelir.
-2. **Görevler:** 9 gruba ayrılmış 32 görev ve yanında aylık Gantt çubukları (Timeline'daki Süreç Takibi sayfası gibi). Planlanan ve gerçekleşen ayrı renklerde gösterilir.
-3. **Tedarik:** Malzeme ve siparişlerin tek tablosu.
-
-Kullanıcının eklediği alanlar ilgili bölümün sonuna eklenir, sildiği alanlar raporda görünmez. Hücrelere formül değil, raporun alındığı andaki değerler yazılır.
+1. **Proje Kartı**, sırayla: Genel proje bilgileri (Durum, Öncelik, Tür, Proje kodu, Doz, Farmasötik form, Başlangıç, Hedef bitiş, Ana proje, Formülasyon, Analitik, Analist, iki ilerleme, Geciken görev); Proje durumu ve açıklamalar (yalnızca güncel açıklama ve tarihi); Etkin madde (API adı, API formu, BCS sınıfı, Hedef PSD, menşei ve lot tablosu); DMF / CEP; Referans ürün; Patent; GRLS ve alternatif kaynaklar; Formülasyon ve üretim (Birim formül tablosuyla).
+   - Kullanıcının eklediği alan ve tablolar kendi bölümünün sonuna, kendi eklediği bölümler en sona yazılır. Sildiği alanlar yazılmaz. Kayıt girilmemiş tabloda başlığın altında "Kayıt yok" yazar.
+   - Uzun metin satırı kaydırılır, satır yüksekliği metne göre ayarlanır.
+2. **Görevler:** 9 grup; grup satırında "3 / 3 tamamlandı · 1 uygulanamaz". Sütunlar: No, Görev, Durum, Sorumlu, Planlanan başlangıç, Süre (gün), Planlanan bitiş, Gerçekleşen başlangıç, Gerçekleşen bitiş, Sapma (gün).
+   - **Sapma** = gerçekleşen süre − planlanan süre (Timeline'daki gibi); +7, −2, 0. Tamamlanmamış ya da tarihi eksik görevde "—".
+   - **Takvim:** Her ay iki sütun (1–15, 16–ay sonu). Aralık, projedeki en erken ve en geç tarihin ayıdır. Planlanan #BFE7EE, gerçekleşen #0E7490 (üstte); süren görevde gerçekleşen bugüne kadar boyanır. Bugünün sütununda solda koyu dik çizgi, ay başlığı camgöbeği.
+   - Uygulanamaz görev gri yazılır, tarihleri "—". Tarihsiz tamamlanmış görevde Gerçekleşen bitiş "Tarih girilmedi".
+3. **Tedarik:** Etkin madde siparişleri dahil bütün siparişler tek tabloda. Üstte "10 kayıt · 5 temin edildi · 5 bekliyor". Sütunlar: Kategori, Malzeme / madde, Sipariş miktarı, Gelen miktar, Sipariş tarihi, Tahmini geliş, Geliş tarihi, Lot, SKT, Durum, Açıklama. Excel süzgeci açıktır.
 
 ### Milestone Raporu (Excel)
 
-**Önerim:** Program MILESTONE.xlsx'i şablon olarak taşır ve dosyada yalnızca değer hücrelerini değiştirir. Dosyadaki faz okları hücre değil, Excel çizim şekilleridir (homePlate ve chevron). Excel kütüphaneleri dosyayı baştan kaydederken bu şekilleri koruyamayabilir; bu doğrulanmadı, Faz 0'da denenecek. Bu yüzden dosya bir kütüphaneyle yeniden kaydedilmez. Bunun yerine xlsx dosyasının içindeki hücre verisi doğrudan değiştirilir; çizimler ve biçimler olduğu gibi kalır. Şablondaki B3 hücresinde yazan "ÜRÜN ADIı:" ifadesi "ÜRÜN ADI:" olarak düzeltilir.
+Şablon birebir kalır (Barbaros). MILESTONE.xlsx programın içinde şablon olarak taşınır; dosya bir kütüphaneyle yeniden kaydedilmez, yalnızca değer hücreleri XML düzeyinde değiştirilir. Böylece faz okları ve biçimler korunur. B3 "ÜRÜN ADI:" olarak düzeltilir.
 
-- ✔ işaretleri, faz başlıkları ("✔ TAMAMLANDI" ya da "%67 · 2 / 3") ve "GENEL İLERLEME" satırı program tarafından hesaplanıp sabit değer olarak yazılır. Gerekçe: Mevcut dosyadaki formüller tarihe bakıyor (`=IF(C9<TODAY(),"✔","")`). Formül kalırsa dosya açıldığı güne göre, görev tamamlanmamış olsa bile ✔ gösterir.
-- Tamamlanan adımda gerçekleşen tarih siyah yazılır. Tamamlanmayan adımda planlanan tarih kırmızı yazılır.
-- Ana projede her doz ayrı bir sayfa olur ve sayfa adı doz adıdır.
+1. ✔, faz başlıkları ("✔ TAMAMLANDI" ya da "%67 · 2 / 3") ve "GENEL İLERLEME" satırı hesaplanıp sabit değer olarak yazılır; şablonun bugünün tarihine bakan formülleri kullanılmaz. Buradaki "GENEL İLERLEME" Milestone ilerlemesidir, yazısı şablondaki gibi kalır.
+2. Tamamlanan adım: ✔ ve gerçekleşen tarih (siyah). Tamamlanmayan adım: işaret boş, planlanan tarih kırmızı; planlanan tarih yoksa "—".
+3. Tamamlanmış ama tarihi eksik adım: ✔ ve tarih yerinde "Tarih yok" (hücre dar olduğu için kısa).
+4. Uygulanamaz adım: işaret boş, tarih yerinde "U.Y."; sayılara girmez.
+5. Eşleştirilmemiş adım: işaret boş, tarih yerinde "—"; sayılara girer.
+6. Bütün adımları uygulanamaz olan fazın başlığında "U.Y." yazar.
+7. Şablona yeni sütun, logo ya da imza eklenmez.
+8. Ana projede her doz (alt proje) aynı dosyada ayrı sayfadır, sayfa adı doz adıdır. Alt proje tek başına seçilirse kendi dosyası çıkar.
 
 ### Durum Raporu (PDF)
 
-Tek proje seçildiğinde rapor bir sayfadır. İçeriği: başlık, genel ve PM ilerleme çubukları, 5 fazlı Milestone şeridi, geciken ve sıradaki görevler, bekleyen tedarikler, son açıklamalar.
+- **Yöntem:** A4 dikey, Electron printToPDF; grafikler SVG ya da HTML. IBM Plex Sans dosyaya gömülür.
+- **İçerik:** "Genel özet ve proje sayfaları" (seçili gelir) ya da "Yalnızca genel özet". Tek proje seçiliyse genel özet çıkmaz, yalnızca o projenin sayfası çıkar ve İçerik sorulmaz.
+- **Alt bilgi:** Solda küçük ve soluk gri "ARGE Proje Takip Programı · Design by Barbaros ÇELİK" (7 pt, kalın ya da renkli değil), sağda "Sayfa 1 / 30".
 
-Özet metin hazır cümle kalıplarıyla verilerden oluşturulur. Örnek: "Proje %75 tamamlandı. 2 görev gecikmede, en uzun gecikme 14 gün. Sıradaki adım: Scale-up üretimi." Serbest yorum yazmaz.
-
-Birden fazla proje seçildiğinde ilk sayfa portföy özeti olur: durum dağılımı, öncelik grupları ve ilerleme tablosu. Arkasından her proje için bir sayfa gelir.
-
-**Önerim:** PDF, Electron'un HTML'den PDF'e yazdırma özelliğiyle üretilir; ek kütüphane ya da internet gerekmez. Grafikler SVG olarak çizilir. Proje Raporu ve Excel aktarımı için exceljs kütüphanesi kullanılır.
+1. **Genel özet:** Özet cümlesi; dört kutu (Toplam proje, Ortalama genel ilerleme, Geciken görevi olan proje, Bekleyen sipariş); Duruma göre projeler (tek renk çubuk, sayılarıyla); En çok geciken 5 proje; bütün projelerin tablosu. Sütunlar: Proje, Tür, Öncelik, Durum, Genel ilerleme, Milestone (10/16), Geciken, Sıradaki adım, Hedef bitiş. Sıra önceliğe, sonra ada göre; önceliği belirlenmemiş olanlar sonda. Tablo sonraki sayfaya geçerse başlığı yinelenir.
+   - Ortalamaya İptal edildi durumundaki ve ilerlemesi "—" olan projeler girmez.
+2. **Proje sayfası:** Durum, Öncelik, Tür, Formülasyon, Analitik, Hedef bitiş; özet kutusu; iki ilerleme çubuğu; Milestone faz şeridi (programdaki renkler); Geciken görevler; Devam eden ve sıradaki görevler (en çok 5, önce devam edenler); Bekleyen siparişler (en çok 5, tahmini geliş tarihine göre); Son açıklamalar.
+   - Bir proje bir sayfadır. Geciken görevler en çok 5 satırdır; fazlası "ve 3 görev daha" yazılır, siparişte de aynıdır. Uzun açıklama sayfaya sığmazsa sonuna "…" konur. Boş bölüm "Yok" yazar.
+3. **Özet cümleleri** hazır kalıptır, yorum içermez ve ek uyumu gerektirmeyecek biçimde yazılır: "28 proje: 15 devam ediyor, 5 tamamlandı. Geciken görevi olan 6 proje var, en uzun gecikme 41 gün (…)." · "Genel ilerleme %73. Geciken 1 görev var, en uzun gecikme 10 gün. Sıradaki Milestone adımı: … (plan 01.01.2027)." Geciken yoksa "Geciken görev yok."
+4. **Gecikme** = bugün − planlanan bitiş (tamamlanmamış, uygulanabilir görev). Durumu Tamamlandı ya da İptal edildi olan projede gecikme sayılmaz.
 
 ## Kontrol Paneli
 
