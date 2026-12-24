@@ -432,6 +432,66 @@ Dikkat (Mimar bu fazı adımlara bölerken kullanır):
 
 - F2-17'deki gerçekleşen süre (+1 gün sayımı) ve sapma işareti (artı = gecikme) şirketin Timeline dosyasındaki formüllerle karşılaştırılır; Barbaros örnek dosyaları bu fazda ajana yükler (KARARLAR.md 21.12.2026 13:38; DEN-99).
 
+### Faz 3 adımları (Mimar, 24.12.2026 15:57; Barbaros'un KODLA onayı bekleniyor)
+
+Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel alanlarının yeri" (aşağıda Y). Kaynak dosyalar yalnızca okunur. Testler uydurma dosyalarla yapılır. F3-P1 – F3-P4, Faz 2'nin son paketleriyle paralel yürüyebilir; F3-P5 ve sonrası F2-P21 birleşince başlar. Sorumluluk: dosyadan aktarım modeline kadar Raporlama, modelin ortak klasöre yazılması ve ekranlar Kullanıcı programı, ortak bileşenler Arayüz ajanı.
+
+**Paket F3-P1** · RAP · Basit · Ret 0 · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
+
+- [ ] **F3-01** · RAP · PR — · Testler için uydurma Timeline ve durum dosyası üreten yardımcı: örneklerdeki düzen, iki kopya malzeme listesi, 0 değerli tarihler, yer tutucular, kırık süre formülü, birden çok proje sayfası. — *Bitti:* Üretilen dosyalar repoda gerçek veri içermiyor ve sonraki testlerde kullanılıyor.
+- [ ] **F3-02** · RAP · PR — · Dosya türünü düzeninden tanıma ve boş sayılan hücreler (E1, Y). — *Bitti:* Testte yanlış kutudaki dosya doğru türle, tanınmayan dosya ayrı dönüyor; 0 tarih ve #REF! boş sayılıyor.
+- [ ] **F3-03** · RAP · PR — · Timeline'ın iki sayfasının okunması. — *Bitti:* Testte bütün bölümler ve 30 görev satırı ham değerleriyle okunuyor.
+- [ ] **F3-04** · RAP · PR — · durum dosyasının okunması; aynı düzendeki her sayfa ayrı projedir. — *Bitti:* Testte iki sayfalı dosyadan iki proje çıkıyor.
+
+**Paket F3-P2** · RAP · Basit · Ret 0 · Alanların yeri: F3-05, F3-06, F3-07, F3-08, F3-09
+
+- [ ] **F3-05** · RAP · PR — · Aktarım modelinin türleri: programdaki bölümlerin karşılığı, sorular, uyarılar, notlar. Türler `ortak/veri` yapılarını kullanır; Kullanıcı programı ajanı F3-P5'te bunu yazar. — *Bitti:* Türler dışa açık ve kısa açıklamalı.
+- [ ] **F3-06** · RAP · PR — · Genel bilgiler, patent, kaynak araştırması ve GRLS, DMF / CEP ve menşei kartları (Y). — *Bitti:* Y'deki her kuralın testi var.
+- [ ] **F3-07** · RAP · PR — · Malzeme listeleri: iki kopyanın birleşmesi, Batch / SKT satırları, kategori önerisi, sipariş durumu, referans ürün (Y). — *Bitti:* Y'deki her kuralın testi var.
+- [ ] **F3-08** · RAP · PR — · Lotlar ve durum dosyasının öteki alanları (Y). — *Bitti:* Y'deki her kuralın testi var.
+- [ ] **F3-09** · RAP · PR — · Görevler ve durumları; sorumluların role göre dağılımı (Y; "Kişi listesi"). Bitişi dolu ama %100 olmayan görev soru olur. — *Bitti:* Y'deki her kuralın testi var.
+
+**Paket F3-P3** · RAP · Basit · Ret 0 · Eşleştirme ve önizleme verisi: F3-10, F3-11, F3-12, F3-13
+
+- [ ] **F3-10** · RAP · PR — · Proje adını bulma ve iki dosyayı eşleştirme (E1). — *Bitti:* Testte ad sırası, "Adı kontrol edin" ve eşleşmeyen dosyalar doğru.
+- [ ] **F3-11** · RAP · PR — · Önizleme verisi: sorular (önerilen seçenek işaretli), uyarılar, aktarılacak bilgiler (E2). — *Bitti:* Testte her soru türü var; cevap modele işleniyor.
+- [ ] **F3-12** · RAP · PR — · Hiçbir bilgi sessizce kaybolmaz: yeri olmayan her dolu hücre "Excel'den aktarılan notlar"a yazılır (E4). — *Bitti:* Testte uydurma dosyadaki her dolu hücre ya modelde ya notlarda bulunuyor.
+- [ ] **F3-13** · RAP · PR — · Var olan projeyle karşılaştırma: boş alan dolar, olmayan satır eklenir, farklı dolu alan soru olur ve programdaki değer seçili gelir (E1). — *Bitti:* Testte dolu alan sorusuz değişmiyor.
+
+**Paket F3-P4** · ARY · Basit · Ret 0 · Aktarma ekranlarının ortak bileşenleri: F3-14, F3-15, F3-16
+
+- [ ] **F3-14** · ARY · PR — · Dosya bırakma kutusu (sürükleme, "Dosya seç", "Klasör seç") ve üç aşamalı başlık. — *Bitti:* Bileşen testleri var; görünüm çizime uyuyor.
+- [ ] **F3-15** · ARY · PR — · Eşleştirme satırı ve önizleme parçaları: proje listesi, soru kartı, uyarı listesi, açılır bölüm. — *Bitti:* Bileşen testleri var.
+- [ ] **F3-16** · ARY · PR — · Aktarım listesi: ilerleme, "Aktarıldı", "Aktarılamadı", "Yeniden dene", "Durdur". — *Bitti:* Bileşen testleri var; sarı ve kırmızı yan yana değil.
+
+**Paket F3-P5** · KP · Kritik · Ret 0 · Aktarılan projenin yazılması: F3-17, F3-18
+
+- [ ] **F3-17** · KP · PR — · Aktarım modelinden yeni proje oluşturma (`ortak/veri`). — *Bitti:* Tablodaki her satırın testi var.
+- [ ] **F3-18** · KP · PR — · Aktarım modelini var olan projeye ekleme; tek işlem olarak geçmişe yazılır. — *Bitti:* Tablodaki her satırın testi var.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Yazma yarıda kaldı | Yarım proje listede görünmez, numarası yeniden kullanılmaz ("İlk kurulum ve yarım kalan proje") |
+  | Yarıda kalan proje yeniden denendi | Tek tam proje oluşur |
+  | Aktarılmış proje yeniden denendi | İkinci kez yazılmaz |
+  | Ağ hata verdi ama dosya yazılmış | Yazılanlar okunup kontrol edilir, eksik olan yazılır |
+  | Var olan projede alan dolu | Kullanıcı seçmedikçe değişmez |
+  | Var olan projeyi bu sırada başkası değiştirmiş | Genel birleştirme kuralı geçerli; hiçbir değer sessizce ezilmez |
+
+**Paket F3-P6** · KP · Basit · Ret 0 · Aktarma ekranları: F3-19, F3-20
+
+- [ ] **F3-19** · KP · PR — · "Excel'den aktar" düğmesi ve Dosyalar ekranı (E1). — *Bitti:* Testte iki kutu, eşleştirme, ad düzeltme ve işlem seçimi çalışıyor.
+- [ ] **F3-20** · KP · PR — · Önizleme ekranı (E2). — *Bitti:* Testte bu ekranda ağa hiçbir şey yazılmıyor; bakılmamış soru varsa onay çıkıyor.
+
+**Paket F3-P7** · KP · Kritik · Ret 0 · Aktarım: F3-21, F3-22
+
+- [ ] **F3-21** · KP · PR — · Aktarım ekranı: projeler sırayla yazılır, "Durdur" ve "Yeniden dene" (E3). Aktarım sürerken program kapatılırsa yazılmakta olan proje biter, kalanlar aktarılmaz. — *Bitti:* Testte bir projedeki hata ötekileri durdurmuyor; yeniden denemede çift proje oluşmuyor.
+- [ ] **F3-22** · KP · PR — · Baştan sona test (DENETIM.md I5): boş ortak klasörde, yavaş ağ taklidiyle, uydurma dosyalarla tek, çift ve toplu aktarım. — *Bitti:* Aktarılan projeler kapatıp açınca eksiksiz.
+
+**Paket F3-P8** · KP, ARY · Tasarım bekleniyor (MIM-93) · Bilgiler'de kullanıcının kendi tablosu ve sütunu; dosya/bağlantı alan türü (BT-035). Adımlar cevaptan sonra yazılır.
+
+**Sürüm ve deneme:** 0.2.0 (DEN), sonra Barbaros şirkette önce 1–2 gerçek projeyle, sonra toplu aktarımla dener. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
+
 ## Faz 4 – Raporlar `[ ]`
 Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve Durum PDF'i.
 
