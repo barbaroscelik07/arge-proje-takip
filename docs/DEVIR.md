@@ -413,3 +413,4 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 - (Baş tasarımcı, 24.12.2026 15:57) MIM-92 TASARIM.md'ye işlendi. Proje Raporu ve Durum Raporu çizildi (tasarım sayfası, en alt iki satır), Barbaros'un onayı bekleniyor. Onaydan sonra TASARIM.md "Raporlar" yazılacak ve Mimar'a haber verilecek.
 - (Baş tasarımcı, 24.12.2026 16:04) ARY-21 ve MIM-96 yanıtlandı (BT-046, BT-047). Bekleyen: rapor örneklerinin onayı, sonra TASARIM.md "Raporlar"; F3-P8 tasarımı.
 - (Baş tasarımcı, 24.12.2026 16:27) Raporlar onaylandı ve TASARIM.md "Raporlar" yeniden yazıldı (BT-049). MIM-97 ve MIM-100 işlendi (BT-048). Sırada: F3-P8 tasarımı (kullanıcının tablosu, sütunu, dosya/bağlantı alanı).
+- (Baş tasarımcı, 24.12.2026 16:48) F3-P8 tasarımı onaylandı ve yazıldı (BT-051). Bekleyen tasarım: Kontrol Paneli ekranları (Faz 5 öncesi; tüm projeler için şablon tablosu dahil), genel Tedarik ekranı (Faz 6 adımından önce).

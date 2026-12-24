@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 16:47 (Barbaros)
+
+- Bilgiler sekmesinde kullanıcının kendi tablosu, kendi sütunu ve dosya / bağlantı alanı çizimdeki gibi onaylandı; internet adresi seçeneği dahildir. Ayrıntı: TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı".
+
 ## 24.12.2026 16:45 (Mimar, DEN-150 ve DEN-151)
 
 - PR #104'ün RET'i geçersizdir, ret sayısı 0'a alındı. Reddedilen "Projeyi aç" (Aktarım çizimi) ile sorulan "Yalnızca Timeline", "Buraya sürükleyin" ve "Bırakın, eklensin" (Dosyalar çizimi) onaylı çizimlerde yazılıdır. "Yalnızca Durum", "Yalnızca Timeline"ın öteki dosya için karşılığıdır ve kabul edildi.

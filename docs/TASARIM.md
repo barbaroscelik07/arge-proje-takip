@@ -234,7 +234,7 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
 3. **Alan menüsü:** Her alan adının sağında "⋯" menüsü vardır (Yeniden adlandır, Yukarı taşı, Aşağı taşı, Sil). Ekran kalabalık olmasın diye yalnızca fare alanın üstündeyken ya da alan klavyeyle seçiliyken görünür.
 4. **Programın kullandığı alanlar:** Ürün adı, Proje kodu, Durum, Öncelik, Proje türü, Doz, Farmasötik form, başlangıç ve hedef bitiş tarihi, Ana proje, üç sorumlu, Referans Ürün ve DMF / CEP tabloları, iki açıklama kutusu silinemez ve yeniden adlandırılamaz ("Sil" ve "Yeniden adlandır" soluk); yerleri değiştirilebilir. Bunları taşıyan bölümler silinemez, ama yeniden adlandırılabilir. Diğer şablon alanları ve bölümleri yeniden adlandırılabilir ve silinebilir.
 5. **Dolu alan ya da bölüm silme:** Onay metni, kaç dolu alan ya da satırın silineceğini yazar. Silinen bilgi geçmişte durur.
-6. **Kullanıcının kendi tablosu ve sütunu, dosya/bağlantı alan türü:** Faz 2'de yapılmaz. Faz 4 (Raporlar) başlamadan önce tamamlanır, çünkü Proje Raporu bu tabloları da yazacak.
+6. **Kullanıcının kendi tablosu ve sütunu, dosya/bağlantı alan türü:** Faz 3'ün son paketidir (F3-P8). Kurallar: "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı".
 7. **Önceki açıklamalar:** Basınca kutunun altında tarih ve metin listesi salt okunur açılır, yeniden basınca kapanır.
 8. **Satır ekleme:** Pencere açılmaz; sona boş satır gelir ve ilk hücresi düzenlemeye açılır. Satır, ilk değer girilince kaydedilir; hiçbir değer girilmeden çıkılırsa boş satır kalmaz.
 9. **Satır menüsü:** Satırın sağında "⋯" menüsü vardır: Çoğalt, Yukarı taşı, Aşağı taşı, Sil. Ayrı çoğaltma düğmesi yoktur.
@@ -246,6 +246,38 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
 15. **Görev adı:** Satır ayrıntısında düzenlenir; yalnızca o projeyi etkiler. Görev numarası ve Milestone bağlantısı değişmez.
 16. **Görev dokümanı:** "Dokümanlar ve Geçmiş sekmeleri" bölümündedir (F2-42; F2-39'a girmez).
 17. **Seçenekleri düzenleme (23.12.2026, MIM-76, Barbaros onaylı):** Kullanıcının eklediği Açılır liste ve Çoklu seçim alanlarının "⋯" menüsünde "Seçenekleri düzenle", Sayı + birim alanlarında "Birimleri düzenle" bulunur; şablon alanlarında bulunmaz. Alan ekleme penceresindeki kutu (her satıra bir tane, en az bir) dolu açılır. Değişiklik yalnızca o projeyi etkiler. Kullanılan bir seçenek ya da birim listeden çıkarılırsa ya da yazılışı değiştirilirse alandaki değer silinmez ve değişmez, olduğu gibi görünür.
+
+### Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı (24.12.2026 16:48, Barbaros onaylı)
+
+Görünüm: tasarım sayfasındaki "Bilgiler · kendi tablonuz ve sütununuz", "Tablo ekle penceresi", "Sütun ekle penceresi" ve "Dosya / bağlantı alanı" ekranları (https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB). Çizimde iki menü yalnızca göstermek için birlikte açıktır. Bu özellik yalnızca Bilgiler sekmesindedir.
+
+**Bölümdeki "+" düğmesi:** Küçük menü açar: "Alan ekle", "Tablo ekle". Satır ve sütun, tablonun altındaki "+ Satır ekle" ve "+ Sütun ekle" düğmeleriyle eklenir (tablolu bölümlerde "+" artık doğrudan satır eklemez). Referans Ürün ve DMF / CEP bölümlerinde bilgi başka sekmede girildiği için satır ve sütun düğmesi yoktur.
+
+**Tablo**
+1. **Ekleme penceresi:** Tablo adı (zorunlu) ve en az bir sütun (ad ve tür). Pencere bir boş sütun satırıyla açılır; varsayılan tür Kısa metindir. Aynı tabloda aynı sütun adı iki kez kullanılamaz.
+2. Tablo, bölümün alanlarından sonra gelir ve "Bu projeye özel" etiketi taşır. Bir bölümde birden çok tablo olabilir. Boş tabloda "Henüz satır yok" yazar.
+3. **Tablo menüsü ("⋯"):** Yeniden adlandır, Yukarı taşı, Aşağı taşı, Sil. Tablo başka bölüme taşınmaz.
+4. Satırlar öteki Bilgiler tablolarındaki kurallara uyar (ekleme, çoğaltma, sürükleme, yapıştırma, Ctrl+Z).
+
+**Sütun**
+5. **Türler:** Kısa metin, Uzun metin, Sayı, Sayı + birim, Tarih, Açılır liste, Çoklu seçim, Onay kutusu, Dosya / bağlantı. Liste türlerinde Seçenekler, Sayı + birim'de Birimler alan ekleme penceresindeki gibi yazılır.
+6. **Hangi tablolara eklenir:** Kullanıcının tabloları ile Patent, GRLS ve Birim formül. Bir tabloda hazır sütunlar dahil en çok 10 sütun olur (Proje Raporu'na sığması için); 10'da "+ Sütun ekle" soluktur, ipucu: "Bir tabloda en çok 10 sütun olabilir."
+7. **Sütun menüsü ("⋯"):** Yeniden adlandır, Sola taşı, Sağa taşı, Sil; liste türlerinde ayrıca "Seçenekleri düzenle" ya da "Birimleri düzenle". Kullanıcının sütunları hazır sütunların sağında kalır. Hazır sütunların menüsü yoktur; silinmez, adı ve yeri değişmez.
+8. Sütunun türü sonradan değiştirilmez; yeni sütun eklenir. Tablodaki son sütun silinemez, tablo silinir.
+9. **Silme:** Onay metni dolu hücre sayısını yazar ("Bu sütunda 3 dolu hücre var."); tabloda satır sayısı yazar. Silinen bilgi Geçmiş'te durur, Ctrl+Z geri getirir.
+10. Tablo, sütun ve satır kalıcı kimlikle birleşir: iki kişi aynı anda sütun eklerse ikisi de kalır; ad değişse de değerler sütunda kalır.
+
+**Dosya / bağlantı alanı** (alan türü ve sütun türü; bir alanda tek kayıt)
+11. **Pencere:** Yeni dosya (Projeye kopyala ya da Ağdaki dosyaya bağlantı; kurallar ve yasak dosya türleri "Doküman ekle" ile aynı), Projedeki bir doküman (aranabilir liste), İnternet adresi (Adres zorunlu, Görünen ad isteğe bağlı; boşsa adresin kendisi görünür).
+12. **Dokümanlar sekmesiyle ilişki:** Dosya, Dokümanlar listesinde tek kayıttır; alan o kayda bağlanır. Listede adın altında küçük gri "Bilgiler › Stabilite sonuçları" yazar, Görev "Proje geneli" gelir. İnternet adresi Dokümanlar'a eklenmez.
+13. **İnternet adresi:** Yalnızca `http://` ve `https://` kabul edilir. Program sayfayı açmaz, okumaz, denetlemez; adres kullanıcının varsayılan tarayıcısında açılır. Programın internete bağlanmama kuralı değişmez.
+14. **Alan menüsü ("⋯"):** Aç, Değiştir, Kaldır. "Kaldır" yalnızca alanı boşaltır, doküman listede kalır. Doküman listeden kaldırılırken alana bağlıysa onay metni "Bu doküman 1 alanda kullanılıyor." der; kaldırılınca alan boşalır, Ctrl+Z ikisini birlikte geri getirir.
+15. Bulunamayan dosyada "Dosya bulunamadı" etiketi Dokümanlar'daki gibidir.
+
+**Öteki yerler**
+16. **Proje Raporu:** Kullanıcının tablosu kendi bölümünün sonunda, adı ve sütun başlıklarıyla yazılır; eklenen sütunlar hazır tabloların sağına gelir. Onay kutusu "Evet" ya da "—", dosya alanı dosya adı, internet adresi tıklanabilir bağlantı olur. Ağ yolu yazılmaz. Uzun metin hücrede kaydırılır.
+17. **Proje kopyalama:** Tablo ve sütunlar geçer; içerik, öteki Bilgiler alanlarıyla aynı kurala uyar, dosya bağları geçmez.
+18. Bütün projelerde görünecek tablo ve sütunlar Kontrol Paneli'nin şablon ekranında ele alınır (Faz 5 tasarımı).
 
 ### Dokümanlar ve Geçmiş sekmeleri (23.12.2026, Barbaros onaylı)
 
