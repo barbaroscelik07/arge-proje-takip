@@ -124,3 +124,4 @@ Faz 0 test programı sade arayüzle yapılır (Barbaros ve Baş tasarımcı kara
 - **I2** Derleme ve sürüm işleri GitHub Actions ile yapılır; Barbaros'tan GitHub'da işlem beklenmez.
 - **I3** Etiket ve Release yalnızca `docs/SURUM.md` değişikliğiyle başlayan iş akışında oluşur. İş akışı, sürüm paket ayarlarındaki sürümle aynı değilse ya da etiket zaten varsa durur; var olan etiketin ya da Release'in üzerine yazmaz. PR'da Release oluşturulmaz.
 - **I4** Program kendini otomatik güncellemez. Güncelleme yarı otomatiktir: bildirim, "İndir" düğmesi, kullanıcı zip'i `C:\ARGE_Takip\` klasörüne açar. Portable EXE dağıtılmaz.
+- **I5** Sürüm paketinde (KARARLAR.md 24.12.2026 09:20): En az bir test, tamamen boş bir ortak klasör ve boş bir yerel klasörle başlar; klasörleri test kurmaz, programın kendi başlangıç yolunu kullanır. Bağlantı kurma, ilk projeyi oluşturma, bir alanı değiştirme, kapatıp açma ve değişikliği görme sırasıyla geçer. Bu test yoksa sürüm istenmez.
