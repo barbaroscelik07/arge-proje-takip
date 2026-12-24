@@ -65,6 +65,45 @@ describe('RaporAlPenceresi (F4-10)', () => {
     expect(onOnay.mock.calls).toEqual([[{ kapsam: 'secili', projeler: ['p1', 'p2', 'p3'], icerik: null }]])
   })
 
+  const icerikVarMi = () => screen.queryByRole('radiogroup', { name: 'İçerik' }) !== null
+
+  it('Durum Raporu tek proje için alınırken İçerik sorulmuyor (proje kartı)', async () => {
+    const { onOnay, kisi } = kur({ projeler: urunler(1) })
+    expect(icerikVarMi()).toBe(false)
+    await kisi.click(dugme('Raporu al'))
+    expect(onOnay.mock.calls).toEqual([[{ kapsam: 'secili', projeler: ['p1'], icerik: 'sayfalar' }]])
+    await kisi.click(screen.getByRole('radio', { name: 'Bütün projeler (28)' }))
+    expect(icerikVarMi()).toBe(true)
+  })
+
+  it('"Bütün projeler (1)" seçilince de İçerik sorulmuyor', async () => {
+    const { onOnay, kisi } = kur({ butunSayisi: 1 })
+    await kisi.click(screen.getByText('Proje sayfaları çıkmaz.'))
+    await kisi.click(screen.getByRole('radio', { name: 'Bütün projeler (1)' }))
+    expect(icerikVarMi()).toBe(false)
+    await kisi.click(dugme('Raporu al'))
+    expect(onOnay.mock.calls).toEqual([[{ kapsam: 'butun', projeler: [], icerik: 'sayfalar' }]])
+  })
+
+  it('listede tek projeye inince İçerik kapanıyor ve "Yalnızca genel özet" geçerli olmuyor; çoğalınca geri geliyor', async () => {
+    const { onOnay, kisi } = kur({ projeler: urunler(3), secilir: true })
+    const isaretle = (ad: string) => kisi.click(screen.getByRole('option', { name: ad }))
+    expect(icerikVarMi()).toBe(false) // seçim yokken de sorulmaz
+    await isaretle('Ürün 1')
+    expect(icerikVarMi()).toBe(false)
+    await isaretle('Ürün 2')
+    expect(icerikVarMi()).toBe(true)
+    await kisi.click(screen.getByText('Proje sayfaları çıkmaz.'))
+    await kisi.click(dugme('Raporu al'))
+    await isaretle('Ürün 1')
+    expect(icerikVarMi()).toBe(false)
+    expect(screen.getByText('secili-p2-sayfalar')).toBeTruthy() // dosya adı da bu seçimle isteniyor
+    await kisi.click(dugme('Raporu al'))
+    await isaretle('Ürün 3')
+    expect(secenekler().slice(-1)).toEqual([['Yalnızca genel özet', true]])
+    expect(onOnay.mock.calls.map(([s]) => [s.projeler, s.icerik])).toEqual([[['p1', 'p2'], 'ozet'], [['p2'], 'sayfalar']])
+  })
+
   it('en çok 3 ad yazılıyor, sonra kalan sayısı', () => {
     kur({ projeler: urunler(15) })
     expect(screen.getByText('Ürün 1, Ürün 2, Ürün 3 ve 12 proje daha')).toBeTruthy()

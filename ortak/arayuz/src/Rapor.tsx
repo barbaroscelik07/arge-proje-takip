@@ -144,7 +144,8 @@ export interface RaporSecimi {
   kapsam: 'secili' | 'butun'
   // Kapsam "secili" ise seçilen projeler; "butun" ise boştur, projeleri program bulur.
   projeler: string[]
-  // Yalnızca Durum Raporu'nda; ötekilerde null.
+  // Yalnızca Durum Raporu'nda; ötekilerde null. Tek projede hep 'sayfalar': genel özet çıkmaz, yalnızca o projenin
+  // sayfası çıkar (TASARIM.md "Durum Raporu (PDF)").
   icerik: RaporIcerigi | null
 }
 
@@ -182,8 +183,10 @@ export function RaporAlPenceresi(o: RaporAlPenceresiOzellikleri) {
     if (!yeni.delete(kimlik)) yeni.add(kimlik)
     setIsaretli(yeni)
   }
-  const bos = kapsam === 'secili' ? secilenler.length === 0 : butunSayisi === 0
-  const secim: RaporSecimi = { kapsam, projeler: kapsam === 'secili' ? secilenler.map((p) => p.kimlik) : [], icerik: rapor === 'durum' ? icerik : null }
+  const projeSayisi = kapsam === 'secili' ? secilenler.length : butunSayisi
+  const bos = projeSayisi === 0
+  const icerikSorulur = rapor === 'durum' && projeSayisi > 1
+  const secim: RaporSecimi = { kapsam, projeler: kapsam === 'secili' ? secilenler.map((p) => p.kimlik) : [], icerik: rapor !== 'durum' ? null : icerikSorulur ? icerik : 'sayfalar' }
   const dosya = bos ? null : o.dosya(secim)
   const listeAcik = secilir && kapsam === 'secili'
 
@@ -205,7 +208,7 @@ export function RaporAlPenceresi(o: RaporAlPenceresiOzellikleri) {
             { kimlik: 'butun', ad: `Bütün projeler (${butunSayisi})`, aciklama: 'Arşivdeki projeler girmez.' }
           ]}
         />
-        {rapor === 'durum' && (
+        {icerikSorulur && (
           <SecenekKartlari<RaporIcerigi>
             ad="İçerik"
             secili={icerik}
