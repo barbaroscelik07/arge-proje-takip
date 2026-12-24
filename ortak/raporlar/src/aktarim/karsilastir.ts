@@ -1,5 +1,5 @@
 import { KISI_ROLLERI } from '../../../veri/src/index.js'
-import type { AktarimDegisikligi, AktarimGorev, AktarimProjesi, AktarimSorumlu } from './model.js'
+import type { AktarimDegisikligi, AktarimGorev, AktarimProjesi, AktarimSiparis, AktarimSorumlu } from './model.js'
 import { LISTEDEKI_INCELEME } from './genel.js'
 import { adAnahtari, siparisDurumu } from './malzeme.js'
 import { degerYazisi } from './yardimci.js'
@@ -80,8 +80,9 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
 
   satirlariKarsilastir(sonuc.patentler, yeni.patentler, [(s) => `${s.tur}|${ad(s.ad)}`], [['talepTarihi', 'Talep tarihi'], ['cevapTarihi', 'Cevaplanma tarihi'], ['incelemeDurumu', 'İnceleme durumu']], ['patentler'], (s) => `Patent · ${s.ad ?? s.tur}`)
   satirlariKarsilastir(sonuc.kaynaklar, yeni.kaynaklar, [(s) => `${ad(s.apiUreticisi)}|${ad(s.ilgiliUrun)}|${ad(s.kaynak)}`], [['mensei', 'Menşei'], ['durum', 'Durum / açıklama']], ['kaynaklar'], (s) => `Kaynak · ${s.apiUreticisi ?? s.ilgiliUrun ?? s.kaynak ?? ''}`)
-  satirlariKarsilastir(sonuc.referansUrunler, yeni.referansUrunler, [(s) => ad(s.ad)], SIPARIS_ALANLARI.slice(1), ['referansUrunler'], (s) => `Referans ürün · ${s.ad}`)
-  satirlariKarsilastir(sonuc.siparisler, yeni.siparisler, [(s) => ad(s.ad)], SIPARIS_ALANLARI, ['siparisler'], (s) => `Tedarik · ${s.ad}`)
+  const { siparisler, referanslar } = referansOlanlariAyir(yeni.siparisler, yeni.referansUrunler, sonuc)
+  satirlariKarsilastir(sonuc.referansUrunler, referanslar, [(s) => ad(s.ad)], SIPARIS_ALANLARI.slice(1), ['referansUrunler'], (s) => `Referans ürün · ${s.ad}`)
+  satirlariKarsilastir(sonuc.siparisler, siparisler, [(s) => ad(s.ad)], SIPARIS_ALANLARI, ['siparisler'], (s) => `Tedarik · ${s.ad}`)
   satirlariKarsilastir(sonuc.menseiKartlari, yeni.menseiKartlari, [(s) => ad(s.uretici)], [['dmf', 'DMF'], ['cep', 'CEP'], ['gelisTarihi', 'Geliş tarihi']], ['menseiKartlari'], (s) => `DMF / CEP · ${s.uretici ?? ''}`, (h, k, yol) =>
     satirlariKarsilastir(h.lotlar, k.lotlar, [(l) => ad(l.lot)], [['miktar', 'Miktar'], ['gelisTarihi', 'Geliş tarihi'], ['skt', 'SKT'], ['d10', 'D10'], ['d50', 'D50'], ['d90', 'D90'], ['kaliteDegerlendirmesi', 'Kalite değerlendirmesi']], [...yol, 'lotlar'], (l) => `${k.uretici ?? ''} · Lot ${l.lot ?? '—'}`)
   )
@@ -114,6 +115,22 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
 
   for (const n of yeni.notlar) if (!sonuc.notlar.some((x) => x.baslik === n.baslik && x.metin === n.metin)) sonuc.notlar.push({ ...n })
   return sonuc
+}
+
+// F3-13b: Önizlemede kategorisi "Referans ürün" seçilen malzeme programda referans ürünler arasındadır; dosyada ise yine
+// malzeme listesindedir. Tedarik'te karşılığı kalmamış malzeme, aynı adlı ve dosyadaki referans ürünlerden artan bir
+// referans ürün varsa onunla karşılaştırılır (program bunları referans ürünlerden önce yazar). Addan önerilen kategori
+// dosyadaki bir bilgi olmadığı için sorulmaz.
+function referansOlanlariAyir(dosyadakiler: AktarimSiparis[], dosyadakiReferanslar: AktarimSiparis[], mevcut: AktarimProjesi): { siparisler: AktarimSiparis[]; referanslar: AktarimSiparis[] } {
+  const say = (l: AktarimSiparis[], anahtar: string) => l.filter((s) => ad(s.ad) === anahtar).length
+  const siparisler: AktarimSiparis[] = [], tasinan: AktarimSiparis[] = []
+  for (const s of dosyadakiler) {
+    const k = ad(s.ad)
+    const tedarikteVar = say(siparisler, k) < say(mevcut.siparisler, k)
+    const referanstaVar = say(tasinan, k) < say(mevcut.referansUrunler, k) - say(dosyadakiReferanslar, k)
+    ;(!tedarikteVar && referanstaVar ? tasinan : siparisler).push(s)
+  }
+  return { siparisler, referanslar: [...tasinan, ...dosyadakiReferanslar] }
 }
 
 // Bir alanı yazar. Siparişte durum tarihlerden geliyorsa (elle değiştirilmemişse) tarihle birlikte yenilenir.
