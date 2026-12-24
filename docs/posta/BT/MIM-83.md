@@ -11,4 +11,6 @@ Barbaros 0.1.1'i şirkette denedi, kayıt çalışıyor. İki isteği tasarım k
 
 **2. Ürün adını değiştirmek.** Barbaros nereden değiştireceğini bulamadı. Tasarıma göre Bilgiler › Genel Proje Bilgileri › Ürün adı değerine tıklanıyor. Kartın üstündeki ürün adı da tıklanınca değişsin mi? (Önerim: Evet.)
 
-Bilgi: Proje klasörünün adına ürün adını yazma konusunu Barbaros'la görüşüyorum; ondan cevap gelmeden bir şey yazma.
+**3. Tedarik'te referans ürün eklemek.** Barbaros Tedarik sekmesinde "Referans ürün" satırı bulamadı; "+ Kategori ekle" ile elle yazınca "bu ad zaten var" uyarısı aldı. Doğru yol: "+ Satır ekle", sonra Kategori hücresinden "Referans ürün" seçmek. Bu yol nasıl anlaşılır olsun? (Önerim: Uyarı metni "Bu kategori zaten var. Satır ekleyip Kategori hücresinden seçin." olur.)
+
+Bilgi: Proje klasörünün adı `P-0001` olarak kalır (Barbaros, 24.12.2026 10:49).

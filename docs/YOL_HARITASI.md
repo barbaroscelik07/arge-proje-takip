@@ -349,6 +349,10 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 - [ ] **F2-52** · KP · PR — · Proje kartının açılış süresi: Şirket ağında kart 10–15 sn'de açılıyor. Kart, bu bilgisayarda yerel kopya varsa ondan hemen açılır (TASARIM.md "Kilitsiz kayıt yöntemi" 7. madde), ağ arkada denetlenir ve yeni kayıt varsa ekran güncellenir. Yerel kopya yoksa birbirini beklemesi gerekmeyen okumalar birlikte yapılır ve kart yüklendiğini gösterir. Kayıt, birleştirme ve çakışma kuralları değişmez; kullanıcının o sırada yazdığı değer arkadan gelen veriyle ezilmez. — *Bitti:* Yavaş ağ taklidinde ikinci açılış ağı beklemiyor; arkadan gelen yeni kayıt ekrana geliyor; yazılmakta olan değer korunuyor. PR'da ilk açılışın ağ işlemi sayısı önce ve sonra yazılı. (Denetleme bu adımı kritik adım gibi inceler.)
 - [ ] **F2-53** · KP · PR — · İki küçük düzeltme. (1) Yeni Proje'ye basınca ortak klasör sorulduysa, klasör seçildikten sonra Yeni Proje penceresi kendiliğinden açılır. (2) Kenar menüdeki ağ durumu satırı ("N sn önce yenilendi") bir süre sonra kayboluyor; nedeni bulunur, satır her zaman görünür ve her başarılı yenilemede baştan sayar. — *Bitti:* İki davranışın da testi var.
 
+**Paket F2-P4k** · ARY · Basit · Ret 0 · Sabit kenar menü: F2-11s (F2-P18 ile paralel; onu birleştiren Denetleme ajanı sıradaki paketi vermez)
+
+- [ ] **F2-11s** · ARY · PR — · Kenar menü sabit durur (Barbaros, 24.12.2026 10:49): Sayfa aşağı kaydırılınca yalnızca içerik kayar, menü yerinde kalır. Pencere menüden kısaysa menü kendi içinde kayar; ağ durumu satırı ve imza her zaman görünür. Dar pencerede menünün içeriğin üstüne açılması değişmez. — *Bitti:* Testte uzun içerik kaydırılınca menü aynı yerde; kısa pencerede ağ durumu ve imza görünüyor.
+
 **Paket F2-P19** · KP · Baş tasarımcının cevabı bekleniyor (MIM-83) · Sipariş durumunun iki yerden değişmesi ve ürün adının değiştirilmesi. Adımlar cevaptan sonra yazılır. Sonra sürüm 0.1.2 (DEN).
 
 - [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
@@ -369,6 +373,8 @@ Dikkat (Mimar bu fazı adımlara bölerken kullanır):
 
 ## Faz 4 – Raporlar `[ ]`
 Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve Durum PDF'i.
+
+**Kapıya ek soru (Barbaros, 24.12.2026 10:49):** Raporların nereye kaydedileceği ve dosya adı rapor tasarımında kararlaştırılır. Mimar'ın önerisi: rapor alınırken kayıt yeri sorulur, son seçilen klasör hatırlanır, dosya adında ürün adı, rapor türü ve tarih bulunur.
 
 **Plan öncesi kapı** (BT-018): Mimar Faz 4'ü adımlara bölmeden önce Barbaros'a hatırlatır: "Üç raporun (Proje, Milestone, Durum) içeriği ve görünümü belirlenmeli." "Proje türü" alanının raporlardaki yeri de bu tasarımda belirlenir (BT-031). Barbaros Baş tasarımcıyı başlatır. Rapor çıktıları belirlenmeden Faz 4 adımlara bölünmez.
 

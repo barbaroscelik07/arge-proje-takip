@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 10:49 (Barbaros)
+
+- Proje klasörünün adı `P-0001` biçiminde kalır; ürün adı yazılmaz. 10:42'deki açık konu kapandı. Kullanıcıların proje klasörüyle işi yoktur, bu yüzden "Proje klasörünü aç" düğmesi eklenmez.
+- Kenar menü sabit durur, yalnızca içerik kayar (F2-11s).
+
 ## 24.12.2026 10:42 (Barbaros; Mimar işledi)
 
 - F2-46 denemesi 0.1.1 ile geçti.
