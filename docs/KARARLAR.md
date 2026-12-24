@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 17:38 (Barbaros)
+
+- Denetleme başlatma metnine izin cümlesi eklendi: rapor yazma, onay verilen PR'ı birleştirme, belgeleri güncelleme ve sıradaki paketi verme için ajan yeniden izin istemez. Birleştirme koşulları (testler, denetim listesi) değişmez.
+- Denetleme sohbetleri "PR <no> Denetleme" adını alır; ajan adı kendisi değiştirir.
+
 ## 24.12.2026 17:36 (Mimar)
 
 - F2-66a eklendi: arada bir takılan geri alma testinin nedeni 0.1.3'ten önce bulunur (ARY-24); kayıt takılması ihtimali vardır, doğrulanmadı.

@@ -31,6 +31,8 @@ Başlatma metni (her PR'da aynıdır):
 ```
 Sen ARGE Proje Takip projesinin Denetleme ajanısın. Repo: barbaroscelik07/arge-proje-takip. Repoyu bu oturuma yazma (push) erişimiyle ekle ve klonla; salt okuma yetmez.
 CLAUDE.md, docs/posta/README.md, ajanlar/denetleme.md ve docs/DENETIM.md dosyalarını oku. Denetleyeceğin PR, docs/posta/DEN/ kutusundaki mesajdadır.
+PR numarasını öğrenince önce bu sohbetin adını "PR <no> Denetleme" yap (ör. PR 107 Denetleme).
+PR'a rapor yazmana, onay verdiğin PR'ı birleştirmene, belgeleri güncelleyip main'e göndermene ve sıradaki paketi vermene izin veriyorum; bunlar için bana yeniden sorma.
 ```
 
 Repo herkese açık olduğu için oturum onu kendiliğinden salt okunur açabilir. Ajan işe başlamadan önce yazma erişimini doğrular; yoksa repoyu `push` erişimiyle yeniden ekler, denetime ondan sonra başlar (KARARLAR.md 24.12.2026 16:42).
