@@ -140,6 +140,36 @@ describe('referans ürün yalnızca Tedarik\'ten (F2-65)', () => {
     expect(urunler()).toEqual([['Ürün X', '10 mg', '—', 'Eski kayıt', 'Sil']])
   })
 
+  it('DEN-157: adı girilmemiş bağsız ürün listede "adsız satır"; bağlanıyor, kalemle adı ve bilgileri tamamlanıyor', async () => {
+    const adsiz = (satir: string, sutun: string, deger: string): KartIslemi => ({ tur: 'satirEkle', yer: { tur: 'bilgi', bolum: 'referans', tablo: 'referans_urunler' }, satir, sutun, deger })
+    await ac(kur(adsiz('c0000001', 'doz_form', '10 mg'), adsiz('c0000002', 'doz_form', '20 mg'), ...urun('c0000003', 'Ürün X'), ...siparis('e0000001')))
+    expect(urunler()[0]).toEqual(['—', '10 mg', '—', '—', 'Sil'])
+    await sekmeAc('Tedarik')
+    fireEvent.doubleClick(hucreler(siparisler()[0])[1])
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['adsız satır · 10 mg', 'adsız satır · 20 mg', 'Ürün X', '+ Yeni referans ürün'])
+    await bas(screen.getByRole('option', { name: 'adsız satır · 20 mg' }))
+    await bas(within(siparisler()[0]).getByRole('button', { name: /ürün bilgisini düzenle/ }))
+    expect([alan('Ürün adı').value, alan('Doz / form').value]).toEqual(['', '20 mg'])
+    gir('Doz / form', '25 mg')
+    expect(pencerede('Kaydet').disabled).toBe(true) // ad zorunlu
+    gir('Ürün adı', 'Ürün Y')
+    await bas(pencerede('Kaydet'))
+    expect(yazilar(siparisler()[0])[1]).toBe('Ürün Y')
+    await sekmeAc('Bilgiler')
+    expect(urunler().map((u) => u.slice(0, 3))).toEqual([['—', '10 mg', '—'], ['Ürün Y', '25 mg', 'Sipariş edilecek'], ['Ürün X', '—', '—']])
+  })
+
+  it('DEN-157: 0.1.2\'de adı silinmiş, siparişe bağlı üründe kalem pencereyi açıyor', async () => {
+    await ac(kur(...urun('c0000001', 'Ürün X', { doz_form: '10 mg' }), ...siparis('e0000001', 'c0000001'), { tur: 'satirDeger', yer: { tur: 'bilgi', bolum: 'referans', tablo: 'referans_urunler' }, satir: 'c0000001', sutun: 'referans_urun', deger: null }))
+    await sekmeAc('Tedarik')
+    await bas(within(siparisler()[0]).getByRole('button', { name: /ürün bilgisini düzenle/ }))
+    expect([alan('Ürün adı').value, alan('Doz / form').value, pencerede('Kaydet').disabled]).toEqual(['', '10 mg', true])
+    gir('Ürün adı', 'Ürün Z')
+    await bas(pencerede('Kaydet'))
+    expect(kayitlar()).toEqual(['referans'])
+    expect(yazilar(siparisler()[0])[1]).toBe('Ürün Z')
+  })
+
   it('"Sil" yalnızca bağsız üründe; onay soruluyor; Ctrl+Z satırı geri getiriyor; bakımda düğme yok', async () => {
     const d = kur(...urun('c0000001', 'Ürün X'), ...urun('c0000002', 'Ürün Y'), ...siparis('e0000001', 'c0000001'))
     await ac(d)
@@ -226,6 +256,23 @@ describe('DMF / CEP yalnızca Etkin Madde\'den (F2-66)', () => {
     await bas(pencerede('Sil'))
     await sekmeAc('Bilgiler')
     expect(ureticiler()).toEqual([[...kayit, 'Sil']])
+  })
+
+  it('DEN-157: adı girilmemiş bağsız üretici listede "adsız satır"; bağlanınca karttaki adı alıyor, bilgisi düzenleniyor; tek Ctrl+Z', async () => {
+    await ac(kur({ tur: 'satirEkle', yer: { tur: 'bilgi', bolum: 'dmf_cep', tablo: 'ureticiler' }, satir: 'b0000001', sutun: 'dmf', deger: { durum: 'Var', belge_no: 'A-1', versiyon: null } }))
+    expect(ureticiler()[0].slice(0, 2)).toEqual(['—', 'Var · A-1'])
+    await etkinMaddeEkle()
+    await menseiEkle('Üretici A')
+    await bas(within(mensei()).getByRole('button', { name: /^DMF\/CEP/ }))
+    expect([...(alan('Üretici') as unknown as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['adsız satır · A-1', 'Yeni kayıt', 'Bağ yok'])
+    gir('Üretici', 'b0000001')
+    gir('DMF versiyon', 'v2')
+    await bas(pencerede('Kaydet'))
+    await sekmeAc('Bilgiler')
+    expect(ureticiler()).toEqual([['Üretici A', 'Var · A-1 / v2', '—', '—', '—']])
+    await ctrlZ()
+    await sekmeAc('Bilgiler')
+    expect(ureticiler()).toEqual([['—', 'Var · A-1', '—', '—', '—', 'Sil']])
   })
 
   it('"Sil" yalnızca bağsız üreticide; onay soruluyor; Ctrl+Z satırı geri getiriyor', async () => {

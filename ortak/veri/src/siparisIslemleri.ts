@@ -235,7 +235,7 @@ export interface EtkinMaddeSekmesi {
   birimler: readonly string[]
   durumlar: readonly string[]
   etkinMaddeler: KartEtkinMadde[]
-  ureticiler: KartUreticisi[] // DMF / CEP tablosunun adı yazılmış satırları; bir karta bağlı adsız satır da vardır
+  ureticiler: KartUreticisi[] // DMF / CEP tablosunun satırları; adı girilmemiş satırda ad ''
   degerlendirmeler: readonly string[]
   ozet: { etkinMadde: number; mensei: number; lot: number; bekleyen: number }
 }
@@ -255,7 +255,7 @@ export interface TedarikSekmesi {
   durumlar: readonly string[]
   kategoriler: { kimlik: string; ad: string }[]
   satirlar: (TedarikSatiri & { kimlik: string; kategoriAdi: string | null })[] // malzeme: bağlıysa bölümdeki ad
-  urunler: KartReferansUrunu[] // Referans Ürün bölümünün adı yazılmış satırları
+  urunler: KartReferansUrunu[] // Referans Ürün bölümünün satırları; adı girilmemiş üründe ad ''
   ozet: { siparis: number; teminEdildi: number; bekleyen: number }
 }
 
@@ -312,8 +312,7 @@ export function etkinMaddeSekmesi(dosyalar: Dosyalar): EtkinMaddeSekmesi {
           degerlendirme: metin(u.degerlendirme),
           bagli: menseiler.filter((m) => m.bag === kimlik).length
         }
-      })
-      .filter((u) => u.ad !== '' || u.bagli > 0),
+      }),
     degerlendirmeler: DMF_CEP_DEGERLENDIRMELERI,
     ozet: {
       etkinMadde: etkinMaddeler.length,
@@ -336,7 +335,7 @@ export function tedarikSekmesi(dosyalar: Dosyalar): TedarikSekmesi {
       const urun = s.referans_urun == null ? undefined : urunler.get(s.referans_urun)
       return { ...s, malzeme: urun?.ad || s.malzeme, referans_urun: urun === undefined ? null : s.referans_urun }
     }),
-    urunler: [...urunler].filter(([, u]) => u.ad !== '').map(([kimlik, u]) => ({ kimlik, ad: u.ad, doz_form: metin(u.doz_form), aciklama: metin(u.aciklama), bagli: satirlar.filter((s) => s.referans_urun === kimlik).length })),
+    urunler: [...urunler].map(([kimlik, u]) => ({ kimlik, ad: u.ad, doz_form: metin(u.doz_form), aciklama: metin(u.aciklama), bagli: satirlar.filter((s) => s.referans_urun === kimlik).length })),
     ozet: { siparis: satirlar.length, teminEdildi: satirlar.filter((s) => durumMu(s, 'Temin edildi')).length, bekleyen: satirlar.filter(bekliyor).length }
   }
 }

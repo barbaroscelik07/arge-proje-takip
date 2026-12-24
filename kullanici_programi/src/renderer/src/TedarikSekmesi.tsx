@@ -3,7 +3,7 @@ import { Dugme, EkleDugmesi, KalemIkonu, KUCUK_DUGME, ListeGirisi, RENKLER, Sekm
 import type { KartGorunumu } from '../../kopru'
 import { AdPenceresi } from './AdPenceresi'
 import { KartTablosu, useYeniSatir, type KartIslemiYap } from './KartTablosu'
-import { adliSecenekler, siparisSutunu } from './siparisSutunlari'
+import { ADSIZ, adliSecenekler, siparisSutunu } from './siparisSutunlari'
 import { UrunPenceresi } from './UrunPenceresi'
 
 // F2-38, F2-56: Tedarik sekmesi (A4): etkin madde dışındaki siparişler; Kategori ilk sütundur. Satır Bilgiler tablolarındaki gibi eklenir (KartTablosu).
@@ -38,7 +38,7 @@ export function TedarikSekmesi({ veri, degistir }: { veri: Veri; degistir?: Kart
   const [pencere, setPencere] = useState<{ tur: 'kategori' } | { tur: 'yeniUrun' | 'urun'; satir: string } | null>(null)
   const acik = degistir !== undefined
   const yap: KartIslemiYap = async (islem) => degistir?.(islem)
-  const urunler = adliSecenekler(veri.urunler)
+  const urunler = adliSecenekler(veri.urunler.map((u) => (u.ad === '' ? { ...u, ad: ADSIZ, ek: u.doz_form } : u)))
   const sutunlar = veri.sutunlar.map((s): TabloSutunu<Satir> => {
     const sutun = siparisSutunu<Satir>(s, s.kimlik === 'malzeme', veri)
     if (s.kimlik !== 'malzeme') return sutun

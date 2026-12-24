@@ -259,12 +259,15 @@ function menseiBelgesi(dosyalar: Dosyalar, { etkinMadde, mensei, kayit, degisen 
     satir = t.yaz(satir, sutun, yeni)
     if (satir === null) return { hata: 'GECERSIZ_DEGER' }
   }
+  // Adı girilmemiş kayıt (0.1.2'de oluşabiliyordu) karttaki adı alır; yoksa Bilgiler'de adsız kalırdı.
+  const adsizdi = !metinMi(satir.uretici)
+  if (adsizdi) satir = { ...satir, uretici: ad }
   t.satirlar[satirKimligi] = satir
   if (yeniMi) t.siraYaz([...t.sira, satirKimligi])
   const bagDegisti = m.dmf_satiri !== satirKimligi
   if (bagDegisti) Object.assign(m, { uretici: satir.uretici || m.uretici, dmf_satiri: satirKimligi })
   return {
-    degisen: { ...(yeniMi || Object.keys(degisen).length > 0 ? { [t.dosya]: t.veri } : {}), ...(bagDegisti ? { etkin_madde: veri } : {}) },
+    degisen: { ...(yeniMi || adsizdi || Object.keys(degisen).length > 0 ? { [t.dosya]: t.veri } : {}), ...(bagDegisti ? { etkin_madde: veri } : {}) },
     ...(yeniMi ? { eklenen: satirKimligi } : {})
   }
 }
