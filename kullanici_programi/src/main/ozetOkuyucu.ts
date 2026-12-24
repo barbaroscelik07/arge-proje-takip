@@ -1,8 +1,9 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { guncelOzetiOku, ILK_KAYDI_EN_SON_YAZILAN, klasorListesi, milestoneTanimKaydiniOku, ozetleriOku, projeNumarasi, projeOzetiUreticisi, yerelKopyayaEkle, yerelKopyayiEsitle, type EsitlemeAyarlari, type EsitlemeSonucu, type YeniOzet } from '@arge/veri'
+import { guncelOzetiOku, klasorListesi, milestoneTanimKaydiniOku, projeNumarasi, projeOzetiUreticisi, yerelKopyayaEkle, yerelKopyayiEsitle, type EsitlemeAyarlari, type EsitlemeSonucu, type YeniOzet } from '@arge/veri'
 import type { OzetSatiri, ProgramDurumu } from '../kopru'
-import { yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
+import { yerelOzetler } from './canliOzet'
+import { ozetAyarlari, yazmaIsi, yeniYazilanlar, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
 // F2-22: Özetlerin okunması (TASARIM.md "Genel bakış ekranının okuma yöntemi").
 // 1. Açılış: liste bilgisayardaki yerel özet kopyasından hemen verilir; ağ beklenmez (yereldenListe).
@@ -11,19 +12,15 @@ import { yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri
 // 3. Güncellik denetimi (F1-19a): program açılınca bir kez, arkada ve projeler tek tek sırayla; ayrıca kullanıcının
 //    açtığı proje için hemen. Liste bu denetimi beklemez; düzeltilen özet geldiğinde "değişti" bildirilir.
 // F2-16f: Bakım açıkken özet yazılmadığı için, program açıkken bakım bitince denetim bir kez daha yapılır. Denetim özet
-// yazabildiği için kapanış işaretinden geçer (yazmaIsi): kapanış başladıktan sonra yeni özet yazılmaz.
+// yazabildiği için kapanış işaretinden geçer (yazmaIsi): kapanış başladıktan sonra yeni özet yazılmaz; yazılmakta
+// olan özet beklenir, yalnızca okuyan denetim beklenmez (F2-63).
 
 export const OZET_YENILEME_ARALIGI_MS = 15_000
 
 // Yerel kopyadaki özetler (ağa ve bağlantı ayarına bakılmaz; yalnızca bilgisayardaki klasör). Yerel kopya henüz yoksa
 // boş liste.
 export async function yerelOzetListesi(yerelKok: string): Promise<OzetSatiri[]> {
-  try {
-    const { ozetler } = await ozetleriOku(join(yerelKopyaKlasoru({ yerelKok }), 'ozetler'))
-    return ozetler.map((s) => ({ kimlik: s.kimlik, ozet: s.ozet, cakismaVar: s.cakismaVar, bozukDosyaVar: s.bozukDosyaVar }))
-  } catch {
-    return []
-  }
+  return (await yerelOzetler(yerelKok)).map(({ kaynaklar: _, ...s }) => s)
 }
 
 type OzetDenetimi = { yenidenUretildi: boolean; guncel?: boolean }
@@ -40,7 +37,6 @@ export class OzetOkuyucu {
   private readonly yerelOzetler: string
   private zamanlayici: ReturnType<typeof setInterval> | null = null
   private bakimVardi = false
-  private readonly yeniYazilanlar = new Set<string>()
   private readonly yazilamayanlar = new Map<string, string>() // proje → yalnızca yerelde duran ilk özetin adı
   private yenileniyor: Promise<OzetSatiri[]> | null = null
 
@@ -63,7 +59,7 @@ export class OzetOkuyucu {
     this.yenileniyor ??= (async () => {
       try {
         await this.yazilamayanlariYaz()
-        const e = await (this.ayar.esitle ?? yerelKopyayiEsitle)(this.agOzetler, this.yerelOzetler, { yeniYazilanlar: this.yeniYazilanlar })
+        const e = await (this.ayar.esitle ?? yerelKopyayiEsitle)(this.agOzetler, this.yerelOzetler, { yeniYazilanlar: yeniYazilanlar(this.o, 'ozetler') })
         this.ayar.yenilendi?.()
         if (e.agdanOkunanlar.length > 0 || e.silinenler.length > 0) this.ayar.degisti?.()
       } catch {
@@ -83,7 +79,7 @@ export class OzetOkuyucu {
   // Özet ağa yazılamadıysa (BT-042) satır yine görünür; her yenilemede özet proje dosyalarından yeniden üretilmeye
   // çalışılır, üretilince yerine ağdaki geçer.
   async ozetEklendi({ ad, kayit, agda }: YeniOzet): Promise<void> {
-    this.yeniYazilanlar.add(ad)
+    yeniYazilanlar(this.o, 'ozetler').add(ad)
     if (!agda) this.yazilamayanlar.set(kayit.bolum, ad)
     if (await yerelKopyayaEkle(this.yerelOzetler, ad, kayit)) this.ayar.degisti?.()
     else void this.yenile() // yerel diske yazılamadı
@@ -94,15 +90,20 @@ export class OzetOkuyucu {
       const s = await Promise.resolve(yazmaIsi(this.o, () => this.guncelOku(kimlik))).catch(() => null)
       if (s?.yenidenUretildi !== true && s?.guncel !== true) continue
       this.yazilamayanlar.delete(kimlik)
-      this.yeniYazilanlar.delete(ad)
+      yeniYazilanlar(this.o, 'ozetler').delete(ad)
     }
+  }
+
+  // F2-61: Bu programda bir değer değişti; liste yeniden okunur.
+  listeDegisti(): void {
+    this.ayar.degisti?.()
   }
 
   private guncelOku(kimlik: string): Promise<OzetDenetimi> {
     if (this.ayar.guncelOku !== undefined) return this.ayar.guncelOku(kimlik)
     return (async () => {
       const tanim = await milestoneTanimKaydiniOku(this.o.agYolu)
-      return guncelOzetiOku(this.agOzetler, join(this.o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), { zorunluBolum: ILK_KAYDI_EN_SON_YAZILAN, bakimKoku: this.o.agYolu, tarih: this.o.simdi?.() })
+      return guncelOzetiOku(this.agOzetler, join(this.o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), ozetAyarlari(this.o, kimlik))
     })()
   }
 
@@ -110,7 +111,7 @@ export class OzetOkuyucu {
   async projeyiDenetle(kimlik: string): Promise<void> {
     if (projeNumarasi(kimlik) === null) return
     try {
-      if ((await yazmaIsi(this.o, () => this.guncelOku(kimlik)))?.yenidenUretildi) await this.yenile()
+      if ((await yazmaIsi(this.o, () => this.guncelOku(kimlik), true))?.yenidenUretildi) await this.yenile()
     } catch {
       // denetlenemedi: özet olduğu gibi kalır, sonraki açılışta yeniden denenir
     }

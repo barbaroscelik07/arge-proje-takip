@@ -330,7 +330,7 @@ describe('seçilen projenin özeti (F2-27)', () => {
     projeAyrintisi.mockResolvedValue({ hata: 'ENOENT' })
     ozetler = [...YIRMI]
     await act(async () => ozetlerDegisti())
-    expect(projeAyrintisi).toHaveBeenCalledTimes(once + 1)
+    expect(projeAyrintisi).toHaveBeenCalledTimes(once + 2) // yerelden ve ağdan (F2-61)
     expect(within(panel()!).getByRole('alert').textContent).toContain('okunamadı')
   })
 })

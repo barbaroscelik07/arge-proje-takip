@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { vi } from 'vitest'
 import { kartGorunumu, projeGorevleri, VARSAYILAN_BILGI_BOLUMLERI, VARSAYILAN_MILESTONE_TANIMI as TANIM, VARSAYILAN_SABLON_V1, yeniProjeBilgiVerileri } from '@arge/veri'
 import type { BilgiDosyalari, KartGorunumu, KartIslemi } from '../../../../kullanici_programi/src/kopru'
+import { CanliDegerler } from '../../../../kullanici_programi/src/main/canliDegerler'
 import type { OtomatikKayit } from '../../../../kullanici_programi/src/main/otomatikKayit'
 import { bilgiDegistir } from '../../../../kullanici_programi/src/main/projeKartiVerisi'
 
@@ -18,7 +19,7 @@ export function Sahne({ ilk, acik = true, children }: { ilk: BilgiDosyalari; aci
   const [d, setD] = useState(ilk)
   sahne.son = d
   const degistir: Degistir = async (islem) => {
-    const s = bilgiDegistir({ degisiklik } as unknown as OtomatikKayit, { kimlik: 'P-0001', dosyalar: sahne.son, islem }, new Date(2026, 11, sahne.gun), TANIM)
+    const s = bilgiDegistir({ degisiklik, canli: new CanliDegerler() } as unknown as OtomatikKayit, { kimlik: 'P-0001', dosyalar: sahne.son, islem }, new Date(2026, 11, sahne.gun), TANIM)
     if (s.durum !== 'alındı') throw new Error(s.hata)
     setD((sahne.son = s.dosyalar))
     return s.eklenen

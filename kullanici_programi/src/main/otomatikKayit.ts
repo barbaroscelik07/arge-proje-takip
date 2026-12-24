@@ -1,5 +1,6 @@
 import { ustuneBirlestir } from '@arge/veri'
 import type { DegisiklikIstegi, DegisiklikSonucu, KaydetIstegi, KaydetSonucu } from '../kopru'
+import { CanliDegerler } from './canliDegerler'
 import { istekHatasi, saklandi, type KayitKancalari } from './veriIsleyicileri'
 
 // F2-24: Otomatik kayıt (TASARIM.md "Kayıt kuralları" 1). Kaydet düğmesi yoktur. Arayüz her değişiklikte bölümün yeni
@@ -48,6 +49,7 @@ interface Suren {
 }
 
 export class OtomatikKayit {
+  readonly canli = new CanliDegerler() // F2-61: bu oturumda yapılan değişiklikler
   private readonly bekleyen = new Map<string, DegisiklikIstegi>() // kaydı henüz başlamamış değişiklik
   private readonly suren = new Map<string, Suren>() // kaydı süren değişiklik
   private readonly zamanlayici = new Map<string, ReturnType<typeof setTimeout>>()
@@ -73,6 +75,7 @@ export class OtomatikKayit {
     const onceki = this.bekleyen.get(k)
     this.bekleyen.set(k, onceki === undefined ? yeni : birlestir(onceki, yeni))
     if (!this.kapaniyor) this.zamanla(k, this.ayar.gecikme ?? OTOMATIK_KAYIT_GECIKMESI_MS)
+    this.canli.degisti(yeni)
     return { durum: 'alındı' }
   }
 

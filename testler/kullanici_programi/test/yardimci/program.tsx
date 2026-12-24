@@ -1,0 +1,167 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expect } from 'vitest'
+import { ozetleriOku, type BilgiDosyasiVerisi, type ProjeOzeti } from '@arge/veri'
+import { KOPRU_KANALLARI, type ArgeKopru, type KopruIslevi } from '../../../../kullanici_programi/src/kopru'
+import { kapanistaKaydet, kopruyuKur, type Kurulum } from '../../../../kullanici_programi/src/main/kurulum'
+import { projeOku, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../../kullanici_programi/src/main/veriIsleyicileri'
+import { oturumdaYazilanlariUnut } from '../../../../kullanici_programi/src/main/yazilanKayitlar'
+import { Uygulama } from '../../../../kullanici_programi/src/renderer/src/Uygulama'
+import { webdav } from '../../../veri/test/yardimci/webdav'
+
+// F2-61: Çalışan programın tamamı: gerçek ekran, köprünün ana süreçteki karşılıkları ve dosyalar. Yalnızca Electron ve
+// ağ taklittir (test dosyası node:fs/promises yerine webdavTaklidi'ni kullanmalıdır). Veriler uydurmadır.
+export interface Program {
+  o: VeriOrtami
+  kurulum: Kurulum
+  arge: ArgeKopru
+}
+export const secilecekDosya = (): string => join(tmp, 'Not.pdf') // "Dosya seç" bunu verir
+let tmp = ''
+export let program: Program
+
+export async function programKur(urunler: readonly string[] = ['Deneme Ürün']): Promise<Program> {
+  tmp = mkdtempSync(join(tmpdir(), 'arge-program-'))
+  const o: VeriOrtami = { agYolu: join(tmp, 'ag'), yerelKok: join(tmp, 'yerel') }
+  mkdirSync(o.agYolu)
+  writeFileSync(secilecekDosya(), 'deneme')
+  for (const ad of urunler) await yeniProje({ ...o, yerelKok: join(tmp, 'baska') }, ad)
+  return programiAc(o)
+}
+
+// Program yeniden açılır: önceki çalışmanın belleği yoktur.
+export async function programiAc(o: VeriOrtami): Promise<Program> {
+  sonKayitlariUnut()
+  oturumdaYazilanlariUnut()
+  const isleyiciler = new Map<string, (...a: unknown[]) => Promise<unknown>>()
+  const dinleyenler = { ozetler: new Set<() => void>(), durum: new Set<() => void>() }
+  const kurulum = await kopruyuKur({ handle: (kanal, f) => void isleyiciler.set(kanal, f as never) }, Promise.resolve({ durum: 'hazır', agYolu: o.agYolu, soruldu: false }), o.yerelKok, {
+    ozetlerDegisti: () => dinleyenler.ozetler.forEach((f) => f()),
+    durumDegisti: () => dinleyenler.durum.forEach((f) => f())
+  }, { dosyaSec: async () => secilecekDosya(), ac: async () => '' })
+  const dinle = (k: Set<() => void>) => (f: () => void): (() => void) => {
+    k.add(f)
+    return () => void k.delete(f)
+  }
+  // Electron gibi: argümanlar ve sonuçlar kopyalanır, yanıt hemen gelmez.
+  const cagir = (ad: KopruIslevi) => async (...a: unknown[]) => structuredClone(await isleyiciler.get(KOPRU_KANALLARI[ad])!(null, ...structuredClone(a)))
+  const arge = {
+    ...Object.fromEntries((Object.keys(KOPRU_KANALLARI) as KopruIslevi[]).map((ad) => [ad, cagir(ad)])),
+    ozetlerDegisti: dinle(dinleyenler.ozetler),
+    durumDegisti: dinle(dinleyenler.durum)
+  } as unknown as ArgeKopru
+  ;(window as unknown as { arge: ArgeKopru }).arge = arge
+  await kurulum.okuyucu!.yenile()
+  await kurulum.izleyici.denetle()
+  return (program = { o, kurulum, arge })
+}
+
+export async function programiKaldir(): Promise<void> {
+  cleanup()
+  webdav.kapat()
+  await kapanistaKaydet(Promise.resolve(program.kurulum), program.o.yerelKok, 10_000)
+  await new Promise((r) => setTimeout(r, 200))
+  rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+}
+
+export const bekle = (ms = 0): Promise<void> => act(() => new Promise<void>((r) => setTimeout(r, ms)))
+// Koşul sağlanana kadar bekler. Ekran, her adımın sonunda çizilir.
+export async function olunca(f: () => unknown, sure = 20_000): Promise<void> {
+  for (const son = Date.now() + sure; ; ) {
+    try {
+      return void (await f())
+    } catch (e) {
+      if (Date.now() > son) throw e
+    }
+    await bekle(20)
+  }
+}
+export const yazildi = (): Promise<void> => olunca(() => expect(program.kurulum.otomatik!.bekleyenDegisiklikVar()).toBe(false))
+// Düzenli yenileme (15 sn'de bir)
+export const yenile = async (): Promise<void> => void (await act(async () => void (await program.kurulum.okuyucu!.yenile())))
+
+// ─── Projeler ekranı ───
+export const ekraniAc = async (): Promise<void> => {
+  render(<Uygulama />)
+  await olunca(() => expect(document.querySelector('[role="rowheader"]')).not.toBeNull())
+}
+export const satir = (i = 0): HTMLElement => [...document.querySelectorAll<HTMLElement>('tbody tr')].filter((s) => s.querySelector('[role="rowheader"]'))[i]
+export const sutunNo = (ad: string): number => [...satir().closest('table')!.querySelectorAll('thead th')].findIndex((b) => b.textContent!.startsWith(ad))
+export const hucre = (ad: string, i = 0): HTMLElement => satir(i).children[sutunNo(ad)] as HTMLElement
+export const listeYazisi = (ad: string, i = 0): string => hucre(ad, i).textContent!
+// Listeli hücreye değer yazar.
+export async function listedeYaz(sutun: string, deger: string, i = 0): Promise<void> {
+  fireEvent.doubleClick(hucre(sutun, i))
+  const kutu = hucre(sutun, i).querySelector('input')!
+  fireEvent.change(kutu, { target: { value: deger } })
+  fireEvent.keyDown(kutu, { key: 'Enter' })
+  await bekle()
+}
+
+// ─── Proje kartı ───
+export async function kartiAc(i = 0): Promise<void> {
+  const s = satir(i).querySelector('[role="rowheader"]')!
+  if (satir(i).getAttribute('aria-selected') !== 'true') {
+    fireEvent.mouseDown(s)
+    fireEvent.mouseUp(document.body)
+  }
+  await bekle()
+  fireEvent.click(screen.getByRole('button', { name: /Proje kartını aç/ }))
+  await olunca(() => expect(document.querySelector('[role="tablist"]')).not.toBeNull())
+}
+export async function listeyeDon(): Promise<void> {
+  fireEvent.click([...document.querySelectorAll<HTMLElement>('nav[aria-label="Konum"] button')][0])
+  await bekle()
+}
+export const baslik = (): HTMLElement => [...document.querySelectorAll('h1')].at(-1)!
+export async function sekme(ad: string): Promise<void> {
+  fireEvent.click([...document.querySelectorAll<HTMLElement>('[role="tab"]')].find((x) => x.textContent === ad)!)
+  await bekle()
+}
+// Bilgiler sekmesindeki alanın düğmesi (değeri).
+export const alan = (ad: string): HTMLElement =>
+  [...document.querySelectorAll<HTMLElement>('button[aria-labelledby]')].find((x) => document.getElementById(x.getAttribute('aria-labelledby')!.split(' ')[0])?.textContent?.replace(/\s*\*$/, '') === ad)!
+export async function alanaYaz(ad: string, deger: string): Promise<void> {
+  fireEvent.click(alan(ad))
+  const kutu = document.activeElement as HTMLInputElement
+  fireEvent.change(kutu, { target: { value: deger } })
+  fireEvent.keyDown(kutu, { key: 'Enter' })
+  await bekle()
+}
+export const tabloSatirlari = (tablo: string): HTMLElement[] => [...document.querySelectorAll<HTMLElement>(`table[aria-label="${tablo}"] tbody tr`)].filter((s) => s.querySelector('[role="gridcell"], [role="rowheader"]'))
+export async function dugmeyeBas(ad: string | RegExp): Promise<void> {
+  const pencere = [...document.querySelectorAll('dialog')].at(-1)
+  const d = [...(pencere ?? document).querySelectorAll('button')].find((b) => (typeof ad === 'string' ? b.textContent === ad : ad.test(b.textContent!)))
+  if (d === undefined) throw new Error(`Düğme yok: ${ad}`)
+  fireEvent.click(d)
+  await bekle()
+}
+
+// ─── Çakışma sorusu ───
+export const soruPenceresi = (): HTMLElement | null => [...document.querySelectorAll<HTMLElement>('dialog')].find((d) => d.querySelector('h2')?.textContent === 'Hangi değer kalsın?') ?? null
+
+// ─── Ağ ───
+export const P = 'P-0001'
+// Yavaş ağ: yeni dosya klasör listesinde 2 sn sonra görünür.
+export const yavas = (yazmaMs = 600): void => webdav.kur(program.o.agYolu, { yazmaMs, okumaMs: 60, gecListe: 2000 })
+export const baskaBilgisayar = (): VeriOrtami => ({ agYolu: program.o.agYolu, yerelKok: join(program.o.yerelKok, '..', `baska_${Math.random()}`) })
+export const yazmaSuruyor = (): boolean => program.kurulum.otomatik!.bekleyenDegisiklikVar()
+export const soruCikmiyor = async (): Promise<void> => {
+  for (let i = 0; i < 12; i++) {
+    await bekle(300)
+    expect(soruPenceresi()).toBeNull()
+  }
+}
+// Ağdaki son hal: başka bir bilgisayar, listeler güncellenince ne görür.
+export async function agda(): Promise<{ genel: BilgiDosyasiVerisi; ozet: ProjeOzeti; dallar: string[] /* geçmiş kendiliğinden birleşir */; dokumanlar: unknown[] }> {
+  webdav.kur(program.o.agYolu) // listeler güncel
+  const p = await projeOku(baskaBilgisayar(), P)
+  return {
+    genel: p.bolumler.genel.esas!.veri as BilgiDosyasiVerisi,
+    ozet: (await ozetleriOku(join(program.o.agYolu, 'ozetler'))).ozetler[0].ozet as ProjeOzeti,
+    dallar: Object.entries(p.bolumler).filter(([ad, b]) => b.cakismaVar && !ad.startsWith('gecmis_')).map(([ad]) => ad),
+    dokumanlar: Object.values((p.bolumler.dokumanlar.esas!.veri as { dokumanlar: object }).dokumanlar)
+  }
+}

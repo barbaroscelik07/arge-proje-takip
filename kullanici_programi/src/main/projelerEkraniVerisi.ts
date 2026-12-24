@@ -3,7 +3,7 @@ import { kisiListesiniOku, kisiyiBul, milestoneTanimKaydiniOku, type KisiListesi
 import type { ArayuzProje, ArayuzProjeAyrintisi, FiltreSecenekleri } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { yerelOzetListesi } from './ozetOkuyucu'
-import { projeOku, projeyiHizliOku, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
+import { GECMIS_BOLUMU, projeOku, projeyiYereldenOku, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
 // F2-27: Projeler ekranının ana süreçte hazırlanan verileri: seçilen projenin özeti ve filtre seçenekleri.
 
@@ -27,13 +27,13 @@ export async function projeVerileri(o: VeriOrtami, kimlik: string, oto?: Otomati
   return verileriKur(o, p, tanim, oto)
 }
 
-// F2-52: Kartın ilk gösterimi (projeyiHizliOku). Yerelden okunduysa Milestone tanımı da ağ beklenmeden gelir: bu oturumda
+// F2-52: Kartın ilk gösterimi (projeyiYereldenOku). Yerelden okunduysa Milestone tanımı da ağ beklenmeden gelir: bu oturumda
 // bilinen tanım, yoksa yerel kopyası (o da yoksa varsayılan tanım).
 export async function projeVerileriniHizliOku(o: VeriOrtami, kimlik: string, oto: OtomatikKayit | undefined, bilinenTanim: MilestoneTanimi | null): Promise<ProjeVerileri | { hata: string }> {
-  const p = await projeyiHizliOku(o, kimlik)
-  const yerelTanim = async (): Promise<MilestoneTanimi | null> => bilinenTanim ?? (await milestoneTanimKaydiniOku(yerelKopyaKlasoru(o)))?.tanim ?? null
-  return verileriKur(o, p, p.yereldenOkundu ? yerelTanim() : agdanTanim(o), oto)
+  const p = (await projeyiYereldenOku(o, kimlik)) ?? (await projeOku(o, kimlik, (bolum) => !GECMIS_BOLUMU.test(bolum)))
+  return verileriKur(o, p, p.yereldenOkundu ? yerelTanim(o, bilinenTanim) : agdanTanim(o), oto)
 }
+const yerelTanim = async (o: VeriOrtami, bilinen: MilestoneTanimi | null): Promise<MilestoneTanimi | null> => bilinen ?? (await milestoneTanimKaydiniOku(yerelKopyaKlasoru(o)))?.tanim ?? null
 
 async function verileriKur(o: VeriOrtami, p: ArayuzProje, tanimOkumasi: Promise<MilestoneTanimi | null>, oto?: OtomatikKayit): Promise<ProjeVerileri | { hata: string }> {
   if (p.hata !== undefined) return { hata: p.hata }
@@ -41,8 +41,8 @@ async function verileriKur(o: VeriOrtami, p: ArayuzProje, tanimOkumasi: Promise<
   const bolumler: ProjeVerileri['bolumler'] = {}
   for (const [bolum, { esas }] of Object.entries(p.bolumler)) {
     const t = oto?.tutulan(p.kimlik, bolum)
-    if (typeof t?.dayanak === 'string') bolumler[bolum] = { dayanak: t.dayanak, veri: t.veri }
-    else if (esas !== null) bolumler[bolum] = { dayanak: esas.ad, veri: esas.veri }
+    const b = typeof t?.dayanak === 'string' ? { dayanak: t.dayanak, veri: t.veri } : esas === null ? null : { dayanak: esas.ad, veri: esas.veri }
+    if (b !== null) bolumler[bolum] = { ...b, veri: oto === undefined ? b.veri : oto.canli.yoldakilerle(p.kimlik, bolum, b.veri) } // F2-61
   }
   const tanim = await tanimOkumasi
   const veriler = Object.fromEntries(Object.entries(bolumler).map(([bolum, b]) => [bolum, b.veri]))
@@ -64,6 +64,14 @@ async function agdanTanim(o: VeriOrtami): Promise<MilestoneTanimi | null> {
 export async function projeAyrintisiniGetir(o: VeriOrtami, kimlik: string, oto?: OtomatikKayit): Promise<ArayuzProjeAyrintisi> {
   const p = await projeVerileri(o, kimlik, oto)
   return 'hata' in p ? p : projeAyrintisi(p.veriler, p.tanim, p.bugun)
+}
+
+// F2-61: Aynı özet, ağ beklenmeden: yerel kopyadan ve programın kendi değişikliklerinden. Proje bu bilgisayarda henüz
+// yoksa null; asıl okuma (projeAyrintisiniGetir) beklenir.
+export async function projeAyrintisiniHizliGetir(o: VeriOrtami, kimlik: string, oto: OtomatikKayit, bilinenTanim: MilestoneTanimi | null): Promise<ArayuzProjeAyrintisi | null> {
+  const y = await projeyiYereldenOku(o, kimlik)
+  const p = y === null ? null : await verileriKur(o, y, yerelTanim(o, bilinenTanim), oto)
+  return p === null || 'hata' in p ? null : projeAyrintisi(p.veriler, p.tanim, p.bugun)
 }
 
 // F2-51: Listedeki kişi yalnızca kendi rolünün alanında önerilir (TASARIM.md "Kişi listesi"). Analist alanında ayrıca

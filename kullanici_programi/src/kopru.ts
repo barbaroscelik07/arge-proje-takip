@@ -245,7 +245,8 @@ export interface ArgeKopru {
   yeniProje: (urunAdi: string) => Promise<ArayuzYeniProjeSonucu> // F2-28: ürün adı ilk kayda yazılır
   ozetler: () => Promise<OzetSatiri[]> // F2-22: yerel kopyadaki özetler (hemen)
   projeAcildi: (kimlik: string) => Promise<void> // F2-22: açılan projenin özeti hemen denetlenir
-  projeAyrintisi: (kimlik: string) => Promise<ArayuzProjeAyrintisi> // F2-27
+  // F2-27. ilk (F2-61): ağ beklenmeden, bu bilgisayardaki haliyle; proje bu bilgisayarda henüz yoksa null
+  projeAyrintisi: { (kimlik: string): Promise<ArayuzProjeAyrintisi>; (kimlik: string, ilk: true): Promise<ArayuzProjeAyrintisi | null> }
   projeKarti: (kimlik: string, ilk?: boolean) => Promise<ArayuzProjeKarti> // F2-33; ilk (F2-52): varsa yerel kopyadan, ağ beklenmeden
   bilgiDegistir: (istek: BilgiIstegi) => Promise<BilgiSonucu> // F2-34: kartta düzenleme (otomatik kayıtla)
   kartiGeriAl: (istek: Pick<BilgiIstegi, 'kimlik' | 'dosyalar'>) => Promise<GeriAlmaSonucu> // F2-41c

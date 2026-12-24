@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { ucYonluBirlestir, type BolumOkumaSonucu, type MilestoneTanimi } from '@arge/veri'
+import { ustuneBirlestir, ucYonluBirlestir, type BolumOkumaSonucu, type MilestoneTanimi } from '@arge/veri'
 import type { BilgiIstegi, GeriAlmaSonucu } from '../kopru'
 import { AG_OKUMA_SURESI_MS, bolumuSureliOku, enYeniAta } from './hucreDuzenleme'
 import type { OtomatikKayit } from './otomatikKayit'
@@ -29,7 +29,9 @@ async function geriAl(o: VeriOrtami, oto: OtomatikKayit, istek: Pick<BilgiIstegi
     for (const [bolum, { once, sonra }] of Object.entries(son.degisen)) {
       if (dosyalar[bolum] === undefined) return { durum: 'yazılmadı', hata: 'DOSYA_YOK' }
       const s = ucYonluBirlestir(sonra, dosyalar[bolum].veri, once)
-      if (s.cakismalar.length > 0) cakisan.push(bolum)
+      const alanlar = s.cakismalar.map((c) => c.alan)
+      if (alanlar.length > 0 && oto.canli.bizimMi(kimlik, bolum, dosyalar[bolum].veri, alanlar)) degisen[bolum] = ustuneBirlestir(sonra, dosyalar[bolum].veri, once) // F2-61: başka ekranda bu programdan değişmiş
+      else if (alanlar.length > 0) cakisan.push(bolum)
       else if (!isDeepStrictEqual(s.birlesik, dosyalar[bolum].veri)) degisen[bolum] = s.birlesik
     }
     if (cakisan.length === 0 && Object.keys(degisen).length === 0) continue

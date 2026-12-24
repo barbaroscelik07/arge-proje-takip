@@ -13,13 +13,24 @@ const e = vi.hoisted(() => ({
   secilen: '',
   soru: 0,
   cikis: 0,
+  ikinciBaslatma: false,
+  ilk: true, // program bu bilgisayarda ilk kez mi başlatıldı (F2-63)
+  acilan: 0, // açılan pencereler
+  one: 0, // pencerenin öne getirilmesi
+  uygulama: new Map<string, (olay?: unknown) => void>(),
   menu: [] as string[],
   kanallar: new Map<string, (olay: unknown, ...a: unknown[]) => unknown>(),
   pencere: new Map<string, (olay?: unknown) => void>()
 }))
 vi.mock('electron', () => {
   class BrowserWindow {
-    static getAllWindows = (): unknown[] => []
+    static getAllWindows = (): unknown[] => (e.ikinciBaslatma ? [new BrowserWindow(false)] : [])
+    constructor(yeni: unknown = true) {
+      if (yeni !== false) e.acilan++
+    }
+    isMinimized = (): boolean => true
+    restore = (): void => void e.one++
+    focus = (): void => void e.one++
     isVisible = (): boolean => true
     on = (ad: string, f: () => void): void => void e.pencere.set(ad, f)
     once = this.on
@@ -27,7 +38,7 @@ vi.mock('electron', () => {
     loadFile = async (): Promise<void> => undefined
   }
   return {
-    app: { isPackaged: false, getAppPath: () => e.program, on: () => undefined, whenReady: async () => void e.menu.push('hazır'), quit: () => void e.cikis++ },
+    app: { isPackaged: false, getAppPath: () => e.program, on: (ad: string, f: () => void) => void e.uygulama.set(ad, f), requestSingleInstanceLock: () => e.ilk, whenReady: async () => void e.menu.push('hazır'), quit: () => void e.cikis++ },
     BrowserWindow,
     dialog: { showOpenDialog: async () => (e.soru++, { canceled: false, filePaths: [e.secilen] }) },
     ipcMain: { handle: (kanal: string, f: () => unknown) => e.kanallar.set(kanal, f) },
@@ -41,7 +52,7 @@ describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I
   let tmp: string
   beforeEach(() => {
     tmp = mkdtempSync(join(tmpdir(), 'arge-ilk-'))
-    Object.assign(e, { yerel: join(tmp, 'yerel'), program: join(tmp, 'program'), secilen: join(tmp, 'Ortak Klasör Ü'), soru: 0, cikis: 0 })
+    Object.assign(e, { yerel: join(tmp, 'yerel'), program: join(tmp, 'program'), secilen: join(tmp, 'Ortak Klasör Ü'), soru: 0, cikis: 0, ilk: true, ikinciBaslatma: false, acilan: 0, one: 0, menu: [] })
     for (const k of [e.yerel, e.program, e.secilen]) mkdirSync(k)
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }) // düzenli yenilemeler test bitince sürmesin
   })
@@ -71,6 +82,29 @@ describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I
     return k
   }
   const doz = (k: ProjeKartiVerisi): unknown => k.bolumler.find((b) => b.kimlik === 'genel')!.alanlar.find((a) => a.kimlik === 'doz')!.deger
+
+  it('Bitti (F2-63): kapanışta yeni pencere açılmıyor; kaydedilecek bir şey yokken hemen kapanıyor', async () => {
+    await ac()
+    const basi = performance.now()
+    await kapat()
+    expect(performance.now() - basi).toBeLessThan(1000)
+    expect(e.acilan).toBe(1)
+  })
+
+  it('Bitti (F2-63): program açıkken yeniden başlatılınca ikinci pencere açılmıyor, açık pencere öne geliyor', async () => {
+    e.ilk = false
+    vi.resetModules()
+    await import('../../../kullanici_programi/src/main/index')
+    await new Promise((r) => setTimeout(r, 50))
+    expect([e.acilan, e.cikis]).toEqual([0, 1])
+    e.ilk = true
+    await ac()
+    e.ikinciBaslatma = true
+    e.uygulama.get('second-instance')!()
+    expect([e.acilan, e.one]).toEqual([1, 2])
+    e.ikinciBaslatma = false
+    await kapat()
+  })
 
   it('bağlantı kur > ilk projeyi oluştur > alan, görev ve sipariş satırı değiştir > kapat > aç > değişiklikler yerinde', async () => {
     // 1. Bağlantı: yol bir kez soruluyor

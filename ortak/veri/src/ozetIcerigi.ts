@@ -44,15 +44,28 @@ export function etkinMaddeAdlari(veri: unknown): string[] {
 }
 
 export function projeOzetiIcerigi(proje: ProjeOkumaSonucu, milestone: MilestoneTanimi | null): ProjeOzeti {
-  const genel = proje.bolumler.get('genel')?.esas?.kayit.veri
-  const gorevler = proje.bolumler.get('gorevler')?.esas?.kayit.veri as Partial<ProjeGorevleriVerisi> | undefined
+  return ozetAlanlari(Object.fromEntries([...proje.bolumler].map(([bolum, b]) => [bolum, b.esas?.kayit.veri])), milestone)
+}
+
+// F2-61: Bölümün verisinde değişen yolun (farkliAlanlar) etkilediği özet alanları.
+export function etkilenenOzetAlanlari(bolum: string, yol: string): (keyof ProjeOzeti)[] {
+  if (bolum === 'etkin_madde') return ['etkin_maddeler']
+  if (bolum === 'gorevler') return ['genel_ilerleme', 'pm_ilerlemesi']
+  const alan = bolum === 'genel' ? /^bilgiBolumleri\.(?:genel|sorumlular)\.alanlar\.(\w+)\.deger$/.exec(yol)?.[1] : undefined
+  return alan !== undefined && Object.hasOwn(BOS_OZET, alan) ? [alan as keyof ProjeOzeti] : []
+}
+
+// Bölüm verilerinden özet alanları (bölüm → verisi); verilmeyen bölümün alanları boştur.
+export function ozetAlanlari(veriler: Record<string, unknown>, milestone: MilestoneTanimi | null): ProjeOzeti {
+  const { genel } = veriler
+  const gorevler = veriler.gorevler as Partial<ProjeGorevleriVerisi> | undefined
   const ilerleme = projeIlerlemesi(gorevler)
   // PM ilerlemesi bugünün tarihine bağlı değildir (gecikme işareti özete girmez).
   const pm = milestone === null ? null : milestoneHesabi(milestone, gorevler, '')
   return {
     urun_adi: bilgiAlaniDegeri(genel, 'genel', 'urun_adi'),
     farmasotik_form: bilgiAlaniDegeri(genel, 'genel', 'farmasotik_form'),
-    etkin_maddeler: etkinMaddeAdlari(proje.bolumler.get('etkin_madde')?.esas?.kayit.veri),
+    etkin_maddeler: etkinMaddeAdlari(veriler.etkin_madde),
     durum: bilgiAlaniDegeri(genel, 'genel', 'durum'),
     oncelik: bilgiAlaniDegeri(genel, 'genel', 'oncelik'),
     proje_turu: bilgiAlaniDegeri(genel, 'genel', 'proje_turu'),
@@ -64,6 +77,8 @@ export function projeOzetiIcerigi(proje: ProjeOkumaSonucu, milestone: MilestoneT
     hedef_bitis_tarihi: bilgiAlaniDegeri(genel, 'genel', 'hedef_bitis_tarihi')
   }
 }
+
+const BOS_OZET = ozetAlanlari({}, null)
 
 // ozetiGuncelle ve guncelOzetiOku'ya verilecek üretici. Milestone tanımı sistem\ altından okunur
 // (milestoneTanimKaydiniOku); okunamadıysa null verilir. F2-16f: Üretici, kullandığı tanım kaydının adını da taşır; özet

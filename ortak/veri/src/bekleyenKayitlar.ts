@@ -417,6 +417,7 @@ function gecmisAdlariniCevir(hedef: string, kayit: Kayit, eslesmeler: Map<string
 export interface GonderilenKayit {
   bekleyenAd: string
   agAdi: string // ağdaki adı
+  kayit: Kayit // ağdaki içeriği
   hedef: string
   cakismaVar: boolean | null // yazdıktan sonra bölümde birleştirilmemiş dal ucu var (okunamadıysa null)
   zatenVardi: boolean // aynı kayıt ağda zaten vardı (önceki gönderimde yazılıp yerelden silinememiş)
@@ -483,7 +484,7 @@ async function gonder(kok: string, bekleyenKlasoru: string, ayar: BekleyenAyarla
     // F2-24 (MIM-53): Birimin kayıtları (ana kayıt ve ekleri) sırayla gönderilir; dosya ancak hepsi ağa geçince silinir.
     // Arada kesilirse sonraki gönderim ağa geçmiş olanları ağda bulur (içerik aynı) ve ikinci kez yazmaz.
     const birim = birimKayitlari(b)
-    const gonderilenler: { x: EkKayit; agAdi: string; zatenVardi: boolean; klasor: string; bolum: string }[] = []
+    const gonderilenler: { x: EkKayit; agAdi: string; kayit: Kayit; zatenVardi: boolean; klasor: string; bolum: string }[] = []
     let durdu = false
     for (const x of birim) {
       const kalanlarBaskasi = new Set([...kalanAdlar].filter((a) => a !== anahtar(b.hedef, x.ad)))
@@ -522,7 +523,7 @@ async function gonder(kok: string, bekleyenKlasoru: string, ayar: BekleyenAyarla
       eslesmeler.set(anahtar(b.hedef, x.ad), agAdi)
       kalanAdlar.delete(anahtar(b.hedef, x.ad))
       await eslesmeYaz(bekleyenKlasoru, { hedef: b.hedef, bekleyenAd: x.ad, agAdi }, ayar)
-      gonderilenler.push({ x, agAdi, zatenVardi, klasor, bolum: kayit.bolum })
+      gonderilenler.push({ x, agAdi, kayit, zatenVardi, klasor, bolum: kayit.bolum })
     }
     if (durdu) continue
     let yereldenSilindi = true
@@ -538,7 +539,7 @@ async function gonder(kok: string, bekleyenKlasoru: string, ayar: BekleyenAyarla
       } catch {
         // bilinmiyor: sonraki okumada görülür
       }
-      sonuc.gonderilenler.push({ bekleyenAd: g.x.ad, agAdi: g.agAdi, hedef: b.hedef, cakismaVar, zatenVardi: g.zatenVardi, yereldenSilindi })
+      sonuc.gonderilenler.push({ bekleyenAd: g.x.ad, agAdi: g.agAdi, kayit: g.kayit, hedef: b.hedef, cakismaVar, zatenVardi: g.zatenVardi, yereldenSilindi })
     }
   }
   return sonuc

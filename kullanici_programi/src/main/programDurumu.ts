@@ -1,7 +1,7 @@
 import { agKlasoruneUlasilamiyor } from './baglantiAyari'
 import { bakimDurumu, bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
 import type { ArayuzBaglantiDurumu, ArayuzProje, ProgramDurumu } from '../kopru'
-import { bekleyenKlasoru, ozetiYenile, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
+import { bekleyenKlasoru, kendiDosyasiniEkle, ozetiYenile, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 
 // F2-23: Uyarıların kaynağı olan durumları izler (Faz 2 dikkat notları). Ana süreçte tutulur; değişince arayüze
@@ -75,10 +75,11 @@ export class ProgramDurumuIzleyici {
 
   // Ağa ulaşılabilirlik, bakım durumu, bellekteki kayıtların bekleyen\ klasörüne yazılması ve gönderim. Her sonuç
   // bulunduğu anda yazılır; başlangıçtaki durum sonunda geri yazılmaz.
-  // F2-24 (MIM-55): Denetim kapanış işaretinden geçer: kapanış başladıysa başlamaz; süren denetim kapanışta beklenir.
+  // F2-24 (MIM-55): Denetim kapanış işaretinden geçer: kapanış başladıysa başlamaz. F2-63: Süren denetimin yalnızca bekleyen
+  // kayıtları gönderen kısmı kapanışta beklenir; gönderilecek kayıt yoksa kapanış denetimi beklemez.
   async denetle(): Promise<void> {
     if (this.o === null) return
-    await yazmaIsi(this.o, () => this.denetimiYap())
+    await yazmaIsi(this.o, () => this.denetimiYap(), true)
   }
 
   private async denetimiYap(): Promise<void> {
@@ -92,6 +93,14 @@ export class ProgramDurumuIzleyici {
     if (bellekHatasi !== null) this.bellekHatasi = bellekHatasi
     this.yerelDiskDurumunuGuncelle()
     if (ulasilamiyor) return this.bekleyenProjeleriGuncelle()
+    const bekleyenVar = bellektekiBekleyenler(bekleyen).length > 0 || (await bekleyenleriListele(bekleyen).then((l) => l.bekleyenler.length > 0, () => true))
+    await yazmaIsi(this.o, () => this.gonder(bekleyen), !bekleyenVar)
+    this.yerelDiskDurumunuGuncelle()
+    await this.bekleyenProjeleriGuncelle()
+  }
+
+  private async gonder(bekleyen: string): Promise<void> {
+    if (this.o === null) return
     try {
       const g = await (this.ayar.gonder ?? bekleyenleriGonder)(this.o.agYolu, bekleyen, { bakimKoku: this.o.agYolu, yerelYazici: this.ayar.yerelYazici })
       this.gonderimHatasi = null
@@ -99,15 +108,15 @@ export class ProgramDurumuIzleyici {
       // F2-25: Gönderilen bekleyen kayıtların ağdaki adları bu bilgisayarın kayıtlarıdır.
       for (const k of g.gonderilenler) {
         const p = k.hedef.split('/')
-        if (p.length === 2 && p[0] === 'projeler') await yazilanKayitEkle(this.o.yerelKok, p[1], k.agAdi)
+        if (p.length !== 2 || p[0] !== 'projeler') continue
+        await yazilanKayitEkle(this.o.yerelKok, p[1], k.agAdi)
+        await kendiDosyasiniEkle(this.o, k.hedef, k.agAdi, k.kayit) // F2-61: listede henüz görünmeyebilir
       }
       const projeler = new Set(g.gonderilenler.map((k) => k.hedef.split('/')).filter((p) => p.length === 2 && p[0] === 'projeler').map((p) => p[1]))
       for (const kimlik of [...projeler].sort()) await ozetiYenile(this.o, kimlik)
     } catch (e) {
       this.gonderimHatasi = (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
     }
-    this.yerelDiskDurumunuGuncelle()
-    await this.bekleyenProjeleriGuncelle()
   }
 
   // F2-26: Özetler ağdan yenilendi (kenar menüdeki "N sn önce yenilendi").

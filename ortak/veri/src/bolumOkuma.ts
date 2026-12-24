@@ -30,7 +30,8 @@ function nSirasi(a: { ad: string; n: number }, b: { ad: string; n: number }): nu
 }
 
 // klasorunAdlari: klasörün listesi az önce alındıysa verilir; yeniden alınmaz.
-export async function bolumuOku<V = unknown>(klasor: string, bolum: string, klasorunAdlari?: readonly string[]): Promise<BolumOkumaSonucu<V>> {
+// ekler (F2-61): programın klasöre yazdığı ama listede henüz görünmeyebilen kayıtlar; listede yoksa bellekten eklenir.
+export async function bolumuOku<V = unknown>(klasor: string, bolum: string, klasorunAdlari?: readonly string[], ekler?: ReadonlyMap<string, Kayit>): Promise<BolumOkumaSonucu<V>> {
   const adlar = (klasorunAdlari ?? (await listele(klasor))).filter((ad) => kayitAdiCoz(ad)?.bolum === bolum)
 
   const okunanlar = await Promise.all(
@@ -42,6 +43,8 @@ export async function bolumuOku<V = unknown>(klasor: string, bolum: string, klas
       }
     })
   )
+
+  for (const [ad, kayit] of ekler ?? []) if (kayit.bolum === bolum && !adlar.includes(ad)) okunanlar.push({ ad, kayit: kayit as Kayit<V> })
 
   const kayitlar = new Map<string, OkunanKayit<V>>()
   const bozuklar: string[] = []

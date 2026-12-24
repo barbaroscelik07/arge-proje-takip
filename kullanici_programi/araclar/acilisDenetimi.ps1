@@ -1,8 +1,9 @@
-# F2-44: Zip'ten açılmış programı Windows'ta üç kez açar (build.yml).
+# F2-44: Zip'ten açılmış programı Windows'ta açar (build.yml).
 # 1. Bağlantı ayarı dosyası yokken program ortak klasörün yolunu soruyor mu (F2-04, BT-021); vazgeçilmeden kapanınca dosya
 #    yazılmıyor. Soru penceresi program penceresinin önünde (F2-48).
 # 2. Dosya varken yol sorulmadan program penceresi açılıyor mu.
 # 3. Menü olmadan kısayollar çalışıyor mu (F2-54): arama kutusunda Ctrl+A, C, V, X ve Z gerçek tuşlarla denenir.
+# 4. Program açıkken yeniden başlatılınca ikinci pencere açılıyor mu; çarpıyla kapatılınca hemen kapanıyor mu (F2-63).
 # Her açılışta program penceresinin menüsü (File, Edit, View…) yok (F2-54).
 param([Parameter(Mandatory)][string]$Klasor, [Parameter(Mandatory)][string]$AgKlasoru)
 $ErrorActionPreference = 'Stop'
@@ -90,8 +91,23 @@ function KisayollariDene {
   Bekle 'Ctrl+X' 'bos' # kutu boşaldı, kopyalanacak yazı yok
   Bas '^z'
   Bekle 'Ctrl+Z' 'qa1qa1'
-  Surecler | Stop-Process -Force
-  Start-Sleep -Seconds 2
+}
+
+# Program açıkken çağrılır (F2-63).
+function TekPencereVeKapanis {
+  function Acik { @([Pencereler]::Basliklar([int[]]@(Surecler | ForEach-Object Id)) | Where-Object { $_ -eq $program }).Count }
+  Start-Process -FilePath (Join-Path $Klasor 'arge-proje-takip.exe')
+  Start-Sleep -Seconds 8
+  Write-Host "Yeniden başlatınca pencere sayısı: $(Acik)"
+  if ((Acik) -ne 1) { throw 'Program ikinci kez açıldı (F2-63).' }
+  $sure = [Diagnostics.Stopwatch]::StartNew()
+  Surecler | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$_.CloseMainWindow() }
+  while (@(Surecler).Count -gt 0 -and $sure.Elapsed.TotalSeconds -lt 15) {
+    if ((Acik) -gt 1) { throw 'Kapanışta yeni pencere açıldı (F2-63).' }
+    Start-Sleep -Milliseconds 100
+  }
+  Write-Host "Kapanış: $([Math]::Round($sure.Elapsed.TotalSeconds, 1)) sn"
+  if (@(Surecler).Count -gt 0) { throw 'Program kaydedilecek bir şey yokken kapanmadı (F2-63).' }
 }
 
 if (Test-Path -LiteralPath $ayar) { throw "Zip'te bağlantı ayarı dosyası var (BT-021)." }
@@ -101,4 +117,5 @@ if (Test-Path -LiteralPath $ayar) { throw 'Yol girilmeden bağlantı ayarı dosy
 @{ agYolu = $AgKlasoru } | ConvertTo-Json | Set-Content -Encoding utf8 -LiteralPath $ayar
 if ((ProgramiAc $program) -contains $soru) { throw 'Bağlantı ayarı dosyası varken yol yeniden soruldu.' }
 KisayollariDene
+TekPencereVeKapanis
 Write-Host 'Açılış denetimi geçti.'
