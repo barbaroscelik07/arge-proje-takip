@@ -34,6 +34,7 @@ import {
   type OzetAyarlari,
   type ProjeOkumaSonucu,
   type YeniOzet,
+  type YeniProjeSonucu,
   yeniProjeOlustur,
   yerelKopyayaEkle,
   type BolumOkumaSonucu,
@@ -655,7 +656,7 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
     bolum: istek.bolum,
     n: (onceki?.n ?? 0) + 1,
     dayanak: dayanak === null ? [] : [dayanak],
-    tarih: (o.simdi?.() ?? new Date()).toISOString(),
+    tarih: istek.tarih ?? (o.simdi?.() ?? new Date()).toISOString(),
     veri,
     degisenAlanlar: onceki === null ? [] : farkliAlanlar(onceki.veri, veri)
   }
@@ -673,11 +674,16 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
 // F2-28: urunAdi verilirse ilk kayda yazılır. F2-48: Özet, bellekteki ilk kayıtlardan yazılır; yazılamazsa proje yine
 // geçerlidir ve listede görünür; özet arkada yeniden yazılır (OzetOkuyucu; BT-042).
 // F2-49: Oluşturma başarısız olursa tanı dosyası yazılır.
-export async function yeniProje(o: VeriOrtami, urunAdi?: string, ozetEklendi?: (ozet: YeniOzet) => Promise<void>): Promise<ArayuzYeniProjeSonucu> {
+export function yeniProje(o: VeriOrtami, urunAdi?: string, ozetEklendi?: (ozet: YeniOzet) => Promise<void>): Promise<ArayuzYeniProjeSonucu> {
+  return projeyiOlustur(o, (tarih) => yeniProjeOlustur(o.agYolu, { urunAdi, bakimKoku: o.agYolu, tarih }), ozetEklendi)
+}
+
+// olustur: projeyi ağda oluşturan veri katmanı işlevi (yeni proje ya da F3-17: aktarılan proje).
+export async function projeyiOlustur(o: VeriOrtami, olustur: (tarih?: Date) => Promise<YeniProjeSonucu | { durum: 'geçersiz istek'; hata: string }>, ozetEklendi?: (ozet: YeniOzet) => Promise<void>): Promise<ArayuzYeniProjeSonucu> {
   const is = yazmaIsi(o, () =>
     taniIle(o, 'proje_olusturma', async () => {
       const tarih = o.simdi?.()
-      const [sonuc, tanim] = await Promise.all([yeniProjeOlustur(o.agYolu, { urunAdi, bakimKoku: o.agYolu, tarih }), milestoneTanimKaydiniOku(o.agYolu)])
+      const [sonuc, tanim] = await Promise.all([olustur(tarih), milestoneTanimKaydiniOku(o.agYolu)])
       if (sonuc.durum !== 'oluşturuldu') return sonuc
       const { ilkKayitlar, ...proje } = sonuc
       try {
@@ -761,11 +767,12 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     hucreleriDegistir: hucreDuzenleyici(o, oto), // F2-29
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
     cakismalar: (kimlik: string): Promise<CakismaSorusu[]> => cakismalariGetir(o, kimlik), // F2-25
-    cakismaYanitla: async (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> => {
-      const s = await cakismaYanitla(o, yanit)
-      if (s.durum === 'birleştirildi') oto.canli.yazildi(yanit.kimlik, yanit.bolum, kendiSonKaydi(o, yanit.kimlik, yanit.bolum)?.kayit.veri, Object.keys(yanit.secimler)) // F2-61
-      return s
-    },
+    cakismaYanitla: (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> =>
+      oto.projeIsi<CakismaYanitSonucu>(yanit?.kimlik, () => ({ durum: 'geçersiz istek', hata: 'AKTARILIYOR' }), async () => {
+        const s = await cakismaYanitla(o, yanit)
+        if (s.durum === 'birleştirildi') oto.canli.yazildi(yanit.kimlik, yanit.bolum, kendiSonKaydi(o, yanit.kimlik, yanit.bolum)?.kayit.veri, Object.keys(yanit.secimler)) // F2-61
+        return s
+      }),
     // F2-28: Ürün adı zorunludur. Yeni projenin özeti listeye hemen eklenir.
     yeniProje: async (urunAdi: string): Promise<ArayuzYeniProjeSonucu> => {
       const ad = typeof urunAdi === 'string' ? urunAdi.trim() : ''

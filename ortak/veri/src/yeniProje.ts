@@ -1,7 +1,7 @@
 import { bakimDenetimi, type BakimAyari, type BakimModu } from './bakimModu'
 import { join } from 'node:path'
-import { klasorAc, klasorAcVeyaVar, metinOku } from './agIslemi'
-import { kayitAdiUret, kayitMetni, VERI_SEMA_SURUMU, yeniRastgeleEk, type Kayit } from './kayitDosyasi'
+import { hataKodu, klasorAc, klasorAcVeyaVar, metinOku } from './agIslemi'
+import { kayitAdiCoz, kayitAdiUret, kayitMetni, VERI_SEMA_SURUMU, type Kayit } from './kayitDosyasi'
 import { klasorYapisiniKur } from './klasorYapisi'
 import { kayitYaz } from './kayitYazma'
 import { projeKimligi, siradakiProjeNumarasi, type NumaraKaynagi, type ProjeNumarasiSonucu } from './projeNumarasi'
@@ -31,8 +31,24 @@ export const ILK_KAYDI_EN_SON_YAZILAN: ProjeBolumu = 'genel'
 
 export const PROJE_NUMARASI_DENEME_SAYISI = 100
 
+// F3-17: Bir projenin oluşturulma denemeleri. Aynı nesne yeniden verilirse yeni proje açılmaz, başlamış olan tamamlanır:
+// yazılmış bölümler okunarak denetlenir, eksikler aynı içerikle yazılır; hepsi yazılmışsa ağa dokunulmaz. Yalnızca bellekte
+// tutulur: program kapanırsa yarım proje listede görünmeden kalır, sonraki deneme yeni numara alır.
+export interface ProjeOlusturmaDenemesi {
+  proje?: BaslamisProje
+}
+interface BaslamisProje {
+  kimlik: string
+  klasor: string
+  kayitlar: Record<ProjeBolumu, string> // bölüm → ilk kaydın dosya adı
+  ilkKayitlar: Record<ProjeBolumu, Kayit>
+  yazilanlar: Set<ProjeBolumu>
+}
+
 export interface YeniProjeAyarlari extends BakimAyari {
-  veriler?: Partial<Record<ProjeBolumu, unknown>> // bölümlerin ilk kayıt verisi; verilmezse {} (gorevler için şablondan)
+  // bölümlerin ilk kayıt verisi; verilmezse {} (gorevler için şablondan). İşlev verilirse şablon okununca çağrılır.
+  veriler?: Partial<Record<ProjeBolumu, unknown>> | ((sablon: Sablon) => Partial<Record<ProjeBolumu, unknown>>)
+  deneme?: ProjeOlusturmaDenemesi
   urunAdi?: string // F2-28: ürün adı; genel bölümünün ilk kaydına yazılır
   tarih?: Date
   denemeSayisi?: number
@@ -95,6 +111,32 @@ async function yazilmisMi(dosya: string, kayit: Kayit): Promise<boolean> {
   return (await metinOku(dosya).catch(() => null)) === kayitMetni(kayit)
 }
 
+// Projenin henüz yazılmamış bölümlerini yazar. yeniden: önceki bir denemede başlamış proje; dosyası ağda tam olan bölüm
+// yeniden yazılmaz, yarım kalmış dosyanın yerine yeni adla yazılır (yarım dosya bozuk sayılır; üzerine yazılmaz).
+async function bolumleriYaz(p: BaslamisProje, yeniden: boolean): Promise<void> {
+  const yaz = async (bolum: ProjeBolumu): Promise<void> => {
+    if (p.yazilanlar.has(bolum)) return
+    const kayit = p.ilkKayitlar[bolum]
+    const dosya = (): string => join(p.klasor, p.kayitlar[bolum])
+    const agdaki = yeniden ? await metinOku(dosya()).catch(() => null) : null
+    if (agdaki !== kayitMetni(kayit)) {
+      if (agdaki !== null) p.kayitlar[bolum] = kayitAdiUret(bolum, 1)
+      const ek = kayitAdiCoz(p.kayitlar[bolum])!.rastgele
+      try {
+        await kayitYaz(p.klasor, kayit, { ekUret: () => ek, denemeSayisi: 1 })
+      } catch (e) {
+        if (!(await yazilmisMi(dosya(), kayit))) throw hataKodu(e) === 'bilinmeyen hata' ? Object.assign(new Error('Kayıt okunamadı'), { code: 'KAYIT_OKUNAMADI' }) : e
+      }
+    }
+    p.yazilanlar.add(bolum)
+  }
+  // dokumanlar\ açılamazsa proje yine geçerlidir: ilk doküman eklenirken yeniden açılır (F2-42).
+  await hepsiBitsin([yeniden ? Promise.resolve() : klasorAc(join(p.klasor, 'dokumanlar')).catch(() => undefined), ...PROJE_BOLUMLERI.filter((b) => b !== ILK_KAYDI_EN_SON_YAZILAN).map(yaz)])
+  await yaz(ILK_KAYDI_EN_SON_YAZILAN)
+}
+
+const olusturuldu = ({ kimlik, klasor, kayitlar, ilkKayitlar }: BaslamisProje): YeniProjeSonucu => ({ durum: 'oluşturuldu', kimlik, klasor, kayitlar, ilkKayitlar })
+
 // Numara; ortak klasörde programın klasörleri eksikse önce klasör yapısı kurulur.
 async function numaraAl(kok: string, ilk: ProjeNumarasiSonucu): Promise<ProjeNumarasiSonucu> {
   if (ilk.durum !== 'bulundu' || ilk.olmayanlar === undefined) return ilk
@@ -110,9 +152,19 @@ async function numaraAl(kok: string, ilk: ProjeNumarasiSonucu): Promise<ProjeNum
 
 // kok: ortak klasörün kökü (projeler\, cop_kutusu\, ozetler\ ve sistem\ burada).
 export async function yeniProjeOlustur(kok: string, ayar: YeniProjeAyarlari = {}): Promise<YeniProjeSonucu> {
+  const baslamis = ayar.deneme?.proje
+  if (baslamis !== undefined) {
+    if (baslamis.yazilanlar.size < PROJE_BOLUMLERI.length) {
+      const bakim = await bakimDenetimi(ayar)
+      if (bakim !== null) return bakim
+      await bolumleriYaz(baslamis, true)
+    }
+    return olusturuldu(baslamis)
+  }
   // F1-25 / F2-12: Görevler ve Bilgiler bölümleri en son şablondan kopyalanır. Bir bölümün verisi ayar.veriler ile
   // verilirse şablon o bölüm için kullanılmaz.
-  const sablonGerekli = ayar.veriler?.gorevler === undefined || BILGI_DOSYALARI.some((d) => ayar.veriler?.[d] === undefined)
+  const verilen = ayar.veriler
+  const sablonGerekli = typeof verilen === 'function' || verilen?.gorevler === undefined || BILGI_DOSYALARI.some((d) => verilen[d] === undefined)
   const [bakim, okunanSablon, ilkNumara] = await Promise.allSettled([bakimDenetimi(ayar), sablonGerekli ? sonSablonuOku(kok) : null, siradakiProjeNumarasi(kok)])
   if (bakim.status === 'rejected') throw bakim.reason
   if (bakim.value !== null) return bakim.value
@@ -124,13 +176,14 @@ export async function yeniProjeOlustur(kok: string, ayar: YeniProjeAyarlari = {}
   if (ilkNumara.status === 'rejected') throw ilkNumara.reason
   const sablon: Sablon = okunanSablon.value ?? VARSAYILAN_SABLON_V1
   const sablonVerileri: Partial<Record<ProjeBolumu, unknown>> = { gorevler: projeGorevleri(sablon), ...yeniProjeBilgiVerileri(sablon.bilgiler), dokumanlar: bosDokumanlar() }
-  const ilkVeri = (bolum: ProjeBolumu): unknown => ayar.veriler?.[bolum] ?? sablonVerileri[bolum] ?? {}
+  let veriler = typeof verilen === 'function' ? verilen(sablon) : verilen
+  const ilkVeri = (bolum: ProjeBolumu): unknown => veriler?.[bolum] ?? sablonVerileri[bolum] ?? {}
   if (ayar.urunAdi !== undefined) {
     const genel = structuredClone(ilkVeri('genel')) as BilgiDosyasiVerisi
     const alan = genel.bilgiBolumleri?.genel?.alanlar?.urun_adi
     if (alan === undefined) throw new Error('Şablonda ürün adı alanı yok') // hiçbir şey yazılmadan
     alan.deger = ayar.urunAdi
-    ayar = { ...ayar, veriler: { ...ayar.veriler, genel } }
+    veriler = { ...veriler, genel }
   }
   const projelerKlasoru = join(kok, 'projeler')
   const denemeSayisi = ayar.denemeSayisi ?? PROJE_NUMARASI_DENEME_SAYISI
@@ -148,23 +201,17 @@ export async function yeniProjeOlustur(kok: string, ayar: YeniProjeAyarlari = {}
       continue
     }
     const tarih = (ayar.tarih ?? new Date()).toISOString()
-    const kayitlar = {} as Record<ProjeBolumu, string>
-    const ilkKayitlar = {} as Record<ProjeBolumu, Kayit>
-    const yaz = async (bolum: ProjeBolumu): Promise<void> => {
-      ilkKayitlar[bolum] = { sema: VERI_SEMA_SURUMU, bolum, n: 1, dayanak: [], tarih, veri: ilkVeri(bolum), degisenAlanlar: [] }
-      const ek = yeniRastgeleEk() // klasör yeni açıldı: ad boştur
-      const ad = kayitAdiUret(bolum, 1, ek)
-      try {
-        await kayitYaz(klasor, ilkKayitlar[bolum], { ekUret: () => ek, denemeSayisi: 1 })
-      } catch (e) {
-        if (!(await yazilmisMi(join(klasor, ad), ilkKayitlar[bolum]))) throw e
-      }
-      kayitlar[bolum] = ad
+    const bolumden = <T>(f: (bolum: ProjeBolumu) => T): Record<ProjeBolumu, T> => Object.fromEntries(PROJE_BOLUMLERI.map((b) => [b, f(b)])) as Record<ProjeBolumu, T>
+    const proje: BaslamisProje = {
+      kimlik,
+      klasor,
+      kayitlar: bolumden((bolum) => kayitAdiUret(bolum, 1)), // klasör yeni açıldı: ad boştur
+      ilkKayitlar: bolumden((bolum) => ({ sema: VERI_SEMA_SURUMU, bolum, n: 1, dayanak: [], tarih, veri: ilkVeri(bolum), degisenAlanlar: [] })),
+      yazilanlar: new Set()
     }
-    // dokumanlar\ açılamazsa proje yine geçerlidir: ilk doküman eklenirken yeniden açılır (F2-42).
-    await hepsiBitsin([klasorAc(join(klasor, 'dokumanlar')).catch(() => undefined), ...PROJE_BOLUMLERI.filter((b) => b !== ILK_KAYDI_EN_SON_YAZILAN).map(yaz)])
-    await yaz(ILK_KAYDI_EN_SON_YAZILAN)
-    return { durum: 'oluşturuldu', kimlik, klasor, kayitlar, ilkKayitlar }
+    if (ayar.deneme !== undefined) ayar.deneme.proje = proje
+    await bolumleriYaz(proje, false)
+    return olusturuldu(proje)
   }
   throw new Error(`Yeni proje numarası ${denemeSayisi} denemede alınamadı`)
 }

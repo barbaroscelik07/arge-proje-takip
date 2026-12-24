@@ -163,6 +163,8 @@ export interface KaydetIstegi {
   dalda?: true
   // F2-43a: bu bölümde adı geçen öteki dosyaların ekrandaki verisi; geçmişe görünen adlar bununla yazılır. Kaydedilmez.
   bagli?: Record<string, unknown>
+  // F3-18: kaydın ve geçmişinin tarihi; tek işlemin birden çok bölümdeki kayıtları aynı tarihi taşır. Verilmezse kayıt anı.
+  tarih?: string
 }
 
 // F2-24: Otomatik kayıt isteği; ekran değişiklikten önce gösterdiği veriyi her istekte gönderir.

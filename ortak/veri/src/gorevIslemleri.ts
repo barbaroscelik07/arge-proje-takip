@@ -26,7 +26,7 @@ const nesne = (v: unknown): Record<string, unknown> => (typeof v === 'object' &&
 const metin = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
 
 // Görevler, ekrandaki sırayla: sıra listesindekiler önce, listede olmayanlar sonra (kimliğe göre).
-function siraliGorevler(veri: unknown): [string, ProjeGorevi][] {
+export function siraliGorevler(veri: unknown): [string, ProjeGorevi][] {
   const v = nesne(veri)
   const gorevler = nesne(v.gorevler) as Gorevler
   const sira = Array.isArray(v.gorevSirasi) ? v.gorevSirasi.filter((k: string) => Object.hasOwn(gorevler, k)) : []
