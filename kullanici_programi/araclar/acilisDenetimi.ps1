@@ -2,6 +2,7 @@
 # 1. Bağlantı ayarı dosyası yokken program ortak klasörün yolunu soruyor mu (F2-04, BT-021); vazgeçilmeden kapanınca dosya
 #    yazılmıyor. Soru penceresi program penceresinin önünde (F2-48).
 # 2. Dosya varken yol sorulmadan program penceresi açılıyor mu.
+# İki açılışta da program penceresinin menüsü (File, Edit, View…) yok (F2-54).
 param([Parameter(Mandatory)][string]$Klasor, [Parameter(Mandatory)][string]$AgKlasoru)
 $ErrorActionPreference = 'Stop'
 $ayar = Join-Path $Klasor 'baglanti.json'
@@ -16,9 +17,11 @@ using System.Text;
 public static class Pencereler {
   delegate bool Her(IntPtr pencere, IntPtr p);
   [DllImport("user32.dll")] static extern bool EnumWindows(Her her, IntPtr p);
+  [DllImport("user32.dll")] static extern IntPtr GetMenu(IntPtr pencere);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr pencere);
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr pencere, out uint surec);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr pencere, StringBuilder metin, int uzunluk);
+  public static bool MenuVar;
   public static string[] Basliklar(int[] surecler) {
     var sonuc = new List<string>();
     EnumWindows((pencere, p) => {
@@ -26,7 +29,10 @@ public static class Pencereler {
       GetWindowThreadProcessId(pencere, out surec);
       if (!IsWindowVisible(pencere) || Array.IndexOf(surecler, (int)surec) < 0) return true;
       var metin = new StringBuilder(256);
-      if (GetWindowText(pencere, metin, 256) > 0) sonuc.Add(metin.ToString());
+      if (GetWindowText(pencere, metin, 256) > 0) {
+        sonuc.Add(metin.ToString());
+        if (GetMenu(pencere) != IntPtr.Zero) MenuVar = true;
+      }
       return true;
     }, IntPtr.Zero);
     return sonuc.ToArray();
@@ -48,6 +54,7 @@ function ProgramiAc([string]$beklenen) {
   Surecler | Stop-Process -Force
   Start-Sleep -Seconds 2
   Write-Host "Pencereler: $($basliklar -join ' | ')"
+  if ([Pencereler]::MenuVar) { throw 'Pencerenin menüsü var (F2-54).' }
   if ($basliklar -notcontains $beklenen) { throw "'$beklenen' penceresi açılmadı." }
   $basliklar
 }

@@ -3,12 +3,14 @@ import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { OLAY_KANALLARI } from '../kopru'
 import { baglantiAyariniHazirla, YEREL_KOK } from './baglantiAyari'
 import { kapanisDenetimi, kapanistaKaydet, kopruyuKur } from './kurulum'
+import { menuyuKaldir } from './menu'
 import { OZET_YENILEME_ARALIGI_MS } from './ozetOkuyucu'
 import { pencereAyarlari } from './pencereAyarlari'
 import { yazimDenetiminiKapat } from './yazimDenetimi'
 
 // F2-02: Kullanıcı programının ana süreci. Tek pencere açar.
 app.on('session-created', yazimDenetiminiKapat)
+menuyuKaldir()
 
 // F2-04: Program klasörü: paketlenmiş programda EXE'nin klasörü, geliştirmede kullanici_programi/ klasörü.
 const programKlasoru = (): string => (app.isPackaged ? dirname(process.execPath) : app.getAppPath())
