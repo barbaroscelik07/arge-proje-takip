@@ -15,7 +15,13 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P5 (Kritik; DEN-160), yeni sohbette. ARY ve RAP: Faz 4 paketleri.
+Sıradaki KP paketi F3-P5 (Kritik; DEN-160), yeni sohbette. ARY ve RAP'ın bekleyen paketi yok: F4-P2a (RAP), F3-P8c birleşince verilir.
+
+PR #114 (F4-P2, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 028418c; Denetleme, 24.12.2026 21:50). F4-03, F4-05, F4-06 `[x]`. Yeni paket verilmedi: F4-P2a F3-P8c'yi, F4-P5 (KP) Faz 3'ün bütün KP paketlerini bekliyor. F4-P1 – F4-P4 birleşti.
+
+Devir notu (PR #114; F4-P5, KP): `projeRaporu({ veriler, tanim, simdi }, { logoPng })` bir projenin `.xlsx` içeriğini `Uint8Array` olarak döner; diske yazmak ve dosya adı çağıranındır. `logoPng`: `ortak/arayuz/logo/arge_logo_1200.png`. `veriler`: bölüm adı → bölüm verisi. Kart sayfası F4-P2a'da eklenecek, işlevin girdisi değişmeyecek.
+
+Doğrulanmayanlar (PR #114): Dosya gerçek Excel'de açılmadı (yalnızca LibreOffice, Raporlama ajanı). Satır yükseklikleri tahminle hesaplanır; Excel'deki görünüme şirketteki denemede bakılır.
 
 PR #113 (F4-P3, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 640ef4a; Denetleme, 24.12.2026 21:36). F4-07, F4-08, F4-09 `[x]`. Sıradaki RAP paketi F4-P2 (MIM-111). F4-P5 (KP), Faz 3'ün bütün KP paketleri ile F4-P2'yi bekliyor.
 
@@ -82,6 +88,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Denetleme; DEN-143) Eski kayıtların silinmesi (F1-10) hiçbir yerden çağrılmıyor; Faz 5'te kritik adım (YOL_HARITASI.md Faz 5).
 - (Denetleme; DEN-161) Şirket ağında yeni dosyalar listede geç görünürse geçmiş klasöründe fazladan dosya birikebilir; veri kaybı yok. 0.1.3 denemesinden sonra bakılır.
 - (Raporlama; PR #111) Şablonun sayfa parolası bilgisi taşıyan ilk hali `adim/f4-01-milestone-raporu` dalının eski commit'lerinde; ajanlar dal silemez, Barbaros'a soruldu.
+- (Denetleme; PR #114, RAP-17, DEN-164) "Sapma (gün)" raporda süre farkı, programın Görevler ekranında bitiş farkıdır; Baş tasarımcıya soruldu. Süre girilmişken planlanan bitiş elle değiştirilince süre eski haliyle kalıyor; bu da aynı soruda. Paket beklemiyor.
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarımlar: Kontrol Paneli ekranları (Faz 5 kapısı), genel Tedarik ekranı (Faz 6 adımından önce).
