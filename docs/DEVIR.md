@@ -309,6 +309,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+PR #112 (F4-P4, ARY, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 21:34). F4-10: Durum Raporu tek proje için alınırken de "İçerik" sorusu çıkıyor; TASARIM.md'ye göre çıkmamalı. Düzeltme DEN-162 ile Arayüz ajanına yazıldı. PR açık; F4-P5 bu paket birleşmeden verilmez.
+
 F2-67 `[x]`: `v0.1.3` Release'i zip ile oluştu (Denetleme, 24.12.2026 21:20); Barbaros'a deneme için bildirildi. Faz 2'de yalnızca F2-47 (Mimar) kaldı (DEN-161). Sıradaki KP paketi F3-P5 (Kritik, Ret 0; F3-17, F3-18) DEN-160 ile verildi. Dal: `adim/f3-17-aktarilan-proje`. Paketi Kullanıcı programı ajanının yeni sohbeti yürütür; başlatma metnini Mimar verir (KARARLAR.md 24.12.2026 18:26).
 
 PR #111 (F4-P1, RAP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 52f9b49; Denetleme, 24.12.2026 21:15). F4-01, F4-02 `[x]`. İlk denetimdeki bulgu (şablonun sayfa korumasındaki parola bilgisi) giderildi; `main` geçmişinde yok. Sıradaki paket F4-P3 (RAP, Basit, Ret 0; F4-07, F4-08, F4-09) DEN-159 ile RAP'a verildi. Dal: `adim/f4-07-durum-raporu`.
