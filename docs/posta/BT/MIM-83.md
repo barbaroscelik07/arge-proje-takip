@@ -13,4 +13,6 @@ Barbaros 0.1.1'i şirkette denedi, kayıt çalışıyor. İki isteği tasarım k
 
 **3. Tedarik'te referans ürün eklemek.** Barbaros Tedarik sekmesinde "Referans ürün" satırı bulamadı; "+ Kategori ekle" ile elle yazınca "bu ad zaten var" uyarısı aldı. Doğru yol: "+ Satır ekle", sonra Kategori hücresinden "Referans ürün" seçmek. Bu yol nasıl anlaşılır olsun? (Önerim: Uyarı metni "Bu kategori zaten var. Satır ekleyip Kategori hücresinden seçin." olur.)
 
+**4. Karar (Barbaros, 24.12.2026 10:52):** Tedarik tablosunda Kategori ilk sütun olur, Malzeme / madde ondan sonra gelir. TASARIM.md "Tedarik sekmesi" sütun sırasını güncelle.
+
 Bilgi: Proje klasörünün adı `P-0001` olarak kalır (Barbaros, 24.12.2026 10:49).
