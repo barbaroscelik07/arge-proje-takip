@@ -613,6 +613,17 @@ Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. 
    - Bir proje bir sayfadır. Geciken görevler en çok 5 satırdır; fazlası "ve 3 görev daha" yazılır, siparişte de aynıdır. Uzun açıklama sayfaya sığmazsa sonuna "…" konur. Boş bölüm "Yok" yazar.
 3. **Özet cümleleri** hazır kalıptır, yorum içermez ve ek uyumu gerektirmeyecek biçimde yazılır: "28 proje: 15 devam ediyor, 5 tamamlandı. Geciken görevi olan 6 proje var, en uzun gecikme 41 gün (…)." · "Genel ilerleme %73. Geciken 1 görev var, en uzun gecikme 10 gün. Sıradaki Milestone adımı: … (plan 01.01.2027)." Geciken yoksa "Geciken görev yok."
 4. **Gecikme** = bugün − planlanan bitiş (tamamlanmamış, uygulanabilir görev). Durumu Tamamlandı ya da İptal edildi olan projede gecikme sayılmaz.
+5. **Ayrıntılar (24.12.2026 21:10, RAP-13):**
+   - Özet cümlesinde yalnızca "devam ediyor" ve "tamamlandı" sayıları yazar; 0 olan yazılmaz, ikisi de 0 ise "28 proje."
+   - Durumu girilmemiş proje varsa "Duruma göre projeler"in en altına "Durum girilmemiş" satırı eklenir.
+   - En çok geciken 5 proje: en uzun gecikmeye, eşitlikte geciken görev sayısına göre.
+   - Geciken görevler en uzun gecikmeden başlar. İlk 5'e sığmayanlar yalnızca "ve 3 görev daha" sayısında yer alır, öteki tabloda yinelenmez.
+   - Devam eden ve sıradaki görevler: Devam ediyor, Beklemede, Başlamadı sırasıyla; her birinde planlanan bitişi erken olan önce, tarihsiz sonda.
+   - Bütün adımlar bittiyse "Bütün Milestone adımları tamamlandı."; uygulanabilir adım yoksa bu cümle yazılmaz. Tarih yoksa "(plan …)" yazılmaz. Yüzde "—" ise genel ilerleme cümlesi yazılmaz.
+   - "Bekleyen sipariş" kutusuna İptal edildi durumundaki projelerin siparişleri girmez.
+   - Geçmiş Hedef bitiş, Tamamlandı ya da İptal edildi olan projede kırmızı olmaz.
+   - Çizimdeki "17 proje sonraki sayfada devam ediyor." yazısı kullanılmaz.
+   - Proje sayfaları genel özetteki tabloyla aynı sıradadır.
 
 ## Kontrol Paneli
 
