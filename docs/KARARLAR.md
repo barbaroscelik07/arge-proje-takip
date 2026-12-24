@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 11:05 (Barbaros)
+
+- Repo, proje üzerinde çalışılırken herkese açık kalır. 00:42'deki "repo gizli" kaydının yerine geçer.
+- Mimar'ın aldığı önlemler: Çalışan adları ve sunucu adı güncel dosyalardan çıkarılır (F2-55; belgelerde Mimar ve Baş tasarımcı). Program kişi listesini ortak klasördeki `kisi_listesi` kaydından okur; davranış değişmez. Git geçmişinde ve eski sürüm zip'lerinde adlar kalır (bilinen sınır).
+- Faz 3'ün örnek Excel dosyaları repoya konmaz. Barbaros dosyaları Raporlama ajanının sohbetine ekler; ajan onları yalnızca kendi ortamında kullanır, testler uydurma veriyle yazılır. 21.12.2026 13:38'deki repoya koyma onayının yerine geçer.
+
 ## 24.12.2026 11:05 (Baş tasarımcı, MIM-83 üzerine; istekler Barbaros'un)
 
 - Referans ürün sipariş durumu, DMF / CEP bilgisi ve ürün adı iki yerden düzenlenir; kayıt tektir. Ayrıntı: TASARIM.md "İki yerden düzenlenen bilgiler". Mimar'ın önerileri kabul edildi; ekler:

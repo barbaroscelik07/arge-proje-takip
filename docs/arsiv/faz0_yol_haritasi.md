@@ -14,13 +14,13 @@ Bu fazda küçük bir Electron test programı hazırlanır. Program açılışta
 - [x] GitHub'daki durum dosyası okunabiliyor mu? — **Electron'un ağ işleviyle evet** (518 ms, "OK"). Node.js ile okuma 10 sn'de "erişilemedi".
 - [x] 100 projenin özetini okumak ne kadar sürüyor? — **Yaklaşık 7–8 saniye** (100 küçük dosya, yeni alt klasör: .dat 8,3 sn, .txt 6,7 sn). Aynı 100 dosyayı yazmak yaklaşık 2,5–3 dakika sürdü (dosya başına 1,5 sn civarı).
 
-**Şirket denemesi ara sonuçları (14.12.2026, Barbaros; Mimar işledi).** Seçilen ağ klasörünün yolu `\\passiflora\DavWWWRoot\firma\…` biçiminde. "DavWWWRoot", klasöre WebDAV üzerinden bağlanıldığını gösteriyor; klasörün SharePoint olup olmadığı doğrulanmadı.
+**Şirket denemesi ara sonuçları (14.12.2026, Barbaros; Mimar işledi).** Seçilen ağ klasörünün yolu `\\<sunucu>\DavWWWRoot\…\…` biçiminde. "DavWWWRoot", klasöre WebDAV üzerinden bağlanıldığını gösteriyor; klasörün SharePoint olup olmadığı doğrulanmadı.
 
 - Açılış: Klasör sürümü açıldı; sürüm ve imza yazısı görünüyor. Portable EXE açıldı ama yaklaşık 30 saniyede. Portable EXE şirket tarayıcısında SmartScreen uyarısına takıldı.
 - Ağ klasörü: Okuma/yazma, kilit ve kilit süre aşımı üç denemede de geçti. Ad değiştirme, yeni açılan alt klasöre dosya yazma (`projeler\P-0001\ozet.json`, `eszamanli\sayac.json`) ve olmayan bir dosyayı okuma (`surum\surum.json`) her seferinde "EIO: i/o error" verdi. Sebep doğrulanmadı.
 - İki bilgisayardan aynı anda yazma: Yapılamadı; sayaç dosyası aynı "EIO" hatasıyla açılamadı (iki bilgisayarda da 0 artış).
 - Güncelleme: Denenemedi. Barbaros v0.0.2 klasörünü Dosya Gezgini'yle ağa kopyalarken bazı dosyalar kopyalanmadı. `ARGE Faz 0 Test.exe` ve `elevate.exe` kopyalandı. Ağdaki listede hiçbir .dll ve .json dosyası yok, `surum.json` da yok. Kopyalanmayanların tam listesi doğrulanmadı.
-- Klasöre Dosya Gezgini'nde "Ağ > passiflora > DavWWWRoot > …" yoluyla giriliyor; sürücü harfi yok. IT, `\\sunucu\paylaşım` biçiminde (WebDAV olmayan) bir yol vermiyor.
+- Klasöre Dosya Gezgini'nde "Ağ > <sunucu> > DavWWWRoot > …" yoluyla giriliyor; sürücü harfi yok. IT, `\\sunucu\paylaşım` biçiminde (WebDAV olmayan) bir yol vermiyor.
 - `faz0_test\projeler\P-0001` klasörü oluştu, ama içine `ozet.json` yazılamadı. `ad_degistirme` ile başlayan dosya kalmamış.
 - Kopyalanmayanlar kesinleşti: v0.0.2 zip'inin ana dizinindeki bütün .dll dosyaları, `vk_swiftshader_icd.json` ve `surum.json`. Alt klasörlerdeki her şey kopyalandı.
 - Zip dosyasının kendisi (`arge-faz0-test-0.0.2.zip`) Dosya Gezgini'yle ağdaki `faz0_test` klasörüne kopyalandı (Barbaros, 14.12.2026 17:20).

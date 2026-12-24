@@ -288,8 +288,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 ## Açık noktalar
 
 
-- F2-46 denemesi 0.1.1 ile geçti (24.12.2026 10:42). Bulgular F2-P18 (KP, MIM-84) ve F2-P19 (BT cevabı bekleniyor, MIM-83); sonra 0.1.2. Repo 24.12.2026 sabahı yeniden herkese açık görünüyor; Barbaros'a soruldu.
-- Repo 24.12.2026 00:42'de yeniden gizli yapıldı. Aralık kotasından yaklaşık 0,4 dolar kaldı (doğrulanmadı); 1 Ocak'ta yenilenir. Kota sıkışırsa seçenekler: 5 dolarlık harcama sınırı ya da Barbaros'un evdeki bilgisayarının GitHub test makinesi yapılması (fikir olarak konuşuldu, karar verilmedi).
+- F2-46 denemesi 0.1.1 ile geçti (24.12.2026 10:42). Bulgular F2-P18 (KP, MIM-84) ve F2-P19 (BT cevabı bekleniyor, MIM-83); sonra 0.1.2. Repo, çalışma süresince herkese açık (KARARLAR.md 24.12.2026 11:05).
 
 - (Mimar, 23.12.2026) F2-P4h birleşti (PR #90); F2-P13 birleşti (PR #91). Kullanıcı programı ajanından F2-P14 ve F2-P15'in soruları önden istendi (MIM-75). DEN-131'in iki sorusu cevaplandı (BT-040) ve adıma çevrildi: F2-25a, F2-35b, F2-11n (ARY, F2-P4i; MIM-77).
 
@@ -346,7 +345,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - (Baş tasarımcı, 21.12.2026) Genel Tedarik ekranının görünümü çizilmedi; Faz 6'da o adımdan önce haber verilecek (Faz 6 dikkat notu).
 - (Barbaros, 21.12.2026) Rapor çıktıları henüz belirlenmedi; Faz 4 kapısı (MIM-25).
 - Kontrol Paneli ekranları henüz tasarlanmadı; Faz 5 kapısı.
-- Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\passiflora\DavWWWRoot\firma\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
+- Ortak ağ klasörü: Şirketin ortak klasörüne yalnızca WebDAV yoluyla erişiliyor (`\\<sunucu>\DavWWWRoot\…\…`); IT, WebDAV olmayan bir yol vermiyor (Barbaros, 14.12.2026). Programın kullanacağı asıl klasör henüz belirlenmedi.
 - WebDAV'daki gerçek davranış (yeni dosyanın listede görünme süresi, var olan klasörü oluşturmanın hata vermesi, gerçek eşzamanlı yazma) doğrulanmadı. Faz 2'nin ilk şirket sürümüyle görülecek; Barbaros'tan ayrı test istenmez.
 - (Baş tasarımcı, 21.12.2026) MIM-29 cevaplandı (BT-022): proje durumları, öncelik, kenar menü rengi; kapalı menü yapılmaz. F2-P7 ve F2-P10 verilebilir.
 - (Baş tasarımcı, 21.12.2026) MIM-31 cevaplandı (BT-023): F2-P4 halleri uygun; sipariş durumu açılır liste, satır altı panel yok.
