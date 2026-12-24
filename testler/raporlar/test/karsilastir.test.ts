@@ -124,4 +124,29 @@ describe('F3-13 var olan projeyle karşılaştırma', () => {
     expect(o.proje.notlar.map((n) => n.metin)).toEqual(['Dosyadaki: Uydurma Alfa 10 mg'])
     expect(ekle('Uydurma Alfa', 'UYDURMA  ALFA').sorular).toEqual([])
   })
+
+  it('hiç başlamamış görevde de dolu sorumlu, süre ve planlanan tarihler sorusuz değişmez; boş olanlar dolar (F3-13a)', () => {
+    const plan = (kisi: string, rol: 'Analist' | 'Formülasyon sorumlusu', gun: string, sure: number): Partial<AktarimGorev> =>
+      ({ sorumlular: [{ ad: kisi, rol }], planlananBaslangic: `2026-01-${gun}`, planlananSure: sure, planlananBitis: `2026-02-${gun}` })
+    // Kişilerin rolü farklı: programda görevin tek sorumlu alanı olduğu için yine sorulur, ikinci kişi eklenmez.
+    const programdaki = plan('Kişi A', 'Formülasyon sorumlusu', '01', 5), dosyadaki = plan('Kişi B', 'Analist', '09', 7)
+    const yeni = proje((p) => { p.gorevler = [gorev({ ...dosyadaki, durum: 'Devam ediyor', gerceklesenBaslangic: '2026-01-10', aciklama: 'Not' })] })
+    const ekle = (m: Partial<AktarimGorev>, sec?: string) => {
+      const mevcut = proje((p) => { p.gorevler = [gorev(m)] })
+      const kodlar = onizlemeHazirla(yeni, {}, mevcut).sorular.map((s) => s.kod)
+      return onizlemeHazirla(yeni, sec ? Object.fromEntries(kodlar.map((k) => [k, { secenek: sec }])) : {}, mevcut)
+    }
+    const o = ekle(programdaki)
+    expect(o.sorular.map((s) => [s.baslik, s.onerilen, ...s.secenekler.map((x) => x.ad)])).toEqual([
+      ['Görev 1 · G1 · Sorumlu', 'program', 'Kişi A', 'Kişi B'],
+      ['Görev 1 · G1 · Planlanan başlangıç', 'program', '01.01.2026', '09.01.2026'],
+      ['Görev 1 · G1 · Planlanan süre', 'program', '5', '7'],
+      ['Görev 1 · G1 · Planlanan bitiş', 'program', '01.02.2026', '09.02.2026']
+    ])
+    expect(o.proje.gorevler[0]).toMatchObject({ ...programdaki, durum: 'Devam ediyor', gerceklesenBaslangic: '2026-01-10', aciklama: 'Not' })
+    expect(o.proje.notlar).toHaveLength(4) // dosyadaki değerler kaybolmaz
+    expect(ekle(programdaki, 'dosya').proje.gorevler[0]).toMatchObject(dosyadaki)
+    expect(ekle({}).sorular).toEqual([])
+    expect(ekle({}).proje.gorevler[0]).toMatchObject(dosyadaki)
+  })
 })
