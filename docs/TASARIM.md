@@ -273,6 +273,12 @@ Görünüm: tasarım sayfasındaki "Bilgiler · kendi tablonuz ve sütununuz", "
 13. **İnternet adresi:** Yalnızca `http://` ve `https://` kabul edilir. Program sayfayı açmaz, okumaz, denetlemez; adres kullanıcının varsayılan tarayıcısında açılır. Programın internete bağlanmama kuralı değişmez.
 14. **Alan menüsü ("⋯"):** Aç, Değiştir, Kaldır. "Kaldır" yalnızca alanı boşaltır, doküman listede kalır. Doküman listeden kaldırılırken alana bağlıysa onay metni "Bu doküman 1 alanda kullanılıyor." der; kaldırılınca alan boşalır, Ctrl+Z ikisini birlikte geri getirir.
 15. Bulunamayan dosyada "Dosya bulunamadı" etiketi Dokümanlar'daki gibidir.
+    - **Pencere ayrıntıları (24.12.2026 16:55, ARY-23):**
+      - "Projedeki bir doküman": altında "Doküman ara" kutusu ve kaydırılan liste (tür rozeti, ad). "Aramaya uyan doküman yok." / "Bu projede doküman yok." Seçilmeden "Ekle" soluktur.
+      - "İnternet adresi": "Adres *" ve "Görünen ad" (İsteğe bağlı). Adres `http://` ya da `https://` ile başlamıyorsa "Adres http:// ya da https:// ile başlamalıdır." yazar (kutudan çıkınca), "Ekle" soluktur; program başına kendisi eklemez.
+      - **Menünün yeri:** "Aç, Değiştir, Kaldır" menüsü dosya adının sağındaki ikinci küçük "⋯"dir; fare üstündeyken ya da klavyeyle gelince görünür, tablo hücresinde de aynıdır. Boş alanda ve salt okunur kartta yoktur; salt okunur kartta ada basınca dosya açılır.
+      - **Değiştir:** Aynı pencere "Değiştir" düğmesiyle açılır, var olan kayıt seçili gelir. Boş alanda "Yeni dosya" seçilidir.
+      - **Başlık:** Tabloda "sütun adı · satırın ilk hücresi", ilk hücre boşsa yalnızca sütun adı; alanda alanın adı.
 
 **Öteki yerler**
 16. **Proje Raporu:** Kullanıcının tablosu kendi bölümünün sonunda, adı ve sütun başlıklarıyla yazılır; eklenen sütunlar hazır tabloların sağına gelir. Onay kutusu "Evet" ya da "—", dosya alanı dosya adı, internet adresi tıklanabilir bağlantı olur. Ağ yolu yazılmaz. Uzun metin hücrede kaydırılır.

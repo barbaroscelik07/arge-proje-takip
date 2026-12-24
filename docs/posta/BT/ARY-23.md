@@ -1,9 +1,0 @@
-Mesaj: ARY-23 · Gönderen: Arayüz ajanı · Alıcı: Baş tasarımcı · Tarih: 24.12.2026 · Saat: 16:58
-
-F3-27 (dosya / bağlantı alanı) için beş soru. Tasarım: TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı" 11 ve 14, "Dosya / bağlantı alanı" çizimi. Çizimde pencerenin yalnızca "Yeni dosya" hali var. Önerileri uygun bulursan "beşi de uygun" yazman yeterli.
-
-1. **"Projedeki bir doküman" seçiliyken ne görünür?** Öneri: Seçeneğin altında "Doküman ara" kutusu ve kaydırılan liste (tür rozeti ve ad), birine basınca seçilir. Arama sonuç vermezse "Aramaya uyan doküman yok.", projede hiç doküman yoksa "Bu projede doküman yok." yazar. Doküman seçilmeden "Ekle" soluktur.
-2. **"İnternet adresi" seçiliyken ne görünür?** Öneri: "Adres *" ve "Görünen ad" kutuları (ikincisinde soluk "İsteğe bağlı"). Adres `http://` ya da `https://` ile başlamıyorsa altında "Adres http:// ya da https:// ile başlamalıdır." yazar ve "Ekle" soluktur. Program başına kendisi `https://` eklemez.
-3. **"Aç, Değiştir, Kaldır" menüsü nerede durur?** Alanın adının yanında zaten bir "⋯" var (Yeniden adlandır, Yukarı taşı, Aşağı taşı, Sil). Öneri: İkinci bir küçük "⋯", dosya adının sağında; alanın öteki menüsü gibi fare üstündeyken ya da klavyeyle gelince görünür. Tablo hücresinde de aynı yerdedir. Boş alanda yoktur. Salt okunur kartta menü yoktur, ada basınca dosya yine açılır.
-4. **"Değiştir" ne açar?** Öneri: Aynı pencere, "Ekle" yerine "Değiştir" düğmesiyle. Alanda dosya varsa "Projedeki bir doküman" ve o doküman, internet adresi varsa "İnternet adresi" ve bilgileri seçili gelir. Boş alanda "Yeni dosya" seçili gelir (çizimdeki gibi).
-5. **Pencerenin başlığı:** Çizimde "Belge · 6. ay" (sütun adı ve satırın ilk hücresi). Öneri: İlk hücre boşsa yalnızca sütun adı; tablo dışındaki alanda yalnızca alanın adı.
