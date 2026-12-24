@@ -365,3 +365,4 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 - (Baş tasarımcı, 23.12.2026) KP-111 cevaplandı (BT-039): F2-P13 başlayabilir. Faz 3 notu: Excel aktarımında birimler TASARIM.md'deki yazılış kuralına uyar.
 - (Baş tasarımcı, 23.12.2026) MIM-76 cevaplandı (BT-040): Seçenekleri düzenle (Barbaros onaylı) ve çakışma penceresinde görünen alan adı.
 - (Baş tasarımcı, 23.12.2026) KP-116 cevaplandı (BT-041): F2-P14, F2-P15 ve F2-P15a tasarım soruları kapandı. Faz 4 notu: Milestone Excel'inde "Tarih girilmedi" halinin nasıl yazılacağı rapor tasarımında belirlenecek.
+- (Baş tasarımcı, 24.12.2026) KP-124 cevaplandı (BT-042): Milestone tanımı ve yarım kalan proje. F2-P17 PR'ı açılabilir.

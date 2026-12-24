@@ -310,6 +310,13 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 13. **Çalıştırılabilir dosyalar:** `.exe`, `.bat`, `.cmd`, `.com`, `.scr`, `.ps1`, `.vbs`, `.vbe`, `.js`, `.jse`, `.wsf`, `.hta`, `.msi`, `.reg`, `.lnk`, `.url` ve `.jar` ne kopya ne bağlantı olarak eklenir ("Bu dosya türü eklenemez."). Aynı denetim dosya açılırken de yapılır.
 14. **Geri alma başka sekmedeyse:** Program o sekmeye geçer ve değişen yeri görünür hale getirir. Doküman ekleme geri alınırsa yalnızca kayıt listeden çıkar, kopya klasörde kalır.
 
+### İlk kurulum ve yarım kalan proje (24.12.2026, KP-124)
+
+1. **Milestone tanımı:** Ortak klasörde tanım kaydı yoksa program içindeki varsayılan tanımı (16 adım, 5 faz) kullanır ve ağa bir şey yazmaz; şablon ve kişi listesiyle aynı yöntem. Tanımı yalnızca Kontrol Paneli yazar; yazınca özetler yeni tanımla üretilir. "Kayıt yok" yalnızca klasör listesi başarıyla alındığında kabul edilir; kayıt var ama okunamıyorsa ya da liste alınamıyorsa "Milestone tanımı okunamadı." uyarısı kalır, varsayılan kullanılmaz.
+2. **Yarım kalan proje:** Zorunlu bölümlerinden biri bile yazılamamış proje listede görünmez, numarası yeniden kullanılmaz. Kullanıcı uyarıyı görür ve yeniden dener. Yarım klasör silinmez; Kontrol Paneli'nin sağlık kontrolünde "yarım kalan kayıt" olarak görünür.
+3. **Tamamlanmış ama özeti eksik proje:** Zorunlu bölümlerin hepsi yazılmış, yalnızca özet yazılamamışsa proje oluşturulmuş sayılır; hata uyarısı verilmez, özet arkada yeniden yazılır ve proje listede görünür. Hiçbir tam proje gizli kalmaz.
+4. **Hata verdiği halde yazılmış olabilir:** Ağ hata bildirdiğinde dosya yine de yazılmış olabilir (doğrulanmadı). Uyarı gösterilmeden önce eksik bölümler bir kez okunarak kontrol edilir; hepsi varsa 3. madde geçerlidir. Böylece kullanıcı yeniden deneyip aynı projeyi iki kez açmaz.
+
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 
 - Kontrol Paneli'nde bir kişi listesi tutulur: kişinin adı, farklı yazılışları ve rolü (Formülasyon sorumlusu, Analitik sorumlusu, Analist). Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır. Yeni kişiyi Barbaros ekler; program değişikliği gerekmez.

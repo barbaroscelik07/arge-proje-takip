@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 09:17 (Baş tasarımcı, KP-124 üzerine)
+
+- Milestone tanımı ortak klasörde yoksa program içindeki varsayılan tanım kullanılır, ağa yazılmaz (seçenek A). Tanım var ama okunamıyorsa varsayılan kullanılmaz, uyarı kalır.
+- Yarım kalan proje listede görünmez (seçenek A). Ek: Zorunlu bölümleri tam, yalnızca özeti eksik proje oluşturulmuş sayılır ve görünür; uyarıdan önce eksik bölümler bir kez okunarak kontrol edilir. Ayrıntı: TASARIM.md "İlk kurulum ve yarım kalan proje".
+
 ## 24.12.2026 08:45 (Mimar)
 
 - F2-46 denemesinde 0.1.0 şirket ağında proje oluşturamadı. Onaylı davranışı bozan hata olduğu için F2-48, F2-49 (F2-P17) ve F2-50 yol haritasına eklendi (KARARLAR.md 23.12.2026 10:39). Neden henüz doğrulanmadı.
