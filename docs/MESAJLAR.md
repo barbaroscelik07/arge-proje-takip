@@ -10,5 +10,5 @@ Bu numaralar yalnızca ajanların birbirine yazdığı mesajlar içindir. Her ro
 | Kullanıcı programı ajanı | KP | 130 | 24.12.2026 14:02 |
 | Yönetici programı ajanı | YP | 0 | — |
 | Arayüz ajanı | ARY | 21 | 24.12.2026 16:02 |
-| Raporlama ajanı | RAP | 5 | 24.12.2026 16:00 |
+| Raporlama ajanı | RAP | 6 | 24.12.2026 16:40 |
 | Denetleme ajanı | DEN | 147 | 24.12.2026 14:48 |
