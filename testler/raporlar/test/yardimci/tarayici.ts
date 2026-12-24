@@ -55,12 +55,21 @@ export async function pdfYap(rapor: DurumRaporuCiktisi): Promise<{ pdf: Buffer; 
         soket.addEventListener('message', dinle)
         soket.send(JSON.stringify({ id, method, params, sessionId }))
       })
-    const { targetId } = await komut<{ targetId: string }>('Target.createTarget', { url: pathToFileURL(html).href })
+    const { targetId } = await komut<{ targetId: string }>('Target.createTarget', { url: 'about:blank' })
     const { sessionId } = await komut<{ sessionId: string }>('Target.attachToTarget', { targetId, flatten: true })
+    // Önce dinlenir, sonra açılır; yoksa yavaş makinede rapor yerine boş sayfa basılabilir.
+    await komut('Page.enable', {}, sessionId)
+    const yuklendi = new Promise<void>((coz) => {
+      soket.addEventListener('message', (e: MessageEvent) => {
+        if ((JSON.parse(String(e.data)) as { method?: string }).method === 'Page.loadEventFired') coz()
+      })
+    })
+    await komut('Page.navigate', { url: pathToFileURL(html).href }, sessionId)
+    await yuklendi
     // Belge ve gömülü yazı tipleri hazır olunca; proje sayfasında kesilen (taşan) içerik var mı?
     const { result } = await komut<{ result: { value: string[] } }>('Runtime.evaluate', {
       awaitPromise: true, returnByValue: true,
-      expression: `(async()=>{while(document.readyState!=='complete')await new Promise(r=>setTimeout(r,20));await document.fonts.ready;
+      expression: `(async()=>{await document.fonts.ready;
         return [...document.querySelectorAll('.proje')].filter(s=>s.querySelector('.ic').getBoundingClientRect().bottom>s.getBoundingClientRect().bottom+0.5).map(s=>s.querySelector('h1').textContent)})()`
     }, sessionId)
     const { data } = await komut<{ data: string }>('Page.printToPDF', { ...rapor.yazdirma }, sessionId)
