@@ -1,6 +1,7 @@
 import ExcelJS from 'exceljs'
 import { ozetAlanlari, type MilestoneTanimi, type OzetIlerlemesi } from '../../../veri/src/index.js'
 import { isoGun, KAPANMIS } from '../durum/veri.js'
+import { gorevlerSayfasi } from './gorevler.js'
 
 // F4-03: Proje Raporu (Excel). Dosya baştan üretilir (H1); hücrelerde formül yoktur, raporun alındığı andaki değerler
 // durur. Dosyayı diske yazmak çağıranın işidir.
@@ -37,5 +38,6 @@ export async function projeRaporu(girdi: ProjeRaporuGirdisi, kaynaklar: ProjeRap
     logo: kitap.addImage({ base64: Buffer.from(kaynaklar.logoPng).toString('base64'), extension: 'png' }),
     genel: o.genel_ilerleme, milestone: o.pm_ilerlemesi, kapanmis: typeof o.durum === 'string' && KAPANMIS.includes(o.durum)
   }
+  gorevlerSayfasi(kitap, p)
   return new Uint8Array(await kitap.xlsx.writeBuffer())
 }
