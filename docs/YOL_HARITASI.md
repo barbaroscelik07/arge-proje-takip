@@ -60,7 +60,7 @@ Dikkat (Mimar bu fazı adımlara bölerken kullanır):
 
 Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel alanlarının yeri" (aşağıda Y). Kaynak dosyalar yalnızca okunur. Testler uydurma dosyalarla yapılır. F3-P1 – F3-P4, Faz 2'nin son paketleriyle paralel yürüyebilir; F3-P5 ve sonrası F2-P21 birleşince başlar. Sorumluluk: dosyadan aktarım modeline kadar Raporlama, modelin ortak klasöre yazılması ve ekranlar Kullanıcı programı, ortak bileşenler Arayüz ajanı.
 
-**Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P7 → F3-P9 → F3-P8b → F3-P8c (F3-P8a da birleşmiş olmalı). F3-P8a (ARY) paralel yürür, birleşince yeni paket verme.
+**Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P6a → F3-P7 → F3-P9 → F3-P8b → F3-P8c (F3-P8a da birleşmiş olmalı). F3-P8a (ARY) paralel yürür, birleşince yeni paket verme.
 
 **Paket F3-P1** · RAP · Basit · Ret 0 · Birleşti (PR #103, 24.12.2026) · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
 
@@ -110,14 +110,19 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
   | Var olan projede alan dolu | Kullanıcı seçmedikçe değişmez |
   | Var olan projeyi bu sırada başkası değiştirmiş | Genel birleştirme kuralı geçerli; hiçbir değer sessizce ezilmez |
 
-**Paket F3-P6** · KP · Basit · Ret 0 · Aktarma ekranları: F3-19, F3-20, F3-20a, F3-20b
+**Paket F3-P6** · KP · Basit · Ret 0 · Aktarma ekranları: F3-19, F3-20, F3-20a
 
 - [ ] **F3-19** · KP · PR — · "Excel'den aktar" düğmesi ve Dosyalar ekranı (E1). — *Bitti:* Testte iki kutu, eşleştirme, ad düzeltme ve işlem seçimi çalışıyor.
 - [ ] **F3-20** · KP · PR — · Önizleme ekranı (E2). — *Bitti:* Testte bu ekranda ağa hiçbir şey yazılmıyor; bakılmamış soru varsa onay çıkıyor.
 
 - [ ] **F3-20a** · KP · PR — · Milestone sekmesinin üstünde "Product Management" yerine "Milestone" yazar (Barbaros, 24.12.2026 18:59). Yazı `ortak/arayuz/src/MilestoneSeridi.tsx` dosyasındadır; tek satır olduğu için ayrı Arayüz paketi açılmaz, Kullanıcı programı ajanı bu yazıyı değiştirebilir (Mimar'ın izni). — *Bitti:* Testte hiçbir ekranda "Product Management" yok.
 
+
+**Paket F3-P6a** · KP · Basit · Ret 0 · Ortak hesap kuralları: F3-20b, F3-20c, F3-20d (F3-P6'dan sonra)
+
 - [ ] **F3-20b** · KP · PR — · Bekleyen sipariş tek kuralla sayılır (BT-056; TASARIM.md): "Temin edildi" ve "İptal" dışındaki yazılı durumlar bekleyendir; durumu boş satır ile elle yazılmış durumda Geliş tarihi dolu satır sayılmaz. Kural `ortak/veri` içinde tek işlevdir; Tedarik sekmesi, kart ve özet onu kullanır. — *Bitti:* Testte her hal var, üç yerde sayı aynı.
+- [ ] **F3-20c** · KP · PR — · Planlanan başlangıç, süre ve bitiş birbirine bağlıdır; biri değişince ötekiler TASARIM.md "Hesaplar"daki kurala göre değişir (BT-060, DEN-164). — *Bitti:* Oradaki her halin (silme, ters tarih, Ctrl+Z, tutmayan eski kayıt) testi var.
+- [ ] **F3-20d** · KP · PR — · Sapma = gerçekleşen süre − planlanan süre (BT-058). Hesap `ortak/veri` içinde tek işlevdir; Görevler ekranı onu kullanır. — *Bitti:* Testte plan 01.10–31.10, gerçekleşen 03.10–07.11 için "+5 g".
 
 **Paket F3-P7** · KP · Kritik · Ret 0 · Aktarım: F3-21, F3-22
 
@@ -206,7 +211,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 - [ ] **F4-04** · RAP · PR — · Proje Kartı sayfası; kullanıcının eklediği alan, tablo, sütun ve bölümler dahil (K16). — *Bitti:* Testte bütün bölümler sırasıyla var; boş tabloda "Kayıt yok"; silinen alan yok.
 
-- [ ] **F4-04a** · RAP · PR — · Raporlar bekleyen siparişi F3-20b'deki ortak işlevle sayar ve listeler (BT-056). — *Bitti:* Testte elle yazılmış durum Durum Raporu'nda görünüyor; rapor ve program sayısı aynı.
+- [ ] **F4-04a** · RAP · PR — · Raporlar bekleyen siparişi F3-20b'deki, süre ve sapmayı F3-20c ve F3-20d'deki ortak işlevle hesaplar (BT-056, BT-058, BT-060). — *Bitti:* Testte elle yazılmış durum Durum Raporu'nda görünüyor; rapor ve program sayısı aynı.
 
 **Paket F4-P3** · RAP · Basit · Ret 0 · Birleşti (PR #113, 24.12.2026) · Durum Raporu: F4-07, F4-08, F4-09
 
@@ -230,18 +235,103 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 ## Faz 5 – Kontrol Paneli `[ ]`
 Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları ve parola yapılır.
 
-**Eski kayıtların silinmesi (DEN-143, 24.12.2026):** Silme işlevi (F1-10) yazıldı ama programda hiçbir yerden çağrılmıyor; ortak klasörde eski kayıtlar şimdilik birikir. Silmenin ne zaman ve hangi programda çalışacağı bu fazın bir adımı olur. Adımda şu durumun çözümü ve testi de bulunur: Uzun süre açılmamış projede eski yerel kopya üstünde yapılan değişikliğin dayandığı kayıt ağdan silinmişse değişiklik kaybolmadan kaydedilir. Veri kaybı riski olduğu için kritik adımdır.
+**Kapı açıldı (BT-059, 24.12.2026):** Barbaros ekranları onayladı. Tasarım: TASARIM.md "Kontrol Paneli" (aşağıda KPn) ve çizimleri. DEN-72 ve DEN-143 orada cevaplandı.
 
-**Plan öncesi kapı** (BT-018): Mimar Faz 5'i adımlara bölmeden önce Barbaros'a hatırlatır: "Kontrol Paneli ekranları tasarlanmalı." Barbaros Baş tasarımcıyı başlatır. Aşağıdaki açık soru (en yeni `son_proje_no` kaydı okunamazsa) da bu sırada cevaplanır. Ekranlar tasarlanmadan Faz 5 adımlara bölünmez.
+**Büyük dosya denemesi (Barbaros, şirkette):** Program zip'i yaklaşık 119 MB. WebDAV'da bu boyutta dosyanın yazılması ve geri okunması denenir. Sonuç gelmeden F5-P4 ve F5-P9 başlamaz; takılırsa Baş tasarımcıya yazılır (parçalara bölme).
 
-Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
+**Klasör sahipliği:** Yalnızca yönetim işi yapan veri işlevleri (yedek, geri yükleme, kalıcı silme, temizlik, numara onarma, şablon yayımlama, sürüm yayımlama) yeni `ortak/yonetim/` klasöründe durur; sahibi Yönetici programı ajanıdır. Bunlar yazmayı `ortak/veri`nin merkezi yazma işleviyle yapar. `ortak/veri`de eksik işlev varsa istek Kullanıcı programı ajanına yazılır.
 
-- Ağ yolunun sürümle dağıtılması: yol Kontrol Paneli'nde belirlenir, sürümle bağlantı ayarı dosyası olarak dağıtılır; kullanıcı programı yolu sormaz, ağ taraması yapmaz, ulaşamazsa uyarır. Faz 2'deki "dosya yoksa yolu bir kez sor" davranışı (F2-04, BT-021) bu fazda kaldırılır; bunun için bir adım yazılır.
-- Yarı otomatik güncelleme (TASARIM.md "WebDAV kararları", 14.12.2026): Kontrol Paneli yeni sürümü ağa bir zip dosyası ve bir sürüm dosyası olarak yükler. Kullanıcı programı açılışta sürüm dosyasını okur ve "Yeni sürüm var" bildirimi gösterir; "İndir" düğmesi zip'i tarayıcıda açar, kullanıcı zip'i `C:\ARGE_Takip\` klasörüne açar. Program kendini otomatik güncellemez; çalışan EXE'nin yerini değiştirme yöntemi kullanılmaz. Eski sürüm yeni şemalı veriye yazmaz ve güncelleme ister.
-- Son geçerli yedek otomatik olarak hiçbir zaman silinmez.
-- Yedek konumu ağ klasöründen ayrı bir yer olarak seçilebilir.
-- Kalıcı silme: Kontrol Paneli, çöp kutusundan kalıcı silmeden hemen önce `sistem\son_proje_no` kaydını o andaki en büyük numarayla yazar; yazamazsa silmez (TASARIM.md "Proje numarası kuralı").
-- Açık soru (DEN-72, Baş tasarımcıya Faz 5'ten önce sorulacak): En yeni `son_proje_no` kaydı okunamıyorsa proje oluşturma durur. Kontrol Paneli yeni geçerli kaydı hangi değerle yazacak? Okunamayan kayıttaki numara bilinmediği için dört kaynağın en büyüğü kesin hesaplanamaz.
+### Faz 5 adımları (Mimar, 24.12.2026 21:59; KODLA bekleniyor)
+
+**Paket F5-P1** · YP · Basit · Ret 0 · Panelin iskeleti ve parola: F5-01, F5-02, F5-03
+
+- [ ] **F5-01** · YP · PR — · `kontrol_paneli/` ve `ortak/yonetim/` iskeleti (Electron, React, TypeScript), kendi test işi; menü ve boş ekranlar. — *Bitti:* Windows testinde panel açılıyor.
+- [ ] **F5-02** · YP · PR — · Parola belirleme, giriş, kurtarma anahtarı, yanlış deneme beklemesi (KPn Parola). — *Bitti:* Parolanın kendisi hiçbir dosyada yok; her kuralın testi var.
+- [ ] **F5-03** · YP · PR — · "Paneli kilitle" ve kendiliğinden kilitlenme. — *Bitti:* Testte süre dolunca kilitleniyor.
+
+**Paket F5-P2** · YP · Basit · Ret 0 · Ayarlar ve Kişiler: F5-04, F5-05, F5-06
+
+- [ ] **F5-04** · YP · PR — · Ortak klasör, bakım modu, yenileme aralığı (KPn Ayarlar 1, 2, 4). — *Bitti:* Testte kayıtlar ağa yazılıyor.
+- [ ] **F5-05** · YP · PR — · Duyurular ve güvenlik ayarları (3, 5). — *Bitti:* Testte sınırlar ve parola değiştirme çalışıyor.
+- [ ] **F5-06** · YP · PR — · Kişiler ekranı. — *Bitti:* Testte aynı ad iki kişide olamıyor; ad değişince eski ad farklı yazılış oluyor.
+
+**Paket F5-P3** · YP · Kritik · Ret 0 · Günlük yedek ve saklama: F5-07, F5-08
+
+- [ ] **F5-07** · YP · PR — · Günlük yedeğin alınması ve doğrulanması (`ortak/yonetim`; KPn Yedekler 1). — *Bitti:* Tablodaki satırların testi var.
+- [ ] **F5-08** · YP · PR — · Eski yedeklerin silinmesi (2). — *Bitti:* Tablodaki satırların testi var.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Yedek yarıda kesildi | Geçerli sayılmaz; sonraki açılışta yenisi alınır |
+  | İki bilgisayar aynı anda aldı | İkisi de geçerli; proje verisi etkilenmez |
+  | Yedek alınırken proje değişti | Yedekteki proje kendi içinde tutarlı |
+  | Bütün yedekler süresi geçmiş | Son geçerli yedek silinmez |
+  | Ağa yazılamıyor | Kullanıcı beklemez, kapanış durmaz |
+
+**Paket F5-P4** · YP · Kritik · Ret 0 · Tam yedek ve geri yükleme: F5-09, F5-10
+
+- [ ] **F5-09** · YP · PR — · Tam yedek: ayrı klasöre, küçük parçalarla, durdurulabilir (3). — *Bitti:* Tablodaki satırların testi var.
+- [ ] **F5-10** · YP · PR — · Geri yükleme: seçili projeler, bütün projeler, yalnızca ayarlar (4). — *Bitti:* Tablodaki satırların testi var.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Geri yüklendi | Bugünkü kayıtlar silinmez; yedekteki bilgi yeni kayıt olur; işlem geri alınabilir |
+  | Yedek bozuk ya da yarım | Hiçbir şey yazılmadan durur |
+  | Geri yükleme yarıda kesildi | Yazılan projeler tam, kalanlar değişmemiş; yeniden denenebilir |
+  | O sırada kullanıcı çalışıyor | Bakım modu kuralı; bekleyen değişiklik kaybolmaz |
+  | Kalıcı silinmiş proje | Kendi numarasıyla döner; numara kaydı küçülmez |
+
+**Paket F5-P5** · YP · Kritik · Ret 0 · Kalıcı silme ve numara onarma: F5-11, F5-12
+
+- [ ] **F5-11** · YP · PR — · Çöp kutusu ekranı ve kalıcı silme (KPn Çöp kutusu 1–4). — *Bitti:* Yedekte olmayan proje silinemiyor; `son_proje_no` yazılamazsa silinmiyor; yarıda kesilince yeniden denenebiliyor; bağlantılı asıl dosyalara dokunulmuyor.
+- [ ] **F5-12** · YP · PR — · "Numarayı onar" (5). — *Bitti:* Testte yeni numara, okunabilen en büyük numara + 100.
+
+**Paket F5-P6** · YP · Kritik · Ret 0 · Eski kayıtların temizliği: F5-13
+
+- [ ] **F5-13** · YP · PR — · "Temizle" (KPn Genel durum 3; DEN-143). — *Bitti:* Tablodaki satırların testi var.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Kayıt 10 revizyon geride ama 90 günden yeni (ya da tersi) | Silinmez |
+  | Birleştirilmemiş dal, dayanağı, dönüşüm yedeği, geçmişin son kaydı | Silinmez |
+  | Temizlikten önceki yedek alınamadı | Temizlik başlamaz |
+  | Uzun süre kapalı bilgisayardaki değişikliğin dayanağı silinmiş | Değişiklik kaybolmaz; değer farklıysa sorulur |
+
+**Paket F5-P7** · YP · Basit · Ret 0 · Genel durum ve Yedekler ekranları: F5-14, F5-15, F5-16
+
+- [ ] **F5-14** · YP · PR — · Genel durum kartları ve denetim konuları (1, 2). — *Bitti:* Her konunun testi var.
+- [ ] **F5-15** · YP · PR — · Hata kayıtları (4). — *Bitti:* Dosyada kişi adı, yol ve proje içeriği yok.
+- [ ] **F5-16** · YP · PR — · Yedekler ekranı. — *Bitti:* Testte yedek alma, saklama ayarı ve geri yükleme ekrandan çalışıyor.
+
+**Paket F5-P8** · YP · Basit · Ret 0 · Şablon düzenleme: F5-17, F5-18, F5-19, F5-20
+
+- [ ] **F5-17** · YP · PR — · Taslak, yayımlama, önceki sürümler (KPn Şablon 1). — *Bitti:* Yayımlanmış şablon hiç değişmiyor, yenisi yazılıyor.
+- [ ] **F5-18** · YP · PR — · Bilgiler bölümleri; kilitli alanlar (2). — *Bitti:* Kilitli alan silinemiyor.
+- [ ] **F5-19** · YP · PR — · Görevler ve Milestone bağlantıları (3, 4). — *Bitti:* Silinen numara yeniden kullanılmıyor; görev en çok bir adıma bağlı.
+- [ ] **F5-20** · YP · PR — · Seçenek listeleri (5). — *Bitti:* Kilitli seçenek değişmiyor.
+
+**Paket F5-P8a** · YP · Kritik · Ret 0 · Şablonun var olan projelere eklenmesi: F5-21
+
+- [ ] **F5-21** · YP · PR — · Yayımla penceresi ve seçilen projelere ekleme (6). — *Bitti:* Var olan hiçbir değer, ad ya da süre değişmiyor; aynı adlı alan ikinci kez eklenmiyor; yarıda kesilip yeniden denenince çift ekleme olmuyor.
+
+**Paket F5-P9** · YP · Basit · Ret 0 · Sürüm yayımlama: F5-22, F5-23
+
+- [ ] **F5-22** · YP · PR — · Zip'in denetlenmesi, ağ yolunun eklenmesi, ağa yazılması; sürüm kaydı en son (KPn Sürüm 1). — *Bitti:* Yarıda kesilen yayımlama kullanıcıya görünmüyor; ağ yolu repoda yok.
+- [ ] **F5-23** · YP · PR — · Sürüm ekranı: son 3 sürüm, yeniden yayımlama, zorunlu güncelleme (3, 4). — *Bitti:* Veri biçimini yazamayan sürüm yayımlanamıyor.
+
+**Paket F5-P10** · KP · Basit · Ret 0 · Kullanıcı programındaki karşılıklar: F5-24, F5-25, F5-26, F5-27, F5-28
+
+- [ ] **F5-24** · KP · PR — · Günlük yedeği arkada alma (F5-07'nin işleviyle). — *Bitti:* Kapanış ve ekran beklemiyor.
+- [ ] **F5-25** · KP · PR — · Yeni sürüm bildirimi ve zorunlu güncelleme. — *Bitti:* Bekleyen kayıt kaybolmuyor.
+- [ ] **F5-26** · KP · PR — · Bakım yazısı, duyuru şeridi, yenileme aralığı. — *Bitti:* Her birinin testi var.
+- [ ] **F5-27** · KP · PR — · Yolun bir kez sorulmasının kaldırılması (F2-04). — *Bitti:* Bağlantı ayarı zip'ten geliyor; yoksa uyarı çıkıyor.
+- [ ] **F5-28** · KP · PR — · `build.yml`: Kontrol Paneli ayrı zip olarak derlenir. — *Bitti:* Release'te iki zip var.
+
+**Paket F5-P11** · ARY · Basit · Ret 0 · Panelin ortak parçaları: F5-29 (F5-P1 ile paralel)
+
+- [ ] **F5-29** · ARY · PR — · Panel menüsü ve logosu, parola ve kurtarma anahtarı ekranları, konu satırı, sürüm ve yedek listesi, "SİL" onayı; var olan bileşen yetiyorsa yenisi yapılmaz. — *Bitti:* Bileşen testleri var.
+
+**Sıra (Denetleme ajanı için):** F5-P1 → F5-P2 → F5-P3 → F5-P4 → F5-P5 → F5-P6 → F5-P7 → F5-P8 → F5-P8a → F5-P9 (YP). F5-P5, F3-P9 birleşmeden verilmez. F5-P11 (ARY) paralel. F5-P10 (KP), F4-P5 ve F5-P3 birleşince. Sonra baştan sona deneme, sürüm ve hedef kontrolü.
 
 ## Faz 6 – Görünümler `[ ]`
 Bu fazda genel bakış, Kanban, Gantt, takvim, tedarik ekranı ile ana ve alt proje yapılır.

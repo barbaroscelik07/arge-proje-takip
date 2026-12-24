@@ -85,13 +85,12 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 
 - (Mimar, 24.12.2026 21:35) Barbaros'un 0.1.3 şirket denemesi bekleniyor. Bakılacaklar: bilgi bir yerde değişince her yerde hemen değişiyor mu, "Hangi değer kalsın?" sorusu tek kullanıcıda çıkıyor mu, kapanışta ikinci pencere görünüyor mu, kart ikinci açılışta hemen geliyor mu.
 - (Mimar) F3-P5 yeni Kullanıcı programı sohbetinde yürür (KARARLAR.md 24.12.2026 18:26; DEN-160).
-- (Denetleme; DEN-143) Eski kayıtların silinmesi (F1-10) hiçbir yerden çağrılmıyor; Faz 5'te kritik adım (YOL_HARITASI.md Faz 5).
+- (Barbaros) Büyük dosya denemesi: 119 MB'lık zip ortak klasöre kopyalanıp geri alınabiliyor mu? Faz 5'te F5-P4 ve F5-P9 buna bağlı.
 - (Denetleme; DEN-161) Şirket ağında yeni dosyalar listede geç görünürse geçmiş klasöründe fazladan dosya birikebilir; veri kaybı yok. 0.1.3 denemesinden sonra bakılır.
 - (Raporlama; PR #111) Şablonun sayfa parolası bilgisi taşıyan ilk hali `adim/f4-01-milestone-raporu` dalının eski commit'lerinde; ajanlar dal silemez, Barbaros'a soruldu.
-- (Denetleme; PR #114, DEN-164) Süre yazılıyken planlanan bitiş elle değiştirilince süre eski haliyle kalıyor; sapma (süre farkı, KARARLAR.md 24.12.2026 21:48) böyle bir görevde yanlış görünebilir. Baş tasarımcıya soruldu; ekran düzeltmesi BT-058 ile Mimar'da. Paket beklemiyor.
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
-- Bekleyen tasarımlar: Kontrol Paneli ekranları (Faz 5 kapısı), genel Tedarik ekranı (Faz 6 adımından önce).
+- Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
 
 ## Eklenecek testler
 

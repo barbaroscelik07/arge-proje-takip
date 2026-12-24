@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 21:59 (Mimar)
+
+- Faz 5 adımlara bölündü (29 adım; KODLA bekliyor). Yönetim işlevleri için `ortak/yonetim/` klasörü ayrıldı; sahibi Yönetici programı ajanıdır.
+- F3-P6a eklendi: bekleyen sipariş, süre-bitiş bağı ve sapma hesabı tek işlevde (BT-056, BT-058, BT-060; onaylı davranışı bozan hata düzeltmesi). DEN-99'un sapma sorusu kapandı.
+
 ## 24.12.2026 21:57 (Baş tasarımcı, DEN-164)
 
 - Görevde planlanan bitiş elle değişince süre yeniden hesaplanır; süre değişince bitiş, başlangıç değişince bitiş kayar. Ayrıntı: TASARIM.md "Hesaplar".
