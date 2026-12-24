@@ -8,8 +8,8 @@ import type { DegisiklikIstegi, HucreDegisikligi, HucreIstegi } from '../kopru'
 // - Projeler listesi: özetin henüz yansıtmadığı alanlar (canliOzet.ts).
 // - Kendi değerimiz: ekranda eskimiş bir değer görünürken yapılan değişiklik, alandaki değeri bu program yazdıysa
 //   başkasının değişikliği sayılmaz; soru çıkmaz, son değer kalır.
-// - Yoldaki hücreler: Projeler tablosunda yapılan ve ağdaki hali henüz okunduğu için kayda verilmemiş değişiklikler;
-//   kart bu sırada açılırsa yeni değeri gösterir.
+// - Yoldaki hücreler: Projeler tablosunda yapılan ve sırası beklendiği ya da ağdaki hali okunduğu için henüz kayda verilmemiş değişiklikler;
+//   kart ve liste bu sırada da son değeri gösterir.
 const GENEL = 'genel'
 export type YoldakiHucre = HucreDegisikligi & { gecersiz?: true } // gecersiz: alan sonra başka ekrandan değişti
 
@@ -26,12 +26,13 @@ export class CanliDegerler {
   private readonly yazilan = new Map<string, Map<string, unknown>>() // proje|bölüm → alanın yolu → bu programın yazdığı son değer
   private readonly ozetAlanlari = new Map<string, Set<keyof ProjeOzeti>>() // proje|bölüm → özete yansıması beklenen alanlar
   private readonly yoldakiler = new Map<string, YoldakiHucre[]>()
+  private tablodanVeriliyor = false
   dinleyici: () => void = () => undefined // değer değişti: ekranlara bildirilir
 
   // Otomatik kayda verilen değişiklik. Dal olarak yazılan değer (çakışma) ekranda gösterilmez.
   degisti({ kimlik, bolum, onceki, veri, dalda }: DegisiklikIstegi): void {
     if (dalda) return
-    if (bolum === GENEL) for (const h of this.yoldakiler.get(kimlik) ?? []) if (!isDeepStrictEqual(tabloAlaniDegeri(onceki, h.alan), tabloAlaniDegeri(veri, h.alan))) h.gecersiz = true
+    if (bolum === GENEL && !this.tablodanVeriliyor) for (const h of this.yoldakiler.get(kimlik) ?? []) if (!isDeepStrictEqual(tabloAlaniDegeri(onceki, h.alan), tabloAlaniDegeri(veri, h.alan))) h.gecersiz = true
     this.yazildi(kimlik, bolum, veri, farkliAlanlar(onceki, veri))
   }
 
@@ -61,6 +62,16 @@ export class CanliDegerler {
     this.ozetAlanlari.delete(`${kimlik}|${bolum}`)
   }
 
+  // Projeler tablosundaki değişikliğin kayda verilmesi; aynı alanın sırada bekleyen, daha yeni değişikliğini geçersiz kılmaz.
+  tablodan<T>(ver: () => T): T {
+    this.tablodanVeriliyor = true
+    try {
+      return ver()
+    } finally {
+      this.tablodanVeriliyor = false
+    }
+  }
+
   // is sürerken hücreler "yolda"dır.
   async yoldayken<T>({ kimlik, hucreler }: HucreIstegi, is: (yoldakiler: readonly YoldakiHucre[]) => Promise<T>): Promise<T> {
     const bunlar: YoldakiHucre[] = hucreler.map((h) => ({ ...h }))
@@ -71,22 +82,31 @@ export class CanliDegerler {
       const kalan = this.yoldakiler.get(kimlik)!.filter((h) => !bunlar.includes(h))
       if (kalan.length > 0) this.yoldakiler.set(kimlik, kalan)
       else this.yoldakiler.delete(kimlik)
+      this.dinleyici() // kayda verilmediyse (ör. çakışma) liste yoldaki değeri bırakır
     }
+  }
+
+  // Yoldaki hücrelerin son değerleri: alan → değer (listede görünen; özetteki alanların adları aynıdır).
+  yoldakiDegerler(kimlik: string): Record<string, unknown> {
+    return Object.fromEntries(this.gecerliYoldakiler(kimlik, GENEL).map((h) => [h.alan, h.yeni]))
   }
 
   // Bölümün verisi, yoldaki hücrelerle (kartta görünen).
   yoldakilerle(kimlik: string, bolum: string, veri: unknown): unknown {
-    return this.yoldakileriKoy(kimlik, bolum, veri, (h) => h.yeni)
+    return this.yoldakileriKoy(veri, this.gecerliYoldakiler(kimlik, bolum), (h) => h.yeni)
   }
 
   // Kartta görünen veriden yoldaki hücreleri çıkarır. Kartta yapılan değişikliğin öncesi bu olmalıdır: yoksa yoldaki değer
-  // "zaten vardı" sayılır ve kaydedilmez.
+  // "zaten vardı" sayılır ve kaydedilmez. Aynı alanın birden çok değişikliği sondan başa geri alınır.
   yoldakilersiz(kimlik: string, bolum: string, veri: unknown): unknown {
-    return this.yoldakileriKoy(kimlik, bolum, veri, (h) => (isDeepStrictEqual(tabloAlaniDegeri(veri, h.alan), h.yeni) ? h.gorulen : tabloAlaniDegeri(veri, h.alan)))
+    return this.yoldakileriKoy(veri, this.gecerliYoldakiler(kimlik, bolum).reverse(), (h, simdiki) => (isDeepStrictEqual(simdiki, h.yeni) ? h.gorulen : simdiki))
   }
 
-  private yoldakileriKoy(kimlik: string, bolum: string, veri: unknown, deger: (h: YoldakiHucre) => unknown): unknown {
-    if (bolum !== GENEL) return veri
-    return (this.yoldakiler.get(kimlik) ?? []).filter((h) => !h.gecersiz).reduce<unknown>((v, h) => tabloAlaniniDegistir(v as BilgiDosyasiVerisi, h.alan, deger(h)) ?? v, veri)
+  private gecerliYoldakiler(kimlik: string, bolum: string): YoldakiHucre[] {
+    return bolum === GENEL ? (this.yoldakiler.get(kimlik) ?? []).filter((h) => !h.gecersiz) : []
+  }
+
+  private yoldakileriKoy(veri: unknown, hucreler: readonly YoldakiHucre[], deger: (h: YoldakiHucre, simdiki: unknown) => unknown): unknown {
+    return hucreler.reduce<unknown>((v, h) => tabloAlaniniDegistir(v as BilgiDosyasiVerisi, h.alan, deger(h, tabloAlaniDegeri(v, h.alan))) ?? v, veri)
   }
 }

@@ -7,7 +7,8 @@ import { kendiSonKaydi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyic
 
 // F2-61: Projeler listesi. Liste yerel özet kopyasından okunur; bu programda değişen alanların özete henüz yansımamış
 // değerleri programın güncel verisinden (otomatik kaydın tuttuğu değişiklik, yoksa yazdığı son kayıt) hesaplanıp üstüne
-// konur. Özet o kayıttan (ya da daha yenisinden) üretilmişse özetteki değer kullanılır.
+// konur. Özet o kayıttan (ya da daha yenisinden) üretilmişse özetteki değer kullanılır. Listede yapılıp henüz kayda verilmemiş
+// değişiklikler de böyledir: arka arkaya değişen hücre eski değerine dönüp gelmez.
 type OkunanSatir = OzetSatiri & { kaynaklar: OzetKaynaklari | null }
 
 // Yerel kopyadaki özetler (ağa ve bağlantı ayarına bakılmaz; yalnızca bilgisayardaki klasör). Yerel kopya henüz yoksa
@@ -42,6 +43,6 @@ export function canliListe(o: VeriOrtami, oto: OtomatikKayit, satirlar: readonly
       const canli = ozetAlanlari({ [bolum]: tutulan?.veri ?? son!.kayit.veri }, sonTanim(o))
       ozet = { ...ozet, ...Object.fromEntries([...alanlar].filter((a) => a !== 'pm_ilerlemesi' || canli[a] !== null).map((a) => [a, canli[a]])) }
     }
-    return { ...s, ozet }
+    return { ...s, ozet: ozet && { ...ozet, ...oto.canli.yoldakiDegerler(s.kimlik) } }
   })
 }

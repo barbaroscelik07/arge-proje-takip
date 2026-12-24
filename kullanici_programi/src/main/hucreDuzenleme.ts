@@ -28,7 +28,9 @@ export function hucreDuzenleyici(o: VeriOrtami, oto: OtomatikKayit, okumaSuresi 
     const hata = istegiDenetle(istek)
     if (hata !== null) return hicbiriYazilmadi(Array.isArray(istek?.hucreler) ? istek.hucreler : [], hata)
     const is = yazmaIsi(o, () => {
-      const bu = (siralar.get(istek.kimlik) ?? Promise.resolve()).then(() => oto.canli.yoldayken(istek, (yoldakiler) => degistir(o, oto, istek.kimlik, yoldakiler, okumaSuresi))).catch((): HucreSonucu => hicbiriYazilmadi(istek.hucreler, 'BEKLENMEYEN'))
+      const sira = siralar.get(istek.kimlik) ?? Promise.resolve()
+      // Sırada beklerken de "yolda"dır: kart, listedeki son değeri hemen gösterir (F2-61).
+      const bu = oto.canli.yoldayken(istek, (yoldakiler) => sira.then(() => degistir(o, oto, istek.kimlik, yoldakiler, okumaSuresi))).catch((): HucreSonucu => hicbiriYazilmadi(istek.hucreler, 'BEKLENMEYEN'))
       siralar.set(istek.kimlik, bu)
       return bu
     })
@@ -73,7 +75,7 @@ async function degistir(o: VeriOrtami, oto: OtomatikKayit, kimlik: string, yolda
   const yazilmadi = (liste: Hucreler, hata: string): void => void sonuc.yazilmayan.push(...hicbiriYazilmadi(liste, hata).yazilmayan)
 
   const ver = (d: Omit<DegisiklikIstegi, 'kimlik' | 'bolum' | 'onceki' | 'veri'>, taban: unknown, liste: Hucreler): boolean => {
-    const r = oto.degisiklik({ kimlik, bolum: BOLUM, ...d, onceki: uygula(taban, liste, 'gorulen'), veri: uygula(taban, liste, 'yeni') }, true)
+    const r = oto.canli.tablodan(() => oto.degisiklik({ kimlik, bolum: BOLUM, ...d, onceki: uygula(taban, liste, 'gorulen'), veri: uygula(taban, liste, 'yeni') }, true))
     if (r.durum !== 'alındı') yazilmadi(liste, r.hata)
     return r.durum === 'alındı'
   }

@@ -192,19 +192,17 @@ describe('Bilgiler sekmesi (F2-34)', () => {
   it('Bitti: tıklanan değer yerinde düzenleniyor ve otomatik kayda gidiyor; art arda değişiklikler birbirini ezmiyor; üst bölüm de değişiyor', async () => {
     await kartiAc()
     await yaz('Doz', '20 mg')
-    await yaz('Durum', 'Beklemede')
-    await yaz('Öncelik', '3')
-    await yaz('Proje türü', 'Lansman')
-    await yaz('Hedef bitiş tarihi', '01.02.2027')
+    await yaz('Farmasötik form', 'Kapsül')
+    await yaz('Proje başlangıç tarihi', '01.02.2026')
     await yaz('Analist', 'Kişi B')
     const istekler = degisiklik.mock.calls.map((c) => (c as unknown as [{ kimlik: string; bolum: string; dayanak: string; onceki: BilgiDosyasiVerisi; veri: BilgiDosyasiVerisi }])[0])
-    expect(istekler.map((i) => [i.kimlik, i.bolum, i.dayanak])).toEqual(Array(6).fill(['P-0001', 'genel', 'genel_r1_00000000.dat']))
-    expect(istekler.map((i) => farkliAlanlar(i.onceki, i.veri))).toEqual([['genel', 'doz'], ['genel', 'durum'], ['genel', 'oncelik'], ['genel', 'proje_turu'], ['genel', 'hedef_bitis_tarihi'], ['sorumlular', 'analist']].map(([b, a]) => [`bilgiBolumleri.${b}.alanlar.${a}.deger`]))
+    expect(istekler.map((i) => [i.kimlik, i.bolum, i.dayanak])).toEqual(Array(4).fill(['P-0001', 'genel', 'genel_r1_00000000.dat']))
+    expect(istekler.map((i) => farkliAlanlar(i.onceki, i.veri))).toEqual([['genel', 'doz'], ['genel', 'farmasotik_form'], ['genel', 'baslangic_tarihi'], ['sorumlular', 'analist']].map(([b, a]) => [`bilgiBolumleri.${b}.alanlar.${a}.deger`]))
     const son = istekler.at(-1)!.veri.bilgiBolumleri
-    expect(['doz', 'durum', 'oncelik', 'proje_turu', 'hedef_bitis_tarihi'].map((a) => son.genel.alanlar[a].deger)).toEqual(['20 mg', 'Beklemede', 3, 'Lansman', '2027-02-01'])
+    expect(['doz', 'farmasotik_form', 'baslangic_tarihi'].map((a) => son.genel.alanlar[a].deger)).toEqual(['20 mg', 'Kapsül', '2026-02-01'])
     expect(alan('Doz').textContent).toBe('20 mg')
     const ust = screen.getByRole('heading', { level: 1 }).closest('header')!.textContent
-    for (const m of ['Beklemede', 'Öncelik 3', '20 mg']) expect(ust).toContain(m)
+    for (const m of ['20 mg Kapsül', 'Başlangıç 01.02.2026']) expect(ust).toContain(m)
     await yaz('Doz', '')
     expect(alan('Doz').textContent).toBe('—')
   })
@@ -216,25 +214,37 @@ describe('Bilgiler sekmesi (F2-34)', () => {
     return k
   }
 
-  it('A4: Durum alanında renkli durum etiketi var; düzenleme kutusunda yalnızca durumun adı yazıyor', async () => {
-    projeKarti.mockResolvedValue(kartDegeriyle({ durum: 'Beklemede' }))
+  const listeden = (ad: string): HTMLElement => screen.getByRole('button', { name: ad })
+  it('A4: Durum alanında renkli durum etiketi var; Öncelik alanında "Öncelik 1", girilmemişse "Belirlenmedi" yazıyor', async () => {
+    projeKarti.mockResolvedValue(kartDegeriyle({ durum: 'Beklemede', oncelik: 1 }))
     await kartiAc()
     const { container } = render(<ProjeDurumuEtiketi durum="Beklemede" alcak />)
-    expect(alan('Durum').innerHTML).toBe(container.innerHTML)
-    fireEvent.click(alan('Durum'))
-    expect((screen.getByRole('combobox', { name: 'Durum' }) as HTMLInputElement).value).toBe('Beklemede')
-  })
-
-  it('A4: Öncelik alanında "Öncelik 1" yazıyor, öncelik girilmemişse "Belirlenmedi"; düzenleme kutusunda yalnızca "1" yazıyor', async () => {
-    projeKarti.mockResolvedValue(kartDegeriyle({ oncelik: 1 }))
-    await kartiAc()
-    expect(alan('Öncelik').textContent).toBe('Öncelik 1')
-    fireEvent.click(alan('Öncelik'))
-    expect((screen.getByRole('combobox', { name: 'Öncelik' }) as HTMLInputElement).value).toBe('1')
+    expect(listeden('Durum').firstElementChild!.innerHTML).toBe(container.innerHTML)
+    expect(listeden('Öncelik').textContent).toBe('Öncelik 1')
     cleanup()
     projeKarti.mockResolvedValue(kartVerisi())
     await kartiAc()
-    expect(alan('Öncelik').textContent).toBe('Belirlenmedi')
+    expect(listeden('Öncelik').textContent).toBe('Belirlenmedi')
+  })
+
+  it('F2-64 Bitti: Projeler listesindeki altı bilgi kartta düzenlenemiyor; tıklanınca nereden değiştirileceği yazıyor; öteki alanlar düzenleniyor', async () => {
+    projeKarti.mockResolvedValue(kartDegeriyle({ durum: 'Beklemede', proje_turu: 'Lansman', hedef_bitis_tarihi: '2027-03-15' }))
+    await kartiAc()
+    const YAZI = 'Projeler listesinden değiştirilir.'
+    expect(screen.queryByText(YAZI)).toBeNull()
+    for (const [ad, deger] of [['Durum', 'Beklemede'], ['Öncelik', 'Belirlenmedi'], ['Proje türü', 'Lansman'], ['Hedef bitiş tarihi', '15.03.2027'], ['Formülasyon sorumlusu', '—'], ['Analitik sorumlusu', '—']]) {
+      expect(listeden(ad).textContent).toBe(deger)
+      act(() => listeden(ad).focus())
+      fireEvent.click(listeden(ad))
+      expect(screen.getByText(YAZI)).toBeTruthy()
+      expect([screen.queryByRole('combobox', { name: ad }), screen.queryByRole('textbox', { name: ad })]).toEqual([null, null])
+      act(() => listeden(ad).blur())
+      expect(screen.queryByText(YAZI)).toBeNull()
+    }
+    // Üst bantta yalnızca ürün adı düzenlenir
+    expect(within(screen.getByRole('heading', { level: 1 }).closest('header')!).getAllByRole('button').map((d) => d.getAttribute('aria-label') ?? d.textContent)).toEqual(['Projeler', 'Ürün adı: Ürün A', 'Ürün adı: düzenle'])
+    await yaz('Analist', 'Kişi B')
+    expect(alan('Analist').textContent).toBe('Kişi B')
   })
 
   it('A4: Formülasyon ve Üretim bölümündeki tablonun üstünde "Birim formül" yazıyor; yalnızca tablosu olan bölümlerde tablo adı ayrıca yazılmıyor', async () => {

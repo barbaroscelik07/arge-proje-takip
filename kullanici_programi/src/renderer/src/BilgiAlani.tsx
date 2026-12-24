@@ -1,9 +1,47 @@
-import { Alan, ProjeDurumuEtiketi, type AlanOzellikleri } from '@arge/arayuz'
+import { useId, useState, type ReactNode } from 'react'
+import { Alan, ProjeDurumuEtiketi, RENKLER, tarihYaz, YAZI_BOYUTU, type AlanOzellikleri } from '@arge/arayuz'
 import type { KartIslemi, KartBilgiBolumu, FiltreSecenekleri } from '../../kopru'
-import { durumOku, metin, oncelikOku } from './projelerListesi'
-import { DURUM_SECENEKLERI, oncelikDegeri, oncelikYazisi, ONCELIK_SECENEKLERI } from './tabloAlanlari'
+import { BELIRLENMEDI, durumOku, metin, oncelikOku } from './projelerListesi'
+import { duzenlenenMi } from './tabloAlanlari'
 
 type Alani = KartBilgiBolumu['alanlar'][number]
+// F2-64: Projeler listesinden girilen altı bilgi burada değişmez (TASARIM.md "Başka sekmede girilen bilgiler" 6). Değere
+// tıklanınca nereden değiştirileceği yazar; başka yere tıklanınca yazı kalkar.
+function ListedenGirilen({ ad, children }: { ad: string; children: ReactNode }) {
+  const [acik, setAcik] = useState(false)
+  const kimlik = useId()
+  return (
+    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+      <button
+        type="button"
+        aria-label={ad}
+        aria-describedby={`${kimlik}-deger ${kimlik}-yazi`}
+        onClick={() => setAcik(true)}
+        onBlur={() => setAcik(false)}
+        style={{ padding: 0, border: 'none', background: 'transparent', font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'default' }}
+      >
+        <span id={`${kimlik}-deger`}>{children}</span>
+      </button>
+      <span id={`${kimlik}-yazi`} role="status" style={{ fontSize: YAZI_BOYUTU.etiket, color: RENKLER.yaziIkincil }}>
+        {acik && 'Projeler listesinden değiştirilir.'}
+      </span>
+    </span>
+  )
+}
+
+function listedenGosterim(a: Alani): ReactNode {
+  const yazi = metin(a.deger)
+  if (a.tur === 'proje_durumu') {
+    const durum = durumOku(a.deger) // girilmemiş durum "Başlamadı"dır (F2-26); listede olmayan yazıldığı gibi gösterilir
+    return durum === null ? yazi : <ProjeDurumuEtiketi durum={durum} alcak />
+  }
+  if (a.tur === 'oncelik') {
+    const oncelik = oncelikOku(a.deger)
+    return oncelik === null ? BELIRLENMEDI : `Öncelik ${oncelik}`
+  }
+  return (a.tur === 'tarih' ? tarihYaz(yazi || null) : yazi) || <span style={{ color: RENKLER.yaziIkincil }}>—</span>
+}
+
 export type DegerDegistir = (deger: Extract<KartIslemi, { tur: 'deger' }>['deger']) => void
 
 // F2-34: Bilgiler sekmesindeki alan: veri katmanındaki alan türü → ortak alan bileşeni (F2-10). onDegis verilmezse alan
@@ -12,17 +50,10 @@ export function BilgiAlani({ a, secenekler, onDegis, ...menu }: { a: Alani; sece
   const ortak = { ad: a.ad, zorunlu: a.zorunlu, ozel: !a.sablondan, ...menu }
   const yazi = metin(a.deger)
   const metinDegis = onDegis && ((d: string): void => onDegis(d || null))
-  const durum = a.tur === 'proje_durumu' ? durumOku(a.deger) : null // listede olmayan durum null: yazıldığı gibi gösterilir
-  const oncelik = oncelikOku(a.deger)
+  if (a.sablondan && duzenlenenMi(a.kimlik)) return <Alan {...ortak} tur="kisaMetin" deger="" gosterim={<ListedenGirilen ad={a.ad}>{listedenGosterim(a)}</ListedenGirilen>} />
   switch (a.tur) {
     case 'tarih':
       return <Alan {...ortak} tur="tarih" deger={yazi || null} onDegis={onDegis} />
-    case 'proje_durumu': // girilmemiş durum "Başlamadı"dır (F2-26)
-      return <Alan {...ortak} tur="liste" deger={yazi || DURUM_SECENEKLERI[0]} secenekler={DURUM_SECENEKLERI} onDegis={metinDegis} gosterim={durum === null ? undefined : <ProjeDurumuEtiketi durum={durum} alcak />} />
-    case 'oncelik':
-      return <Alan {...ortak} tur="liste" deger={oncelikYazisi(oncelik)} gosterim={oncelik === null ? undefined : `Öncelik ${oncelik}`} secenekler={ONCELIK_SECENEKLERI} onDegis={onDegis && ((d) => onDegis(oncelikDegeri(d)))} />
-    case 'proje_turu':
-      return <Alan {...ortak} tur="liste" serbest deger={yazi} secenekler={secenekler.turler} onDegis={metinDegis} />
     case 'kisi':
       return <Alan {...ortak} tur="liste" serbest deger={yazi} secenekler={secenekler.roller[a.kimlik as keyof FiltreSecenekleri['roller']] ?? secenekler.kisiler} onDegis={metinDegis} />
     case 'proje': // ana ve alt proje Faz 6'dadır; o zamana kadar salt okunur
