@@ -445,7 +445,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 - [x] **F3-03** · RAP · PR #103 — · Timeline'ın iki sayfasının okunması. — *Bitti:* Testte bütün bölümler ve 30 görev satırı ham değerleriyle okunuyor.
 - [x] **F3-04** · RAP · PR #103 — · durum dosyasının okunması; aynı düzendeki her sayfa ayrı projedir. — *Bitti:* Testte iki sayfalı dosyadan iki proje çıkıyor.
 
-**Paket F3-P2** · RAP · Basit · Ret 0 · Verildi (DEN-149) · Alanların yeri: F3-05, F3-06, F3-07, F3-08, F3-09
+**Paket F3-P2** · RAP · Basit · Ret 1 · Verildi (DEN-149); PR #106 RET (DEN-153) · Alanların yeri: F3-05, F3-06, F3-07, F3-08, F3-09
 
 - [~] **F3-05** · RAP · PR — · Aktarım modelinin türleri: programdaki bölümlerin karşılığı, sorular, uyarılar, notlar. Türler `ortak/veri` yapılarını kullanır; Kullanıcı programı ajanı F3-P5'te bunu yazar. — *Bitti:* Türler dışa açık ve kısa açıklamalı.
 - [~] **F3-06** · RAP · PR — · Genel bilgiler, patent, kaynak araştırması ve GRLS, DMF / CEP ve menşei kartları (Y). — *Bitti:* Y'deki her kuralın testi var.
