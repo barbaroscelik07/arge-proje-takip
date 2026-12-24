@@ -396,6 +396,14 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 ### Hesaplar
 
 - Planlanan bitiş = başlangıç + süre − 1 gün. Gerçekleşen süre ve sapma da otomatik hesaplanır (Timeline'daki formüllerle aynı mantık).
+- **Planlanan başlangıç, süre ve bitiş birbirine bağlıdır (24.12.2026 21:57, DEN-164):**
+  - Süre değişince bitiş yeniden hesaplanır.
+  - Bitiş elle değişince süre yeniden hesaplanır (bitiş − başlangıç + 1). Süre boşsa da böyle dolar.
+  - Başlangıç değişince (elle ya da öncül kaydığı için) süre aynı kalır, bitiş kayar.
+  - Bitiş silinince süre de boşalır; süre silinince bitiş de boşalır. Başlangıç boşsa hiçbiri hesaplanmaz, yazılanlar olduğu gibi durur.
+  - Başlangıçtan önceki bitiş kabul edilmez: "Planlanan bitiş, başlangıçtan önce olamaz."
+  - Bağlı değişiklik tek işlemdir: tek Ctrl+Z ikisini birlikte geri alır.
+  - Eski kayıtta süre ile tarihler tutmuyorsa tarihler esas alınır; süre ve sapma tarihlerden hesaplanarak gösterilir, kayıt kendiliğinden değiştirilmez.
 - **Önerim:** Her görevin isteğe bağlı bir "öncül görevi" olur ve planlanan başlangıç, öncülün bitişinden bir gün sonraya kendiliğinden ayarlanır. Timeline bugün görevleri bu şekilde zincirliyor. Elle girilen tarih bu hesabın önüne geçer.
 - Varsayılan görev süreleri boş gelir; isteyen kullanıcı girer. Yönetici şablonda varsayılan süre tanımlayabilir.
 - Proje ilerlemesi = tamamlanan görev / uygulanabilir görev. "Uygulanamaz" görevler hesaba girmez.

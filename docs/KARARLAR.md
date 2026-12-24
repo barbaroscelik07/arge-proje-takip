@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 21:57 (Baş tasarımcı, DEN-164)
+
+- Görevde planlanan bitiş elle değişince süre yeniden hesaplanır; süre değişince bitiş, başlangıç değişince bitiş kayar. Ayrıntı: TASARIM.md "Hesaplar".
+
 ## 24.12.2026 21:55 (Barbaros)
 
 - Kontrol Paneli ekranları ve kuralları onaylandı. Ayrıntı: TASARIM.md "Kontrol Paneli".
