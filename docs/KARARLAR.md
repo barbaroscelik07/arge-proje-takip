@@ -2,6 +2,17 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 21:55 (Barbaros)
+
+- Kontrol Paneli ekranları ve kuralları onaylandı. Ayrıntı: TASARIM.md "Kontrol Paneli".
+- Dokümanlar dahil tam yedek, ortak klasörden ayrı başka bir ağ klasörüne alınır.
+- Eski kayıtları yalnızca Kontrol Paneli siler: 10 revizyon geride ve 90 günden eski olanlar (DEN-143).
+
+Aynı tarihte Baş tasarımcı:
+
+- `son_proje_no` okunamıyorsa Kontrol Paneli yeni kaydı okunabilen en büyük numara + 100 ile yazar (DEN-72).
+- Bildirim türleri ve genel bakış alanlarının merkezi ayarı Faz 6'ya bırakıldı.
+
 ## 24.12.2026 21:48 (Baş tasarımcı, RAP-17)
 
 - "Sapma (gün)" ekranda ve raporda aynı hesaplanır: gerçekleşen süre − planlanan süre. Şirketin Timeline örneğindeki formülle doğrulandı. Görevler ekranındaki bitiş farkı hesabı buna göre düzeltilir.
