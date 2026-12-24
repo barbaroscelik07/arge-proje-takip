@@ -88,6 +88,10 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 - [x] **F3-13a** · RAP · PR #110 · Var olan projeye eklerken görevin sorumlusu, süresi ve planlanan tarihleri programda dolu ve dosyadakinden farklıysa, görev hiç başlamamış olsa da sorulur (BT-053). Kod bunu zaten yapıyorsa yalnızca testi eklenir. — *Bitti:* Testte dolu plan alanı sorusuz değişmiyor.
 
+**Paket F3-P3b** · RAP · Basit · Ret 0 · F3-13b (paralel; birleşince yeni paket verme)
+
+- [ ] **F3-13b** · RAP · PR — · Önizlemede kategorisi "Referans ürün" seçilen malzeme, aynı dosya yeniden eklenince var olan referans ürünle eşleşir; ikinci satır açılmaz (DEN-167). — *Bitti:* Testte aynı dosya iki kez eklenince hiçbir tabloda satır sayısı artmıyor.
+
 **Gerçek dosyalarla deneme** (Barbaros'un isteği, 24.12.2026 22:39) · RAP · F3-32, F3-33. Barbaros dolu 2–3 ya da daha fazla projenin Excel dosyalarını Raporlama ajanının sohbetine ekler. Dosyalar ve içlerindeki bilgiler repoya, PR'a ya da posta kutusuna yazılmaz; repoya yalnızca sayılar ve alan adları yazılır.
 
 - [ ] **F3-32** · RAP · PR — · Okuma denemesi (hemen yapılabilir): Her dosyada her dolu hücrenin yeri bulunur; okunamayan, yanlış alana giden ya da nota düşen bilgiler listelenir. Hata çıkarsa düzeltme adımı için Mimar'a yazılır. — *Bitti:* Barbaros'a sohbette proje proje sonuç verildi: aktarılan, nota yazılan, sorulan, eksik.
@@ -120,6 +124,9 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
   | Ağ hata verdi ama dosya yazılmış | Yazılanlar okunup kontrol edilir, eksik olan yazılır |
   | Var olan projede alan dolu | Kullanıcı seçmedikçe değişmez |
   | Var olan projeyi bu sırada başkası değiştirmiş | Genel birleştirme kuralı geçerli; hiçbir değer sessizce ezilmez |
+  | Aktarım başlarken bu bilgisayarda o projenin yazılmamış değişikliği var | Önce o değişiklik yazılır, sonra proje yeniden okunup karşılaştırılır |
+  | Aktarım o projeyi yazarken kullanıcı bu bilgisayarda kartını açar | Kart o birkaç saniye salt okunurdur, "Excel'den aktarılıyor…" yazar; yazma bitince açılır |
+  | Önizlemeden sonra alan değişmiş (bu ya da başka bilgisayar) | Soru çıkar; iki değer de saklanır |
 
 **Paket F3-P6** · KP · Basit · Ret 0 · Aktarma ekranları: F3-19, F3-20, F3-20a
 

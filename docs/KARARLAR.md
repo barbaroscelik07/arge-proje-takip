@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 22:48 (Mimar, DEN-166 ve DEN-167)
+
+- Var olan projeye aktarım yazılırken o proje, aktarımı yapan bilgisayarda birkaç saniye salt okunur olur; önce bekleyen değişiklikler yazılır. Neden: Kullanıcının aynı anda yazdığı değer sorusuz kayboluyordu (PR #115). Her zamanlama için ayrı yama yapmak yerine durum baştan önlenir (HATALAR.md H05). Başka bilgisayardaki değişiklik genel birleştirme kuralıyla korunur.
+- F3-13b eklendi (aynı dosyanın yeniden eklenmesi).
+
 ## 24.12.2026 22:39 (Barbaros)
 
 - Excel aktarımı, Barbaros'un vereceği dolu 2–3 ya da daha fazla gerçek projenin dosyalarıyla bir ajan tarafından programda denenir; eksik bilgi olup olmadığı kontrol edilir (F3-32, F3-33). Barbaros'un şirket denemesinden önce yapılır.
