@@ -436,7 +436,7 @@ Dikkat (Mimar bu fazı adımlara bölerken kullanır):
 
 Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel alanlarının yeri" (aşağıda Y). Kaynak dosyalar yalnızca okunur. Testler uydurma dosyalarla yapılır. F3-P1 – F3-P4, Faz 2'nin son paketleriyle paralel yürüyebilir; F3-P5 ve sonrası F2-P21 birleşince başlar. Sorumluluk: dosyadan aktarım modeline kadar Raporlama, modelin ortak klasöre yazılması ve ekranlar Kullanıcı programı, ortak bileşenler Arayüz ajanı.
 
-**Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P7 → F3-P9 → F3-P8.
+**Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P7 → F3-P9 → F3-P8b → F3-P8c (F3-P8a da birleşmiş olmalı). F3-P8a (ARY) paralel yürür, birleşince yeni paket verme.
 
 **Paket F3-P1** · RAP · Basit · Ret 0 · Birleşti (PR #103, 24.12.2026) · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
 
@@ -509,7 +509,33 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 - [ ] **F3-24** · KP · PR — · Ekranlar: seçili projeler için "Çöp kutusuna taşı", onay penceresi, "Geri al" ve Ctrl+Z, "Çöp kutusu" filtresi, "Geri yükle", çöpteki projenin salt okunur kartı; listelerden, sayılardan ve aktarımın "Programda var" denetiminden çıkarılması; Geçmiş kaydı. — *Bitti:* Testte toplu aktarılmış projeler tek işlemle çöpe taşınıp geri yükleniyor.
 
-**Paket F3-P8** · KP, ARY · Tasarım bekleniyor (MIM-93) · Bilgiler'de kullanıcının kendi tablosu ve sütunu; dosya/bağlantı alan türü (BT-035). Adımlar cevaptan sonra yazılır.
+**F3-P8 · Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı** (BT-035, BT-051). Tasarım: TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı" (aşağıda K). Üç pakettir.
+
+**Paket F3-P8a** · ARY · Basit · Ret 0 · Ortak parçalar: F3-25, F3-26, F3-27 (F3-P4 birleşince başlar; paralel yürür)
+
+- [ ] **F3-25** · ARY · PR — · Bölümdeki "+" menüsü ve "Tablo ekle" penceresi (K, K1). — *Bitti:* Bileşen testleri var; aynı sütun adı kabul edilmiyor.
+- [ ] **F3-26** · ARY · PR — · "Sütun ekle" penceresi, tablo ve sütun menüleri, 10 sütun sınırı (K3, K5–K8). — *Bitti:* Bileşen testleri var.
+- [ ] **F3-27** · ARY · PR — · Dosya / bağlantı alanı: görünümü, menüsü ve üç seçenekli penceresi (K11, K14, K15). — *Bitti:* Bileşen testleri var; `http` ve `https` dışındaki adres kabul edilmiyor.
+
+**Paket F3-P8b** · KP · Kritik · Ret 0 · Veri: F3-28, F3-29 (F3-P9 birleşince başlar)
+
+- [ ] **F3-28** · KP · PR — · Kullanıcının tablo ve sütunlarının verisi, kalıcı kimlikle birleşmesi (K1–K10). Eski projeler dönüşüm gerektirmeden açılır; gerektiriyorsa önce Mimar'a yazılır. — *Bitti:* Tablodaki her satırın testi var.
+- [ ] **F3-29** · KP · PR — · Dosya / bağlantı alanının verisi ve Dokümanlar ile bağı (K11–K15). — *Bitti:* Tablodaki her satırın testi var.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | İki kişi aynı tabloya birer sütun ekledi | İkisi de kalır |
+  | Biri sütunun adını değiştirdi, öteki değer girdi | İkisi de korunur |
+  | Biri sütunu sildi, öteki değer girdi | Genel birleştirme kuralı; değer sessizce kaybolmaz |
+  | Sütun ya da tablo silindi, sonra Ctrl+Z | Bütün değerler geri gelir |
+  | 0.1.x ile oluşturulmuş proje açıldı | Hiçbir bilgi değişmez |
+  | Alana bağlı doküman listeden kaldırıldı, sonra Ctrl+Z | Doküman ve bağ birlikte geri gelir |
+  | Alandan "Kaldır" | Yalnızca alan boşalır, doküman listede kalır |
+
+**Paket F3-P8c** · KP · Basit · Ret 0 · Ekranlar: F3-30, F3-31
+
+- [ ] **F3-30** · KP · PR — · Bilgiler sekmesinde tablo ve sütun ekleme, düzenleme, sıralama, silme (K1–K9); satır işlemleri öteki tablolardaki gibi (K4). — *Bitti:* Testte kullanıcının tablosu ve hazır tabloya eklenen sütun kaydediliyor, kapatıp açınca duruyor.
+- [ ] **F3-31** · KP · PR — · Dosya / bağlantı alanı ve sütunu; Dokümanlar listesinde yeri; internet adresi varsayılan tarayıcıda açılır (K11–K15). — *Bitti:* Testte üç seçenek de çalışıyor; program adrese kendisi bağlanmıyor.
 
 **Sürüm ve deneme:** 0.2.0 (DEN), sonra Barbaros şirkette önce 1–2 gerçek projeyle, sonra toplu aktarımla dener. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
 
@@ -538,10 +564,10 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
   | Eşleştirilmemiş | İşaret boş, "—"; sayılara girer |
   | Fazın bütün adımları uygulanamaz | Faz başlığında "U.Y." |
 
-**Paket F4-P2** · RAP · Basit · Ret 0 · Proje Raporu: F4-03, F4-04, F4-05, F4-06 (F3-P8 birleşmeden başlamaz)
+**Paket F4-P2** · RAP · Basit · Ret 0 · Proje Raporu: F4-03, F4-04, F4-05, F4-06 (F3-P8c birleşmeden başlamaz)
 
 - [ ] **F4-03** · RAP · PR — · Ortak görünüm: bant, renkler, tablo ve etiket biçimi, yazdırma ayarları. — *Bitti:* Testte sayfa ayarları ve renkler tasarımla aynı.
-- [ ] **F4-04** · RAP · PR — · Proje Kartı sayfası; kullanıcının eklediği alan, tablo ve bölümler dahil. — *Bitti:* Testte bütün bölümler sırasıyla var; boş tabloda "Kayıt yok"; silinen alan yok.
+- [ ] **F4-04** · RAP · PR — · Proje Kartı sayfası; kullanıcının eklediği alan, tablo, sütun ve bölümler dahil (K16). — *Bitti:* Testte bütün bölümler sırasıyla var; boş tabloda "Kayıt yok"; silinen alan yok.
 - [ ] **F4-05** · RAP · PR — · Görevler sayfası ve takvim. — *Bitti:* Testte sapma, uygulanamaz ve tarihsiz görev, ay sütunları ve bugünün çizgisi doğru.
 - [ ] **F4-06** · RAP · PR — · Tedarik sayfası; etkin madde siparişleri dahil. — *Bitti:* Testte iki kaynaktan gelen siparişler tek tabloda, sayılar doğru.
 
