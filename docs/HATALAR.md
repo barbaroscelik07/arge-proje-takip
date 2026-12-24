@@ -1,0 +1,51 @@
+# Hata listesi
+
+Amaç (Barbaros, 24.12.2026): Projede yaptığımız hataları tek yerde toplamak, proje bitince incelemek ve sonraki projelerde yinelememek.
+
+**Kurallar**
+- Listeyi Mimar tutar. Şu durumlarda bir satır eklenir: bir paketin ikinci RET'i, başarısız sürüm ya da şirket denemesi, Barbaros'un zamanını boşa harcayan bir süreç hatası, veri ya da gizlilik sorunu.
+- Bir hata bir satırdır. Aynı hata yinelenirse yeni satır açılmaz, var olan satıra eklenir.
+- Yalnızca kayıtlarda görülen yazılır. Kesin olmayan neden "doğrulanmadı" diye işaretlenir.
+- Kodlama ajanları bu dosyayı okumaz (token harcamamak için).
+
+**Proje bitince:** Mimar listeyi gruplar, her grubun kök nedenini ve onu önleyecek tek kuralı yazar. Birbirini kapsayan kurallar birleştirilir. Yalnızca başka projelerde de işe yarayacak olanlar, olabildiğince az satırla Barbaros'a sunulur; onayladıkları belleğe kaydedilir.
+
+## Planlama ve tasarım
+
+| No | Tarih | Ne oldu | Neden | Bedeli | Alınan önlem |
+| --- | --- | --- | --- | --- | --- |
+| H01 | 14–15.12 | Şirket ağında `.json` yazma ve kilit dosyası çalışmadı | Ağ klasörünün türü (WebDAV) tasarımdan önce denenmemişti | Kayıt yöntemi yeniden tasarlandı, 4 test sürümü | Faz 0 denemesi; `.dat` ve kilitsiz revizyon yöntemi |
+| H02 | 21–23.12 | Faz 2, 49 adımla başladı, 86 adıma çıktı | Proje kartının ekranları ve ara halleri kodlamadan önce ayrıntılı çizilmemişti | Sürekli soru, onay ve ek paket | Faz 3'ten itibaren bütün tasarım soruları KODLA'dan önce tek turda sorulur |
+| H03 | 21.12 | PR #68 açık tasarım sorularıyla birleşti, düzeltme için F2-P4a gerekti | Ajan, yazılı olmayan kararı kendi tahminiyle kodladı | Ek paket | "Önce sor" kuralı |
+| H04 | 22.12 | F2-P8 ve F2-P8a toplam 6 RET aldı | Yerel disk uyarısının kuralı eksik yazılmıştı; her RET'te kural yamalandı | Yaklaşık yarım gün | Kritik adımdan önce "Durum → Beklenen sonuç" tablosu |
+| H05 | 22.12 | F2-P9 (kayıt ve kapanış) 7 RET aldı | Büyük ve riskli iş tek küçük adım olarak planlandı; kurallar her yazma yoluna ayrı ayrı uygulandı | Yaklaşık 6 saat | Tek merkezi yazma işlevi; kural tablosu; D13 listesi |
+| H06 | 22.12 | Eksik ortak bileşenler ekran adımlarını durdurdu (KP-99) | Bileşenler, onları kullanacak ekranlardan önce planlanmamıştı | Bekleme | Arayüz paketleri ekranlardan önce hazırlanır; eksik doğrudan Arayüz ajanına yazılır |
+| H07 | 24.12 | 0.1.0 şirkette proje oluşturamadı | Klasör yapısını kuran işlev yazılmıştı ama programın onu ne zaman çağıracağı hiçbir adımda yoktu | Şirket denemesi boşa gitti, ek sürüm | F2-P17; yazılan her işlevin çağrıldığı yer de adıma yazılmalı (kural olması analizde karara bağlanır) |
+
+## Test ve denetim
+
+| No | Tarih | Ne oldu | Neden | Bedeli | Alınan önlem |
+| --- | --- | --- | --- | --- | --- |
+| H08 | 24.12 | H07'yi hiçbir test yakalamadı | Bütün testler klasörleri önceden kuruyordu; gerçek ilk açılış hiç denenmemişti | H07 ile aynı | DENETIM.md I5: her sürümden önce boş klasörle baştan sona test |
+| H09 | 22–23.12 | Birkaç nadir durumun üst üste gelmesini gerektiren açıklar RET sebebi oldu | Denetimin nerede duracağı yazılı değildi | Çok sayıda RET ve ek kural | İhmal sınırı (D14) |
+| H10 | 23.12 | PR #91, programda hata yokken yalnızca commit bölünüşü yüzünden reddedildi | Biçim kuralı RET sebebi sayılıyordu | Bir ek denetim | Biçim kusuru RET sebebi değildir (A1) |
+| H11 | 15.12 | Eşzamanlı yazma testini Barbaros iki bilgisayarda elle yapmak zorunda kaldı | Otomatik yapılabilecek test insana verilmişti | Barbaros'un zamanı | Barbaros'tan yalnızca normal kullanım denemesi istenir |
+
+## Süreç ve iletişim
+
+| No | Tarih | Ne oldu | Neden | Bedeli | Alınan önlem |
+| --- | --- | --- | --- | --- | --- |
+| H12 | 13–23.12 | Mesajları Barbaros elle taşıdı; mesajlar gecikti, karıştı, biri eksik ulaştı (MIM-64) | Ajanlar arası iletişim insana bağlıydı | Uzun beklemeler, yanlış yönlendirme | Repo içi posta kutusu |
+| H13 | 14.12 | Koordinatör rolü yalnızca mesaj aktardı | Gereksiz ara rol | Her adımda ek mesaj | Rol kaldırıldı |
+| H14 | 21–23.12 | Onaylı bir kuralın uygulanması için de Barbaros'tan onay istendi | Onay gerektiren ve gerektirmeyen işler ayrılmamıştı | Çok sayıda "onaylıyorum" ve bekleme | Onay sınırı (KARARLAR.md 23.12.2026 10:39) |
+| H15 | 22.12 | Her RET'te yeni Denetleme sohbeti açtırıldı | Mimar kendi kuralını yanlış uyguladı | Aynı PR baştan okundu | Yeniden denetim aynı sohbette |
+| H16 | 23.12 | Barbaros'a karışık ve gereksiz yönerge verildi (DEN-134, MIM-77) | Mimar repodaki güncel duruma bakmadan yazdı | Kafa karışıklığı | Önce repoya bakılır, sonra tek ve kısa yönerge verilir |
+
+## Araçlar, maliyet ve gizlilik
+
+| No | Tarih | Ne oldu | Neden | Bedeli | Alınan önlem |
+| --- | --- | --- | --- | --- | --- |
+| H17 | 14.12 | Ajanların etiket ve Release oluşturamadığı iş sırasında anlaşıldı | Araç yetkileri baştan denenmemişti | Sürüm akışı yeniden kuruldu | Etiket ve Release'i iş akışı oluşturur |
+| H18 | 20–23.12 | GitHub test kotası ay bitmeden dolmak üzereydi | Her gönderimde bütün testler çalışıyordu; sürenin çoğu üç ağır taramadaydı | Kota sıkıntısı, uzun bekleme | Yalnızca değişen klasör test edilir; ağır taramalar ayrıldı; dal bitince bir kez gönderilir |
+| H19 | 23.12 | Kota konusunda herkese açık depo seçeneği ve sakıncaları Barbaros'a geç söylendi | Mimar seçeneklerin tamamını araştırmadan sundu | Güven kaybı | Maliyet sorununda bütün seçenekler sakıncalarıyla baştan sunulur |
+| H20 | 23.12 | Depo açılınca çalışan adları da herkese açık oldu; zip'i tanınmayan biri indirdi | Mimar'ın taraması yalnızca ağ yolu, parola ve Excel'e bakmıştı | Dört çalışanın adı ve görevi sızdı, geri alınamaz | Depo gizlendi; açık depoda kişi adı bulunamaz |

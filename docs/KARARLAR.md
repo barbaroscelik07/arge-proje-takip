@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 10:05 (Barbaros)
+
+- Projede yapılan hatalar `docs/HATALAR.md` dosyasında liste olarak tutulur (Mimar). Proje bitince liste incelenir; sonraki projelerde de işe yarayacak dersler, en az satırla ve Barbaros'un onayıyla belleğe kaydedilir.
+
 ## 24.12.2026 09:20 (Mimar)
 
 - F2-46 hatasının nedeni bulundu (KP-125): Program, ortak klasördeki klasör yapısını hiç kurmuyordu. İşlev F1-17'de yazılmıştı ama programın onu ne zaman çağıracağı hiçbir adıma yazılmadı (Mimar'ın eksiği). Testler klasörleri önceden kurduğu için görünmedi. Önlem: DENETIM.md I5, her sürümden önce boş klasörle baştan sona test ister.
