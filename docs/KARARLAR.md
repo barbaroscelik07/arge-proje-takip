@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 15:20 (Barbaros, 0.1.2 denemesi)
+
+- Referans ürün ve DMF / CEP bilgileri Bilgiler sekmesinde yalnızca görünür, orada değiştirilmez. Giriş yeri tektir: referans ürün Tedarik'te, DMF / CEP Etkin Madde sekmesinde. 24.12.2026 10:42 ve 11:02'deki "iki yerden düzenleme" kararlarının yerine geçer. Ürün adının iki yerden düzenlenmesi değişmez. Ayrıntıyı Baş tasarımcı yazar (MIM-90).
+
 ## 24.12.2026 14:52 (Mimar, DEN-147)
 
 - Geçmiş ve çakışma ekranındaki "DMF / CEP bağı" alan adı değişmez: O alan bilginin kendisi değil, menşei kartının hangi tablo satırına bağlı olduğudur. Pencere ve ipucunun adı "DMF / CEP bilgisi" olarak kalır.

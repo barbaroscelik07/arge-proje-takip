@@ -21,6 +21,7 @@ Amaç (Barbaros, 24.12.2026): Projede yaptığımız hataları tek yerde toplama
 | H05 | 22.12 | F2-P9 (kayıt ve kapanış) 7 RET aldı | Büyük ve riskli iş tek küçük adım olarak planlandı; kurallar her yazma yoluna ayrı ayrı uygulandı | Yaklaşık 6 saat | Tek merkezi yazma işlevi; kural tablosu; D13 listesi |
 | H06 | 22.12 | Eksik ortak bileşenler ekran adımlarını durdurdu (KP-99) | Bileşenler, onları kullanacak ekranlardan önce planlanmamıştı | Bekleme | Arayüz paketleri ekranlardan önce hazırlanır; eksik doğrudan Arayüz ajanına yazılır |
 | H07 | 24.12 | 0.1.0 şirkette proje oluşturamadı | Klasör yapısını kuran işlev yazılmıştı ama programın onu ne zaman çağıracağı hiçbir adımda yoktu | Şirket denemesi boşa gitti, ek sürüm | F2-P17; yazılan her işlevin çağrıldığı yer de adıma yazılmalı (kural olması analizde karara bağlanır) |
+| H21 | 24.12 | Referans ürün ve DMF / CEP önce iki yerden düzenlenir yapıldı, aynı gün tek yere indirildi | Bilgiler'e eklenen kaydın öteki sekmede görünmeyeceği istek alınırken Barbaros'a örnekle gösterilmedi | F2-57 ve F2-59'un bir kısmı boşa gitti | Bir bilgi birden çok ekranda görünüyorsa giriş yeri tek olur (kural olması analizde karara bağlanır) |
 
 ## Test ve denetim
 

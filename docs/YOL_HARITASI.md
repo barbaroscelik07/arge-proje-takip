@@ -387,6 +387,8 @@ Tasarım: TASARIM.md "İki yerden düzenlenen bilgiler" (BT-043). Kayıt tektir;
 
 - [x] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
   - Sonuç (24.12.2026 14:18): DEVIR.md "Zamanlama bulguları" listesi boş, 0.1.1 denemesinde de veri kaybı görülmedi. Yapılacak düzeltme yok.
+**Paket F2-P20** · KP · Baş tasarımcının cevabı bekleniyor (MIM-90) · Referans ürün ve DMF / CEP tek yerden girilir, Bilgiler'de salt okunur. 0.1.2 denemesinin öteki bulguları da bu pakete eklenir; adımlar cevaptan sonra yazılır.
+
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
 
 ## Faz 3 – Excel aktarımı `[ ]`
