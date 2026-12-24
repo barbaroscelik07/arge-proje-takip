@@ -309,6 +309,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+PR #109 (F3-P3, RAP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 18:12). Hatalı adımlar: F3-10 (birebir aynı ad öncelikli değil), F3-11 (etkin madde adı önerisi ve soru / uyarı metinleri çizime uymuyor), F3-13 (bitiş tarihi ve ürün adı kayboluyor, adı değiştirilmiş görev ikinci kez ekleniyor). F3-12 uygun. Düzeltme DEN-155 ile RAP'ta. F3-P5, F3-P3 birleşmeden verilmez.
+
 PR #106 (F3-P2, RAP, Ret 1) ONAY aldı ve birleşti (squash, 2c84942; Denetleme, 24.12.2026 17:16). F3-05, F3-06, F3-07, F3-08, F3-09 `[x]`. Sıradaki paket F3-P3 (RAP, Basit, Ret 0; F3-10, F3-11, F3-12, F3-13) DEN-154 ile RAP'a verildi. Dal: `adim/f3-10-eslestirme`.
 
 Devir notu (PR #106): referans ürün satırları okunuyor, ama "Referans Ürünlerin Durumu" notu ve referans ürün testi yok. Eksik test "Eklenecek testler" listesinde; F3-P3 ile eklenecek.
@@ -333,6 +335,8 @@ Yeni paket verildi: F3-P3 (RAP, DEN-154). F3-P5 için F3-P3 (RAP) ve F2-P21 (KP)
 
 
 ## Açık noktalar
+
+- (Denetleme, 24.12.2026; DEN-156, PR #109) Mimar'da iki tasarım sorusu: (1) %100 ama bitişi boş görevde açıklamaya "Tarih girilmedi" yazılsın mı (öneri: yazılmasın); (2) "Var olan projeye ekle"de programdaki "Başlamadı" boş mu sayılsın.
 
 - (Denetleme, 24.12.2026; PR #107) `testler/arayuz/test/tema.test.ts` içindeki "paketin kaynağında internet adresi yok" denetimine yalnızca `DosyaAlani.tsx` için bir istisna eklendi; onaylı "http:// ya da https://" uyarısını geçiyor, sunucu adı gelen adresleri hâlâ yakalıyor. Mimar'ın bilmesi için; ek bir işlem gerekmiyor.
 
