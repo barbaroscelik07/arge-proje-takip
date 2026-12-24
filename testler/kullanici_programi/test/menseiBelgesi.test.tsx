@@ -104,14 +104,42 @@ describe('DMF / CEP bilgisi menşei kartından (F2-59)', () => {
   })
 
   it('Kart bağlı değil, tabloda aynı adlı tek üretici var: pencere onun bilgileriyle dolu açılıyor; Kaydet bağlıyor, yeni satır açılmıyor', async () => {
-    await ac(kur([{ ad: 'ILAÇ Üretici', dmf: 'A-1' }, { ad: 'Üretici B' }], [{ ad: ' ilaç üretici ' }]))
+    await ac(kur([{ ad: 'İLAÇ Üretici', dmf: 'A-1' }, { ad: 'Üretici B' }], [{ ad: ' ilaç üretici ' }]))
     expect(etiketler()).toEqual(['DMF/CEP: girilmedi'])
     await pencereAc()
-    expect([uretici(), alan('DMF').value, alan('DMF belge no').value]).toEqual(['ILAÇ Üretici · A-1', 'Var', 'A-1'])
+    expect([uretici(), alan('DMF').value, alan('DMF belge no').value]).toEqual(['İLAÇ Üretici · A-1', 'Var', 'A-1'])
     await bas(kaydet()) // bilgi değişmeden de bağlanır
     expect(sonDegisen()).toEqual(['etkin_madde'])
     expect(etiketler()).toEqual(['DMF: Var · v2', 'CEP: —'])
-    expect((await tabloda()).map((s) => s[0])).toEqual(['ILAÇ Üretici', 'Üretici B'])
+    expect((await tabloda()).map((s) => s[0])).toEqual(['İLAÇ Üretici', 'Üretici B'])
+  })
+
+  it.each([
+    ['ÜRETİCİ IŞIK', 'Üretici Işık'], // Türkçe ad
+    ['SILAN PHARMA', ' Silan Pharma ']
+  ])('Büyük/küçük harf ve boşluk farkı: tablodaki "%s", karttaki "%s" ile aynı ad', async (tablo, karttaki) => {
+    await ac(kur([{ ad: tablo, dmf: 'A-1' }], [{ ad: karttaki }]))
+    await pencereAc()
+    expect(uretici()).toBe(`${tablo} · A-1`)
+  })
+
+  it('Adı yalnızca "ı" / "i" ile ayrılan iki üretici ayrı kalıyor (DEN-144)', async () => {
+    await ac(kur([{ ad: 'Sılan Kimya', dmf: 'A-1' }], [{ ad: 'Silan Kimya' }, { ad: 'Sılan Kimya' }]))
+    await pencereAc()
+    expect([uretici(), alan('DMF').value]).toEqual(['Yeni kayıt', '']) // öteki üreticinin bilgisi gelmiyor
+    gir('DMF', 'Yok')
+    await bas(kaydet())
+    expect([etiketler(0)[0], etiketler(1)[0]]).toEqual(['DMF: Yok', 'DMF/CEP: girilmedi'])
+    expect((await tabloda()).map((s) => s[0])).toEqual(['Sılan Kimya', 'Silan Kimya'])
+    // İkisi de tablodayken her kart kendi üreticisini buluyor
+    await pencereAc(1)
+    expect(uretici()).toBe('Sılan Kimya · A-1')
+  })
+
+  it('Büyük harfli "I" iki üreticiye de uyuyorsa kullanıcı seçiyor', async () => {
+    await ac(kur([{ ad: 'Sılan Kimya' }, { ad: 'Silan Kimya' }], [{ ad: 'SILAN Kimya' }]))
+    await pencereAc()
+    expect([uretici(), kaydet().disabled]).toEqual(['Seçin…', true])
   })
 
   it('Kart bağlı değil, aynı adlı birden çok satır var: kullanıcı seçiyor; kendiliğinden bağlanmıyor', async () => {

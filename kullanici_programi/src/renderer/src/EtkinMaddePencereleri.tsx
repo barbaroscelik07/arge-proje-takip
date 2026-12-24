@@ -51,7 +51,9 @@ const YENI = 'yeni'
 const BAG_YOK = 'yok'
 type Belgesi = Pick<KartUreticisi, 'dmf' | 'cep' | 'degerlendirme'> & { tarih: string } // tarih: kutudaki yazı
 const BOS_BELGE: Belgesi = { dmf: { durum: null, belge_no: '', versiyon: '' }, cep: { durum: null, belge_no: '', versiyon: '' }, tarih: '', degerlendirme: '' }
-const adAnahtari = (ad: string): string => ad.trim().toLocaleLowerCase('tr-TR').replace(/ı/g, 'i') // "ILAC" ile "ilac" aynıdır
+// Yalnızca büyük/küçük harf ve baştaki/sondaki boşluk farkı önemsizdir. "I", Türkçe adda "ı"nın, yabancı adda "i"nin
+// büyüğüdür: iki okunuştan birinde aynı olan adlar eşleşir. "ı" ile "i" hiçbirinde eşit değildir.
+const ayniAdMi = (a: string, b: string): boolean => ['tr-TR', 'en-US'].some((dil) => a.trim().toLocaleLowerCase(dil) === b.trim().toLocaleLowerCase(dil))
 const bosluksuz = (m: string): string | null => m.trim() || null
 
 function degisenler(ilk: Belgesi, son: Belgesi): MenseiBelgesi['degisen'] {
@@ -85,7 +87,7 @@ export function BelgePenceresi({ mensei, ureticiler: hepsi, degerlendirmeler, ka
   }
   const [secim, setSecim] = useState((): string => {
     if (mensei.bag !== null) return mensei.bag
-    const ayniAdli = ureticiler.filter((u) => adAnahtari(u.ad) === adAnahtari(mensei.uretici))
+    const ayniAdli = ureticiler.filter((u) => ayniAdMi(u.ad, mensei.uretici))
     return ayniAdli.length === 0 ? YENI : ayniAdli.length === 1 ? ayniAdli[0].kimlik : '' // birden çoksa kullanıcı seçer
   })
   const [ilk, setIlk] = useState(() => belgesi(secim))
