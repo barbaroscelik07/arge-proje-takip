@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 16:18 (Mimar, DEN-148)
+
+- Raporlama ajanına `test.yml`'e raporlar test işini ekleme izni MIM-94 ile verildi (24.12.2026 15:59); PR #103'teki değişiklik uygundur. RET kodla ilgili olmadığı için ret sayısı 0'a alındı.
+- Genel kural: Her kodlama ajanı, `test.yml`'e yalnızca kendi klasörünün test işini ve tetikleyicisini ekleyebilir ya da değiştirebilir. Bu, başka klasöre dokunma sayılmaz. `build.yml` ve sürüm akışı Kullanıcı programı ajanında kalır.
+- Denetleme ajanı, bir mesajda verildiği söylenen izni git geçmişinde arar (`git log --all -- docs/posta/<ALICI>/<dosya>`); posta kutusundan silinmiş mesaj da geçerlidir. Bulamazsa RET vermeden önce BEKLET ile Mimar'a sorar.
+
 ## 24.12.2026 16:04 (Baş tasarımcı)
 
 - Projeyi çöp kutusuna taşıma: ağda klasör taşınmaz, "çöpte" kaydı yazılır; her kullanıcı taşıyabilir ve geri yükleyebilir (MIM-96). Ayrıntı: TASARIM.md "Projeyi çöp kutusuna taşıma".

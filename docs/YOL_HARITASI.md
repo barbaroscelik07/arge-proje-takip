@@ -437,7 +437,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 **Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P7 → F3-P9 → F3-P8.
 
-**Paket F3-P1** · RAP · Basit · Ret 1 · Denetimde (PR #103, RET 24.12.2026; sapma işareti, DEN-148) · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
+**Paket F3-P1** · RAP · Basit · Ret 0 · Denetimde (PR #103, RET 24.12.2026; sapma işareti, DEN-148) · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
 
 - [d] **F3-01** · RAP · PR #103 — · Testler için uydurma Timeline ve durum dosyası üreten yardımcı: örneklerdeki düzen, iki kopya malzeme listesi, 0 değerli tarihler, yer tutucular, kırık süre formülü, birden çok proje sayfası. — *Bitti:* Üretilen dosyalar repoda gerçek veri içermiyor ve sonraki testlerde kullanılıyor.
 - [d] **F3-02** · RAP · PR #103 — · Dosya türünü düzeninden tanıma ve boş sayılan hücreler (E1, Y). — *Bitti:* Testte yanlış kutudaki dosya doğru türle, tanınmayan dosya ayrı dönüyor; 0 tarih ve #REF! boş sayılıyor.

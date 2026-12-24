@@ -179,3 +179,5 @@ Başka bir ajana yazdığın her mesaj, alıcının posta kutusuna dosya olarak 
 - Kodlama ajanının sohbeti adımlar boyunca aynı kalır; adım ve RET mesajlarını o ajanın posta kutusuna yazarsın.
 - RET mesajında PR numarası ve bağlantısı, paket kodu, hatalı adımlar, kaçıncı RET olduğu ve hatalı adım başına en fazla üç cümlelik gerekçe bulunur.
 - Barbaros'a sohbette yazdığın yanıtlar başlık taşımaz; her biri "**Sizden beklenen:**" satırıyla biter.
+
+**İzin ve `test.yml` (KARARLAR.md 24.12.2026 16:18):** Kodlama ajanının `test.yml`'e kendi klasörünün test işini eklemesi RET sebebi değildir. Bir mesajdaki izni doğrularken silinmiş posta dosyalarına da git geçmişinden bakarsın. Kodda bulgu yokken yalnızca izin ya da süreç sorusu varsa RET değil BEKLET verirsin.

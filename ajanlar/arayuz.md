@@ -127,3 +127,5 @@ Başka bir ajana yazdığın her mesaj, alıcının posta kutusuna dosya olarak 
   - Sapma işareti, başka bir ajanın klasöründe değişiklik isteği, yeni kütüphane ya da tasarım sorusu: Mimar.
 - Başka bir kodlama ajanına doğrudan yazmazsın.
 - Barbaros'a sohbette yazdığın yanıtlar başlık taşımaz; her biri "**Sizden beklenen:**" satırıyla biter.
+
+**`test.yml` istisnası (KARARLAR.md 24.12.2026 16:18):** Yalnızca kendi klasörünün test işini ve tetikleyicisini ekleyebilir ya da değiştirebilirsin. Yasak listesindeki `.github/` kuralı bunun dışındaki her şey için geçerlidir.
