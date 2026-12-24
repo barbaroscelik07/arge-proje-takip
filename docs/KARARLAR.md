@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 18:21 (Mimar, DEN-156)
+
+- Excel aktarımında %100 olan ama bitişi boş görevin açıklamasına "Tarih girilmedi" yazılmaz; program bunu Gerçekleşen bitiş yerinde zaten gösterir.
+- "Var olan projeye ekle"de programdaki görev hiç değiştirilmemişse (durumu "Başlamadı", gerçekleşen tarihleri ve açıklaması boş) boş sayılır, dosyadaki bilgi sorusuz yazılır ve önizlemede görünür. Görevde herhangi biri doluysa soru sorulur, programdaki değer seçili gelir.
+
 ## 24.12.2026 18:21 (Barbaros)
 
 - "Rupatadin" adı belge ve testlerde örnek ürün olarak kalabilir. Öteki gerçek ürün adları için kural değişmez.

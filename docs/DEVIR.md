@@ -336,7 +336,6 @@ Yeni paket verildi: F3-P3 (RAP, DEN-154). F3-P5 için F3-P3 (RAP) ve F2-P21 (KP)
 
 ## Açık noktalar
 
-- (Denetleme, 24.12.2026; DEN-156, PR #109) Mimar'da iki tasarım sorusu: (1) %100 ama bitişi boş görevde açıklamaya "Tarih girilmedi" yazılsın mı (öneri: yazılmasın); (2) "Var olan projeye ekle"de programdaki "Başlamadı" boş mu sayılsın.
 
 - (Denetleme, 24.12.2026; PR #107) `testler/arayuz/test/tema.test.ts` içindeki "paketin kaynağında internet adresi yok" denetimine yalnızca `DosyaAlani.tsx` için bir istisna eklendi; onaylı "http:// ya da https://" uyarısını geçiyor, sunucu adı gelen adresleri hâlâ yakalıyor. Mimar'ın bilmesi için; ek bir işlem gerekmiyor.
 
