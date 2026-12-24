@@ -25,12 +25,19 @@ function etiketDegeri(ustAlanlar: HamDeger[][], etiket: string): string | null {
   return null
 }
 
-// PSD hedefi: "D10 / D50 / D90" metni ya da üç sayı; okunamayan metin notlara gider (null döner).
+// PSD hedefi: "D10 … D50 … D90" etiketli ya da yalnızca üç sayı olarak yazılmış metin. Ayrışmazsa null
+// (metin durumNotlari'nda notlara gider).
 function psdHedefi(metin: string | null): AktarimEtkinMadde['hedefPsd'] {
   if (metin === null) return null
+  const etiketli = (etiket: string) => {
+    const m = metin.match(new RegExp(`${etiket}\\D*?(\\d+(?:[.,]\\d+)?)`, 'i'))
+    return m ? Number(m[1]!.replace(',', '.')) : null
+  }
+  const d10 = etiketli('D10'), d50 = etiketli('D50'), d90 = etiketli('D90')
+  if (d10 !== null && d50 !== null && d90 !== null) return { d10, d50, d90 }
   const sayilar = metin.match(/\d+(?:[.,]\d+)?/g)?.map((s) => Number(s.replace(',', '.'))) ?? []
-  if (sayilar.length !== 3) return null
-  return { d10: sayilar[0]!, d50: sayilar[1]!, d90: sayilar[2]! }
+  if (sayilar.length === 3) return { d10: sayilar[0]!, d50: sayilar[1]!, d90: sayilar[2]! }
+  return null
 }
 
 export function etkinMaddeOku(p: HamDurumProje): AktarimEtkinMadde {
@@ -42,12 +49,30 @@ export function etkinMaddeOku(p: HamDurumProje): AktarimEtkinMadde {
   }
 }
 
-// Miktar hücresi: "2 kg" → {deger: 2, birim: 'kg'}; sayı ya da birimsiz metin → null (uyarı çağıran tarafta).
+// Miktar hücresi: "2 kg" → {deger: 2, birim: 'kg'}; birim yazılmamışsa birim null (çağıran uyarır).
+// Sayı ya da sayı metni değilse null.
 export function miktarOku(v: HamDeger): AktarimMiktar | null {
+  if (typeof v === 'number') return Number.isFinite(v) ? { deger: v, birim: null } : null
   if (typeof v !== 'string') return null
   const m = v.trim().match(/^(\d+(?:[.,]\d+)?)\s*([^\d\s].*)?$/)
-  if (!m || !m[2]) return null
-  return { deger: Number(m[1]!.replace(',', '.')), birim: birimYaz(m[2].trim()) }
+  if (!m) return null
+  return { deger: Number(m[1]!.replace(',', '.')), birim: m[2] ? birimYaz(m[2].trim()) : null }
+}
+
+// "Lot No / Geliş Bilgisi" hücresi: içindeki tarih Geliş tarihi, kalanı Lot olur.
+// Tarih ayrılamazsa (tarih gibi görünüp okunamayan) metnin tamamı Lot'a yazılır ve uyarılır.
+const TARIH_DESENI = /(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})/
+export function lotVeGelisOku(v: HamDeger): { lot: string | null; gelisTarihi: string | null; ayrilamadi: boolean } {
+  if (v instanceof Date) return { lot: null, gelisTarihi: tarihOku(v), ayrilamadi: false }
+  const metin = metinOku(v)
+  if (metin === null) return { lot: null, gelisTarihi: null, ayrilamadi: false }
+  const m = metin.match(TARIH_DESENI)
+  if (!m) return { lot: metin, gelisTarihi: null, ayrilamadi: false }
+  const gun = Number(m[1]), ay = Number(m[2]), yil = Number(m[3]!.length === 2 ? `20${m[3]}` : m[3])
+  const tarih = new Date(yil, ay - 1, gun)
+  if (tarih.getDate() !== gun || tarih.getMonth() !== ay - 1) return { lot: metin, gelisTarihi: null, ayrilamadi: true }
+  const lot = metin.replace(m[0], '').replace(/geliş( tarihi)?\s*:?/i, '').replace(/^[\s\-/,;|:]+|[\s\-/,;|:]+$/g, '')
+  return { lot: lot === '' ? null : lot, gelisTarihi: tarihOku(tarih), ayrilamadi: false }
 }
 
 export interface LotSonucu {
@@ -55,31 +80,48 @@ export interface LotSonucu {
   uyarilar: AktarimUyarisi[]
 }
 
-// Lot tablosu: A #, B Etken, C Üretici, D Lot No, E Gelen Miktar, F D10, G D50, H D90, I SKT, J Not.
+// Lot tablosu: A #, B Etken, C Üretici, D Lot No / Geliş Bilgisi, E Gelen Miktar, F D10, G D50, H D90, I SKT, J Not.
 export function lotlariOku(p: HamDurumProje): LotSonucu {
   const sonuc: LotSonucu = { lotlar: [], uyarilar: [] }
   for (const satir of p.lotlar) {
     const uretici = metinOku(satir[2] ?? null)
-    const lot = metinOku(satir[3] ?? null)
+    const { lot, gelisTarihi, ayrilamadi } = lotVeGelisOku(satir[3] ?? null)
     const ham = satir[4] ?? null
     const miktar = miktarOku(ham)
-    if (metinOku(ham) !== null && miktar === null) {
-      sonuc.uyarilar.push({ kod: 'lot-miktar-birimsiz', metin: `Lot miktarı okunamadı: ${lot ?? '(lot yok)'}`, kaynak: p.sayfaAdi })
+    if (ayrilamadi) {
+      sonuc.uyarilar.push({ kod: 'lot-tarih-ayrilamadi', metin: `Lot ve geliş tarihi ayrılamadı, metin lot olarak yazıldı: ${lot ?? ''}`, kaynak: p.sayfaAdi })
     }
-    const kalite = metinOku(satir[9] ?? null)
+    if (miktar !== null && miktar.birim === null) {
+      sonuc.uyarilar.push({ kod: 'lot-birim-yok', metin: `Miktarda birim yok: ${lot ?? '(lot yok)'}`, kaynak: p.sayfaAdi })
+    } else if (miktar === null && metinOku(ham) !== null) {
+      sonuc.uyarilar.push({ kod: 'lot-miktar-okunamadi', metin: `Lot miktarı okunamadı: ${lot ?? '(lot yok)'}`, kaynak: p.sayfaAdi })
+    }
     sonuc.lotlar.push({
       uretici,
       lot,
       miktar,
-      gelisTarihi: null, // durum tablosunda geliş tarihi sütunu yok
+      gelisTarihi,
       skt: tarihOku(satir[8] ?? null),
       d10: sayiOku(satir[5] ?? null),
       d50: sayiOku(satir[6] ?? null),
       d90: sayiOku(satir[7] ?? null),
-      kaliteDegerlendirmesi: kalite
+      kaliteDegerlendirmesi: metinOku(satir[9] ?? null)
     })
   }
   return sonuc
+}
+
+// Aynı üretici ve lot no iki dosyada da varsa tek satır olur; boş alanlar ötekinden dolar.
+export function lotlariBirlestir(a: AktarimLot[], b: AktarimLot[]): AktarimLot[] {
+  const cikti: AktarimLot[] = a.map((x) => ({ ...x }))
+  for (const y of b) {
+    const hedef = y.lot === null ? undefined : cikti.find((x) => x.lot === y.lot && x.uretici === y.uretici)
+    if (!hedef) { cikti.push({ ...y }); continue }
+    for (const alan of ['miktar', 'gelisTarihi', 'skt', 'd10', 'd50', 'd90', 'kaliteDegerlendirmesi'] as const) {
+      if (hedef[alan] === null && y[alan] !== null) (hedef as unknown as Record<string, unknown>)[alan] = y[alan]
+    }
+  }
+  return cikti
 }
 
 export function formulasyonOku(p: HamDurumProje): AktarimFormulasyon {
@@ -93,6 +135,8 @@ export function formulasyonOku(p: HamDurumProje): AktarimFormulasyon {
 // Etken sipariş durumu ve patent notu programda notlara yazılır; bu fonksiyon metinleri döndürür.
 export function durumNotlari(p: HamDurumProje): Array<{ baslik: string; metin: string; kaynak: string }> {
   const notlar: Array<{ baslik: string; metin: string; kaynak: string }> = []
+  const psd = etiketDegeri(p.ustAlanlar, 'PSD Hedefi')
+  if (psd !== null && psdHedefi(psd) === null) notlar.push({ baslik: 'PSD Hedefi', metin: psd, kaynak: p.sayfaAdi })
   for (const [baslik, etiket] of [
     ['Etken Sipariş Durumu', 'Etken Sipariş Durumu'],
     ['Patent Bilgileri', 'Patent Bilgileri'],

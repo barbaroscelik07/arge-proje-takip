@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { join } from 'node:path'
 import {
-  xlsxOku, okuTimeline, genelBilgiOku, dozVeForm, patentOku, kaynakOku, dmfCepOku, type HamBolum
+  xlsxOku, okuTimeline, genelBilgiOku, dozVeForm, patentOku, kaynakOku, dmfCepOku, URETICI_BELIRTILMEMIS, type HamBolum
 } from '../../../ortak/raporlar/src/index.js'
 import { timelineYaz, geciciKlasor } from './yardimci/uydur.js'
 
@@ -31,9 +31,10 @@ describe('F3-06 genel bilgiler', () => {
 
   it('doz ayrımı: başta sayı+birim doza, kalanı forma; rakamsız metin forma', () => {
     expect(dozVeForm('10 mg film kaplı tablet')).toEqual({ doz: '10 mg', form: 'film kaplı tablet' })
-    expect(dozVeForm('0,5 mg/ml çözelti')).toEqual({ doz: '0,5 mg', form: '/ml çözelti' })
+    expect(dozVeForm('Film kaplı tablet 10 mg')).toEqual({ doz: '10 mg', form: 'Film kaplı tablet' })
+    expect(dozVeForm('film tablet 25 mg')).toEqual({ doz: '25 mg', form: 'film tablet' })
+    expect(dozVeForm('0,5 mg/ml çözelti')).toEqual({ doz: '0,5 mg/ml', form: 'çözelti' })
     expect(dozVeForm('Tablet')).toEqual({ doz: null, form: 'Tablet' })
-    expect(dozVeForm('film tablet 25 mg')).toEqual({ doz: 'film tablet 25 mg', form: null })
   })
 })
 
@@ -70,7 +71,7 @@ describe('F3-06 patent, kaynak, DMF / CEP', () => {
   it('DMF: Kaynağı üretici; U.Y → DMF yok; CEP metni tamamı; başlıksız ve kalan açıklama notlara', async () => {
     const { t, temizle } = await timeline()
     try {
-      const { kartlar, notlar, uyarilar } = dmfCepOku(t.bolumler)
+      const { kartlar, notlar, uyarilar, sorular } = dmfCepOku(t.bolumler)
       expect(uyarilar).toEqual([])
       const a = kartlar.find((k) => k.uretici === 'Üretici A')!
       expect(a.dmf).toEqual({ var: true, belgeNo: 'DMF-UYDURMA-001' })
@@ -82,9 +83,10 @@ describe('F3-06 patent, kaynak, DMF / CEP', () => {
       expect(b.dmf).toEqual({ var: false, belgeNo: null })
 
       // Üreticisi boş satır: kart uretici=null (önizlemede sorulur), açıklama notlarda
-      const bos = kartlar.find((k) => k.uretici === null)!
+      const bos = kartlar.find((k) => k.uretici === URETICI_BELIRTILMEMIS)!
       expect(bos.dmf).toEqual({ var: true, belgeNo: 'DMF-UYDURMA-002' })
       expect(bos.notlar).toContain('DMF açıklaması: Başka bir not')
+      expect(sorular.map((q) => q.kod)).toHaveLength(1)
       expect(notlar).toEqual([])
     } finally {
       await temizle()

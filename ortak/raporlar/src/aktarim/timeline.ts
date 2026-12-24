@@ -20,6 +20,8 @@ export interface HamGorev {
   gerceklesenSure: HamDeger
   sapma: HamDeger
   yuzde: HamDeger
+  // Yüzde hücresi yüzde biçimindeyse true (kesir kuralı için).
+  yuzdeBicimli: boolean
   durum: HamDeger
   aciklama: HamDeger
 }
@@ -101,6 +103,7 @@ export function okuSurecTakibi(sayfa: Sayfa): HamGorev[] {
       gerceklesenSure: sayfa.deger(r, 9),
       sapma: sayfa.deger(r, 10),
       yuzde: sayfa.deger(r, 11),
+      yuzdeBicimli: (sayfa.bicim(r, 11) ?? '').includes('%'),
       durum: sayfa.deger(r, 12),
       aciklama: sayfa.deger(r, 13)
     })

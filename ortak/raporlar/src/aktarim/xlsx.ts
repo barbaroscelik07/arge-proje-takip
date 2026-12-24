@@ -32,14 +32,19 @@ export async function xlsxOku(yol: string): Promise<SayfaTipi[]> {
     const satirSayisi = ws.rowCount
     const sutunSayisi = ws.columnCount
     const izgara: HamDeger[][] = [[]]
+    const bicimler: Array<Array<string | undefined>> = [[]]
     for (let r = 1; r <= satirSayisi; r++) {
       const satir: HamDeger[] = [null]
+      const bicimSatiri: Array<string | undefined> = [undefined]
       for (let c = 1; c <= sutunSayisi; c++) {
-        satir.push(cevir(ws.getCell(r, c).value))
+        const hucre = ws.getCell(r, c)
+        satir.push(cevir(hucre.value))
+        bicimSatiri.push(typeof hucre.numFmt === 'string' ? hucre.numFmt : undefined)
       }
       izgara.push(satir)
+      bicimler.push(bicimSatiri)
     }
-    sayfalar.push(new Sayfa(ws.name, satirSayisi, sutunSayisi, izgara))
+    sayfalar.push(new Sayfa(ws.name, satirSayisi, sutunSayisi, izgara, bicimler))
   }
   return sayfalar
 }

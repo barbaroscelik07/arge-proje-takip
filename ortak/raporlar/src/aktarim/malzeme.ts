@@ -39,6 +39,8 @@ function batchSatiri(satir: HamDeger[]): boolean {
 export interface MalzemeSonucu {
   // Her kopya (ya da ek bölüm) için ayrı liste; birleştirme ayrı yapılır.
   listeler: AktarimSiparis[][]
+  // Her listenin tablosunda miktar ya da tarih sütunu varsa true (kopya seçimi için).
+  miktarTarihSutunlu: boolean[]
   lotlar: AktarimLot[]
   uyarilar: AktarimUyarisi[]
 }
@@ -46,7 +48,7 @@ export interface MalzemeSonucu {
 // Malzeme listeleri: "SİPARİŞLERİ" içeren bölümler (kopyalar) ve Batch / SKT satırları taşıyan bölümler.
 // Üretici satırı (yalnızca ad) altında Batch satırı varsa başlıktır; yoksa malzemedir.
 export function malzemeOku(bolumler: HamBolum[]): MalzemeSonucu {
-  const sonuc: MalzemeSonucu = { listeler: [], lotlar: [], uyarilar: [] }
+  const sonuc: MalzemeSonucu = { listeler: [], miktarTarihSutunlu: [], lotlar: [], uyarilar: [] }
   const lotAnahtarlari = new Set<string>()
 
   for (const bolum of bolumler) {
@@ -102,7 +104,10 @@ export function malzemeOku(bolumler: HamBolum[]): MalzemeSonucu {
         durum: siparisDurumu(siparisTarihi, gelisTarihi)
       })
     }
-    if (liste.length > 0) sonuc.listeler.push(liste)
+    if (liste.length > 0) {
+      sonuc.listeler.push(liste)
+      sonuc.miktarTarihSutunlu.push(baslik !== null && (baslik.sutunlar.has('Sipariş Tarihi') || baslik.sutunlar.has('Geliş Tarihi') || baslik.sutunlar.has('Miktar')))
+    }
   }
   return sonuc
 }
@@ -130,13 +135,15 @@ export interface BirlestirSonucu {
   sorular: AktarimSorusu[]
 }
 
-// Kopyaları ad ve sırayla eşler. Boş alanlar ötekinden dolar; farklı dolu alanlar soru olur ve
-// tarih/miktar alanı daha çok dolu olan kopya önerilir. Aynı kopyada yinelenen ad silinmez, uyarılır.
-export function kopyalariBirlestir(listeler: AktarimSiparis[][], kaynakAdi = 'Ürün Bilgisi'): BirlestirSonucu {
+// Kopyaları ad ve sırayla eşler. Boş alanlar ötekinden dolar. Farklı dolu alanlar soru olur; soruda
+// önerilen değer, miktar/tarih sütunu olan kopyanın değeridir (TASARIM "Excel alanlarının yeri").
+// Aynı kopyada yinelenen ad silinmez, uyarılır.
+export function kopyalariBirlestir(listeler: AktarimSiparis[][], miktarTarihSutunlu: boolean[] = [], kaynakAdi = 'Ürün Bilgisi'): BirlestirSonucu {
   const sonuc: BirlestirSonucu = { siparisler: [], uyarilar: [], sorular: [] }
-  const kayitlar = new Map<string, { kayit: AktarimSiparis; kaynaklar: AktarimSiparis[] }>()
+  const secili = Math.max(0, miktarTarihSutunlu.indexOf(true))
+  const kayitlar = new Map<string, { kayit: AktarimSiparis; kopya: number }>()
 
-  listeler.forEach((liste) => {
+  listeler.forEach((liste, kopya) => {
     const sayac = new Map<string, number>()
     const yinelenen = new Set<string>()
     for (const kalem of liste) {
@@ -147,11 +154,10 @@ export function kopyalariBirlestir(listeler: AktarimSiparis[][], kaynakAdi = 'Ü
       const kimlik = `${anahtar}#${k}`
       const mevcut = kayitlar.get(kimlik)
       if (!mevcut) {
-        kayitlar.set(kimlik, { kayit: { ...kalem }, kaynaklar: [kalem] })
+        kayitlar.set(kimlik, { kayit: { ...kalem }, kopya })
         continue
       }
-      mevcut.kaynaklar.push(kalem)
-      birlestirAlanlari(mevcut.kayit, kalem, kimlik, kaynakAdi, sonuc)
+      birlestirAlanlari(mevcut, kalem, kopya, kimlik, secili, kaynakAdi, sonuc)
     }
     for (const ad of yinelenen) {
       sonuc.uyarilar.push({ kod: 'malzeme-yinelenen-ad', metin: `Aynı listede yinelenen malzeme adı: ${ad}`, kaynak: kaynakAdi })
@@ -165,16 +171,24 @@ export function kopyalariBirlestir(listeler: AktarimSiparis[][], kaynakAdi = 'Ü
 const BIRLESTIRILEN_ALANLAR = ['kategori', 'siparisTarihi', 'gelisTarihi'] as const
 type BirlesenAlan = (typeof BIRLESTIRILEN_ALANLAR)[number]
 
-function birlestirAlanlari(hedef: AktarimSiparis, kaynak: AktarimSiparis, kimlik: string, kaynakAdi: string, sonuc: BirlestirSonucu) {
-  // Tarih ve miktar alanı daha çok dolu olan kopya önerilir (TASARIM "Excel alanlarının yeri").
-  const dolu = (s: AktarimSiparis) => [s.miktar, s.siparisTarihi, s.gelisTarihi].filter((v) => v !== null).length
-  const onerenKopyaDegerleri = dolu(kaynak) > dolu(hedef) ? 'kaynak' : 'hedef'
+function birlestirAlanlari(
+  mevcut: { kayit: AktarimSiparis; kopya: number },
+  kaynak: AktarimSiparis,
+  kaynakKopya: number,
+  kimlik: string,
+  secili: number,
+  kaynakAdi: string,
+  sonuc: BirlestirSonucu
+) {
+  const hedef = mevcut.kayit
   for (const alan of BIRLESTIRILEN_ALANLAR as readonly BirlesenAlan[]) {
     const a = hedef[alan]
     const b = kaynak[alan]
     if (a === null && b !== null) { hedef[alan] = b as never; continue }
     if (a !== null && b !== null && a !== b) {
-      const onerilen = onerenKopyaDegerleri === 'kaynak' ? b : a
+      // Önerilen değer seçili kopyanın değeri; seçili kopya bu iki kopyadan biri değilse ilk kopya.
+      const hedefOnerilen = mevcut.kopya === secili || kaynakKopya !== secili
+      const onerilen = hedefOnerilen ? a : b
       sonuc.sorular.push({
         kod: `malzeme-kopya-farki:${alan}:${kimlik}`,
         metin: `İki kopyada farklı ${alan} var: ${hedef.ad}`,

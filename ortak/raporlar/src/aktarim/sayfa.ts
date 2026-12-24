@@ -7,10 +7,16 @@ export class Sayfa {
     readonly ad: string,
     readonly satirSayisi: number,
     readonly sutunSayisi: number,
-    private readonly izgara: HamDeger[][]
+    private readonly izgara: HamDeger[][],
+    // Hücre sayı biçimi (ör. "0%"); bilinmiyorsa boş. Yüzde kuralı için kullanılır.
+    private readonly bicimIzgarasi: Array<Array<string | undefined>> = []
   ) {}
 
   deger(satir: number, sutun: number): HamDeger {
     return this.izgara[satir]?.[sutun] ?? null
+  }
+
+  bicim(satir: number, sutun: number): string | undefined {
+    return this.bicimIzgarasi[satir]?.[sutun]
   }
 }

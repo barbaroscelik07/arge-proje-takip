@@ -1,16 +1,22 @@
 import type { HamDeger } from './sayfa.js'
 import type { HamBolum } from './timeline.js'
-import type { AktarimGenel, AktarimMenseiKarti, AktarimNotu, AktarimPatent, AktarimKaynak, AktarimUyarisi, AktarimDmfCep } from './model.js'
+import type { AktarimGenel, AktarimMenseiKarti, AktarimNotu, AktarimPatent, AktarimKaynak, AktarimUyarisi, AktarimDmfCep, AktarimSorusu } from './model.js'
 import { metinOku, tarihOku, bolumBul, tabloBasligi, tabloVeriSatirlari, hucre } from './yardimci.js'
 
-// Doz: metnin başındaki "sayı + birim" (ör. "10 mg"); kalanı farmasötik form. Rakam yoksa tüm metin formdur.
-// Bu ayrım TASARIM "Excel alanlarının yeri"nde ayrıntısız yazılı; yorum PR'da belirtilir.
-const DOZ = /^(\d+(?:[.,]\d+)?\s*(?:mg|g|mcg|µg|ug|ml|mL|%|IU|UI)\b)\s*(.*)$/i
+// Doz ve form (TASARIM "Excel alanlarının yeri"): rakam içeren bölümler Doz'a, kalanı Farmasötik form'a.
+// Rakam içeren ilk ve son sözcük arasındaki sözcükler ve hemen ardındaki birim (mg, mL, mg/ml, %…) Doz'a girer.
+const BIRIM_BICIMI = /^[A-Za-zµ%\/]{1,8}$/
+
 export function dozVeForm(metin: string): { doz: string | null; form: string | null } {
-  const eslesme = DOZ.exec(metin.trim())
-  if (eslesme) return { doz: eslesme[1]!.trim(), form: eslesme[2]?.trim() || null }
-  if (/\d/.test(metin)) return { doz: metin.trim(), form: null }
-  return { doz: null, form: metin.trim() || null }
+  const sozcukler = metin.trim().split(/\s+/).filter((x) => x !== '')
+  const rakamli = sozcukler.map((x) => /\d/.test(x))
+  const ilk = rakamli.indexOf(true)
+  if (ilk < 0) return { doz: null, form: metin.trim() || null }
+  let son = rakamli.lastIndexOf(true)
+  if (son + 1 < sozcukler.length && BIRIM_BICIMI.test(sozcukler[son + 1]!)) son += 1
+  const doz = sozcukler.slice(ilk, son + 1).join(' ')
+  const form = [...sozcukler.slice(0, ilk), ...sozcukler.slice(son + 1)].join(' ')
+  return { doz, form: form || null }
 }
 
 export interface GenelSonucu {
@@ -111,12 +117,15 @@ export interface DmfCepSonucu {
   kartlar: AktarimMenseiKarti[]
   notlar: AktarimNotu[]
   uyarilar: AktarimUyarisi[]
+  sorular: AktarimSorusu[]
 }
+
+export const URETICI_BELIRTILMEMIS = 'Üretici belirtilmemiş'
 
 // DMF tablosu: Kaynağı = üretici; her üretici için bir menşei kartı. Versiyon No → DMF;
 // "U.Y" → DMF yok; açıklamada "CEP" ile başlayan metin → CEP (metnin tamamı); kalanlar notlara.
 export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · DMF BİLGİLERİ'): DmfCepSonucu {
-  const sonuc: DmfCepSonucu = { kartlar: [], notlar: [], uyarilar: [] }
+  const sonuc: DmfCepSonucu = { kartlar: [], notlar: [], uyarilar: [], sorular: [] }
   const bolum = bolumBul(bolumler, 'DMF BİLGİLERİ')
   if (!bolum) return sonuc
   const baslik = tabloBasligi(bolum, DMF_BASLIKLARI)
@@ -137,11 +146,11 @@ export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · D
 
   const gorulen = new Map<string, AktarimMenseiKarti>()
   for (const satir of veriSatirlari) {
-    const uretici = metinOku(hucre(satir, baslik, 'Kaynağı'))
+    const ureticiHam = metinOku(hucre(satir, baslik, 'Kaynağı'))
     const versiyon = metinOku(hucre(satir, baslik, 'Versiyon No'))
     const gelis = tarihOku(hucre(satir, baslik, 'Geliş Tarihi'))
     const aciklama = metinOku(hucre(satir, baslik, 'Durum / Açıklama'))
-    if (uretici === null && versiyon === null && gelis === null && aciklama === null) continue
+    if (ureticiHam === null && versiyon === null && gelis === null && aciklama === null) continue
 
     let dmf: AktarimDmfCep | null = null
     if (versiyon !== null) {
@@ -160,7 +169,18 @@ export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · D
       if (d !== null) notlar.push({ baslik: b.baslik, metin: d, kaynak: kaynakAdi })
     }
 
-    const anahtar = uretici ?? ''
+    // Üretici boşsa kart "Üretici belirtilmemiş" adıyla açılır ve önizlemede sorulur (TASARIM).
+    const uretici = ureticiHam ?? URETICI_BELIRTILMEMIS
+    if (ureticiHam === null) {
+      sonuc.sorular.push({
+        kod: `dmf-uretici-bos:${sonuc.kartlar.length}`,
+        metin: 'DMF satırında üretici adı boş. Kart "Üretici belirtilmemiş" adıyla açıldı; ad girilsin mi?',
+        secenekler: [],
+        onerilen: URETICI_BELIRTILMEMIS,
+        kaynak: kaynakAdi
+      })
+    }
+    const anahtar = ureticiHam ?? ''
     const mevcut = anahtar !== '' ? gorulen.get(anahtar) : undefined
     if (mevcut) {
       // Aynı üreticinin ikinci satırı: ilk kartta kalır, bu satırın bilgileri notlara ve uyarıya gider.
@@ -176,7 +196,7 @@ export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · D
       notlar: notlar.map((n) => `${n.baslik}: ${n.metin}`),
       lotlar: []
     }
-    if (uretici !== null) gorulen.set(anahtar, kart)
+    if (ureticiHam !== null) gorulen.set(anahtar, kart)
     sonuc.kartlar.push(kart)
   }
   return sonuc

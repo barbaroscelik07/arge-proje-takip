@@ -23,7 +23,7 @@ describe('F3-07 malzeme listeleri', () => {
   it('iki kopya birleşir: boş alan dolar, farklı dolu alan soru olur ve daha dolu kopya önerilir', () => {
     const a: AktarimSiparis = { kategori: null, ad: 'Madde X', miktar: null, siparisTarihi: '2026-01-01', gelisTarihi: null, durum: 'Sipariş edildi' }
     const b: AktarimSiparis = { kategori: 'Kolon', ad: 'madde x', miktar: null, siparisTarihi: '2026-01-02', gelisTarihi: '2026-02-01', durum: 'Temin edildi' }
-    const s = kopyalariBirlestir([[a], [b]])
+    const s = kopyalariBirlestir([[a], [b]], [true, false])
     expect(s.siparisler).toHaveLength(1)
     expect(s.siparisler[0]!.kategori).toBe('Kolon')
     expect(s.siparisler[0]!.gelisTarihi).toBe('2026-02-01')
@@ -32,9 +32,17 @@ describe('F3-07 malzeme listeleri', () => {
     expect(s.sorular[0]!.secenekler).toEqual(['2026-01-01', '2026-01-02'])
   })
 
+  it('farklı tarihte önerilen değer, tarih/miktar sütunu olan kopyadan gelir', () => {
+    const a: AktarimSiparis = { kategori: null, ad: 'Madde Z', miktar: null, siparisTarihi: '2026-01-01', gelisTarihi: null, durum: 'Sipariş edildi' }
+    const b: AktarimSiparis = { kategori: null, ad: 'Madde Z', miktar: null, siparisTarihi: '2026-01-02', gelisTarihi: null, durum: 'Sipariş edildi' }
+    const s = kopyalariBirlestir([[a], [b]], [false, true])
+    expect(s.siparisler[0]!.siparisTarihi).toBe('2026-01-02')
+    expect(s.sorular[0]!.onerilen).toBe('2026-01-02')
+  })
+
   it('aynı listede yinelenen ad silinmez, uyarılır', () => {
     const x: AktarimSiparis = { kategori: null, ad: 'Madde Y', miktar: null, siparisTarihi: null, gelisTarihi: null, durum: null }
-    const s = kopyalariBirlestir([[x, { ...x }]])
+    const s = kopyalariBirlestir([[x, { ...x }]], [true])
     expect(s.siparisler).toHaveLength(2)
     expect(s.uyarilar.map((u) => u.kod)).toEqual(['malzeme-yinelenen-ad'])
   })
