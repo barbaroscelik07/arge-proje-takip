@@ -389,7 +389,7 @@ Tasarım: TASARIM.md "İki yerden düzenlenen bilgiler" (BT-043). Kayıt tektir;
   - Sonuç (24.12.2026 14:18): DEVIR.md "Zamanlama bulguları" listesi boş, 0.1.1 denemesinde de veri kaybı görülmedi. Yapılacak düzeltme yok.
 **Paket F2-P20** · KP · Kritik · Ret 0 · Değişikliğin bütün ekranlarda anında görünmesi: F2-61, F2-62, F2-63 (0.1.2 denemesi; Barbaros, 24.12.2026 15:46)
 
-- [~] **F2-61** · KP · PR — · Bir ekranda değişen değer, ağa yazılmayı beklemeden aynı programın bütün ekranlarında (Projeler listesi, kartın üst bandı, bütün sekmeler, ilerleme ve Milestone hesapları) hemen görünür; kayıt arkada sürer, kapanışta beklenir. Program içinde değerlerin tek kaynağı olur, ekranlar kendi eski kopyalarından göstermez ve yazmaz. Kayıt, birleştirme ve kapanış kuralları değişmez. Testler yavaş ağ taklidiyle yapılır (yazma 0,6–2,5 sn, liste geç güncelleniyor). — *Bitti:* Tablodaki her satırın testi var; `npm run test:agir` geçiyor.
+- [d] **F2-61** · KP · PR #105 · Bir ekranda değişen değer, ağa yazılmayı beklemeden aynı programın bütün ekranlarında (Projeler listesi, kartın üst bandı, bütün sekmeler, ilerleme ve Milestone hesapları) hemen görünür; kayıt arkada sürer, kapanışta beklenir. Program içinde değerlerin tek kaynağı olur, ekranlar kendi eski kopyalarından göstermez ve yazmaz. Kayıt, birleştirme ve kapanış kuralları değişmez. Testler yavaş ağ taklidiyle yapılır (yazma 0,6–2,5 sn, liste geç güncelleniyor). — *Bitti:* Tablodaki her satırın testi var; `npm run test:agir` geçiyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -403,8 +403,8 @@ Tasarım: TASARIM.md "İki yerden düzenlenen bilgiler" (BT-043). Kayıt tektir;
   | Ağa yazılamıyor | Yeni değer ekranda kalır, "Kaydedilmeyi bekliyor" görünür |
   | Başka bilgisayar aynı alanı değiştirmiş | Bugünkü çakışma sorusu çıkar |
 
-- [~] **F2-62** · KP · PR — · Çakışma penceresinde iki seçenek tıklanamıyor, yalnızca "Sonra karar ver" çalışıyor. Neden bulunur ve düzeltilir; neden ortak bileşendeyse Arayüz ajanına yazılır. — *Bitti:* Testte pencere çalışan programın içinde açılıyor, iki seçenek de tıklanıp kaydediliyor; önceden "Sonra karar ver" denmiş soru yeniden açılıp yanıtlanabiliyor.
-- [~] **F2-63** · KP · PR — · Program kapatılınca ikinci bir program açılmış gibi görünüyor ve kapanması bekleniyor. Neden bulunur. Kapanış yalnızca açık olan pencerede "Kaydediliyor…" gösterir, yeni pencere açılmaz; kaydedilecek bir şey yoksa program beklemeden kapanır. — *Bitti:* Testte kapanışta pencere sayısı artmıyor; bekleyen iş yokken kapanış beklemiyor.
+- [d] **F2-62** · KP · PR #105 · Çakışma penceresinde iki seçenek tıklanamıyor, yalnızca "Sonra karar ver" çalışıyor. Neden bulunur ve düzeltilir; neden ortak bileşendeyse Arayüz ajanına yazılır. — *Bitti:* Testte pencere çalışan programın içinde açılıyor, iki seçenek de tıklanıp kaydediliyor; önceden "Sonra karar ver" denmiş soru yeniden açılıp yanıtlanabiliyor.
+- [d] **F2-63** · KP · PR #105 · Program kapatılınca ikinci bir program açılmış gibi görünüyor ve kapanması bekleniyor. Neden bulunur. Kapanış yalnızca açık olan pencerede "Kaydediliyor…" gösterir, yeni pencere açılmaz; kaydedilecek bir şey yoksa program beklemeden kapanır. — *Bitti:* Testte kapanışta pencere sayısı artmıyor; bekleyen iş yokken kapanış beklemiyor.
 
 **Paket F2-P21** · KP · Basit · Ret 0 · Tek giriş yeri ve sürüm 0.1.3: F2-64, F2-64a, F2-65, F2-66 (F2-P20 birleşince başlar)
 
