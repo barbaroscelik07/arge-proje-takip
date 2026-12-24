@@ -61,7 +61,7 @@ function UstBolum({ ust }: { ust: ProjeKartiVerisi['ust'] }) {
           {g.uygulanamaz > 0 && ` · ${g.uygulanamaz} görev uygulanamaz`}
         </span>
       </IlerlemeKarti>
-      <IlerlemeKarti ad="PM ilerleme" tur="pm" yuzde={pm?.yuzde ?? null}>
+      <IlerlemeKarti ad="Milestone ilerleme" tur="pm" yuzde={pm?.yuzde ?? null}>
         <span>{pm === null ? 'Milestone tanımı okunamadı' : pm.uygulanabilir === 0 ? 'Uygulanabilir Milestone adımı yok' : `${pm.tamamlanan} / ${pm.uygulanabilir} Milestone adımı tamamlandı`}</span>
         {pm !== null && pm.eslestirilmemis > 0 && <span>{pm.eslestirilmemis} adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar</span>}
       </IlerlemeKarti>

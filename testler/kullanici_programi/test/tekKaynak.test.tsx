@@ -74,7 +74,7 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
     expect(kac).toBeGreaterThan(0)
     for (const i of Array(kac).keys()) await goreviBitir(i)
     const yuzde = (ad: string): string => document.querySelector(`section[aria-label="${ad}"] span + span`)!.textContent!
-    const [genel, pm] = [yuzde('Genel ilerleme'), yuzde('PM ilerleme')]
+    const [genel, pm] = [yuzde('Genel ilerleme'), yuzde('Milestone ilerleme')]
     expect([genel, pm].every((y) => y !== '%0')).toBe(true)
     await sekme('Milestone')
     expect(document.querySelector('[role="tabpanel"]')!.textContent).not.toBe(once)
@@ -82,7 +82,7 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
     await bekle(30)
     expect(yazmaSuruyor()).toBe(true)
     expect(listeYazisi('Genel ilerleme')).toContain(genel)
-    const [biten, hepsi] = listeYazisi('PM ilerleme').match(/\d+/g)!.map(Number)
+    const [biten, hepsi] = listeYazisi('Milestone ilerleme').match(/\d+/g)!.map(Number)
     expect(`%${Math.round((biten / hepsi) * 100)}`).toBe(pm)
   })
 

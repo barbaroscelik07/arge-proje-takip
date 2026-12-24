@@ -78,7 +78,7 @@ async function kartiAc(ad = 'Ürün A'): Promise<void> {
 const bolge = (ad: string): string => screen.getByRole('region', { name: ad }).textContent!
 
 describe('proje kartı (F2-33)', () => {
-  it('Bitti: üst bölümde köprüden gelen değerler; eşleştirilmemiş adım sayısı PM kartının alt yazısında', async () => {
+  it('Bitti: üst bölümde köprüden gelen değerler; eşleştirilmemiş adım sayısı Milestone kartının alt yazısında', async () => {
     await kartiAc()
     expect(projeKarti).toHaveBeenLastCalledWith('P-0001')
     expect(projeAcildi.mock.calls).toEqual([['P-0001']])
@@ -90,21 +90,21 @@ describe('proje kartı (F2-33)', () => {
     expect(ust.textContent).toContain('Öncelik 1')
     expect(ust.querySelector('p')!.textContent).toBe('Madde A, Madde B · 10 mg film tablet · Başlangıç 10.09.2025 · Hedef bitiş 15.03.2027')
     expect(bolge('Genel ilerleme')).toBe('Genel ilerleme%7818 / 23 uygulanabilir görev tamamlandı · 9 görev uygulanamaz')
-    expect(bolge('PM ilerleme')).toBe("PM ilerleme%8113 / 16 Milestone adımı tamamlandı2 adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar")
+    expect(bolge('Milestone ilerleme')).toBe("Milestone ilerleme%8113 / 16 Milestone adımı tamamlandı2 adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar")
     expect(bolge('Sıradaki adım')).toBe('Sıradaki adımCTD hazırlanmasıPlanlanan bitiş 30.12.2026')
   })
 
   it('Eşleştirilmemiş adım yoksa yazı yok; uygulanabilir görev yoksa ve Milestone tanımı okunamadıysa "—"; boş bilgiler özet satırında yazılmıyor', async () => {
     projeKarti.mockResolvedValue(kartVerisi({ oncelik: null, etkinMaddeler: [], doz: null, baslangicTarihi: null, pmIlerlemesi: { tamamlanan: 16, uygulanabilir: 16, yuzde: 100, eslestirilmemis: 0 }, siradakiAdim: null }))
     await kartiAc()
-    expect(bolge('PM ilerleme')).toBe('PM ilerleme%10016 / 16 Milestone adımı tamamlandı')
+    expect(bolge('Milestone ilerleme')).toBe('Milestone ilerleme%10016 / 16 Milestone adımı tamamlandı')
     expect(bolge('Sıradaki adım')).toBe('Sıradaki adım—')
     expect(screen.getByRole('heading', { level: 1 }).closest('header')!.querySelector('p')!.textContent).toBe('film tablet · Hedef bitiş 15.03.2027')
     projeKarti.mockResolvedValue(kartVerisi({ genelIlerleme: { tamamlanan: 0, uygulanabilir: 0, uygulanamaz: 32, yuzde: null }, pmIlerlemesi: null, siradakiAdim: null }))
     durum = { ...DURUM, sonYenileme: '2026-12-23T09:00:00.000Z' }
     await act(async () => durumDegisti()) // düzenli yenilemede kart yeniden okunur
     expect(bolge('Genel ilerleme')).toBe('Genel ilerleme—Uygulanabilir görev yok · 32 görev uygulanamaz')
-    expect(bolge('PM ilerleme')).toBe('PM ilerleme—Milestone tanımı okunamadı')
+    expect(bolge('Milestone ilerleme')).toBe('Milestone ilerleme—Milestone tanımı okunamadı')
   })
 
   it('Bitti: yedi sekme arasında geçiliyor', async () => {

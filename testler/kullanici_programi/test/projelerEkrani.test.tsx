@@ -125,7 +125,7 @@ describe('Projeler ekranı (F2-26)', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projeler')
     expect(screen.getByText('Ar-Ge projelerinin güncel durumu')).toBeTruthy()
     expect(within(screen.getByRole('navigation')).getAllByRole('button').map((d) => d.textContent)).toEqual(['Projeler'])
-    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'PM ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş'])
+    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş'])
     expect(screen.queryByRole('tab')).toBeNull()
     expect(screen.queryByRole('button', { name: /Satırı|Rapor|Excel/ })).toBeNull()
     expect(document.body.textContent).toContain('Design by Barbaros ÇELİK')
@@ -311,7 +311,7 @@ describe('seçilen projenin özeti (F2-27)', () => {
     await satiraTikla('Ürün B')
     expect(projeAyrintisi).toHaveBeenLastCalledWith('P-0002')
     expect(within(panel()!).getByRole('heading', { level: 2 }).textContent).toBe('Ürün B')
-    expect(panel()!.textContent).toContain('Genel %10 · PM %13')
+    expect(panel()!.textContent).toContain('Genel %10 · Milestone %13')
     expect(blok('Genel bilgiler')).toEqual(['Etkin maddeRupatadin fumarat, Montelukast sodyum', 'Doz / form10 mg film tablet', 'Başlangıç10.09.2025', 'Hedef bitiş—', 'Öncelik grubuBelirlenmedi'])
     expect(blok('Milestone fazları')).toEqual(['1 · Hazırlık / Tedarik✔ 4/4', '4 · Klinik çalışmalar2/3', '5 · Ruhsat—'])
     expect(blok('Sıradaki adımlar')).toEqual(['CTD hazırlanmasıPlanlanan bitiş 14.12.2026', 'Bakanlık başvurusuPlanlanan bitiş —'])
@@ -453,7 +453,7 @@ describe('dar pencerede ilerleme çubukları (F2-32a)', () => {
     const genisYazilar = yazilar()
     const genisSayi = cubuklar()
     expect(genisSayi).toBeGreaterThan(satirSayisi) // iki sütunda da
-    cubuk = (tur) => (tur === 'PM ilerleme' ? 39 : 60) // yalnızca biri sığmıyor
+    cubuk = (tur) => (tur === 'Milestone ilerleme' ? 39 : 60) // yalnızca biri sığmıyor
     gozlemci(951)
     expect(cubuklar()).toBe(0)
     expect(yazilar()).toEqual(genisYazilar) // yüzde ve sayı bütün satırlarda aynı
@@ -473,6 +473,6 @@ describe('dar pencerede ilerleme çubukları (F2-32a)', () => {
     const dar = genislikler()
     expect([toplam(genis), toplam(dar)]).toEqual([100, 100])
     for (const s of ['Proje', 'Formülasyon', 'Analitik']) expect(dar[s]).toBeGreaterThan(genis[s])
-    for (const s of ['Genel ilerleme', 'PM ilerleme']) expect(dar[s]).toBeLessThan(genis[s])
+    for (const s of ['Genel ilerleme', 'Milestone ilerleme']) expect(dar[s]).toBeLessThan(genis[s])
   })
 })
