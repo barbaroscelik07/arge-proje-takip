@@ -692,7 +692,7 @@ Ad, rol (Formülasyon sorumlusu, Analitik sorumlusu, Analist) ve farklı yazıl�
    - Kilit dosyası yoktur: günün yedeği listede varsa alınmaz. İki bilgisayar aynı anda alırsa ikisi de geçerlidir; temizlikte biri silinir.
    - Yarım kalan yedek geçerli sayılmaz: yedeğin tamamlandığını gösteren kayıt en son yazılır.
 2. **Saklama:** 30 gün (7, 30, 90, 365 seçilebilir). Son geçerli yedek otomatik olarak hiçbir zaman silinmez. Eski yedekleri Kontrol Paneli açıldığında siler.
-3. **Tam yedek:** Dokümanlar dahil. Barbaros başlatır, ilerleme görünür, durdurulabilir. **Yer: ortak klasörden ayrı başka bir ağ klasörü (Barbaros, 24.12.2026 21:55);** yol panelde seçilir, repoya yazılmaz. Ortak klasörün içi seçilemez. Son 3 tam yedek saklanır. Klasöre ulaşılamıyorsa yedek başlamaz, uyarılır.
+3. **Tam yedek:** Dokümanlar dahil. Barbaros başlatır, ilerleme görünür, durdurulabilir. Excel aktarımındaki ilerleme kartının görünümüyle "Tam yedek alınıyor… 120 / 214 doküman", çubuk ve "Durdur" ("Durduruluyor…"); altında "Durdurursanız bu yedek geçerli sayılmaz." Durdurulan yedeğin yazılmış dosyaları silinir, silinemezse listede görünmez (ARY-30). **Yer: ortak klasörden ayrı başka bir ağ klasörü (Barbaros, 24.12.2026 21:55);** yol panelde seçilir, repoya yazılmaz. Ortak klasörün içi seçilemez. Son 3 tam yedek saklanır. Klasöre ulaşılamıyorsa yedek başlamaz, uyarılır.
    - Büyük tek bir zip yerine dosya dosya ya da küçük parçalar halinde yazılır. Gerekçe: WebDAV'da büyük dosyalar Windows sınırına takılabilir (doğrulanmadı).
 4. **Geri yükleme:** Seçtiğim projeler, Bütün projeler ya da Yalnızca ayarlar. Sıra: yedek doğrulanır, şimdiki durumun yedeği alınır ("Geri yükleme öncesi"), yedekteki bilgi en son kaydın üstüne **yeni kayıt** olarak yazılır. Bugünkü kayıtlar silinmez, geri yükleme de geri alınabilir.
    - Pencerede her proje için kaç değişikliğin geri alınacağı yazar; değişmemişse "Aynı".
@@ -718,6 +718,12 @@ Ad, rol (Formülasyon sorumlusu, Analitik sorumlusu, Analist) ve farklı yazıl�
 ### Parola
 
 Parolanın kendisi saklanmaz, yalnızca özeti saklanır; en az 8 karakterdir. İlk açılışta parola belirlenir ve kurtarma anahtarı bir kez gösterilir ("Yazdır", "Sakladım, devam et"). Anahtarın süresi dolmaz, tekrar kullanılabilir. 5 yanlış denemeden sonra 1 dakika beklenir. Parola sıfırlamak proje verilerine dokunmaz. Parola paneli korur; ortak klasördeki dosyaları şifrelemez.
+
+Ekran halleri (24.12.2026 23:07, ARY-30):
+
+- **İlk açılış:** Giriş kartında "Parola belirleyin", "Parola", "Parola (yeniden)", gri "En az 8 karakter.", "Devam et". Farklıysa "İki parola aynı değil."; kısa ya da farklıyken düğme soluktur. Sonra kurtarma anahtarı kartı gelir; Esc ile kapanmaz, yazdırmadan da devam edilebilir, ayrıca onay sorulmaz.
+- **Yanlış parola:** Kutunun altında "Parola yanlış.", kutu boşalır, odak kalır. 5. yanlışta kutu ve "Aç" kapanır, "Çok fazla yanlış deneme. 60 saniye sonra yeniden deneyin." geri sayar; panel kapatılıp açılsa da süre dolmadan açılmaz. Kırmızı kullanılmaz.
+- **Parolamı unuttum:** Aynı kartta "Kurtarma anahtarı", "Yeni parola", "Yeni parola (yeniden)", "Parolayı yenile", "Vazgeç". Büyük/küçük harf ve tire farkı sayılmaz. Yanlışsa "Kurtarma anahtarı yanlış."; 5 yanlış kuralı geçerlidir. Başarılı olunca panel açılır, anahtar değişmez.
 
 ### Uzaktan çalışma durumu kontrolü (Önerim)
 
