@@ -1,6 +1,6 @@
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { AsagiOkIkonu, TutamacIkonu, YukariOkIkonu } from './ikonlar'
-import { IslemMenusu, KUCUK_DUGME, type SatirIslemi } from './IslemMenusu'
+import { IslemMenusu, KUCUK_DUGME, type EkIslem, type SatirIslemi, type SutunIslemi } from './IslemMenusu'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
 export interface TabloSirasi {
@@ -27,7 +27,21 @@ export interface TabloSutunu<S> {
   siralanir?: boolean
   // Satırın adı olan sütun (ekran okuyucu satırı bu hücreyle tanır).
   satirBasligi?: boolean
+  // Başlığın sağındaki "⋯" menüsü (F3-26): yalnızca kullanıcının eklediği sütunda verilir.
+  menu?: SutunMenusu
 }
+
+// Yeniden adlandır, Sola taşı, Sağa taşı, Sil. Yalnızca bildirilir; "sil" için program önce OnayPenceresi ile sorar.
+export interface SutunMenusu {
+  onSec: (islem: SutunIslemi) => void
+  // Yapılamayanlar soluk görünür: kullanıcının ilk sütununda 'solaTasi', son sütununda 'sagaTasi', tablodaki tek
+  // sütunda 'sil'.
+  kapali?: readonly SutunIslemi[]
+  // Listeli türlerde "Seçenekleri düzenle" ya da "Birimleri düzenle".
+  ekIslem?: EkIslem
+}
+
+const SUTUN_ISLEMLERI: readonly SutunIslemi[] = ['yenidenAdlandir', 'solaTasi', 'sagaTasi', 'sil']
 
 export interface HucreSecimi {
   satirlar: string[]
@@ -310,34 +324,44 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
             {onTasi && <th aria-label="Sıra" style={{ ...baslikStili, width: DAR_HUCRE, padding: 0 }} />}
             {sutunlar.map((s) => {
               const yon = o.siralama?.sutun === s.kimlik ? o.siralama.yon : null
+              const baslik =
+                s.siralanir && o.onSirala ? (
+                  <button
+                    type="button"
+                    onClick={() => o.onSirala?.({ sutun: s.kimlik, yon: yon === 'artan' ? 'azalan' : 'artan' })}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      padding: 0,
+                      border: 'none',
+                      background: 'transparent',
+                      font: 'inherit',
+                      color: yon === null ? 'inherit' : RENKLER.lacivert,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {s.baslik}
+                    {yon !== null && (yon === 'artan' ? <YukariOkIkonu /> : <AsagiOkIkonu />)}
+                  </button>
+                ) : (
+                  s.baslik
+                )
               return (
                 <th
                   key={s.kimlik}
                   scope="col"
+                  aria-label={s.menu && s.baslik} // menü düğmesinin adı başlığa karışmasın
                   aria-sort={yon === null ? undefined : yon === 'artan' ? 'ascending' : 'descending'}
                   style={{ ...baslikStili, width: s.genislik }}
                 >
-                  {s.siralanir && o.onSirala ? (
-                    <button
-                      type="button"
-                      onClick={() => o.onSirala?.({ sutun: s.kimlik, yon: yon === 'artan' ? 'azalan' : 'artan' })}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        padding: 0,
-                        border: 'none',
-                        background: 'transparent',
-                        font: 'inherit',
-                        color: yon === null ? 'inherit' : RENKLER.lacivert,
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {s.baslik}
-                      {yon !== null && (yon === 'artan' ? <YukariOkIkonu /> : <AsagiOkIkonu />)}
-                    </button>
+                  {s.menu ? (
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, margin: '-6px -6px -6px 0' }}>
+                      <span style={{ flex: 1, minWidth: 0 }}>{baslik}</span>
+                      <IslemMenusu kucuk acikVurgusu silAyrac ad={`${s.baslik} sütunu: işlemler`} islemler={SUTUN_ISLEMLERI} {...s.menu} />
+                    </span>
                   ) : (
-                    s.baslik
+                    baslik
                   )}
                 </th>
               )

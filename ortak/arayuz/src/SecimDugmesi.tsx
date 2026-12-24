@@ -11,12 +11,15 @@ export interface SecimDugmesiOzellikleri<K extends string> {
   // null: henüz seçilmedi; düğmede yerTutucu görünür.
   secili: K | null
   yerTutucu?: string
-  // Tablo hücresindeki, hücre genişliğindeki düğme (F3-15); yalnızca seçili değer yazar.
-  hucrede?: boolean
+  // Bulunduğu yerin genişliğindeki düğme; yalnızca seçili değer yazar. true: tablo hücresinde (F3-15). 'pencere':
+  // penceredeki 40 px'lik kutularla aynı boyda (F3-25).
+  hucrede?: boolean | 'pencere'
   onSec: (kimlik: K) => void
 }
 
 const HUCREDE: CSSProperties = { width: '100%', height: 'auto', minHeight: 34, boxSizing: 'border-box', padding: '6px 10px', justifyContent: 'space-between', borderRadius: 8, textAlign: 'left', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+
+const PENCEREDE: CSSProperties = { ...HUCREDE, minHeight: 40, padding: '8px 12px', borderRadius: 9, fontSize: YAZI_BOYUTU.govde }
 
 // Seçili değerini gösteren düğme; basınca liste açılır (Geçmiş › "Sekme: Hepsi"). Odak hep düğmededir. Klavye: Enter,
 // Boşluk ya da ok açar; oklar, Home ve End gezer; Enter ya da Boşluk seçer; Esc kapatır.
@@ -75,7 +78,7 @@ export function SecimDugmesi<K extends string>({ ad, secenekler, secili, yerTutu
           color: RENKLER.lacivert,
           whiteSpace: 'nowrap',
           cursor: 'pointer',
-          ...(hucrede ? HUCREDE : {}),
+          ...(hucrede === 'pencere' ? PENCEREDE : hucrede ? HUCREDE : {}),
           ...(deger === undefined ? { color: RENKLER.yaziIkincil } : {})
         }}
       >

@@ -65,7 +65,10 @@ describe('gömülü yazı tipi (F2-05, F5)', () => {
     const kaynaklar = readdirSync(join(PAKET, 'src'), { recursive: true, encoding: 'utf8' }).filter((d) => /\.(tsx?|css)$/.test(d))
     expect(kaynaklar.length).toBeGreaterThan(0)
     for (const kaynak of kaynaklar) {
-      expect(readFileSync(join(PAKET, 'src', kaynak), 'utf8'), kaynak).not.toMatch(/https?:|url\(\s*['"]?\/\//i)
+      // DosyaAlani'ndeki onaylı uyarı "http:// ya da https://" yazar (F3-27); orada arkasından sunucu adı gelen, yani
+      // gerçek bir adres aranır.
+      const adres = kaynak === 'DosyaAlani.tsx' ? /https?:\/\/[^\s/]|url\(\s*['"]?\/\//i : /https?:|url\(\s*['"]?\/\//i
+      expect(readFileSync(join(PAKET, 'src', kaynak), 'utf8'), kaynak).not.toMatch(adres)
     }
   })
 })

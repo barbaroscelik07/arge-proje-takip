@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
 import { sayiYaz, tarihYaz } from './bicim'
+import { DosyaAlani, type DosyaAlaniOzellikleri } from './DosyaAlani'
 import { CokluSecimGirisi, ListeGirisi, SayiGirisi, TarihGirisi, UzunMetinGirisi } from './girisler'
 import { IslemMenusu, type EkIslem, type Islem } from './IslemMenusu'
 import { CokluMetinGirisi, SayiBirimGirisi, type SayiBirim } from './ParcaliGirisler'
@@ -19,6 +20,8 @@ export type AlanTuru =
   // Tek alanda birkaç metin (F2-11l), ör. hedef PSD: parcalar ['D10', 'D50', 'D90'].
   | { tur: 'cokluMetin'; deger: readonly string[]; parcalar: readonly string[]; onDegis?: (deger: readonly string[]) => void }
   | { tur: 'onayKutusu'; deger: boolean; onDegis?: (deger: boolean) => void }
+  // Dosya / bağlantı (F3-27). Yerinde yazılmaz: onSec pencereyi açar; verilmezse alan salt okunurdur.
+  | ({ tur: 'dosya'; onDegis?: undefined } & Omit<DosyaAlaniOzellikleri, 'ad'>)
 
 export type AlanOzellikleri = AlanTuru & {
   ad: string
@@ -72,6 +75,8 @@ function degerMetni(o: AlanTuru): string {
       return o.deger.some((m) => m !== '') ? o.parcalar.map((_, i) => o.deger[i] || '—').join(' · ') : ''
     case 'onayKutusu':
       return o.deger ? 'Evet' : 'Hayır'
+    case 'dosya':
+      return '' // DosyaAlani gösterir
     default:
       return o.deger
   }
@@ -137,6 +142,8 @@ export function Alan(o: AlanOzellikleri) {
         return <CokluMetinGirisi {...ver(o.onDegis)} deger={o.deger} parcalar={o.parcalar} />
       case 'onayKutusu':
         return null // onay kutusu düzenleme açılmadan doğrudan işaretlenir
+      case 'dosya':
+        return null // pencerede seçilir
     }
   }
 
@@ -179,7 +186,9 @@ export function Alan(o: AlanOzellikleri) {
           </span>
         )}
       </span>
-      {o.tur === 'onayKutusu' && o.onDegis ? (
+      {o.tur === 'dosya' ? (
+        <DosyaAlani ad={o.ad} deger={o.deger} onAc={o.onAc} onSec={o.onSec} onKaldir={o.onKaldir} />
+      ) : o.tur === 'onayKutusu' && o.onDegis ? (
         <input
           type="checkbox"
           aria-labelledby={adKimligi}
