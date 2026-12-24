@@ -58,7 +58,7 @@ export const gunYazisi = (iso: string): string => iso.slice(0, 10).split('-').re
 // Boş değer sona gider.
 const sirala = <T extends string | number>(a: T | null, b: T | null): number => (a === b ? 0 : a === null ? 1 : b === null ? -1 : a < b ? -1 : 1)
 
-const KAPANMIS = ['Tamamlandı', 'İptal edildi'] // bu durumlardaki projede gecikme sayılmaz
+export const KAPANMIS: readonly string[] = ['Tamamlandı', 'İptal edildi'] // bu durumlardaki projede gecikme sayılmaz
 const GOREV_SIRASI = ['Devam ediyor', 'Beklemede', 'Başlamadı']
 const BEKLEYEN_SIPARIS = ['Sipariş edilecek', 'Sipariş edildi'] // TASARIM.md: programdaki "Bekleyen" sayısıyla aynı
 
