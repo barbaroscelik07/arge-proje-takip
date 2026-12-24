@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { join } from 'node:path'
-import { xlsxOku, okuTimeline, okuDurum, onizlemeHazirla, aktarimProjesiKur, type Sayfa } from '../../../ortak/raporlar/src/index.js'
+import { xlsxOku, okuTimeline, okuDurum, onizlemeHazirla, aktarimProjesiKur, bosAktarimProjesi, type Sayfa } from '../../../ortak/raporlar/src/index.js'
 import { VARSAYILAN_SABLON_V1 } from '../../../ortak/veri/src/index.js'
 import { timelineYaz, durumYaz, geciciKlasor } from './yardimci/uydur.js'
 import { doluHucreler, isaretle, isaretVarMi, type DoluHucre } from './yardimci/isaret.js'
@@ -38,13 +38,17 @@ async function dosyalar(fazlalik: boolean) {
   }
 }
 
-const kur = (timeline: Sayfa[], durum: Sayfa[]) =>
-  onizlemeHazirla(aktarimProjesiKur({ ad: 'Onaylanan ad', timeline: okuTimeline(timeline), durum: okuDurum(durum)[0]!, sablonGorevleri: VARSAYILAN_SABLON_V1.gorevler, kisiListesi: { kisiler: [] } })).proje
+const dosyadaki = (timeline: Sayfa[], durum: Sayfa[]) =>
+  aktarimProjesiKur({ ad: 'Onaylanan ad', timeline: okuTimeline(timeline), durum: okuDurum(durum)[0]!, sablonGorevleri: VARSAYILAN_SABLON_V1.gorevler, kisiListesi: { kisiler: [] } })
+const kur = (timeline: Sayfa[], durum: Sayfa[]) => onizlemeHazirla(dosyadaki(timeline, durum)).proje
 
 describe('F3-12 hiçbir bilgi sessizce kaybolmaz', () => {
-  for (const fazlalik of [false, true]) {
-    it(`uydurma dosyalardaki her dolu hücre modelde ya da notlarda bulunur (${fazlalik ? 'yeri olmayan bilgilerle' : 'olağan dosya'})`, async () => {
+  // Üç yol: yeni proje; aynı bilgilerle dolu var olan projeye ekleme (değişen her değer programdakiyle çelişir ve
+  // programdaki seçili kalır); boş var olan projeye ekleme.
+  for (const [yol, fazlalik] of [['yeni', false], ['yeni', true], ['dolu', true], ['bos', true]] as const) {
+    it(`uydurma dosyalardaki her dolu hücre modelde ya da notlarda bulunur (${yol} proje, ${fazlalik ? 'yeri olmayan bilgilerle' : 'olağan dosya'})`, async () => {
       const d = await dosyalar(fazlalik)
+      const mevcut = yol === 'yeni' ? null : yol === 'bos' ? bosAktarimProjesi('program') : { ...kur(d.timeline, d.durum), notlar: [] }
       const kayip: string[] = []
       let sayi = 0
       for (const tur of ['timeline', 'durum'] as const) {
@@ -52,7 +56,7 @@ describe('F3-12 hiçbir bilgi sessizce kaybolmaz', () => {
           if (!bilgiMi(h, d[tur], tur)) continue
           sayi++
           const { sayfalar, izler } = isaretle(d[tur], h)
-          const p = tur === 'timeline' ? kur(sayfalar, d.durum) : kur(d.timeline, sayfalar)
+          const p = onizlemeHazirla(tur === 'timeline' ? dosyadaki(sayfalar, d.durum) : dosyadaki(d.timeline, sayfalar), {}, mevcut).proje
           if (!isaretVarMi(p, izler)) kayip.push(`${tur} ${d[tur][h.sayfa]!.ad} ${h.satir}:${h.sutun} ${String(h.deger)}`)
         }
       }
@@ -72,7 +76,7 @@ describe('F3-12 hiçbir bilgi sessizce kaybolmaz', () => {
 
     const o = await dosyalar(false)
     expect(kur(o.timeline, o.durum).notlar.map((n) => n.baslik).sort()).toEqual([
-      'DMF · Üretici A · 7. sütun', 'DMF · Üretici belirtilmemiş · Durum / Açıklama', 'Durum dosyasının başlığı', 'Etken Sipariş Durumu', 'Patent Bilgileri', 'WS standart B · Açıklama (seçilmeyen)', 'Üretici A · Lot LOT-UYDURMA-1 · SKT (seçilmeyen)', 'Ürün Adı'
+      'DMF · Üretici A · 7. sütun', 'DMF · Üretici belirtilmemiş · Durum / Açıklama', 'Durum dosyasının başlığı', 'Etken Sipariş Durumu', 'Patent Bilgileri', 'Tedarik · WS standart B · Açıklama', 'Etkin madde · Üretici A · Lot LOT-UYDURMA-1 · SKT', 'Ürün Adı'
     ].sort())
   })
 })

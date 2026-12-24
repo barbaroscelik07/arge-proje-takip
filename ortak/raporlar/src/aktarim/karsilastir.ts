@@ -1,5 +1,5 @@
 import { KISI_ROLLERI } from '../../../veri/src/index.js'
-import type { AktarimDegisikligi, AktarimProjesi, AktarimSorumlu } from './model.js'
+import type { AktarimDegisikligi, AktarimGorev, AktarimProjesi, AktarimSorumlu } from './model.js'
 import { LISTEDEKI_INCELEME } from './genel.js'
 import { adAnahtari, siparisDurumu } from './malzeme.js'
 import { degerYazisi } from './yardimci.js'
@@ -13,6 +13,7 @@ type Alanlar = ReadonlyArray<readonly [alan: string, ad: string]>
 type Satir = Record<string, unknown>
 
 const SIPARIS_ALANLARI: Alanlar = [['kategori', 'Kategori'], ['miktar', 'Miktar'], ['siparisTarihi', 'Sipariş tarihi'], ['gelisTarihi', 'Geliş tarihi'], ['skt', 'SKT'], ['aciklama', 'Açıklama']]
+const gorevBasligi = (g: AktarimGorev) => (g.no === null ? g.ad : `Görev ${g.no} · ${g.ad}`)
 const bos = (v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)
 const esit = (a: unknown, b: unknown) => (typeof a === 'string' && typeof b === 'string' ? a.trim() === b.trim() : JSON.stringify(a) === JSON.stringify(b))
 const ad = (v: unknown) => (typeof v === 'string' ? adAnahtari(v) : '')
@@ -21,16 +22,23 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
   const sonuc = structuredClone(mevcut)
   Object.assign(sonuc, { kaynakSayfa: yeni.kaynakSayfa, uyarilar: structuredClone(yeni.uyarilar), sorular: [] })
 
-  const sor = (kod: string, baslik: string, m: unknown, y: unknown, alan: string, degisiklik: AktarimDegisikligi[]) =>
+  // ek: değerle birlikte değişen bilgi (ör. görev durumuyla gerçekleşen bitiş); seçenekte ve notta görünür.
+  const sor = (kod: string, baslik: string, m: unknown, y: unknown, alan: string, degisiklikler: AktarimDegisikligi[], ek: { m?: string; y?: string } = {}) => {
+    const secenek = (kimlik: string, etiket: string, deger: unknown, ekBilgi: string | undefined) => ({
+      kimlik,
+      ad: degerYazisi(deger, alan),
+      aciklama: [etiket, ekBilgi].filter((x) => x).join(' · '),
+      not: { baslik, metin: `${etiket}: ${[degerYazisi(deger, alan), ekBilgi].filter((x) => x).join(' · ')}` }
+    })
     sonuc.sorular.push({
       kod: `programda-farkli:${kod}`,
-      metin: `${baslik}: programdaki değer dosyadakinden farklı.`,
-      secenekler: [`Programdaki: ${degerYazisi(m, alan)}`, `Dosyadaki: ${degerYazisi(y, alan)}`],
-      onerilen: `Programdaki: ${degerYazisi(m, alan)}`,
+      baslik,
+      aciklama: 'Programdaki bilgi dosyadakinden farklı.',
+      onerilen: 'program',
       kaynak: yeni.kaynakSayfa,
-      degisiklikler: [[], degisiklik],
-      notBasligi: baslik
+      secenekler: [secenek('program', 'Programdaki', m, ek.m), { ...secenek('dosya', 'Dosyadaki', y, ek.y), degisiklikler }]
     })
+  }
 
   const alanlariKarsilastir = (hedef: Satir, kaynak: Satir, alanlar: Alanlar, yol: Yol, baslik: string, kod: string) => {
     for (const [alan, alanAdi] of alanlar) {
@@ -41,39 +49,55 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
     }
   }
 
-  // Satırlar anahtarlarına göre eşlenir; aynı anahtar birden çoksa sırayla. Programda olmayan satır sona eklenir.
-  const satirlariKarsilastir = <T extends object>(hedef: T[], kaynak: T[], anahtar: (s: T) => string, alanlar: Alanlar, yol: Yol, baslik: (s: T) => string, ek?: (h: T, k: T, yol: Yol, kod: string) => void) => {
-    const kullanilan = new Set<number>()
-    const mevcutSayisi = hedef.length
+  // Satırlar anahtarlarına göre eşlenir; birden çok anahtar verilirse önce bütün satırlar ilkine, kalanlar sonrakine göre
+  // (null anahtar eşlenmez). Aynı anahtar birden çoksa sırayla. Programda olmayan satır sona eklenir.
+  const satirlariKarsilastir = <T extends object>(hedef: T[], kaynak: T[], anahtarlar: Array<(s: T) => string | null>, alanlar: Alanlar, yol: Yol, baslik: (s: T) => string, ek?: (h: T, k: T, yol: Yol, kod: string) => void) => {
+    const eslesen = new Map<T, number>()
+    const bosta = new Set(hedef.keys())
+    for (const anahtar of anahtarlar) {
+      for (const k of kaynak) {
+        if (eslesen.has(k) || anahtar(k) === null) continue
+        const i = [...bosta].find((n) => anahtar(hedef[n]!) === anahtar(k))
+        if (i !== undefined) { eslesen.set(k, i); bosta.delete(i) }
+      }
+    }
     for (const k of kaynak) {
-      const i = hedef.findIndex((h, n) => n < mevcutSayisi && !kullanilan.has(n) && anahtar(h) === anahtar(k))
-      if (i < 0) { hedef.push(structuredClone(k)); continue }
-      kullanilan.add(i)
-      const kod = `${yol.join('.')}:${anahtar(k)}#${i}`
-      alanlariKarsilastir(hedef[i] as Satir, k as Satir, alanlar, [...yol, i], baslik(k), kod)
+      const i = eslesen.get(k)
+      if (i === undefined) { hedef.push(structuredClone(k)); continue }
+      const kod = `${yol.join('.')}:${anahtarlar[0]!(k)}#${i}`
       ek?.(hedef[i]!, k, [...yol, i], kod)
+      alanlariKarsilastir(hedef[i] as Satir, k as Satir, alanlar, [...yol, i], baslik(k), kod)
     }
   }
 
+  // Ürün adında yalnızca yazılış (harf, boşluk) farkı sorulmaz; program adları da böyle eşleştirir.
+  if (ad(sonuc.genel.urunAdi) !== ad(yeni.genel.urunAdi)) alanlariKarsilastir(sonuc.genel as unknown as Satir, yeni.genel as unknown as Satir, [['urunAdi', 'Ürün adı']], ['genel'], 'Genel proje bilgileri', 'genel')
   alanlariKarsilastir(sonuc.genel as unknown as Satir, yeni.genel as unknown as Satir, [['projeKodu', 'Proje kodu'], ['doz', 'Doz'], ['farmasotikForm', 'Farmasötik form'], ['baslangicTarihi', 'Proje başlangıç tarihi'], ['hedefBitisTarihi', 'Hedef bitiş tarihi']], ['genel'], 'Genel proje bilgileri', 'genel')
-  if (bos(sonuc.genel.urunAdi)) sonuc.genel.urunAdi = yeni.genel.urunAdi
   sorumlulariKarsilastir(sonuc.genel.projeSorumlulari, yeni.genel.projeSorumlulari, ['genel', 'projeSorumlulari'], 'Proje sorumluları', 'genel')
   alanlariKarsilastir(sonuc.etkinMadde as unknown as Satir, yeni.etkinMadde as unknown as Satir, [['api', 'API adı'], ['formu', 'API formu'], ['bcs', 'BCS sınıfı'], ['hedefPsd', 'Hedef PSD']], ['etkinMadde'], 'Etkin madde', 'etkinMadde')
   alanlariKarsilastir(sonuc.formulasyon as unknown as Satir, yeni.formulasyon as unknown as Satir, [['uretimYontemi', 'Üretim yöntemi'], ['uretimFormati', 'Üretim formatı'], ['projeDurumu', 'Durum açıklaması (Formülasyon)']], ['formulasyon'], 'Formülasyon', 'formulasyon')
 
-  satirlariKarsilastir(sonuc.patentler, yeni.patentler, (s) => `${s.tur}|${ad(s.ad)}`, [['talepTarihi', 'Talep tarihi'], ['cevapTarihi', 'Cevaplanma tarihi'], ['incelemeDurumu', 'İnceleme durumu']], ['patentler'], (s) => `Patent · ${s.ad ?? s.tur}`)
-  satirlariKarsilastir(sonuc.kaynaklar, yeni.kaynaklar, (s) => `${ad(s.apiUreticisi)}|${ad(s.ilgiliUrun)}|${ad(s.kaynak)}`, [['mensei', 'Menşei'], ['durum', 'Durum / açıklama']], ['kaynaklar'], (s) => `Kaynak · ${s.apiUreticisi ?? s.ilgiliUrun ?? s.kaynak ?? ''}`)
-  satirlariKarsilastir(sonuc.referansUrunler, yeni.referansUrunler, (s) => ad(s.ad), SIPARIS_ALANLARI.slice(1), ['referansUrunler'], (s) => `Referans ürün · ${s.ad}`)
-  satirlariKarsilastir(sonuc.siparisler, yeni.siparisler, (s) => ad(s.ad), SIPARIS_ALANLARI, ['siparisler'], (s) => `Tedarik · ${s.ad}`)
-  satirlariKarsilastir(sonuc.menseiKartlari, yeni.menseiKartlari, (s) => ad(s.uretici), [['dmf', 'DMF'], ['cep', 'CEP'], ['gelisTarihi', 'Geliş tarihi']], ['menseiKartlari'], (s) => `DMF / CEP · ${s.uretici ?? ''}`, (h, k, yol) =>
-    satirlariKarsilastir(h.lotlar, k.lotlar, (l) => ad(l.lot), [['miktar', 'Miktar'], ['gelisTarihi', 'Geliş tarihi'], ['skt', 'SKT'], ['d10', 'D10'], ['d50', 'D50'], ['d90', 'D90'], ['kaliteDegerlendirmesi', 'Kalite değerlendirmesi']], [...yol, 'lotlar'], (l) => `${k.uretici ?? ''} · Lot ${l.lot ?? '—'}`)
+  satirlariKarsilastir(sonuc.patentler, yeni.patentler, [(s) => `${s.tur}|${ad(s.ad)}`], [['talepTarihi', 'Talep tarihi'], ['cevapTarihi', 'Cevaplanma tarihi'], ['incelemeDurumu', 'İnceleme durumu']], ['patentler'], (s) => `Patent · ${s.ad ?? s.tur}`)
+  satirlariKarsilastir(sonuc.kaynaklar, yeni.kaynaklar, [(s) => `${ad(s.apiUreticisi)}|${ad(s.ilgiliUrun)}|${ad(s.kaynak)}`], [['mensei', 'Menşei'], ['durum', 'Durum / açıklama']], ['kaynaklar'], (s) => `Kaynak · ${s.apiUreticisi ?? s.ilgiliUrun ?? s.kaynak ?? ''}`)
+  satirlariKarsilastir(sonuc.referansUrunler, yeni.referansUrunler, [(s) => ad(s.ad)], SIPARIS_ALANLARI.slice(1), ['referansUrunler'], (s) => `Referans ürün · ${s.ad}`)
+  satirlariKarsilastir(sonuc.siparisler, yeni.siparisler, [(s) => ad(s.ad)], SIPARIS_ALANLARI, ['siparisler'], (s) => `Tedarik · ${s.ad}`)
+  satirlariKarsilastir(sonuc.menseiKartlari, yeni.menseiKartlari, [(s) => ad(s.uretici)], [['dmf', 'DMF'], ['cep', 'CEP'], ['gelisTarihi', 'Geliş tarihi']], ['menseiKartlari'], (s) => `DMF / CEP · ${s.uretici ?? ''}`, (h, k, yol) =>
+    satirlariKarsilastir(h.lotlar, k.lotlar, [(l) => ad(l.lot)], [['miktar', 'Miktar'], ['gelisTarihi', 'Geliş tarihi'], ['skt', 'SKT'], ['d10', 'D10'], ['d50', 'D50'], ['d90', 'D90'], ['kaliteDegerlendirmesi', 'Kalite değerlendirmesi']], [...yol, 'lotlar'], (l) => `${k.uretici ?? ''} · Lot ${l.lot ?? '—'}`)
   )
-  satirlariKarsilastir(sonuc.gorevler, yeni.gorevler, (g) => ad(g.ad), [['planlananBaslangic', 'Planlanan başlangıç'], ['planlananSure', 'Planlanan süre'], ['planlananBitis', 'Planlanan bitiş'], ['gerceklesenBaslangic', 'Gerçekleşen başlangıç'], ['aciklama', 'Açıklama']], ['gorevler'], (g) => `Görev · ${g.ad}`, (h, k, yol, kod) => {
-    sorumlulariKarsilastir(h.sorumlular, k.sorumlular, [...yol, 'sorumlular'], `Görev · ${k.ad}`, kod)
+  // Görevler önce ada, sonra numaraya göre: kullanıcı görevin adını o projede değiştirmiş olabilir, numarası değişmez.
+  satirlariKarsilastir(sonuc.gorevler, yeni.gorevler, [(g) => ad(g.ad), (g) => (g.no === null ? null : String(g.no))], [['planlananBaslangic', 'Planlanan başlangıç'], ['planlananSure', 'Planlanan süre'], ['planlananBitis', 'Planlanan bitiş'], ['gerceklesenBaslangic', 'Gerçekleşen başlangıç'], ['aciklama', 'Açıklama']], ['gorevler'], gorevBasligi, (h, k, yol, kod) => {
+    if (ad(h.ad) !== ad(k.ad)) sonuc.notlar.push({ baslik: `${gorevBasligi(h)} · Dosyadaki adı`, metin: k.ad, kaynak: yeni.kaynakSayfa })
+    sorumlulariKarsilastir(h.sorumlular, k.sorumlular, [...yol, 'sorumlular'], gorevBasligi(k), kod)
+    // Hiç değiştirilmemiş görev boş sayılır, dosyadaki bilgi sorusuz yazılır (KARARLAR 24.12.2026 18:21).
+    if (h.durum === 'Başlamadı' && bos(h.gerceklesenBaslangic) && bos(h.gerceklesenBitis) && bos(h.aciklama)) {
+      Object.assign(h, { durum: k.durum, gerceklesenBitis: k.gerceklesenBitis })
+      return
+    }
     // Durum ve gerçekleşen bitiş birlikte değişir. Dosyadaki "Başlamadı" bilgi değildir, karşılaştırılmaz.
     if (k.durum !== 'Başlamadı' && k.durum !== h.durum) {
-      sor(`${kod}:durum`, `Görev · ${k.ad} · Durum`, h.durum, k.durum, 'durum', [{ yol: [...yol, 'durum'], deger: k.durum }, { yol: [...yol, 'gerceklesenBitis'], deger: k.gerceklesenBitis }])
-    } else if (k.durum === 'Tamamlandı') alanlariKarsilastir(h as unknown as Satir, k as unknown as Satir, [['gerceklesenBitis', 'Gerçekleşen bitiş']], yol, `Görev · ${k.ad}`, kod)
+      const bitis = (g: AktarimGorev) => (bos(g.gerceklesenBitis) ? undefined : `Gerçekleşen bitiş ${degerYazisi(g.gerceklesenBitis, 'gerceklesenBitis')}`)
+      sor(`${kod}:durum`, `${gorevBasligi(k)} · Durum`, h.durum, k.durum, 'durum', [{ yol: [...yol, 'durum'], deger: k.durum }, { yol: [...yol, 'gerceklesenBitis'], deger: k.gerceklesenBitis }], { m: bitis(h), y: bitis(k) })
+    } else if (k.durum === 'Tamamlandı') alanlariKarsilastir(h as unknown as Satir, k as unknown as Satir, [['gerceklesenBitis', 'Gerçekleşen bitiş']], yol, gorevBasligi(k), kod)
   })
 
   // Sorumlular role göre karşılaştırılır (programda her rolün kendi alanı vardır).

@@ -13,9 +13,10 @@ describe('F3-13 var olan projeyle karşılaştırma', () => {
     const mevcut = proje((p) => { p.genel = { ...p.genel, urunAdi: 'Ad', doz: '20 mg', farmasotikForm: 'tablet' } })
     const o = onizlemeHazirla(yeni, {}, mevcut)
     expect(o.proje.genel).toMatchObject({ urunAdi: 'Ad', projeKodu: 'P-1', doz: '20 mg', farmasotikForm: 'tablet' })
-    expect(o.sorular.map((s) => [s.kod, s.cevap.secenek])).toEqual([['programda-farkli:genel:doz', 'Programdaki: 20 mg']])
+    expect(o.sorular.map((s) => [s.kod, s.cevap.secenek])).toEqual([['programda-farkli:genel:doz', 'program']])
+    expect(o.sorular[0]!.secenekler.map((x) => [x.ad, x.aciklama])).toEqual([['20 mg', 'Programdaki'], ['10 mg', 'Dosyadaki']])
     expect(o.proje.notlar.map((n) => n.metin)).toEqual(['Dosyadaki: 10 mg'])
-    const secilen = onizlemeHazirla(yeni, { 'programda-farkli:genel:doz': { secenek: 'Dosyadaki: 10 mg' } }, mevcut).proje
+    const secilen = onizlemeHazirla(yeni, { 'programda-farkli:genel:doz': { secenek: 'dosya' } }, mevcut).proje
     expect(secilen.genel.doz).toBe('10 mg')
     expect(secilen.notlar.map((n) => n.metin)).toEqual(['Programdaki: 20 mg'])
     expect(mevcut.genel.doz).toBe('20 mg')
@@ -42,7 +43,7 @@ describe('F3-13 var olan projeyle karşılaştırma', () => {
     // genel 5 + sorumlu 1, etkin madde 4, formülasyon 3, patent 3, kaynak 2, referans 5, tedarik 6, kart 3, lot 7, görev 7
     expect(o.sorular).toHaveLength(46)
     // Her soruda dosyadaki değer seçilirse program dosyadaki bilgileri alır; satırların kimliği korunur.
-    const hepsi = onizlemeHazirla(yeni, Object.fromEntries(o.sorular.map((s) => [s.kod, { secenek: s.secenekler[1]! }])), mevcut).proje
+    const hepsi = onizlemeHazirla(yeni, Object.fromEntries(o.sorular.map((s) => [s.kod, { secenek: 'dosya' }])), mevcut).proje
     expect(JSON.stringify({ ...hepsi, notlar: [], kaynakSayfa: '' })).not.toMatch(/program|2026-01/)
     expect(hepsi.siparisler[0]!.kimlik).toBe('s1')
     expect(hepsi.patentler[0]!.incelemeListede).toBe(true)
@@ -69,7 +70,7 @@ describe('F3-13 var olan projeyle karşılaştırma', () => {
     expect(o.sorular).toHaveLength(1)
     expect(o.proje.gorevler[0]).toMatchObject({ durum: 'Devam ediyor', gerceklesenBitis: null })
     const s = o.sorular[0]!
-    expect(onizlemeHazirla(yeni, { [s.kod]: { secenek: s.secenekler[1]! } }, mevcut).proje.gorevler[0]).toMatchObject({ durum: 'Tamamlandı', gerceklesenBitis: '2026-03-03' })
+    expect(onizlemeHazirla(yeni, { [s.kod]: { secenek: 'dosya' } }, mevcut).proje.gorevler[0]).toMatchObject({ durum: 'Tamamlandı', gerceklesenBitis: '2026-03-03' })
   })
 
   it('sorumlular role göre karşılaştırılır: boş rol dolar, dolu rol sorulur', () => {
@@ -77,6 +78,50 @@ describe('F3-13 var olan projeyle karşılaştırma', () => {
     const yeni = proje((p) => { p.genel.projeSorumlulari = [{ ad: 'Kişi B', rol: 'Analist' }, { ad: 'Kişi C', rol: 'Formülasyon sorumlusu' }] })
     const o = onizlemeHazirla(yeni, {}, mevcut)
     expect(o.proje.genel.projeSorumlulari).toEqual([{ ad: 'Kişi A', rol: 'Analist' }, { ad: 'Kişi C', rol: 'Formülasyon sorumlusu' }])
-    expect(o.sorular[0]!.secenekler).toEqual(['Programdaki: Kişi A', 'Dosyadaki: Kişi B'])
+    expect(o.sorular[0]!.secenekler.map((x) => x.ad)).toEqual(['Kişi A', 'Kişi B'])
+  })
+
+  it('görev durumu sorusunda gerçekleşen bitiş görünür ve seçilmeyen tarafın tarihi notlara yazılır (iki yönde)', () => {
+    const bitmis = gorev({ durum: 'Tamamlandı', gerceklesenBitis: '2026-03-03' }), suren = gorev({ durum: 'Devam ediyor' })
+    const ekle = (m: AktarimGorev, y: AktarimGorev, secenek: string) => {
+      const mevcut = proje((p) => { p.gorevler = [m] }), yeni = proje((p) => { p.gorevler = [y] })
+      const kod = onizlemeHazirla(yeni, {}, mevcut).sorular[0]!.kod
+      return onizlemeHazirla(yeni, { [kod]: { secenek } }, mevcut)
+    }
+    const a = ekle(suren, bitmis, 'program')
+    expect(a.sorular[0]!.secenekler[1]).toMatchObject({ ad: 'Tamamlandı', aciklama: 'Dosyadaki · Gerçekleşen bitiş 03.03.2026' })
+    expect(a.proje.notlar.map((n) => n.metin)).toEqual(['Dosyadaki: Tamamlandı · Gerçekleşen bitiş 03.03.2026'])
+    const b = ekle(bitmis, suren, 'dosya')
+    expect(b.proje.gorevler[0]).toMatchObject({ durum: 'Devam ediyor', gerceklesenBitis: null })
+    expect(b.proje.notlar.map((n) => n.metin)).toEqual(['Programdaki: Tamamlandı · Gerçekleşen bitiş 03.03.2026'])
+  })
+
+  it('kullanıcının adını değiştirdiği görev numarasından bulunur, ikinci kez eklenmez; ad eşleşmesi önceliklidir', () => {
+    const mevcut = proje((p) => { p.gorevler = [gorev({ no: 5, ad: 'Yeniden adlandırılmış', grup: 2 }), gorev({ no: 6, ad: 'G6' })] })
+    const yeni = proje((p) => { p.gorevler = [gorev({ no: 5, ad: 'G5', durum: 'Tamamlandı', gerceklesenBitis: '2026-03-03' }), gorev({ no: 6, ad: 'G6' }), gorev({ no: null, ad: 'Ek iş' })] })
+    const o = onizlemeHazirla(yeni, {}, mevcut)
+    expect(o.proje.gorevler.map((g) => [g.no, g.ad, g.durum])).toEqual([[5, 'Yeniden adlandırılmış', 'Tamamlandı'], [6, 'G6', 'Başlamadı'], [null, 'Ek iş', 'Başlamadı']])
+    expect(o.proje.notlar.map((n) => [n.baslik, n.metin])).toEqual([['Görev 5 · Yeniden adlandırılmış · Dosyadaki adı', 'G5']])
+  })
+
+  it('hiç değiştirilmemiş görev sorusuz dolar; açıklaması ya da tarihi dolu görevde durum sorulur (MIM-105)', () => {
+    const y = proje((p) => { p.gorevler = [gorev({ durum: 'Tamamlandı', gerceklesenBaslangic: '2026-02-02', gerceklesenBitis: '2026-03-03', aciklama: 'Not' })] })
+    const ekle = (x: Partial<AktarimGorev>) => onizlemeHazirla(y, {}, proje((p) => { p.gorevler = [gorev(x)] }))
+    expect(ekle({}).sorular).toEqual([])
+    expect(ekle({}).proje.gorevler[0]).toMatchObject({ durum: 'Tamamlandı', gerceklesenBaslangic: '2026-02-02', gerceklesenBitis: '2026-03-03', aciklama: 'Not' })
+    for (const x of [{ aciklama: 'Kullanıcının notu' }, { gerceklesenBaslangic: '2026-01-01' }]) {
+      const o = ekle(x)
+      expect(o.sorular.map((s) => s.kod.split(':').at(-1))).toContain('durum')
+      expect(o.proje.gorevler[0]).toMatchObject({ durum: 'Başlamadı', gerceklesenBitis: null, ...x })
+    }
+  })
+
+  it('ürün adı programda farklıysa sorulur, programdaki seçilidir; yalnızca yazılış farkı sorulmaz', () => {
+    const ekle = (m: string, y: string) => onizlemeHazirla(proje((p) => { p.genel.urunAdi = y }), {}, proje((p) => { p.genel.urunAdi = m }))
+    const o = ekle('Uydurma Alfa', 'Uydurma Alfa 10 mg')
+    expect(o.sorular.map((s) => [s.baslik, s.onerilen])).toEqual([['Genel proje bilgileri · Ürün adı', 'program']])
+    expect(o.proje.genel.urunAdi).toBe('Uydurma Alfa')
+    expect(o.proje.notlar.map((n) => n.metin)).toEqual(['Dosyadaki: Uydurma Alfa 10 mg'])
+    expect(ekle('Uydurma Alfa', 'UYDURMA  ALFA').sorular).toEqual([])
   })
 })

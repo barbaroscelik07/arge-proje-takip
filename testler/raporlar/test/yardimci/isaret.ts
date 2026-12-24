@@ -20,7 +20,7 @@ export function doluHucreler(sayfalar: Sayfa[]): DoluHucre[] {
 
 export function isaretle(sayfalar: Sayfa[], h: DoluHucre): { sayfalar: Sayfa[]; izler: string[] } {
   const [isaret, izler]: [HamDeger, string[]] =
-    h.deger instanceof Date ? [new Date(2031, 10, 17), ['2031-11', '17.11.2031', '"11.2031']]
+    h.deger instanceof Date ? [new Date(2031, 10, 17), ['2031-11', '17.11.2031', '11.2031']]
     : typeof h.deger === 'number' ? [73.45, ['73.45', '73,45']]
     : ['Zxq işareti', ['Zxq işareti']]
   const yeni = sayfalar.map((s, i) => {
