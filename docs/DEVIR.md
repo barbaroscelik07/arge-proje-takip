@@ -309,6 +309,12 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+PR #113 (F4-P3, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 640ef4a; Denetleme, 24.12.2026 21:36). F4-07, F4-08, F4-09 `[x]`. Yeni paket verilmedi: sıradaki RAP paketi F4-P2, F3-P8c birleşmeden verilmez; F3-P8c'yi birleştiren Denetleme ajanı F4-P2'yi RAP'a verir. F4-P5 (KP), Faz 3'ün bütün KP paketleri ile F4-P2 ve F4-P4'ü bekliyor.
+
+Devir notu (PR #113; F4-P5, KP): `durumRaporu(...)` çıktısındaki `html` geçici bir dosyaya yazılır, `javascript: false` olan gizli bir pencerede `loadFile` ile açılır (belge veri adresi için büyük), `printToPDF(yazdirma)` çağrılır ve geçici dosya silinir. `yazdirma` alt bilgiyi de içerir; başka ayar eklenmez. `kaynaklar`: `ortak/arayuz/logo/arge_logo.svg` metni ve `ortak/arayuz/yazi_tipi/` içindeki 400, 600 ve 700 ağırlıklı `latin` ve `latin-ext` woff2 dosyaları; eksik dosyada hata verir. `projeler`: her proje için bölüm adı → bölüm verisi; arşiv ve çöp kuralı çağıranındır. F4-13'ün testinde sayfa sayısına Electron'da mutlaka bakılır: sayfa bölünmesi Chrome'da değil yalnızca Electron'da görülmüştü.
+
+Doğrulanmayanlar (PR #113): Windows'taki Electron ile basılan PDF (F4-13). "✔" işareti IBM Plex Sans'ta yok, bilgisayarın yazı tipinden gelir.
+
 PR #112 (F4-P4, ARY, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 21:34). F4-10: Durum Raporu tek proje için alınırken de "İçerik" sorusu çıkıyor; TASARIM.md'ye göre çıkmamalı. Düzeltme DEN-162 ile Arayüz ajanına yazıldı. PR açık; F4-P5 bu paket birleşmeden verilmez.
 
 F2-67 `[x]`: `v0.1.3` Release'i zip ile oluştu (Denetleme, 24.12.2026 21:20); Barbaros'a deneme için bildirildi. Faz 2'de yalnızca F2-47 (Mimar) kaldı (DEN-161). Sıradaki KP paketi F3-P5 (Kritik, Ret 0; F3-17, F3-18) DEN-160 ile verildi. Dal: `adim/f3-17-aktarilan-proje`. Paketi Kullanıcı programı ajanının yeni sohbeti yürütür; başlatma metnini Mimar verir (KARARLAR.md 24.12.2026 18:26).
@@ -363,6 +369,7 @@ Sıradaki paket F2-P21 (F2-64, F2-64a, F2-65, F2-66; Basit; KP) DEN-152 ile veri
 
 ## Açık noktalar
 
+- (Denetleme, 24.12.2026 21:36; DEN-163) Durum Raporu'nda elle yazılmış sipariş durumu bekleyen sayılsın mı? Çizimdeki örnek listede "Tedarikçide stok yok" durumlu bir sipariş var; TASARIM.md ise "Bekleyen"i yalnızca "Sipariş edilecek" ve "Sipariş edildi" diye tanımlıyor. Kod metne uyuyor. Mimar'a yazıldı; hiçbir paketi bekletmiyor.
 
 
 - (Denetleme, 24.12.2026; PR #107) `testler/arayuz/test/tema.test.ts` içindeki "paketin kaynağında internet adresi yok" denetimine yalnızca `DosyaAlani.tsx` için bir istisna eklendi; onaylı "http:// ya da https://" uyarısını geçiyor, sunucu adı gelen adresleri hâlâ yakalıyor. Mimar'ın bilmesi için; ek bir işlem gerekmiyor.
