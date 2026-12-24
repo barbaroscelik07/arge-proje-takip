@@ -1,4 +1,4 @@
-import { kisiListesiniOku, milestoneTanimiOku, type MilestoneTanimi, PROJE_TURLERI, projeAyrintisi, VARSAYILAN_KISI_LISTESI } from '@arge/veri'
+import { kisiListesiniOku, milestoneTanimKaydiniOku, type MilestoneTanimi, PROJE_TURLERI, projeAyrintisi, VARSAYILAN_KISI_LISTESI } from '@arge/veri'
 import type { ArayuzProje, ArayuzProjeAyrintisi, FiltreSecenekleri } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { projeOku, type VeriOrtami } from './veriIsleyicileri'
@@ -29,7 +29,7 @@ export async function projeVerileri(o: VeriOrtami, kimlik: string, oto?: Otomati
     if (typeof t?.dayanak === 'string') bolumler[bolum] = { dayanak: t.dayanak, veri: t.veri }
     else if (esas !== null) bolumler[bolum] = { dayanak: esas.ad, veri: esas.veri }
   }
-  const tanim = await milestoneTanimiOku(o.agYolu).catch(() => null)
+  const tanim = (await milestoneTanimKaydiniOku(o.agYolu))?.tanim ?? null
   const veriler = Object.fromEntries(Object.entries(bolumler).map(([bolum, b]) => [bolum, b.veri]))
   return { bolumler, veriler, okunamayanVar: p.okunamayanBolumler.length > 0, cakismaVar: Object.values(p.bolumler).some((b) => b.cakismaVar), tanim, bugun: yerelGun(o.simdi?.() ?? new Date()) }
 }

@@ -458,9 +458,9 @@ describe('yazma yolları (MIM-54, D13)', () => {
   describe('yeni proje', () => {
     it('(1) yeni proje oluşturulurken program kesiliyor (kapanış yok): yarım proje okunabiliyor, eksik bölüme kayıt yazılabiliyor, numarası yeniden verilmiyor', async () => {
       const p = await proje()
-      kurallar.push({ kalip: new RegExp(`^${kacis(p.kok)}${AYIRAC}ag${AYIRAC}projeler${AYIRAC}P-0002${AYIRAC}`), ms: 40 })
+      kurallar.push({ kalip: new RegExp(`^${kacis(p.kok)}${AYIRAC}ag${AYIRAC}projeler${AYIRAC}P-0002${AYIRAC}(tedarik|genel)_`), ms: 600 }) // F2-48: bölümler birlikte yazılır, genel en son
       const suren = yeniProje(p.ortam)
-      await bekle(150) // birkaç bölüm yazıldı
+      await bekle(150) // tedarik ve genel dışındakiler yazıldı
       const kopya = join(tmp, `kopya${++no}`) // program burada kesildi
       cpSync(p.kok, kopya, { recursive: true })
       kurallar.length = 0
@@ -468,7 +468,8 @@ describe('yazma yolları (MIM-54, D13)', () => {
       sonKayitlariUnut() // program yeniden açıldı
       const o: VeriOrtami = { ...p.ortam, agYolu: join(kopya, 'ag'), yerelKok: join(kopya, 'A') }
       const yarim = readdirSync(join(o.agYolu, 'projeler', 'P-0002')).filter((d) => d.endsWith('.dat'))
-      expect(yarim.length).toBeLessThan(9)
+      expect(yarim).toHaveLength(8)
+      expect(yarim.filter((d) => /^(tedarik|genel)_/.test(d))).toEqual([])
       const okunan = (await veriIsleyicileri(o).projeOku!('P-0002')) as { hata?: string; bolumler: Record<string, unknown> }
       expect(okunan.hata).toBeUndefined()
       expect((await kaydet(o, { kimlik: 'P-0002', bolum: 'gorevler', dayanak: okunan.bolumler.gorevler === undefined ? null : (okunan.bolumler.gorevler as { esas: { ad: string } }).esas.ad, veri: { x: 1 } })).durum).toBe('yazıldı')

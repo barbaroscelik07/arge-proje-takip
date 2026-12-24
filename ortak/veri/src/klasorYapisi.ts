@@ -1,6 +1,6 @@
 import { bakimDenetimi, type BakimAyari } from './bakimModu'
-import { mkdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { hataKodu, klasorAcVeyaVar, klasorMu } from './agIslemi'
 
 // F1-17: Ortak ağ klasörünün kökünde (TASARIM.md "Klasör yapısı") bu klasörleri, yoksa oluşturur.
 // Var olan klasörlere dokunulmaz (içerikleri ve ayarları değişmez). Kökün kendisi oluşturulmaz: kök, ayarlarda seçilen
@@ -16,30 +16,25 @@ export interface KlasorYapisiSonucu {
   bakimModu?: true // F1-22: bakım açık (bakimKoku verildiyse); hiçbir klasör oluşturulmadı
 }
 
-function hataKodu(e: unknown): string {
-  return (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
-}
-
 export async function klasorYapisiniKur(kok: string, ayar: BakimAyari = {}): Promise<KlasorYapisiSonucu> {
   const sonuc: KlasorYapisiSonucu = { olusturulanlar: [], varOlanlar: [], sorunlar: [] }
   if ((await bakimDenetimi(ayar)) !== null) return { ...sonuc, bakimModu: true }
-  for (const klasor of KLASORLER) {
-    const yol = join(kok, klasor)
-    try {
-      await mkdir(yol) // recursive değil: kök yoksa oluşturulmaz; varsa EEXIST
-      sonuc.olusturulanlar.push(klasor)
-    } catch (e) {
-      if (hataKodu(e) !== 'EEXIST') {
-        sonuc.sorunlar.push({ klasor, hata: hataKodu(e) })
-        continue
-      }
+  // F2-48: Klasörler birbirini beklemez.
+  await Promise.all(
+    KLASORLER.map(async (klasor) => {
+      const yol = join(kok, klasor)
       try {
-        if ((await stat(yol)).isDirectory()) sonuc.varOlanlar.push(klasor)
+        if ((await klasorAcVeyaVar(yol)) === 'açıldı') sonuc.olusturulanlar.push(klasor)
+        else if (await klasorMu(yol)) sonuc.varOlanlar.push(klasor)
         else sonuc.sorunlar.push({ klasor, hata: 'klasör değil' })
-      } catch (e2) {
-        sonuc.sorunlar.push({ klasor, hata: hataKodu(e2) })
+      } catch (e) {
+        sonuc.sorunlar.push({ klasor, hata: hataKodu(e) })
       }
-    }
-  }
+    })
+  )
+  const sira = (ad: string): number => (KLASORLER as readonly string[]).indexOf(ad)
+  sonuc.olusturulanlar.sort((a, b) => sira(a) - sira(b))
+  sonuc.varOlanlar.sort((a, b) => sira(a) - sira(b))
+  sonuc.sorunlar.sort((a, b) => sira(a.klasor) - sira(b.klasor))
   return sonuc
 }

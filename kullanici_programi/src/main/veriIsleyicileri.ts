@@ -27,6 +27,9 @@ import {
   projeNumarasi,
   projeOzetiUreticisi,
   VERI_SEMA_SURUMU,
+  ILK_KAYDI_EN_SON_YAZILAN,
+  yeniProjeninOzetiniYaz,
+  type YeniOzet,
   yeniProjeOlustur,
   yerelKopyayaEkle,
   type BolumOkumaSonucu,
@@ -43,6 +46,7 @@ import { kartiGeriAl } from './kartGeriAlma'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
 import { dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
 import { OtomatikKayit } from './otomatikKayit'
+import { taniIle } from './taniKaydi'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
@@ -342,7 +346,7 @@ async function gecmisiAgaYaz(o: VeriOrtami, kimlik: string, girisler: GecmisGiri
 export async function ozetiYenile(o: VeriOrtami, kimlik: string): Promise<void> {
   try {
     const tanim = await milestoneTanimKaydiniOku(o.agYolu) // okunamazsa null: özet "güncel değil" işaretiyle yazılır (F2-16f)
-    await ozetiGuncelle(join(o.agYolu, 'ozetler'), join(o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), { bakimKoku: o.agYolu, tarih: o.simdi?.() })
+    await ozetiGuncelle(join(o.agYolu, 'ozetler'), join(o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), { zorunluBolum: ILK_KAYDI_EN_SON_YAZILAN, bakimKoku: o.agYolu, tarih: o.simdi?.() })
   } catch {
     // özet yazılamadı: kayıt geçerli; özet sonraki güncellik denetiminde yeniden üretilir (F1-19a)
   }
@@ -584,13 +588,25 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
 
 // Yeni proje: kapanış işaretinden geçer (kapanış başladıysa oluşturulmaz; süren oluşturma kapanışta beklenir). Proje
 // yalnızca ağ klasöründe oluşturulur (bekletilmez; F1-18); ilk kayıtların geçmişi yoktur.
-// F2-28: urunAdi verilirse ilk kayda yazılır.
-export async function yeniProje(o: VeriOrtami, urunAdi?: string): Promise<ArayuzYeniProjeSonucu> {
-  const is = yazmaIsi(o, async () => {
-    const sonuc = await yeniProjeOlustur(o.agYolu, { urunAdi, bakimKoku: o.agYolu, tarih: o.simdi?.() })
-    if (sonuc.durum === 'oluşturuldu') await ozetiYenile(o, sonuc.kimlik)
-    return sonuc
-  })
+// F2-28: urunAdi verilirse ilk kayda yazılır. F2-48: Özet, bellekteki ilk kayıtlardan yazılır; yazılamazsa proje yine
+// geçerlidir ve listede görünür; özet arkada yeniden yazılır (OzetOkuyucu; BT-042).
+// F2-49: Oluşturma başarısız olursa tanı dosyası yazılır.
+export async function yeniProje(o: VeriOrtami, urunAdi?: string, ozetEklendi?: (ozet: YeniOzet) => Promise<void>): Promise<ArayuzYeniProjeSonucu> {
+  const is = yazmaIsi(o, () =>
+    taniIle(o, 'proje_olusturma', async () => {
+      const tarih = o.simdi?.()
+      const [sonuc, tanim] = await Promise.all([yeniProjeOlustur(o.agYolu, { urunAdi, bakimKoku: o.agYolu, tarih }), milestoneTanimKaydiniOku(o.agYolu)])
+      if (sonuc.durum !== 'oluşturuldu') return sonuc
+      const { ilkKayitlar, ...proje } = sonuc
+      try {
+        const ozet = await yeniProjeninOzetiniYaz(join(o.agYolu, 'ozetler'), proje.kimlik, proje.kayitlar, ilkKayitlar, projeOzetiUreticisi(tanim), { tarih })
+        await ozetEklendi?.(ozet)
+      } catch {
+        // özet hazırlanamadı: proje oluştu, özeti güncellik denetiminde üretilir (F1-19a)
+      }
+      return proje
+    })
+  )
   return is ?? { durum: 'geçersiz istek', hata: 'KAPANIS' }
 }
 
@@ -663,13 +679,11 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
     cakismalar: (kimlik: string): Promise<CakismaSorusu[]> => cakismalariGetir(o, kimlik), // F2-25
     cakismaYanitla: (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> => cakismaYanitla(o, yanit),
-    // F2-28: Ürün adı zorunludur. Yeni projenin özeti listeye hemen gelsin diye özetler yenilenir.
+    // F2-28: Ürün adı zorunludur. Yeni projenin özeti listeye hemen eklenir.
     yeniProje: async (urunAdi: string): Promise<ArayuzYeniProjeSonucu> => {
       const ad = typeof urunAdi === 'string' ? urunAdi.trim() : ''
       if (ad === '') return { durum: 'geçersiz istek', hata: 'URUN_ADI_BOS' }
-      const sonuc = await yeniProje(o, ad)
-      if (sonuc.durum === 'oluşturuldu') await okuyucu?.simdiYenile()
-      return sonuc
+      return yeniProje(o, ad, okuyucu && ((ozet) => okuyucu.ozetEklendi(ozet)))
     }
   }
 }

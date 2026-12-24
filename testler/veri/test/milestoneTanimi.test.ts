@@ -1,8 +1,10 @@
 import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { BAKIM_BOLUMU, kayitYaz, klasorYapisiniKur, milestoneTanimiKur, milestoneTanimiOku, VERI_SEMA_SURUMU } from '../../../ortak/veri/src/index'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+vi.mock('node:fs/promises', async (asil) => (await import('./yardimci/webdav')).webdavTaklidi(await asil()))
+import { BAKIM_BOLUMU, kayitYaz, klasorYapisiniKur, milestoneTanimiKur, milestoneTanimKaydiniOku, VARSAYILAN_MILESTONE_ADI, VARSAYILAN_MILESTONE_TANIMI, VERI_SEMA_SURUMU } from '../../../ortak/veri/src/index'
+import { webdav } from './yardimci/webdav'
 
 // TASARIM.md "16 Milestone ve bağlı görevler" tablosu (testte ayrıca yazıldı; kodla karşılaştırılır).
 const TABLO: [faz: number, no: number, ad: string, gorevler: number[]][] = [
@@ -38,13 +40,14 @@ describe('Milestone tanımı (F1-24)', () => {
   })
 
   afterEach(() => {
+    webdav.kapat()
     rmSync(tmp, { recursive: true, force: true })
   })
 
   it('Bitti: 16 adım, 5 faz ve 20 bağlı görev tablodakiyle aynı (Milestone 11 → görev 16 ve 20)', async () => {
     expect(await milestoneTanimiKur(kok)).toMatchObject({ durum: 'yazıldı' })
     expect(readdirSync(join(kok, 'sistem')).filter((a) => a.startsWith('milestone_'))).toHaveLength(1)
-    const t = (await milestoneTanimiOku(kok))!
+    const t = (await milestoneTanimKaydiniOku(kok))!.tanim
     expect(t.fazlar).toEqual(FAZLAR.map((ad, i) => ({ no: i + 1, ad })))
     expect(t.adimlar).toEqual(TABLO.map(([faz, no, ad, gorevler]) => ({ no, ad, faz, gorevler })))
     expect(t.adimlar).toHaveLength(16)
@@ -62,13 +65,45 @@ describe('Milestone tanımı (F1-24)', () => {
     expect(readdirSync(join(kok, 'sistem')).filter((a) => a.startsWith('milestone_'))).toHaveLength(1)
   })
 
-  it('Tanım yoksa okuma null', async () => {
-    expect(await milestoneTanimiOku(kok)).toBeNull()
+  const varsayilan = { ad: VARSAYILAN_MILESTONE_ADI, tanim: VARSAYILAN_MILESTONE_TANIMI }
+
+  it('BT-042: tanım kaydı yoksa program içindeki varsayılan tanım; ağa yazılmıyor (sistem klasörü de olmayabilir)', async () => {
+    webdav.kur(kok)
+    expect(await milestoneTanimKaydiniOku(kok)).toEqual(varsayilan)
+    rmSync(join(kok, 'sistem'), { recursive: true })
+    for (const yokKodu of ['ENOENT', 'EIO']) {
+      webdav.kur(kok, { yokKodu })
+      expect(await milestoneTanimKaydiniOku(kok)).toEqual(varsayilan)
+      expect(new Set(webdav.islemler.map((x) => x.islem))).toEqual(new Set(['readdir']))
+    }
+  })
+
+  it('BT-042: sistem klasörü tam o sırada açıldıysa (ilk proje oluşurken) varsayılan tanım yine bulunuyor', async () => {
+    rmSync(join(kok, 'sistem'), { recursive: true })
+    webdav.kur(kok, {
+      hata: (i, yol) => {
+        if (i === 'readdir' && yol === '') mkdirSync(join(kok, 'sistem'))
+        return null
+      }
+    })
+    expect(await milestoneTanimKaydiniOku(kok)).toEqual(varsayilan)
+    expect(webdav.islemler.map((x) => x.yol)).toEqual(['sistem', '', 'sistem'])
+  })
+
+  it.each(['ENOENT', 'EIO'])('BT-042: liste alınamıyorsa (%s) ya da kayıt var ama okunamıyorsa varsayılan kullanılmıyor', async (kod) => {
+    webdav.kur(kok, { hata: (i, yol) => (i === 'readdir' && yol === 'sistem' ? kod : null) }) // klasör üst listede var
+    expect(await milestoneTanimKaydiniOku(kok)).toBeNull()
+    webdav.kur(kok, { hata: () => kod }) // ağ yok
+    expect(await milestoneTanimKaydiniOku(kok)).toBeNull()
+    webdav.kapat()
+    await milestoneTanimiKur(kok)
+    webdav.kur(kok, { hata: (i) => (i === 'readFile' ? kod : null) })
+    expect(await milestoneTanimKaydiniOku(kok)).toBeNull()
   })
 
   it('Bakım açıksa yazılmıyor (D8)', async () => {
     await kayitYaz(join(kok, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n: 1, dayanak: [], tarih: '2026-12-21T09:00:00.000Z', veri: { acik: true }, degisenAlanlar: [] })
     expect(await milestoneTanimiKur(kok, { bakimKoku: kok })).toEqual({ durum: 'bakım modu' })
-    expect(await milestoneTanimiOku(kok)).toBeNull()
+    expect(readdirSync(join(kok, 'sistem')).filter((a) => a.startsWith('milestone_'))).toEqual([])
   })
 })

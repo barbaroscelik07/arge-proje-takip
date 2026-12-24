@@ -187,7 +187,8 @@ describe('özetlerin okunması (F2-22)', () => {
     // Ana süreç pencereyi kurulumu beklemeden açıyor (bağlantı ayarı beklenmiyor)
     const ana = readFileSync(join(__dirname, '../../../kullanici_programi/src/main/index.ts'), 'utf8').replace(/\r\n/g, '\n') // Windows'ta CRLF
     expect(ana).not.toMatch(/await baglanti|await kurulum/)
-    expect(ana.indexOf('pencereAc()\n  void kurulum')).toBeGreaterThan(ana.indexOf('kopruyuKur('))
+    expect(ana.indexOf('const pencere = pencereAc()')).toBeGreaterThan(0)
+    expect(ana.indexOf('const pencere = pencereAc()')).toBeLessThan(ana.indexOf('baglantiAyariniHazirla(programKlasoru'))
   })
 })
 
@@ -248,10 +249,11 @@ describe('özetin Milestone tanımı programda (F2-16f)', () => {
   })
 
   it('Kayıttan sonra yazılan özet: tanım okunamıyorsa PM boş ve işaretli; tanım gelince açılış denetiminde düzeliyor', async () => {
-    renameSync(join(sistem, r1), join(tmp, r1))
+    const icerik = readFileSync(join(sistem, r1), 'utf8')
+    writeFileSync(join(sistem, r1), '{') // kayıt var ama okunamıyor
     await gorevBitir('P-0001')
     expect((await bolumuOku(join(ortam.agYolu, 'ozetler'), 'P-0001')).esas!.kayit.veri).toMatchObject({ milestone: null, guncelDegil: true, ozet: { pm_ilerlemesi: null } })
-    renameSync(join(tmp, r1), join(sistem, r1))
+    writeFileSync(join(sistem, r1), icerik)
     await new OzetOkuyucu(ortam).acilisDenetimi()
     expect((await bolumuOku(join(ortam.agYolu, 'ozetler'), 'P-0001')).esas!.kayit.veri).toMatchObject({ milestone: r1 })
     expect(await pm()).toBe(0)

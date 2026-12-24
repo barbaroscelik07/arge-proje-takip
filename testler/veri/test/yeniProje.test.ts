@@ -37,7 +37,7 @@ describe('yeni proje (F1-18; yerel geçici klasör)', () => {
   it('Boş projeler klasöründe P-0001 oluşuyor: dokumanlar\\ ve on bölümün ilk kaydı', async () => {
     const s = await projeOlustur(kok, { veriler: { genel: { ad: 'Deneme' } }, tarih: new Date('2026-12-21T09:00:00Z') })
     expect(s.kimlik).toBe('P-0001')
-    expect(Object.keys(s.kayitlar)).toEqual([...PROJE_BOLUMLERI])
+    expect(Object.keys(s.kayitlar).sort()).toEqual([...PROJE_BOLUMLERI].sort())
     await projeyiDenetle('P-0001')
     const genel = await bolumuOku(join(projeler, 'P-0001'), 'genel')
     expect(genel.esas?.kayit.veri).toEqual({ ad: 'Deneme' })

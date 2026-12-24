@@ -1,5 +1,6 @@
 import { mkdir, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { klasorListesi } from './agIslemi'
 import { bakimDenetimi, type BakimAyari, type BakimModu } from './bakimModu'
 import { bolumuOku } from './bolumOkuma'
 import { kayitAdiCoz, VERI_SEMA_SURUMU } from './kayitDosyasi'
@@ -142,13 +143,8 @@ export class SablonOkunamadi extends Error {
 // hatası, en son sürümün geçerli kaydı yoksa SablonOkunamadi fırlatılır (eski bir sürüme sessizce dönülmez).
 export async function sonSablonuOku(kok: string): Promise<Sablon | null> {
   const klasor = join(kok, 'sistem', SABLON_KLASORU)
-  let adlar: string[]
-  try {
-    adlar = await readdir(klasor)
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null
-    throw e
-  }
+  const adlar = await klasorListesi(kok, ['sistem', SABLON_KLASORU])
+  if (adlar === null) return null
   const surumler = adlar.map((ad) => SABLON_BOLUM_KALIBI.exec(kayitAdiCoz(ad)?.bolum ?? '')).filter((e) => e !== null).map((e) => Number(e![1]))
   if (surumler.length === 0) return null
   const son = Math.max(...surumler)

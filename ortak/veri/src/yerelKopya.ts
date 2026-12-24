@@ -29,6 +29,7 @@ export interface EsitlemeSonucu {
 
 export interface EsitlemeAyarlari {
   bolum?: string // yalnızca bu bölümün dosyaları (verilmezse klasördeki bütün kayıt dosyaları)
+  yeniYazilanlar?: Set<string> // F2-48: programın ağa yazdığı ama ağ listesinde henüz görünmeyen dosyalar; yereli silinmez, listede görününce kümeden çıkar
 }
 
 const kayitAdiMi = (ad: string, bolum?: string): boolean => {
@@ -93,7 +94,11 @@ async function esitle(agKlasoru: string, yerelKlasor: string, ayar: EsitlemeAyar
   const agKumesi = new Set(agAdlari)
 
   for (const ad of [...yerelAdlari].sort()) {
-    if (agKumesi.has(ad)) continue
+    if (agKumesi.has(ad)) {
+      ayar.yeniYazilanlar?.delete(ad)
+      continue
+    }
+    if (ayar.yeniYazilanlar?.has(ad)) continue
     await yerelde(() => rm(join(yerelKlasor, ad), { force: true, recursive: true }))
     sonuc.silinenler.push(ad)
   }
