@@ -116,10 +116,10 @@ Faz 0 test programı sade arayüzle yapılır (Barbaros ve Baş tasarımcı kara
 - **H3** Milestone raporuna formül değil sabit değer yazılır. B3 hücresi "ÜRÜN ADI:" olur.
 - **H4** PDF, Electron'un printToPDF özelliğiyle üretilir.
 - **H5** Raporlar internet ya da yapay zekâ kullanmaz; Durum Raporu metni hazır cümle kalıplarından oluşur.
-- **H6** Raporların içeriği ve görünümü TASARIM.md "Raporlar" bölümüyle aynıdır (Barbaros onaylı, 24.12.2026). Raporlarda "PM" yazmaz, "Milestone" yazar.
-- **H7** Var olan bir dosyanın üzerine yazılmaz; dosya adı kuralı "Raporlar › Ortak kurallar" 4. maddedir.
-- **H8** Excel aktarımı kaynak dosyaya yazmaz; programda yeri olmayan dolu hücre "Excel'den aktarılan notlar"a yazılır, sessizce atlanmaz.
 - **H6** Kaynak Excel dosyalarına yazılmaz.
+- **H7** Raporların içeriği ve görünümü TASARIM.md "Raporlar" bölümüyle aynıdır (Barbaros onaylı, 24.12.2026). Raporlarda "PM" yazmaz, "Milestone" yazar.
+- **H8** Var olan bir dosyanın üzerine yazılmaz; dosya adı kuralı "Raporlar › Ortak kurallar" 4. maddedir.
+- **H9** Excel aktarımında programda yeri olmayan dolu hücre "Excel'den aktarılan notlar"a yazılır, sessizce atlanmaz.
 
 ## I · Dağıtım
 

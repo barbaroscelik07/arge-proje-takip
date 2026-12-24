@@ -4,7 +4,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 
 ## 24.12.2026 16:31 (Mimar)
 
-- Faz 4 adımlara bölündü (14 adım, KODLA bekliyor). DENETIM.md'ye H6–H8 eklendi. Açık soru: MILESTONE şablonunun herkese açık repoya konması (Barbaros).
+- Faz 4 adımlara bölündü (14 adım, KODLA bekliyor). DENETIM.md'ye H7–H9 eklendi. Açık soru: MILESTONE şablonunun herkese açık repoya konması (Barbaros).
 
 ## 24.12.2026 16:27 (Barbaros)
 
