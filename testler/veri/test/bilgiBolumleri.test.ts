@@ -10,7 +10,7 @@ import { projeOlustur } from './yardimci/proje'
 const BEKLENEN: { ad: string; dosya: string; alanlar: string[]; tablolar: string[][] }[] = [
   { ad: 'Genel Proje Bilgileri', dosya: 'genel', alanlar: ['Ürün adı', 'Proje kodu', 'Doz', 'Farmasötik form', 'Proje başlangıç tarihi', 'Hedef bitiş tarihi', 'Durum', 'Öncelik', 'Proje türü', 'Ana proje'], tablolar: [] },
   { ad: 'Proje Sorumluları', dosya: 'genel', alanlar: ['Formülasyon sorumlusu', 'Analitik sorumlusu', 'Analist'], tablolar: [] },
-  { ad: 'Referans Ürün Bilgileri', dosya: 'referans', alanlar: [], tablolar: [['Referans ürün', 'Doz / form', "Sipariş durumu (Tedarik'ten)", 'Açıklama']] },
+  { ad: 'Referans Ürün Bilgileri', dosya: 'referans', alanlar: [], tablolar: [['Referans ürün', 'Doz / form', 'Sipariş durumu', 'Açıklama']] },
   { ad: 'Patent Bilgileri', dosya: 'patent', alanlar: [], tablolar: [['Patent türü', 'Patent no', 'Talep tarihi', 'Cevaplanma tarihi', 'İnceleme durumu']] },
   { ad: 'DMF / CEP Bilgileri', dosya: 'dmf_cep', alanlar: [], tablolar: [['Üretici', 'DMF', 'CEP', 'Geliş tarihi', 'Değerlendirme']] },
   { ad: 'GRLS ve Alternatif Kaynaklar', dosya: 'grls', alanlar: [], tablolar: [['API üreticisi', 'Menşei', 'İlgili ürün', 'Kaynak', 'Durum / açıklama']] },

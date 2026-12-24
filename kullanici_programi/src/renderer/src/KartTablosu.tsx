@@ -36,7 +36,7 @@ export interface KartTablosuOzellikleri<S extends { kimlik: string }> {
   enAzGenislik: number
   silMetni: (satir: S) => ReactNode // silme onayının yazısı
   // Hücrenin değeri satirDeger yerine başka bir işlemse (ör. bağ kurma); undefined: olağan işlem.
-  ozelIslem?: (satir: string, sutun: string, deger: unknown) => (() => void) | undefined
+  ozelIslem?: (satir: string, sutun: string, deger: unknown) => (() => void | Promise<string | undefined>) | undefined
   ilkHucredenSonra?: string // F2-56: yeni satırın ilk hücresi doldurulunca düzenlemeye açılacak sütun
   bosYazi: string // satır yokken
 }
@@ -74,15 +74,16 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
     const deger = ham === '' ? null : ham
     const ilk = satir === bosKimlik && yazildi.current !== satir
     if (ilk && deger === null) return
+    const ozel = o.ozelIslem?.(satir, sutun, deger)
     if (!ilk) {
-      const ozel = o.ozelIslem?.(satir, sutun, deger)
-      if (ozel !== undefined) return ozel()
+      if (ozel !== undefined) return void ozel()
       void yap({ tur: 'satirDeger', yer, satir, sutun, deger })
       return
     }
     yazildi.current = satir
     if (o.ilkHucredenSonra !== undefined && sutun === o.sutunlar[0].kimlik) setBekleyen(satir)
-    void yap({ tur: 'satirEkle', yer, satir, sutun, deger }).then((k) => {
+    const yazma = ozel === undefined ? yap({ tur: 'satirEkle', yer, satir, sutun, deger }) : Promise.resolve(ozel())
+    void yazma.then((k) => {
       if (k !== undefined) return
       yeni.kapat() // yazılamadı: uyarı kartta görünür
       setBekleyen(null)

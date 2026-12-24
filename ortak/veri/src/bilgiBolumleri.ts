@@ -89,7 +89,7 @@ export const VARSAYILAN_BILGI_BOLUMLERI: SablonBilgiBolumu[] = [
       {
         kimlik: 'referans_urunler',
         ad: 'Referans ürünler',
-        sutunlar: [sutun('referans_urun', 'Referans ürün'), sutun('doz_form', 'Doz / form'), sutun('siparis_durumu', "Sipariş durumu (Tedarik'ten)", 'tedarikten'), sutun('aciklama', 'Açıklama')]
+        sutunlar: [sutun('referans_urun', 'Referans ürün'), sutun('doz_form', 'Doz / form'), sutun('siparis_durumu', 'Sipariş durumu', 'tedarikten'), sutun('aciklama', 'Açıklama')]
       }
     ]
   },

@@ -12,6 +12,7 @@ import {
   etkinMaddeleriOku,
   etkinMaddeVerisi,
   LOT_SUTUNLARI,
+  SIPARIS_DURUMLARI,
   siparisDurumuKurali,
   TEDARIK_SUTUNLARI,
   tedarikKategorileri,
@@ -43,7 +44,10 @@ export type SatirKartIslemi =
   | { tur: 'satirCogalt' | 'satirSil'; yer: TabloYeri; satir: string }
   | { tur: 'satirTasi'; yer: TabloYeri; satir: string; yon: TasimaYonu }
 export type AciklamaIslemi = { tur: 'aciklama'; alan: string; metin: string }
-export type KartIslemi = BilgiIslemi | SatirKartIslemi | AciklamaIslemi | SiparisIslemi | GorevIslemi | DokumanIslemi
+// F2-57: Referans ürünün sipariş durumu Bilgiler'den (TASARIM.md "İki yerden düzenlenen bilgiler" 1). urun: ürünün satırı;
+// siparis: durumu değişen Tedarik satırı, ürünün siparişi yoksa null (ürüne bağlı yeni satır açılır).
+export type ReferansDurumuIslemi = { tur: 'referansDurumu'; urun: string; siparis: string | null; durum: string | null }
+export type KartIslemi = BilgiIslemi | SatirKartIslemi | ReferansDurumuIslemi | AciklamaIslemi | SiparisIslemi | GorevIslemi | DokumanIslemi
 export type KartIslemiSonucu = { degisen: Record<string, unknown>; eklenen?: string } | { hata: string }
 
 type Dosyalar = Record<string, unknown>
@@ -222,6 +226,33 @@ function satirIslemi(dosyalar: Dosyalar, islem: SatirKartIslemi): KartIslemiSonu
   }
 }
 
+// Kayıt tektir: durum Tedarik satırına yazılır. Ürünün siparişi varken siparis null gelirse (ekran yeni açılan satırı henüz
+// göstermedi) ikinci satır açılmaz, var olan değişir. Ürün satırının kaydı henüz yoksa (yeni satırda ilk doldurulan hücre
+// durumsa) ürün satırı da açılır.
+function referansDurumu(dosyalar: Dosyalar, { urun, siparis, durum }: ReferansDurumuIslemi): KartIslemiSonucu {
+  const tedarik: TabloYeri = { tur: 'tedarik' }
+  const baglilar = tedarikOku(dosyalar.tedarik).satirlar.filter((s) => s.referans_urun === urun)
+  const degisen = siparis === null ? baglilar[0] : baglilar.find((s) => s.kimlik === siparis)
+  if (degisen !== undefined) return satirIslemi(dosyalar, { tur: 'satirDeger', yer: tedarik, satir: degisen.kimlik, sutun: 'durum', deger: durum })
+  if (siparis !== null) return { hata: 'SATIR_YOK' }
+  if (!doluMu(durum)) return { hata: 'BOS_SATIR' }
+  const urunler = tabloyuAc(dosyalar, { tur: 'bilgi', bolum: 'referans', tablo: 'referans_urunler' })
+  if (urunler === null) return { hata: 'TABLO_YOK' }
+  const yeniUrun = !Object.hasOwn(urunler.satirlar, urun)
+  if (yeniUrun) {
+    if (!/^[0-9a-f]{8}$/.test(urun)) return { hata: 'GECERSIZ_KIMLIK' }
+    urunler.satirlar[urun] = urunler.bos()
+    urunler.siraYaz([...urunler.sira, urun])
+  }
+  const t = tabloyuAc(dosyalar, tedarik)!
+  const satir = t.yaz({ ...t.bos(), kategori: 'referans_urun', malzeme: bagSatirlari(dosyalar, 'referans_urunler').get(urun)?.ad || null, referans_urun: urun }, 'durum', durum)
+  if (satir === null) return { hata: 'GECERSIZ_DEGER' }
+  const kimlik = yeniKimlik([...Object.keys(t.satirlar), ...t.sira])
+  t.satirlar[kimlik] = satir
+  t.siraYaz([...t.sira, kimlik])
+  return { degisen: { ...(yeniUrun ? { [urunler.dosya]: urunler.veri } : {}), [t.dosya]: t.veri }, eklenen: kimlik }
+}
+
 // ---- Ekrandaki görünüm ----
 
 // Referans ürünün bir siparişi (TASARIM.md aynı bölüm 5).
@@ -256,7 +287,8 @@ export function kartBilgiBolumleri(dosyalar: Dosyalar): KartBilgiBolumu[] {
     ...b,
     tablolar: b.tablolar.map((t) => ({
       ...t,
-      sutunlar: t.sutunlar.map((s) => ({ ...s, ...(SUTUN_LISTELERI[t.kimlik]?.[s.kimlik] ?? {}) })),
+      // Sipariş durumu sütununun adı F2-57'de değişti; önceden açılmış projelerin kaydında eski ad durur.
+      sutunlar: t.sutunlar.map((s) => ({ ...s, ...(s.tur === 'tedarikten' ? { ad: 'Sipariş durumu', secenekler: SIPARIS_DURUMLARI } : (SUTUN_LISTELERI[t.kimlik]?.[s.kimlik] ?? {})) })),
       satirlar: t.satirlar.map((s) => satir(b.kimlik, t.kimlik, s))
     }))
   }))
@@ -294,6 +326,8 @@ export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: D
     case 'satirTasi':
     case 'satirSil':
       return satirIslemi(dosyalar, islem)
+    case 'referansDurumu':
+      return referansDurumu(dosyalar, islem)
     case 'aciklama': {
       const kutu = (Object.keys(DURUM_KUTULARI) as DurumKutusu[]).find((k) => DURUM_KUTULARI[k] === islem.alan)
       if (kutu === undefined || typeof islem.metin !== 'string') return { hata: 'GECERSIZ_DEGER' }

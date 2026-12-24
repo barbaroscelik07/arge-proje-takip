@@ -112,7 +112,7 @@ describe('Bilgiler tabloları (F2-36)', () => {
     expect(degisiklik).toHaveBeenCalledTimes(once + 1)
   })
 
-  it('Bitti: referans ürünün siparişi Tedarik\'ten geliyor ve burada düzenlenemiyor; silme onayında bağlı sipariş sayısı', async () => {
+  it('Bitti: referans ürünün siparişi Tedarik\'ten geliyor; silme onayında bağlı sipariş sayısı', async () => {
     const ilk = dosyalar()
     goster(ilk)
     await ekle('Referans Ürün Bilgileri')
@@ -124,9 +124,6 @@ describe('Bilgiler tabloları (F2-36)', () => {
     goster({ ...sahne.son, tedarik: { dayanak: 'tedarik_r1_00000000.dat', veri: t.veri } })
     const hucre = within(satirlar('Referans ürünler')[0]).getAllByRole('gridcell').find((h) => h.textContent!.includes('Temin edildi'))!
     expect(hucre.textContent).toBe('Temin edildi05.10.2026 · SKT 06.2029')
-    fireEvent.doubleClick(hucre)
-    expect(screen.queryByRole('textbox')).toBeNull()
-    expect(screen.queryByRole('combobox')).toBeNull()
     await satirMenusu(satirlar('Referans ürünler')[0], 'Sil')
     expect(screen.getByRole('dialog').textContent).toContain('Bu ürüne bağlı 1 sipariş var.')
   })
