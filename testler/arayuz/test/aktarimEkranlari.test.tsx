@@ -143,10 +143,14 @@ describe('EslestirmeTablosu (F3-15)', () => {
     expect(onAd).toHaveBeenCalledTimes(1)
   })
 
-  it('tanınmayan dosyalar sayısıyla görünüyor; yoksa bölüm yok', () => {
-    const { container, rerender } = render(<TaninmayanDosyalar adlar={['Bütçe.xlsx']} />)
-    expect(container.textContent).toBe('Tanınmayan dosya (1)Bütçe.xlsx · Timeline ya da durum düzeninde değil, aktarılmaz.')
-    rerender(<TaninmayanDosyalar adlar={[]} />)
+  it('tanınmayan ve açılamayan dosyalar nedeniyle görünüyor; yoksa bölüm yok (F3-16c)', () => {
+    const { container, rerender } = render(<TaninmayanDosyalar dosyalar={[{ ad: 'Bütçe.xlsx', neden: 'duzen' }, { ad: 'Eski.xls', neden: 'acilamadi' }]} />)
+    expect([...container.querySelectorAll('span')].map((y) => y.textContent)).toEqual([
+      'Tanınmayan dosya (2)',
+      'Bütçe.xlsx · Timeline ya da durum düzeninde değil, aktarılmaz.',
+      "Eski.xls · Dosya açılamadı, aktarılmaz. Parolası varsa kaldırın, eski biçimdeyse Excel'de .xlsx olarak kaydedin."
+    ])
+    rerender(<TaninmayanDosyalar dosyalar={[]} />)
     expect(container.innerHTML).toBe('')
   })
 })

@@ -155,15 +155,26 @@ export function EslestirmeTablosu({ satirlar, eslesmemis, onAd, onDosya, onIslem
   )
 }
 
-// İki düzene de uymayan dosyalar; dosya yoksa görünmez.
-export function TaninmayanDosyalar({ adlar }: { adlar: readonly string[] }) {
-  if (adlar.length === 0) return null
+const AKTARILMAMA_NEDENLERI = {
+  duzen: 'Timeline ya da durum düzeninde değil, aktarılmaz.',
+  // Bozuk, parolalı ya da eski .xls (F3-16c)
+  acilamadi: "Dosya açılamadı, aktarılmaz. Parolası varsa kaldırın, eski biçimdeyse Excel'de .xlsx olarak kaydedin."
+} as const
+
+export interface TaninmayanDosya {
+  ad: string
+  neden: keyof typeof AKTARILMAMA_NEDENLERI
+}
+
+// İki düzene de uymayan ve açılamayan dosyalar; dosya yoksa görünmez.
+export function TaninmayanDosyalar({ dosyalar }: { dosyalar: readonly TaninmayanDosya[] }) {
+  if (dosyalar.length === 0) return null
   return (
     <section aria-label="Tanınmayan dosyalar" style={{ padding: '14px 20px', border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14, background: RENKLER.beyaz, display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <span style={{ fontSize: YAZI_BOYUTU.tablo, fontWeight: YAZI_KALINLIGI.yariKalin }}>Tanınmayan dosya ({adlar.length})</span>
-      {adlar.map((ad, i) => (
+      <span style={{ fontSize: YAZI_BOYUTU.tablo, fontWeight: YAZI_KALINLIGI.yariKalin }}>Tanınmayan dosya ({dosyalar.length})</span>
+      {dosyalar.map((d, i) => (
         <span key={i} style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil, overflowWrap: 'anywhere' }}>
-          {ad} · Timeline ya da durum düzeninde değil, aktarılmaz.
+          {d.ad} · {AKTARILMAMA_NEDENLERI[d.neden]}
         </span>
       ))}
     </section>
