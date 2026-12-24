@@ -309,6 +309,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+PR #111 (F4-P1, RAP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 24.12.2026 21:11). Hatalı adım: F4-01 (şablonun sayfa korumasında parola bilgisi kalmış; silinecek, koruma parolasız kalacak). F4-02 uygun. Düzeltme DEN-158 ile RAP'ta. F4-P3 (RAP), F4-P1 birleşince verilir.
+
 PR #110 (F3-P3a, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, fc92751; Denetleme, 24.12.2026 19:05). F3-13a `[x]`. Var olan projeye eklerken görevin dolu sorumlusu, süresi ve planlanan tarihleri her durumda sorulur; sorumlu, kişinin rolüne bakılmadan tek alan olarak karşılaştırılır. Yeni paket verilmedi (paket "birleşince yeni paket verme" kuralıyla bitti). Devir notu ve doğrulanmayan: yok.
 
 PR #108 (F2-P21, KP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, b2a7b2d; Denetleme, 24.12.2026 21:10). F2-64, F2-64a, F2-65, F2-66, F2-66a `[x]`. Adı boş ürün ve üretici listelerde "adsız satır" olarak görünür ve bağlanır.
