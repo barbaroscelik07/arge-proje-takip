@@ -14,3 +14,7 @@ export { genelBilgiOku, dozVeForm, patentOku, kaynakOku, dmfCepOku } from './akt
 export { metinOku, tarihOku, sayiOku } from './aktarim/yardimci.js'
 export { malzemeOku, referansUrunleriOku, kopyalariBirlestir, kategoriOner, siparisDurumu, adAnahtari } from './aktarim/malzeme.js'
 export type { MalzemeSonucu, BirlestirSonucu } from './aktarim/malzeme.js'
+export { etkinMaddeOku, miktarOku, lotlariOku, formulasyonOku, durumNotlari } from './aktarim/durumAlanlari.js'
+export type { LotSonucu } from './aktarim/durumAlanlari.js'
+export { gorevleriOku, gorevDurumu, sorumlulariAyir, yuzdeOku } from './aktarim/gorev.js'
+export type { GorevSonucu } from './aktarim/gorev.js'
