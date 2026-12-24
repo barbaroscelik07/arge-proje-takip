@@ -11,7 +11,6 @@ import {
   klasorYapisiniKur,
   milestoneHesabi,
   milestoneTanimiKur,
-  milestoneTanimiOku,
   milestoneTanimKaydiniOku,
   MILESTONE_BOLUMU,
   ozetiGuncelle,
@@ -72,7 +71,7 @@ describe('özetin Milestone tanımı (F2-16f)', () => {
   const pm = (o: { ozet: unknown }): ProjeOzeti['pm_ilerlemesi'] => (o.ozet as ProjeOzeti).pm_ilerlemesi
   // Proje kartının hesabı
   const kartHesabi = async (): Promise<ProjeOzeti['pm_ilerlemesi']> => {
-    const h = milestoneHesabi((await milestoneTanimiOku(kok))!, await gorevler(), '2026-12-23')
+    const h = milestoneHesabi((await milestoneTanimKaydiniOku(kok))!.tanim, await gorevler(), '2026-12-23')
     return { tamamlanan: h.tamamlanan, uygulanabilir: h.uygulanabilir, yuzde: h.yuzde }
   }
   const kayit = async (): Promise<OzetKaydiVerisi> => (await bolumuOku(ozetler, 'P-0001')).esas!.kayit.veri as OzetKaydiVerisi
@@ -98,7 +97,7 @@ describe('özetin Milestone tanımı (F2-16f)', () => {
   })
 
   it('Kural 2 ve 3 · Bitti: tanım okunamazken üretilen özet PM boş ve "güncel değil" işaretli; işaretliyken yeniden yazılmıyor; tanım okunabilince düzeliyor ve işaret kalkıyor', async () => {
-    for (const boz of ['bölüm yok', 'içerik bozuk', 'tanım biçiminde değil'] as const) {
+    for (const boz of ['içerik bozuk', 'tanım biçiminde değil'] as const) {
       const saklanan = join(tmp, r1)
       renameSync(join(sistem, r1), saklanan)
       let yedek: string | undefined
@@ -126,7 +125,7 @@ describe('özetin Milestone tanımı (F2-16f)', () => {
   })
 
   it('Tanım okunamazken kaynakları güncel olan özet bozulmuyor: yeniden yazılmıyor, "güncel değil" dönüyor', async () => {
-    renameSync(join(sistem, r1), join(tmp, r1))
+    writeFileSync(join(sistem, r1), '{')
     const once = ozetSayisi()
     const o = await oku()
     expect(o).toMatchObject({ yenidenUretildi: false, guncel: false, milestone: r1 })

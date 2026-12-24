@@ -13,9 +13,11 @@ app.on('session-created', yazimDenetiminiKapat)
 // F2-04: Program klasörü: paketlenmiş programda EXE'nin klasörü, geliştirmede kullanici_programi/ klasörü.
 const programKlasoru = (): string => (app.isPackaged ? dirname(process.execPath) : app.getAppPath())
 
-// F2-04: Bağlantı ayarı dosyası yoksa ortak klasörün yolu bir kez sorulur (klasör seçme penceresi).
-async function yoluSor(): Promise<string | null> {
-  const secim = await dialog.showOpenDialog({ title: 'Ortak ağ klasörünü seçin', properties: ['openDirectory'] })
+// F2-04: Bağlantı ayarı dosyası yoksa ortak klasörün yolu bir kez sorulur (klasör seçme penceresi). F2-48: Soru program
+// penceresine bağlı açılır; bağlı olmayınca pencerenin arkasında kalıyordu ve veri işlemleri kullanıcı görmeden bekliyordu.
+async function yoluSor(pencere: BrowserWindow): Promise<string | null> {
+  if (!pencere.isVisible()) await new Promise<void>((r) => pencere.once('show', () => r()))
+  const secim = await dialog.showOpenDialog(pencere, { title: 'Ortak ağ klasörünü seçin', properties: ['openDirectory'] })
   return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
 }
 
@@ -29,19 +31,21 @@ async function dosyaSec(): Promise<string | null> {
 // F2-24 (MIM-54): Kapanma istekleri (pencerenin çarpısı ve programın kapatılması) kapanış kaydından geçer.
 let kapanmaIstegi: (olay: { preventDefault: () => void }) => void = () => undefined
 
-function pencereAc(): void {
+function pencereAc(): BrowserWindow {
   const pencere = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js')))
   pencere.on('close', (olay) => kapanmaIstegi(olay)) // pencere kayıt bitene kadar açık kalır ("Kaydediliyor…")
   pencere.once('ready-to-show', () => pencere.show())
   if (process.env.ELECTRON_RENDERER_URL) void pencere.loadURL(process.env.ELECTRON_RENDERER_URL)
   else void pencere.loadFile(join(__dirname, '../renderer/index.html'))
+  return pencere
 }
 
 app.whenReady().then(() => {
   // F2-21: Veri işlevleri ana süreçte çalışır. F2-22: Köprü hemen kurulur ve pencere hemen açılır; bağlantı ayarının
   // hazırlanması (ağ klasörünün denetimi) beklenmez. Yerel özet listesi hemen gelir; ozetler\ klasörü düzenli
   // yenilenir; açılış denetimi arkada ve sırayla.
-  const baglanti = baglantiAyariniHazirla(programKlasoru(), yoluSor)
+  const pencere = pencereAc()
+  const baglanti = baglantiAyariniHazirla(programKlasoru(), () => yoluSor(pencere))
   // F2-23: Uyarıların kaynağı olan durumlar izlenir (açılışta ve düzenli); değişince arayüze bildirilir.
   const bildir = (kanal: string) => () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(kanal))
   const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti) }, { dosyaSec, ac: (yol) => shell.openPath(yol) })
@@ -52,7 +56,6 @@ app.whenReady().then(() => {
     () => app.quit()
   )
   app.on('before-quit', (olay) => kapanmaIstegi(olay))
-  pencereAc()
   void kurulum.then(({ okuyucu, izleyici }) => {
     okuyucu?.baslat()
     void izleyici.denetle()

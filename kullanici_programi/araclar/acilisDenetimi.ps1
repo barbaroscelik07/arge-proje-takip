@@ -1,6 +1,6 @@
 # F2-44: Zip'ten açılmış programı Windows'ta iki kez açar (build.yml).
 # 1. Bağlantı ayarı dosyası yokken program ortak klasörün yolunu soruyor mu (F2-04, BT-021); vazgeçilmeden kapanınca dosya
-#    yazılmıyor.
+#    yazılmıyor. Soru penceresi program penceresinin önünde (F2-48).
 # 2. Dosya varken yol sorulmadan program penceresi açılıyor mu.
 param([Parameter(Mandatory)][string]$Klasor, [Parameter(Mandatory)][string]$AgKlasoru)
 $ErrorActionPreference = 'Stop'
@@ -53,7 +53,8 @@ function ProgramiAc([string]$beklenen) {
 }
 
 if (Test-Path -LiteralPath $ayar) { throw "Zip'te bağlantı ayarı dosyası var (BT-021)." }
-ProgramiAc $soru | Out-Null
+$ilk = @(ProgramiAc $soru) # öndeki pencere önce gelir
+if ($ilk -contains $program -and [array]::IndexOf($ilk, $soru) -gt [array]::IndexOf($ilk, $program)) { throw 'Yol sorusu program penceresinin arkasında kalıyor (F2-48).' }
 if (Test-Path -LiteralPath $ayar) { throw 'Yol girilmeden bağlantı ayarı dosyası yazıldı.' }
 @{ agYolu = $AgKlasoru } | ConvertTo-Json | Set-Content -Encoding utf8 -LiteralPath $ayar
 if ((ProgramiAc $program) -contains $soru) { throw 'Bağlantı ayarı dosyası varken yol yeniden soruldu.' }

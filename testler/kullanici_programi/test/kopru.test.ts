@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bekleyenleriGonder, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimiOku, projeIlerlemesi, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
+import { bekleyenleriGonder, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorYapisiniKur, milestoneHesabi, milestoneTanimiKur, milestoneTanimKaydiniOku, projeIlerlemesi, VERI_SEMA_SURUMU, type BilgiDosyasiVerisi, type ProjeAyrintisi, type ProjeGorevleriVerisi } from '@arge/veri'
 import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru, type KartIslemi, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
 import { kaydet, kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
@@ -145,7 +145,7 @@ describe('köprü (F2-21)', () => {
     gorevler.gorevler['2'].planlanan_bitis = '2026-12-21'
     await kaydet(ortam, { kimlik, bolum: 'gorevler', dayanak: g.ad, veri: gorevler })
     const a = (await arge.projeAyrintisi(kimlik)) as ProjeAyrintisi
-    const h = milestoneHesabi((await milestoneTanimiOku(ortam.agYolu))!, gorevler, '2026-12-22')
+    const h = milestoneHesabi((await milestoneTanimKaydiniOku(ortam.agYolu))!.tanim, gorevler, '2026-12-22')
     expect(a.fazlar![0]).toMatchObject({ tamamlanan: 1, uygulanabilir: 4 })
     expect(a.siradakiAdimlar).toHaveLength(3)
     expect(a.siradakiAdimlar![0]).toEqual({ ...h.siradakiAdim, gecikmeli: true })
@@ -163,10 +163,15 @@ describe('köprü (F2-21)', () => {
     gorevler.gorevler['1'].durum = 'Tamamlandı'
     gorevler.gorevler['3'].durum = 'Uygulanamaz'
     await kaydet(ortam, { kimlik, bolum: 'gorevler', dayanak: g.ad, veri: gorevler })
-    expect(await arge.projeKarti(kimlik)).toMatchObject({ ust: { urunAdi: 'Ürün', pmIlerlemesi: null, siradakiAdim: null } }) // Milestone tanımı yok
+    const { ust } = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi // tanım kaydı yok: varsayılan tanım (BT-042)
     await milestoneTanimiKur(ortam.agYolu)
-    const { ust } = (await arge.projeKarti(kimlik)) as ProjeKartiVerisi
-    const h = milestoneHesabi((await milestoneTanimiOku(ortam.agYolu))!, gorevler, '2026-12-22')
+    expect(((await arge.projeKarti(kimlik)) as ProjeKartiVerisi).ust).toEqual(ust)
+    const tanimDosyasi = join(ortam.agYolu, 'sistem', readdirSync(join(ortam.agYolu, 'sistem')).find((a) => a.startsWith('milestone_'))!)
+    const icerik = readFileSync(tanimDosyasi, 'utf8')
+    writeFileSync(tanimDosyasi, '{') // kayıt var ama okunamıyor: varsayılan kullanılmaz
+    expect(await arge.projeKarti(kimlik)).toMatchObject({ milestone: null, ust: { urunAdi: 'Ürün', pmIlerlemesi: null, siradakiAdim: null } })
+    writeFileSync(tanimDosyasi, icerik)
+    const h = milestoneHesabi((await milestoneTanimKaydiniOku(ortam.agYolu))!.tanim, gorevler, '2026-12-22')
     const { tamamlanan, uygulanabilir, uygulanamaz, yuzde } = projeIlerlemesi(gorevler)
     expect(ust.genelIlerleme).toEqual({ tamamlanan, uygulanabilir, uygulanamaz, yuzde })
     expect(ust.pmIlerlemesi).toEqual({ tamamlanan: h.tamamlanan, uygulanabilir: h.uygulanabilir, yuzde: h.yuzde, eslestirilmemis: 0 })

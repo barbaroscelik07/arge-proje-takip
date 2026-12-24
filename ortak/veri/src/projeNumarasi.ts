@@ -1,11 +1,11 @@
-import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { hataKodu, klasorListesi } from './agIslemi'
 import { bolumuOku } from './bolumOkuma'
 import { bolumAdlari } from './projeOkuma'
 
 // F1-18a: Proje numarası kuralı (TASARIM.md "Proje numarası kuralı", BT-014, BT-015). Numara yeniden kullanılmaz:
 // yeni numara projeler\, cop_kutusu\ ve ozetler\ içindeki numaralar ile sistem\ altındaki son_proje_no kaydının en
-// büyüğünün bir fazlasıdır. Henüz olmayan kaynak 0 sayılır. Var olduğu halde okunamayan bir kaynak varsa numara verilmez.
+// büyüğünün bir fazlasıdır. Henüz olmayan kaynak 0 sayılır (olmayanlar'da da döner; F2-48). Var olduğu halde okunamayan bir kaynak varsa numara verilmez.
 // Kullanıcı programı son_proje_no kaydını yalnızca okur (kaydı Kontrol Paneli kalıcı silmeden önce yazar).
 
 const PROJE_KALIBI = /^P-(\d+)$/
@@ -21,7 +21,7 @@ export interface SonProjeNoVerisi {
 export type NumaraKaynagi = 'projeler' | 'cop_kutusu' | 'ozetler' | 'son_proje_no'
 
 export type ProjeNumarasiSonucu =
-  | { durum: 'bulundu'; no: number; enBuyukler: Record<NumaraKaynagi, number> }
+  | { durum: 'bulundu'; no: number; enBuyukler: Record<NumaraKaynagi, number>; olmayanlar?: string[] } // olmayanlar: ortak klasörde bulunmayan klasörler
   | { durum: 'okunamadı'; kaynaklar: { kaynak: NumaraKaynagi; hata: string }[] } // hata: yalnızca kod, yol yok (DENETIM F6)
 
 // Numara en az 4 haneli yazılır (P-0001); 9999'dan sonra hane sayısı artar.
@@ -50,25 +50,12 @@ export function sonProjeNoGecerli(veri: unknown): veri is SonProjeNoVerisi {
   return typeof no === 'number' && Number.isSafeInteger(no) && no >= 0
 }
 
-const kod = (e: unknown): string => (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
-
-// Klasör yoksa null (0 sayılır); okunamazsa hata fırlatır.
-async function listele(klasor: string): Promise<string[] | null> {
-  try {
-    return await readdir(klasor)
-  } catch (e) {
-    if (kod(e) === 'ENOENT') return null
-    throw e
-  }
-}
-
 // son_proje_no bölümünün en büyük değeri. Kayıt çakışmasında büyük olan alınır (kural 4): bütün geçerli kayıtların
 // en büyüğü. Okunamayan kayıt (bozuk dosya ya da geçersiz değer), okunan en yeni kayıt kadar ya da ondan daha yeni
 // (n'i eşit ya da daha büyük) ise bölüm okunamadı sayılır; çünkü o kayıt daha büyük bir numara taşıyor olabilir (aynı
 // n'deki kayıtlar çakışan kayıtlardır, kural 4: büyük olan alınır; 1. ret, DEN-70). Kontrol Paneli daha yeni geçerli
 // bir kayıt yazınca bu durum kendiliğinden kalkar (bozuk dosya silinmez, F1-16). Daha eski okunamayan kayıt engellemez.
-async function sonProjeNo(sistem: string): Promise<number> {
-  const adlar = await listele(sistem)
+async function sonProjeNo(sistem: string, adlar: string[] | null): Promise<number> {
   if (adlar === null || !bolumAdlari(adlar).includes(SON_PROJE_NO_BOLUMU)) return 0
   const s = await bolumuOku(sistem, SON_PROJE_NO_BOLUMU)
   let enBuyuk = 0
@@ -97,18 +84,27 @@ export async function siradakiProjeNumarasi(kok: string): Promise<ProjeNumarasiS
     try {
       enBuyukler[kaynak] = await f()
     } catch (e) {
-      kaynaklar.push({ kaynak, hata: kod(e) })
+      kaynaklar.push({ kaynak, hata: hataKodu(e) })
     }
   }
   const enBuyukAd = (adlar: string[] | null, cozumle: (ad: string) => number | null): number =>
     Math.max(0, ...(adlar ?? []).map((ad) => cozumle(ad) ?? 0))
-  await oku('projeler', async () => enBuyukAd(await listele(join(kok, 'projeler')), adinProjeNumarasi))
-  await oku('cop_kutusu', async () => enBuyukAd(await listele(join(kok, 'cop_kutusu')), adinProjeNumarasi))
-  await oku('ozetler', async () => {
-    const adlar = await listele(join(kok, 'ozetler'))
-    return enBuyukAd(adlar === null ? null : bolumAdlari(adlar), projeNumarasi)
-  })
-  await oku('son_proje_no', () => sonProjeNo(join(kok, 'sistem')))
-  if (kaynaklar.length > 0) return { durum: 'okunamadı', kaynaklar }
-  return { durum: 'bulundu', no: Math.max(...Object.values(enBuyukler)) + 1, enBuyukler }
+  const olmayanlar: string[] = []
+  const listele = async (klasor: string): Promise<string[] | null> => {
+    const adlar = await klasorListesi(kok, [klasor])
+    if (adlar === null) olmayanlar.push(klasor)
+    return adlar
+  }
+  await Promise.all([
+    oku('projeler', async () => enBuyukAd(await listele('projeler'), adinProjeNumarasi)),
+    oku('cop_kutusu', async () => enBuyukAd(await listele('cop_kutusu'), adinProjeNumarasi)),
+    oku('ozetler', async () => {
+      const adlar = await listele('ozetler')
+      return enBuyukAd(adlar === null ? null : bolumAdlari(adlar), projeNumarasi)
+    }),
+    oku('son_proje_no', async () => sonProjeNo(join(kok, 'sistem'), await listele('sistem')))
+  ])
+  const sira: readonly NumaraKaynagi[] = ['projeler', 'cop_kutusu', 'ozetler', 'son_proje_no']
+  if (kaynaklar.length > 0) return { durum: 'okunamadı', kaynaklar: kaynaklar.sort((a, b) => sira.indexOf(a.kaynak) - sira.indexOf(b.kaynak)) }
+  return { durum: 'bulundu', no: Math.max(...Object.values(enBuyukler)) + 1, enBuyukler, ...(olmayanlar.length === 0 ? {} : { olmayanlar: olmayanlar.sort() }) }
 }

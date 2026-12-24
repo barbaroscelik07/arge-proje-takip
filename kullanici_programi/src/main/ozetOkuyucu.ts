@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { guncelOzetiOku, milestoneTanimKaydiniOku, ozetleriOku, projeNumarasi, projeOzetiUreticisi, yerelKopyayiEsitle, type EsitlemeSonucu } from '@arge/veri'
+import { guncelOzetiOku, ILK_KAYDI_EN_SON_YAZILAN, milestoneTanimKaydiniOku, ozetleriOku, projeNumarasi, projeOzetiUreticisi, yerelKopyayaEkle, yerelKopyayiEsitle, type EsitlemeAyarlari, type EsitlemeSonucu, type YeniOzet } from '@arge/veri'
 import type { OzetSatiri, ProgramDurumu } from '../kopru'
 import { yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
@@ -26,11 +26,13 @@ export async function yerelOzetListesi(yerelKok: string): Promise<OzetSatiri[]> 
   }
 }
 
+type OzetDenetimi = { yenidenUretildi: boolean; guncel?: boolean }
+
 export interface OzetOkuyucuAyarlari {
   degisti?: () => void // liste değişti (arayüze bildirilir)
   yenilendi?: () => void // F2-26: ozetler\ klasörü ağdan başarıyla yenilendi
-  guncelOku?: (kimlik: string) => Promise<{ yenidenUretildi: boolean }> // testte değiştirilebilir (F1-19a denetimi)
-  esitle?: (ag: string, yerel: string) => Promise<EsitlemeSonucu> // testte değiştirilebilir
+  guncelOku?: (kimlik: string) => Promise<OzetDenetimi> // testte değiştirilebilir (F1-19a denetimi)
+  esitle?: (ag: string, yerel: string, ayar?: EsitlemeAyarlari) => Promise<EsitlemeSonucu> // testte değiştirilebilir
 }
 
 export class OzetOkuyucu {
@@ -38,6 +40,8 @@ export class OzetOkuyucu {
   private readonly yerelOzetler: string
   private zamanlayici: ReturnType<typeof setInterval> | null = null
   private bakimVardi = false
+  private readonly yeniYazilanlar = new Set<string>()
+  private readonly yazilamayanlar = new Map<string, string>() // proje → yalnızca yerelde duran ilk özetin adı
   private yenileniyor: Promise<OzetSatiri[]> | null = null
 
   constructor(
@@ -58,7 +62,8 @@ export class OzetOkuyucu {
   yenile(): Promise<OzetSatiri[]> {
     this.yenileniyor ??= (async () => {
       try {
-        const e = await (this.ayar.esitle ?? yerelKopyayiEsitle)(this.agOzetler, this.yerelOzetler)
+        await this.yazilamayanlariYaz()
+        const e = await (this.ayar.esitle ?? yerelKopyayiEsitle)(this.agOzetler, this.yerelOzetler, { yeniYazilanlar: this.yeniYazilanlar })
         this.ayar.yenilendi?.()
         if (e.agdanOkunanlar.length > 0 || e.silinenler.length > 0) this.ayar.degisti?.()
       } catch {
@@ -71,18 +76,31 @@ export class OzetOkuyucu {
     return this.yenileniyor
   }
 
-  // F2-28: Az önce ağa yazılmış bir özet için yenileme: süren yenileme klasörü daha önce listelemiş olabilir, bitince
-  // bir kez daha yenilenir.
-  async simdiYenile(): Promise<void> {
-    if (this.yenileniyor !== null) await this.yenileniyor
-    await this.yenile()
+  // F2-28, F2-48: Yeni projenin az önce ağa yazılmış özeti listeye hemen eklenir. Ağın listesi yeni dosyayı geç gösterse de
+  // satır yerinde kalır (yeniYazilanlar).
+  // Özet ağa yazılamadıysa (BT-042) satır yine görünür; her yenilemede özet proje dosyalarından yeniden üretilmeye
+  // çalışılır, üretilince yerine ağdaki geçer.
+  async ozetEklendi({ ad, kayit, agda }: YeniOzet): Promise<void> {
+    this.yeniYazilanlar.add(ad)
+    if (!agda) this.yazilamayanlar.set(kayit.bolum, ad)
+    if (await yerelKopyayaEkle(this.yerelOzetler, ad, kayit)) this.ayar.degisti?.()
+    else void this.yenile() // yerel diske yazılamadı
   }
 
-  private guncelOku(kimlik: string): Promise<{ yenidenUretildi: boolean }> {
+  private async yazilamayanlariYaz(): Promise<void> {
+    for (const [kimlik, ad] of [...this.yazilamayanlar]) {
+      const s = await Promise.resolve(yazmaIsi(this.o, () => this.guncelOku(kimlik))).catch(() => null)
+      if (s?.yenidenUretildi !== true && s?.guncel !== true) continue
+      this.yazilamayanlar.delete(kimlik)
+      this.yeniYazilanlar.delete(ad)
+    }
+  }
+
+  private guncelOku(kimlik: string): Promise<OzetDenetimi> {
     if (this.ayar.guncelOku !== undefined) return this.ayar.guncelOku(kimlik)
     return (async () => {
       const tanim = await milestoneTanimKaydiniOku(this.o.agYolu)
-      return guncelOzetiOku(this.agOzetler, join(this.o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), { bakimKoku: this.o.agYolu, tarih: this.o.simdi?.() })
+      return guncelOzetiOku(this.agOzetler, join(this.o.agYolu, 'projeler', kimlik), kimlik, projeOzetiUreticisi(tanim), { zorunluBolum: ILK_KAYDI_EN_SON_YAZILAN, bakimKoku: this.o.agYolu, tarih: this.o.simdi?.() })
     })()
   }
 

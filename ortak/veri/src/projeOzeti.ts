@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { farkliAlanlar } from './birlestirme'
 import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
 import { cakismalariBul } from './cakismaBulma'
-import { kayitAdiCoz } from './kayitDosyasi'
+import { kayitAdiCoz, kayitAdiUret, yeniRastgeleEk, type Kayit } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
 import { bolumAdlari, projeyiOku, type ProjeOkumaSonucu } from './projeOkuma'
 import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
@@ -86,12 +86,14 @@ export interface OzetAyarlari extends KayitYazmaAyarlari {
   tarih?: Date
   programSemasi?: number // testte değiştirilebilir (varsayılan OZET_SEMA_SURUMU)
   kuyruk?: OzetKuyrugu // varsayılan: varsayilanOzetKuyrugu
+  zorunluBolum?: string // F2-48: projede bu bölümün kaydı yoksa özet yazılmaz ("proje tamamlanmamış")
 }
 
 export type OzetGuncellemeSonucu =
   | { durum: 'yazıldı'; ozet: unknown; kaynaklar: OzetKaynaklari; yazilanlar: string[] } // yazilanlar: sırayla yazılan özet kayıtları
   | { durum: 'aynı'; ozet: unknown; kaynaklar: OzetKaynaklari } // çakışma yok, esas özet ve kaynakları zaten güncel; yazılmadı
   | { durum: 'proje okunamadı'; hata: string } // proje klasörü okunamadı; yazılmadı
+  | { durum: 'proje tamamlanmamış' } // F2-48: oluşturulması süren ya da yarıda kalan proje; yazılmadı
   | GuncellemeGerekiyor // F1-13: özet bölümü programdan yeni şemalı; yazılmadı
   | BakimModu // F1-22: bakım açık; yazılmadı (guncelOzetiOku eldeki özeti "güncel değil" işaretiyle döndürür)
 
@@ -141,12 +143,9 @@ async function guncelle(ozetlerKlasoru: string, projeKlasoru: string, kimlik: st
   if (guncelleme !== null) return guncelleme
   const proje = await projeyiOku(projeKlasoru, kimlik)
   if (proje.hata !== undefined) return { durum: 'proje okunamadı', hata: proje.hata }
-  const veri: OzetKaydiVerisi = {
-    ozet: uretici(proje),
-    kaynaklar: ozetKaynaklari(proje),
-    ...(uretici.milestone === undefined ? {} : { milestone: uretici.milestone }),
-    ...(uretici.milestone === null ? { guncelDegil: true as const } : {})
-  }
+  const zorunlu = ayar.zorunluBolum
+  if (zorunlu !== undefined && !proje.bolumler.has(zorunlu) && !proje.okunamayanBolumler.some((b) => b.bolum === zorunlu)) return { durum: 'proje tamamlanmamış' }
+  const veri = ozetKaydiVerisi(proje, uretici)
   const c = cakismalariBul(s)
   const esas = s.esas
   const programSemasi = ayar.programSemasi ?? OZET_SEMA_SURUMU
@@ -169,6 +168,42 @@ async function guncelle(ozetlerKlasoru: string, projeKlasoru: string, kimlik: st
   let onceki = esas?.ad
   for (const uc of c.dalUclari) onceki = await yaz([onceki!, uc])
   return { durum: 'yazıldı', ...veri, yazilanlar }
+}
+
+function ozetKaydiVerisi(proje: ProjeOkumaSonucu, uretici: OzetUretici): OzetKaydiVerisi {
+  return {
+    ozet: uretici(proje),
+    kaynaklar: ozetKaynaklari(proje),
+    ...(uretici.milestone === undefined ? {} : { milestone: uretici.milestone }),
+    ...(uretici.milestone === null ? { guncelDegil: true as const } : {})
+  }
+}
+
+export interface YeniOzet {
+  ad: string
+  kayit: Kayit
+  agda: boolean
+}
+
+// F2-48: Az önce oluşturulan projenin ilk özeti, bellekteki ilk kayıtlardan (ağdan yeniden okunmaz: şirket ağında hem yavaş
+// hem de yeni dosyalar listede geç görünebilir). kayitlar: bölüm → kaydın dosya adı; ilkKayitlar: bölüm → kayıt.
+// Hata vermez: agda false ise özet ağa yazılamadı, proje yine geçerlidir (BT-042).
+export async function yeniProjeninOzetiniYaz(ozetlerKlasoru: string, kimlik: string, kayitlar: Record<string, string>, ilkKayitlar: Record<string, Kayit>, uretici: OzetUretici, ayar: OzetAyarlari = {}): Promise<YeniOzet> {
+  const bolumler = new Map(
+    Object.entries(ilkKayitlar).map(([bolum, kayit]) => {
+      const esas = { ad: kayitlar[bolum], kayit }
+      return [bolum, { bolum, esas, kayitlar: new Map([[esas.ad, esas]]), cocuklar: new Map(), kokler: [esas.ad], eksikDayanaklar: [], bozuklar: [], bozukDosyaVar: false } satisfies BolumOkumaSonucu] as const
+    })
+  )
+  const veri = ozetKaydiVerisi({ kimlik, bolumler, bozukBolumler: [], okunamayanBolumler: [] }, uretici)
+  const kayit: Kayit = { sema: ayar.programSemasi ?? OZET_SEMA_SURUMU, bolum: kimlik, n: 1, dayanak: [], tarih: (ayar.tarih ?? new Date()).toISOString(), veri, degisenAlanlar: [] }
+  const ek = yeniRastgeleEk()
+  const yazma = (ayar.kuyruk ?? varsayilanOzetKuyrugu).sirayla(kuyrukAnahtari(ozetlerKlasoru, kimlik), () => kayitYaz(ozetlerKlasoru, kayit, { ekUret: () => ek, denemeSayisi: 1 }))
+  const agda = await yazma.then(
+    () => true,
+    () => false
+  )
+  return { ad: kayitAdiUret(kimlik, 1, ek), kayit, agda }
 }
 
 function okumaSonucu(kimlik: string, s: BolumOkumaSonucu): OzetOkumaSonucu {

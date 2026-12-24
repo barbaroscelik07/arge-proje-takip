@@ -124,7 +124,7 @@ describe('proje numarası kuralı (F1-18a; yerel geçici klasör)', () => {
   it('Henüz olmayan kaynaklar 0 sayılıyor; dört kaynağın en büyüğü ayrı ayrı dönüyor', async () => {
     const bos = mkdtempSync(join(tmpdir(), 'arge-numara-bos-'))
     try {
-      expect(await siradakiProjeNumarasi(bos)).toEqual({ durum: 'bulundu', no: 1, enBuyukler: { projeler: 0, cop_kutusu: 0, ozetler: 0, son_proje_no: 0 } })
+      expect(await siradakiProjeNumarasi(bos)).toEqual({ durum: 'bulundu', no: 1, enBuyukler: { projeler: 0, cop_kutusu: 0, ozetler: 0, son_proje_no: 0 }, olmayanlar: ['cop_kutusu', 'ozetler', 'projeler', 'sistem'] })
     } finally {
       rmSync(bos, { recursive: true, force: true })
     }

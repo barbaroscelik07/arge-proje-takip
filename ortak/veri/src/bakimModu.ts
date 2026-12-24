@@ -1,5 +1,5 @@
-import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { hataKodu, klasorListesi, metinOku } from './agIslemi'
 import { kayitAdiCoz, kayitIceriginiCoz } from './kayitDosyasi'
 
 // F1-22: Bakım modu (TASARIM.md "Bakım modu açıksa programlar salt okunur çalışır"; "Kullanıcı programlarını geçici
@@ -38,7 +38,7 @@ export type BakimDurumu =
   | { durum: 'bilinmiyor'; hata: string } // bakım kaydı bir dosya ya da ağ hatası yüzünden okunamadı (hata: yalnızca kod)
 
 // Bakım kaydının durumu (1. ret, D6/D8):
-// - sistem\ klasörü (ENOENT) ya da bakim bölümü yoksa kapalı.
+// - sistem\ klasörü ya da bakim bölümü yoksa kapalı.
 // - Bölümün en yeni kayıtları (en yüksek n) arasında açık diyen varsa açık. En yeni kayıtlardan birinin içeriği bozuk
 //   ya da değeri geçersizse de açık sayılır (salt okunur, güvenli taraf); Kontrol Paneli daha yeni bir kayıt yazınca
 //   bu durum kalkar.
@@ -46,14 +46,13 @@ export type BakimDurumu =
 //   diyen bir kayıt da yoksa) bilinmiyor. Bilinmiyorken hiçbir yazma işlevi ağa yazmaz.
 export async function bakimDurumu(kok: string): Promise<BakimDurumu> {
   const sistem = join(kok, 'sistem')
-  const kod = (e: unknown): string => (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
-  let adlar: string[]
+  let adlar: string[] | null
   try {
-    adlar = await readdir(sistem)
+    adlar = await klasorListesi(kok, ['sistem'])
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return { durum: 'kapalı' }
-    return { durum: 'bilinmiyor', hata: kod(e) }
+    return { durum: 'bilinmiyor', hata: hataKodu(e) }
   }
+  if (adlar === null) return { durum: 'kapalı' }
   const bakimAdlari = adlar.filter((ad) => kayitAdiCoz(ad)?.bolum === BAKIM_BOLUMU)
   if (bakimAdlari.length === 0) return { durum: 'kapalı' }
   const enYeniN = Math.max(...bakimAdlari.map((ad) => kayitAdiCoz(ad)!.n))
@@ -61,9 +60,9 @@ export async function bakimDurumu(kok: string): Promise<BakimDurumu> {
   for (const ad of bakimAdlari.filter((a) => kayitAdiCoz(a)!.n === enYeniN).sort()) {
     let metin: string
     try {
-      metin = await readFile(join(sistem, ad), 'utf8')
+      metin = await metinOku(join(sistem, ad))
     } catch (e) {
-      okumaHatasi ??= kod(e)
+      okumaHatasi ??= hataKodu(e)
       continue
     }
     const veri = kayitIceriginiCoz(ad, metin)?.veri

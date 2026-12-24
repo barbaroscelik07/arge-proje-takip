@@ -1,5 +1,5 @@
-import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { klasorListesi } from './agIslemi'
 import { bolumuOku } from './bolumOkuma'
 import { kayitAdiCoz } from './kayitDosyasi'
 
@@ -50,18 +50,12 @@ export interface KisiListesiOkumasi extends KisiListesi {
 }
 
 // Kişi listesini okur. Bölüm yoksa (ya da sistem\ klasörü yoksa) varsayılan liste döner. Bölüm var ama geçerli kaydı
-// yoksa da varsayılan liste döner ve uyarı verilir. sistem\ klasörü ENOENT dışında bir hatayla okunamazsa (ör. ağ yok)
+// yoksa da varsayılan liste döner ve uyarı verilir. sistem\ klasörü var olduğu halde okunamazsa (ör. ağ yok)
 // hata fırlatılır. Hiçbir dosya yazılmaz.
 export async function kisiListesiniOku(kok: string): Promise<KisiListesiOkumasi> {
   const sistem = join(kok, 'sistem')
-  let adlar: string[]
-  try {
-    adlar = await readdir(sistem)
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return { kaynak: 'varsayılan', ...structuredClone(VARSAYILAN_KISI_LISTESI) }
-    throw e
-  }
-  if (!adlar.some((ad) => kayitAdiCoz(ad)?.bolum === KISI_LISTESI_BOLUMU)) return { kaynak: 'varsayılan', ...structuredClone(VARSAYILAN_KISI_LISTESI) }
+  const adlar = await klasorListesi(kok, ['sistem'])
+  if (adlar === null || !adlar.some((ad) => kayitAdiCoz(ad)?.bolum === KISI_LISTESI_BOLUMU)) return { kaynak: 'varsayılan', ...structuredClone(VARSAYILAN_KISI_LISTESI) }
   const veri = (await bolumuOku(sistem, KISI_LISTESI_BOLUMU)).esas?.kayit.veri
   if (!kisiListesiGecerli(veri)) return { kaynak: 'varsayılan', ...structuredClone(VARSAYILAN_KISI_LISTESI), uyari: 'KISI_LISTESI_OKUNAMADI' }
   return { kaynak: 'sistem', kisiler: structuredClone(veri.kisiler) }

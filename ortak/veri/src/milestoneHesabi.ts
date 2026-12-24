@@ -4,7 +4,7 @@ import type { MilestoneTanimi } from './milestoneTanimi'
 import type { ProjeGorevi, ProjeGorevleriVerisi } from './yeniProje'
 
 // F2-19: Milestone hesabı (TASARIM.md "Görevler, gruplar ve Milestone eşleşmesi", "Hesaplar"; "Ek kararlar" Milestone
-// ara durumları). Bağlantılar sistem\ altındaki Milestone tanımından okunur (milestoneTanimiOku); görevler adımlara
+// ara durumları). Bağlantılar sistem\ altındaki Milestone tanımından okunur (milestoneTanimKaydiniOku); görevler adımlara
 // görev numarasıyla bağlanır.
 // - Eşleştirilmemiş: adıma bağlı görev yok (tanımda bağlantı yok ya da bağlı görevler projede yok).
 // - Uygulanamaz (U.Y.): bağlı görevlerin hepsi "Uygulanamaz"; PM ilerlemesinin paydasına girmez.

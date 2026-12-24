@@ -7,7 +7,7 @@ import {
   klasorYapisiniKur,
   milestoneHesabi,
   milestoneTanimiKur,
-  milestoneTanimiOku,
+  milestoneTanimKaydiniOku,
   projeIlerlemesi,
   VARSAYILAN_MILESTONE_TANIMI,
   type MilestoneTanimi,
@@ -31,7 +31,7 @@ describe('Milestone hesabı (F2-19)', () => {
     mkdirSync(kok)
     await klasorYapisiniKur(kok)
     await milestoneTanimiKur(kok)
-    tanim = (await milestoneTanimiOku(kok))! // bağlantılar sistem\ altındaki tanımdan
+    tanim = (await milestoneTanimKaydiniOku(kok))!.tanim // bağlantılar sistem\ altındaki tanımdan
     const p = await projeOlustur(kok)
     yeni = (await bolumuOku(p.klasor, 'gorevler')).esas!.kayit.veri as ProjeGorevleriVerisi
   })

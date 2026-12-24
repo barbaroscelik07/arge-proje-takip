@@ -1,5 +1,5 @@
-import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { yeniDosyaYaz } from './agIslemi'
 import type { BakimAyari } from './bakimModu'
 import { kayitAdiUret, kayitMetni, yeniRastgeleEk, type Kayit } from './kayitDosyasi'
 
@@ -25,7 +25,7 @@ export async function kayitYaz(klasor: string, kayit: Kayit, ayar: KayitYazmaAya
   for (let deneme = 1; deneme <= denemeSayisi; deneme++) {
     const ad = kayitAdiUret(kayit.bolum, kayit.n, ekUret())
     try {
-      await writeFile(join(klasor, ad), metin, { encoding: 'utf8', flag: 'wx' })
+      await yeniDosyaYaz(join(klasor, ad), metin)
       return ad
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e

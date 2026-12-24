@@ -1,5 +1,5 @@
-import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { listele, metinOku } from './agIslemi'
 import { kayitAdiCoz, kayitIceriginiCoz, type Kayit } from './kayitDosyasi'
 
 // F1-05: Bölüm okuma (TASARIM.md "Kilitsiz kayıt yöntemi" 3–4; DENETIM D2). Bölümün kayıt dosyaları listelenir,
@@ -29,13 +29,14 @@ function nSirasi(a: { ad: string; n: number }, b: { ad: string; n: number }): nu
   return b.n - a.n || (a.ad < b.ad ? -1 : a.ad > b.ad ? 1 : 0)
 }
 
-export async function bolumuOku<V = unknown>(klasor: string, bolum: string): Promise<BolumOkumaSonucu<V>> {
-  const adlar = (await readdir(klasor)).filter((ad) => kayitAdiCoz(ad)?.bolum === bolum)
+// klasorunAdlari: klasörün listesi az önce alındıysa verilir; yeniden alınmaz.
+export async function bolumuOku<V = unknown>(klasor: string, bolum: string, klasorunAdlari?: readonly string[]): Promise<BolumOkumaSonucu<V>> {
+  const adlar = (klasorunAdlari ?? (await listele(klasor))).filter((ad) => kayitAdiCoz(ad)?.bolum === bolum)
 
   const okunanlar = await Promise.all(
     adlar.map(async (ad) => {
       try {
-        return { ad, kayit: kayitIceriginiCoz<V>(ad, await readFile(join(klasor, ad), 'utf8')) }
+        return { ad, kayit: kayitIceriginiCoz<V>(ad, await metinOku(join(klasor, ad))) }
       } catch {
         return { ad, kayit: null } // okunamadı (ör. aynı adda klasör, ağ hatası)
       }

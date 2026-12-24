@@ -1,5 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { klasorListesi } from './agIslemi'
 import { bakimDenetimi, type BakimAyari, type BakimModu } from './bakimModu'
 import { bolumuOku } from './bolumOkuma'
 import { kayitAdiCoz, VERI_SEMA_SURUMU } from './kayitDosyasi'
@@ -76,24 +77,24 @@ export async function milestoneTanimiKur(kok: string, ayar: KayitYazmaAyarlari &
   return { durum: 'yazıldı', ad }
 }
 
-// Milestone tanımını okur (esas kaydın verisi). Bölüm yoksa ya da geçerli kayıt yoksa null.
-export async function milestoneTanimiOku(kok: string): Promise<MilestoneTanimi | null> {
-  const sistem = join(kok, 'sistem')
-  const s = await bolumuOku<MilestoneTanimi>(sistem, MILESTONE_BOLUMU)
-  return s.esas?.kayit.veri ?? null
-}
-
 // F2-16f: Tanımın en son geçerli kaydı, adıyla (özet, hangi tanımla üretildiğini bu adla taşır).
 export interface MilestoneTanimKaydi {
   ad: string
   tanim: MilestoneTanimi
 }
 
-// Tanım okunamazsa (sistem\ okunamıyor, bölüm yok, geçerli kayıt yok ya da içeriği tanım biçiminde değil) null döner; hata
-// vermez.
+// F2-48 (KP-124, BT-042): Ortak klasörde tanım kaydı yokken kullanılan program içindeki varsayılan tanımın adı. Kontrol
+// Paneli tanımı yazınca ad değişir, özetler yeniden üretilir. Varsayılan tanım değişirse adındaki sürüm artırılır.
+export const VARSAYILAN_MILESTONE_ADI = 'varsayilan_v1'
+
+// Tanım kaydı yoksa varsayılan tanım; "yok" yalnızca klasör listesi başarıyla alındığında kabul edilir (TASARIM.md "İlk
+// kurulum ve yarım kalan proje" 1). Tanım okunamazsa (liste alınamıyor, geçerli kayıt yok ya da içeriği tanım biçiminde
+// değil) null döner; hata vermez.
 export async function milestoneTanimKaydiniOku(kok: string): Promise<MilestoneTanimKaydi | null> {
   try {
-    const { esas } = await bolumuOku<MilestoneTanimi>(join(kok, 'sistem'), MILESTONE_BOLUMU)
+    const adlar = await klasorListesi(kok, ['sistem'], { kesin: true })
+    if (adlar === null || !adlar.some((ad) => kayitAdiCoz(ad)?.bolum === MILESTONE_BOLUMU)) return { ad: VARSAYILAN_MILESTONE_ADI, tanim: structuredClone(VARSAYILAN_MILESTONE_TANIMI) }
+    const { esas } = await bolumuOku<MilestoneTanimi>(join(kok, 'sistem'), MILESTONE_BOLUMU, adlar)
     const t = esas?.kayit.veri
     return esas !== null && Array.isArray(t?.fazlar) && Array.isArray(t.adimlar) && t.adimlar.every((a) => Array.isArray(a?.gorevler)) ? { ad: esas.ad, tanim: t } : null
   } catch {

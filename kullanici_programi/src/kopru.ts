@@ -233,7 +233,8 @@ export type CakismaYanitSonucu =
   | { durum: 'geçersiz istek'; hata: string }
   | { durum: 'kaydedilemedi'; hata: string }
 
-export type ArayuzYeniProjeSonucu = YeniProjeSonucu | { durum: 'geçersiz istek'; hata: string }
+type Olusturuldu = Extract<YeniProjeSonucu, { durum: 'oluşturuldu' }>
+export type ArayuzYeniProjeSonucu = Exclude<YeniProjeSonucu, Olusturuldu> | Omit<Olusturuldu, 'ilkKayitlar'> | { durum: 'geçersiz istek'; hata: string }
 
 // Arayüze açılan işlevler (window.arge).
 export interface ArgeKopru {

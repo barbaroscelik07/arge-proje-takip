@@ -1,0 +1,72 @@
+import { join, relative, resolve, sep } from 'node:path'
+
+// F2-48: Şirket ağındaki WebDAV klasörünün taklidi (yalnızca test). Gerçek dosya işlemleri geçici bir klasörde yapılır;
+// "kok" altındaki işlemlerin süresi, hata kodları ve klasör listelerinin gecikmesi ayarlanır. Kök dışındaki yollar (yerel
+// disk) etkilenmez. Taklit, Faz 0 ölçümlerine ve henüz doğrulanmamış olasılıklara dayanır; gerçek ağın kendisi değildir.
+// Kullanım: vi.mock('node:fs/promises', async (asil) => (await import('./yardimci/webdav')).webdavTaklidi(await asil()))
+type Fs = typeof import('node:fs/promises')
+type Islem = 'readdir' | 'readFile' | 'stat' | 'mkdir' | 'writeFile'
+const YAZMALAR: readonly Islem[] = ['mkdir', 'writeFile']
+
+interface Ayarlar {
+  kok: string // '' ise taklit kapalı
+  yazmaMs: number
+  okumaMs: number
+  yokKodu: string // olmayan dosya ya da klasör (Windows'ta ENOENT)
+  varKodu: string // zaten var olan klasör (Windows'ta EEXIST)
+  gecListe: boolean // yeni oluşan ad, gorunsun() çağrılana kadar üst klasörün listesinde yok
+  hata: (islem: Islem, yol: string) => string | null // bu işlem bu kodla başarısız olur (dosya sistemine dokunulmaz)
+  sonHata: (islem: Islem, yol: string) => string | null // işlem yapılır, ağ yine de bu hatayı bildirir
+}
+const VARSAYILAN: Ayarlar = { kok: '', yazmaMs: 0, okumaMs: 0, yokKodu: 'ENOENT', varKodu: 'EEXIST', gecListe: false, hata: () => null, sonHata: () => null }
+
+export const webdav = {
+  ayar: { ...VARSAYILAN },
+  islemler: [] as { islem: Islem; yol: string; kod: string | null }[], // yol: köke göre, / ile
+  gizliler: new Set<string>(),
+  kur(kok: string, ayar: Partial<Ayarlar> = {}): void {
+    this.ayar = { ...VARSAYILAN, ...ayar, kok: resolve(kok) }
+    this.islemler = []
+    this.gizliler.clear()
+  },
+  kapat(): void {
+    this.ayar = { ...VARSAYILAN }
+  },
+  gorunsun(): void {
+    this.gizliler.clear()
+  }
+}
+
+const hataUret = (kod: string): Error => Object.assign(new Error(`${kod}: taklit WebDAV hatası`), { code: kod })
+
+export function webdavTaklidi(asil: Fs): Fs {
+  const sar =
+    (islem: Islem) =>
+    async (yol: string, ...kalan: unknown[]): Promise<unknown> => {
+      const { ayar } = webdav
+      const f = asil[islem] as (...a: unknown[]) => Promise<unknown>
+      const tam = resolve(String(yol))
+      if (ayar.kok === '' || (tam !== ayar.kok && !tam.startsWith(ayar.kok + sep))) return f(yol, ...kalan)
+      const kayit = { islem, yol: relative(ayar.kok, tam).split(sep).join('/'), kod: null as string | null }
+      webdav.islemler.push(kayit)
+      const sure = YAZMALAR.includes(islem) ? ayar.yazmaMs : ayar.okumaMs
+      if (sure > 0) await new Promise((r) => setTimeout(r, sure))
+      try {
+        const verilen = ayar.hata(islem, kayit.yol)
+        if (verilen !== null) throw hataUret(verilen)
+        const s = await f(yol, ...kalan)
+        if (YAZMALAR.includes(islem) && ayar.gecListe) webdav.gizliler.add(tam)
+        const sonra = ayar.sonHata(islem, kayit.yol)
+        if (sonra !== null) throw hataUret(sonra)
+        return islem === 'readdir' ? (s as (string | { name: string })[]).filter((x) => !webdav.gizliler.has(join(tam, typeof x === 'string' ? x : x.name))) : s
+      } catch (e) {
+        let kod = (e as NodeJS.ErrnoException).code ?? 'EIO'
+        if (kod === 'ENOENT') kod = ayar.yokKodu
+        if (kod === 'EEXIST' && islem === 'mkdir') kod = ayar.varKodu
+        kayit.kod = kod
+        throw hataUret(kod)
+      }
+    }
+  const taklit = { ...asil, readdir: sar('readdir'), readFile: sar('readFile'), stat: sar('stat'), mkdir: sar('mkdir'), writeFile: sar('writeFile') } as unknown as Fs
+  return { ...taklit, default: taklit } as unknown as Fs
+}
