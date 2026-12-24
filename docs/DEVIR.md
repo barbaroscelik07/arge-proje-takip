@@ -279,6 +279,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 ## Açık noktalar
 
 
+- F2-46 (0.1.0) başarısız: şirket ağında proje oluşturulamadı. Düzeltme F2-P17 (KP, MIM-80), sonra 0.1.1 (F2-50) ve yeniden deneme.
 - Repo 24.12.2026 00:42'de yeniden gizli yapıldı. Aralık kotasından yaklaşık 0,4 dolar kaldı (doğrulanmadı); 1 Ocak'ta yenilenir. Kota sıkışırsa seçenekler: 5 dolarlık harcama sınırı ya da Barbaros'un evdeki bilgisayarının GitHub test makinesi yapılması (fikir olarak konuşuldu, karar verilmedi).
 
 - (Mimar, 23.12.2026) F2-P4h birleşti (PR #90); F2-P13 birleşti (PR #91). Kullanıcı programı ajanından F2-P14 ve F2-P15'in soruları önden istendi (MIM-75). DEN-131'in iki sorusu cevaplandı (BT-040) ve adıma çevrildi: F2-25a, F2-35b, F2-11n (ARY, F2-P4i; MIM-77).

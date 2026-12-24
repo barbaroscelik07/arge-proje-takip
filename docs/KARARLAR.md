@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 08:45 (Mimar)
+
+- F2-46 denemesinde 0.1.0 şirket ağında proje oluşturamadı. Onaylı davranışı bozan hata olduğu için F2-48, F2-49 (F2-P17) ve F2-50 yol haritasına eklendi (KARARLAR.md 23.12.2026 10:39). Neden henüz doğrulanmadı.
+
 ## 24.12.2026 00:42 (Barbaros)
 
 - Repo yeniden gizli yapıldı (Mimar denetledi). 23.12.2026 17:54'teki açık repo kararı sona erdi; örnek Excel onayı (21.12.2026 13:38) yeniden geçerlidir. Repo yaklaşık 7 saat açık kaldı; bu sürede çatal (fork) görünmüyor, `v0.1.0` zip'i bir kez indirilmiş. İndiren Barbaros değil; kim olduğu GitHub'da görünmüyor. Zip'te program ve başlangıç kişi listesi vardır; ağ yolu, sunucu adı, parola ve proje verisi yoktur. Mimar 23 Aralık trafik kaydına F2-46 sonucu gelince bakar.

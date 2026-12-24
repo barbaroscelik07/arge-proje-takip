@@ -324,6 +324,23 @@ Tasarım: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" (Barbaros onaylı, 23.1
 
 - [x] **F2-45** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.0 yazılır (Sürüm akışı). — *Bitti:* `v0.1.0` Release'i zip ile oluştu.
 - [ ] **F2-46** · Barbaros · PR — · Şirkette deneme: zip `C:\ARGE_Takip\` altına açılır; program açılır ve ortak klasörün yolu bir kez girilir, bir deneme projesi oluşturulur, birkaç alan, bir görev ve bir sipariş satırı değiştirilir, program kapatılıp yeniden açılır. Yavaşlık ya da hata görülürse not edilir. — *Bitti:* Barbaros sonucu yazdı.
+  - **Sonuç (24.12.2026 08:44, 0.1.0):** Başarısız. Program hızlı açıldı. Proje oluşturma 1–2 dakika bekledi, sonra "Proje oluşturma tamamlanamadı. Ağ bağlantısını denetleyip yeniden deneyin." uyarısı çıktı. Program kapatılıp açıldı, ikinci deneme de aynı uyarıyı verdi. Aynı anda ağ klasörüne Gezgin'den girilebiliyordu. Deneme 0.1.1 ile yinelenecek.
+
+**Paket F2-P17** · KP · Kritik · Ret 0 · Proje oluşturma şirket ağında tamamlanmıyor: F2-48, F2-49
+
+- [ ] **F2-48** · KP · PR — · Proje oluşturma hatasının düzeltilmesi: Kök neden bulunur ve düzeltilir. Testlere, WebDAV'ı taklit eden bir dosya katmanı eklenir (aşağıdaki tablo); bugünkü hata önce bu taklitle üretilir. Uzun sürme de aynı adımdadır: birbirini beklemesi gerekmeyen yazma ve okumalar birlikte yürür, gereksiz ağ işlemi kaldırılır. Kural değişmesi gerekiyorsa (numara kuralı, kayıt yöntemi) kodlamadan önce Baş tasarımcıya sorulur. — *Bitti:* Tablodaki her satırın testi var; taklit WebDAV'da proje oluşuyor. PR açıklamasında ağ işlemi sayısı önce ve sonra yazılı.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Olmayan dosya ya da klasör okununca ağ "yok" yerine başka bir hata veriyor (ör. EIO) | Üst klasörün listesinde yoksa "yok" sayılır; listede varsa "okunamadı" sayılır ve numara verilmez |
+  | Yeni klasör ya da dosya oluştu ama listede geç görünüyor | Proje oluşturma başarısız sayılmaz |
+  | Proje klasörü zaten var ve ağ beklenmeyen bir hata kodu veriyor | Var olan klasör kullanılmaz, sonraki numara denenir |
+  | Bir yazma 0,6–2,5 sn sürüyor | Proje oluşur; süre yüzünden başarısız sayılmaz |
+  | Oluşturma yarıda kaldı | Yarım klasör sonraki denemeyi engellemez, numarası yeniden kullanılmaz ve hiçbir dosya silinmez; ekranda nasıl görüneceği tasarımda yoksa Baş tasarımcıya sorulur |
+  | Ağ gerçekten yok | Bugünkü uyarı çıkar |
+
+- [ ] **F2-49** · KP · PR — · Tanı kaydı: Proje oluşturma başarısız olursa program, `C:\ARGE_Takip\` altındaki yerel klasörüne bir tanı dosyası yazar: her ağ işleminin adı, süresi ve hata kodu. Dosya yolu, kullanıcı adı, cihaz kimliği ve proje içeriği yazılmaz (DENETIM.md F6). Ekrana ve ağa yeni bir şey eklenmez. Paket ayarlarındaki sürüm 0.1.1 olur. — *Bitti:* Testte başarısız oluşturma tanı dosyası bırakıyor ve içinde yol ya da ad yok; sürüm 0.1.1.
+- [ ] **F2-50** · DEN · PR — · Sürüm isteği: `docs/SURUM.md` dosyasına 0.1.1 yazılır. — *Bitti:* `v0.1.1` Release'i zip ile oluştu. Sonra F2-46 denemesi 0.1.1 ile yinelenir; Barbaros zip'i eski klasörün üzerine açar.
 - [ ] **F2-46a** · MIM · PR — · Zamanlama bulguları listesinin değerlendirilmesi (KARARLAR.md 23.12.2026 09:37): Liste, F2-46 denemesinin sonucuyla birlikte bir kez okunur. Yalnızca denemede gerçekten görülen ya da veri kaybı ihtimali olanlar Barbaros'a sunulur; ötekiler ihmal sınırı içinde kapanır. — *Bitti:* Liste değerlendirildi; Barbaros'un istediği düzeltme varsa yapıldı.
 - [ ] **F2-47** · MIM · PR — · Faz 2 hedef kontrolü ve arşiv. — *Bitti:* Rapor Baş tasarımcıya ve Barbaros'a gönderildi; Faz 2 arşivlendi.
 
