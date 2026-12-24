@@ -13,6 +13,8 @@ import {
   bolumSemasi,
   bolumuOku,
   bolumuYereldenOku,
+  klasoruYereldenOku,
+  KART_DOSYALARI,
   cakismalariBul,
   farkliAlanlar,
   gecmisBirlesimi,
@@ -40,7 +42,7 @@ import {
 } from '@arge/veri'
 import { hucreDuzenleyici } from './hucreDuzenleme'
 import { filtreSecenekleri, projeAyrintisiniGetir, varsayilanFiltreSecenekleri } from './projelerEkraniVerisi'
-import { bilgiDegistir, sonTanim, projeKartiniGetir } from './projeKartiVerisi'
+import { bilgiDegistir, sonTanim, projeKartiniGetir, projeKartiniHizliGetir } from './projeKartiVerisi'
 import { gecmisiGetir } from './gecmisVerisi'
 import { kartiGeriAl } from './kartGeriAlma'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
@@ -75,6 +77,7 @@ export const yerelKopyaKlasoru = (o: Pick<VeriOrtami, 'yerelKok'>): string => jo
 export const bekleyenKlasoru = (o: VeriOrtami): string => join(o.yerelKok, 'bekleyen')
 
 const hataKodu = (e: unknown): string => (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
+export const GECMIS_BOLUMU = /^gecmis_\d+$/
 const projeKimligiGecerli = (kimlik: unknown): kimlik is string => typeof kimlik === 'string' && projeNumarasi(kimlik) !== null
 
 function arayuzBolumu(s: BolumOkumaSonucu): ArayuzBolumu {
@@ -86,43 +89,63 @@ function arayuzBolumu(s: BolumOkumaSonucu): ArayuzBolumu {
   }
 }
 
-export async function projeOku(o: VeriOrtami, kimlik: string): Promise<ArayuzProje> {
+// secim: yalnızca bu bölümler. F2-52: Ağ klasörünün listesi bir kez alınır, yeni dosyalar birlikte okunur.
+export async function projeOku(o: VeriOrtami, kimlik: string, secim: (bolum: string) => boolean = () => true): Promise<ArayuzProje> {
   const sonuc: ArayuzProje = { kimlik, bolumler: {}, okunamayanBolumler: [], yereldenOkundu: false }
   if (!projeKimligiGecerli(kimlik)) return { ...sonuc, hata: 'GECERSIZ_PROJE' }
-  const ag = join(o.agYolu, 'projeler', kimlik)
   const yerel = join(yerelKopyaKlasoru(o), 'projeler', kimlik)
-  let adlar: string[]
   try {
-    adlar = await readdir(ag)
+    for (const [bolum, s] of await klasoruYereldenOku(join(o.agYolu, 'projeler', kimlik), yerel, secim)) sonuc.bolumler[bolum] = arayuzBolumu(s)
   } catch (e) {
+    sonuc.yereldenOkundu = true
+    let adlar: string[]
     try {
       adlar = await readdir(yerel)
-      sonuc.yereldenOkundu = true
     } catch {
-      return { ...sonuc, hata: hataKodu(e) }
+      return { ...sonuc, yereldenOkundu: false, hata: hataKodu(e) }
     }
-  }
-  for (const bolum of bolumAdlari(adlar)) {
-    try {
-      sonuc.bolumler[bolum] = arayuzBolumu(sonuc.yereldenOkundu ? await bolumuOku(yerel, bolum) : await bolumuYereldenOku(ag, yerel, bolum))
-    } catch {
+    for (const bolum of bolumAdlari(adlar).filter(secim)) {
       try {
-        sonuc.bolumler[bolum] = arayuzBolumu(await bolumuOku(yerel, bolum)) // ağ bu arada koptu: yerel kopya
-        sonuc.yereldenOkundu = true
+        sonuc.bolumler[bolum] = arayuzBolumu(await bolumuOku(yerel, bolum))
       } catch {
         sonuc.okunamayanBolumler.push(bolum)
       }
     }
   }
-  // F2-24 (DEN-110): Okunan esas kayıt, programın bu oturumda yazdığı ya da beklettiği son kaydın atasıysa (kayıt henüz
-  // ağa geçmedi ya da yeni dosya listede görünmedi) arayüze programın son kaydı verilir; ekran kullanıcının kendi
-  // değişikliğini eski değerle göstermez ve sonraki değişiklik o kayda dayanır.
-  for (const [bolum, b] of Object.entries(sonuc.bolumler)) {
+  return kendiKayitlariyla(o, sonuc)
+}
+
+// F2-24 (DEN-110): Okunan esas kayıt, programın bu oturumda yazdığı ya da beklettiği son kaydın atasıysa (kayıt henüz ağa
+// geçmedi ya da yeni dosya listede görünmedi) arayüze programın son kaydı verilir; ekran kullanıcının kendi değişikliğini
+// eski değerle göstermez ve sonraki değişiklik o kayda dayanır.
+async function kendiKayitlariyla(o: VeriOrtami, p: ArayuzProje): Promise<ArayuzProje> {
+  for (const [bolum, b] of Object.entries(p.bolumler)) {
     if (b.esas === null) continue
-    const son = await devamEdenKendiKaydi(o, kimlik, bolum, b.esas.ad)
+    const son = await devamEdenKendiKaydi(o, p.kimlik, bolum, b.esas.ad)
     if (son !== undefined) b.esas = { ad: son.ad, veri: son.kayit.veri }
   }
-  return sonuc
+  return p
+}
+
+// F2-52: Açılan kartın ilk okuması (TASARIM.md "Kilitsiz kayıt yöntemi" 7). Kartın bütün dosyaları bu bilgisayardaki yerel
+// kopyada sağlamsa ağ beklenmeden oradan okunur. Eksik ya da bozuksa ağdan okunur; geçmiş dosyaları beklenmez. Asıl okuma
+// (projeOku) hemen ardından yapılır; uyarılar ve çakışmalar ona göre gösterilir. Yerel kopya o sırada eşitleniyor olabilir:
+// yarım yazılmış bir dosya bozuk görünür, o zaman da ağdan okunur.
+export async function projeyiHizliOku(o: VeriOrtami, kimlik: string): Promise<ArayuzProje> {
+  if (projeKimligiGecerli(kimlik)) {
+    const yerel = join(yerelKopyaKlasoru(o), 'projeler', kimlik)
+    try {
+      const adlar = await readdir(yerel)
+      const okunan = await Promise.all(KART_DOSYALARI.map(async (bolum) => [bolum, await bolumuOku(yerel, bolum, adlar)] as const))
+      if (okunan.every(([, s]) => s.esas !== null && !s.bozukDosyaVar)) {
+        const bolumler = Object.fromEntries(okunan.map(([bolum, s]) => [bolum, arayuzBolumu(s)]))
+        return await kendiKayitlariyla(o, { kimlik, bolumler, okunamayanBolumler: [], yereldenOkundu: true })
+      }
+    } catch {
+      // yerel kopya yok ya da okunamadı
+    }
+  }
+  return projeOku(o, kimlik, (bolum) => !GECMIS_BOLUMU.test(bolum))
 }
 
 // Bölümü yerel kopya üzerinden okur; ağa ulaşılamıyorsa yerel kopyadan; o da okunamazsa null.
@@ -657,7 +680,7 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
       return p
     },
     projeAyrintisi: (kimlik: string) => projeAyrintisiniGetir(o, kimlik, oto), // F2-27
-    projeKarti: (kimlik: string) => projeKartiniGetir(o, kimlik, oto, (p) => izleyici?.projeOkundu(p)), // F2-33
+    projeKarti: (kimlik: string, ilk?: boolean) => (ilk === true ? projeKartiniHizliGetir(o, kimlik, oto) : projeKartiniGetir(o, kimlik, oto, (p) => izleyici?.projeOkundu(p))), // F2-33, F2-52
     bilgiDegistir: async (istek: BilgiIstegi): Promise<BilgiSonucu> => bilgiDegistir(oto, istek, o.simdi?.(), sonTanim(o)), // F2-34
     kartiGeriAl: (istek: Pick<BilgiIstegi, 'kimlik' | 'dosyalar'>): Promise<GeriAlmaSonucu> => kartiGeriAl(o, oto, istek, o.simdi?.(), sonTanim(o)), // F2-41c
     gecmis: (kimlik: string, yil?: number) => gecmisiGetir(o, kimlik, yil), // F2-43

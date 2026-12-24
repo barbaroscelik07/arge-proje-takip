@@ -132,6 +132,17 @@ describe('özetlerin okunması (F2-22)', () => {
     expect(degisti).toHaveBeenCalledTimes(2)
   })
 
+  it('F2-53: yeni kurulumda ozetler\\ klasörü henüz yokken de yenileme bildiriliyor (ağ durumu satırı boş kalmıyor)', async () => {
+    const yenilendi = vi.fn()
+    const bos = join(tmp, 'bos')
+    mkdirSync(bos)
+    expect(await new OzetOkuyucu({ ...ortam, agYolu: bos, yerelKok: join(tmp, 'y2') }, { yenilendi }).yenile()).toEqual([])
+    expect(yenilendi).toHaveBeenCalledTimes(1)
+    expect(readdirSync(bos)).toEqual([])
+    await new OzetOkuyucu({ ...ortam, agYolu: join(tmp, 'olmayan'), yerelKok: join(tmp, 'y2') }, { yenilendi }).yenile()
+    expect(yenilendi).toHaveBeenCalledTimes(1)
+  })
+
   it('F2-26: başarılı yenileme bildiriliyor (menüdeki "N sn önce yenilendi"); ağa ulaşılamazsa bildirilmiyor', async () => {
     const yenilendi = vi.fn()
     const okuyucu = new OzetOkuyucu(ortam, { yenilendi })

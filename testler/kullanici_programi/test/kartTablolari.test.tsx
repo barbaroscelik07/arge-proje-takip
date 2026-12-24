@@ -15,7 +15,7 @@ beforeEach(() => {
   sahne.gun = 1
   degisiklik.mockClear()
   HTMLElement.prototype.scrollIntoView = vi.fn()
-  ;(window as unknown as { arge: Partial<ArgeKopru> }).arge = { filtreSecenekleri: async () => ({ turler: [], kisiler: [] }) }
+  ;(window as unknown as { arge: Partial<ArgeKopru> }).arge = { filtreSecenekleri: async () => ({ turler: [], kisiler: [], roller: { formulasyon_sorumlusu: [], analitik_sorumlusu: [], analist: [] } }) }
 })
 afterEach(() => {
   cleanup()

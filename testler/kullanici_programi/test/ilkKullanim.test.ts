@@ -13,6 +13,7 @@ const e = vi.hoisted(() => ({
   secilen: '',
   soru: 0,
   cikis: 0,
+  menu: [] as string[],
   kanallar: new Map<string, (olay: unknown, ...a: unknown[]) => unknown>(),
   pencere: new Map<string, (olay?: unknown) => void>()
 }))
@@ -26,10 +27,11 @@ vi.mock('electron', () => {
     loadFile = async (): Promise<void> => undefined
   }
   return {
-    app: { isPackaged: false, getAppPath: () => e.program, on: () => undefined, whenReady: async () => undefined, quit: () => void e.cikis++ },
+    app: { isPackaged: false, getAppPath: () => e.program, on: () => undefined, whenReady: async () => void e.menu.push('hazır'), quit: () => void e.cikis++ },
     BrowserWindow,
     dialog: { showOpenDialog: async () => (e.soru++, { canceled: false, filePaths: [e.secilen] }) },
     ipcMain: { handle: (kanal: string, f: () => unknown) => e.kanallar.set(kanal, f) },
+    Menu: { setApplicationMenu: (m: unknown) => void e.menu.push(m === null ? 'menü yok' : 'menü') },
     shell: {}
   }
 })
@@ -73,6 +75,7 @@ describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I
   it('bağlantı kur > ilk projeyi oluştur > alan, görev ve sipariş satırı değiştir > kapat > aç > değişiklikler yerinde', async () => {
     // 1. Bağlantı: yol bir kez soruluyor
     let arge = await ac()
+    expect(e.menu).toEqual(['menü yok', 'hazır']) // F2-54: hazır menü, uygulama hazır olmadan kaldırıldı
     expect(await arge.baglantiDurumu()).toBe('hazır')
     expect(await arge.ozetler()).toEqual([])
     expect(readdirSync(e.secilen)).toEqual([]) // program açılırken ortak klasöre yazmıyor

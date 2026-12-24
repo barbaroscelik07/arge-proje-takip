@@ -1,4 +1,3 @@
-import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import {
@@ -7,13 +6,13 @@ import {
   bekleyenleriListele,
   bellektekiBekleyenler,
   birlestirmeyiHazirla,
-  bolumAdlari,
   bolumuYereldenOku,
   cakismalariBul,
   gecmisBolumunuBirlestir,
   gecmisGirisleriUret,
   gorunenAd,
   gorunenAlan,
+  klasoruYereldenOku,
   kayitAdiUret,
   ortakDayanak,
   PROJE_BOLUMLERI,
@@ -25,7 +24,7 @@ import {
   type SecilmeyenDeger
 } from '@arge/veri'
 import type { CakismaSorusu, CakismaYaniti, CakismaYanitSonucu } from '../kopru'
-import { bekleyenKlasoru, kapanisBasladi, merkeziYaz, yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
+import { bekleyenKlasoru, GECMIS_BOLUMU, kapanisBasladi, merkeziYaz, yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 import { yazilanKayitlar } from './yazilanKayitlar'
 
 // F2-25: Çakışma sorusu (TASARIM.md "Kilitsiz kayıt yöntemi" 5, "Çakışma sorusunun etiketleri"; BT-029).
@@ -48,8 +47,6 @@ import { yazilanKayitlar } from './yazilanKayitlar'
 //   birleştirme ve geçmiş bölümü birleştirmesi yapılmaz, yanıt kabul edilmez.
 // - Bölümün bu bilgisayarda bekleyen (henüz ağa gönderilmemiş) kaydı varsa o bölüm için soru sorulmaz ve birleştirme
 //   yapılmaz: çakışma resmi gönderimden sonra tamamlanır (aynı soru iki kez yanıtlanıp iki birleşik kayıt oluşmasın).
-
-const GECMIS_BOLUMU = /^gecmis_\d+$/
 
 function degerAl(veri: unknown, yol: string[]): unknown {
   let x = veri
@@ -133,16 +130,18 @@ export async function cakismalariGetir(o: VeriOrtami, kimlik: string): Promise<C
 
 async function sorulariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSorusu[]> {
   const { ag, yerel } = klasorler(o, kimlik)
-  let adlar: string[]
+  // F2-52: Proje bir kez, birlikte okunur; yalnızca çakışması olan bölüm yeniden okunup ele alınır.
+  let okunan: Map<string, BolumOkumaSonucu>
   try {
-    adlar = await readdir(ag)
+    okunan = await klasoruYereldenOku(ag, yerel)
   } catch {
     return [] // ağ yok: birleşik kayıt yazılamaz
   }
   const yazilan = await yazilanKayitlar(o.yerelKok, kimlik)
   const ayar = (): { bakimKoku: string; tarih: Date } => ({ bakimKoku: o.agYolu, tarih: o.simdi?.() ?? new Date() })
   const sorular: CakismaSorusu[] = []
-  for (const bolum of bolumAdlari(adlar)) {
+  for (const [bolum, ilk] of okunan) {
+    if (cakismalariBul(ilk).dalUclari.length === 0) continue
     try {
       if (kapanisBasladi(o)) return sorular // kapanış başladı: sonraki bölümler yazılmaz (iş erken biter)
       if (await bekleyenKaydiVar(o, kimlik, bolum)) continue

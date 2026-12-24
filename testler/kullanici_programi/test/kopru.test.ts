@@ -6,6 +6,7 @@ import { bekleyenleriGonder, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorYapisi
 import { KOPRU_KANALLARI, OLAY_KANALLARI, type ArgeKopru, type KartIslemi, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
 import { kaydet, kanallariKaydet, veriIsleyicileri, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { kisiListesiYaz } from './yardimci/kisiler'
 
 // F2-21: Ana süreç ile arayüz arasındaki köprü. Electron'un ipcMain ve ipcRenderer'ı taklit edilir: preload'un açtığı
 // işlevler, ana süreçte kaydedilen karşılıkları çağırır (gerçek dosya işlemleriyle, geçici klasörde).
@@ -150,10 +151,12 @@ describe('köprü (F2-21)', () => {
     expect(a.siradakiAdimlar).toHaveLength(3)
     expect(a.siradakiAdimlar![0]).toEqual({ ...h.siradakiAdim, gecikmeli: true })
     expect(await arge.projeAyrintisi('../sistem')).toEqual({ hata: 'GECERSIZ_PROJE' })
-    expect(await arge.filtreSecenekleri()).toEqual({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: expect.arrayContaining(['Barbaros Çelik', 'Nalan Kandemir']) })
+    expect(await arge.filtreSecenekleri()).toEqual({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: [], roller: { formulasyon_sorumlusu: [], analitik_sorumlusu: [], analist: [] } }) // liste kaydı yok (F2-55)
+    await kisiListesiYaz(ortam.agYolu)
+    expect(await arge.filtreSecenekleri()).toEqual({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Işıl Deneme', 'Ege Deneme', 'İnci Örnek', 'Kaya Analist'], roller: { formulasyon_sorumlusu: ['Işıl Deneme', 'Ege Deneme'], analitik_sorumlusu: ['İnci Örnek'], analist: ['Kaya Analist'] } }) // F2-51: her kişi yalnızca kendi rolünde
     renameSync(ortam.agYolu, `${ortam.agYolu}_x`) // ağ koptu
     expect(await arge.projeAyrintisi(kimlik)).toMatchObject({ etkinMaddeler: [], fazlar: null, siradakiAdimlar: null })
-    expect((await arge.filtreSecenekleri()).kisiler).toContain('Barbaros Çelik')
+    expect((await arge.filtreSecenekleri()).kisiler).toEqual([])
   })
 
   it('F2-33: proje kartının üst bölümü ana süreçte F2-18 ve F2-19 işlevleriyle hazırlanıyor; okunamayan proje hata', async () => {

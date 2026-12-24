@@ -4,6 +4,15 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { isimdenRol, kayitYaz, KISI_LISTESI_BOLUMU, kisiListesiniOku, kisiyiBul, klasorYapisiniKur, VARSAYILAN_KISI_LISTESI, VERI_SEMA_SURUMU, type KisiListesi } from '../../../ortak/veri/src/index'
 
+// Uydurma adlar (F2-55)
+const ORNEK: KisiListesi = {
+  kisiler: [
+    { ad: 'Işıl Deneme', yazilislar: [], rol: 'Formülasyon sorumlusu' },
+    { ad: 'Gülşahin Çınarlı', yazilislar: ['Şahin Çınarlı', 'Gül Şahin Çınarlı'], rol: 'Formülasyon sorumlusu' },
+    { ad: 'İnci Örnek', yazilislar: [], rol: 'Analitik sorumlusu' }
+  ]
+}
+
 describe('kişi listesi (F2-14)', () => {
   let tmp: string
   let kok: string
@@ -23,14 +32,20 @@ describe('kişi listesi (F2-14)', () => {
   const listeYaz = (veri: unknown): Promise<string> =>
     kayitYaz(sistem(), { sema: VERI_SEMA_SURUMU, bolum: KISI_LISTESI_BOLUMU, n: 1, dayanak: [], tarih: '2026-12-21T09:00:00.000Z', veri, degisenAlanlar: [] })
 
-  it('Bitti: bölüm yokken varsayılan liste geliyor; "Kadir Coşkan" Formülasyon sorumlusu; listede olmayan isim Analist', async () => {
+  it('Bitti (F2-55): bölüm yokken liste boş; programa gömülü kişi adı yok', async () => {
     const once = readdirSync(sistem())
     const l = await kisiListesiniOku(kok)
-    expect(l.kaynak).toBe('varsayılan')
-    expect(l.kisiler).toEqual(VARSAYILAN_KISI_LISTESI.kisiler)
+    expect(l).toEqual({ kaynak: 'varsayılan', kisiler: [] })
     expect(readdirSync(sistem())).toEqual(once) // okuma bir şey yazmıyor
-    expect(isimdenRol('Kadir Coşkan', l)).toBe('Formülasyon sorumlusu')
-    expect(kisiyiBul('Kadir Coşkan', l)?.ad).toBe('Abdülkadir Coşkan')
+    expect(isimdenRol('Zeynep Arslan', l)).toBe('Analist')
+  })
+
+  it('Bitti (F2-55): elle konan ilk kayıt dosyası okunuyor; farklı yazılışlar aynı kişiye çıkıyor', async () => {
+    // Barbaros'a gönderilen dosyayla aynı biçim ve ad kalıbı; adlar uydurma
+    writeFileSync(join(sistem(), 'kisi_listesi_r1_2b271fa0.dat'), JSON.stringify({ sema: 1, bolum: 'kisi_listesi', n: 1, dayanak: [], tarih: '2026-12-24T09:00:00.000Z', veri: ORNEK, degisenAlanlar: [] }))
+    const l = await kisiListesiniOku(kok)
+    expect(l).toEqual({ kaynak: 'sistem', ...ORNEK })
+    expect(kisiyiBul('Şahin Çınarlı', l)?.ad).toBe('Gülşahin Çınarlı')
     expect(isimdenRol('Zeynep Arslan', l)).toBe('Analist')
   })
 
@@ -40,23 +55,15 @@ describe('kişi listesi (F2-14)', () => {
     const l = await kisiListesiniOku(kok)
     expect(l).toEqual({ kaynak: 'sistem', kisiler: liste.kisiler })
     expect(isimdenRol('A. Yılmaz', l)).toBe('Analitik sorumlusu')
-    expect(isimdenRol('Kadir Coşkan', l)).toBe('Analist') // varsayılan liste kullanılmıyor
-  })
-
-  it('Varsayılan liste TASARIM.md başlangıç listesiyle aynı', () => {
-    const rol = (ad: string): string | null => isimdenRol(ad, VARSAYILAN_KISI_LISTESI)
-    for (const ad of ['Barbaros Çelik', 'Ali Malkoç', 'Abdülkadir Coşkan', 'Kadir Coşkan', 'Abdül Kadir Coşkan']) expect(rol(ad)).toBe('Formülasyon sorumlusu')
-    for (const ad of ['Nalan Kandemir', 'Fatih Kocaman']) expect(rol(ad)).toBe('Analitik sorumlusu')
-    expect(VARSAYILAN_KISI_LISTESI.kisiler).toHaveLength(5)
   })
 
   it('Farklı yazılışlar: büyük/küçük harf, fazla boşluk ve Türkçe harfsiz yazım aynı kişiye çıkıyor; boş isim kişi değil', () => {
-    const l = VARSAYILAN_KISI_LISTESI
-    expect(isimdenRol('  KADİR   COŞKAN ', l)).toBe('Formülasyon sorumlusu')
-    expect(isimdenRol('kadir coskan', l)).toBe('Formülasyon sorumlusu')
-    expect(isimdenRol('Abdul Kadir Coskan', l)).toBe('Formülasyon sorumlusu')
-    expect(isimdenRol('NALAN KANDEMİR', l)).toBe('Analitik sorumlusu')
-    expect(isimdenRol('Barbaros Celik', l)).toBe('Formülasyon sorumlusu')
+    const l = ORNEK
+    expect(isimdenRol('  ŞAHİN   ÇINARLI ', l)).toBe('Formülasyon sorumlusu')
+    expect(isimdenRol('sahin cinarli', l)).toBe('Formülasyon sorumlusu')
+    expect(isimdenRol('Gul Sahin Cinarli', l)).toBe('Formülasyon sorumlusu')
+    expect(isimdenRol('İNCİ ÖRNEK', l)).toBe('Analitik sorumlusu')
+    expect(isimdenRol('Isil Deneme', l)).toBe('Formülasyon sorumlusu')
     expect(isimdenRol('', l)).toBeNull()
     expect(isimdenRol('   ', l)).toBeNull()
   })
@@ -69,9 +76,8 @@ describe('kişi listesi (F2-14)', () => {
     expect((await kisiListesiniOku(join(tmp, 'yok'))).kaynak).toBe('varsayılan')
   })
 
-  it('Dönen liste kopyadır: değiştirmek varsayılan listeyi bozmuyor', async () => {
-    const l = await kisiListesiniOku(kok)
-    l.kisiler[0].rol = 'Analist'
-    expect(VARSAYILAN_KISI_LISTESI.kisiler[0].rol).toBe('Formülasyon sorumlusu')
+  it('Dönen liste kopyadır: değiştirmek gömülü boş listeyi bozmuyor', async () => {
+    ;(await kisiListesiniOku(kok)).kisiler.push(ORNEK.kisiler[0])
+    expect(VARSAYILAN_KISI_LISTESI.kisiler).toEqual([])
   })
 })

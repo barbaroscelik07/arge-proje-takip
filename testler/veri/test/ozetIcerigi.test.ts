@@ -52,8 +52,8 @@ describe('özetin içeriği (F2-20)', () => {
     g.oncelik.deger = 'Öncelik 1'
     g.proje_turu.deger = 'Jenerik'
     g.hedef_bitis_tarihi.deger = '2027-03-15'
-    genel.bilgiBolumleri.sorumlular.alanlar.formulasyon_sorumlusu.deger = 'Kadir Coşkan'
-    genel.bilgiBolumleri.sorumlular.alanlar.analitik_sorumlusu.deger = 'Nalan Kandemir'
+    genel.bilgiBolumleri.sorumlular.alanlar.formulasyon_sorumlusu.deger = 'Şahin Çınarlı'
+    genel.bilgiBolumleri.sorumlular.alanlar.analitik_sorumlusu.deger = 'İnci Örnek'
     genel.bilgiBolumleri.sorumlular.alanlar.analist.deger = 'Örnek Analist'
     // İkinci etkin maddenin adı yazılmamış
     const maddeler = etkinMaddeEkle(etkinMaddeEkle(etkinMaddeEkle(null, { api_adi: 'Rupatadin fumarat' }).veri, {}).veri, { api_adi: 'Montelukast sodyum' }).veri
@@ -86,8 +86,8 @@ describe('özetin içeriği (F2-20)', () => {
       proje_turu: 'Jenerik',
       genel_ilerleme: { tamamlanan: i.tamamlanan, uygulanabilir: i.uygulanabilir, yuzde: i.yuzde },
       pm_ilerlemesi: { tamamlanan: pm.tamamlanan, uygulanabilir: pm.uygulanabilir, yuzde: pm.yuzde },
-      formulasyon_sorumlusu: 'Kadir Coşkan',
-      analitik_sorumlusu: 'Nalan Kandemir',
+      formulasyon_sorumlusu: 'Şahin Çınarlı',
+      analitik_sorumlusu: 'İnci Örnek',
       analist: 'Örnek Analist',
       hedef_bitis_tarihi: '2027-03-15'
     })

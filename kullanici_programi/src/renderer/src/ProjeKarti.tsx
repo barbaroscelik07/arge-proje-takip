@@ -92,7 +92,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
   // çakışmalar yeniden ele alınır; yoksa kullanıcının değeri proje yeniden açılana kadar ekranda görünmezdi. "Sonra karar
   // ver" denmiş soru çakışma sürdüğü için yeniden sorulmaz.
   const [soruNo, setSoruNo] = useState(0)
-  const cakismaVar = okunan?.cakismaVar
+  const cakismaVar = okunan?.ilk ? undefined : okunan?.cakismaVar // ilk gösterim yerel kopyadandır (F2-52); kullanıcı onda değişiklik yaptıysa sonradan çıkan çakışma ele alınır
   const oncekiCakisma = useRef<boolean>()
   useEffect(() => {
     if (cakismaVar && oncekiCakisma.current === false) setSoruNo((n) => n + 1)
@@ -165,7 +165,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
           </div>
         </>
       )}
-      <CakismaSorulari key={soruNo} kimlik={kimlik} onBitti={yenidenOku} />
+      {okunan !== null && <CakismaSorulari key={soruNo} kimlik={kimlik} onBitti={yenidenOku} />}
     </>
   )
 }

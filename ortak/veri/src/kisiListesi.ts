@@ -5,7 +5,7 @@ import { kayitAdiCoz } from './kayitDosyasi'
 
 // F2-14: Kişi listesi (TASARIM.md "Kişi listesi"; KARARLAR.md 21.12.2026 16:26). Liste sistem\ altında "kisi_listesi"
 // bölümüdür (kilitsiz yöntem, uzantı .dat) ve yalnızca Kontrol Paneli yazar (Faz 5); kullanıcı programı bu bölümü
-// yazmaz, yalnızca okur. Bölüm yoksa programa gömülü varsayılan liste (TASARIM.md'deki başlangıç listesi) kullanılır.
+// yazmaz, yalnızca okur. Bölüm yoksa liste boştur (F2-55).
 // Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır.
 
 export const KISI_ROLLERI = ['Formülasyon sorumlusu', 'Analitik sorumlusu', 'Analist'] as const
@@ -23,16 +23,9 @@ export interface KisiListesi {
 
 export const KISI_LISTESI_BOLUMU = 'kisi_listesi'
 
-// TASARIM.md "Kişi listesi" → Başlangıç listesi (Barbaros, 21.12.2026).
-export const VARSAYILAN_KISI_LISTESI: KisiListesi = {
-  kisiler: [
-    { ad: 'Barbaros Çelik', yazilislar: [], rol: 'Formülasyon sorumlusu' },
-    { ad: 'Ali Malkoç', yazilislar: [], rol: 'Formülasyon sorumlusu' },
-    { ad: 'Abdülkadir Coşkan', yazilislar: ['Kadir Coşkan', 'Abdül Kadir Coşkan'], rol: 'Formülasyon sorumlusu' },
-    { ad: 'Nalan Kandemir', yazilislar: [], rol: 'Analitik sorumlusu' },
-    { ad: 'Fatih Kocaman', yazilislar: [], rol: 'Analitik sorumlusu' }
-  ]
-}
+// F2-55: Programa gömülü liste boştur; kişi adları repoda ve programda bulunmaz (KARARLAR.md 24.12.2026 11:05). İlk
+// kişi listesi kaydı ortak klasöre dosya olarak konur.
+export const VARSAYILAN_KISI_LISTESI: KisiListesi = { kisiler: [] }
 
 export function kisiListesiGecerli(v: unknown): v is KisiListesi {
   const l = v as Partial<KisiListesi> | null
@@ -62,8 +55,8 @@ export async function kisiListesiniOku(kok: string): Promise<KisiListesiOkumasi>
 }
 
 // İsimleri karşılaştırmak için: baştaki/sondaki boşluk atılır, aradaki boşluklar teke iner, Türkçe küçük harfe
-// çevrilir ve Türkçe harfler sadeleştirilir (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u; şapkalı harfler de). Böylece "KADİR COŞKAN"
-// ya da "Kadir Coskan" da aynı kişiye çıkar.
+// çevrilir ve Türkçe harfler sadeleştirilir (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u; şapkalı harfler de). Böylece "ŞAHİN ÇINARLI"
+// ya da "Sahin Cinarli" da aynı kişiye çıkar.
 export function isimAnahtari(isim: string): string {
   return isim
     .trim()

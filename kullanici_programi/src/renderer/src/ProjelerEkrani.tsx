@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type MutableRefObject } from 'react'
 import { AramaKutusu, ArtiIkonu, Dugme, DurumOzeti, DurumOzetKarti, FiltreDugmesi, UstAlan, type TabloSirasi } from '@arge/arayuz'
-import type { FiltreSecenekleri, HucreSonucu } from '../../kopru'
+import type { FiltreSecenekleri, HucreSonucu, ProgramDurumu } from '../../kopru'
 import { FiltreSatiri } from './FiltreSatiri'
-import { BOS_FILTRE, filtrele, filtreListeleri } from './projeFiltresi'
+import { BOS_FILTRE, BOS_SECENEKLER, filtrele, filtreListeleri } from './projeFiltresi'
 import type { GeriAlinabilir } from './geriAlma'
 import { ProjelerTablosu } from './ProjelerTablosu'
 import { ProjeOzetPaneli } from './ProjeOzetPaneli'
@@ -27,16 +27,17 @@ export interface ProjelerEkraniOzellikleri {
   yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu>
   gecmis: MutableRefObject<GeriAlinabilir[]>
   onKartAc: (kimlik: string) => void // F2-33
+  baglanti: ProgramDurumu['baglanti'] | null // F2-53; null: ortak klasör henüz bilinmiyor (yolu soruluyor olabilir)
   gorunur: boolean // F2-33: proje kartı açıkken ekran gizlidir; arama, filtre ve seçim korunur
 }
 
-export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis, onKartAc, gorunur }: ProjelerEkraniOzellikleri) {
+export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis, onKartAc, gorunur, baglanti }: ProjelerEkraniOzellikleri) {
   const [aranan, setAranan] = useState('')
   const [siralama, setSiralama] = useState<TabloSirasi | null>(null)
   const [secili, setSecili] = useState<string[]>([])
   const [filtreAcik, setFiltreAcik] = useState(false)
   const [filtre, setFiltre] = useState(BOS_FILTRE)
-  const [secenekler, setSecenekler] = useState<FiltreSecenekleri>({ turler: [], kisiler: [] })
+  const [secenekler, setSecenekler] = useState<FiltreSecenekleri>(BOS_SECENEKLER)
   const [yeniProjeAcik, setYeniProjeAcik] = useState(false)
   const gorunen = useMemo(() => sirala(filtrele(ara(satirlar, aranan), filtre), siralama), [satirlar, aranan, filtre, siralama])
   const secilen = secili.length === 1 ? gorunen.find((s) => s.kimlik === secili[0]) : undefined
@@ -47,6 +48,11 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis, onKartAc,
   useEffect(() => {
     void window.arge.filtreSecenekleri().then(setSecenekler)
   }, [filtreAcik])
+
+  // F2-53: Ortak klasör sorulurken Yeni Proje'ye basıldıysa pencere, klasör seçilince kendiliğinden açılır; seçilmediyse açılmaz.
+  useEffect(() => {
+    if (baglanti !== null && baglanti !== 'hazır' && baglanti !== 'ulaşılamıyor') setYeniProjeAcik(false)
+  }, [baglanti])
 
   const { baslat, uyarilar, pencereler } = useTabloIslemleri(satirlar, duzenlemeAcik && gorunur, yaz, gecmis)
 
@@ -86,7 +92,7 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis, onKartAc,
       <ProjelerTablosu satirlar={gorunen} siralama={siralama} onSirala={setSiralama} secili={secili} onSec={setSecili} secenekler={secenekler} onDuzenle={duzenlemeAcik ? hucreDuzenlendi : undefined} onYapistir={duzenlemeAcik ? yapistirildi : undefined} />
       {secilen && <ProjeOzetPaneli satir={secilen} surum={satirlar} onAc={() => onKartAc(secilen.kimlik)} />}
       {gorunur && pencereler}
-      {yeniProjeAcik && <YeniProjePenceresi duzenlemeAcik={duzenlemeAcik} onOlustu={olusturuldu} onVazgec={() => setYeniProjeAcik(false)} />}
+      {yeniProjeAcik && baglanti !== null && <YeniProjePenceresi duzenlemeAcik={duzenlemeAcik} onOlustu={olusturuldu} onVazgec={() => setYeniProjeAcik(false)} />}
     </>
   )
 }

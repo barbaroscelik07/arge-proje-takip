@@ -112,7 +112,7 @@ function sutunlar(bugun: string, secenekler: FiltreSecenekleri, cubuklu: boolean
       genislik: g.formulasyon_sorumlusu,
       siralanir: true,
       hucre: (s) => yazi(s, s.formulasyon),
-      duzenle: duzenle((s, g) => <ListeGirisi {...g} serbest deger={s.formulasyon} secenekler={secenekler.kisiler} />)
+      duzenle: duzenle((s, g) => <ListeGirisi {...g} serbest deger={s.formulasyon} secenekler={secenekler.roller.formulasyon_sorumlusu} />)
     },
     {
       kimlik: 'analitik_sorumlusu',
@@ -120,7 +120,7 @@ function sutunlar(bugun: string, secenekler: FiltreSecenekleri, cubuklu: boolean
       genislik: g.analitik_sorumlusu,
       siralanir: true,
       hucre: (s) => yazi(s, s.analitik),
-      duzenle: duzenle((s, g) => <ListeGirisi {...g} serbest deger={s.analitik} secenekler={secenekler.kisiler} />)
+      duzenle: duzenle((s, g) => <ListeGirisi {...g} serbest deger={s.analitik} secenekler={secenekler.roller.analitik_sorumlusu} />)
     },
     {
       kimlik: 'hedef_bitis_tarihi',

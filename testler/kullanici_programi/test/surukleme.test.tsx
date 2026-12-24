@@ -13,7 +13,7 @@ import { bas, bekle, degisiklik, dosyalar, hucreler, Sahne, satirlar, yaz, type 
 beforeEach(() => {
   degisiklik.mockClear()
   HTMLElement.prototype.scrollIntoView = vi.fn()
-  ;(window as unknown as { arge: Partial<ArgeKopru> }).arge = { filtreSecenekleri: async () => ({ turler: [], kisiler: [] }) }
+  ;(window as unknown as { arge: Partial<ArgeKopru> }).arge = { filtreSecenekleri: async () => ({ turler: [], kisiler: [], roller: { formulasyon_sorumlusu: [], analitik_sorumlusu: [], analist: [] } }) }
 })
 afterEach(() => {
   cleanup()

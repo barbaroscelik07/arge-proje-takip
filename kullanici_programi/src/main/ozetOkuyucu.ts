@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { guncelOzetiOku, ILK_KAYDI_EN_SON_YAZILAN, milestoneTanimKaydiniOku, ozetleriOku, projeNumarasi, projeOzetiUreticisi, yerelKopyayaEkle, yerelKopyayiEsitle, type EsitlemeAyarlari, type EsitlemeSonucu, type YeniOzet } from '@arge/veri'
+import { guncelOzetiOku, ILK_KAYDI_EN_SON_YAZILAN, klasorListesi, milestoneTanimKaydiniOku, ozetleriOku, projeNumarasi, projeOzetiUreticisi, yerelKopyayaEkle, yerelKopyayiEsitle, type EsitlemeAyarlari, type EsitlemeSonucu, type YeniOzet } from '@arge/veri'
 import type { OzetSatiri, ProgramDurumu } from '../kopru'
 import { yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
@@ -67,7 +67,9 @@ export class OzetOkuyucu {
         this.ayar.yenilendi?.()
         if (e.agdanOkunanlar.length > 0 || e.silinenler.length > 0) this.ayar.degisti?.()
       } catch {
-        // ağa ulaşılamadı ya da yerel kopya yazılamadı: liste yerel kopyadan
+        // Ağa ulaşılamadı ya da yerel kopya yazılamadı: liste yerel kopyadan. F2-53: Yeni kurulumda ozetler\ klasörü ilk
+        // projeyle açılır; o zamana kadar ortak klasörün listesinde bu klasörün olmadığının görülmesi de yenilemedir.
+        if ((await klasorListesi(this.o.agYolu, ['ozetler'], { kesin: true }).catch(() => undefined)) === null) this.ayar.yenilendi?.()
       }
       return this.yereldenListe()
     })().finally(() => {

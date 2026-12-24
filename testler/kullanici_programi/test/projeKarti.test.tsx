@@ -50,7 +50,7 @@ beforeEach(() => {
     ozetler: async () => [satir('P-0001', 'Ürün A'), satir('P-0002', 'Ürün B')],
     programDurumu: async () => durum,
     projeAyrintisi: async () => ({ hata: 'yok' }),
-    filtreSecenekleri: async () => ({ turler: ['Jenerik', 'Lansman'], kisiler: ['Kişi A', 'Kişi B'] }),
+    filtreSecenekleri: async () => ({ turler: ['Jenerik', 'Lansman'], kisiler: ['Kişi A', 'Kişi B'], roller: { formulasyon_sorumlusu: ['Kişi A', 'Kişi B'], analitik_sorumlusu: ['Kişi A', 'Kişi B'], analist: [] } }),
     ozetlerDegisti: () => () => undefined,
     durumDegisti: (f) => ((durumDegisti = f), () => undefined),
     projeKarti,

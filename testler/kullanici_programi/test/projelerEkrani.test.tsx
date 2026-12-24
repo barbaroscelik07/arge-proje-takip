@@ -72,7 +72,7 @@ beforeEach(() => {
     programDurumu: vi.fn(async () => durum),
     projeAyrintisi,
     yeniProje,
-    filtreSecenekleri: vi.fn(async () => ({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Barbaros Çelik', 'Kişi F1'] })),
+    filtreSecenekleri: vi.fn(async () => ({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Işıl Deneme', 'Kişi F1'], roller: { formulasyon_sorumlusu: ['Işıl Deneme', 'Kişi F1'], analitik_sorumlusu: ['Işıl Deneme', 'Kişi F1'], analist: [] } })),
     ozetlerDegisti: (f) => ((ozetlerDegisti = f), () => undefined),
     durumDegisti: (f) => ((durumDegisti = f), () => undefined)
   }
@@ -207,6 +207,29 @@ describe('Projeler ekranı (F2-26)', () => {
     expect(menu.textContent).toContain('Ağ klasörüne ulaşılamıyor')
   })
 
+  it('Bitti (F2-53): ağ durumu satırı uzun süre sonra da görünüyor ve saymayı sürdürüyor; her başarılı yenilemede baştan sayıyor', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'], now: new Date('2026-12-24T09:00:00Z') })
+    try {
+      const yenilendi = (): string => (durum = { ...durum, sonYenileme: new Date().toISOString() }).sonYenileme!
+      const satir = (): string | undefined => /Ağ klasörü.*?yenilendi/.exec(screen.getByRole('navigation').textContent!)?.[0]
+      yenilendi()
+      await ac()
+      expect(satir()).toBe('Ağ klasörü bağlı · 0 sn önce yenilendi')
+      for (let i = 0; i < 120; i++) { // 30 dakika, 15 saniyede bir yenileme
+        await act(async () => vi.advanceTimersByTime(14_000))
+        expect(satir()).toBe('Ağ klasörü bağlı · 14 sn önce yenilendi')
+        await act(async () => vi.advanceTimersByTime(1000))
+        yenilendi()
+        await act(async () => durumDegisti())
+        expect(satir()).toBe('Ağ klasörü bağlı · 0 sn önce yenilendi')
+      }
+      await act(async () => vi.advanceTimersByTime(3_600_000)) // yenileme gelmese de satır kalıyor
+      expect(satir()).toBe('Ağ klasörü bağlı · 3600 sn önce yenilendi')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('Özetler değişince liste yenileniyor', async () => {
     await ac()
     ozetler = YIRMI.slice(0, 3)
@@ -270,7 +293,7 @@ describe('filtre (F2-27)', () => {
     expect(secenekler('Durum')).toEqual(DURUMLAR)
     expect(secenekler('Öncelik')).toEqual(['1', '2', '3', '4', '5', 'Belirlenmedi'])
     expect(secenekler('Tür')).toEqual(['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün', 'Ortak geliştirme'])
-    expect(secenekler('Sorumlu')).toEqual(['Barbaros Çelik', 'Kişi A0', 'Kişi A1', 'Kişi A2', 'Kişi A3', 'Kişi F0', 'Kişi F1', 'Kişi F2', 'Kişi N0', 'Kişi N1'])
+    expect(secenekler('Sorumlu')).toEqual(['Işıl Deneme', 'Kişi A0', 'Kişi A1', 'Kişi A2', 'Kişi A3', 'Kişi F0', 'Kişi F1', 'Kişi F2', 'Kişi N0', 'Kişi N1'])
   })
 })
 
@@ -321,6 +344,19 @@ describe('yeni proje (F2-28)', () => {
     fireEvent.click(dugme())
   }
   const OLUSTU = { durum: 'oluşturuldu', kimlik: 'P-0021', klasor: '', kayitlar: {} } as unknown as ArayuzYeniProjeSonucu
+
+  it.each([
+    ['hazır', true],
+    ['ulaşılamıyor', true],
+    ['yol girilmedi', false]
+  ] as const)('Bitti (F2-53): ortak klasör sorulurken basıldıysa pencere soru kapanınca kendiliğinden açılıyor (%s: %s)', async (baglanti, acilir) => {
+    let yanitla: (d: ProgramDurumu) => void = () => undefined
+    window.arge.programDurumu = () => new Promise<ProgramDurumu>((r) => (yanitla = r)) // yol sorulurken yanıt gelmez
+    await pencereAc()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await act(async () => yanitla({ ...DURUM, baglanti }))
+    expect(screen.queryByRole('dialog', { name: 'Yeni proje' }) !== null).toBe(acilir)
+  })
 
   it('Bitti: ürün adıyla oluşan proje tabloda seçili geliyor ve özeti açılıyor (arama ve filtre onu gizlemiyor)', async () => {
     yeniProje.mockImplementation(async (ad) => {
