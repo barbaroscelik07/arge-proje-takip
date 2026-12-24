@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 24.12.2026 18:26 (Barbaros)
+
+- F2-P21 birleşince Kullanıcı programı ajanı yeni bir sohbette açılır; Faz 3'ün paketlerini (F3-P5'ten başlayarak) yeni sohbet yürütür. Eski sohbet, birleşmeden önce devir notunu tamamlar. Başlatma metnini Mimar verir.
+
 ## 24.12.2026 18:21 (Mimar, DEN-156)
 
 - Excel aktarımında %100 olan ama bitişi boş görevin açıklamasına "Tarih girilmedi" yazılmaz; program bunu Gerçekleşen bitiş yerinde zaten gösterir.
