@@ -63,9 +63,12 @@ describe('sürükle-bırak (F2-41b)', () => {
     goster((g, degistir) => <TedarikSekmesi veri={g.tedarik} degistir={degistir} />)
     for (const m of ['A', 'B', 'C']) {
       await bas(screen.getByRole('button', { name: '+ Sipariş ekle' }))
+      fireEvent.keyDown(screen.getByRole('combobox', { name: 'Kategori' }), { key: 'Escape' }) // kategori boş bırakıldı
+      await bekle()
+      fireEvent.doubleClick(hucreler(satirlar('Tedarik').at(-1)!)[1])
       await yaz(m)
     }
-    const adlar = (): (string | null)[] => satirlar('Tedarik').map((s) => hucreler(s)[0].textContent)
+    const adlar = (): (string | null)[] => satirlar('Tedarik').map((s) => hucreler(s)[1].textContent)
     await satirSurukle('Tedarik', 0, 2, true)
     expect(adlar()).toEqual(['B', 'C', 'A'])
     degisiklik.mockClear()

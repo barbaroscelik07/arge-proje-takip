@@ -4,7 +4,7 @@ import type { KartIslemi, KartTabloSatiri, FiltreSecenekleri, KartBilgiBolumu } 
 import { AciklamaKutusu } from './AciklamaKutusu'
 import { BilgiAlani } from './BilgiAlani'
 import { BilgiPencereleri, secenekDuzenlemeAdi, type AcikPencere } from './BilgiPencereleri'
-import { bilgiSutunlari, satirAdi } from './bilgiSutunlari'
+import { bilgiSutunlari, satirAdi, siparisDurumuMu } from './bilgiSutunlari'
 import { alanYeri, ortala, YER_OZELLIGI } from './gosterilecekYer'
 import { BOS_SECENEKLER } from './projeFiltresi'
 import { KartTablosu, useYeniSatir, type KartIslemiYap, type YeniSatir } from './KartTablosu'
@@ -22,7 +22,7 @@ const NOT = { margin: 0, fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkin
 
 // Tabloların altındaki notlar (A4). Bölüm → not.
 const BOLUM_NOTLARI: Readonly<Record<string, string>> = {
-  referans: 'Referans ürün siparişleri Tedarik sekmesinde girilir; durumu burada kendiliğinden görünür.',
+  referans: 'Tarih, miktar, lot ve SKT Tedarik sekmesinde girilir.',
   dmf_cep: "Üreticinin DMF / CEP durumu Etkin Madde sekmesinde, o üreticinin menşei kartında da görünür.",
   grls: 'Henüz çalışılmayan alternatif üreticiler burada tutulur.',
   durum: 'Önceki açıklamalar tarihleriyle saklanır; raporda güncel açıklamalar yer alır.'
@@ -40,18 +40,20 @@ interface BolumTablosuOzellikleri {
 // adli: tablonun adı üstünde yazar ve tablo çerçeve içindedir (A4: Formülasyon ve Üretim › Birim formül). Bölümde alan ya
 // da başka tablo yoksa tabloyu bölümün adı anlatır, ayrıca ad yazılmaz.
 function BolumTablosu({ bolum, t, adli, yeni, yap, duzenlemeAcik }: BolumTablosuOzellikleri) {
+  const basilanSiparis = useRef<string | null>(null)
   const bagli = bolum === 'dmf_cep' ? 'üreticiye bağlı' : 'ürüne bağlı'
   const tablo = (
     <KartTablosu<KartTabloSatiri>
       ad={t.ad}
       yer={{ tur: 'bilgi', bolum, tablo: t.kimlik }}
       enAzGenislik={adli ? 520 : 640}
-      sutunlar={bilgiSutunlari(t)}
+      sutunlar={bilgiSutunlari(t, basilanSiparis)}
       satirlar={t.satirlar}
       bosSatir={(kimlik) => ({ kimlik })}
       yeni={yeni}
       yap={yap}
       duzenlemeAcik={duzenlemeAcik}
+      ozelIslem={(satir, _sutun, deger) => (siparisDurumuMu(deger) ? () => yap({ tur: 'referansDurumu', urun: satir, siparis: deger.siparis, durum: deger.durum }) : undefined)} // F2-57
       silMetni={(s) => (
         <>
           "{satirAdi(t, s)}" silinecek. Silinen bilgi geçmişte durur.

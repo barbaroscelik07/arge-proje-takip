@@ -36,7 +36,8 @@ export interface KartTablosuOzellikleri<S extends { kimlik: string }> {
   enAzGenislik: number
   silMetni: (satir: S) => ReactNode // silme onayının yazısı
   // Hücrenin değeri satirDeger yerine başka bir işlemse (ör. bağ kurma); undefined: olağan işlem.
-  ozelIslem?: (satir: string, sutun: string, deger: unknown) => (() => void) | undefined
+  ozelIslem?: (satir: string, sutun: string, deger: unknown) => (() => void | Promise<string | undefined>) | undefined
+  ilkHucredenSonra?: string // F2-56: yeni satırın ilk hücresi doldurulunca düzenlemeye açılacak sütun
   bosYazi: string // satır yokken
 }
 
@@ -53,6 +54,19 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
     if (kaydiGeldi || !duzenlemeAcik) yeni.kapat()
   }, [kaydiGeldi, duzenlemeAcik])
 
+  // F2-56: Yeni satırın kaydı gelince (malzeme kutusu kategoriye göre değişir) sıradaki hücre açılır. Tablo, düzenlenecek
+  // satırın düzenlenebilen ilk hücresini açar; bu yüzden o an yalnızca açılacak sütun düzenlenir verilir.
+  const [bekleyen, setBekleyen] = useState<string | null>(null) // ilk hücresi dolan, kaydı beklenen satır
+  const [acilan, setAcilan] = useState<string | null>(null)
+  const bekleyenGeldi = bekleyen !== null && satirlar.some((s) => s.kimlik === bekleyen)
+  useEffect(() => {
+    if (!bekleyenGeldi) return
+    setAcilan(bekleyen)
+    setBekleyen(null)
+  }, [bekleyenGeldi])
+  useEffect(() => setAcilan(null), [acilan])
+  const sutunlar = acilan === null ? o.sutunlar : o.sutunlar.map((s) => (s.kimlik === o.ilkHucredenSonra ? s : { ...s, duzenle: undefined }))
+
   const bosuBirak = (): void => {
     if (bosKimlik !== null && yazildi.current !== bosKimlik) yeni.kapat()
   }
@@ -60,15 +74,19 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
     const deger = ham === '' ? null : ham
     const ilk = satir === bosKimlik && yazildi.current !== satir
     if (ilk && deger === null) return
+    const ozel = o.ozelIslem?.(satir, sutun, deger)
     if (!ilk) {
-      const ozel = o.ozelIslem?.(satir, sutun, deger)
-      if (ozel !== undefined) return ozel()
+      if (ozel !== undefined) return void ozel()
       void yap({ tur: 'satirDeger', yer, satir, sutun, deger })
       return
     }
     yazildi.current = satir
-    void yap({ tur: 'satirEkle', yer, satir, sutun, deger }).then((k) => {
-      if (k === undefined) yeni.kapat() // yazılamadı: uyarı kartta görünür
+    if (o.ilkHucredenSonra !== undefined && sutun === o.sutunlar[0].kimlik) setBekleyen(satir)
+    const yazma = ozel === undefined ? yap({ tur: 'satirEkle', yer, satir, sutun, deger }) : Promise.resolve(ozel())
+    void yazma.then((k) => {
+      if (k !== undefined) return
+      yeni.kapat() // yazılamadı: uyarı kartta görünür
+      setBekleyen(null)
     })
   }
   const menude = (satir: string, islem: SatirIslemi): void => {
@@ -89,11 +107,11 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
         sik
         ad={o.ad}
         enAzGenislik={o.enAzGenislik}
-        sutunlar={o.sutunlar}
+        sutunlar={sutunlar}
         satirlar={gorunen}
         satirKimligi={(s) => s.kimlik}
         onDuzenle={duzenlemeAcik ? duzenlendi : undefined}
-        duzenlenecekSatir={bosKimlik ?? undefined}
+        duzenlenecekSatir={bosKimlik ?? acilan ?? undefined}
         gosterilecekSatir={gosterilecek}
         onHucreSec={(secim) => void (bosKimlik !== null && !secim.satirlar.includes(bosKimlik) && bosuBirak())}
         // Kaydı henüz gelmemiş boş satır taşınmaz; onun altına bırakılan satır sona gider.

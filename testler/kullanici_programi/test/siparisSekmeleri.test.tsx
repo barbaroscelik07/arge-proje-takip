@@ -66,9 +66,10 @@ describe('Etkin Madde sekmesi (F2-37)', () => {
       girdi('Ülke', ulke)
       await bas(pencerede('Ekle'))
     }
-    // Tablodaki üretici bağlanır: adı burada düzenlenmez. Serbest yazılan bağlanmaz: adı yerinde düzenlenir.
+    // Tablodaki üretici bağlanır, serbest yazılan bağlanmaz; adı ikisinde de yerinde düzenlenir (F2-59).
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Üretici A·Hindistan', 'Üretici Z·—'])
-    expect(screen.getAllByRole('button', { name: /^Üretici: / }).map((b) => b.textContent)).toEqual(['Üretici Z'])
+    expect(screen.getAllByRole('button', { name: /^Üretici: / }).map((b) => b.textContent)).toEqual(['Üretici A', 'Üretici Z'])
+    expect([dugme(/^DMF: /).textContent, dugme('DMF/CEP: girilmedi').textContent]).toEqual(['DMF: —', 'DMF/CEP: girilmedi'])
     await bas(dugme('Üretici: Üretici Z'))
     await yaz('Üretici Y')
     await bas(screen.getAllByRole('button', { name: /^Ülke: / })[1])
@@ -111,28 +112,6 @@ describe('Etkin Madde sekmesi (F2-37)', () => {
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'D90' }), { key: 'Enter' })
     await bekle()
     expect(dugme(/^Hedef PSD/).textContent).toBe('≤ 5 · — · ≤ 45')
-  })
-
-  it('Bitti: DMF / CEP etiketi bağlı satırdan geliyor; etikete basınca bağ kaldırılıyor, kuruluyor; tablo boşsa yazı', async () => {
-    const ilk = menseili()
-    const s = kartIslemiUygula({ dmf_cep: ilk.dmf_cep.veri }, { tur: 'satirDeger', yer: DMF, satir: 'b0000001', sutun: 'dmf', deger: { durum: 'Var', belge_no: 'A-DMF-07', versiyon: 'v2' } }, new Date())
-    if ('hata' in s) throw new Error(s.hata)
-    goster({ ...ilk, dmf_cep: { ...ilk.dmf_cep, veri: s.degisen.dmf_cep } })
-    expect(dugme(/^DMF/).textContent).toBe('DMF: Var · v2')
-    expect(dugme(/^CEP/).textContent).toBe('CEP: —')
-    await bas(dugme(/^DMF/))
-    expect(within(pencere()).getAllByRole('radio').map((r) => [r.closest('label')!.textContent, (r as HTMLInputElement).checked])).toEqual([['Üretici AA-DMF-07', true], ['Bağ yok', false]])
-    expect(pencerede('Kaydet').disabled).toBe(true)
-    fireEvent.click(within(pencere()).getByRole('radio', { name: 'Bağ yok' }))
-    await bas(pencerede('Kaydet'))
-    await bas(dugme('DMF/CEP: girilmedi'))
-    fireEvent.click(within(pencere()).getAllByRole('radio')[0])
-    await bas(pencerede('Kaydet'))
-    expect(dugme(/^DMF/).textContent).toBe('DMF: Var · v2')
-    cleanup()
-    goster(kur(() => ({ tur: 'etkinMaddeEkle', ad: 'Madde A' }), (e) => ({ tur: 'menseiEkle', etkinMadde: e[0], uretici: { ad: 'Üretici Z' }, ulke: null })))
-    await bas(dugme('DMF/CEP: girilmedi'))
-    expect(pencere().textContent).toContain('Önce Bilgiler › DMF / CEP tablosuna üretici ekleyin.')
   })
 
   it('Menşei kartı daraltılıp genişletiliyor; "+ Sipariş / lot ekle" daralmış kartı açıyor', async () => {
@@ -181,21 +160,46 @@ describe('Tedarik sekmesi (F2-38)', () => {
   const urunlu = (): BilgiDosyalari => kur(() => ({ tur: 'satirEkle', yer: REFERANS, satir: 'c0000001', sutun: 'referans_urun', deger: 'Ürün X' }))
   const siparisEkle = async (ad: string): Promise<void> => {
     await bas(dugme('+ Sipariş ekle'))
-    await yaz(ad)
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Kategori' }), { key: 'Escape' }) // kategori boş bırakıldı
+    await bekle()
+    await duzenle(siparisler().at(-1)!, 1, ad)
   }
+  const malzeme = (): string => yazilar(siparisler()[0])[1]
 
   it('Bitti: satır ve yeni kategori kaydediliyor; "+ Kategori ekle" yalnızca ad soruyor, aynı ad yeniden verilemiyor', async () => {
     goster(dosyalar())
     await siparisEkle('Malzeme 1')
-    expect(yazilar(siparisler()[0])).toEqual(['Malzeme 1', '—', '—', '—', '—', '—', '—', '—', '—', 'Sipariş edilecek', ''])
+    expect(yazilar(siparisler()[0])).toEqual(['—', 'Malzeme 1', '—', '—', '—', '—', '—', '—', '—', 'Sipariş edilecek', ''])
     await bas(dugme('+ Kategori ekle'))
     expect(within(pencere()).getAllByRole('textbox')).toHaveLength(1)
-    girdi('Kategori adı', 'KOLON')
+    girdi('Kategori adı', 'REFERANS ÜRÜN')
     expect(pencerede('Ekle').disabled).toBe(true)
+    expect(pencere().textContent).toContain('Bu kategori zaten var. Satır ekleyip Kategori hücresinden seçin.')
     girdi('Kategori adı', 'Ambalaj')
     await bas(pencerede('Ekle'))
-    await duzenle(siparisler()[0], 1, 'ambalaj')
-    expect(yazilar(siparisler()[0])[1]).toBe('Ambalaj')
+    await duzenle(siparisler()[0], 0, 'ambalaj')
+    expect(yazilar(siparisler()[0])[0]).toBe('Ambalaj')
+  })
+
+  it('Bitti (F2-56): Kategori ilk sütun; yeni satırda kategori listesi açık geliyor, seçilince Malzeme / madde kutusu açılıyor', async () => {
+    goster(urunlu())
+    const sutunlar = screen.getAllByRole('columnheader').map((b) => b.textContent).filter((m) => m !== '')
+    expect(sutunlar.slice(0, 3)).toEqual(['Kategori', 'Malzeme / madde', 'Sipariş miktarı'])
+    await bas(dugme('+ Sipariş ekle'))
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Yardımcı madde', 'Referans ürün', 'Referans standart', 'Kolon', 'Reaktif', 'İmpürite', 'Diğer'])
+    await bas(screen.getByRole('option', { name: 'Kolon' }))
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Malzeme / madde' }))
+    await yaz('C18')
+    expect(yazilar(siparisler()[0]).slice(0, 2)).toEqual(['Kolon', 'C18'])
+    // Klavyeyle; "Referans ürün" seçilince malzeme kutusu ürün listesidir. Sonra kategori yine düzenlenebilir.
+    await bas(dugme(/Satır ekle$/))
+    await yaz('Referans ürün')
+    expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Malzeme / madde' }))
+    await bas(screen.getByRole('option', { name: 'Ürün X' }))
+    expect(yazilar(siparisler()[1]).slice(0, 2)).toEqual(['Referans ürün', 'Ürün X'])
+    await duzenle(siparisler()[1], 0, 'Diğer')
+    expect(yazilar(siparisler()[1]).slice(0, 2)).toEqual(['Diğer', 'Ürün X'])
+    expect(screen.queryByRole('textbox')).toBeNull() // var olan satırda malzeme kutusu kendiliğinden açılmıyor
   })
 
   it('Bitti: tarih girilince durum değişiyor; elle yazılan durum korunuyor; üst satırdaki sayılar', async () => {
@@ -216,30 +220,30 @@ describe('Tedarik sekmesi (F2-38)', () => {
   it('Bitti: kategori "Referans ürün" iken malzeme listeden seçiliyor ve bağlanıyor; "+ Yeni referans ürün" ürün ekliyor', async () => {
     goster(urunlu())
     await siparisEkle('Ürün X')
-    await duzenle(siparisler()[0], 1, 'Referans ürün')
-    fireEvent.doubleClick(hucreler(siparisler()[0])[0])
+    await duzenle(siparisler()[0], 0, 'Referans ürün')
+    fireEvent.doubleClick(hucreler(siparisler()[0])[1])
     fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' }) // seçim yapılmadı: yazılı ad durur
     await bekle()
-    expect(yazilar(siparisler()[0])[0]).toBe('Ürün X')
-    fireEvent.doubleClick(hucreler(siparisler()[0])[0])
+    expect(malzeme()).toBe('Ürün X')
+    fireEvent.doubleClick(hucreler(siparisler()[0])[1])
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Ürün X', '+ Yeni referans ürün'])
     const once = degisiklik.mock.calls.length
     await yaz('ürün x')
     expect(degisiklik).toHaveBeenCalledTimes(once + 1) // yazılı adla aynı olsa da bağ kurulur
-    expect(yazilar(siparisler()[0])[0]).toBe('Ürün X')
-    fireEvent.doubleClick(hucreler(siparisler()[0])[0])
+    expect(malzeme()).toBe('Ürün X')
+    fireEvent.doubleClick(hucreler(siparisler()[0])[1])
     await bas(screen.getByRole('option', { name: '+ Yeni referans ürün' }))
     girdi('Ürün adı', 'Ürün Y')
     await bas(pencerede('Ekle'))
-    expect(yazilar(siparisler()[0])[0]).toBe('Ürün Y')
-    fireEvent.doubleClick(hucreler(siparisler()[0])[0])
+    expect(malzeme()).toBe('Ürün Y')
+    fireEvent.doubleClick(hucreler(siparisler()[0])[1])
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Ürün X', 'Ürün Y', '+ Yeni referans ürün'])
   })
 
   it('Bitti: dört satır işlemi kaydediliyor; boş yeni satır kaydedilmiyor', async () => {
     goster(dosyalar())
     for (const ad of ['Bir', 'İki']) await siparisEkle(ad)
-    const adlar = (): string[] => siparisler().map((s) => yazilar(s)[0])
+    const adlar = (): string[] => siparisler().map((s) => yazilar(s)[1])
     await menuden(siparisler()[0], /satır: işlemler/, 'Çoğalt')
     await menuden(siparisler()[2], /satır: işlemler/, 'Yukarı taşı')
     expect(adlar()).toEqual(['Bir', 'İki', 'Bir'])

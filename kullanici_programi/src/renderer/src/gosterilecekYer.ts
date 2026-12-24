@@ -36,6 +36,8 @@ export function gosterilecekYer(islem: KartIslemi, g: KartGorunumu): Gosterilece
       const mensei = g.etkinMadde.etkinMaddeler.find((x) => x.kimlik === yer.etkinMadde)?.menseiler.find((x) => x.kimlik === yer.mensei)
       return satirli({ sekme: 'etkin_madde', ogeler: [yer.mensei, yer.etkinMadde] }, mensei?.satirlar, islem.satir)
     }
+    case 'referansDurumu':
+      return satirli(bilgi('referans'), g.bolumler.find((b) => b.kimlik === 'referans')?.tablolar[0]?.satirlar, islem.urun)
     case 'aciklama':
       return bilgi('durum', islem.alan)
     case 'deger':
@@ -59,7 +61,7 @@ export function gosterilecekYer(islem: KartIslemi, g: KartGorunumu): Gosterilece
     case 'menseiEkle':
       return { sekme: 'etkin_madde', ogeler: [islem.etkinMadde] }
     case 'menseiAlani':
-    case 'menseiBagla':
+    case 'menseiBelgesi':
     case 'menseiTasi':
     case 'menseiSil':
       return { sekme: 'etkin_madde', ogeler: [islem.mensei, islem.etkinMadde] }

@@ -6,11 +6,14 @@ import { join } from 'node:path'
 import { useEffect, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
-import { bolumuOku, KART_DOSYALARI, milestoneTanimiKur } from '@arge/veri'
+import { BAKIM_BOLUMU, bolumuOku, KART_DOSYALARI, kayitYaz, milestoneTanimiKur, VERI_SEMA_SURUMU } from '@arge/veri'
 import { webdav } from '../../veri/test/yardimci/webdav'
 import type { ArgeKopru, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
+import { cakismalariGetir } from '../../../kullanici_programi/src/main/cakismalar'
+import { kapanistaKaydet, type Kurulum } from '../../../kullanici_programi/src/main/kurulum'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
+import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
 import { bilgiDegistir, projeKartiniGetir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
 import { izlenenKayit, sonKayitlariUnut, veriIsleyicileri, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { oturumdaYazilanlariUnut } from '../../../kullanici_programi/src/main/yazilanKayitlar'
@@ -126,6 +129,72 @@ describe('kartın ilk okuması (F2-52)', () => {
   })
 })
 
+// D13: Eski yerel kopya ekrandayken değişiklik yapılıyor; öteki bilgisayar o sırada başka alanı değiştirmiş.
+describe('eski yerel kopyadan yapılan değişikliğin yazılması (F2-52, D13)', { timeout: 20_000 }, () => {
+  let izleyici: ProgramDurumuIzleyici
+  let oto: OtomatikKayit
+  let kart: ProjeKartiVerisi
+  const kodYaz = (deger: string): void => {
+    const s = bilgiDegistir(oto, { kimlik: P, dosyalar: structuredClone(kart.dosyalar), islem: { tur: 'deger', bolum: 'genel', alan: 'proje_kodu', deger } })
+    if (s.durum !== 'alındı') throw new Error(s.hata)
+    kart = { ...kart, dosyalar: s.dosyalar }
+  }
+  const bakim = (n: number, dayanak: string[]): Promise<string> => kayitYaz(join(ag, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n, dayanak, tarih: '2026-12-24T10:00:00.000Z', veri: { acik: n === 1 }, degisenAlanlar: [] })
+  // Öteki bilgisayarın gördüğü son hal; çakışma sorusu yok.
+  const son = async (kod: string): Promise<void> => {
+    webdav.kur(ag)
+    await vi.waitFor(async () => {
+      expect(await cakismalariGetir(A, P)).toEqual([])
+      const k = await oku(B)
+      expect([deger(k, 'proje_kodu'), deger(k, 'doz')]).toEqual([kod, '10 mg'])
+    }, { timeout: 8000, interval: 100 })
+  }
+
+  beforeEach(async () => {
+    await yaz(B, 'proje_kodu', 'PRJ-0')
+    await oku(A)
+    await vi.waitFor(() => expect(readdirSync(join(A.yerelKok, 'yerel_kopya', 'projeler', P)).length).toBeGreaterThan(9))
+    await yaz(B, 'doz', '10 mg')
+    programiAc()
+    izleyici = new ProgramDurumuIzleyici(A, 'hazır')
+    oto = new OtomatikKayit({ ...izlenenKayit(A, izleyici), gecikme: 10, yenidenDeneme: 30 })
+    webdav.kur(ag, { okumaMs: 40, yazmaMs: 40 })
+    kart = await hizli()
+    expect([deger(kart, 'proje_kodu'), deger(kart, 'doz')]).toEqual(['PRJ-0', null]) // ekranda eski yerel kopya
+  })
+
+  it.each([0, 30, 120])('Değişiklikten %i ms sonra program kapanıyor: iki bilgisayarın değeri de duruyor', async (ms) => {
+    kodYaz('PRJ-1')
+    await new Promise((r) => setTimeout(r, ms))
+    await kapanistaKaydet(Promise.resolve({ okuyucu: null, izleyici, otomatik: oto, ortam: A } satisfies Kurulum), A.yerelKok, 5000)
+    programiAc()
+    await new ProgramDurumuIzleyici(A, 'hazır').denetle() // yeniden açılınca bekleyenler gönderilir
+    await son('PRJ-1')
+  })
+
+  it('Bakım açılıyor, bitince iki bilgisayarın değeri de duruyor; bakımda ağa yazılmıyor', async () => {
+    const dosyalar = (): string[] => readdirSync(join(ag, 'projeler', P)).sort()
+    const acik = await bakim(1, [])
+    const once = dosyalar()
+    kodYaz('PRJ-1')
+    await new Promise((r) => setTimeout(r, 300))
+    expect(dosyalar()).toEqual(once)
+    expect(oto.bekleyenDegisiklikVar()).toBe(true)
+    await bakim(2, [acik])
+    await izleyici.denetle()
+    await vi.waitFor(() => expect(oto.bekleyenDegisiklikVar()).toBe(false), { timeout: 8000 })
+    await son('PRJ-1')
+  })
+
+  it.each([0, 60, 600])('Değer %i ms sonra eski haline döndürülüyor: eski değer kalıyor, öteki bilgisayarın değeri ezilmiyor', async (ms) => {
+    kodYaz('PRJ-1')
+    await new Promise((r) => setTimeout(r, ms))
+    kodYaz('PRJ-0')
+    await vi.waitFor(() => expect(oto.bekleyenDegisiklikVar()).toBe(false), { timeout: 8000 })
+    await son('PRJ-0')
+  })
+})
+
 describe('kartın ekranda açılışı, yavaş ağ (F2-52)', () => {
   // Rol araması bu kadar büyük ekranda yavaştır ve yoklama sırasında programı durdurur; alan adıyla bulunur.
   const alan = (ad: string): HTMLElement => {
@@ -155,7 +224,7 @@ describe('kartın ekranda açılışı, yavaş ağ (F2-52)', () => {
   it('Yerel kopya hemen görünüyor, öteki bilgisayarın yeni kaydı arkadan ekrana geliyor', async () => {
     goster()
     expect(screen.getByText('Proje okunuyor…')).toBeTruthy()
-    expect((await screen.findByRole('heading', { level: 1, name: 'Deneme Ürün' }, { timeout: 250 })).textContent).toBe('Deneme Ürün')
+    expect((await screen.findByRole('heading', { level: 1, name: /Deneme Ürün/ }, { timeout: 250 })).textContent).toBe('Deneme Ürün')
     expect(alan('Doz').textContent).toBe('—')
     await vi.waitFor(() => expect(alan('Doz').textContent).toBe('10 mg'), { timeout: 8000, interval: 200 })
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -220,7 +289,7 @@ describe('sorumlu önerileri role göre (F2-51)', () => {
       fireEvent.keyDown(kutu, { key: 'Escape' })
       return s
     }
-    await screen.findByRole('heading', { level: 1, name: 'Deneme Ürün' })
+    await screen.findByRole('heading', { level: 1, name: /Deneme Ürün/ })
     await act(() => new Promise<void>((r) => setTimeout(r, 200)))
     expect(await oneriler('Formülasyon sorumlusu')).toEqual(['Işıl Deneme', 'Ege Deneme'])
     expect(await oneriler('Analitik sorumlusu')).toEqual(['İnci Örnek'])

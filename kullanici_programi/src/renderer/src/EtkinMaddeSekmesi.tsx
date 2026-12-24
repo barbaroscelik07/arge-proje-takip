@@ -2,18 +2,18 @@ import { useContext, useEffect, useState } from 'react'
 import { Alan, BelgeEtiketleri, BosHal, Dugme, EtkinMaddeKarti, IslemMenusu, MenseiKarti, OnayPenceresi, RENKLER, SekmeSatiri, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
 import type { KartEtkinMadde, KartGorunumu, KartMensei } from '../../kopru'
 import { AdPenceresi } from './AdPenceresi'
-import { BagPenceresi, MenseiEklePenceresi } from './EtkinMaddePencereleri'
+import { BelgePenceresi, MenseiEklePenceresi } from './EtkinMaddePencereleri'
 import { GosterilecekSatir, YER_OZELLIGI } from './gosterilecekYer'
 import { KartTablosu, useYeniSatir, type KartIslemiYap } from './KartTablosu'
 import { metin } from './projelerListesi'
 import { miktarYaz, siparisSutunu } from './siparisSutunlari'
 
 // F2-37: Etkin Madde sekmesi (A4): etkin madde kartı → menşei kartları → sipariş ve lot satırları. DMF / CEP etiketleri
-// Bilgiler › DMF / CEP tablosundaki bağlı satırdan gelir; etikete basınca bağ kurulur ya da değiştirilir.
+// Bilgiler › DMF / CEP tablosundaki bağlı satırdan gelir; etikete basınca o bilgi buradan düzenlenir (F2-59).
 type Veri = KartGorunumu['etkinMadde']
 type LotSatiri = KartMensei['satirlar'][number]
 type KartMenuIslemi = 'yukariTasi' | 'asagiTasi' | 'sil'
-type AcikPencere = { tur: 'emEkle' } | { tur: 'menseiEkle' | 'emSil'; em: string } | { tur: 'menseiSil' | 'bag'; em: string; mensei: string }
+type AcikPencere = { tur: 'emEkle' } | { tur: 'menseiEkle' | 'emSil'; em: string } | { tur: 'menseiSil' | 'belge'; em: string; mensei: string }
 
 const KART_ISLEMLERI: readonly KartMenuIslemi[] = ['yukariTasi', 'asagiTasi', 'sil']
 const tasinamaz = (i: number, sayi: number): KartMenuIslemi[] => [...(i === 0 ? (['yukariTasi'] as const) : []), ...(i === sayi - 1 ? (['asagiTasi'] as const) : [])]
@@ -62,9 +62,9 @@ function Mensei({ em, m, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere }:
     <MenseiKarti
       uretici={m.uretici}
       ulke={m.ulke ?? ''}
-      onUretici={m.bag === null ? alanYaz('uretici') : undefined} // bağlıyken ad DMF / CEP tablosundan gelir
+      onUretici={alanYaz('uretici')} // bağlıyken ad DMF / CEP tablosunda değişir
       onUlke={alanYaz('ulke')}
-      etiketler={<BelgeEtiketleri belgeler={m.belgeler} onTikla={duzenlemeAcik ? () => setPencere({ tur: 'bag', em, mensei: m.kimlik }) : undefined} />}
+      etiketler={<BelgeEtiketleri belgeler={m.belgeler} onTikla={duzenlemeAcik ? () => setPencere({ tur: 'belge', em, mensei: m.kimlik }) : undefined} />}
       toplamGelen={m.toplamGelen.map(miktarYaz).join(' + ')}
       acik={genis}
       onAcKapat={() => {
@@ -194,7 +194,7 @@ export function EtkinMaddeSekmesi({ veri, degistir }: { veri: Veri; degistir?: K
         </div>
       ))}
       <UyariSeridi tur="bilgi">
-        Etkin madde siparişleri ve lotları yalnızca bu sekmede girilir; sipariş verilince satır açılır, malzeme gelince aynı satıra lot, geliş tarihi ve PSD yazılır. Tarihlerin ve durumun kuralları Tedarik sekmesindekiyle aynıdır. DMF / CEP etiketleri Bilgiler › DMF / CEP tablosundan gelir.
+        Etkin madde siparişleri ve lotları yalnızca bu sekmede girilir; sipariş verilince satır açılır, malzeme gelince aynı satıra lot, geliş tarihi ve PSD yazılır. Tarihlerin ve durumun kuralları Tedarik sekmesindekiyle aynıdır. DMF / CEP bilgisi Bilgiler › DMF / CEP tablosuyla ortaktır; etikete basılarak buradan da düzenlenir.
       </UyariSeridi>
       {pencere?.tur === 'emEkle' && <AdPenceresi baslik="Etkin madde ekle" etiket="API adı" onayAdi="Ekle" kapali={!acik} onOnay={(ad) => void yapVeKapat({ tur: 'etkinMaddeEkle', ad })} onVazgec={kapat} />}
       {pencere?.tur === 'menseiEkle' && em !== undefined && (
@@ -210,8 +210,8 @@ export function EtkinMaddeSekmesi({ veri, degistir }: { veri: Veri; degistir?: K
           {silmeYazisi(0, m.lotSayisi, m.satirlar.length)}
         </OnayPenceresi>
       )}
-      {pencere?.tur === 'bag' && em !== undefined && m !== undefined && (
-        <BagPenceresi ureticiler={veri.ureticiler} secili={m.bag} kapali={!acik} onOnay={(satir) => void yapVeKapat({ tur: 'menseiBagla', etkinMadde: em.kimlik, mensei: m.kimlik, satir })} onVazgec={kapat} />
+      {pencere?.tur === 'belge' && em !== undefined && m !== undefined && (
+        <BelgePenceresi mensei={m} ureticiler={veri.ureticiler} degerlendirmeler={veri.degerlendirmeler} kapali={!acik} onOnay={(kayit, degisen) => void yapVeKapat({ tur: 'menseiBelgesi', etkinMadde: em.kimlik, mensei: m.kimlik, kayit, degisen })} onVazgec={kapat} />
       )}
     </div>
   )

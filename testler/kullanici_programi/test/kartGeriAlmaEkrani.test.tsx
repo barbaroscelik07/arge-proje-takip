@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GeriAlmaSonucu } from '../../../kullanici_programi/src/kopru'
 import { ctrlZ, kart, kartiGoster, kopruKur, seciliSekme, sekmeAc } from './yardimci/kart'
-import { bas, menuden, satirlar, yaz, yazilar } from './yardimci/kartSahnesi'
+import { bas, bekle, hucreler, menuden, satirlar, yaz, yazilar } from './yardimci/kartSahnesi'
 
 // F2-41c: Proje kartında Ctrl+Z'nin ekran tarafı: değişen yerin sekmesi açılır ve yer gösterilir.
 const kaydirilan: string[] = []
@@ -28,6 +28,9 @@ const dozYaz = async (deger: string): Promise<void> => {
 }
 const siparisEkle = async (ad: string): Promise<void> => {
   await bas(screen.getByRole('button', { name: '+ Sipariş ekle' }))
+  fireEvent.keyDown(screen.getByRole('combobox', { name: 'Kategori' }), { key: 'Escape' }) // kategori boş bırakıldı
+  await bekle()
+  fireEvent.doubleClick(hucreler(satirlar('Tedarik').at(-1)!)[1])
   await yaz(ad)
 }
 

@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
-import { DosyaSecimi, GIRIS_STILI, OnayPenceresi, RENKLER, SecenekKartlari, UyariSeridi } from '@arge/arayuz'
+import { DosyaSecimi, OnayPenceresi, SecenekKartlari, UyariSeridi } from '@arge/arayuz'
 import type { KartDokumani, KartGorevi, SecilenDosya } from '../../kopru'
-import { ETIKET_STILI } from './AdPenceresi'
+import { ETIKET_STILI, PENCERE_KUTUSU } from './AdPenceresi'
 import { hazirlamaUyarisi, PROJE_GENELI, TUR_EKLENEMEZ } from './dokumanIslemleri'
 import type { KartIslemiYap } from './KartTablosu'
 
@@ -10,7 +10,6 @@ import type { KartIslemiYap } from './KartTablosu'
 // uyarı pencerede görünür, girilenler durur.
 type Saklama = KartDokumani['saklama']
 const SUTUN = { display: 'flex', flexDirection: 'column', gap: 6 } as const
-const KUTU = { ...GIRIS_STILI, height: 40, padding: '0 12px', border: `1px solid ${RENKLER.dugmeCizgisi}`, borderRadius: 9, outline: undefined } as const // dosya alanıyla aynı görünüş (A4)
 
 export interface DokumanEklePenceresiOzellikleri {
   proje: string
@@ -81,7 +80,7 @@ export function DokumanEklePenceresi({ proje, gorevler, gorev: ilkGorev, yap, on
           <label htmlFor={`${kimlik}-gorev`} style={ETIKET_STILI}>
             Görev
           </label>
-          <select id={`${kimlik}-gorev`} value={gorev} onChange={(e) => setGorev(e.target.value)} style={KUTU}>
+          <select id={`${kimlik}-gorev`} value={gorev} onChange={(e) => setGorev(e.target.value)} style={PENCERE_KUTUSU}>
             <option value="">{PROJE_GENELI}</option>
             {gorevler.map((g) => (
               <option key={g.kimlik} value={g.kimlik}>
@@ -94,7 +93,7 @@ export function DokumanEklePenceresi({ proje, gorevler, gorev: ilkGorev, yap, on
           <label htmlFor={`${kimlik}-aciklama`} style={ETIKET_STILI}>
             Açıklama
           </label>
-          <input id={`${kimlik}-aciklama`} type="text" placeholder="İsteğe bağlı" value={aciklama} onChange={(e) => setAciklama(e.target.value)} style={KUTU} />
+          <input id={`${kimlik}-aciklama`} type="text" placeholder="İsteğe bağlı" value={aciklama} onChange={(e) => setAciklama(e.target.value)} style={PENCERE_KUTUSU} />
         </div>
         {uyari !== null && <UyariSeridi tur="uyari">{uyari}</UyariSeridi>}
       </fieldset>
