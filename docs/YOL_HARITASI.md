@@ -198,9 +198,9 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P2** · RAP · Basit · Ret 0 · Proje Raporu: F4-03, F4-05, F4-06
 
-- [~] **F4-03** · RAP · PR — · Ortak görünüm: bant, renkler, tablo ve etiket biçimi, yazdırma ayarları. — *Bitti:* Testte sayfa ayarları ve renkler tasarımla aynı.
-- [~] **F4-05** · RAP · PR — · Görevler sayfası ve takvim. — *Bitti:* Testte sapma, uygulanamaz ve tarihsiz görev, ay sütunları ve bugünün çizgisi doğru.
-- [~] **F4-06** · RAP · PR — · Tedarik sayfası; etkin madde siparişleri dahil. — *Bitti:* Testte iki kaynaktan gelen siparişler tek tabloda, sayılar doğru.
+- [d] **F4-03** · RAP · PR #114 · Ortak görünüm: bant, renkler, tablo ve etiket biçimi, yazdırma ayarları. — *Bitti:* Testte sayfa ayarları ve renkler tasarımla aynı.
+- [d] **F4-05** · RAP · PR #114 · Görevler sayfası ve takvim. — *Bitti:* Testte sapma, uygulanamaz ve tarihsiz görev, ay sütunları ve bugünün çizgisi doğru.
+- [d] **F4-06** · RAP · PR #114 · Tedarik sayfası; etkin madde siparişleri dahil. — *Bitti:* Testte iki kaynaktan gelen siparişler tek tabloda, sayılar doğru.
 
 **Paket F4-P2a** · RAP · Basit · Ret 0 · Proje Raporu'nun kart sayfası ve bekleyen sipariş kuralı: F4-04, F4-04a (F3-P8c birleşmeden başlamaz)
 
