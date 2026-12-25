@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 25.12.2026 09:50 (Barbaros)
+
+- Bütün projelerin ilk yüklemesi 0.3.0 sürümüyle yapılır (F4-15). 09:32'deki öneri onaylandı.
+
 ## 25.12.2026 09:48 (Mimar, KP-150)
 
 - F4-16 eklendi (Paket F4-P6, Kritik): ortak klasör değişince eski klasörün bekleyen kaydı yeni klasörün aynı numaralı projesine yazılabiliyordu (deneme ile görüldü). Düzeltme birleşmeden şirkette ortak klasör değiştirilmez.
