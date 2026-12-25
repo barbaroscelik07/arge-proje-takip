@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { AdListesi, IslemMenusu, OnayPenceresi, SecimSatiri, UyariSeridi } from '../../../ortak/arayuz'
+import { AdListesi, IslemMenusu, OnayPenceresi, SecimSatiri, Tablo, UyariSeridi, type SatirIslemi } from '../../../ortak/arayuz'
 import { renkSiniflari } from './yardimci/renkSinifi'
 
 afterEach(cleanup)
@@ -67,6 +67,23 @@ describe('Çöp kutusu parçaları (F3-16a)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Proje işlemleri' }))
     await userEvent.click(screen.getByRole('menuitem', { name: 'Çöp kutusuna taşı' }))
     expect(onSec.mock.calls).toEqual([['copeTasi']])
+  })
+
+  it('çöpteki projenin kart ve satır menüsünde yalnızca "Geri yükle" var, seçim bildiriliyor (F3-24a)', async () => {
+    const [kart, satir] = [vi.fn(), vi.fn()]
+    const islemler: SatirIslemi[] = ['geriYukle']
+    render(
+      <>
+        <IslemMenusu ad="Kart menüsü" islemler={islemler} onSec={kart} />
+        <Tablo ad="Projeler" satirlar={['p1']} satirKimligi={(s) => s} sutunlar={[{ kimlik: 'ad', baslik: 'Proje', hucre: () => 'Ürün 1' }]} satirMenusu={{ islemler, onSec: satir }} />
+      </>
+    )
+    for (const d of screen.getAllByRole('button')) {
+      await userEvent.click(d)
+      expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Geri yükle'])
+      await userEvent.click(screen.getByRole('menuitem'))
+    }
+    expect([kart.mock.calls, satir.mock.calls]).toEqual([[['geriYukle']], [['p1', 'geriYukle']]])
   })
 
   it('kırmızı yok', () => {
