@@ -15,7 +15,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P6a (Basit, Ret 0; F3-20b, F3-20c, F3-20d), DEN-173 ile KP'de. Dal: `adim/f3-20b-ortak-hesap`. F4-P2a (RAP), F3-P8c birleşince verilir.
+PR #120 (F3-P6a, KP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 25.12.2026 08:33). F3-20b ve F3-20d uygun; F3-20c DEN-175 ile KP'de düzeltmede: öncülü olan görevde elle yazılan bitiş kaydedilmiyor. Dal: `adim/f3-20b-ortak-hesap`. Birleşince sıradaki paket F3-P7 (KP, Kritik). F4-P2a (RAP), F3-P8c birleşince verilir.
 
 PR #119 (F3-P6, KP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, c047489; Denetleme, 25.12.2026 07:55). F3-19, F3-20, F3-20a `[x]`. İlk denetimdeki üç bulgu (DEN-172) giderildi.
 

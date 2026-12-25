@@ -140,7 +140,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 - [x] **F3-20a** · KP · PR #119 · Milestone sekmesinin üstünde "Product Management" yerine "Milestone" yazar (Barbaros, 24.12.2026 18:59). Yazı `ortak/arayuz/src/MilestoneSeridi.tsx` dosyasındadır; tek satır olduğu için ayrı Arayüz paketi açılmaz, Kullanıcı programı ajanı bu yazıyı değiştirebilir (Mimar'ın izni). — *Bitti:* Testte hiçbir ekranda "Product Management" yok.
 
 
-**Paket F3-P6a** · KP · Basit · Ret 0 · Ortak hesap kuralları: F3-20b, F3-20c, F3-20d (F3-P6'dan sonra)
+**Paket F3-P6a** · KP · Basit · Ret 1 · Ortak hesap kuralları: F3-20b, F3-20c, F3-20d (F3-P6'dan sonra)
 
 - [d] **F3-20b** · KP · PR #120 · Bekleyen sipariş tek kuralla sayılır (BT-056; TASARIM.md): "Temin edildi" ve "İptal" dışındaki yazılı durumlar bekleyendir; durumu boş satır ile elle yazılmış durumda Geliş tarihi dolu satır sayılmaz. Kural `ortak/veri` içinde tek işlevdir; Tedarik sekmesi, kart ve özet onu kullanır. — *Bitti:* Testte her hal var, üç yerde sayı aynı.
 - [d] **F3-20c** · KP · PR #120 · Planlanan başlangıç, süre ve bitiş birbirine bağlıdır; biri değişince ötekiler TASARIM.md "Hesaplar"daki kurala göre değişir (BT-060, DEN-164). — *Bitti:* Oradaki her halin (silme, ters tarih, Ctrl+Z, tutmayan eski kayıt) testi var.
