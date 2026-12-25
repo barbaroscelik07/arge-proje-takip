@@ -15,9 +15,26 @@ export function kategoriOner(ad: string): string | null {
   return null
 }
 
+// Geliş Tarihi hücresi (BT-070): yalnızca "+" ya da "GELDİ" → malzeme gelmiş, tarihi yazmıyor; "gg.aa.yyyy (…)" → tarih ve
+// yanındaki yazı; tek başına ayraç ya da kesme işareti içindeki tarih tarihtir. Başka yazı olduğu gibi siparişin açıklamasına gider.
+export interface GelisBilgisi { tarih: string | null; geldi: boolean; yazi: string | null }
+const BASTAKI_TARIH = /^(\d{1,2}[.,/-]\d{1,2}[.,/-]\d{4})(?![\d.,/-])\s*(.+)$/s
+export function gelisOku(v: HamDeger): GelisBilgisi | null {
+  const tarih = tarihOku(v)
+  if (tarih !== null) return { tarih, geldi: true, yazi: null }
+  const metin = v instanceof Date ? null : metinOku(v)
+  if (metin === null) return null
+  if (/^(\+|geldi)$/.test(adAnahtari(metin))) return { tarih: null, geldi: true, yazi: null }
+  const yalin = tarihOku(metin.replace(/^['’(\s]+|['’)\s]+$/g, ''))
+  if (yalin !== null) return { tarih: yalin, geldi: true, yazi: null }
+  const m = BASTAKI_TARIH.exec(metin)
+  const bastaki = m === null || /\d{1,2}[.,/-]\d{1,2}[.,/-]\d{4}/.test(m[2]!) ? null : tarihOku(m[1]!)
+  return bastaki === null ? { tarih: null, geldi: false, yazi: metin } : { tarih: bastaki, geldi: true, yazi: m![2]!.trim() }
+}
+
 // Sipariş durumu: geliş tarihi varsa Temin edildi; yalnızca sipariş tarihi varsa Sipariş edildi; ikisi de yoksa boş.
-export function siparisDurumu(siparisTarihi: string | null, gelisTarihi: string | null): AktarimSiparis['durum'] {
-  if (gelisTarihi !== null) return 'Temin edildi'
+export function siparisDurumu(siparisTarihi: string | null, gelisTarihi: string | null, geldi = false): AktarimSiparis['durum'] {
+  if (gelisTarihi !== null || geldi) return 'Temin edildi'
   if (siparisTarihi !== null) return 'Sipariş edildi'
   return null
 }
@@ -46,13 +63,15 @@ function etiketliDeger<T>(satir: HamDeger[], etiket: 'batch' | 'skt', oku: (v: H
 }
 
 // Malzeme listesindeki ara başlıklar (BT-066): satırda yalnızca bu ad varsa sipariş açılmaz; bir sonraki başlığa kadar
-// altındaki siparişlerin açıklamasına eklenir.
+// altındaki siparişlerin açıklamasına eklenir. Yanındaki parantez ("Miktar Tayini (…)") başlığı değiştirmez.
 const ARA_BASLIKLAR = new Set(
   ['Numune', 'İlgili Bileşikler', 'Miktar Tayini', 'Dissolüsyon', 'Kalıntı Çözücü Tayini', 'Tanıma', 'Yardımcı Madde ve Diğer Formülasyon Siparişleri'].map(adAnahtari)
 )
 
-// Listeden okunan sipariş; ara başlık kopyalar birleştirilirken açıklamaya eklenir.
-export type ListeKalemi = AktarimSiparis & { araBaslik?: string }
+const araBaslikMi = (ad: string | null) => ad !== null && ARA_BASLIKLAR.has(adAnahtari(ad.replace(/\s*\([^()]*\)\s*$/, '')))
+
+// Listeden okunan sipariş; geliş hücresindeki yazı ve ara başlık kopyalar birleştirilirken açıklamaya eklenir.
+export type ListeKalemi = AktarimSiparis & { araBaslik?: string; gelisYazisi?: string }
 
 export interface MalzemeSonucu {
   // Her kopya için ayrı liste; birleştirme ayrı yapılır.
@@ -109,7 +128,7 @@ export function malzemeOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · 
         return
       }
       uretici = null
-      if (yalnizcaAd && ARA_BASLIKLAR.has(adAnahtari(metinOku(satir[adSutunu] ?? null) ?? ''))) {
+      if (yalnizcaAd && araBaslikMi(metinOku(satir[adSutunu] ?? null))) {
         araBaslik = iz.al(satir, adSutunu, metinOku)
         return
       }
@@ -117,7 +136,8 @@ export function malzemeOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · 
       if (ad === null) return // adsız satırın dolu hücreleri notlara gider
       const miktar = iz.al(satir, sutun('Miktar'), miktarOku)
       const siparisTarihi = iz.al(satir, sutun('Sipariş Tarihi'), tarihOku)
-      const gelisTarihi = iz.al(satir, sutun('Geliş Tarihi'), tarihOku)
+      const gelis = iz.al(satir, sutun('Geliş Tarihi'), gelisOku)
+      const gelisTarihi = gelis?.tarih ?? null
       if (miktar !== null && miktar.birim === null) sonuc.uyarilar.push({ kod: 'malzeme-birim-yok', metin: `${ad}: miktarda birim yazmıyor.`, kaynak: kaynakAdi })
       liste.push({
         kategori: kategoriOner(ad),
@@ -126,8 +146,9 @@ export function malzemeOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · 
         siparisTarihi,
         gelisTarihi,
         skt: null,
-        durum: siparisDurumu(siparisTarihi, gelisTarihi),
+        durum: siparisDurumu(siparisTarihi, gelisTarihi, gelis?.geldi),
         aciklama: iz.al(satir, sutun('Durum / Açıklama'), metinOku),
+        ...(gelis?.yazi ? { gelisYazisi: gelis.yazi } : {}),
         ...(araBaslik === null ? {} : { araBaslik })
       })
     })
@@ -151,14 +172,15 @@ export function referansUrunleriOku(bolumler: HamBolum[], iz = new OkumaIzi()): 
     const ad = iz.al(satir, baslik.sutunlar.get('Referans Ürün Adı'), metinOku)
     if (ad === null) continue
     const siparisTarihi = iz.al(satir, baslik.sutunlar.get('Sipariş Tarihi'), tarihOku)
-    const gelisTarihi = iz.al(satir, baslik.sutunlar.get('Geliş Tarihi'), tarihOku)
+    const gelis = iz.al(satir, baslik.sutunlar.get('Geliş Tarihi'), gelisOku)
+    const aciklama = iz.al(satir, baslik.sutunlar.get('Açıklama'), metinOku)
     sonuc.push({
       ...referansUrun(ad),
       siparisTarihi,
-      gelisTarihi,
+      gelisTarihi: gelis?.tarih ?? null,
       skt: iz.al(satir, baslik.sutunlar.get('Son Kullanım Tarihi'), sktOku),
-      durum: siparisDurumu(siparisTarihi, gelisTarihi),
-      aciklama: iz.al(satir, baslik.sutunlar.get('Açıklama'), metinOku)
+      durum: siparisDurumu(siparisTarihi, gelis?.tarih ?? null, gelis?.geldi),
+      aciklama: [aciklama, gelis?.yazi].filter((x) => x).join(' · ') || null
     })
   }
   return sonuc
@@ -200,9 +222,9 @@ export function kopyalariBirlestir(listeler: ListeKalemi[][], miktarTarihSutunlu
 
   for (const [kimlik, kopyalar] of satirlar) {
     const satir = sonuc.siparisler.length
-    const { araBaslik: _, ...kayit } = kopyalar[0]!.kalem
-    // Ara başlıklar her halde açıklamada kalır: açıklama iki kopyada farklıysa seçeneklerin hepsine eklenir.
-    const basliklar = kopyalar.flatMap(({ kalem }) => kalem.araBaslik ?? []).filter((b, i, d) => d.findIndex((x) => adAnahtari(x) === adAnahtari(b)) === i)
+    const { araBaslik: _, gelisYazisi: _g, ...kayit } = kopyalar[0]!.kalem
+    // Geliş hücresindeki yazı ve ara başlıklar her halde açıklamada kalır: açıklama iki kopyada farklıysa seçeneklerin hepsine eklenir.
+    const basliklar = [...kopyalar.flatMap(({ kalem }) => kalem.gelisYazisi ?? []), ...kopyalar.flatMap(({ kalem }) => kalem.araBaslik ?? [])].filter((b, i, d) => d.findIndex((x) => adAnahtari(x) === adAnahtari(b)) === i)
     const baslikli = (alan: string, v: unknown) => (alan === 'aciklama' && basliklar.length > 0 ? [v, ...basliklar].filter((x) => x !== null).join(' · ') : v)
     for (const [alan, alanAdi] of LISTE_ALANLARI) {
       // Farklı dolu değerler; seçili kopyanınki (doluysa) başa gelir ve önerilir.
@@ -229,7 +251,7 @@ export function kopyalariBirlestir(listeler: ListeKalemi[][], miktarTarihSutunlu
       })
     }
     kayit.aciklama = baslikli('aciklama', kayit.aciklama) as string | null
-    kayit.durum = siparisDurumu(kayit.siparisTarihi, kayit.gelisTarihi)
+    kayit.durum = siparisDurumu(kayit.siparisTarihi, kayit.gelisTarihi, kopyalar.some(({ kalem }) => kalem.durum === 'Temin edildi'))
     sonuc.siparisler.push(kayit)
   }
   return sonuc

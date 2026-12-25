@@ -1,11 +1,15 @@
 import type { HamDeger } from './sayfa.js'
 
-// Boş sayılan değerler: boş hücre, köşeli parantezli yer tutucu, hata değeri (null olarak gelir).
+// "Uygulanamaz" yazısı: "U.Y.", "U.Y", "u.y".
+export const uyMu = (deger: HamDeger): boolean => typeof deger === 'string' && /^U\.?\s*Y\.?$/i.test(deger.trim())
+
+// Boş sayılan değerler: boş hücre, köşeli parantezli yer tutucu, hata değeri (null olarak gelir), "-" ve "U.Y." (BT-066).
+// "U.Y."nin anlam taşıdığı iki yer kendi kuralını uygular: DMF sürümü (genel.ts) ve görev hücreleri (gorev.ts).
 export function bosMu(deger: HamDeger): boolean {
   if (deger === null) return true
   if (typeof deger === 'string') {
     const t = deger.trim()
-    return t === '' || /^\[[^\]]*\]$/.test(t)
+    return t === '' || /^\[[^\]]*\]$/.test(t) || /^[-–—]+$/.test(t) || uyMu(t)
   }
   return false
 }
