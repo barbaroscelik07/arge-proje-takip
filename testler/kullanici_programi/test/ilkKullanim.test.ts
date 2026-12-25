@@ -2,8 +2,11 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
 import type { ProjeOzeti } from '@arge/veri'
-import { KOPRU_KANALLARI, type ArayuzYeniProjeSonucu, type ArgeKopru, type KartIslemi, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
+import { KOPRU_KANALLARI, type AktarimKutusu, type ArayuzYeniProjeSonucu, type ArgeKopru, type KartIslemi, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
+import { webdav } from '../../veri/test/yardimci/webdav'
+import { durumDosyasi, timelineDosyasi } from './yardimci/excel'
 
 // DENETIM.md I5 (MIM-82): Boş ortak klasör ve boş yerel klasörle ilk kullanım. Klasörleri test kurmaz; program kendi
 // başlangıç dosyasından (src/main/index.ts) açılır. Yalnızca Electron'un kendisi ve yerel klasörün sabit yolu taklittir.
@@ -46,7 +49,12 @@ vi.mock('electron', () => {
     shell: {}
   }
 })
-vi.mock('../../../kullanici_programi/src/main/baglantiAyari', async (asil) => ({ ...(await asil<object>()), YEREL_KOK: e.yerel }))
+vi.mock('../../../kullanici_programi/src/main/baglantiAyari', async (asil) => ({
+  ...(await asil<object>()),
+  get YEREL_KOK() {
+    return e.yerel // her testte ayrı klasör (taklit bir kez kurulur)
+  }
+}))
 
 describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I5)', () => {
   let tmp: string
@@ -57,6 +65,7 @@ describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }) // düzenli yenilemeler test bitince sürmesin
   })
   afterEach(() => {
+    webdav.kapat()
     vi.useRealTimers()
     rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   })
@@ -152,4 +161,110 @@ describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I
     expect(JSON.parse(readFileSync(join(e.program, 'baglanti.json'), 'utf8'))).toEqual({ agYolu: e.secilen })
     await kapat()
   }, 60_000)
+
+  // F3-22: Excel'den aktarım, programın kendi başlangıç yolundan, boş ortak klasörde ve yavaş ağda. Excel dosyaları uydurmadır
+  // ve yeri olmayan bilgiler de taşır; hücrelerin hepsinin okunduğu testler/raporlar/test/kayipsiz.test.ts'te denenir.
+  describe('Excel\'den aktarım (F3-22)', { timeout: 120_000 }, () => {
+    // Yavaş ağ: yeni dosya klasör listesinde 1,5 sn sonra görünür. Program yeniden açılana kadar listeler güncellenir
+    // (gorunsun): bu testte düzenli yenileme (15 sn) çalışmadığı için açılıştaki ilk liste eksik kalırdı.
+    const yavasAg = (): void => webdav.kur(e.secilen, { yazmaMs: 150, okumaMs: 20, gecListe: 1500 })
+    const excel = (...p: string[]): string => join(tmp, 'excel', ...p)
+    const timeline = (ad: string): Promise<string> => timelineDosyasi(excel(`Takip ${ad}.xlsx`), ad, { fazlalik: true })
+    const durum = (ad: string): Promise<string> => durumDosyasi(excel(`${ad} durum.xlsx`), [ad], { fazlalik: true })
+    // Dosyaları ekler, önizler ve hepsini önerilen seçeneklerle aktarmaya başlar.
+    const basla = async (arge: ArgeKopru, dosyalar: [AktarimKutusu, string[]][], islem?: 'ekle'): Promise<void> => {
+      let d = await arge.aktarimAc()
+      for (const [kutu, yollar] of dosyalar) d = await arge.aktarimDosyaEkle(kutu, yollar)
+      if (islem !== undefined) for (const s of d.satirlar) d = await arge.aktarimDegistir({ tur: 'islem', satir: s.kimlik, islem })
+      expect(d.taninmayan).toEqual([])
+      const o = await arge.aktarimOnizle()
+      if (!('projeler' in o)) throw new Error(JSON.stringify(o))
+      expect(await arge.aktarimBaslat(o.projeler.map((p) => p.kimlik))).toBe(true)
+      await arge.aktarimKapat()
+    }
+    const sonuc = async (arge: ArgeKopru): Promise<string[][]> => {
+      await vi.waitFor(async () => expect((await arge.programDurumu()).aktarim!.suruyor).toBe(false), { timeout: 60_000, interval: 50 })
+      return (await arge.programDurumu()).aktarim!.satirlar.map((s) => [s.ad, s.durum, s.ayrinti])
+    }
+    const adlar = async (arge: ArgeKopru): Promise<unknown[]> => (await arge.ozetler()).map((s) => (s.ozet as ProjeOzeti).urun_adi).sort()
+    const gorunen = async (arge: ArgeKopru): Promise<Record<string, unknown>> => {
+      const l: Record<string, unknown> = {}
+      for (const { kimlik } of await arge.ozetler()) {
+        const { dosyalar, okunamayanVar, cakismaVar } = await kart(arge, kimlik)
+        expect([kimlik, okunamayanVar, cakismaVar, await arge.cakismalar(kimlik)]).toEqual([kimlik, false, false, []])
+        l[kimlik] = Object.fromEntries(Object.entries(dosyalar).map(([b, x]) => [b, x.veri]))
+      }
+      return l
+    }
+    // Program kapatılıp açılır: ekrandaki her bilgi aynı; aynı dosyalar yeniden eklenince yazılacak bir şey kalmamış.
+    const kapatAcDenetle = async (arge: ArgeKopru, dosyalar: [AktarimKutusu, string[]][], projeler: string[]): Promise<void> => {
+      const once = await gorunen(arge)
+      await arge.aktarimBitir()
+      await kapat()
+      webdav.gorunsun()
+      rmSync(e.yerel, { recursive: true, force: true }) // başka bir bilgisayar gibi: yalnızca ortak klasördekiler
+      mkdirSync(e.yerel)
+      const yeni = await ac()
+      await vi.waitFor(async () => expect(await adlar(yeni)).toEqual(projeler), { timeout: 20_000, interval: 100 })
+      expect(await gorunen(yeni)).toEqual(once)
+      await basla(yeni, dosyalar, 'ekle')
+      expect((await sonuc(yeni)).map((s) => s.slice(1))).toEqual(projeler.map(() => ['aktarildi', 'Yeni bilgi yoktu.']))
+      expect(readdirSync(join(e.secilen, 'projeler'))).toHaveLength(projeler.length)
+      await kapat()
+    }
+
+    it('Bitti: tek dosya; kapatıp açınca eksiksiz', async () => {
+      yavasAg()
+      const arge = await ac()
+      expect(readdirSync(e.secilen)).toEqual([]) // ortak klasör tamamen boş
+      const dosyalar: [AktarimKutusu, string[]][] = [['timeline', [await timeline('Alfa 10 mg')]]]
+      await basla(arge, dosyalar)
+      expect(await sonuc(arge)).toEqual([['Alfa 10 mg', 'aktarildi', expect.stringMatching(/^\d+ görev, \d+ tedarik satırı$/)]])
+      expect(webdav.islemler.some((x) => x.islem === 'writeFile')).toBe(true) // yavaş ağ taklidi gerçekten kullanıldı
+      const metin = JSON.stringify(await gorunen(arge))
+      for (const x of ['P-UYDURMA-01', 'film kaplı tablet', '2026-01-05', '2027-06-30', 'Patent A', 'Bitmiş patent B', 'DMF-UYDURMA-001', 'DMF-UYDURMA-002', 'Üretici D', 'Referans Ürün A', 'Uydurma Impurity A', 'WS standart B', 'Yeni not', 'LOT-UYDURMA-1', 'LOT-UYDURMA-9', 'Sadece bir analiz kaldı', 'Şablonda olmayan iş', 'Raf Ömrü', 'Ek sayfadaki bilgi', 'Gantt notu', 'Tablonun altındaki not']) expect(metin).toContain(x)
+      await kapatAcDenetle(arge, dosyalar, ['Alfa 10 mg'])
+    })
+
+    it('Bitti: aynı ürünün iki dosyası tek projeye aktarılıyor; kapatıp açınca eksiksiz', async () => {
+      yavasAg()
+      const arge = await ac()
+      const dosyalar: [AktarimKutusu, string[]][] = [['timeline', [await timeline('Beta')]], ['durum', [await durum('Beta')]]]
+      await basla(arge, dosyalar)
+      expect((await sonuc(arge)).map((s) => s.slice(0, 2))).toEqual([['Beta', 'aktarildi']])
+      const metin = JSON.stringify(await gorunen(arge))
+      for (const x of ['P-UYDURMA-01', 'Yöntem metni', 'Tuz formu', 'Blister', 'Sınıf II', 'Deneme üretimi yapıldı', 'Stokta 3 kutu', '%99,8', 'Sayfanın altındaki not', 'Patent notu']) expect(metin).toContain(x)
+      await kapatAcDenetle(arge, dosyalar, ['Beta'])
+    })
+
+    it('Bitti: klasörden toplu aktarım; kapatıp açınca hepsi eksiksiz', async () => {
+      yavasAg()
+      const arge = await ac()
+      for (const ad of ['Alfa', 'Beta', 'Gama', 'Delta']) await timeline(ad)
+      for (const ad of ['Beta', 'Delta', 'Epsilon']) await durum(ad)
+      const dosyalar: [AktarimKutusu, string[]][] = [['timeline', [excel()]]]
+      await basla(arge, dosyalar)
+      const s = await sonuc(arge)
+      expect(s.map((x) => x[1])).toEqual(s.map(() => 'aktarildi'))
+      await kapatAcDenetle(arge, dosyalar, ['Alfa', 'Beta', 'Delta', 'Epsilon', 'Gama'])
+    })
+
+    it('Aktarım sürerken çarpı: önce soruluyor; "Kapat" yazılmakta olanı bitiriyor; kalanlar yeniden açılınca aynı dosyalarla aktarılıyor', async () => {
+      yavasAg()
+      let arge = await ac()
+      const dosyalar: [AktarimKutusu, string[]][] = [['timeline', [await timeline('Alfa'), await timeline('Beta'), await timeline('Gama')]]]
+      await basla(arge, dosyalar)
+      await vi.waitFor(async () => expect((await arge.programDurumu()).aktarim!.satirlar[0].durum).toBe('aktariliyor'), { interval: 5 })
+      e.pencere.get('close')!({ preventDefault: () => undefined })
+      expect(await arge.programDurumu()).toMatchObject({ kapanisSoruluyor: true, kaydediliyor: false })
+      await arge.kapanisYanitla(true)
+      await vi.waitFor(() => expect(e.cikis).toBe(1), { timeout: 20_000 })
+      webdav.gorunsun()
+      arge = await ac()
+      await vi.waitFor(async () => expect(await adlar(arge)).toEqual(['Alfa']), { timeout: 20_000, interval: 100 })
+      await basla(arge, dosyalar) // aktarılmış olan "Atla" gelir
+      expect((await sonuc(arge)).map((x) => x.slice(0, 2))).toEqual([['Beta', 'aktarildi'], ['Gama', 'aktarildi']])
+      await kapatAcDenetle(arge, dosyalar, ['Alfa', 'Beta', 'Gama'])
+    })
+  })
 })
