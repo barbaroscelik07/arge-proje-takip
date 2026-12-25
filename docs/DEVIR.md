@@ -146,7 +146,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Baş tasarımcı, 24.12.2026 21:56) Kontrol Paneli onaylandı ve TASARIM.md'ye yazıldı (BT-059). Bekleyen tasarım: genel Tedarik ekranı ve öteki Faz 6 ekranları (Faz 6 öncesi).
 
 - (Mimar, 25.12.2026 09:48) Barbaros 0.1.3'ü şirkette denedi: "bir sorun gözükmüyor". Tek tek hangi maddelere baktığını yazmadı.
-- Büyük dosyanın (119 MB zip) programdan ortak klasöre yazılması denenmedi; Faz 5'te, F5-P4 ve F5-P9'dan önce. Gezgin'le ağdan kopyalama çalışmıyor, tarayıcıyla indirme çalışıyor (biliniyor).
+- Büyük dosya: programdan ortak klasöre yazma çalışıyor (119 MB, 25.12.2026), ağdan açma çalışmıyor. Ayrıntı: YOL_HARITASI.md Faz 5. Programın 50 MB'tan büyük dokümanlarda ne yapacağı Baş tasarımcıda (MIM-121).
 - (Denetleme; DEN-161) Şirket ağında yeni dosyalar listede geç görünürse geçmiş klasöründe fazladan dosya birikebilir; veri kaybı yok. 0.1.3 denemesinden sonra bakılır.
 - (Raporlama; PR #111) Şablonun sayfa parolası bilgisi taşıyan ilk hali `adim/f4-01-milestone-raporu` dalının eski commit'lerinde; ajanlar dal silemez, Barbaros'a soruldu.
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.

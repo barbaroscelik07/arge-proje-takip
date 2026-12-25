@@ -2,6 +2,15 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 25.12.2026 10:15 (Barbaros)
+
+- İlk yükleme klasörü şimdiden hazırlanır; Raporlama ajanı gördüğü hataları Barbaros'a sorarak düzeltir. 09:50'deki "0.3.0 ile" kararının yerine geçer.
+
+## 25.12.2026 10:15 (Mimar)
+
+- Klasör değişimi düzeltmesi (F4-P6) öne alındı; 0.2.0 ondan sonra yayımlanır, hazır klasör 0.2.0 ile kopyalanır. Kullanıcı tabloları (F3-P8b, F3-P8c) 0.3.0'a kaldı.
+- RAP-25: 1 ve 2. bulgu F3-39a oldu; F3-38'in iptali sürüyor (bilgi yanlış yazılmıyor, nota gidiyor).
+
 ## 25.12.2026 09:50 (Barbaros)
 
 - Bütün projelerin ilk yüklemesi 0.3.0 sürümüyle yapılır (F4-15). 09:32'deki öneri onaylandı.

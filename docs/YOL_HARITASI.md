@@ -60,7 +60,7 @@ Dikkat (Mimar bu fazı adımlara bölerken kullanır):
 
 Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel alanlarının yeri" (aşağıda Y). Kaynak dosyalar yalnızca okunur. Testler uydurma dosyalarla yapılır. F3-P1 – F3-P4, Faz 2'nin son paketleriyle paralel yürüyebilir; F3-P5 ve sonrası F2-P21 birleşince başlar. Sorumluluk: dosyadan aktarım modeline kadar Raporlama, modelin ortak klasöre yazılması ve ekranlar Kullanıcı programı, ortak bileşenler Arayüz ajanı.
 
-**Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P6a → F3-P7 (F3-P3d de birleşmişse ayrıca F3-33'ü Raporlama ajanına ver; değilse F3-P3d'yi birleştiren ajan verir) → F3-P9 → F3-P8b → F3-P8c (F3-P8a da birleşmiş olmalı). F3-P8a (ARY) paralel yürür, birleşince yeni paket verme.
+**Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P6a → F3-P7 → F3-P9 → **F4-P6** → sürüm 0.2.0 (F4-P6'yı birleştiren ajan yayımlar, aynı anda F3-P8b'yi verir) → F3-P8b → F3-P8c (F3-P8a da birleşmiş olmalı). F3-P8a (ARY) paralel yürür, birleşince yeni paket verme.
 
 **Paket F3-P1** · RAP · Basit · Ret 0 · Birleşti (PR #103, 24.12.2026) · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
 
@@ -101,16 +101,17 @@ Kural: TASARIM.md "Excel alanlarının yeri" ve sonundaki 25.12.2026 eki. Her ad
 - [x] **F3-36** · RAP · PR #121 · "Genel notlar / Açıklamalar" bölümü notlara gider; malzeme listesindeki ara başlıklar sipariş olmaz (6; BT-066 1, 2). — *Bitti:* Testte sahte sipariş oluşmuyor.
 - [x] **F3-37** · RAP · PR #121 · "Aynı üretici" sorusu ve elle yazılmış "U.Y." görevler için proje başına tek soru (BT-066 3, 4; yeni kural). — *Bitti:* Testte soru sayısı ve önerilen seçenek doğru; formülden gelen "U.Y." boş sayılıyor.
 
-**Paket F3-P3d** · RAP · Basit · Ret 0 · Boş sayılan değerler ve şablon yazısı: F3-39 (25.12.2026 09:32: F3-38 ve F3-40 iptal; ilk yüklemeyi Raporlama ajanı hazırlayacağı için okuyucuda yalnızca yanlış bilgi yazan hatalar düzeltilir, RAP-21)
+**Paket F3-P3d** · RAP · Basit · Ret 0 · Boş sayılan değerler ve şablon yazısı: F3-39, F3-39a (birleşince yeni paket verme; 25.12.2026 09:32: F3-38 ve F3-40 iptal; ilk yüklemeyi Raporlama ajanı hazırlayacağı için okuyucuda yalnızca yanlış bilgi yazan hatalar düzeltilir, RAP-21)
 
 - [-] **F3-38** · RAP · PR — · Bütün hücreleri büyük harfli yazı olan tablo satırı bölüm başlığı sayılmaz; "Etken" sütunu olmayan lot tablosu tanınır; "-" ile ayrılmış sorumlular ayrılır (7, 8, 11). — *Bitti:* Her halin testi var.
 - [ ] **F3-39** · RAP · PR — · "-" ve "U.Y." boş sayılır (sahte sipariş ve "U.Y." proje kodu oluşmaz); 29 ve 30 numaralı görevlerdeki şablon yazısı açıklama olarak gelmez (13, 14). — *Bitti:* Bu değerler ne alana ne siparişe yazılıyor; DMF sürümündeki "U.Y" kuralı ve elle yazılmış "U.Y." görev sorusu bozulmuyor.
+- [ ] **F3-39a** · RAP · PR — · Geliş Tarihi hücresinde "+" / "GELDİ" ve tarihin yanında yazı (RAP-25: 1); parantezli ara başlık sipariş olmaz (RAP-25: 2). İlk kural Baş tasarımcının onayına bağlı (MIM-121). — *Bitti:* Her halin testi var; gelmiş malzeme "Sipariş edildi" görünmüyor.
 - [-] **F3-40** · RAP · PR — · Kategori önerileri ve BT-066'nın 5. ve 6. maddesi (15). — *Bitti:* Her halin testi var.
 
 **Gerçek dosyalarla deneme** (Barbaros'un isteği, 24.12.2026 22:39) · RAP · F3-32, F3-33. Barbaros dolu 2–3 ya da daha fazla projenin Excel dosyalarını Raporlama ajanının sohbetine ekler. Dosyalar ve içlerindeki bilgiler repoya, PR'a ya da posta kutusuna yazılmaz; repoya yalnızca sayılar ve alan adları yazılır.
 
 - [x] **F3-32** · RAP · PR yok · Okuma denemesi (hemen yapılabilir): Her dosyada her dolu hücrenin yeri bulunur; okunamayan, yanlış alana giden ya da nota düşen bilgiler listelenir. Hata çıkarsa düzeltme adımı için Mimar'a yazılır. — *Bitti:* Barbaros'a sohbette proje proje sonuç verildi: aktarılan, nota yazılan, sorulan, eksik.
-- [ ] **F3-33** · RAP · PR — · Hazır klasörün provası (F3-P7 ve F3-P3d birleşince): Aynı altı dosyadan, programın kendi kayıt işleviyle boş bir yerel klasör üretilir; program bu klasörle açılır, kapatılıp yeniden açılır, ekrandaki bilgiler Excel'deki her dolu hücreyle karşılaştırılır. — *Bitti:* Barbaros'a proje proje sonuç verildi; eksik ya da yanlış bilgi kalmadı. Klasör repoya konmaz.
+- [-] **F3-33** · RAP · PR — · Hazır klasörün provası (F3-P7 ve F3-P3d birleşince): Aynı altı dosyadan, programın kendi kayıt işleviyle boş bir yerel klasör üretilir; program bu klasörle açılır, kapatılıp yeniden açılır, ekrandaki bilgiler Excel'deki her dolu hücreyle karşılaştırılır. — *Bitti:* Barbaros'a proje proje sonuç verildi; eksik ya da yanlış bilgi kalmadı. Klasör repoya konmaz. (25.12.2026 10:15: F4-15 ile birleşti.)
 
 **Paket F3-P4** · ARY · Basit · Ret 0 · Aktarma ekranlarının ortak bileşenleri: F3-14, F3-15, F3-16, F3-16a
 
@@ -185,6 +186,10 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 - [~] **F3-24** · KP · PR — · Ekranlar: seçili projeler için "Çöp kutusuna taşı", onay penceresi, "Geri al" ve Ctrl+Z, "Çöp kutusu" filtresi, "Geri yükle", çöpteki projenin salt okunur kartı; listelerden, sayılardan ve aktarımın "Programda var" denetiminden çıkarılması; Geçmiş kaydı. — *Bitti:* Testte toplu aktarılmış projeler tek işlemle çöpe taşınıp geri yükleniyor.
 
+**Paket F3-P9a** · ARY · Basit · Ret 0 · F3-24a (KP-151; paralel yürür. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
+
+- [ ] **F3-24a** · ARY · PR — · Satır menüsüne "Geri yükle" işlemi. — *Bitti:* Bileşen testi var.
+
 **F3-P8 · Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı** (BT-035, BT-051). Tasarım: TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı" (aşağıda K). Üç pakettir.
 
 **Paket F3-P8a** · ARY · Basit · Ret 0 · Ortak parçalar: F3-25, F3-26, F3-27 (F3-P4 birleşince başlar; paralel yürür)
@@ -193,7 +198,7 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 - [x] **F3-26** · ARY · PR #107 · "Sütun ekle" penceresi, tablo ve sütun menüleri, 10 sütun sınırı (K3, K5–K8). — *Bitti:* Bileşen testleri var.
 - [x] **F3-27** · ARY · PR #107 · Dosya / bağlantı alanı: görünümü, menüsü ve üç seçenekli penceresi (K11, K14, K15). — *Bitti:* Bileşen testleri var; `http` ve `https` dışındaki adres kabul edilmiyor.
 
-**Paket F3-P8b** · KP · Kritik · Ret 0 · Veri: F3-28, F3-29 (F3-P9 birleşince başlar)
+**Paket F3-P8b** · KP · Kritik · Ret 0 · Veri: F3-28, F3-29 (F4-P6 birleşince başlar)
 
 - [ ] **F3-28** · KP · PR — · Kullanıcının tablo ve sütunlarının verisi, kalıcı kimlikle birleşmesi (K1–K10). Eski projeler dönüşüm gerektirmeden açılır; gerektiriyorsa önce Mimar'a yazılır. — *Bitti:* Tablodaki her satırın testi var.
 - [ ] **F3-29** · KP · PR — · Dosya / bağlantı alanının verisi ve Dokümanlar ile bağı (K11–K15). — *Bitti:* Tablodaki her satırın testi var.
@@ -213,7 +218,7 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 - [ ] **F3-30** · KP · PR — · Bilgiler sekmesinde tablo ve sütun ekleme, düzenleme, sıralama, silme (K1–K9); satır işlemleri öteki tablolardaki gibi (K4). — *Bitti:* Testte kullanıcının tablosu ve hazır tabloya eklenen sütun kaydediliyor, kapatıp açınca duruyor.
 - [ ] **F3-31** · KP · PR — · Dosya / bağlantı alanı ve sütunu; Dokümanlar listesinde yeri; internet adresi varsayılan tarayıcıda açılır (K11–K15). — *Bitti:* Testte üç seçenek de çalışıyor; program adrese kendisi bağlanmıyor.
 
-**Sürüm ve deneme:** 0.2.0 (DEN), sonra Barbaros şirkette 1–2 gerçek projeyle dener. Bütün projelerin ilk yüklemesi programdan yapılmaz (F4-15). En sonda faz sonu hedef kontrolü ve arşiv (MIM).
+**Sürüm ve deneme:** 0.2.0, F4-P6 birleşince yayımlanır (DEN); Excel aktarımı, çöp kutusu ve klasör kimliği onda gelir. Barbaros şirkette dener, sonra bütün bilgisayarlar 0.2.0'a geçer ve hazır klasör kopyalanır (F4-15). F3-P8b ve F3-P8c 0.3.0'da çıkar. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
 
 ## Faz 4 – Raporlar `[~]`
 Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve Durum PDF'i.
@@ -269,7 +274,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [ ] **F4-13** · KP · PR — · Durum Raporu'nun PDF'e yazdırılması; yazı tipi gömülü. — *Bitti:* Windows testinde PDF oluşuyor, sayfa sayısı doğru.
 - [ ] **F4-14** · KP · PR — · Baştan sona test: uydurma projelerle üç rapor, ağ varken ve yokken; arşiv ve çöp kuralları. — *Bitti:* Üç dosya açılıyor, ağ yokken uyarı yazısı çıkıyor.
 
-**Paket F4-P6** · KP · Kritik · Ret 0 · Ortak klasör değişince yerel bilgiler karışmaz: F4-16, F4-17 (KP-150; tasarım: TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler"; 0.3.0'dan ve F4-15'ten önce biter)
+**Paket F4-P6** · KP · Kritik · Ret 0 · Ortak klasör değişince yerel bilgiler karışmaz: F4-16, F4-17, F4-18 (KP-150; tasarım: TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler"; F3-P9'dan hemen sonra, 0.2.0'dan önce)
 
 - [ ] **F4-16** · KP · PR — · Klasör kimliği; yerel kopya, bekleyen kayıtlar, yazılan kayıtlar ve geri alma bilgisi kimliğe göre ayrı tutulur (1–4). — *Bitti:* Tablodaki her satırın testi var; `deneme/mim-119-klasor-degisimi` dalındaki iki test geçiyor.
 
@@ -284,19 +289,20 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
   | Eski klasöre yeniden bağlanıldı | Ayrılmış kayıtlar o klasöre gönderilir |
 
 - [ ] **F4-17** · KP · PR — · Önceki klasöre yazılamamış kayıtların şeridi, "Göster" listesi ve "Kopyala" (5). — *Bitti:* Testte sayı ve liste doğru; bekleyen kayıt yoksa hiçbir şey görünmüyor.
+- [ ] **F4-18** · KP · PR — · Paket ayarlarında sürüm 0.2.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
 
-**İlk yükleme** (Barbaros'un kararı, 25.12.2026 09:10; RAP-21) · RAP · F4-15. 0.3.0 şirkette denendikten sonra, o sürümle (Barbaros onayladı, 25.12.2026).
+**İlk yükleme** (Barbaros'un kararları, 25.12.2026 09:10 ve 10:15; RAP-21) · RAP · F4-15. Hazırlık şimdi başlar, kopyalama 0.2.0 ile yapılır.
 
-- [ ] **F4-15** · RAP · PR — · Barbaros bütün projelerin güncel Excel dosyalarını Claude projesine ekler (GitHub reposuna değil; 25.12.2026'da projeye bir RAR eklendi, içeriğine bakılmadı; 0.3.0 zamanı Excel'lerin son hali yeniden istenir). Ajan her projeyi okur, düzeltir, emin olmadıklarını Barbaros'a sorar ve programa hazır klasörü şirkette kullanılan sürümün kayıt işleviyle üretir. Klasör yeni ve boş bir ortak klasöre kopyalanır ve kendi kimliğiyle gelir; deneme klasörü olduğu gibi kalır, yalnızca `kisi_listesi` kaydı yenisine alınır (`sistem` klasörünün tamamı kopyalanmaz). Bütün bilgisayarlar F4-16'yı içeren sürüme geçmeden ortak klasör değiştirilmez (BT-069). — *Bitti:* Klasör programda açılıyor; her dolu hücre ekrandaki bilgiyle karşılaştırıldı; sorular yanıtlandı; yeni proje sıradaki numarayı alıyor. Dosyalar ve klasör repoya konmaz.
+- [ ] **F4-15** · RAP · PR — · **Hazırlık (şimdi):** Ajan, Claude projesindeki RAR'dan her projeyi okur, gördüğü hataları ve emin olmadıklarını Barbaros'a sohbette sorar, yanıtlara göre düzeltir. Düzeltmeler ayrı tutulur; bir Excel sonradan değişirse yalnızca o proje yeniden okunur, yanıtlar yeniden sorulmaz. **Üretim:** Klasör programın kayıt işleviyle üretilir. **Kopyalama (0.2.0):** Yeni ve boş bir ortak klasöre, kendi kimliğiyle; deneme klasörü olduğu gibi kalır, yalnızca `kisi_listesi` kaydı alınır (`sistem`in tamamı kopyalanmaz). Bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (BT-069). — *Bitti:* Klasör 0.2.0'da açılıyor, kapatılıp yeniden açılıyor; her dolu hücre ekrandaki bilgiyle karşılaştırıldı; sorular yanıtlandı; yeni proje sıradaki numarayı alıyor. Dosyalar, klasör ve içlerindeki bilgiler repoya yazılmaz.
 
-**Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2a, F3-P8c birleşince verilir; F3-P8c'yi birleştiren ajan verir. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir; sonra F4-P6 (KP). Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
+**Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2a, F3-P8c birleşince verilir; F3-P8c'yi birleştiren ajan verir. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir. F4-P6 öne alındı, sırası Faz 3'te. Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
 
 ## Faz 5 – Kontrol Paneli `[ ]`
 Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları ve parola yapılır.
 
 **Kapı açıldı (BT-059, 24.12.2026):** Barbaros ekranları onayladı. Tasarım: TASARIM.md "Kontrol Paneli" (aşağıda KPn) ve çizimleri. DEN-72 ve DEN-143 orada cevaplandı.
 
-**Büyük dosya:** Program zip'i yaklaşık 119 MB. Barbaros daha önce görmüştü: Windows Gezgini zip'i ağdan masaüstüne kopyalayamıyor, tarayıcıyla ağ adresinden indirmek çalışıyor (TASARIM.md "WebDAV kararları"). Bu boyutta dosyanın programdan ağa yazılması denenmedi; F5-P4 ve F5-P9'dan önce şirkette denenir. Barbaros'tan 25.12.2026'da istendi: 0.1.3'te "Doküman ekle" ile (Projeye kopyala) zip'in kendisi eklenir. Takılırsa Baş tasarımcıya yazılır (parçalara bölme).
+**Büyük dosya (Barbaros denedi, 25.12.2026):** 0.1.3, 119 MB'lık zip'i ortak klasöre yazabildi. Aynı dosya programdan tıklanınca ve Gezgin'le ağdan alınınca açılmıyor; tarayıcıyla indirme çalışıyor. Olası neden: Windows'un WebDAV istemcisi varsayılan olarak 50.000.000 bayttan büyük dosyayı ağdan indirmez (Microsoft belgesi; Barbaros'un gördüğü hata yazısıyla doğrulanmadı). Sonuç: F5-P9'da zip tek dosya olarak yazılabilir, indirme tarayıcıyla kalır; programın ağdan geri okuyacağı dosyalar (yedek parçaları) bu sınırın altında olur.
 
 **Klasör sahipliği:** Yalnızca yönetim işi yapan veri işlevleri (yedek, geri yükleme, kalıcı silme, temizlik, numara onarma, şablon yayımlama, sürüm yayımlama) yeni `ortak/yonetim/` klasöründe durur; sahibi Yönetici programı ajanıdır. Bunlar yazmayı `ortak/veri`nin merkezi yazma işleviyle yapar. `ortak/veri`de eksik işlev varsa istek Kullanıcı programı ajanına yazılır.
 
