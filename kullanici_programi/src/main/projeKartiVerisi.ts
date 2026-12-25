@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { BAGLI_DOSYALAR, KART_DOSYALARI, kartGorunumu, kartIslemiUygula, kartUstBolumu, type MilestoneTanimi } from '@arge/veri'
+import { BAGLI_DOSYALAR, COP_BOLUMU, copTarihi, KART_DOSYALARI, kartGorunumu, kartIslemiUygula, kartUstBolumu, type MilestoneTanimi } from '@arge/veri'
 import type { ArayuzProje, ArayuzProjeKarti, BilgiDosyalari, BilgiIstegi, BilgiSonucu, KartIslemi } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { projeVerileri, projeVerileriniHizliOku, yerelGun, type ProjeVerileri } from './projelerEkraniVerisi'
@@ -34,7 +34,7 @@ export async function projeKartiniHizliGetir(o: VeriOrtami, kimlik: string, oto?
 function kartiKur(p: ProjeVerileri | { hata: string }): ArayuzProjeKarti {
   if ('hata' in p) return p
   const dosyalar: BilgiDosyalari = Object.fromEntries(KART_DOSYALARI.flatMap((d) => (p.bolumler[d] === undefined ? [] : [[d, p.bolumler[d]]])))
-  return { ust: kartUstBolumu(p.veriler, p.tanim, p.bugun), dosyalar, ...kartGorunumu(verileri(dosyalar), p.tanim, p.bugun), okunamayanVar: p.okunamayanVar, cakismaVar: p.cakismaVar }
+  return { ust: kartUstBolumu(p.veriler, p.tanim, p.bugun), dosyalar, ...kartGorunumu(verileri(dosyalar), p.tanim, p.bugun), okunamayanVar: p.okunamayanVar, cakismaVar: p.cakismaVar, copte: copTarihi(p.veriler[COP_BOLUMU]) }
 }
 
 // F2-41c: Kartta yapılan işlemler, eskiden yeniye (otomatik kayıt nesnesi → proje); Ctrl+Z ile geri alınır

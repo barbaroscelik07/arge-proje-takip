@@ -94,6 +94,7 @@ export interface ProjeKartiVerisi extends KartGorunumu {
   dosyalar: BilgiDosyalari
   okunamayanVar: boolean // projenin bazı dosyaları okunamadı
   cakismaVar: boolean // birleştirilmemiş kayıt var
+  copte?: string | null // F3-24: çöp kutusundaysa taşındığı zaman
   ilk?: true // F2-52: açılıştaki hızlı okuma; ağdaki son hali henüz okunmadı
 }
 export type ArayuzProjeKarti = ProjeKartiVerisi | { hata: string }

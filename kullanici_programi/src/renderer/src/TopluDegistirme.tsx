@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Alan, RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
+import { Alan, SecimSatiri, type SeritEylemi } from '@arge/arayuz'
 import type { TabloAlani, TabloDegeri } from '../../kopru'
 import type { ProjeSatiri } from './projelerListesi'
 import { alanYazisi, DURUM_SECENEKLERI, DUZENLENEN_SUTUNLAR, hucreDegisikligi, ONCELIK_SECENEKLERI, oncelikDegeri, oncelikYazisi } from './tabloAlanlari'
 import type { Islem } from './useTabloIslemleri'
 
-// F2-31: En az iki proje seçiliyken tablonun üstünde açılan satır (filtre satırıyla aynı görünüm).
+// F2-31, F3-24: Proje seçiliyken tablonun üstünde açılan satır. Durum ve Öncelik (alanlarla) yalnızca en az iki proje
+// seçiliyken görünür; çöp kutusundaki projeler salt okunurdur, orada hiç görünmez.
 
 const IYELIK = { durum: 'durumu', oncelik: 'önceliği' } as const
 type TopluAlan = keyof typeof IYELIK
@@ -44,9 +45,12 @@ export function useFareBekle(istenen: boolean): boolean {
   useEffect(() => {
     if (istenen === acik) return
     let z: ReturnType<typeof setTimeout> | undefined
+    // Beklerken yeniden basıldıysa bekleme son basışa göre yenilenir.
     const dene = (): void => {
       clearTimeout(z)
-      if (!fare.current.basili) z = setTimeout(() => setAcik(istenen), Math.max(0, fare.current.zaman + CIFT_TIKLAMA_MS - Date.now()))
+      if (fare.current.basili) return
+      const kalan = fare.current.zaman + CIFT_TIKLAMA_MS - Date.now()
+      z = setTimeout(() => (fare.current.basili || Date.now() < fare.current.zaman + CIFT_TIKLAMA_MS ? dene() : setAcik(istenen)), Math.max(0, kalan))
     }
     dene()
     document.addEventListener('mouseup', dene)
@@ -59,7 +63,7 @@ export function useFareBekle(istenen: boolean): boolean {
 }
 
 // Alanlarda seçilen projelerin ortak değeri görünür; değerler farklıysa alan boştur.
-export function TopluDegistirme({ secilen, onIslem }: { secilen: readonly ProjeSatiri[]; onIslem: (i: Islem) => void }) {
+export function TopluDegistirme({ secilen, onIslem, alanlarla, eylem }: { secilen: readonly ProjeSatiri[]; onIslem: (i: Islem) => void; alanlarla: boolean; eylem: SeritEylemi }) {
   const ortak = (yazi: (s: ProjeSatiri) => string): string => (new Set(secilen.map(yazi)).size === 1 ? yazi(secilen[0]) : '')
   const alan = (ad: TabloAlani & TopluAlan, deger: string, secenekler: readonly string[], oku: (m: string) => TabloDegeri) => (
     <div style={{ flex: '0 1 220px', minWidth: 0 }}>
@@ -67,13 +71,13 @@ export function TopluDegistirme({ secilen, onIslem }: { secilen: readonly ProjeS
     </div>
   )
   return (
-    <section
-      aria-label="Toplu değiştirme"
-      style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24, padding: '16px 20px', background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14 }}
-    >
-      <span style={{ fontSize: YAZI_BOYUTU.govde, fontWeight: YAZI_KALINLIGI.yariKalin }}>{secilen.length} proje seçili</span>
-      {alan('durum', ortak((s) => s.durum ?? ''), DURUM_SECENEKLERI, (m) => m)}
-      {alan('oncelik', ortak((s) => (s.ozetVar ? oncelikYazisi(s.oncelik) : '')), ONCELIK_SECENEKLERI, oncelikDegeri)}
-    </section>
+    <SecimSatiri ad="Toplu değiştirme" metin={`${secilen.length} proje seçili`} eylemler={[eylem]}>
+      {alanlarla && (
+        <>
+          {alan('durum', ortak((s) => s.durum ?? ''), DURUM_SECENEKLERI, (m) => m)}
+          {alan('oncelik', ortak((s) => (s.ozetVar ? oncelikYazisi(s.oncelik) : '')), ONCELIK_SECENEKLERI, oncelikDegeri)}
+        </>
+      )}
+    </SecimSatiri>
   )
 }

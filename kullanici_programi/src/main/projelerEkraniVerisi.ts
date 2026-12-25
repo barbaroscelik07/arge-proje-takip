@@ -97,6 +97,6 @@ export async function filtreSecenekleri(o: VeriOrtami): Promise<FiltreSecenekler
   const [liste, ozetler] = await Promise.all([kisiListesiniOku(o.agYolu).catch(() => VARSAYILAN_KISI_LISTESI), yerelOzetListesi(o.yerelKok)])
   return secenekleriKur(
     liste,
-    ozetler.map(({ ozet }) => (ozet as Partial<ProjeOzeti> | null)?.analist).map((ad) => (typeof ad === 'string' ? ad.trim() : ''))
+    ozetler.map(({ ozet }) => ozet as Partial<ProjeOzeti> | null).filter((x) => (x?.copte ?? null) === null).map((x) => x?.analist).map((ad) => (typeof ad === 'string' ? ad.trim() : ''))
   )
 }

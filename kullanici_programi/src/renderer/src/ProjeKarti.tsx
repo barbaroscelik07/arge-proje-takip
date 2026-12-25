@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { IlerlemeCubugu, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI, YerindeBaslik } from '@arge/arayuz'
+import { IlerlemeCubugu, IslemMenusu, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI, YerindeBaslik, zamanYaz } from '@arge/arayuz'
 import type { ProjeKartiVerisi } from '../../kopru'
 import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
@@ -81,15 +81,21 @@ export interface ProjeKartiOzellikleri {
   duzenlemeAcik: boolean
   aktariliyor?: boolean // F3-18: Excel'den aktarımı yazılıyor; kart o sırada salt okunurdur
   onProjeler: () => void
+  satirCopte?: string | null // F3-24: listedeki çöp kutusu bilgisi
+  onCopeTasi: () => void // F3-24
+  onGeriYukle: () => void // F3-24
 }
 
-export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemesi, aktariliyor = false, onProjeler }: ProjeKartiOzellikleri) {
-  const duzenlemeAcik = programDuzenlemesi && !aktariliyor
+export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemesi, aktariliyor = false, onProjeler, satirCopte, onCopeTasi, onGeriYukle }: ProjeKartiOzellikleri) {
   const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum)
   const [sekme, setSekme] = useState<string>(SEKMELER[0].kimlik)
   useEffect(() => void window.arge.projeAcildi(kimlik), [kimlik])
 
   const okunan = kart === null || 'hata' in kart ? null : kart
+  // F3-24: Çöp kutusundaki projenin kartı salt okunurdur. İlk gösterim yerel kopyadandır, eski olabilir; ağ okunana kadar
+  // listedeki bilgi geçerlidir.
+  const copte = (okunan?.ilk === true && satirCopte !== undefined ? satirCopte : okunan?.copte) ?? null
+  const duzenlemeAcik = programDuzenlemesi && !aktariliyor && copte === null
   // F2-34: Kart açıkken başka bilgisayardan gelen kayıt kullanıcınınkiyle birleşmemişse (farklı alanlar sorusuz birleşir)
   // çakışmalar yeniden ele alınır; yoksa kullanıcının değeri proje yeniden açılana kadar ekranda görünmezdi. "Sonra karar
   // ver" denmiş soru çakışma sürdüğü için yeniden sorulmaz.
@@ -139,9 +145,23 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
           </h1>
           {durum !== null && <ProjeDurumuEtiketi durum={durum} />}
           {ust !== null && <OncelikIsareti uzun oncelik={oncelikOku(ust.oncelik)} soluk={durum === 'İptal edildi'} />}
+          {okunan !== null && programDuzenlemesi && !aktariliyor && (
+            <span style={{ marginLeft: 'auto' }}>
+              {copte === null ? (
+                <IslemMenusu ad="Proje işlemleri" islemler={['copeTasi']} onSec={onCopeTasi} />
+              ) : (
+                <IslemMenusu ad="Proje işlemleri" islemler={['geriYukle']} onSec={onGeriYukle} />
+              )}
+            </span>
+          )}
         </div>
         {ust !== null && <p style={{ margin: 0, fontSize: YAZI_BOYUTU.tablo, color: RENKLER.yaziIkincil }}>{ozetSatiri(ust)}</p>}
       </header>
+      {copte !== null && (
+        <UyariSeridi tur="bilgi" eylem={[...(programDuzenlemesi ? [{ ad: 'Geri yükle', onSec: onGeriYukle }] : []), { ad: 'Projelere dön', onSec: onProjeler }]}>
+          Bu proje çöp kutusuna taşındı ({zamanYaz(copte)})
+        </UyariSeridi>
+      )}
       {kart === null && <p style={{ margin: 0, color: RENKLER.yaziIkincil }}>Proje okunuyor…</p>}
       {kart !== null && 'hata' in kart && <UyariSeridi tur="uyari">Proje okunamadı.</UyariSeridi>}
       {okunan?.okunamayanVar && <UyariSeridi tur="uyari">Projenin bazı bilgileri okunamadı.</UyariSeridi>}
@@ -174,7 +194,8 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
           </div>
         </>
       )}
-      {okunan !== null && <CakismaSorulari key={soruNo} kimlik={kimlik} onBitti={yenidenOku} />}
+      {/* Çöpteki projede soru sorulmaz (kart salt okunur); sorusuz birleşenler birleşir. */}
+      {okunan !== null && <CakismaSorulari key={`${soruNo}|${copte !== null}`} kimlik={kimlik} sorma={copte !== null} onBitti={yenidenOku} />}
     </>
   )
 }

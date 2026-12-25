@@ -39,7 +39,7 @@ export function kopruKur(ilk: BilgiDosyalari = dosyalar({ dokumanlar: { dokumanl
 }
 
 export async function kartiGoster(duzenlemeAcik = true): Promise<void> {
-  render(<ProjeKarti kimlik="P-0001" ad="Ürün A" surum={null} duzenlemeAcik={duzenlemeAcik} onProjeler={() => undefined} />)
+  render(<ProjeKarti kimlik="P-0001" ad="Ürün A" surum={null} duzenlemeAcik={duzenlemeAcik} onProjeler={() => undefined} onCopeTasi={() => undefined} onGeriYukle={() => undefined} />)
   await bekle()
 }
 export const sekmeAc = async (ad: string): Promise<void> => {

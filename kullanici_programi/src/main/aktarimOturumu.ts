@@ -236,8 +236,13 @@ export class AktarimOturumu {
   // ---- Ekranın gördüğü hal ----
 
   async durum(): Promise<AktarimDurumu> {
-    // F3-24, F3-25: arşivdeki ve çöpteki projeler listede olmayacak; şu an program arşiv ve çöp kutusu tutmuyor.
-    const projeler = (await this.ozetler()).map((x) => ({ kimlik: x.kimlik, ad: metinOku(((x.ozet as Partial<ProjeOzeti> | null)?.urun_adi ?? null) as string | null) ?? '' }))
+    // F3-24: Çöpteki projeler listede ve "Programda var" denetiminde yoktur. Önizlenmiş proje sonradan çöpe taşındıysa satır
+    // olduğu gibi kalır; aktarımda "Proje çöp kutusunda." yazar. (Arşiv henüz yoktur.)
+    const tumu = (await this.ozetler()).map(({ kimlik, ozet }) => {
+      const o = ozet as Partial<ProjeOzeti> | null
+      return { kimlik, ad: metinOku((o?.urun_adi ?? null) as string | null) ?? '', copte: (o?.copte ?? null) !== null }
+    })
+    const projeler = tumu.filter((p) => !p.copte)
     const ortak = this.ortak()
     const oge = (k: string | null): Oge | undefined => (k === null ? undefined : this.ogeler.get(k))
     const goster = (x: Oge | undefined): AktarimDosyaOgesi | null => (x === undefined ? null : { kimlik: x.kimlik, ad: x.ad })
@@ -246,11 +251,11 @@ export class AktarimOturumu {
       const bulunan = this.bulunanAd(timeline, durum, ortak)
       const ad = s.ad ?? bulunan.ad
       const ayniAdlilar = projeler.filter((p) => p.ad !== '' && anahtar(p.ad) === anahtar(ad))
-      const islemler: AktarimYapilacakIslem[] = projeler.length > 0 ? ['yeni', 'ekle', 'atla'] : ['yeni', 'atla']
+      const islemler: AktarimYapilacakIslem[] = projeler.length > 0 || s.onizlenen?.proje != null ? ['yeni', 'ekle', 'atla'] : ['yeni', 'atla']
       const secilen = s.islem ?? s.onizlenen?.islem
       const secilenProje = s.proje ?? s.onizlenen?.proje ?? null
       const islem = secilen !== undefined && islemler.includes(secilen) ? secilen : ayniAdlilar.length > 0 ? 'atla' : 'yeni'
-      const proje = islem !== 'ekle' ? null : projeler.some((p) => p.kimlik === secilenProje) ? secilenProje : ayniAdlilar.length === 1 ? ayniAdlilar[0].kimlik : null
+      const proje = islem !== 'ekle' ? null : tumu.some((p) => p.kimlik === secilenProje && (!p.copte || s.onizlenen?.proje === p.kimlik)) ? secilenProje : ayniAdlilar.length === 1 ? ayniAdlilar[0].kimlik : null
       const kontrol = s.ad === null && (bulunan.dosyaAdindan || s.benzer)
       const sonuc = ayniAdlilar.length > 0 ? 'programdaVar' : kontrol ? 'adiKontrol' : durum === undefined ? 'yalnizcaTimeline' : timeline === undefined ? 'yalnizcaDurum' : 'hazir'
       return { kimlik: s.kimlik, ad, timeline: goster(timeline), durum: goster(durum), sonuc, islem, islemler, proje, ...(sonuc === 'adiKontrol' && bulunan.dosyaAdindan ? { sonucAciklamasi: 'Dosyada ürün adı yok; dosya adından önerildi.' } : {}) }

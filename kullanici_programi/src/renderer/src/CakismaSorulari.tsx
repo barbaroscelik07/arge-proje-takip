@@ -8,7 +8,7 @@ import { pencereYazilari, soldakiTaraf } from './cakismaYazilari'
 // "Sonra karar ver" derse (aradaki bir alanda da) hiçbir şey yazılmaz; sorular bu açılışta bir daha sorulmaz, sonraki
 // açılışta baştan sorulur. Bu arada başka bir kayıt geldiyse ("soru değişti") sorular yeniden alınır.
 // F2-29: projeAdi verilirse pencerede tablodaki alanlar "Ürün X · Durum" diye yazılır. onBitti: sorulacak bir şey kalmadı.
-export function CakismaSorulari({ kimlik, projeAdi, onBitti }: { kimlik: string; projeAdi?: string; onBitti?: () => void }) {
+export function CakismaSorulari({ kimlik, projeAdi, sorma = false, onBitti }: { kimlik: string; projeAdi?: string; sorma?: boolean; onBitti?: () => void }) {
   const [sorular, setSorular] = useState<CakismaSorusu[]>([])
   const [alanNo, setAlanNo] = useState(0)
   const bitti = useRef(onBitti)
@@ -19,10 +19,10 @@ export function CakismaSorulari({ kimlik, projeAdi, onBitti }: { kimlik: string;
     secimler.current = {}
     setAlanNo(0)
     void window.arge.cakismalar(kimlik).then((s) => {
-      setSorular(s)
+      if (!sorma) setSorular(s)
       if (s.length === 0) bitti.current?.()
     })
-  }, [kimlik])
+  }, [kimlik, sorma])
   useEffect(getir, [getir])
 
   const s = sorular[0]

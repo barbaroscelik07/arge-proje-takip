@@ -209,7 +209,7 @@ describe('kartın ekranda açılışı, yavaş ağ (F2-52)', () => {
       const z = setInterval(() => setSurum((n) => n + 1), 2500)
       return () => clearInterval(z)
     }, [])
-    return <ProjeKarti kimlik={P} ad={P} surum={surum} duzenlemeAcik onProjeler={() => undefined} />
+    return <ProjeKarti kimlik={P} ad={P} surum={surum} duzenlemeAcik onProjeler={() => undefined} onCopeTasi={() => undefined} onGeriYukle={() => undefined} />
   }
   const goster = (): void => void render(<Kart />)
   const kutu = (ad: string): HTMLInputElement => screen.getByRole('textbox', { name: ad })
@@ -280,7 +280,7 @@ describe('sorumlu önerileri role göre (F2-51)', () => {
     await yeniProje(B, 'İkinci')
     await yaz(B, 'analist', 'inci örnek', 'sorumlular', 'P-0002') // listede analitik sorumlusu
     await okuyucu.yenile()
-    render(<ProjeKarti kimlik={P} ad={P} surum={null} duzenlemeAcik onProjeler={() => undefined} />)
+    render(<ProjeKarti kimlik={P} ad={P} surum={null} duzenlemeAcik onProjeler={() => undefined} onCopeTasi={() => undefined} onGeriYukle={() => undefined} />)
     const oneriler = async (ad: string): Promise<string[]> => {
       fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${ad} `) }))
       const kutu = screen.getByRole('combobox', { name: ad })

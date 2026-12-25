@@ -1,4 +1,4 @@
-import { tarihOku, tarihYaz } from '@arge/arayuz'
+import { tarihOku, tarihYaz, zamanYaz } from '@arge/arayuz'
 import type { FiltreSecenekleri, TabloAlani, TabloDegeri } from '../../kopru'
 import { BELIRLENMEDI, type IlerlemeDegeri, type ProjeSatiri } from './projelerListesi'
 import { alanDegeri, alanYazisi, DURUM_SECENEKLERI, duzenlenenMi, hucreDegisikligi, ONCELIK_SECENEKLERI, oncelikDegeri, type ProjeDegisikligi } from './tabloAlanlari'
@@ -55,6 +55,7 @@ export function hucreMetni(s: ProjeSatiri, sutun: string): string {
   if (duzenlenenMi(sutun)) return alanYazisi(sutun, alanDegeri(s, sutun))
   if (sutun === 'genel') return ilerleme(s.genel, (i) => `%${i.yuzde}`)
   if (sutun === 'pm') return ilerleme(s.pm, (i) => `${i.tamamlanan}/${i.uygulanabilir}`)
+  if (sutun === 'copte') return s.copte === null ? '' : zamanYaz(s.copte)
   return s.ad
 }
 

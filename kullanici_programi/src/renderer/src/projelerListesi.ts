@@ -28,6 +28,7 @@ export interface ProjeSatiri {
   analitik: string
   analist: string
   hedefBitis: string | null
+  copte: string | null // F3-24: çöp kutusundaysa taşındığı zaman (ISO 8601)
 }
 
 export const metin = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
@@ -65,7 +66,8 @@ export function projeSatiri({ kimlik, ozet }: OzetSatiri): ProjeSatiri {
     formulasyon: metin(o.formulasyon_sorumlusu),
     analitik: metin(o.analitik_sorumlusu),
     analist: metin(o.analist),
-    hedefBitis: metin(o.hedef_bitis_tarihi) || null
+    hedefBitis: metin(o.hedef_bitis_tarihi) || null,
+    copte: metin(o.copte) || null
   }
 }
 
@@ -104,7 +106,8 @@ const SIRALAMA_DEGERI: Record<string, (s: ProjeSatiri) => string | number | null
   pm: (s) => s.pm?.yuzde ?? null,
   formulasyon_sorumlusu: (s) => s.formulasyon || null,
   analitik_sorumlusu: (s) => s.analitik || null,
-  hedef_bitis_tarihi: (s) => s.hedefBitis
+  hedef_bitis_tarihi: (s) => s.hedefBitis,
+  copte: (s) => s.copte
 }
 
 // Sıralama seçilmemişse proje numarasına göre. Boş değerler iki yönde de sonda; eşitlikte proje numarası.
