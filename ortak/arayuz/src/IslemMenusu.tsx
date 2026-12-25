@@ -16,6 +16,8 @@ const ISLEM_ADLARI = {
   listedenKaldir: 'Listeden kaldır',
   // Proje satırının ve kartının menüsü (F3-16a).
   copeTasi: 'Çöp kutusuna taşı',
+  // Çöpteki projenin menüsünde yalnızca bu bulunur (F3-24a).
+  geriYukle: 'Geri yükle',
   // Bölümün "+" menüsü (F3-25).
   alanEkle: 'Alan ekle',
   tabloEkle: 'Tablo ekle',
