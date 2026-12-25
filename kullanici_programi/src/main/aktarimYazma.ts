@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { aktarilanProjeyiOlustur, aktarimHedefi, aktarimiUygula, bakimDurumu, KART_DOSYALARI, ucYonluBirlestir, type AktarimHedefi, type ProjeOlusturmaDenemesi, type YeniOzet } from '@arge/veri'
+import { aktarilanProjeyiOlustur, aktarimHedefi, aktarimiUygula, bakimDurumu, KART_DOSYALARI, ucYonluBirlestir, type AktarimHedefi, type ProjeOlusturmaDenemesi, type Sablon, type YeniOzet } from '@arge/veri'
 import type { ArayuzYeniProjeSonucu, DegisiklikIstegi } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { bagliVeriler } from './projeKartiVerisi'
@@ -23,9 +23,10 @@ export interface AktarimDenemesi {
 }
 export const yeniDeneme = (): AktarimDenemesi => ({ olusturma: {} })
 
-// Aktarılmış proje yeniden denenirse ne proje ne özet ikinci kez yazılır.
-export async function aktarilanYeniProje(o: VeriOrtami, proje: AktarimProjesi, deneme: AktarimDenemesi, ozetEklendi?: (ozet: YeniOzet) => Promise<void>): Promise<ArayuzYeniProjeSonucu> {
-  const olustur = (tarih?: Date) => aktarilanProjeyiOlustur(o.agYolu, proje, deneme.olusturma, { bakimKoku: o.agYolu, tarih })
+// Aktarılmış proje yeniden denenirse ne proje ne özet ikinci kez yazılır. sablon: önizlemede gösterilen şablon; verilmezse
+// ortak klasördeki sonuncusu.
+export async function aktarilanYeniProje(o: VeriOrtami, proje: AktarimProjesi, deneme: AktarimDenemesi, ozetEklendi?: (ozet: YeniOzet) => Promise<void>, sablon?: Sablon): Promise<ArayuzYeniProjeSonucu> {
+  const olustur = (tarih?: Date) => aktarilanProjeyiOlustur(o.agYolu, proje, deneme.olusturma, { bakimKoku: o.agYolu, tarih, sablon })
   if (deneme.ozetYazildi) {
     const s = await olustur()
     if (s.durum !== 'oluşturuldu') return s
@@ -80,7 +81,7 @@ export async function aktarimiEkle(o: VeriOrtami, oto: OtomatikKayit, taban: Akt
 async function yaz(o: VeriOrtami, oto: OtomatikKayit, taban: AktarimTabani, proje: AktarimProjesi, deneme: AktarimDenemesi): Promise<AktarimEklemeSonucu> {
   const { kimlik } = taban
   const guncel = await projeVerileri(o, kimlik, oto)
-  if ('hata' in guncel) return { durum: 'yazılmadı', hata: guncel.hata }
+  if ('hata' in guncel) return { durum: 'yazılmadı', hata: 'OKUNAMADI' }
   if (deneme.ekleme === undefined) {
     const tarih = o.simdi?.() ?? new Date()
     const veriler = aktarimiUygula(taban.hedef, proje, tarih)

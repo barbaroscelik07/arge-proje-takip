@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ProgramCercevesi } from '@arge/arayuz'
 import type { OzetSatiri, ProgramDurumu } from '../../kopru'
 import { AktarimEkrani } from './AktarimEkrani'
+import { KapanisSorusu } from './KapanisSorusu'
 import { Menu } from './Menu'
 import { ProjeKarti } from './ProjeKarti'
 import { ProjelerEkrani } from './ProjelerEkrani'
@@ -12,7 +13,8 @@ import { useTabloSatirlari } from './useTabloSatirlari'
 // F2-26: Programın çerçevesi: solda kenar menü (logo, imza, kayıt ve ağ durumu), sağda uyarılar ve Projeler ekranı.
 // F2-33: Açılan projenin kartı Projeler ekranının yerinde görünür; ekran arkada gizli kalır, geri dönünce arama, filtre,
 // seçim ve kaydırma yeri korunur.
-// F3-19: "Excel'den aktar" ekranı da öyledir. Cevaplar verilmişse ekrandan çıkarken sorulur (AktarimEkrani).
+// F3-19: "Excel'den aktar" ekranı da öyledir. Cevaplar verilmişse ekrandan çıkarken sorulur (AktarimEkrani). F3-21: Aktarım
+// başka ekrana geçilince de sürer.
 // F3-18: Excel'den aktarımı yazılan projenin kartı o sırada salt okunurdur; bitince kart yeniden okunur.
 // Program durumu (F2-23) ve özetler (F2-22) ana süreçten gelir; değişince yenilenir.
 export function Uygulama() {
@@ -60,7 +62,19 @@ export function Uygulama() {
         <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} />
       </div>
       {acikProje !== null && <ProjeKarti key={acikProje} kimlik={acikProje} ad={satirlar.find((s) => s.kimlik === acikProje)?.ad ?? acikProje} surum={`${surum}${aktariliyor ? ' aktarılıyor' : ''}`} duzenlemeAcik={duzenlemeAcik(durum)} aktariliyor={aktariliyor} onProjeler={kartKapat} />}
-      {aktarimAcik && <AktarimEkrani duzenlemeAcik={duzenlemeAcik(durum)} cikis={aktarimdanCik} onKapat={() => setAktarimAcik(false)} />}
+      {aktarimAcik && (
+        <AktarimEkrani
+          duzenlemeAcik={duzenlemeAcik(durum)}
+          cikis={aktarimdanCik}
+          onKapat={() => setAktarimAcik(false)}
+          aktarim={durum?.aktarim ?? null}
+          onProjeAc={(kimlik) => {
+            setAktarimAcik(false)
+            setAcikProje(kimlik)
+          }}
+        />
+      )}
+      <KapanisSorusu durum={durum} />
     </ProgramCercevesi>
   )
 }

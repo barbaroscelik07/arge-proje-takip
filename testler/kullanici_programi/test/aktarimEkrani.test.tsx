@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
 import type { AktarimOnizlemeProjesi } from '../../../kullanici_programi/src/kopru'
 import { AktarimEkrani } from '../../../kullanici_programi/src/renderer/src/AktarimEkrani'
+import { webdav } from '../../veri/test/yardimci/webdav'
 import { bekle, dugmeyeBas, ekraniAc, geciciKlasor, kartiAc, listedeYaz, olunca, P, program, programiKaldir, programKur, secilecekler, sekme } from './yardimci/program'
 import { baskaDosya, durumDosyasi, timelineDosyasi } from './yardimci/excel'
 
@@ -297,9 +298,9 @@ describe("Excel'den aktar › Önizleme (F3-20)", { timeout: 60_000 }, () => {
 })
 
 describe('"Aktar" onayı (F3-20; E2)', { timeout: 60_000 }, () => {
-  async function ac(onAktar: (s: string[]) => void, duzenlemeAcik = true): Promise<string[]> {
+  async function ac(duzenlemeAcik = true): Promise<string[]> {
     const T = [await timelineDosyasi(yol('A.xlsx'), 'Alfa', { fazlalik: true }), await timelineDosyasi(yol('B.xlsx'), 'Gama', { fazlalik: true })]
-    render(<AktarimEkrani duzenlemeAcik={duzenlemeAcik} cikis={{ current: () => undefined }} onKapat={() => undefined} onAktar={onAktar} />)
+    render(<AktarimEkrani duzenlemeAcik={duzenlemeAcik} cikis={{ current: () => undefined }} onKapat={() => undefined} aktarim={null} onProjeAc={() => undefined} />)
     await bekle(100)
     await birak('Timeline dosyaları', ...T)
     await dugmeyeBas('Önizle')
@@ -310,8 +311,9 @@ describe('"Aktar" onayı (F3-20; E2)', { timeout: 60_000 }, () => {
   const satirKimlikleri = async (): Promise<string[]> => ((await window.arge.aktarimOnizle()) as { projeler: AktarimOnizlemeProjesi[] }).projeler.map((p) => p.kimlik)
 
   it('Bitti: bakılmamış soru varsa sayısıyla onay soruluyor; hepsine bakılınca sorulmadan başlıyor', async () => {
-    const onAktar = vi.fn()
-    const kimlikler = await ac(onAktar)
+    const onAktar = vi.fn(async () => true)
+    window.arge.aktarimBaslat = onAktar
+    const kimlikler = await ac()
     const nav = within(screen.getByRole('navigation', { name: 'Aktarılacak projeler' })).getAllByRole('button')
     const n = Number(/(\d+) soru$/.exec(nav[1].textContent!)![1])
     await dugmeyeBas('2 projeyi aktar')
@@ -332,7 +334,7 @@ describe('"Aktar" onayı (F3-20; E2)', { timeout: 60_000 }, () => {
   })
 
   it('Bakım açıkken "Aktar" kapalı', async () => {
-    await ac(() => undefined, false)
+    await ac(false)
     expect((screen.getByRole('button', { name: '2 projeyi aktar' }) as HTMLButtonElement).disabled).toBe(true)
   })
 })
@@ -366,6 +368,116 @@ describe("Excel'den aktarılan proje (F3-18, MIM-113)", { timeout: 60_000 }, () 
     await olunca(() => expect(document.body.textContent).toContain("Beta 5 mg · Durum · Devam ediyor (proje Excel'den aktarılıyor)"))
     bitir()
     await is
+  })
+})
+
+describe("Excel'den aktar › Aktarım (F3-21)", { timeout: 60_000 }, () => {
+  const sonuclar = (): string[][] => [...document.querySelectorAll('table[aria-label="Aktarılan projeler"] tbody tr')].map((s) => [...s.children].map((h) => h.textContent!))
+  async function baslat(...adlar: string[]): Promise<void> {
+    const T: string[] = []
+    for (const ad of adlar) T.push(await timelineDosyasi(yol(`Takip ${ad}.xlsx`), ad))
+    await ekraniAc()
+    await aktarimiAc()
+    await birak('Timeline dosyaları', ...T)
+    await dugmeyeBas('Önizle')
+    await olunca(() => expect(screen.queryByRole('navigation', { name: 'Aktarılacak projeler' })).not.toBeNull())
+    await bekle(50)
+    await dugmeyeBas(`${adlar.length} projeyi aktar`)
+    if (document.querySelector('dialog') !== null) await dugmeyeBas('Aktar')
+    await olunca(() => expect(sonuclar()).toHaveLength(adlar.length))
+  }
+  const sonuc = (): string | null => screen.queryByRole('region', { name: 'Aktarım sonucu' })?.textContent ?? null
+  const acik = (ad: string): boolean => [...document.querySelectorAll('h1')].at(-1)!.textContent === ad
+
+  it('Bitti: ilerleme görünüyor; başka ekrana geçilince aktarım sürüyor, ekran kaldığı yerden açılıyor; "Projelere dön" sonucu kapatıyor', async () => {
+    webdav.kur(program.o.agYolu, { yazmaMs: 120 })
+    await baslat('Alfa', 'Gama')
+    expect(document.body.textContent).toContain('Projeler sırayla yazılır. Bir projedeki sorun ötekileri durdurmaz.')
+    expect(document.querySelector('[aria-current="step"]')!.textContent).toBe('3Aktarım')
+    expect(screen.getByRole('region', { name: 'Aktarım ilerlemesi' }).textContent).toContain('0 / 2 proje işlendi · 0 aktarıldı, 0 aktarılamadı')
+    expect(sonuclar()).toEqual([['Alfa', 'Aktarılıyor…', '—', ''], ['Gama', 'Bekliyor', '—', '']])
+    await dugmeyeBas('← Projeler') // sorulmadan
+    expect(document.querySelector('dialog')).toBeNull()
+    expect(baslikVar('Projeler')).toBe(true)
+    await aktarimiAc()
+    expect(sonuclar()).toHaveLength(2)
+    await olunca(() => expect(sonuc()).toContain('2 proje aktarıldı'))
+    expect(sonuclar().map((s) => [s[0], s[1], s[3]])).toEqual([['Alfa', 'Aktarıldı', 'Projeyi aç'], ['Gama', 'Aktarıldı', 'Projeyi aç']])
+    expect(sonuclar()[0][2]).toMatch(/^\d+ görev/)
+    expect(sonuc()).not.toMatch(/aktar$|yeniden dene/)
+    // Projeyi aç → kart; ekran yeniden açılınca sonuç duruyor
+    fireEvent.click(screen.getAllByRole('button', { name: 'Projeyi aç' })[1])
+    await olunca(() => expect(acik('Gama')).toBe(true))
+    await dugmeyeBas('Projeler')
+    await aktarimiAc()
+    expect(sonuc()).toContain('2 proje aktarıldı')
+    await dugmeyeBas('Projelere dön')
+    await olunca(() => expect(baslikVar('Projeler')).toBe(true))
+    expect([...document.querySelectorAll('[role="rowheader"]')].map((x) => x.textContent)).toEqual(expect.arrayContaining([expect.stringContaining('Alfa'), expect.stringContaining('Gama')]))
+    await aktarimiAc()
+    expect(satirlar()).toHaveLength(0)
+    expect(document.querySelector('[aria-current="step"]')!.textContent).toBe('1Dosyalar')
+  })
+
+  it('Bitti: aktarılamayan ötekileri durdurmuyor; satırdaki ve alttaki "yeniden dene" tek projeyi tamamlıyor', async () => {
+    let bozuk = true
+    webdav.kur(program.o.agYolu, { hata: (i, y) => (bozuk && i === 'writeFile' && /P-0003\/tedarik_r1_/.test(y) ? 'EIO' : null) })
+    await baslat('Alfa', 'Gama')
+    await olunca(() => expect(sonuc()).toContain('1 proje aktarıldı, 1 proje aktarılamadı'))
+    expect(sonuclar()[0]).toEqual(['Alfa', 'Aktarılamadı', 'Yazılamadı.', 'Yeniden dene'])
+    await dugmeyeBas('Yeniden dene')
+    await olunca(() => expect(sonuc()).toContain('1 proje aktarıldı, 1 proje aktarılamadı'))
+    bozuk = false
+    await dugmeyeBas('Aktarılamayanı yeniden dene')
+    await olunca(() => expect(sonuc()).toContain('2 proje aktarıldı'))
+    expect(readdirSync(join(program.o.agYolu, 'projeler'))).toEqual(['P-0001', 'P-0002', 'P-0003', 'P-0004'])
+  })
+
+  it('"Durdur": düğme "Durduruluyor…" oluyor; kalanlar "Aktarılmadı"; "Kalanları aktar" sürdürüyor', async () => {
+    webdav.kur(program.o.agYolu, { yazmaMs: 120 })
+    await baslat('Alfa', 'Gama', 'Delta')
+    await dugmeyeBas('Durdur')
+    await olunca(() => expect((screen.getByRole('button', { name: 'Durduruluyor…' }) as HTMLButtonElement).disabled).toBe(true))
+    await olunca(() => expect(sonuc()).toContain('1 proje aktarıldı, 2 proje aktarılmadı'))
+    expect(sonuclar().map((s) => s[1])).toEqual(['Aktarıldı', 'Aktarılmadı', 'Aktarılmadı'])
+    webdav.kur(program.o.agYolu)
+    await dugmeyeBas('Kalanları aktar')
+    await olunca(() => expect(sonuc()).toContain('3 proje aktarıldı'))
+  })
+
+  it('Program kapatılırken soru her ekranda çıkıyor; kalan proje sayısı yazıyor; kalan yoksa o bölüm yazmıyor', async () => {
+    webdav.kur(program.o.agYolu, { yazmaMs: 150 })
+    await baslat('Alfa', 'Gama', 'Delta')
+    await dugmeyeBas('← Projeler')
+    let yanit = program.kurulum.kapanisSorusu!.sor()!
+    await olunca(() => expect(document.querySelector('dialog')).not.toBeNull())
+    expect(document.querySelector('dialog')!.textContent).toBe('Aktarım sürüyor. Program kapatılsın mı?Yazılmakta olan proje tamamlanır, kalan 2 proje aktarılmaz.VazgeçKapat')
+    await dugmeyeBas('Vazgeç')
+    expect(await yanit).toBe(false)
+    await olunca(() => expect(document.querySelector('dialog')).toBeNull())
+    await act(async () => program.kurulum.aktarim!.durdur())
+    yanit = program.kurulum.kapanisSorusu!.sor()!
+    await olunca(() => expect(document.querySelector('dialog')).not.toBeNull())
+    expect(document.querySelector('dialog')!.textContent).toContain('Yazılmakta olan proje tamamlanır.')
+    await dugmeyeBas('Kapat')
+    expect(await yanit).toBe(true)
+  })
+
+  it('Önizleme artık geçerli değilse hiçbir şey yazılmıyor, önizleme yeniden hazırlanıyor', async () => {
+    const t = await timelineDosyasi(yol('Alfa.xlsx'), 'Alfa')
+    await ekraniAc()
+    await aktarimiAc()
+    await birak('Timeline dosyaları', t)
+    await dugmeyeBas('Önizle')
+    await olunca(() => expect(screen.queryByRole('navigation', { name: 'Aktarılacak projeler' })).not.toBeNull())
+    const once = agHali()
+    const asil = window.arge.aktarimBaslat
+    window.arge.aktarimBaslat = async () => asil(['olmayan'])
+    await dugmeyeBas('1 projeyi aktar')
+    if (document.querySelector('dialog') !== null) await dugmeyeBas('Aktar')
+    await bekle(200)
+    expect(agHali()).toEqual(once)
+    expect((screen.getByRole('button', { name: '1 projeyi aktar' }) as HTMLButtonElement).disabled).toBe(false)
   })
 })
 

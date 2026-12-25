@@ -3,6 +3,7 @@ import { basename, join, resolve } from 'node:path'
 import { kisiListesiniOku, sonSablonuOku, tedarikKategorileri, VARSAYILAN_SABLON_V1, type KisiListesi, type ProjeOzeti, type Sablon } from '@arge/veri'
 import { adAnahtari, aktarimProjesiKur, dosyalariEsle, formBasligindanAd, genelBilgiOku, metinOku, okuDurumProjesi, okuTimeline, onizlemeHazirla, ortakSozcukler, projeAdiBul, tanimaTuru, xlsxOku, type AktarimOnizlemesi, type AktarimProjesi, type AktarimSiparis, type HamDurumProje, type HamTimeline, type SoruCevabi } from '@arge/raporlar'
 import type { AktarimCevabi, AktarimDegisikligi, AktarimDosyaOgesi, AktarimDurumu, AktarimKutusu, AktarimOnizlemeProjesi, AktarimOnizlemeSonucu, AktarimSatiri, AktarimYapilacakIslem, OzetSatiri } from '../kopru'
+import type { AktarilacakProje } from './aktarimIsi'
 import { aktarimTabani, type AktarimTabani } from './aktarimYazma'
 import type { OtomatikKayit } from './otomatikKayit'
 import type { VeriOrtami } from './veriIsleyicileri'
@@ -336,6 +337,20 @@ export class AktarimOturumu {
     const s = onizlemeHazirla(x.dosyadaki, x.cevaplar, x.taban?.hedef.mevcut ?? null)
     const anahtarlar = siparisAnahtarlari(s.proje.siparisler)
     return { ...s, proje: { ...s.proje, siparisler: s.proje.siparisler.map((y, i) => (Object.hasOwn(x.kategoriler, anahtarlar[i]) ? { ...y, kategori: x.kategoriler[anahtarlar[i]] } : y)) } }
+  }
+
+  // F3-21: Ekrandaki önizlemenin yazılacak hali: seçilen projeler, cevaplar ve gösterilen şablonla. Biri artık önizlenmiş
+  // değilse null; hiçbir şey yazılmaz.
+  yazilacaklar(satirlar: readonly string[]): AktarilacakProje[] | null {
+    if (this.hazirlaniyor || this.listeler === null || satirlar.length === 0) return null
+    const { sablon } = this.listeler
+    const l = [...new Set(satirlar)].map((kimlik): AktarilacakProje | null => {
+      const x = this.onizlemeler.get(kimlik)
+      if (x === undefined || x.okunamadi) return null
+      const { gorevler, siparisler } = onizlemeHazirla(x.dosyadaki, x.cevaplar).proje
+      return { kimlik, ad: x.dosyadaki.genel.urunAdi ?? '', proje: this.sonHali(x).proje, taban: x.taban, sablon, gelen: { gorev: gorevler.length, tedarik: siparisler.length } }
+    })
+    return l.every((y) => y !== null) ? l : null
   }
 
   private goster(s: AktarimSatiri, x: Onizleme): AktarimOnizlemeProjesi {
