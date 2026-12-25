@@ -15,7 +15,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P6 (Basit, Ret 0; F3-19, F3-20, F3-20a), DEN-170 ile KP'de. Dal: `adim/f3-19-aktarma-ekranlari`. F4-P2a (RAP), F3-P8c birleşince verilir.
+PR #119 (F3-P6, KP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 25.12.2026 07:16). Hatalı adımlar F3-19 ve F3-20: dosyalar okunurken tabloda yapılan değişiklik yeni dosyaların görünmesini engelliyor; önizleme hazırlanırken tablo açık kaldığı için yanıtlar kaydedilmeyebiliyor. F3-20a uygun. Düzeltme DEN-172 ile KP'de; aynı dal ve PR sürer: `adim/f3-19-aktarma-ekranlari`. F4-P2a (RAP), F3-P8c birleşince verilir.
 
 PR #118 (F3-P4b, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, a7c406e; Denetleme, 25.12.2026 06:37). F3-16e `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-171 ile bildirildi. F3-P6'nın PR'ı artık açılabilir.
 
@@ -123,6 +123,8 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
+
+- (Denetleme; PR #119, Mimar için) Kullanıcı programı artık `ortak/raporlar` klasörünü kullanıyor, ama `test.yml`'de yalnızca o klasör değişince kullanıcı programının testleri çalışmıyor. Eklenip eklenmeyeceğine Mimar bakar.
 
 ## Eklenecek testler
 
