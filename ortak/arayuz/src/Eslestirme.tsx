@@ -48,7 +48,8 @@ export interface EslestirmeSatiri {
 
 export interface EslestirmeTablosuOzellikleri {
   satirlar: readonly EslestirmeSatiri[]
-  // Başka satırla eşleşmemiş dosyalar; satırın kendi dosyası buraya yazılmaz.
+  // Eşleşmemiş dosyalar, bütün satırlar için ortak. Eşleşmemiş bir satırın kendi dosyası da burada olabilir (öteki
+  // satırlar seçebilsin diye); o satırın listesinde bir kez görünür.
   eslesmemis: Readonly<Record<DosyaTarafi, readonly AktarimDosyasi[]>>
   onAd: (satir: string, ad: string) => void
   // dosya null: "Dosya yok" seçildi, eşleşme ayrılır.
@@ -94,7 +95,7 @@ export function EslestirmeTablosu({ satirlar, eslesmemis, onAd, onDosya, onIslem
         hucrede
         ad={`${s.ad}: ${ad}`}
         yerTutucu="Dosya seç"
-        secenekler={[{ kimlik: DOSYA_YOK, ad: 'Dosya yok' }, ...(dosya ? [dosya] : []), ...eslesmemis[taraf]]}
+        secenekler={[{ kimlik: DOSYA_YOK, ad: 'Dosya yok' }, ...(dosya ? [dosya] : []), ...eslesmemis[taraf].filter((d) => d.kimlik !== dosya?.kimlik)]}
         secili={dosya?.kimlik ?? null}
         onSec={(k) => {
           if (k !== DOSYA_YOK) onDosya(s.kimlik, taraf, k)

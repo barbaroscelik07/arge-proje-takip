@@ -71,6 +71,21 @@ describe('EslestirmeTablosu (F3-15)', () => {
     expect(onDosya).toHaveBeenCalledTimes(2)
   })
 
+  it('satırın kendi dosyası eşleşmemişler listesinde de varsa bir kez görünüyor, öteki satırda da seçilebiliyor (F3-16e)', async () => {
+    const [Z, hata] = [{ kimlik: 't9', ad: 'Timeline Z.xlsx' }, vi.spyOn(console, 'error').mockImplementation(() => {})]
+    const { onDosya, kisi } = kur({ ad: 'Ürün Z', timeline: Z }, { kimlik: 's2' })
+    const adlar = () => screen.getAllByRole('option').map((s) => s.textContent)
+    await kisi.click(secim('Ürün Z: Timeline dosyası: Timeline Z.xlsx'))
+    expect(adlar()).toEqual(['Dosya yok', 'Timeline Z.xlsx'])
+    await kisi.keyboard('{Escape}')
+    await kisi.click(secim('Ürün A: Timeline dosyası: Timeline A.xlsx'))
+    expect(adlar()).toEqual(['Dosya yok', 'Timeline A.xlsx', 'Timeline Z.xlsx'])
+    await kisi.click(screen.getByRole('option', { name: 'Timeline Z.xlsx' }))
+    expect(onDosya.mock.calls).toEqual([['s2', 'timeline', 't9']])
+    expect(hata).not.toHaveBeenCalled() // React'in "same key" uyarısı
+    hata.mockRestore()
+  })
+
   it('yapılacak işlem yalnızca verilen seçeneklerden seçiliyor', async () => {
     const { onIslem, kisi } = kur()
     await kisi.click(secim('Ürün A: Yapılacak işlem: Yeni proje oluştur'))
