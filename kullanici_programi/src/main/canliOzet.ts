@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { kayitAdiCoz, ozetAlanlari, ozetleriOku, type OzetKaynaklari } from '@arge/veri'
+import { COP_BOLUMU, kayitAdiCoz, ozetAlanlari, ozetleriOku, type OzetKaynaklari } from '@arge/veri'
 import type { OzetSatiri } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { sonTanim } from './projeKartiVerisi'
@@ -31,7 +31,7 @@ function kapsiyor(kaynak: string | null | undefined, son: string): boolean {
 export function canliListe(o: VeriOrtami, oto: OtomatikKayit, satirlar: readonly OkunanSatir[]): OzetSatiri[] {
   return satirlar.map(({ kaynaklar, ...s }) => {
     let ozet = s.ozet as Record<string, unknown> | null
-    for (const bolum of ['genel', 'etkin_madde', 'gorevler']) {
+    for (const bolum of ['genel', 'etkin_madde', 'gorevler', COP_BOLUMU]) {
       const alanlar = oto.canli.ozeteYansiyacaklar(s.kimlik, bolum)
       if (alanlar === undefined || ozet === null) continue
       const tutulan = oto.tutulan(s.kimlik, bolum)

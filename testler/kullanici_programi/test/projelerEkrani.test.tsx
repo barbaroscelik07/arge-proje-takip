@@ -29,6 +29,7 @@ function ozet(i: number, ek: Partial<ProjeOzeti> = {}): OzetSatiri {
       analitik_sorumlusu: `Kişi A${i % 4}`,
       analist: `Kişi N${i % 2}`,
       hedef_bitis_tarihi: `2099-01-${String(i).padStart(2, '0')}`,
+      copte: null,
       ...ek
     } satisfies ProjeOzeti
   }

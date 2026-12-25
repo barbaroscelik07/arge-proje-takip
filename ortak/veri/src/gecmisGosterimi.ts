@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import { farkliAlanlar, SIRA_LISTELERI, type SecilmeyenDeger } from './birlestirme'
+import { COP_BOLUMU, copBilgisi } from './copKutusu'
 import type { GecmisGirisi } from './gecmis'
 import { degerYazisi, gorunenAlan, type GorunenAlan, type KartSekmesi } from './gorunenAd'
 
@@ -127,12 +128,20 @@ export function gecmisGosterimleri(
   return { alanlar, sorular }
 }
 
+// F3-23: İki kişi projeyi aynı anda çöp kutusuna taşıdıysa (ya da geri yüklediyse) bu tek işlemdir: arada karşıtı olmayan
+// ikinci giriş gösterilmez.
+function yinelenenTasimasiz(girisler: readonly GecmisGirisi[]): readonly GecmisGirisi[] {
+  const cop = girisler.filter((g) => g.bolum === COP_BOLUMU && g.secilmeyen !== true).sort((a, b) => (a.tarih < b.tarih ? -1 : a.tarih > b.tarih ? 1 : 0))
+  const yinelenen = new Set(cop.filter((g, i) => i > 0 && copBilgisi({ cop: g.yeni })?.copte === copBilgisi({ cop: cop[i - 1].yeni })?.copte))
+  return yinelenen.size === 0 ? girisler : girisler.filter((g) => !yinelenen.has(g))
+}
+
 // Geçmiş sekmesinin satırı. Eski biçimde yazılmış girişte (gösterimi yok) yalnızca zaman ve değerler vardır; adı ve türü
 // boştur, etiketsiz gösterilir.
 export type GecmisSatiri = { kimlik: string; tarih: string } & (GecmisGosterimi | { tur: null; sekme: null; bolum: null; satir: null; alan: ''; onceki: string; yeni: string })
 
 export function gecmisSatirlari(girisler: readonly GecmisGirisi[]): GecmisSatiri[] {
-  return girisler.flatMap((g): GecmisSatiri[] => {
+  return yinelenenTasimasiz(girisler).flatMap((g): GecmisSatiri[] => {
     if (Array.isArray(g.gosterim)) return g.gosterim.map((s, i) => ({ kimlik: `${g.kimlik}|${i}`, tarih: g.tarih, ...s }))
     return [{ kimlik: g.kimlik, tarih: g.tarih, tur: null, sekme: null, bolum: null, satir: null, alan: '', onceki: degerYazisi(g.onceki), yeni: degerYazisi(g.yeni) }]
   })

@@ -5,6 +5,7 @@ import { gorevNumaralari, gorevNumaralariniAyir, type GorevEklemeBilgisi } from 
 import { VERI_SEMA_SURUMU, type Kayit } from './kayitDosyasi'
 import { kayitYaz, type KayitYazmaAyarlari } from './kayitYazma'
 import { aciklamaGecmisiBirlestir, aciklamaMi, type DurumAciklamasi } from './durumAciklamasi'
+import { copBilgisiMi, copBirlesimi } from './copKutusu'
 import { ortakDayanak } from './ortakDayanak'
 import { semaDenetimi, type GuncellemeGerekiyor } from './semaSurumu'
 
@@ -83,10 +84,12 @@ export const SIRA_SORUSU = 'Satır sırası iki yerde değiştirildi'
 // - İki taraf aynı metni yazdıysa soru yoktur, yeni olan tarih kalır.
 // - "Önceki açıklamalar" (gecmis) tek alan sayılmaz: iki tarafın listeleri birleşir (aciklamaGecmisiBirlestir). Seçimden
 //   sonra seçilmeyen açıklama da kutunun geçmişine eklenir (secileniYaz); hiçbir açıklama kaybolmaz.
+// F3-23: Çöp kutusu bilgisi ({copte, tarih}) de bileşiktir; iki taraf farklıysa soru yoktur (copBirlesimi).
 export const BILESIK_DEGERLER: readonly (readonly string[])[] = [
   ['birim', 'sayi'],
   ['elle', 'metin'],
-  ['metin', 'tarih']
+  ['metin', 'tarih'],
+  ['copte', 'tarih']
 ]
 
 export function bilesikDeger(x: unknown): boolean {
@@ -217,6 +220,7 @@ export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unkn
       if (d === YOK) return e // alan yalnızca esasta var
     }
     if (aciklamaMi(e) && aciklamaMi(d) && bilesikDeger(e) && bilesikDeger(d) && e.metin === d.metin) return e.tarih >= d.tarih ? e : d // F2-16c
+    if (copBilgisiMi(e) && copBilgisiMi(d)) return copBirlesimi(e, d) // F3-23
     // F2-16d: Görev numarası soru olmaz. İki birleştirme aynı görevi farklı numaralamışsa küçük olan alınır; numara başka
     // bir görevle çakışırsa sonunda ayrılır (gorevNumaralariniAyir).
     if (yol.length === 3 && yol[0] === 'gorevler' && yol[2] === 'no' && typeof e === 'number' && typeof d === 'number') return Math.min(e, d)

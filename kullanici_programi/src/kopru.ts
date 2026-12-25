@@ -34,6 +34,7 @@ export const KOPRU_KANALLARI = {
   programDurumu: 'arge:program-durumu', // F2-23
   degisiklik: 'arge:degisiklik', // F2-24
   hucreleriDegistir: 'arge:hucreleri-degistir', // F2-29
+  copKutusu: 'arge:cop-kutusu', // F3-23
   cakismalar: 'arge:cakismalar', // F2-25
   cakismaYanitla: 'arge:cakisma-yanitla', // F2-25
   aktarimAc: 'arge:aktarim-ac', // F3-19
@@ -209,6 +210,17 @@ export type KaydetSonucu =
   | { durum: 'geçersiz istek'; hata: string }
   | { durum: 'kaydedilemedi'; hata: string } // F2-23: kaydedilemedi: bekleyen\ klasörüne de yazılamadı
 
+// F3-23: Projeleri çöp kutusuna taşır (copte: true) ya da geri yükler. yapilan: istenen yerde olanlar (zaten orada olanlar
+// da). hata: AKTARILIYOR, OKUNAMADI, BAKIM, KAPANIS…
+export interface CopIstegi {
+  kimlikler: string[]
+  copte: boolean
+}
+export interface CopSonucu {
+  yapilan: string[]
+  yazilmayan: { kimlik: string; hata: string }[]
+}
+
 // F2-24: Otomatik kayıt. Arayüz her değişiklikte bölümün yeni verisini ve dayandığı kaydın adını gönderir; kayıt yaklaşık
 // 2 sn sonra ana süreçte yapılır (art arda değişiklikler tek kayıtta toplanır).
 export type DegisiklikSonucu = { durum: 'alındı' } | { durum: 'geçersiz istek'; hata: string }
@@ -355,6 +367,7 @@ export interface ArgeKopru {
   programDurumu: () => Promise<ProgramDurumu> // F2-23
   durumDegisti: (dinleyici: () => void) => () => void // F2-23
   hucreleriDegistir: (istek: HucreIstegi) => Promise<HucreSonucu> // F2-29: tabloda düzenleme (otomatik kayıtla)
+  copKutusu: (istek: CopIstegi) => Promise<CopSonucu> // F3-23: çöp kutusuna taşıma ve geri yükleme, sırayla
   degisiklik: (istek: DegisiklikIstegi) => Promise<DegisiklikSonucu> // F2-24: otomatik kayıt
   cakismalar: (kimlik: string) => Promise<CakismaSorusu[]> // F2-25: proje açılınca; otomatik birleştirilebilenler birleştirilir
   cakismaYanitla: (yanit: CakismaYaniti) => Promise<CakismaYanitSonucu> // F2-25: seçimle birleşik kayıt

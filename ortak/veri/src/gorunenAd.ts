@@ -1,5 +1,6 @@
 import { bagSatirlari } from './baglar'
 import { SIRA_LISTELERI } from './birlestirme'
+import { COP_BOLUMU, copBilgisiMi } from './copKutusu'
 import type { ProjeBilgiBolumu, ProjeBilgiTablosu } from './bilgiBolumleri'
 import { BILGI_DOSYALARI } from './bilgiBolumleri'
 import { doluMu } from './bilgiDuzenleme'
@@ -10,7 +11,8 @@ import { LOT_SUTUNLARI, TEDARIK_SUTUNLARI, tedarikKategorileri } from './siparis
 // bile iç yol ya da teknik kod yazılmaz.
 
 type Nesne = Record<string, unknown>
-export type KartSekmesi = 'Bilgiler' | 'Etkin Madde' | 'Görevler' | 'Tedarik' | 'Dokümanlar'
+// 'Proje': projenin bütünüyle ilgili değişiklik (çöp kutusu, F3-23); kartta sekmesi yoktur.
+export type KartSekmesi = 'Proje' | 'Bilgiler' | 'Etkin Madde' | 'Görevler' | 'Tedarik' | 'Dokümanlar'
 
 // Bir dosyanın kayıtlarında adı geçen öteki dosyalar: Tedarik → referans ürünler, Etkin Madde → DMF / CEP üreticileri,
 // Dokümanlar → görevler, bölüm sırası (genel) → Bilgiler bölümlerinin adları.
@@ -123,6 +125,7 @@ export function gorunenAlan(dosya: string, yol: readonly string[], veriler: Nesn
     return { alan: SIRA_ADLARI[son], yazi: (v) => (Array.isArray(v) ? v.map((k) => ad(String(k))).join('\n') : '') }
   }
   const siraMi = Object.hasOwn(SIRA_ADLARI, son)
+  if (dosya === COP_BOLUMU) return { sekme: 'Proje', bolum: null, satir: null, alan: 'Çöp kutusu', yazi: (v) => (copBilgisiMi(v) ? (v.copte ? 'Çöp kutusuna taşındı' : 'Geri yüklendi') : '') }
   if (dosya === 'gorevler') return gorevAlani(yol, bul, siraMi ? sira : undefined)
   if (dosya === 'dokumanlar') return dokumanAlani(yol, bul, veriler)
   if (dosya === 'tedarik') return tedarikAlani(yol, bul, veriler, siraMi ? sira : undefined)
