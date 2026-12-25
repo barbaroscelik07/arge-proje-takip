@@ -1,7 +1,7 @@
 import type ExcelJS from 'exceljs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { aktarimProjesiKur, dozVeForm, okuDurum, okuTimeline, onizlemeHazirla, psdHedefi, sktOku, tarihOku, xlsxOku, type AktarimProjesi } from '../../../ortak/raporlar/src/index.js'
+import { aktarimProjesiKur, dozVeForm, kopyalariBirlestir, lotlariBirlestir, okuDurum, okuTimeline, onizlemeHazirla, psdHedefi, sktOku, tarihOku, xlsxOku, type AktarimLot, type AktarimProjesi } from '../../../ortak/raporlar/src/index.js'
 import { VARSAYILAN_SABLON_V1 } from '../../../ortak/veri/src/index.js'
 import { durumYaz, geciciKlasor, timelineYaz } from './yardimci/uydur.js'
 
@@ -116,5 +116,62 @@ describe('F3-35 PSD hedefi, doz / form, DMF ve CEP', () => {
     expect(await dene('CEP-01', 'CEP 2024-2 Rev 1')).toEqual({ dmf: null, cep: [true, 'CEP-01'], not: ['DMF · Üretici A · Durum / Açıklama = CEP 2024-2 Rev 1'] })
     expect(await dene('CEP-01', 'CEP YOK')).toEqual({ dmf: null, cep: [true, 'CEP-01'], not: ['DMF · Üretici A · Durum / Açıklama = CEP YOK'] })
     expect(await dene('DMF-1', 'CEP YOK, sorulacak')).toEqual({ dmf: [true, 'DMF-1'], cep: [false, null], not: ['DMF · Üretici A · Durum / Açıklama = CEP YOK, sorulacak'] })
+  })
+})
+
+describe('F3-36 genel notlar, ara başlıklar ve lot satırları', () => {
+  // İkinci malzeme listesinin altına satır ekler: A ad, B miktar, C sipariş, D geliş, E açıklama …
+  const listeyeEkle = (urun: ExcelJS.Worksheet, satirlar: Array<Array<string | Date | null>>) => {
+    const ilk = urun.rowCount + 1
+    satirlar.forEach((s, i) => s.forEach((v, c) => { if (v !== null) urun.getCell(ilk + i, c + 1).value = v }))
+  }
+
+  it('"GENEL NOTLAR / AÇIKLAMALAR" ve altındaki satırlar nota gider, sipariş olmaz', async () => {
+    const once = (await dosyadan(() => {})).siparisler
+    const p = await dosyadan(({ urun }) => listeyeEkle(urun, [['GENEL NOTLAR / AÇIKLAMALAR'], ['Uydurma genel not.'], ['BÜYÜK HARFLİ UYDURMA NOT'], ['Son not', null, null, null, 'yanındaki']]))
+    expect(p.siparisler).toEqual(once)
+    expect(notlar(p).filter((n) => n.startsWith('GENEL NOTLAR'))).toEqual([
+      'GENEL NOTLAR / AÇIKLAMALAR = Uydurma genel not.', 'GENEL NOTLAR / AÇIKLAMALAR = BÜYÜK HARFLİ UYDURMA NOT', 'GENEL NOTLAR / AÇIKLAMALAR · Son not = yanındaki'
+    ])
+    // Altı boş başlık not üretmez.
+    const bos = await dosyadan(({ urun }) => listeyeEkle(urun, [['GENEL NOTLAR / AÇIKLAMALAR']]))
+    expect(notlar(bos).join('\n')).not.toContain('GENEL NOTLAR')
+  })
+
+  it('ara başlık sipariş olmaz, bir sonraki başlığa kadar açıklamaya eklenir; miktarı ya da tarihi olan satır sipariştir', async () => {
+    const p = await dosyadan(({ urun }) => listeyeEkle(urun, [
+      ['İLGİLİ BİLEŞİKLER '], ['Uydurma madde 1', '5 mg'], ['Uydurma madde 2', null, null, null, 'Kendi açıklaması'],
+      ['Yardımcı Madde ve Dİğer Formülasyon Siparişleri'], ['Uydurma madde 3'],
+      ['Tanıma', '2 adet'], ['Bilinmeyen başlık'], ['Miktar Tayini']
+    ]))
+    expect(p.siparisler.slice(4).map((s) => [s.ad, s.aciklama])).toEqual([
+      ['Uydurma madde 1', 'İLGİLİ BİLEŞİKLER'], ['Uydurma madde 2', 'Kendi açıklaması · İLGİLİ BİLEŞİKLER'], ['Uydurma madde 3', 'Yardımcı Madde ve Dİğer Formülasyon Siparişleri'],
+      ['Tanıma', 'Yardımcı Madde ve Dİğer Formülasyon Siparişleri'], ['Bilinmeyen başlık', 'Yardımcı Madde ve Dİğer Formülasyon Siparişleri']
+    ])
+    expect(JSON.stringify(p)).not.toContain('araBaslik')
+  })
+
+  it('iki listede farklı başlık altındaki aynı malzeme soru üretmez; açıklama sorusunda seçilen değerde de başlık kalır', () => {
+    const kalem = (araBaslik: string, aciklama: string | null) => ({ kategori: null, ad: 'X', miktar: null, siparisTarihi: null, gelisTarihi: null, skt: null, durum: null, aciklama, araBaslik })
+    const ayni = kopyalariBirlestir([[kalem('Numune', null)], [kalem('Tanıma', null)]])
+    expect([ayni.sorular, ayni.siparisler[0]!.aciklama]).toEqual([[], 'Numune · Tanıma'])
+    const farkli = kopyalariBirlestir([[kalem('Numune', 'bir')], [kalem('Numune', 'iki')]])
+    expect(farkli.siparisler[0]!.aciklama).toBe('bir · Numune')
+    expect(farkli.sorular[0]!.secenekler.map((s) => [s.ad, s.degisiklikler![0]!.deger])).toEqual([['bir', 'bir · Numune'], ['iki', 'iki · Numune']])
+  })
+
+  it('Batch / SKT satırındaki miktar ve geliş tarihi lota yazılır, nota gitmez', async () => {
+    const p = await dosyadan(({ urun }) => listeyeEkle(urun, [['Üretici F', '75g', '-', '01.07.2026', 'Batch:', 'LOT-F', 'SKT.:', '05.2029'], ['Üretici G', '3', null, null, 'Batch:', 'LOT-G', 'SKT.:']]))
+    const lot = (u: string) => p.menseiKartlari.find((k) => k.uretici === u)!.lotlar[0]
+    expect(lot('Üretici F')).toMatchObject({ lot: 'LOT-F', miktar: { deger: 75, birim: 'g' }, gelisTarihi: '2026-07-01', skt: '2029-05' })
+    expect(lot('Üretici G')).toMatchObject({ lot: 'LOT-G', miktar: { deger: 3, birim: null }, gelisTarihi: null })
+    expect(p.uyarilar.map((u) => u.metin)).toContain('LOT-G: miktarda birim yazmıyor.')
+    expect(notlar(p).join('\n')).not.toMatch(/75g|01\.07\.2026/)
+  })
+
+  it('iki dosyada aynı miktarın farklı yazılışı ("75g", "75 GR") soru olmaz', () => {
+    const lot = (deger: number, birim: string | null): AktarimLot => ({ uretici: 'U', lot: 'L', miktar: { deger, birim }, gelisTarihi: null, skt: null, d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null })
+    const farklar = (a: AktarimLot, b: AktarimLot) => { let n = 0; lotlariBirlestir([a], [b], () => n++); return n }
+    expect([farklar(lot(75, 'GR'), lot(75, 'g')), farklar(lot(75, 'gram'), lot(75, 'g')), farklar(lot(75, 'g'), lot(75, 'kg')), farklar(lot(75, 'g'), lot(80, 'g'))]).toEqual([0, 0, 1, 1])
   })
 })

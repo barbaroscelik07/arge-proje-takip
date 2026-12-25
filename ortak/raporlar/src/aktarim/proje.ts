@@ -1,5 +1,5 @@
 import type { HamDurumProje } from './durum.js'
-import { formBasligindanAd, type HamBolum, type HamTimeline } from './timeline.js'
+import { formBasligiMi, formBasligindanAd, type HamBolum, type HamTimeline } from './timeline.js'
 import { bosAktarimProjesi, type AktarimLot, type AktarimMenseiKarti, type AktarimProjesi } from './model.js'
 import { OkumaIzi, hucreYazisi } from './iz.js'
 import { tabloKalanlari, satirKalanlari } from './notlar.js'
@@ -118,7 +118,7 @@ const TABLO_BASLIKLARI = new Set([
 ])
 function bolumKalanlari(bolumler: HamBolum[], iz: OkumaIzi) {
   return bolumler.flatMap(({ baslik, satirlar }) => {
-    if (satirlar.length === 0) return /(BİLGİLERİ|ARAŞTIRMASI|SİPARİŞLERİ)$/.test(baslik) ? [] : [{ baslik: URUN_SAYFASI, metin: baslik, kaynak: URUN_SAYFASI }]
+    if (satirlar.length === 0) return formBasligiMi(baslik) ? [] : [{ baslik: URUN_SAYFASI, metin: baslik, kaynak: URUN_SAYFASI }]
     const t = satirlar.findIndex((s) => s.filter((v) => typeof v === 'string' && TABLO_BASLIKLARI.has(v.trim())).length >= 2)
     if (metinOku(satirlar[0]![0] ?? null) === baslik) iz.okundu(satirlar[0]!, 0)
     if (t < 0) return satirKalanlari(satirlar, baslik, URUN_SAYFASI, iz)

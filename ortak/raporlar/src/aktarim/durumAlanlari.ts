@@ -107,6 +107,13 @@ export function lotlariOku(p: HamDurumProje, iz = new OkumaIzi()): LotSonucu {
 
 const LOT_ALANLARI = ['miktar', 'gelisTarihi', 'skt', 'd10', 'd50', 'd90', 'kaliteDegerlendirmesi'] as const
 export type LotAlani = (typeof LOT_ALANLARI)[number]
+// Aynı miktarın iki yazılışı fark sayılmaz: "75g" ile "75 GR".
+const gramMi = (b: string | null) => b !== null && /^gr(am)?$|^g$/i.test(b)
+const ayniDeger = (a: unknown, b: unknown): boolean => {
+  const [x, y] = [a, b] as Array<AktarimLot['miktar'] | string | number>
+  if (typeof x === 'object' && typeof y === 'object' && x !== null && y !== null) return x.deger === y.deger && (adAnahtari(x.birim ?? '') === adAnahtari(y.birim ?? '') || (gramMi(x.birim) && gramMi(y.birim)))
+  return a === b
+}
 const ayniAd = (a: string | null, b: string | null) => (a === null || b === null ? a === b : adAnahtari(a) === adAnahtari(b))
 
 // Aynı üretici ve lot no iki dosyada da varsa tek satır olur; boş alanlar ötekinden dolar. İki dosyada farklı dolu alan
@@ -119,7 +126,7 @@ export function lotlariBirlestir(a: AktarimLot[], b: AktarimLot[], onFark?: (lot
     for (const alan of LOT_ALANLARI) {
       if (y[alan] === null) continue
       if (hedef[alan] === null) hedef[alan] = y[alan] as never
-      else if (JSON.stringify(hedef[alan]) !== JSON.stringify(y[alan])) onFark?.(hedef, alan, y[alan])
+      else if (!ayniDeger(hedef[alan], y[alan])) onFark?.(hedef, alan, y[alan])
     }
   }
   return cikti

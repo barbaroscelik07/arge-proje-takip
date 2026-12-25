@@ -57,20 +57,22 @@ function satirKirp(sayfa: Sayfa, satir: number): HamDeger[] {
   return cikti
 }
 
-// Formun kendi bölüm başlıkları bu sözcüklerle biter.
-const BOLUM_SONU = /(BİLGİLERİ|ARAŞTIRMASI|SİPARİŞLERİ)$/
+// Formun kendi bölüm başlıkları.
+const FORM_BASLIGI = /(BİLGİLERİ|ARAŞTIRMASI|SİPARİŞLERİ)$|^GENEL NOTLAR( \/ AÇIKLAMALAR)?$/
+export const formBasligiMi = (baslik: string): boolean => FORM_BASLIGI.test(baslik)
 
 // Bölüm başlığı: A sütununda büyük harfli metin (ör. "GENEL PROJE BİLGİLERİ"). Başlık satırında aynı
 // satırın sağında sütun başlıkları da olabilir (ör. patent tablosu); o durumda bu başlıklar bölümün ilk satırı olur.
 // Köşeli parantezli yer tutucu ve kısaltmalar (ör. "DMF") başlık sayılmaz. Malzeme listesinin içinde büyük harfle
-// yazılmış malzeme ve üretici adları da başlık değildir; orada yalnızca formun kendi başlıkları bölüm açar.
+// yazılmış malzeme ve üretici adları, genel notlarda büyük harfli cümleler başlık değildir; oralarda yalnızca formun
+// kendi başlıkları bölüm açar.
 function bolumBasligi(sayfa: Sayfa, satir: number, aktif: HamBolum | null): string | null {
   const a = sayfa.deger(satir, 1)
   if (typeof a !== 'string') return null
   const metin = a.trim()
   if (metin.startsWith('[') || metin.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, '').length < 4) return null
   if (metin !== metin.toLocaleUpperCase('tr-TR')) return null
-  if (aktif?.baslik.endsWith('SİPARİŞLERİ') && !BOLUM_SONU.test(metin)) return null
+  if (aktif && /SİPARİŞLERİ$|^GENEL NOTLAR/.test(aktif.baslik) && !formBasligiMi(metin)) return null
   for (let c = 2; c <= sayfa.sutunSayisi; c++) {
     const v = sayfa.deger(satir, c)
     if (typeof v === 'number' || v instanceof Date) return null
