@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { KOPRU_KANALLARI as K, OLAY_KANALLARI, type ArgeKopru } from '../kopru'
 
 // F2-02: Arayüze açılan köprü. F2-04: bağlantı durumu. F2-21: veri işlevleri. F2-22: özetler ve değişiklik bildirimi. F2-23: program durumu (uyarılar). F2-24: otomatik kayıt. F2-25: çakışma sorusu. Preload korumalı alanda (sandbox) çalışır;
@@ -33,6 +33,14 @@ const kopru: ArgeKopru = {
   hucreleriDegistir: (istek) => ipcRenderer.invoke(K.hucreleriDegistir, istek),
   degisiklik: (istek) => ipcRenderer.invoke(K.degisiklik, istek),
   cakismalar: (kimlik) => ipcRenderer.invoke(K.cakismalar, kimlik),
-  cakismaYanitla: (yanit) => ipcRenderer.invoke(K.cakismaYanitla, yanit)
+  cakismaYanitla: (yanit) => ipcRenderer.invoke(K.cakismaYanitla, yanit),
+  aktarimAc: () => ipcRenderer.invoke(K.aktarimAc),
+  aktarimDosyaSec: (tur) => ipcRenderer.invoke(K.aktarimDosyaSec, tur),
+  aktarimDosyaEkle: (kutu, yollar) => ipcRenderer.invoke(K.aktarimDosyaEkle, kutu, yollar),
+  aktarimDegistir: (d) => ipcRenderer.invoke(K.aktarimDegistir, d),
+  aktarimOnizle: () => ipcRenderer.invoke(K.aktarimOnizle),
+  aktarimCevapla: (satir, c) => ipcRenderer.invoke(K.aktarimCevapla, satir, c),
+  aktarimKapat: () => ipcRenderer.invoke(K.aktarimKapat),
+  dosyaYolu: (dosya) => webUtils.getPathForFile(dosya)
 }
 contextBridge.exposeInMainWorld('arge', kopru)

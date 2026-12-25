@@ -54,9 +54,10 @@ import { dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosy
 import { OtomatikKayit } from './otomatikKayit'
 import { taniIle } from './taniKaydi'
 import { yazilanKayitEkle } from './yazilanKayitlar'
+import type { AktarimOturumu } from './aktarimOturumu'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
-import { hicbiriYazilmadi, KOPRU_KANALLARI, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type DokumanAcSonucu, type DokumanDosyasi, type DokumanHazirlamaIstegi, type DokumanHazirlamaSonucu, type GeriAlmaSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
+import { hicbiriYazilmadi, KOPRU_KANALLARI, type AktarimCevabi, type AktarimDegisikligi, type AktarimDurumu, type AktarimKutusu, type AktarimOnizlemeSonucu, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type DokumanAcSonucu, type DokumanDosyasi, type DokumanHazirlamaIstegi, type DokumanHazirlamaSonucu, type GeriAlmaSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
 
 // F2-21: Köprünün ana süreçteki karşılıkları. Veri katmanının okuma, kayıt, yeni proje ve özet işlevleri burada, ana
 // süreçte çalışır; arayüz yalnızca sonuçları alır. Arayüzden gelen proje kimliği ve bölüm adı denetlenir (yol
@@ -730,6 +731,7 @@ export function izlenenKayit(
 // F2-42: Windows'un işlevleri (Electron'dan verilir; testte taklit).
 export interface SistemIslevleri {
   dosyaSec: () => Promise<string | null>
+  aktarimDosyaSec?: (tur: 'dosya' | 'klasor') => Promise<string[]> // F3-19
   ac: (yol: string) => Promise<string> // hata metni, yoksa ''
 }
 
@@ -737,6 +739,10 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
   const kayit = izlenenKayit(o, izleyici)
   const oto = otomatik ?? new OtomatikKayit(kayit)
   if (okuyucu !== undefined) oto.canli.dinleyici = () => okuyucu.listeDegisti() // F2-61
+  // F3-19: Aktarım ekranının oturumu. Excel okuyucusu yalnızca ekran açılınca yüklenir.
+  let aktarim: Promise<AktarimOturumu> | null = null
+  const yeniOturum = async (): Promise<AktarimOturumu> => new (await import('./aktarimOturumu')).AktarimOturumu(o, oto, async () => canliListe(o, oto, await yerelOzetler(o.yerelKok)))
+  const oturum = (): Promise<AktarimOturumu> => (aktarim ??= yeniOturum())
   return {
     ...(okuyucu === undefined ? {} : { ozetler: async () => canliListe(o, oto, await yerelOzetler(o.yerelKok)), projeAcildi: (kimlik: string) => okuyucu.projeyiDenetle(kimlik) }),
     ...(izleyici === undefined ? {} : { programDurumu: async () => izleyici.durum() }),
@@ -773,6 +779,14 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
         if (s.durum === 'birleştirildi') oto.canli.yazildi(yanit.kimlik, yanit.bolum, kendiSonKaydi(o, yanit.kimlik, yanit.bolum)?.kayit.veri, Object.keys(yanit.secimler)) // F2-61
         return s
       }),
+    // F3-19, F3-20
+    aktarimAc: async () => (await (aktarim = yeniOturum())).durum(),
+    aktarimDosyaSec: async (tur: 'dosya' | 'klasor') => (await sistem?.aktarimDosyaSec?.(tur)) ?? [],
+    aktarimDosyaEkle: async (kutu: AktarimKutusu, yollar: string[]) => (await oturum()).dosyaEkle(kutu, yollar),
+    aktarimDegistir: async (d: AktarimDegisikligi) => (await oturum()).degistir(d),
+    aktarimOnizle: async () => (await oturum()).onizle(),
+    aktarimCevapla: async (satir: string, c: AktarimCevabi) => (await oturum()).cevapla(satir, c),
+    aktarimKapat: async () => void (aktarim = null),
     // F2-28: Ürün adı zorunludur. Yeni projenin özeti listeye hemen eklenir.
     yeniProje: async (urunAdi: string): Promise<ArayuzYeniProjeSonucu> => {
       const ad = typeof urunAdi === 'string' ? urunAdi.trim() : ''
@@ -790,6 +804,8 @@ export interface IpcKaydi {
 export function kanallariKaydet(ipc: IpcKaydi, isleyiciler: Partial<Record<KopruIslevi, Isleyici>>): void {
   for (const [ad, f] of Object.entries(isleyiciler) as [KopruIslevi, Isleyici][]) ipc.handle(KOPRU_KANALLARI[ad], (_olay, ...a) => f(...a))
 }
+
+const BOS_AKTARIM: AktarimDurumu = { sira: 0, dosyaSayisi: { timeline: 0, durum: 0 }, uyarilar: [], satirlar: [], eslesmemis: { timeline: [], durum: [] }, projeler: [], taninmayan: [], onizlenebilir: false, cevapVar: false }
 
 // Ağ yolu bilinmiyorsa (bağlantı ayarı yok ya da okunamadı) köprünün veri işlevleri iş yapmadan bunu bildirir.
 export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>> {
@@ -813,6 +829,13 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     degisiklik: async (): Promise<DegisiklikSonucu> => hata,
     cakismalar: async (): Promise<CakismaSorusu[]> => [],
     cakismaYanitla: async (): Promise<CakismaYanitSonucu> => hata,
-    yeniProje: async (): Promise<ArayuzYeniProjeSonucu> => hata
+    yeniProje: async (): Promise<ArayuzYeniProjeSonucu> => hata,
+    aktarimAc: async (): Promise<AktarimDurumu> => BOS_AKTARIM,
+    aktarimDosyaSec: async (): Promise<string[]> => [],
+    aktarimDosyaEkle: async (): Promise<AktarimDurumu> => BOS_AKTARIM,
+    aktarimDegistir: async (): Promise<AktarimDurumu> => BOS_AKTARIM,
+    aktarimOnizle: async (): Promise<AktarimOnizlemeSonucu> => ({ hata: 'BAGLANTI_YOK' }),
+    aktarimCevapla: async () => null,
+    aktarimKapat: async () => undefined
   }
 }

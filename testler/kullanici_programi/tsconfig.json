@@ -19,7 +19,9 @@
       "react-dom/*": ["./node_modules/@types/react-dom/*"],
       "electron": ["./node_modules/electron"],
       "@arge/arayuz": ["./node_modules/@arge/arayuz"],
-      "@arge/veri": ["./node_modules/@arge/veri"]
+      "@arge/veri": ["./node_modules/@arge/veri"],
+      "@arge/raporlar": ["./node_modules/@arge/raporlar"],
+      "exceljs": ["./node_modules/exceljs"]
     }
   },
   // Tip kontrolü programın bütün kaynağını kapsar (ana süreç, preload, arayüz).

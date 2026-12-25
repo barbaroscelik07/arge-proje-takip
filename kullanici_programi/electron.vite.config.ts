@@ -6,6 +6,8 @@ import react from '@vitejs/plugin-react'
 // derlemeye gömülür; paketlenen programda node_modules bulunmaz (bütün paketler devDependencies'te).
 export default defineConfig({
   main: {
+    // F3-19: exceljs'i ortak/raporlar kullanır; ortak/ altında node_modules olmadığı için bu klasörden bulunur.
+    resolve: { alias: { exceljs: resolve(__dirname, 'node_modules/exceljs/lib/exceljs.nodejs.js') } },
     build: {
       lib: { entry: resolve(__dirname, 'src/main/index.ts') }
     }

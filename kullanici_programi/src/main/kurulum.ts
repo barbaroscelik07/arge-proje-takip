@@ -15,7 +15,7 @@ import { baglantisizIsleyiciler, izlenenKayit, kanallariKaydet, kapanisiBaslat, 
 // F2-63: Bunlardan biri bağlantıyı beklerken program kapatılırsa kaydedilecek bir şey vardır; kapanış bağlantıyı bekler.
 const YAZANLAR: KopruIslevi[] = ['yeniProje', 'bilgiDegistir', 'kartiGeriAl', 'degisiklik', 'hucreleriDegistir', 'cakismaYanitla', 'dokumanHazirla']
 const yazmaBekliyorMu = new WeakMap<Promise<Kurulum>, () => boolean>()
-const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla']
+const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla', 'aktarimAc', 'aktarimDosyaSec', 'aktarimDosyaEkle', 'aktarimDegistir', 'aktarimOnizle', 'aktarimCevapla', 'aktarimKapat']
 
 export interface Kurulum {
   okuyucu: OzetOkuyucu | null // ağ yolu varsa özet okuyucusu (başlatılmamış)
@@ -106,7 +106,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
       okuyucu.bakimGoruldu(izleyici.durum().bakim) // F2-16f
       bildir.durumDegisti?.()
     })
-    const otomatik = new OtomatikKayit(izlenenKayit(ortam, izleyici))
+    const otomatik = new OtomatikKayit({ ...izlenenKayit(ortam, izleyici), saltOkunurDegisti: (projeler) => izleyici.aktarilanlarDegisti(projeler) })
     return { okuyucu, izleyici, otomatik, ortam, isleyiciler: veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem) }
   })
   let canliOzetler: Isleyici | undefined

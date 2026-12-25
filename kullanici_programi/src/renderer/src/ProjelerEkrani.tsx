@@ -27,11 +27,12 @@ export interface ProjelerEkraniOzellikleri {
   yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu>
   gecmis: MutableRefObject<GeriAlinabilir[]>
   onKartAc: (kimlik: string) => void // F2-33
+  onAktar: () => void // F3-19: "Excel'den aktar" ekranını açar
   baglanti: ProgramDurumu['baglanti'] | null // F2-53; null: ortak klasör henüz bilinmiyor (yolu soruluyor olabilir)
   gorunur: boolean // F2-33: proje kartı açıkken ekran gizlidir; arama, filtre ve seçim korunur
 }
 
-export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis, onKartAc, gorunur, baglanti }: ProjelerEkraniOzellikleri) {
+export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis, onKartAc, onAktar, gorunur, baglanti }: ProjelerEkraniOzellikleri) {
   const [aranan, setAranan] = useState('')
   const [siralama, setSiralama] = useState<TabloSirasi | null>(null)
   const [secili, setSecili] = useState<string[]>([])
@@ -77,6 +78,9 @@ export function ProjelerEkrani({ satirlar, duzenlemeAcik, yaz, gecmis, onKartAc,
       <UstAlan baslik="Projeler" aciklama="Ar-Ge projelerinin güncel durumu">
         <AramaKutusu metin={aranan} onDegis={setAranan} ipucu="Proje, etkin madde veya sorumlu ara" />
         <FiltreDugmesi acik={filtreAcik} onTikla={() => setFiltreAcik(!filtreAcik)} />
+        <Dugme buyuk kapali={!duzenlemeAcik} onTikla={onAktar}>
+          Excel'den aktar
+        </Dugme>
         <Dugme tur="ana" buyuk ikon={<ArtiIkonu />} kapali={!duzenlemeAcik} onTikla={() => setYeniProjeAcik(true)}>
           Yeni Proje
         </Dugme>

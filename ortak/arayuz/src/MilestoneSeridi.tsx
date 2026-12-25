@@ -153,7 +153,7 @@ export function MilestoneSeridi({ fazlar, tamamlanan, uygulanabilir, yuzde }: Mi
     <section aria-label="Milestone" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
         <span style={{ flex: 1, fontSize: YAZI_BOYUTU.govde, whiteSpace: 'nowrap' }}>
-          <b>Product Management</b>{' '}
+          <b>Milestone</b>{' '}
           <span style={{ color: RENKLER.yaziIkincil }}>
             · {tamamlanan} / {uygulanabilir} adım · {yuzde === null ? '—' : `%${yuzde}`}
           </span>

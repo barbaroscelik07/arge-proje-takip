@@ -19,7 +19,9 @@ export interface Program {
   arge: ArgeKopru
 }
 export const secilecekDosya = (): string => join(tmp, 'Not.pdf') // "Dosya seç" bunu verir
+export const secilecekler: Record<'dosya' | 'klasor', string[]> = { dosya: [], klasor: [] } // F3-19: "Dosya seç" ve "Klasör seç" bunları verir
 let tmp = ''
+export const geciciKlasor = (): string => tmp
 export let program: Program
 
 export async function programKur(urunler: readonly string[] = ['Deneme Ürün']): Promise<Program> {
@@ -40,7 +42,7 @@ export async function programiAc(o: VeriOrtami): Promise<Program> {
   const kurulum = await kopruyuKur({ handle: (kanal, f) => void isleyiciler.set(kanal, f as never) }, Promise.resolve({ durum: 'hazır', agYolu: o.agYolu, soruldu: false }), o.yerelKok, {
     ozetlerDegisti: () => dinleyenler.ozetler.forEach((f) => f()),
     durumDegisti: () => dinleyenler.durum.forEach((f) => f())
-  }, { dosyaSec: async () => secilecekDosya(), ac: async () => '' })
+  }, { dosyaSec: async () => secilecekDosya(), aktarimDosyaSec: async (tur) => secilecekler[tur], ac: async () => '' })
   const dinle = (k: Set<() => void>) => (f: () => void): (() => void) => {
     k.add(f)
     return () => void k.delete(f)
@@ -50,7 +52,8 @@ export async function programiAc(o: VeriOrtami): Promise<Program> {
   const arge = {
     ...Object.fromEntries((Object.keys(KOPRU_KANALLARI) as KopruIslevi[]).map((ad) => [ad, cagir(ad)])),
     ozetlerDegisti: dinle(dinleyenler.ozetler),
-    durumDegisti: dinle(dinleyenler.durum)
+    durumDegisti: dinle(dinleyenler.durum),
+    dosyaYolu: (dosya: File) => (dosya as File & { yol: string }).yol
   } as unknown as ArgeKopru
   ;(window as unknown as { arge: ArgeKopru }).arge = arge
   await kurulum.okuyucu!.yenile()

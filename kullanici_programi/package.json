@@ -14,6 +14,7 @@
   },
   "devDependencies": {
     "@arge/arayuz": "file:../ortak/arayuz",
+    "@arge/raporlar": "file:../ortak/raporlar",
     "@arge/veri": "file:../ortak/veri",
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
@@ -22,6 +23,7 @@
     "electron": "^33.2.1",
     "electron-builder": "^25.1.8",
     "electron-vite": "^2.3.0",
+    "exceljs": "^4.4.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "typescript": "^5.7.2",

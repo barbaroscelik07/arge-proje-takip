@@ -30,6 +30,18 @@ async function dosyaSec(): Promise<string | null> {
   return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
 }
 
+// F3-19: "Excel'den aktar" ekranının "Dosya seç" ve "Klasör seç" pencereleri.
+async function aktarimDosyaSec(tur: 'dosya' | 'klasor'): Promise<string[]> {
+  const pencere = BrowserWindow.getAllWindows()[0]
+  const secim = await dialog.showOpenDialog(
+    pencere,
+    tur === 'klasor'
+      ? { title: 'Klasör seçin', properties: ['openDirectory', 'multiSelections', 'dontAddToRecent'] }
+      : { title: 'Dosya seçin', filters: [{ name: 'Excel dosyaları', extensions: ['xlsx', 'xlsm', 'xls'] }], properties: ['openFile', 'multiSelections', 'dontAddToRecent'] }
+  )
+  return secim.canceled ? [] : secim.filePaths
+}
+
 // F2-24 (MIM-54): Kapanma istekleri (pencerenin çarpısı ve programın kapatılması) kapanış kaydından geçer.
 let kapanmaIstegi: (olay: { preventDefault: () => void }) => void = () => undefined
 
@@ -61,7 +73,7 @@ if (tekProgram) void app.whenReady().then(() => {
   const baglanti = baglantiAyariniHazirla(programKlasoru(), () => yoluSor(pencere))
   // F2-23: Uyarıların kaynağı olan durumlar izlenir (açılışta ve düzenli); değişince arayüze bildirilir.
   const bildir = (kanal: string) => () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(kanal))
-  const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti) }, { dosyaSec, ac: (yol) => shell.openPath(yol) })
+  const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti) }, { dosyaSec, aktarimDosyaSec, ac: (yol) => shell.openPath(yol) })
   // F2-24: Kapanırken bekleyen değişiklikler kaybolmaz (bekleyen\ klasörüne yazılır); sonra program kapanır. MIM-54:
   // pencere çarpıyla kapatılınca da kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir.
   kapanmaIstegi = kapanisDenetimi(
