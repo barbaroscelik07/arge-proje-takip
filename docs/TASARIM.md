@@ -153,6 +153,12 @@ Açık sorular:
 8. **Aynı anda taşıma ve geri yükleme:** Soru sorulmaz, geri yükleme geçerli olur. Birlikte iki kez taşıma tek işlem sayılır.
 9. **Geçmiş:** İki işlem de projenin Geçmiş sekmesine yazılır.
 10. Kalıcı silme yalnızca Kontrol Paneli'ndedir (Faz 5).
+11. **Ekran ayrıntıları (25.12.2026 09:48, KP-149):**
+    - **Filtre:** "Filtrele" satırında "Temizle"nin yanında "Çöp kutusu" onay kutusu. İşaretliyken yalnızca çöpteki projeler görünür, öteki filtreler ve arama onlarda çalışır; üstteki sayı kartları değişmez. Sonda "Çöpe taşındı" sütunu gelir ("24.12.2026 16:10"), en yeni üsttedir. Boşsa "Çöp kutusunda proje yok."
+    - **"⋯" menüsü:** Projeler satırının sonunda ve kartta ürün adının sağında; içinde yalnızca "Çöp kutusuna taşı", çöpteki projede yalnızca "Geri yükle". Karttan taşınınca Projeler listesine dönülür.
+    - **"Geri al" şeridi** kapatılana, "Geri al"a basılana ya da yeni taşıma yapılana kadar durur. Ctrl+Z listede yapılan son işlemi geri alır.
+    - **Çöpteki projenin kartı** nereden açılırsa açılsın 7. maddedeki şeridi gösterir, bütün sekmeleri salt okunurdur.
+    - **Excel aktarımı:** Seçilen proje bu arada çöpe taşındıysa "Aktarılamadı", nedeni "Proje çöp kutusunda."; ötekiler sürer. Aktarımı yazılmakta olan proje taşınmaz, şeritte "proje Excel'den aktarılıyor" nedeniyle yazar.
 
 ### Proje durumları, öncelik ve menü (21.12.2026, MIM-29)
 
@@ -419,10 +425,21 @@ Ortak bilgiler (etkin madde, menşei, lot/PSD, DMF/CEP, patent, referans ürün)
 
 Tedarik satırları proje dosyasında tutulur. Etkin madde (API) siparişleri Tedarik sekmesinde değil, Etkin Madde sekmesinde girilir (21.12.2026). Ayrıntı: "Proje kartı sekmeleri" bölümü.
 
+### Ortak klasörün kimliği ve yerel bilgiler (25.12.2026 09:48, KP-150)
+
+Sorun: Bilgisayardaki yerel kopya ve bekleyen kayıtlar yalnızca proje numarasını biliyordu; program başka bir ortak klasöre bağlanınca eski klasörün P-0001'i yenisinin P-0001'i sanılıyor, üzerine yazılabiliyordu.
+
+1. **Kimlik:** Her ortak klasörün `sistem\` altında rastgele üretilmiş, hiç değişmeyen bir kimlik kaydı olur. Yoksa klasöre ilk bağlanan program yazar; aynı anda iki kayıt oluşursa bütün programlar adı alfabetik olarak önce gelen kaydı kullanır. Yolun yazılışı (sürücü harfi, ağ yolu) kimliği değiştirmez. Klasör bütünüyle başka yere kopyalanırsa kimliği de gelir; yerel bilgiler geçerli kalır.
+2. **Yerel bilgiler kimliğe göre ayrılır:** Yerel kopya, bekleyen kayıtlar, yazılan kayıtların listesi ve geri alma bilgisi her ortak klasör için ayrı tutulur. Bir klasörün bilgisi başka klasöre hiçbir zaman yazılmaz, ekranda da gösterilmez.
+3. **Kimlik okunamadan** (ağ yok) program, aynı bağlantı yoluyla en son çalıştığı klasörün yerel kopyasını açar. Bağlantı yolu değişmişse ve kimlik okunamıyorsa yerel kopya açılmaz: "Ortak klasöre ulaşılamıyor." Bekleyen kayıtlar kimlik okunup eşleşmeden gönderilmez.
+4. **Eski sürümden geçiş:** Kimliği olmayan yerel bilgiler, bağlantı yolu değişmediyse o klasörün sayılır; değiştiyse ayrı saklanır, gönderilmez.
+5. **Kullanıcıya bilgi:** Önceki klasöre yazılamamış kayıt varsa şerit: "Program başka bir ortak klasöre bağlandı. Önceki klasöre yazılamamış 3 değişiklik bu bilgisayarda saklanıyor." Düğmeler: "Göster" ve "Tamam". "Göster" salt okunur liste açar (Proje, Alan, Değer, Tarih) ve "Kopyala" ile metin olarak alınır; kullanıcı gerekiyorsa elle girer. Bekleyen kayıt yoksa hiçbir şey yazılmaz. Program eski klasöre yeniden bağlanırsa kayıtlar oraya gönderilir.
+
 ### Excel aktarımı
 
 - Timeline.xlsx ve durum.xlsx tek tek ya da çift olarak aktarılır. Aktarımdan önce önizleme gösterilir; çelişkiler kullanıcıya sorulur, mükerrer kayıt ve eksik bilgi bildirilir. Orijinal dosyalara dokunulmaz.
-- Ekranlar, eşleştirme ve alan kuralları: aşağıdaki "Excel'den aktarma ekranları" ve "Excel alanlarının yeri". İlk etapta çok sayıda proje yükleneceği için toplu aktarım da vardır.
+- Ekranlar, eşleştirme ve alan kuralları: aşağıdaki "Excel'den aktarma ekranları" ve "Excel alanlarının yeri". Birden çok proje birlikte aktarılabilir.
+- **İlk yükleme (Barbaros, 25.12.2026 09:10):** Bütün projelerin ilk yüklemesi bu ekrandan yapılmaz; Raporlama ajanı hazır klasör verir (F4-15). Ekran sonradan proje eklemek için kalır; okuyucuya her farklı yazım tanıtılmaz, yalnızca yanlış bilgi yazan hatalar düzeltilir.
 - 31 ve 32 numaralı görevler Başlamadı durumunda oluşturulur.
 
 #### Excel'den aktarma ekranları (24.12.2026, RAP-3)

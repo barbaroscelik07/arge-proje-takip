@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 25.12.2026 09:48 (Baş tasarımcı)
+
+- Her ortak klasörün değişmeyen bir kimliği olur; bilgisayardaki yerel kopya ve bekleyen kayıtlar kimliğe göre ayrı tutulur (KP-150). Ayrıntı: TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler".
+- Çöp kutusu ekranlarının ayrıntıları kesinleşti (KP-149).
+- Barbaros'un 09:10 kararı (ilk yükleme hazır klasörle) TASARIM.md'ye geçti (RAP-22).
+
 ## 25.12.2026 09:32 (Mimar, RAP-21)
 
 - Barbaros'un 09:10 kararı (ilk toplu yüklemeyi Raporlama ajanı hazır klasör olarak verir) yol haritasına geçirildi: F3-38 ve F3-40 iptal, F3-39 daraltıldı, F3-33 prova oldu, F4-15 eklendi. 09:02'deki "toplu aktarım" koşulunun yerine geçer.
