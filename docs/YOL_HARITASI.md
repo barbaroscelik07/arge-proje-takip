@@ -96,10 +96,10 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 Kural: TASARIM.md "Excel alanlarının yeri" ve sonundaki 25.12.2026 eki. Her adımda aynı düzen uydurma veriyle kurulup test edilir. PR'dan önce Barbaros'un altı gerçek dosyası ajanın ortamında yeniden okunur; PR'a yalnızca sayılar yazılır.
 
-- [ ] **F3-34** · RAP · PR — · Tarihler: formülün yazı sonucu, 2000'den önceki tarihler, virgüllü yazım, gün sayısı olarak gelen tarih (RAP-19: 1, 2, 9, 10). — *Bitti:* Hiçbir halde geçersiz tarih yazılmıyor; okunamayan değer nota gidiyor.
-- [ ] **F3-35** · RAP · PR — · PSD hedefi, Doz / form, DMF ve CEP ("-", "CEP YOK") okunması (3, 4, 5). — *Bitti:* Her halin testi var; ayrışmayan metin yalnızca nota gidiyor.
-- [ ] **F3-36** · RAP · PR — · "Genel notlar / Açıklamalar" bölümü notlara gider; malzeme listesindeki ara başlıklar sipariş olmaz (6; BT-066 1, 2). — *Bitti:* Testte sahte sipariş oluşmuyor.
-- [ ] **F3-37** · RAP · PR — · "Aynı üretici" sorusu ve elle yazılmış "U.Y." görevler için proje başına tek soru (BT-066 3, 4; yeni kural). — *Bitti:* Testte soru sayısı ve önerilen seçenek doğru; formülden gelen "U.Y." boş sayılıyor.
+- [~] **F3-34** · RAP · PR — · Tarihler: formülün yazı sonucu, 2000'den önceki tarihler, virgüllü yazım, gün sayısı olarak gelen tarih (RAP-19: 1, 2, 9, 10). — *Bitti:* Hiçbir halde geçersiz tarih yazılmıyor; okunamayan değer nota gidiyor.
+- [~] **F3-35** · RAP · PR — · PSD hedefi, Doz / form, DMF ve CEP ("-", "CEP YOK") okunması (3, 4, 5). — *Bitti:* Her halin testi var; ayrışmayan metin yalnızca nota gidiyor.
+- [~] **F3-36** · RAP · PR — · "Genel notlar / Açıklamalar" bölümü notlara gider; malzeme listesindeki ara başlıklar sipariş olmaz (6; BT-066 1, 2). — *Bitti:* Testte sahte sipariş oluşmuyor.
+- [~] **F3-37** · RAP · PR — · "Aynı üretici" sorusu ve elle yazılmış "U.Y." görevler için proje başına tek soru (BT-066 3, 4; yeni kural). — *Bitti:* Testte soru sayısı ve önerilen seçenek doğru; formülden gelen "U.Y." boş sayılıyor.
 
 **Paket F3-P3d** · RAP · Basit · Ret 0 · Gerçek dosya bulguları, yerini bulmayan ve gereksiz notlar: F3-38, F3-39, F3-40
 
