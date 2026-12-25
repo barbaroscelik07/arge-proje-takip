@@ -25,18 +25,20 @@ export function etiketDegeri(p: HamDurumProje, etiket: string, iz = new OkumaIzi
 }
 
 // PSD hedefi: "D10 ≤ 5 / D50 …" etiketli ya da yalnızca üç değer olarak yazılmış metin. Programda hedef serbest metindir
-// ("≤ 5"). Ayrışmazsa null (metin notlara gider).
+// ("≤ 5"). Metnin tamamı ayrışmıyorsa (açıklama, aralık, birden çok üretici) hiçbir değer yazılmaz: null, metin notlara
+// gider (BT-066).
 const PSD_DEGERI = '(?:[≤≥<>~]\\s*)?\\d+(?:[.,]\\d+)?'
-export function psdHedefi(metin: string): { psd: AktarimEtkinMadde['hedefPsd']; tamami: boolean } {
-  const etiketli = (etiket: string) => new RegExp(`${etiket}\\s*[:=]?\\s*(${PSD_DEGERI})`, 'i').exec(metin)?.[1] ?? null
-  const [d10, d50, d90] = [etiketli('D10'), etiketli('D50'), etiketli('D90')]
-  const etiketsiz = metin.replace(/D(10|50|90)/gi, '')
+export function psdHedefi(metin: string): AktarimEtkinMadde['hedefPsd'] {
+  const etiketler = (metin.match(/D(?:10|50|90)(?!\d)/gi) ?? []).map((x) => x.toUpperCase())
+  const etiketsiz = metin.replace(/D(10|50|90)(?!\d)/gi, ' ')
   const degerler = etiketsiz.match(new RegExp(PSD_DEGERI, 'g')) ?? []
-  // Değer, etiket, birim ve ayraç dışında yazı varsa metnin tamamı ayrıca notlara yazılır.
-  const tamami = etiketsiz.replace(new RegExp(PSD_DEGERI, 'g'), '').replace(/[µμu]m|[\s:=,;/|()-]/gi, '') === ''
-  if (d10 !== null || d50 !== null || d90 !== null) return { psd: { d10, d50, d90 }, tamami }
-  if (/D(10|50|90)/i.test(metin) || degerler.length !== 3) return { psd: null, tamami: false }
-  return { psd: { d10: degerler[0]!, d50: degerler[1]!, d90: degerler[2]! }, tamami }
+  // Değer, etiket, birim ve ayraç dışında yazı varsa metin ayrışmamıştır.
+  if (etiketsiz.replace(new RegExp(PSD_DEGERI, 'g'), '').replace(/mikron|[µμu]m|[\s:=,;/|()-]/gi, '') !== '') return null
+  if (etiketler.length === 0) return degerler.length === 3 ? { d10: degerler[0]!, d50: degerler[1]!, d90: degerler[2]! } : null
+  const deger = (etiket: string) => new RegExp(`${etiket}(?!\\d)\\s*[:=]?\\s*(${PSD_DEGERI})`, 'i').exec(metin)?.[1] ?? null
+  // Her etiketin tek değeri olmalı ("D90 10-60" aralıktır, iki D90 iki üreticinindir).
+  if (new Set(etiketler).size !== etiketler.length || degerler.length !== etiketler.length || etiketler.some((e) => deger(e) === null)) return null
+  return { d10: deger('D10'), d50: deger('D50'), d90: deger('D90') }
 }
 
 export function etkinMaddeOku(p: HamDurumProje, iz = new OkumaIzi()): AktarimEtkinMadde {
@@ -45,7 +47,7 @@ export function etkinMaddeOku(p: HamDurumProje, iz = new OkumaIzi()): AktarimEtk
     api: etiketDegeri(p, 'Etken Adı', iz),
     formu: etiketDegeri(p, 'Etken Formu (Tuz / Hidrat / Polimorf)', iz),
     bcs: etiketDegeri(p, 'BCS', iz),
-    hedefPsd: psd === null ? null : psdHedefi(psd).psd
+    hedefPsd: psd === null ? null : psdHedefi(psd)
   }
 }
 
@@ -141,7 +143,7 @@ export function grlsOku(p: HamDurumProje, iz = new OkumaIzi()): AktarimKaynak[] 
 export function durumNotlari(p: HamDurumProje, iz = new OkumaIzi()): AktarimNotu[] {
   return ['PSD Hedefi', 'Etken Sipariş Durumu', 'Patent Bilgileri'].flatMap((baslik) => {
     const metin = etiketDegeri(p, baslik, iz)
-    if (metin === null || (baslik === 'PSD Hedefi' && psdHedefi(metin).tamami)) return []
+    if (metin === null || (baslik === 'PSD Hedefi' && psdHedefi(metin) !== null)) return []
     return [{ baslik, metin, kaynak: p.sayfaAdi }]
   })
 }

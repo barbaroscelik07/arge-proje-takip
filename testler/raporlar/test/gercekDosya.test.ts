@@ -1,12 +1,13 @@
 import type ExcelJS from 'exceljs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { aktarimProjesiKur, okuDurum, okuTimeline, onizlemeHazirla, sktOku, tarihOku, xlsxOku, type AktarimProjesi } from '../../../ortak/raporlar/src/index.js'
+import { aktarimProjesiKur, dozVeForm, okuDurum, okuTimeline, onizlemeHazirla, psdHedefi, sktOku, tarihOku, xlsxOku, type AktarimProjesi } from '../../../ortak/raporlar/src/index.js'
 import { VARSAYILAN_SABLON_V1 } from '../../../ortak/veri/src/index.js'
 import { durumYaz, geciciKlasor, timelineYaz } from './yardimci/uydur.js'
 
 // F3-34 – F3-37: Gerçek dosyalarla denemede (F3-32) görülen düzenler. Dosyalar uydurmadır; yalnızca düzen aynıdır.
 
+// Timeline yazılırken urun ve surec, durum dosyası yazılırken durum verilir.
 type Duzenle = (s: { urun: ExcelJS.Worksheet; surec: ExcelJS.Worksheet; durum: ExcelJS.Worksheet }) => void
 
 async function dosyadan(duzenle: Duzenle, durumVar = false): Promise<AktarimProjesi> {
@@ -68,5 +69,52 @@ describe('F3-34 tarihler', () => {
     expect(['31,02,2026', '12.05.1998', 'Mart 2026'].map(tarihOku)).toEqual([null, null, null])
     expect([new Date(1999, 11, 31), new Date(2000, 0, 1), new Date(NaN)].map(tarihOku)).toEqual([null, '2000-01-01', null])
     expect(['03,2028', '01,03,2028'].map(sktOku)).toEqual(['2028-03', '2028-03'])
+  })
+})
+
+describe('F3-35 PSD hedefi, doz / form, DMF ve CEP', () => {
+  it('PSD hedefi: metnin tamamı ayrışmıyorsa hiçbir değer yazılmaz', () => {
+    const oku = (m: string) => { const p = psdHedefi(m); return p && [p.d10, p.d50, p.d90] }
+    expect(oku('D10 ≤ 5 µm, D50: 20 µm, D90 < 60 µm')).toEqual(['≤ 5', '20', '< 60'])
+    expect(oku('D90: 60 mikron')).toEqual([null, null, '60'])
+    expect(oku('5 / 20 / 60 µm')).toEqual(['5', '20', '60'])
+    for (const m of [
+      'D90 10-60 µm', '20 < D90 < 40 µm', 'Üretici A D90: 5, Üretici B D90: 17,4', 'D90: 5 / D90: 17', '5 D10, 20 D50', 'D90 seçici değil (kaynak s.6, s24-25)', 'D50 en çok 30', '20 / 60', 'D10 D50 D90', 'bakılacak'
+    ]) expect(oku(m), m).toBeNull()
+  })
+
+  it('ayrışmayan PSD metni yalnızca nota gider, ayrışan nota yazılmaz', async () => {
+    const psdHucresi = (metin: string) => dosyadan(({ durum }) => {
+      durum?.eachRow((s) => s.eachCell((h) => { if (h.value === 'PSD Hedefi') durum.getCell(Number(h.row), Number(h.col) + 2).value = metin }))
+    }, true)
+    const a = await psdHucresi('Bir kaynakta D90 10-60 µm (sayfa 25)')
+    expect(a.etkinMadde.hedefPsd).toBeNull()
+    expect(notlar(a)).toContain('PSD Hedefi = Bir kaynakta D90 10-60 µm (sayfa 25)')
+    const b = await psdHucresi('D90 < 60 µm')
+    expect(b.etkinMadde.hedefPsd).toEqual({ d10: null, d50: null, d90: '< 60' })
+    expect(notlar(b).join('\n')).not.toContain('PSD Hedefi')
+  })
+
+  it('doz ve form: birimden sonraki "/" ayraçsa form ayrılır; "mg/ml" birim kalır', () => {
+    for (const [m, doz, form] of [
+      ['180 mg/FİLM TABLET', '180 mg', 'FİLM TABLET'], ['10 mg / tablet', '10 mg', 'tablet'], ['10MG/Kapsül', '10MG', 'Kapsül'], ['0,5 mg/ml çözelti', '0,5 mg/ml', 'çözelti'],
+      ['100 mcg/doz inhalasyon tozu', '100 mcg/doz', 'inhalasyon tozu'], ['10 mg/5 ml şurup', '10 mg/5 ml', 'şurup'], ['5 mg/10 mg film tablet', '5 mg/10 mg', 'film tablet']
+    ]) expect(dozVeForm(m!), m).toEqual({ doz, form })
+  })
+
+  it('DMF ve CEP: "-" bilgi değil; "CEP YOK" ve "CEPSİZ" yok; "CEPLİ" var; Versiyon No\'daki CEP numarası CEP\'tir', async () => {
+    const dene = async (versiyon: string, aciklama: string | null) => {
+      const p = await dosyadan(({ urun }) => { urun.getCell('C25').value = versiyon; urun.getCell('E25').value = aciklama })
+      const { dmf, cep } = p.menseiKartlari[0]!
+      return { dmf: dmf && [dmf.var, dmf.belgeNo], cep: cep && [cep.var, cep.belgeNo], not: notlar(p).filter((n) => /Üretici A · (Versiyon|Durum)/.test(n)) }
+    }
+    expect(await dene('-', 'CEP YOK')).toEqual({ dmf: null, cep: [false, null], not: [] })
+    expect(await dene('U.Y', 'CEPSİZ')).toEqual({ dmf: [false, null], cep: [false, null], not: [] })
+    expect(await dene('DMF-1', 'CEPLİ')).toEqual({ dmf: [true, 'DMF-1'], cep: [true, null], not: [] })
+    expect(await dene('CEP 2024-1', null)).toEqual({ dmf: null, cep: [true, 'CEP 2024-1'], not: [] })
+    expect(await dene('CEP-01', 'CEPLİ')).toEqual({ dmf: null, cep: [true, 'CEP-01'], not: [] })
+    expect(await dene('CEP-01', 'CEP 2024-2 Rev 1')).toEqual({ dmf: null, cep: [true, 'CEP-01'], not: ['DMF · Üretici A · Durum / Açıklama = CEP 2024-2 Rev 1'] })
+    expect(await dene('CEP-01', 'CEP YOK')).toEqual({ dmf: null, cep: [true, 'CEP-01'], not: ['DMF · Üretici A · Durum / Açıklama = CEP YOK'] })
+    expect(await dene('DMF-1', 'CEP YOK, sorulacak')).toEqual({ dmf: [true, 'DMF-1'], cep: [false, null], not: ['DMF · Üretici A · Durum / Açıklama = CEP YOK, sorulacak'] })
   })
 })
