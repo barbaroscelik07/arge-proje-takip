@@ -7,7 +7,7 @@ import { DokumanlarSekmesi } from './DokumanlarSekmesi'
 import { EtkinMaddeSekmesi } from './EtkinMaddeSekmesi'
 import { GecmisSekmesi } from './GecmisSekmesi'
 import { gorevleriSirala, GorevlerSekmesi } from './GorevlerSekmesi'
-import { GosterilecekSatir, gosterilecekYer, yeriOrtala, type GosterilecekYer } from './gosterilecekYer'
+import { AlinmayanGorev, GosterilecekSatir, gosterilecekYer, yeriOrtala, type GosterilecekYer } from './gosterilecekYer'
 import { MilestoneSekmesi } from './MilestoneSekmesi'
 import { durumOku, metin, oncelikOku } from './projelerListesi'
 import { TedarikSekmesi } from './TedarikSekmesi'
@@ -119,6 +119,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
     setGosterilecek(null)
     setSekme(k)
   }
+  const alinmayan = yazilmadi?.hata === 'BITIS_BASLANGICTAN_ONCE' && yazilmadi.islem?.tur === 'gorevAlani' ? yazilmadi.islem : undefined
   const ust = okunan?.ust ?? null
   const baslik = metin(ust?.urunAdi) || ad
   const durum = ust === null ? null : durumOku(ust.durum)
@@ -145,7 +146,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
       {kart !== null && 'hata' in kart && <UyariSeridi tur="uyari">Proje okunamadı.</UyariSeridi>}
       {okunan?.okunamayanVar && <UyariSeridi tur="uyari">Projenin bazı bilgileri okunamadı.</UyariSeridi>}
       {aktariliyor && <UyariSeridi tur="bilgi">Excel'den aktarılıyor…</UyariSeridi>}
-      {yazilmadi && <UyariSeridi tur="uyari">Son değişiklik yazılamadı; değer eski halinde duruyor.</UyariSeridi>}
+      {yazilmadi !== null && alinmayan === undefined && <UyariSeridi tur="uyari">Son değişiklik yazılamadı; değer eski halinde duruyor.</UyariSeridi>}
       {okunan !== null && (
         <>
           <UstBolum ust={okunan.ust} />
@@ -157,7 +158,9 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
               ) : sekme === 'etkin_madde' ? (
                 <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
               ) : sekme === 'gorevler' ? (
-                <GorevlerSekmesi proje={kimlik} veri={okunan.gorevler} dokumanlar={okunan.dokumanlar} degistir={duzenlemeAcik ? degistir : undefined} />
+                <AlinmayanGorev.Provider value={alinmayan}>
+                  <GorevlerSekmesi proje={kimlik} veri={okunan.gorevler} dokumanlar={okunan.dokumanlar} degistir={duzenlemeAcik ? degistir : undefined} />
+                </AlinmayanGorev.Provider>
               ) : sekme === 'milestone' ? (
                 <MilestoneSekmesi veri={okunan.milestone} />
               ) : sekme === 'tedarik' ? (

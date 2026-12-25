@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { etkinMaddeSekmesi, farkliAlanlar, kartIslemiUygula, tedarikSekmesi, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type KartIslemi, type TabloYeri } from '../../../ortak/veri/src/index'
+import { etkinMaddeSekmesi, farkliAlanlar, kartIslemiUygula, siparisBekliyor, tedarikSekmesi, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type KartIslemi, type TabloYeri } from '../../../ortak/veri/src/index'
 
 // F2-37, F2-38: Etkin Madde ve Tedarik sekmelerinin işlemleri ve görünümleri. Veriler uydurmadır.
 type Dosyalar = Record<string, unknown>
@@ -272,5 +272,42 @@ describe('Tedarik sekmesi (F2-38)', () => {
     expect(k.tedarik().satirlar.map((s) => s.kimlik)).toEqual([kopya, 'e0000001'])
     k.yap({ tur: 'satirSil', yer, satir: 'e0000001' })
     expect(k.tedarik().satirlar.map((s) => s.kimlik)).toEqual([kopya])
+  })
+})
+
+describe('Bekleyen sipariş (F3-20b)', () => {
+  // Durum (null: tarihlerden bulunur), sipariş tarihi, geliş tarihi → bekliyor mu?
+  const HALLER = [
+    [null, null, null, true], // Sipariş edilecek
+    [null, '2026-12-01', null, true], // Sipariş edildi
+    [null, '2026-12-01', '2026-12-20', false], // Temin edildi
+    ['Temin edildi', '2026-12-01', null, false],
+    ['İptal', '2026-12-01', null, false],
+    ['Tedarikçide stok yok', '2026-12-01', null, true],
+    ['Tedarikçide stok yok', '2026-12-01', '2026-12-20', false],
+    ['Sipariş edildi', null, '2026-12-20', false]
+  ] as const
+
+  it('Bitti: her hal; Tedarik sekmesi, Etkin Madde kartı ve ortak işlev aynı sayıyı veriyor', () => {
+    const k = kart()
+    const em = k.yap({ tur: 'etkinMaddeEkle', ad: 'Madde A' })
+    const mensei = k.yap({ tur: 'menseiEkle', etkinMadde: em, uretici: { ad: 'Üretici A' }, ulke: null })
+    HALLER.forEach(([durum, siparis, gelis], i) => {
+      for (const [yer, satir, ilk] of [[{ tur: 'tedarik' }, `e000000${i}`, ['malzeme', `Malzeme ${i}`]], [{ tur: 'lot', etkinMadde: em, mensei }, `d000000${i}`, ['lot', `L00${i}`]]] as const) {
+        k.yap({ tur: 'satirEkle', yer, satir, sutun: ilk[0], deger: ilk[1] })
+        for (const [sutun, deger] of [['siparis_tarihi', siparis], ['gelis_tarihi', gelis], ['durum', durum]] as const) if (deger !== null) k.yap({ tur: 'satirDeger', yer, satir, sutun, deger })
+      }
+    })
+    const beklenen = HALLER.map((h) => h[3])
+    const tedarik = k.tedarik()
+    const etkin = k.em()
+    expect(tedarik.satirlar.map(siparisBekliyor)).toEqual(beklenen)
+    expect(etkin.etkinMaddeler[0].menseiler[0].satirlar.map(siparisBekliyor)).toEqual(beklenen)
+    expect([tedarik.ozet.bekleyen, etkin.ozet.bekleyen]).toEqual([3, 3])
+  })
+
+  it('Durumu boş satır beklemiyor (eski ya da bozuk kayıt)', () => {
+    for (const metin of ['', '  ']) expect(siparisBekliyor({ durum: { metin, elle: true }, gelis_tarihi: null })).toBe(false)
+    expect(siparisBekliyor({ durum: undefined as never, gelis_tarihi: null })).toBe(false)
   })
 })

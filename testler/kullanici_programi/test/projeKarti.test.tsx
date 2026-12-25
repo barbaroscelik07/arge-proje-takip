@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArayuzProjeKarti, ArgeKopru, OzetSatiri, ProgramDurumu, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
-import { farkliAlanlar, kartBilgiBolumleri, kartGorunumu, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from '@arge/veri'
+import { farkliAlanlar, kartBilgiBolumleri, kartGorunumu, projeGorevleri, VARSAYILAN_BILGI_BOLUMLERI, VARSAYILAN_SABLON_V1, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi } from '@arge/veri'
 import { bilgiDegistir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
 import { CanliDegerler } from '../../../kullanici_programi/src/main/canliDegerler'
 import type { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
@@ -295,6 +295,39 @@ describe('Bilgiler sekmesi (F2-34)', () => {
     await oku(false, 3)
     await oku(true, 4)
     expect(cakismalar).toHaveBeenCalledTimes(3)
+  })
+
+  it('F3-20c: başlangıçtan önceki bitiş alınmıyor; yazısı alanın altında, üstte ayrıca uyarı yok; geçerli tarihte kalkıyor', async () => {
+    const YAZI = 'Planlanan bitiş, başlangıçtan önce olamaz.'
+    const gorevler = projeGorevleri(VARSAYILAN_SABLON_V1)
+    Object.assign(gorevler.gorevler['1'], { planlanan_baslangic: '2026-10-10', sure: 5 })
+    const k = kartVerisi()
+    projeKarti.mockResolvedValue({ ...k, dosyalar: { ...k.dosyalar, gorevler: { dayanak: 'gorevler_r1_00000000.dat', veri: gorevler } }, ...kartGorunumu({ gorevler }, null, '2026-12-23') } as ProjeKartiVerisi)
+    await kartiAc()
+    const bas = async (oge: HTMLElement): Promise<void> => {
+      fireEvent.click(oge)
+      await bekle()
+    }
+    await bas(screen.getByRole('tab', { name: 'Görevler' }))
+    await bas(within(screen.getAllByRole('region').find((r) => /^1 · /.test(r.getAttribute('aria-label') ?? r.textContent!))!).getAllByRole('button')[0])
+    await bas(screen.getAllByRole('rowheader')[0])
+    const tarihYaz = async (ad: string, deger: string): Promise<void> => {
+      await bas(screen.getByRole('button', { name: new RegExp(`^${ad}`) }))
+      const kutu = screen.getByRole('textbox')
+      fireEvent.change(kutu, { target: { value: deger } })
+      fireEvent.keyDown(kutu, { key: 'Enter' })
+      await bekle()
+    }
+    const alani = (ad: string): string => screen.getByRole('button', { name: new RegExp(`^${ad}`) }).parentElement!.parentElement!.textContent!
+    await tarihYaz('Planlanan bitiş', '09.10.2026')
+    expect(alani('Planlanan bitiş')).toBe(`Planlanan bitiş14.10.2026hesaplandı${YAZI}`)
+    expect(screen.getAllByText(YAZI)).toHaveLength(1)
+    expect(screen.queryByText(/yazılamadı/)).toBeNull()
+    expect(degisiklik).not.toHaveBeenCalled()
+    await tarihYaz('Planlanan bitiş', '20.10.2026')
+    expect(screen.queryByText(YAZI)).toBeNull()
+    expect(screen.getByRole('button', { name: /^Süre/ }).textContent).toBe('11 gün')
+    expect(degisiklik).toHaveBeenCalledTimes(1)
   })
 
   it('Değişiklik alınmazsa uyarı çıkıyor ve eski değer kalıyor; bakımda alanlar salt okunur; ana proje ve açıklama kutuları salt okunur', async () => {

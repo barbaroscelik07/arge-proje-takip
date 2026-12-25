@@ -70,11 +70,20 @@ describe('Görevler sekmesi (F2-39)', () => {
     expect(alan('Planlanan bitiş').querySelector('span')!.style.fontWeight).toBe('600')
     await alanaYaz('Durum', 'Beklemede') // ayrıntıda sarı etiket tarihin üstündedir: kırmızı yalnızca tabloda (G2)
     expect([hucreler(satir(17))[4], alan('Planlanan bitiş')].map((x) => x.querySelector('span')!.style.fontWeight)).toEqual(['600', ''])
+    expect(alan('Süre').textContent).toBe('48 gün')
     await alanaYaz('Gerçekleşen bitiş', '03.12.2026')
-    expect(yazilar(satir(17)).slice(2)).toEqual(['Tamamlandı', '—', '01.12.2026', '03.12.2026', '+2 g'])
+    expect(yazilar(satir(17)).slice(2)).toEqual(['Tamamlandı', '—', '01.12.2026', '03.12.2026', '—']) // başlangıcı girilmedi
     expect(hucreler(satir(17))[4].querySelector('span')!.style.fontWeight).toBe('')
-    await alanaYaz('Gerçekleşen bitiş', '30.11.2026')
-    expect(yazilar(satir(17))[6]).toBe('−1 g')
+  })
+
+  it('Bitti: sapma süre farkı (F3-20d): plan 01.10–31.10, gerçekleşen 03.10–07.11 → "+5 g"; erken biten "−", eşit "0 g"', async () => {
+    goster({ 17: { planlanan_baslangic: '2026-10-01', planlanan_bitis: '2026-10-31', gerceklesen_baslangic: '2026-10-03' } })
+    await ac(GRUP7)
+    await ayrinti(17)
+    for (const [bitis, sapma] of [['07.11.2026', '+5 g'], ['30.10.2026', '−3 g'], ['02.11.2026', '0 g']]) {
+      await alanaYaz('Gerçekleşen bitiş', bitis)
+      expect(yazilar(satir(17))[6]).toBe(sapma)
+    }
   })
 
   it('Bitti: görev adı ayrıntıda değişiyor, numara aynı; ad boş bırakılamıyor', async () => {
@@ -122,6 +131,19 @@ describe('Görevler sekmesi (F2-39)', () => {
     expect(alan('Planlanan başlangıç').textContent).toBe('11.10.2026hesaplandı')
     await alanaYaz('Öncül görev', '')
     expect(alan('Planlanan başlangıç').textContent).toBe('—')
+  })
+
+  it('F3-20c: öncüllü görevde elle yazılan bitişte "hesaplandı" yazmıyor; öncül kaldırılınca bitiş kalıyor', async () => {
+    goster({ 13: { planlanan_baslangic: '2026-10-01', sure: 10 }, 14: { oncul: '13' }, 15: { oncul: '13', sure: 9 } })
+    await ac(GRUP7)
+    for (const no of [14, 15]) {
+      await ayrinti(no)
+      await alanaYaz('Planlanan bitiş', '15.10.2026')
+      expect([alan('Planlanan başlangıç').textContent, alan('Süre').textContent, alan('Planlanan bitiş').textContent]).toEqual(['11.10.2026hesaplandı', '5 gün', '15.10.2026'])
+      await alanaYaz('Öncül görev', '')
+      expect([alan('Planlanan başlangıç').textContent, alan('Planlanan bitiş').textContent]).toEqual(['—', '15.10.2026'])
+    }
+    expect([sonKayit().gorevler['14'].sure ?? null, sonKayit().gorevler['15'].sure]).toEqual([null, 5]) // boş süre kaydedilmez
   })
 
   it('düzenleme kapalıyken (bakım modu) ayrıntı okunuyor, hiçbir şey değiştirilemiyor', async () => {
