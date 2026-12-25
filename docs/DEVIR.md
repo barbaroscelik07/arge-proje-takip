@@ -15,7 +15,16 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #119 (F3-P6, KP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 25.12.2026 07:16). Hatalı adımlar F3-19 ve F3-20: dosyalar okunurken tabloda yapılan değişiklik yeni dosyaların görünmesini engelliyor; önizleme hazırlanırken tablo açık kaldığı için yanıtlar kaydedilmeyebiliyor. F3-20a uygun. Düzeltme DEN-172 ile KP'de; aynı dal ve PR sürer: `adim/f3-19-aktarma-ekranlari`. F4-P2a (RAP), F3-P8c birleşince verilir.
+Sıradaki KP paketi F3-P6a (Basit, Ret 0; F3-20b, F3-20c, F3-20d), DEN-173 ile KP'de. Dal: `adim/f3-20b-ortak-hesap`. F4-P2a (RAP), F3-P8c birleşince verilir.
+
+PR #119 (F3-P6, KP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, c047489; Denetleme, 25.12.2026 07:55). F3-19, F3-20, F3-20a `[x]`. İlk denetimdeki üç bulgu (DEN-172) giderildi.
+
+Devir notu (PR #119; F3-P7, KP):
+- "N projeyi aktar" düğmesi programda kapalıdır; `AktarimEkrani`'na `onAktar` verilince açılır ve okunabilen satırların kimliklerini alır. Onay penceresi hazırdır.
+- Dosyalar, eşleştirme ve cevaplar ana süreçteki `AktarimOturumu`'ndadır. Önizlenen işlem ve proje, kullanıcı satırı değiştirene kadar sabit kalır; yeni yazılan proje satırı "Atla" yapmaz.
+- Aktarım yazılırken kartta "Excel'den aktarılıyor…" çıkar ve kart salt okunurdur (hazır).
+
+Doğrulanmayanlar (PR #119): Windows'un kendi penceresinde sürükleme ve klasör seçme; şirket ağı; gerçek dosyalar; çok sayıda var olan projede önizlemenin hazırlanma süresi.
 
 PR #118 (F3-P4b, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, a7c406e; Denetleme, 25.12.2026 06:37). F3-16e `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-171 ile bildirildi. F3-P6'nın PR'ı artık açılabilir.
 
@@ -124,7 +133,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
 
-- (Denetleme; PR #119, Mimar için) Kullanıcı programı artık `ortak/raporlar` klasörünü kullanıyor, ama `test.yml`'de yalnızca o klasör değişince kullanıcı programının testleri çalışmıyor. Eklenip eklenmeyeceğine Mimar bakar.
+- (Denetleme; PR #119, Mimar için) Kullanıcı programı artık `ortak/raporlar` klasörünü kullanıyor, ama `test.yml`'de yalnızca o klasör değişince kullanıcı programının testleri çalışmıyor. Eklenip eklenmeyeceğine Mimar bakar. DEN-174 ile soruldu.
 
 ## Eklenecek testler
 

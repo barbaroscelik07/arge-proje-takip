@@ -132,12 +132,12 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
   | Aktarım o projeyi yazarken kullanıcı bu bilgisayarda kartını açar | Kart o birkaç saniye salt okunurdur, "Excel'den aktarılıyor…" yazar; yazma bitince açılır |
   | Önizlemeden sonra alan değişmiş (bu ya da başka bilgisayar) | Soru çıkar; iki değer de saklanır |
 
-**Paket F3-P6** · KP · Basit · Ret 1 · Aktarma ekranları: F3-19, F3-20, F3-20a
+**Paket F3-P6** · KP · Basit · Ret 1 · Birleşti (PR #119, 25.12.2026) · Aktarma ekranları: F3-19, F3-20, F3-20a
 
-- [d] **F3-19** · KP · PR #119 · "Excel'den aktar" düğmesi ve Dosyalar ekranı (E1). — *Bitti:* Testte iki kutu, eşleştirme, ad düzeltme ve işlem seçimi çalışıyor.
-- [d] **F3-20** · KP · PR #119 · Önizleme ekranı (E2). — *Bitti:* Testte bu ekranda ağa hiçbir şey yazılmıyor; bakılmamış soru varsa onay çıkıyor.
+- [x] **F3-19** · KP · PR #119 · "Excel'den aktar" düğmesi ve Dosyalar ekranı (E1). — *Bitti:* Testte iki kutu, eşleştirme, ad düzeltme ve işlem seçimi çalışıyor.
+- [x] **F3-20** · KP · PR #119 · Önizleme ekranı (E2). — *Bitti:* Testte bu ekranda ağa hiçbir şey yazılmıyor; bakılmamış soru varsa onay çıkıyor.
 
-- [d] **F3-20a** · KP · PR #119 · Milestone sekmesinin üstünde "Product Management" yerine "Milestone" yazar (Barbaros, 24.12.2026 18:59). Yazı `ortak/arayuz/src/MilestoneSeridi.tsx` dosyasındadır; tek satır olduğu için ayrı Arayüz paketi açılmaz, Kullanıcı programı ajanı bu yazıyı değiştirebilir (Mimar'ın izni). — *Bitti:* Testte hiçbir ekranda "Product Management" yok.
+- [x] **F3-20a** · KP · PR #119 · Milestone sekmesinin üstünde "Product Management" yerine "Milestone" yazar (Barbaros, 24.12.2026 18:59). Yazı `ortak/arayuz/src/MilestoneSeridi.tsx` dosyasındadır; tek satır olduğu için ayrı Arayüz paketi açılmaz, Kullanıcı programı ajanı bu yazıyı değiştirebilir (Mimar'ın izni). — *Bitti:* Testte hiçbir ekranda "Product Management" yok.
 
 
 **Paket F3-P6a** · KP · Basit · Ret 0 · Ortak hesap kuralları: F3-20b, F3-20c, F3-20d (F3-P6'dan sonra)
