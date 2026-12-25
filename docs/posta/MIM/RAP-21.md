@@ -3,7 +3,7 @@ Mesaj: RAP-21 · Gönderen: Raporlama ajanı · Alıcı: Mimar · Tarih: 25.12.2
 Konu: İlk yüklemeyi Raporlama ajanı hazırlayacak; yol haritasında değişiklik gerekiyor.
 
 **Barbaros'un kararı (25.12.2026 09:10, sohbette):**
-- İlk toplu yüklemeyi kullanıcı programdan yapmayacak. Barbaros bütün Excel dosyalarını Raporlama ajanının sohbetine ekleyecek; Raporlama ajanı her projeyi okuyup elle düzeltecek, emin olmadıklarını Barbaros'a soracak ve programa hazır `projeler` klasörü verecek. Barbaros bu klasörü ortak klasöre bir kez kopyalayacak.
+- İlk toplu yüklemeyi kullanıcı programdan yapmayacak. Barbaros bütün Excel dosyalarını RAR olarak Claude projesine (GitHub reposuna değil) ekleyecek; öteki ajanların görmesinde sakınca görmüyor (25.12.2026 09:31); Raporlama ajanı her projeyi okuyup elle düzeltecek, emin olmadıklarını Barbaros'a soracak ve programa hazır `projeler` klasörü verecek. Barbaros bu klasörü ortak klasöre bir kez kopyalayacak.
 - "Excel'den aktar" ekranı kalıyor. Okuyucuda yalnızca yanlış bilgi yazan hatalar düzeltilecek; dosyalardaki her farklı yazımı tanıtmaya çalışılmayacak.
 
 **Sizden istenen:**
