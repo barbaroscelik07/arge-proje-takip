@@ -186,9 +186,9 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 - [~] **F3-24** · KP · PR — · Ekranlar: seçili projeler için "Çöp kutusuna taşı", onay penceresi, "Geri al" ve Ctrl+Z, "Çöp kutusu" filtresi, "Geri yükle", çöpteki projenin salt okunur kartı; listelerden, sayılardan ve aktarımın "Programda var" denetiminden çıkarılması; Geçmiş kaydı. — *Bitti:* Testte toplu aktarılmış projeler tek işlemle çöpe taşınıp geri yükleniyor.
 
-**Paket F3-P9a** · ARY · Basit · Ret 0 · F3-24a (KP-151; paralel yürür. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
+**Paket F3-P9a** · ARY · Basit · Ret 0 · Birleşti (PR #123, 25.12.2026) · F3-24a (KP-151; paralel yürür. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
 
-- [d] **F3-24a** · ARY · PR #123 · Satır menüsüne "Geri yükle" işlemi. — *Bitti:* Bileşen testi var.
+- [x] **F3-24a** · ARY · PR #123 · Satır menüsüne "Geri yükle" işlemi. — *Bitti:* Bileşen testi var.
 
 **F3-P8 · Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı** (BT-035, BT-051). Tasarım: TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı" (aşağıda K). Üç pakettir.
 

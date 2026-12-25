@@ -17,6 +17,12 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 Sıradaki KP paketi F3-P9 (Kritik, Ret 0; F3-23, F3-24), DEN-178 ile KP'de. Dal: `adim/f3-23-cop-kutusu`. F3-33 (RAP), F3-P3d birleşince verilir; F3-P3d'yi birleştiren ajan verir. F4-P2a (RAP), F3-P8c birleşince verilir.
 
+PR #123 (F3-P9a, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 5e3db27; Denetleme, 25.12.2026 10:30). F3-24a `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-180 ile bildirildi.
+
+Devir notu (PR #123; F3-24, KP): Çöpteki projenin "⋯" menüsü `islemler: ['geriYukle']` ile açılır; seçim `onSec` ile bildirilir.
+
+Doğrulanmayanlar (PR #123): Electron penceresinde ve gerçek Windows'ta görünüm; kullanıcı programının testleri bu değişiklikle Actions'ta çalışmadı (F3-P9'un PR'ında çalışacak).
+
 PR #122 (F3-P7, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, d79e4ae; Denetleme, 25.12.2026 09:51). F3-21, F3-22, F3-22a `[x]`.
 
 Devir notu (PR #122; F3-P9, KP; F3-33, RAP):
