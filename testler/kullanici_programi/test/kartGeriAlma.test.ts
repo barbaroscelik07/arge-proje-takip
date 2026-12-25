@@ -159,6 +159,20 @@ describe('proje kartında geri alma (F2-41c; iki bilgisayar)', { timeout: 30_000
     expect(gorev(g2)).toMatchObject({ oncul: g1, planlananBaslangic: hesap })
   })
 
+  it('F3-20c: bağlı plan değişikliği tek geri almayla dönüyor: süre ile bitiş ve kayan ardıl', async () => {
+    const [g1, g2] = A.g.gorevler.gruplar[0].gorevler.map((g) => g.kimlik)
+    const yaz = (gorev: string, alan: 'planlanan_baslangic' | 'planlanan_bitis' | 'sure' | 'oncul', deger: unknown): void => void A.yap({ tur: 'gorevAlani', gorev, alan, deger })
+    yaz(g1, 'planlanan_baslangic', '2026-10-01')
+    yaz(g2, 'sure', 3)
+    yaz(g2, 'planlanan_bitis', '2026-12-31')
+    yaz(g2, 'oncul', g1)
+    const once = veriler(A)
+    yaz(g1, 'planlanan_bitis', '2026-10-10') // g1'in süresi dolar, g2 kayar
+    expect((veriler(A).gorevler as { gorevler: Record<string, unknown> }).gorevler).toMatchObject({ [g1]: { sure: 10, planlanan_bitis: '2026-10-10' }, [g2]: { sure: 3, planlanan_bitis: null } })
+    expect(await A.geriAl()).toMatchObject(alindi)
+    expect(veriler(A)).toEqual(once)
+  })
+
   it('Geri alma yeni bir kayıttır; iki değişiklik de geçmişte durur. Geri almanın kendisi geri alınmaz; işlem kalmayınca bir şey yazılmaz', async () => {
     A.yap(doz('10 mg'))
     await A.bitene()

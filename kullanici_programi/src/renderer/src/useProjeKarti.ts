@@ -6,7 +6,11 @@ export interface AcikKart {
   yenidenOku: () => void
   degistir: (islem: KartIslemi) => Promise<string | undefined> // eklenen bölümün ya da alanın kimliği (F2-35)
   geriAl: () => Promise<Extract<GeriAlmaSonucu, { durum: 'alındı' }> | null> // F2-41c; null: geri alınan işlem yok
-  yazilmadi: boolean // son işlem alınmadı: ekrandaki değer eski halindedir
+  yazilmadi: YazilmayanIslem | null // son işlem alınmadı: ekrandaki değer eski halindedir
+}
+export interface YazilmayanIslem {
+  islem?: KartIslemi // geri almada yok
+  hata?: string // veri katmanının hata kodu; köprü yanıt vermediyse yok
 }
 
 // F2-33: Açık projenin kartı: açılınca, düzenli yenilemede ve özetler değişince (surum) okunur.
@@ -15,7 +19,7 @@ export interface AcikKart {
 export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
   const [kart, setKart] = useState<ArayuzProjeKarti | null>(null)
   const [okuma, setOkuma] = useState(0)
-  const [yazilmadi, setYazilmadi] = useState(false)
+  const [yazilmadi, setYazilmadi] = useState<YazilmayanIslem | null>(null)
   const son = useRef<ArayuzProjeKarti | null>(null)
   const sira = useRef<Promise<unknown>>(Promise.resolve())
   const islemSayisi = useRef(0)
@@ -53,8 +57,8 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
       const bu = sira.current.then(async () => {
         const k = son.current
         if (k === null || 'hata' in k) return undefined
-        const s = await window.arge.bilgiDegistir({ kimlik, dosyalar: k.dosyalar, islem }).catch(() => ({ durum: 'yazılmadı' }) as const)
-        setYazilmadi(s.durum === 'yazılmadı')
+        const s = await window.arge.bilgiDegistir({ kimlik, dosyalar: k.dosyalar, islem }).catch(() => ({ durum: 'yazılmadı', hata: undefined }) as const)
+        setYazilmadi(s.durum === 'yazılmadı' ? { islem, hata: s.hata } : null)
         if (s.durum !== 'alındı') return undefined
         goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: s.ust, ilk: undefined })
         return s.eklenen
@@ -70,7 +74,7 @@ export function useProjeKarti(kimlik: string, surum: unknown): AcikKart {
       const k = son.current
       if (k === null || 'hata' in k) return null
       const s = await window.arge.kartiGeriAl({ kimlik, dosyalar: k.dosyalar }).catch(() => ({ durum: 'yazılmadı' }) as const)
-      setYazilmadi(s.durum === 'yazılmadı')
+      setYazilmadi(s.durum === 'yazılmadı' ? {} : null)
       if (s.durum !== 'alındı') return null
       goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: s.ust, ilk: undefined })
       return s

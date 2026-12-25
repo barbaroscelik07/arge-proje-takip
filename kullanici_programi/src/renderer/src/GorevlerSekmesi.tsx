@@ -6,6 +6,7 @@ import {
   DokumanAdi,
   EkleDugmesi,
   GIRIS_STILI,
+  GirisHatasi,
   GorevDurumuEtiketi,
   GorevGrubu,
   ListeGirisi,
@@ -26,7 +27,7 @@ import type { KartDokumani, KartGorevi, KartGorunumu } from '../../kopru'
 import { ETIKET_STILI } from './AdPenceresi'
 import { DokumanEklePenceresi } from './DokumanEklePenceresi'
 import { useDokumanAc } from './dokumanIslemleri'
-import { GosterilecekSatir } from './gosterilecekYer'
+import { AlinmayanGorev, GosterilecekSatir } from './gosterilecekYer'
 import type { KartIslemiYap } from './KartTablosu'
 
 // F2-39: Görevler sekmesi (A4): görev grupları; göreve tıklayınca ayrıntısı açılır. Hesaplanan tarihler, sapma ve sayılar
@@ -106,6 +107,14 @@ function GorevAyrintisi({ g, listeler, yap }: { g: KartGorevi; listeler: Listele
     )
   const onculler = new Map(listeler.gorevler.filter((x) => !g.onculOlamaz.includes(x.kimlik)).map((x) => [gorevYazisi(x), x.kimlik]))
   const oncul = listeler.gorevler.find((x) => x.kimlik === g.oncul)
+  // F3-20c: Alınmayan tarihin yazısı, değiştirilen alanın altındadır; değer eski halinde durur.
+  const alinmayan = useContext(AlinmayanGorev)
+  const tarihAlani = (alan: 'planlanan_baslangic' | 'planlanan_bitis', icerik: JSX.Element): JSX.Element => (
+    <div>
+      {icerik}
+      <GirisHatasi metin={alinmayan?.gorev === g.kimlik && alinmayan.alan === alan ? 'Planlanan bitiş, başlangıçtan önce olamaz.' : null} />
+    </div>
+  )
   const [onculDegis, durumDegis] = [degis('oncul'), degis('durum')]
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '14px 24px' }}>
@@ -113,9 +122,9 @@ function GorevAyrintisi({ g, listeler, yap }: { g: KartGorevi; listeler: Listele
       <Alan ad="Durum" tur="liste" deger={g.durum} secenekler={listeler.durumlar} gosterim={<GorevDurumuEtiketi alcak durum={g.durum} />} onDegis={durumDegis && ((d) => void (d !== '' && durumDegis(d)))} />
       <Alan ad="Sorumlu" tur="liste" serbest deger={g.sorumlu ?? ''} secenekler={listeler.kisiler} onDegis={degis('sorumlu')} />
       <Alan ad="Öncül görev" tur="liste" deger={oncul ? gorevYazisi(oncul) : ''} secenekler={[...onculler.keys()]} onDegis={onculDegis && ((d) => onculDegis(onculler.get(d) ?? null))} />
-      <Alan ad="Planlanan başlangıç" tur="tarih" deger={g.planlananBaslangic.tarih} gosterim={tarih(g.planlananBaslangic)} onDegis={degis('planlanan_baslangic')} />
+      {tarihAlani('planlanan_baslangic', <Alan ad="Planlanan başlangıç" tur="tarih" deger={g.planlananBaslangic.tarih} gosterim={tarih(g.planlananBaslangic)} onDegis={degis('planlanan_baslangic')} />)}
       <Alan ad="Süre" tur="sayi" deger={g.sure} gosterim={g.sure === null ? undefined : `${g.sure} gün`} onDegis={degis('sure')} />
-      <Alan ad="Planlanan bitiş" tur="tarih" deger={g.planlananBitis.tarih} gosterim={tarih(g.planlananBitis, g.gecikmeli && g.durum !== 'Beklemede')} onDegis={degis('planlanan_bitis')} />
+      {tarihAlani('planlanan_bitis', <Alan ad="Planlanan bitiş" tur="tarih" deger={g.planlananBitis.tarih} gosterim={tarih(g.planlananBitis, g.gecikmeli && g.durum !== 'Beklemede')} onDegis={degis('planlanan_bitis')} />)}
       <Alan ad="Gerçekleşen başlangıç" tur="tarih" deger={g.gerceklesenBaslangic} onDegis={degis('gerceklesen_baslangic')} />
       <Alan ad="Gerçekleşen bitiş" tur="tarih" deger={g.gerceklesenBitis} onDegis={degis('gerceklesen_bitis')} />
       <div style={{ gridColumn: '1 / -1' }}>

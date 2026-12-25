@@ -14,6 +14,10 @@ export interface GosterilecekYer {
 // Tablolara giden satır; verilmezse gösterilecek satır yoktur.
 export const GosterilecekSatir = createContext<string | undefined>(undefined)
 
+// F3-20c: Bitişi başlangıçtan önceye düşürdüğü için alınmayan son görev değişikliği; yazısı alanın altında gösterilir.
+export type AlinmayanGorevAlani = Pick<Extract<KartIslemi, { tur: 'gorevAlani' }>, 'gorev' | 'alan'>
+export const AlinmayanGorev = createContext<AlinmayanGorevAlani | undefined>(undefined)
+
 // Ekranda aranacak öğenin işareti: <div {...{ [YER_OZELLIGI]: kimlik }}>
 export const YER_OZELLIGI = 'data-yer'
 export const alanYeri = (bolum: string, alan: string): string => `${bolum}/${alan}`
