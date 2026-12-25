@@ -1,11 +1,11 @@
 import type ExcelJS from 'exceljs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { aktarimProjesiKur, bosAktarimProjesi, dozVeForm, kopyalariBirlestir, lotlariBirlestir, okuDurum, okuTimeline, onizlemeHazirla, psdHedefi, sktOku, sktOnerisi, tarihOku, xlsxOku, type AktarimLot, type AktarimMenseiKarti, type AktarimProjesi } from '../../../ortak/raporlar/src/index.js'
+import { aktarimProjesiKur, bosAktarimProjesi, dozVeForm, gelisOku, kopyalariBirlestir, lotlariBirlestir, okuDurum, okuTimeline, onizlemeHazirla, psdHedefi, sktOku, sktOnerisi, tarihOku, xlsxOku, type AktarimLot, type AktarimMenseiKarti, type AktarimProjesi } from '../../../ortak/raporlar/src/index.js'
 import { VARSAYILAN_SABLON_V1 } from '../../../ortak/veri/src/index.js'
 import { durumYaz, geciciKlasor, timelineYaz } from './yardimci/uydur.js'
 
-// F3-34 – F3-37: Gerçek dosyalarla denemede (F3-32) görülen düzenler. Dosyalar uydurmadır; yalnızca düzen aynıdır.
+// F3-34 – F3-39a: Gerçek dosyalarla denemede (F3-32) görülen düzenler. Dosyalar uydurmadır; yalnızca düzen aynıdır.
 
 // Timeline yazılırken urun ve surec, durum dosyası yazılırken durum verilir.
 type Duzenle = (s: { urun: ExcelJS.Worksheet; surec: ExcelJS.Worksheet; durum: ExcelJS.Worksheet }) => void
@@ -52,7 +52,7 @@ describe('F3-34 tarihler', () => {
     expect(notlar(p).join('\n')).not.toMatch(/190\d/)
   })
 
-  it('virgüllü tarih ve biçimsiz gün sayısı okunur; okunamayan değer nota gider', async () => {
+  it('virgüllü tarih ve biçimsiz gün sayısı okunur; okunamayan değer kaybolmaz', async () => {
     const p = await dosyadan(({ urun }) => {
       urun.getCell('D25').value = '26,06,2026'
       Object.assign(urun.getCell('D26'), { value: 46083, numFmt: 'General' })
@@ -60,7 +60,7 @@ describe('F3-34 tarihler', () => {
     })
     expect(p.menseiKartlari.slice(0, 2).map((k) => k.gelisTarihi)).toEqual(['2026-06-26', '2026-03-02'])
     expect(p.referansUrunler[0]!.gelisTarihi).toBeNull()
-    expect(notlar(p)).toContain('REFERANS ÜRÜN BİLGİLERİ · Geliş Tarihi = Referans Ürün A: yolda')
+    expect(p.referansUrunler[0]!.aciklama).toMatch(/yolda$/) // BT-070: geliş hücresindeki yazı siparişin açıklamasındadır
   })
 
   it('tek hücre: ayraçlar, sınırlar ve olmayan tarih', () => {
@@ -126,13 +126,13 @@ describe('F3-35 PSD hedefi, doz / form, DMF ve CEP', () => {
   })
 })
 
-describe('F3-36 genel notlar, ara başlıklar ve lot satırları', () => {
-  // İkinci malzeme listesinin altına satır ekler: A ad, B miktar, C sipariş, D geliş, E açıklama …
-  const listeyeEkle = (urun: ExcelJS.Worksheet, satirlar: Array<Array<string | Date | null>>) => {
-    const ilk = urun.rowCount + 1
-    satirlar.forEach((s, i) => s.forEach((v, c) => { if (v !== null) urun.getCell(ilk + i, c + 1).value = v }))
-  }
+// İkinci malzeme listesinin altına satır ekler: A ad, B miktar, C sipariş, D geliş, E açıklama …
+const listeyeEkle = (urun: ExcelJS.Worksheet, satirlar: Array<Array<string | Date | null>>) => {
+  const ilk = urun.rowCount + 1
+  satirlar.forEach((s, i) => s.forEach((v, c) => { if (v !== null) urun.getCell(ilk + i, c + 1).value = v }))
+}
 
+describe('F3-36 genel notlar, ara başlıklar ve lot satırları', () => {
   it('"GENEL NOTLAR / AÇIKLAMALAR" ve altındaki satırlar nota gider, sipariş olmaz', async () => {
     const once = (await dosyadan(() => {})).siparisler
     const p = await dosyadan(({ urun }) => listeyeEkle(urun, [['GENEL NOTLAR / AÇIKLAMALAR'], ['Uydurma genel not.'], ['BÜYÜK HARFLİ UYDURMA NOT'], ['Son not', null, null, null, 'yanındaki']]))
@@ -323,5 +323,79 @@ describe('F3-37 elle "U.Y." yazılmış görevler', () => {
     const secenek = kod.secenekler.find((x) => x.ad.includes('Uygulanamaz'))!.kimlik
     const g = onizlemeHazirla(p, { [kod.kod]: { secenek } }, mevcut).proje.gorevler.find((x) => x.no === 8)!
     expect([g.durum, g.gerceklesenBitis]).toEqual(['Uygulanamaz', '2026-03-05'])
+  })
+})
+
+describe('F3-39 "-", "U.Y." ve şablon yazısı bilgi değildir', () => {
+  it('alana, siparişe, soruya ve nota yazılmaz', async () => {
+    const temiz = await dosyadan(() => {})
+    const p = await dosyadan(({ urun, surec }) => {
+      listeyeEkle(urun, [['U.Y.', 'U.Y.', 'U.Y.', 'U.Y.'], ['-', '-', '-', '-'], ['Uydurma kolon', 'u.y', '-', '05.03.2026', 'U.Y.']])
+      urun.eachRow((s) => { if (['Proje Kodu', 'Proje Başlangıç Tarihi'].includes(String(s.getCell(1).value))) s.getCell(2).value = s.getCell(1).value === 'Proje Kodu' ? 'U.Y.' : '-' })
+      surec.getCell('E2').value = '-'; surec.getCell('C5').value = '-'; surec.getCell('K6').value = '-'; surec.getCell('J6').value = '-'
+    })
+    expect([p.genel.projeKodu, p.genel.baslangicTarihi, p.genel.hedefBitisTarihi, p.gorevler[0]!.sorumlular]).toEqual([null, null, null, []])
+    const yeni = p.siparisler.filter((s) => !temiz.siparisler.some((t) => t.ad === s.ad))
+    expect(yeni.map((s) => [s.ad, s.miktar, s.siparisTarihi, s.gelisTarihi, s.aciklama])).toEqual([['Uydurma kolon', null, null, '2026-03-05', null]])
+    expect(p.notlar.filter((n) => /(^|: )(-|u\.?y\.?)$/i.test(n.metin))).toEqual([])
+    expect(p.sorular.map((s) => s.kod)).toEqual(temiz.sorular.map((s) => s.kod))
+  })
+
+  it('29 ve 30 numaralı görevlerdeki şablon yazısı açıklama olmaz; yanına yazılan bilgi kalır', async () => {
+    const p = await dosyadan(({ surec }) => {
+      surec.getCell('M33').value = 'Önerilen ek adım - isteğe bağlı, silebilirsiniz'; surec.getCell('M34').value = 'Önerilen ek adım - isteğe bağlı'
+      surec.getCell('M32').value = 'Önerilen ek adım - isteğe bağlı; uydurma bilgi'
+    })
+    expect([28, 29, 30].map((no) => p.gorevler.find((g) => g.no === no)!.aciklama)).toEqual(['Önerilen ek adım - isteğe bağlı; uydurma bilgi', null, null])
+    expect(notlar(p).join('\n')).not.toContain('Önerilen ek adım')
+  })
+})
+
+describe('F3-39a geliş tarihi hücresindeki yazılar ve parantezli ara başlık', () => {
+  it('gelisOku: "+" ve "GELDİ" gelmiştir; tarihin yanındaki yazı ayrılır; başka yazı yorumlanmaz', () => {
+    for (const [v, tarih, geldi, yazi] of [
+      ['+', null, true, null], ['GELDİ', null, true, null], [' Geldi ', null, true, null], ['05.03.2026', '2026-03-05', true, null],
+      ['05.03.2026 (2606 - 2607)', '2026-03-05', true, '(2606 - 2607)'], ['05.03.2026 depoda', '2026-03-05', true, 'depoda'], ["'05.03.2026", '2026-03-05', true, null], ['(05.03.2026)', '2026-03-05', true, null],
+      ['Geldi, eksik', null, false, 'Geldi, eksik'], ['mart ayında', null, false, 'mart ayında'], ['31.02.2026 (1)', null, false, '31.02.2026 (1)'], ['05.03.2026 / 07.03.2026', null, false, '05.03.2026 / 07.03.2026']
+    ] as const) expect(gelisOku(v), v).toEqual({ tarih, geldi, yazi })
+    for (const v of [null, '-', 'U.Y.', '']) expect(gelisOku(v)).toBeNull()
+  })
+
+  it('siparişin durumu ve açıklaması; hücre nota gitmez', async () => {
+    const p = await dosyadan(({ urun }) => listeyeEkle(urun, [
+      ['Numune'], ['Uydurma 1', null, '01.02.2026', '+'], ['Uydurma 2', null, null, 'GELDİ', 'Kendi açıklaması'], ['Uydurma 3', null, '01.02.2026', '05.03.2026 (12)', 'Kendi açıklaması'],
+      ['Uydurma 4', null, '01.02.2026', 'mart ayında'], ['Uydurma 5', null, null, 'mart ayında'], ['Miktar Tayini (ÜRETİCİ X)'], ['Uydurma 6', null, '01.02.2026']
+    ]))
+    expect(p.siparisler.filter((s) => s.ad.startsWith('Uydurma ') && /\d$/.test(s.ad)).map((s) => [s.ad, s.gelisTarihi, s.durum, s.aciklama])).toEqual([
+      ['Uydurma 1', null, 'Temin edildi', 'Numune'], ['Uydurma 2', null, 'Temin edildi', 'Kendi açıklaması · Numune'], ['Uydurma 3', '2026-03-05', 'Temin edildi', 'Kendi açıklaması · (12) · Numune'],
+      ['Uydurma 4', null, 'Sipariş edildi', 'mart ayında · Numune'], ['Uydurma 5', null, null, 'mart ayında · Numune'], ['Uydurma 6', null, 'Sipariş edildi', 'Miktar Tayini (ÜRETİCİ X)']
+    ])
+    expect(p.siparisler.some((s) => s.ad.startsWith('Miktar Tayini'))).toBe(false)
+    expect(notlar(p).filter((n) => /Uydurma \d/.test(n))).toEqual([])
+    expect(JSON.stringify(p)).not.toContain('gelisYazisi')
+  })
+
+  it('referans ürünün geliş hücresi de aynı okunur', async () => {
+    const urunler = async (v: string) => (await dosyadan(({ urun }) => urun.eachRow((s, r) => {
+      if (s.getCell(1).value === 'Referans Ürün Adı') s.eachCell((h, c) => { if (h.value === 'Geliş Tarihi') urun.getCell(r + 1, c).value = v })
+    }))).referansUrunler[0]!
+    const arti = await urunler('+'), yazili = await urunler('05.03.2026 (12)')
+    expect([arti.gelisTarihi, arti.durum]).toEqual([null, 'Temin edildi'])
+    expect([yazili.gelisTarihi, yazili.durum]).toEqual(['2026-03-05', 'Temin edildi'])
+    expect(yazili.aciklama).toMatch(/\(12\)$/)
+  })
+
+  it('var olan projeye eklemede gelmemiş görünen siparişin durumu yenilenir; elle yazılmış başka durum değişmez', async () => {
+    const satir = (gelis: string | null) => dosyadan(({ urun }) => listeyeEkle(urun, [['Uydurma 1', null, '01.02.2026', gelis]]))
+    const [once, sonra] = [await satir(null), await satir('+')]
+    const ekle = (durum?: string) => {
+      const mevcut = structuredClone(onizlemeHazirla(once).proje)
+      for (const l of [mevcut.siparisler, mevcut.referansUrunler, mevcut.gorevler, mevcut.menseiKartlari]) l.forEach((x, i) => Object.assign(x, { kimlik: `k${i}` }))
+      const s = mevcut.siparisler.find((x) => x.ad === 'Uydurma 1')!
+      if (durum) s.durum = durum as never
+      return onizlemeHazirla(sonra, {}, mevcut).proje.siparisler.filter((x) => x.ad === 'Uydurma 1').map((x) => [x.gelisTarihi, x.durum])
+    }
+    expect(ekle()).toEqual([[null, 'Temin edildi']])
+    expect(ekle('İptal edildi')).toEqual([[null, 'İptal edildi']])
   })
 })
