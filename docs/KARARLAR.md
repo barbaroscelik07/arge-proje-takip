@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 25.12.2026 10:25 (Barbaros)
+
+- Doküman menüsüne "Klasörü aç" eklenmez (MIM-121, 3. soru).
+
 ## 25.12.2026 10:20 (Baş tasarımcı, MIM-121)
 
 - Excel'de Geliş tarihi "+" ya da "GELDİ" olan malzeme Temin edildi sayılır, geliş tarihi boş kalır (RAP-25).
