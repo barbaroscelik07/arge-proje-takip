@@ -163,10 +163,10 @@ Kural: TASARIM.md "Excel alanlarının yeri" ve sonundaki 25.12.2026 eki. Her ad
 
 **Paket F3-P7** · KP · Kritik · Ret 0 · Aktarım: F3-21, F3-22, F3-22a
 
-- [~] **F3-21** · KP · PR — · Aktarım ekranı: projeler sırayla yazılır, "Durdur" ve "Yeniden dene" (E3). Aktarım sürerken program kapatılırsa yazılmakta olan proje biter, kalanlar aktarılmaz. — *Bitti:* Testte bir projedeki hata ötekileri durdurmuyor; yeniden denemede çift proje oluşmuyor.
-- [~] **F3-22** · KP · PR — · Baştan sona test (DENETIM.md I5): boş ortak klasörde, yavaş ağ taklidiyle, uydurma dosyalarla tek, çift ve toplu aktarım. — *Bitti:* Aktarılan projeler kapatıp açınca eksiksiz.
+- [d] **F3-21** · KP · PR #122 · Aktarım ekranı: projeler sırayla yazılır, "Durdur" ve "Yeniden dene" (E3). Aktarım sürerken program kapatılırsa yazılmakta olan proje biter, kalanlar aktarılmaz. — *Bitti:* Testte bir projedeki hata ötekileri durdurmuyor; yeniden denemede çift proje oluşmuyor.
+- [d] **F3-22** · KP · PR #122 · Baştan sona test (DENETIM.md I5): boş ortak klasörde, yavaş ağ taklidiyle, uydurma dosyalarla tek, çift ve toplu aktarım. — *Bitti:* Aktarılan projeler kapatıp açınca eksiksiz.
 
-- [~] **F3-22a** · KP · PR — · `test.yml`: `ortak/raporlar` değişince kullanıcı programının testleri de çalışır (DEN-174). — *Bitti:* PR'da iki iş de görünüyor.
+- [d] **F3-22a** · KP · PR #122 · `test.yml`: `ortak/raporlar` değişince kullanıcı programının testleri de çalışır (DEN-174). — *Bitti:* PR'da iki iş de görünüyor.
 
 **Paket F3-P9** · KP · Kritik · Ret 0 · Projeyi çöp kutusuna taşıma: F3-23, F3-24 (Barbaros onayladı, 24.12.2026 15:59; şirkette toplu aktarım denenmeden önce tamamlanır)
 
