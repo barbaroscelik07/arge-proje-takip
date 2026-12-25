@@ -25,6 +25,8 @@ import {
   kayitYazVeyaBeklet,
   milestoneTanimKaydiniOku,
   ozetiGuncelle,
+  COP_BOLUMU,
+  copDurumu,
   PROJE_BOLUMLERI,
   projeNumarasi,
   projeOzetiUreticisi,
@@ -56,9 +58,10 @@ import { taniIle } from './taniKaydi'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 import { AktarimIsi } from './aktarimIsi'
 import type { AktarimOturumu } from './aktarimOturumu'
+import { copKutusuIsleyici } from './copKutusu'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
-import { hicbiriYazilmadi, KOPRU_KANALLARI, type AktarimCevabi, type AktarimDegisikligi, type AktarimDurumu, type AktarimKutusu, type AktarimOnizlemeSonucu, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type DokumanAcSonucu, type DokumanDosyasi, type DokumanHazirlamaIstegi, type DokumanHazirlamaSonucu, type GeriAlmaSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
+import { hicbiriYazilmadi, KOPRU_KANALLARI, type AktarimCevabi, type AktarimDegisikligi, type AktarimDurumu, type AktarimKutusu, type AktarimOnizlemeSonucu, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type CopIstegi, type CopSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type DokumanAcSonucu, type DokumanDosyasi, type DokumanHazirlamaIstegi, type DokumanHazirlamaSonucu, type GeriAlmaSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
 
 // F2-21: Köprünün ana süreçteki karşılıkları. Veri katmanının okuma, kayıt, yeni proje ve özet işlevleri burada, ana
 // süreçte çalışır; arayüz yalnızca sonuçları alır. Arayüzden gelen proje kimliği ve bölüm adı denetlenir (yol
@@ -112,7 +115,7 @@ const projeKimligiGecerli = (kimlik: unknown): kimlik is string => typeof kimlik
 
 function arayuzBolumu(s: BolumOkumaSonucu): ArayuzBolumu {
   return {
-    esas: s.esas === null ? null : { ad: s.esas.ad, veri: s.esas.kayit.veri },
+    esas: s.esas === null ? null : { ad: s.esas.ad, veri: s.bolum === COP_BOLUMU ? { cop: copDurumu(s) } : s.esas.kayit.veri }, // F3-23: çöp bilgisi sorusuz birleşir
     cakismaVar: cakismalariBul(s).dalUclari.length > 0,
     bozukDosyaVar: s.bozukDosyaVar,
     sema: bolumSemasi(s)
@@ -437,7 +440,7 @@ export const saklandi = (s: KaydetSonucu): s is Extract<KaydetSonucu, { ad: stri
 // İsteğin denetimi (yol oluşturulmadan önce).
 export function istekHatasi(istek: KaydetIstegi): string | null {
   if (!projeKimligiGecerli(istek?.kimlik)) return 'GECERSIZ_PROJE'
-  if (!(PROJE_BOLUMLERI as readonly string[]).includes(istek.bolum)) return 'GECERSIZ_BOLUM'
+  if (istek.bolum !== COP_BOLUMU && !(PROJE_BOLUMLERI as readonly string[]).includes(istek.bolum)) return 'GECERSIZ_BOLUM'
   return null
 }
 
@@ -653,6 +656,7 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
   } else if (oncekiVar && onceki !== null) {
     veri = ustuneBirlestir(taban, onceki.veri, istek.veri)
   }
+  const ilkCop = onceki === null && istek.bolum === COP_BOLUMU // F3-23: ilk taşıma bölümün ilk kaydıdır, geçmişe yazılır
   const kayit: Kayit = {
     sema: VERI_SEMA_SURUMU,
     bolum: istek.bolum,
@@ -660,10 +664,10 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
     dayanak: dayanak === null ? [] : [dayanak],
     tarih: istek.tarih ?? (o.simdi?.() ?? new Date()).toISOString(),
     veri,
-    degisenAlanlar: onceki === null ? [] : farkliAlanlar(onceki.veri, veri)
+    degisenAlanlar: onceki === null && !ilkCop ? [] : farkliAlanlar(onceki?.veri ?? {}, veri)
   }
   const ad = kayitAdiUret(kayit.bolum, kayit.n)
-  const girisler = onceki === null ? [] : gecmisGirisleriUret(ad, kayit, onceki.veri, [], { bagli: istek.bagli })
+  const girisler = onceki === null && !ilkCop ? [] : gecmisGirisleriUret(ad, kayit, onceki?.veri ?? {}, [], { bagli: istek.bagli })
   return merkeziYaz(
     o,
     { kimlik: istek.kimlik, ad, kayit, girisler, yerelKopyaya: kayit.dayanak.every((x) => s?.kayitlar.has(x) === true), bizim: true },
@@ -775,6 +779,7 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     dokumanDurumlari: (kimlik: string, d: (DokumanDosyasi & { kimlik: string })[]) => dokumanDurumlari(o, kimlik, d),
     filtreSecenekleri: () => filtreSecenekleri(o),
     hucreleriDegistir: hucreDuzenleyici(o, oto), // F2-29
+    copKutusu: copKutusuIsleyici(o, oto), // F3-23
     degisiklik: async (istek: DegisiklikIstegi): Promise<DegisiklikSonucu> => oto.degisiklik(istek), // F2-24
     cakismalar: (kimlik: string): Promise<CakismaSorusu[]> => cakismalariGetir(o, kimlik), // F2-25
     cakismaYanitla: (yanit: CakismaYaniti): Promise<CakismaYanitSonucu> =>
@@ -835,6 +840,7 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     dokumanAc: async (): Promise<DokumanAcSonucu> => ({ durum: 'ağ yok' }),
     filtreSecenekleri: async () => varsayilanFiltreSecenekleri(),
     hucreleriDegistir: async (istek: HucreIstegi): Promise<HucreSonucu> => hicbiriYazilmadi(istek.hucreler, 'BAGLANTI_YOK'),
+    copKutusu: async (istek: CopIstegi): Promise<CopSonucu> => ({ yapilan: [], yazilmayan: istek.kimlikler.map((kimlik) => ({ kimlik, hata: 'BAGLANTI_YOK' })) }),
     degisiklik: async (): Promise<DegisiklikSonucu> => hata,
     cakismalar: async (): Promise<CakismaSorusu[]> => [],
     cakismaYanitla: async (): Promise<CakismaYanitSonucu> => hata,

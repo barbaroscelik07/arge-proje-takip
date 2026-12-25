@@ -1,4 +1,5 @@
 import { bilgiAlaniDegeri } from './bilgiBolumleri'
+import { COP_BOLUMU, copDurumu, copTarihi } from './copKutusu'
 import { projeIlerlemesi } from './ilerleme'
 import { milestoneHesabi } from './milestoneHesabi'
 import type { MilestoneTanimi, MilestoneTanimKaydi } from './milestoneTanimi'
@@ -33,6 +34,7 @@ export interface ProjeOzeti {
   analitik_sorumlusu: unknown
   analist: unknown
   hedef_bitis_tarihi: unknown
+  copte: string | null // F3-23: çöp kutusundaysa taşındığı zaman (ISO 8601)
 }
 
 // Etkin Madde sekmesindeki API adları, sekmedeki sırayla (boş ad atlanır).
@@ -44,12 +46,14 @@ export function etkinMaddeAdlari(veri: unknown): string[] {
 }
 
 export function projeOzetiIcerigi(proje: ProjeOkumaSonucu, milestone: MilestoneTanimi | null): ProjeOzeti {
-  return ozetAlanlari(Object.fromEntries([...proje.bolumler].map(([bolum, b]) => [bolum, b.esas?.kayit.veri])), milestone)
+  const veriler = Object.fromEntries([...proje.bolumler].map(([bolum, b]) => [bolum, b.esas?.kayit.veri]))
+  return ozetAlanlari({ ...veriler, [COP_BOLUMU]: { cop: copDurumu(proje.bolumler.get(COP_BOLUMU)) } }, milestone)
 }
 
 // F2-61: Bölümün verisinde değişen yolun (farkliAlanlar) etkilediği özet alanları.
 export function etkilenenOzetAlanlari(bolum: string, yol: string): (keyof ProjeOzeti)[] {
   if (bolum === 'etkin_madde') return ['etkin_maddeler']
+  if (bolum === COP_BOLUMU) return ['copte']
   if (bolum === 'gorevler') return ['genel_ilerleme', 'pm_ilerlemesi']
   const alan = bolum === 'genel' ? /^bilgiBolumleri\.(?:genel|sorumlular)\.alanlar\.(\w+)\.deger$/.exec(yol)?.[1] : undefined
   return alan !== undefined && Object.hasOwn(BOS_OZET, alan) ? [alan as keyof ProjeOzeti] : []
@@ -74,7 +78,8 @@ export function ozetAlanlari(veriler: Record<string, unknown>, milestone: Milest
     formulasyon_sorumlusu: bilgiAlaniDegeri(genel, 'sorumlular', 'formulasyon_sorumlusu'),
     analitik_sorumlusu: bilgiAlaniDegeri(genel, 'sorumlular', 'analitik_sorumlusu'),
     analist: bilgiAlaniDegeri(genel, 'sorumlular', 'analist'),
-    hedef_bitis_tarihi: bilgiAlaniDegeri(genel, 'genel', 'hedef_bitis_tarihi')
+    hedef_bitis_tarihi: bilgiAlaniDegeri(genel, 'genel', 'hedef_bitis_tarihi'),
+    copte: copTarihi(veriler[COP_BOLUMU])
   }
 }
 

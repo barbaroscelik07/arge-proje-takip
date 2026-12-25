@@ -89,7 +89,8 @@ describe('özetin içeriği (F2-20)', () => {
       formulasyon_sorumlusu: 'Şahin Çınarlı',
       analitik_sorumlusu: 'İnci Örnek',
       analist: 'Örnek Analist',
-      hedef_bitis_tarihi: '2027-03-15'
+      hedef_bitis_tarihi: '2027-03-15',
+      copte: null
     })
     expect(ozet.genel_ilerleme).toEqual({ tamamlanan: 8, uygulanabilir: 30, yuzde: 27 })
     expect(ozet.pm_ilerlemesi).toEqual({ tamamlanan: 7, uygulanabilir: 16, yuzde: 44 })
@@ -113,7 +114,8 @@ describe('özetin içeriği (F2-20)', () => {
       formulasyon_sorumlusu: null,
       analitik_sorumlusu: null,
       analist: null,
-      hedef_bitis_tarihi: null
+      hedef_bitis_tarihi: null,
+      copte: null
     })
   })
 

@@ -36,8 +36,8 @@ import { projeNumarasi } from './projeNumarasi'
 // sürümü (VERI_SEMA_SURUMU) bundan etkilenmez: özet proje verisinden üretildiği için dönüşüm gerekmez, eski şemalı özet
 // yeniden üretilir (KARARLAR.md 21.12.2026 10:05).
 // 1: F2-20. 2: etkin madde adları, Analist ve Proje türü eklendi (F2-20a). 3: Milestone tanımı
-// kaydının adı (F2-16f).
-export const OZET_SEMA_SURUMU = 3
+// kaydının adı (F2-16f). 4: çöp kutusu bilgisi (F3-23).
+export const OZET_SEMA_SURUMU = 4
 
 // milestone: üreticinin kullandığı Milestone tanımı kaydının adı; tanım okunamadıysa null. Verilmezse özet tanıma dayanmaz.
 export type OzetUretici = ((proje: ProjeOkumaSonucu) => unknown) & { milestone?: string | null }
