@@ -127,7 +127,8 @@ describe('Projeler ekranı (F2-26)', () => {
     expect(within(screen.getByRole('navigation')).getAllByRole('button').map((d) => d.textContent)).toEqual(['Projeler'])
     expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş'])
     expect(screen.queryByRole('tab')).toBeNull()
-    expect(screen.queryByRole('button', { name: /Satırı|Rapor|Excel/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Satırı|Rapor/ })).toBeNull()
+    expect(screen.getByRole('button', { name: "Excel'den aktar" })).toBeTruthy() // F3-19
     expect(document.body.textContent).toContain('Design by Barbaros ÇELİK')
   })
 

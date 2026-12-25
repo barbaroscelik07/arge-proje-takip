@@ -35,7 +35,14 @@ export const KOPRU_KANALLARI = {
   degisiklik: 'arge:degisiklik', // F2-24
   hucreleriDegistir: 'arge:hucreleri-degistir', // F2-29
   cakismalar: 'arge:cakismalar', // F2-25
-  cakismaYanitla: 'arge:cakisma-yanitla' // F2-25
+  cakismaYanitla: 'arge:cakisma-yanitla', // F2-25
+  aktarimAc: 'arge:aktarim-ac', // F3-19
+  aktarimDosyaSec: 'arge:aktarim-dosya-sec', // F3-19
+  aktarimDosyaEkle: 'arge:aktarim-dosya-ekle', // F3-19
+  aktarimDegistir: 'arge:aktarim-degistir', // F3-19
+  aktarimOnizle: 'arge:aktarim-onizle', // F3-20
+  aktarimCevapla: 'arge:aktarim-cevapla', // F3-20
+  aktarimKapat: 'arge:aktarim-kapat' // F3-19
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
@@ -55,6 +62,7 @@ export interface ProgramDurumu {
   bekleyenProjeler: string[] // F2-24: ağa yazılamayıp bekleyen kaydı olan projeler ("kaydedilmeyi bekliyor")
   kaydediliyor: boolean // F2-24 (MIM-53): program kapanıyor; ekran düzenlemeye kapalı, "Kaydediliyor…"
   sonYenileme: string | null // F2-26: özetlerin ağdan son başarılı yenilenmesi (ISO 8601); henüz yenilenmediyse null
+  aktarilanProjeler?: string[] // F3-18: Excel'den aktarım yazılırken salt okunur olan projeler
 }
 
 // F2-22: Projeler listesinin (genel bakış) bir satırı: projenin özeti (F2-20).
@@ -237,6 +245,67 @@ export type CakismaYanitSonucu =
   | { durum: 'geçersiz istek'; hata: string }
   | { durum: 'kaydedilemedi'; hata: string }
 
+// F3-19, F3-20: "Excel'den aktar" (TASARIM.md "Excel'den aktarma ekranları"). Okunan dosyalar, eşleştirme ve cevaplar ana
+// süreçte tutulur (aktarimOturumu.ts); ekran her işlemin sonunda yeni hali alır. Bu iki ekranda hiçbir proje değişmez.
+export type AktarimKutusu = 'timeline' | 'durum'
+export interface AktarimDosyaOgesi {
+  kimlik: string
+  ad: string // dosya adı; birden çok projesi olan durum dosyasında sayfa adıyla
+}
+export type AktarimYapilacakIslem = 'yeni' | 'ekle' | 'atla'
+export interface AktarimSatiri {
+  kimlik: string
+  ad: string
+  timeline: AktarimDosyaOgesi | null
+  durum: AktarimDosyaOgesi | null
+  sonuc: 'hazir' | 'yalnizcaTimeline' | 'yalnizcaDurum' | 'adiKontrol' | 'programdaVar'
+  sonucAciklamasi?: string
+  islem: AktarimYapilacakIslem
+  islemler: AktarimYapilacakIslem[]
+  proje: string | null // işlem 'ekle' iken seçili proje
+  projeUyarisi?: string
+}
+export interface AktarimDurumu {
+  dosyaSayisi: Record<AktarimKutusu, number>
+  uyarilar: string[] // yanlış kutuya bırakılan dosyalar
+  satirlar: AktarimSatiri[]
+  eslesmemis: Record<AktarimKutusu, AktarimDosyaOgesi[]>
+  projeler: { kimlik: string; ad: string }[]
+  taninmayan: { ad: string; neden: 'duzen' | 'acilamadi' }[]
+  onizlenebilir: boolean
+  cevapVar: boolean // bir soru yanıtlandı ya da kategori seçildi: ekrandan çıkarken sorulur
+}
+export type AktarimDegisikligi =
+  | { tur: 'ad'; satir: string; ad: string }
+  | { tur: 'dosya'; satir: string; taraf: AktarimKutusu; dosya: string | null } // null: eşleşme ayrılır
+  | { tur: 'islem'; satir: string; islem: AktarimYapilacakIslem }
+  | { tur: 'proje'; satir: string; proje: string }
+  | { tur: 'uyarilariKapat' }
+
+export interface AktarimSoruYaniti {
+  secenek: string
+  yazi: string
+}
+export interface AktarimOnizlemeProjesi {
+  kimlik: string // eşleştirme satırı
+  ad: string
+  bakildi: boolean
+  cevaplandi: boolean // kullanıcı bir soruyu yanıtladı ya da kategori seçti
+  okunamadi: boolean // var olan proje okunamadı; aşağıdakiler boştur
+  sorular: { kimlik: string; baslik: string; aciklama: string; secenekler: { kimlik: string; ad: string; aciklama: string; yazi?: { ad: string; oneriler: string[] } }[]; onerilen: string; yanit: AktarimSoruYaniti }[]
+  uyarilar: string[]
+  bolumler: { ad: string; ozet: string; alanlar: { ad: string; deger: string }[]; sutunlar: string[]; satirlar: string[][] }[]
+  tedarik: { anahtar: string; kategori: string | null }[] // "Tedarik" bölümünün satırları, aynı sırayla
+  kategoriler: string[]
+  yeriOlmayan: { ad: string; deger: string }[]
+}
+export type AktarimOnizlemeSonucu = { projeler: AktarimOnizlemeProjesi[] } | { hata: string } // hata: şablon ya da kişi listesi okunamadı
+export type AktarimCevabi =
+  | { tur: 'bakildi' }
+  | { tur: 'yanit'; soru: string; yanit: AktarimSoruYaniti }
+  | { tur: 'kategori'; anahtar: string; kategori: string }
+  | { tur: 'yenidenOku' }
+
 type Olusturuldu = Extract<YeniProjeSonucu, { durum: 'oluşturuldu' }>
 export type ArayuzYeniProjeSonucu = Exclude<YeniProjeSonucu, Olusturuldu> | Omit<Olusturuldu, 'ilkKayitlar'> | { durum: 'geçersiz istek'; hata: string }
 
@@ -266,4 +335,12 @@ export interface ArgeKopru {
   degisiklik: (istek: DegisiklikIstegi) => Promise<DegisiklikSonucu> // F2-24: otomatik kayıt
   cakismalar: (kimlik: string) => Promise<CakismaSorusu[]> // F2-25: proje açılınca; otomatik birleştirilebilenler birleştirilir
   cakismaYanitla: (yanit: CakismaYaniti) => Promise<CakismaYanitSonucu> // F2-25: seçimle birleşik kayıt
+  aktarimAc: () => Promise<AktarimDurumu> // F3-19: ekran açıldı; önceki aktarımdan bir şey kalmaz
+  aktarimDosyaSec: (tur: 'dosya' | 'klasor') => Promise<string[]> // F3-19: Windows'un seçme penceresi; vazgeçilirse boş
+  aktarimDosyaEkle: (kutu: AktarimKutusu, yollar: string[]) => Promise<AktarimDurumu> // F3-19: dosyalar ve klasörler
+  aktarimDegistir: (d: AktarimDegisikligi) => Promise<AktarimDurumu> // F3-19
+  aktarimOnizle: () => Promise<AktarimOnizlemeSonucu> // F3-20: "Atla" dışındaki satırlar
+  aktarimCevapla: (satir: string, c: AktarimCevabi) => Promise<AktarimOnizlemeProjesi | null> // F3-20; null: satır artık yok
+  aktarimKapat: () => Promise<void> // F3-19
+  dosyaYolu: (dosya: File) => string // F3-19: sürüklenen dosyanın ya da klasörün yolu (ana sürece gitmez)
 }

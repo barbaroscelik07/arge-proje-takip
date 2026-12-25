@@ -79,10 +79,12 @@ export interface ProjeKartiOzellikleri {
   ad: string // kart okununcaya kadar tablodaki adı
   surum: unknown // değişince kart yeniden okunur
   duzenlemeAcik: boolean
+  aktariliyor?: boolean // F3-18: Excel'den aktarımı yazılıyor; kart o sırada salt okunurdur
   onProjeler: () => void
 }
 
-export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: ProjeKartiOzellikleri) {
+export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemesi, aktariliyor = false, onProjeler }: ProjeKartiOzellikleri) {
+  const duzenlemeAcik = programDuzenlemesi && !aktariliyor
   const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum)
   const [sekme, setSekme] = useState<string>(SEKMELER[0].kimlik)
   useEffect(() => void window.arge.projeAcildi(kimlik), [kimlik])
@@ -142,6 +144,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik, onProjeler }: Pro
       {kart === null && <p style={{ margin: 0, color: RENKLER.yaziIkincil }}>Proje okunuyor…</p>}
       {kart !== null && 'hata' in kart && <UyariSeridi tur="uyari">Proje okunamadı.</UyariSeridi>}
       {okunan?.okunamayanVar && <UyariSeridi tur="uyari">Projenin bazı bilgileri okunamadı.</UyariSeridi>}
+      {aktariliyor && <UyariSeridi tur="bilgi">Excel'den aktarılıyor…</UyariSeridi>}
       {yazilmadi && <UyariSeridi tur="uyari">Son değişiklik yazılamadı; değer eski halinde duruyor.</UyariSeridi>}
       {okunan !== null && (
         <>

@@ -33,6 +33,7 @@ export interface OtomatikKayitAyari {
   kaydet: (istek: KaydetIstegi, kancalar?: KayitKancalari) => Promise<KaydetSonucu>
   beklet: (istek: KaydetIstegi) => Promise<KaydetSonucu> // kapanışta: ağa yazmayı denemeden bekletir
   kapanisBasladi: () => boolean // tek kapanış işareti (merkezi yazma işlevi; MIM-55)
+  saltOkunurDegisti?: (projeler: string[]) => void // F3-18: Excel'den aktarım yazılırken salt okunur olan projeler
   gecikme?: number // testte değiştirilebilir
   yenidenDeneme?: number // testte değiştirilebilir
 }
@@ -132,6 +133,7 @@ export class OtomatikKayit {
   saltOkunurken<T>(kimlik: string, is: (kaydedildi: boolean) => Promise<T>): Promise<T> | null {
     if (this.saltOkunur.has(kimlik)) return null
     this.saltOkunur.add(kimlik)
+    this.ayar.saltOkunurDegisti?.([...this.saltOkunur])
     return (async () => {
       try {
         await Promise.allSettled([...(this.projeIsleri.get(kimlik) ?? [])])
@@ -140,6 +142,7 @@ export class OtomatikKayit {
         return await is([...bolumler].every((b) => this.tutulan(kimlik, b) === undefined))
       } finally {
         this.saltOkunur.delete(kimlik)
+        this.ayar.saltOkunurDegisti?.([...this.saltOkunur])
       }
     })()
   }

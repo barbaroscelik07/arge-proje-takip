@@ -52,6 +52,11 @@ export class ProgramDurumuIzleyici {
     this.degisti?.()
   }
 
+  // F3-18: Excel'den aktarım yazılırken salt okunur olan projeler
+  aktarilanlarDegisti(projeler: string[]): void {
+    this.guncelle({ aktarilanProjeler: projeler })
+  }
+
   // Yerel disk uyarısını bellekteki kayıtlara ve son hatalara göre yeniden bulur.
   yerelDiskDurumunuGuncelle(): void {
     const bellekte = this.o !== null && bellektekiBekleyenler(bekleyenKlasoru(this.o)).length > 0

@@ -13,7 +13,8 @@
     // ortak/arayuz/ altında node_modules yoktur; React tipleri bu klasörden bulunur (F2-01 devir notu).
     "paths": {
       "react": ["./node_modules/@types/react"],
-      "react/*": ["./node_modules/@types/react/*"]
+      "react/*": ["./node_modules/@types/react/*"],
+      "exceljs": ["./node_modules/exceljs"]
     }
   },
   "include": ["src", "electron.vite.config.ts"]

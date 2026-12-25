@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ProgramCercevesi } from '@arge/arayuz'
 import type { OzetSatiri, ProgramDurumu } from '../../kopru'
+import { AktarimEkrani } from './AktarimEkrani'
 import { Menu } from './Menu'
 import { ProjeKarti } from './ProjeKarti'
 import { ProjelerEkrani } from './ProjelerEkrani'
@@ -11,6 +12,8 @@ import { useTabloSatirlari } from './useTabloSatirlari'
 // F2-26: Programın çerçevesi: solda kenar menü (logo, imza, kayıt ve ağ durumu), sağda uyarılar ve Projeler ekranı.
 // F2-33: Açılan projenin kartı Projeler ekranının yerinde görünür; ekran arkada gizli kalır, geri dönünce arama, filtre,
 // seçim ve kaydırma yeri korunur.
+// F3-19: "Excel'den aktar" ekranı da öyledir. Cevaplar verilmişse ekrandan çıkarken sorulur (AktarimEkrani).
+// F3-18: Excel'den aktarımı yazılan projenin kartı o sırada salt okunurdur; bitince kart yeniden okunur.
 // Program durumu (F2-23) ve özetler (F2-22) ana süreçten gelir; değişince yenilenir.
 export function Uygulama() {
   const [durum, setDurum] = useState<ProgramDurumu | null>(null)
@@ -37,18 +40,27 @@ export function Uygulama() {
     setAcikProje(kimlik)
   }
   const kartKapat = (): void => setAcikProje(null)
+  const [aktarimAcik, setAktarimAcik] = useState(false)
+  const aktarimdanCik = useRef<() => void>(() => undefined)
+  const aktarimiAc = (): void => {
+    listeninYeri.current = document.documentElement.scrollTop
+    setAktarimAcik(true)
+  }
+  const listeGorunur = acikProje === null && !aktarimAcik
   useLayoutEffect(() => {
-    document.documentElement.scrollTop = acikProje === null ? listeninYeri.current : 0
-  }, [acikProje])
+    document.documentElement.scrollTop = listeGorunur ? listeninYeri.current : 0
+  }, [listeGorunur])
   const surum = durum?.sonYenileme // değişince (ağ yenilenince) açık kart yeniden okunur
+  const aktariliyor = acikProje !== null && durum?.aktarilanProjeler?.includes(acikProje) === true
 
   return (
-    <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} onProjeler={kartKapat} />}>
+    <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} onProjeler={() => (aktarimAcik ? aktarimdanCik.current() : kartKapat())} />}>
       <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
-      <div style={{ display: acikProje === null ? 'contents' : 'none' }}>
-        <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} gorunur={acikProje === null} baglanti={durum?.baglanti ?? null} />
+      <div style={{ display: listeGorunur ? 'contents' : 'none' }}>
+        <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} />
       </div>
-      {acikProje !== null && <ProjeKarti key={acikProje} kimlik={acikProje} ad={satirlar.find((s) => s.kimlik === acikProje)?.ad ?? acikProje} surum={surum} duzenlemeAcik={duzenlemeAcik(durum)} onProjeler={kartKapat} />}
+      {acikProje !== null && <ProjeKarti key={acikProje} kimlik={acikProje} ad={satirlar.find((s) => s.kimlik === acikProje)?.ad ?? acikProje} surum={`${surum}${aktariliyor ? ' aktarılıyor' : ''}`} duzenlemeAcik={duzenlemeAcik(durum)} aktariliyor={aktariliyor} onProjeler={kartKapat} />}
+      {aktarimAcik && <AktarimEkrani duzenlemeAcik={duzenlemeAcik(durum)} cikis={aktarimdanCik} onKapat={() => setAktarimAcik(false)} />}
     </ProgramCercevesi>
   )
 }
