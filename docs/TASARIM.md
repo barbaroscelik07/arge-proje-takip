@@ -466,6 +466,15 @@ Görünüm: tasarım sayfasındaki "Excel'den aktar · 1 Dosyalar / 2 Önizleme 
    - **Önizleme açılınca** ilk proje seçilidir ve soruları bakılmış sayılır (gri etiket).
    - **Yazılırken** kartın üstünde bilgi şeridi: "Excel'den aktarılıyor…". Projeler tablosunda yazılamayan değerin sebebi: "proje Excel'den aktarılıyor".
 
+8. **Aktarım ekranı (25.12.2026 09:00, KP-146):**
+   - **"Aktarılamadı" nedeni:** "Ortak klasöre ulaşılamıyor.", "Bakım çalışması var.", "Programdaki proje okunamadı.", ötekiler "Yazılamadı."
+   - **Çakışan proje:** Sonuç "Aktarıldı", Ayrıntı "42 görev, 28 tedarik satırı · Projeyi açınca bir çakışma sorusu çıkacak."
+   - **Sayılar** bu aktarımda dosyadan gelenlerdir. Var olan projede yazılacak bilgi yoksa "Yeni bilgi yoktu."
+   - **Başka ekrana geçmek** serbesttir, aktarım arkada sürer; "Excel'den aktar" aktarım ekranını kaldığı yerden açar. Sonuç "Projelere dön"e basılana kadar durur.
+   - **Bağlantı koparsa ya da bakım açılırsa** aktarım o projede kendiliğinden durur, kalanlar "Aktarılmadı" olur; "Kalanları aktar" ile sürer.
+   - **Program kapatılırken:** "Aktarım sürüyor. Program kapatılsın mı? Yazılmakta olan proje tamamlanır, kalan 3 proje aktarılmaz." (Vazgeç, Kapat). Kalan proje yoksa son cümlenin ikinci yarısı yazılmaz.
+   - **Şablon** önizlemeden sonra değişse de aktarım önizlemede gösterilen şablonla yazılır.
+
 #### Excel alanlarının yeri (24.12.2026, RAP-3)
 
 - **Boş sayılanlar:** 0 ya da 00:00 gösteren tarih hücreleri, köşeli parantezli yer tutucular ve hatalı (#REF!) formüller.
@@ -483,6 +492,21 @@ Görünüm: tasarım sayfasındaki "Excel'den aktar · 1 Dosyalar / 2 Önizleme 
 - **Görevler:** Önce ada, sonra numaraya göre eşlenir. Dosyada olmayan şablon görevi Başlamadı olarak kalır ve uyarılır; şablonda olmayan satır, üstündeki görevin grubuna yeni görev olarak eklenir. Planlanan süre boşsa boş kalır; proje başına tek uyarı yazar.
 - **Görev durumu:** %100 → Tamamlandı. Bitiş yoksa açıklamaya bir şey yazılmaz; program Gerçekleşen bitiş yerinde "Tarih girilmedi" gösterir (MIM-106). %1–99 → Devam ediyor, yüzde açıklamaya yazılır. %0 ve gerçekleşen başlangıç dolu → Devam ediyor. Ötekiler Başlamadı.
 - **Bitiş tarihi dolu ama %100 değilse (Barbaros):** Devam ediyor; bitiş tarihi ve yüzde görevin açıklamasına yazılır. Önizlemede soru olarak görünür, "Tamamlandı" da seçilebilir.
+
+**Gerçek dosya denemesinden sonra eklenenler (25.12.2026 09:00, RAP-19, RAP-20).** Yukarıdaki maddelerle çelişirse bunlar geçerlidir.
+
+- **Boş sayılanlar:** "-" ve "U.Y." de boştur (DMF Versiyon No'daki "U.Y" kuralı ile aşağıdaki görev kuralı ayrıdır). 2000'den önceki tarih boştur. Formül sonucu "gg.aa.yyyy" ya da "gg,aa,yyyy" yazısıysa tarihtir; tarih sütunundaki Excel gün sayısı da tarihe çevrilir. Tarih olmayan formül sonucu boştur.
+- **Uygulanamaz görev:** Görevin tarih, süre, yüzde ya da durum hücresine **elle** "U.Y." yazılmışsa (formül sonucu değilse) önizlemede proje başına tek soru çıkar: "4 görevde U.Y. yazıyor. Uygulanamaz olarak aktarılsın mı?" "Evet" önerilir, görev adları altında yazar. "Hayır"da görevler yüzde ve tarihe göre aktarılır.
+- **Sipariş listesindeki ara başlıklar:** Numune, İlgili Bileşikler, Miktar Tayini, Dissolüsyon, Kalıntı Çözücü Tayini, Tanıma, Yardımcı Madde ve Diğer Formülasyon Siparişleri. Satırda yalnızca ad varsa sipariş açılmaz; başlık, bir sonraki başlığa kadar altındaki siparişlerin açıklamasına eklenir. Miktarı ya da tarihi olan satır her zaman sipariştir.
+- **Batch / SKT satırı:** Miktar lotun Gelen miktarına, geliş tarihi lotun Geliş tarihine yazılır.
+- **Farklı SKT:** Durum dosyasındaki SKT ile Timeline'daki geliş tarihinin ay ve yılı aynıysa Timeline'daki SKT önerilir; soru yine çıkar.
+- **Aynı üretici mi:** Bir ad ötekinin içinde tam kelime olarak geçiyorsa ya da iki kartta aynı lot no varsa üretici çifti başına bir soru: "Aynı üretici mi?" Adı içeren çiftte "Evet" önerilir. Yalnızca lot no aynıysa "Hayır" önerilir. "Evet"te tek kart açılır, uzun ad kullanılır, aynı lot no tek satır olur; farklı bilgiler sorulur, lotlar kaybolmaz.
+- **Temin edildiği ülke** referans ürünün açıklamasına "Temin edildiği ülke: …" olarak yazılır.
+- **Versiyon No'da "CEP" ile başlayan metin** CEP Var ve belge no olur, DMF boş kalır. "CEP YOK" CEP Yok'tur.
+- **Hedef PSD:** Metnin tamamı ayrışmıyorsa hiçbir değer yazılmaz, metin notlara gider.
+- **Sorumlu adları:** " - " (iki yanı boşluklu) ile ayrılmış adlar ayrı kişilerdir. Boşluksuz "-" yalnızca iki yanı da kişi listesindeyse ayrılır.
+- **Atlananlar:** "Süre Referansı" sayfası ve 29–30 numaralı görevlerdeki "Önerilen ek adım - isteğe bağlı, silebilirsiniz" yazısı; not da üretmez.
+- **İki etkin madde:** Tek kart açılır, ikincisinin adı soruda ve notlarda görünür; kullanıcı kartı programda ekler.
 
 ### Diğer
 
