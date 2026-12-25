@@ -15,7 +15,13 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #120 (F3-P6a, KP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 25.12.2026 08:33). F3-20b ve F3-20d uygun; F3-20c DEN-175 ile KP'de düzeltmede: öncülü olan görevde elle yazılan bitiş kaydedilmiyor. Dal: `adim/f3-20b-ortak-hesap`. Birleşince sıradaki paket F3-P7 (KP, Kritik). F4-P2a (RAP), F3-P8c birleşince verilir.
+Sıradaki KP paketi F3-P7 (Kritik, Ret 0; F3-21, F3-22), DEN-176 ile KP'de. Dal: `adim/f3-21-aktarim`. F3-21'in tasarım soruları (KP-146) Baş tasarımcının yanıtını bekliyor. F3-P7 birleşince F3-33 için Raporlama ajanına da yazılır. F4-P2a (RAP), F3-P8c birleşince verilir.
+
+PR #120 (F3-P6a, KP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 477e71e; Denetleme, 25.12.2026 09:01). F3-20b, F3-20c, F3-20d `[x]`. İlk denetimdeki iki bulgu (DEN-175) giderildi: öncüllü görevde elle yazılan bitiş kayıtta duruyor.
+
+Devir notu (PR #120; F4-P2a, RAP): Bekleyen sipariş `siparisBekliyor`, süre ve sapma `gorevTarihHesaplari` (`planlananSure`, `sapma`) ile bulunur; üçü de `ortak/veri` içindedir. Durum Raporu bekleyen siparişi, Proje Raporu süre ve sapmayı hâlâ kendi hesabıyla buluyor (F4-04a).
+
+Doğrulanmayanlar (PR #120): "Planlanan bitiş, başlangıçtan önce olamaz." yazısının Windows penceresindeki görünüşü; şirketteki gerçek kayıtlar. Ağır taramalar son düzeltmeden sonra yeniden çalıştırılmadı (düzeltme kayıt kodunu değiştirmedi).
 
 PR #119 (F3-P6, KP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, c047489; Denetleme, 25.12.2026 07:55). F3-19, F3-20, F3-20a `[x]`. İlk denetimdeki üç bulgu (DEN-172) giderildi.
 

@@ -142,9 +142,9 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 **Paket F3-P6a** · KP · Basit · Ret 1 · Ortak hesap kuralları: F3-20b, F3-20c, F3-20d (F3-P6'dan sonra)
 
-- [d] **F3-20b** · KP · PR #120 · Bekleyen sipariş tek kuralla sayılır (BT-056; TASARIM.md): "Temin edildi" ve "İptal" dışındaki yazılı durumlar bekleyendir; durumu boş satır ile elle yazılmış durumda Geliş tarihi dolu satır sayılmaz. Kural `ortak/veri` içinde tek işlevdir; Tedarik sekmesi, kart ve özet onu kullanır. — *Bitti:* Testte her hal var, üç yerde sayı aynı.
-- [d] **F3-20c** · KP · PR #120 · Planlanan başlangıç, süre ve bitiş birbirine bağlıdır; biri değişince ötekiler TASARIM.md "Hesaplar"daki kurala göre değişir (BT-060, DEN-164). — *Bitti:* Oradaki her halin (silme, ters tarih, Ctrl+Z, tutmayan eski kayıt) testi var.
-- [d] **F3-20d** · KP · PR #120 · Sapma = gerçekleşen süre − planlanan süre (BT-058). Hesap `ortak/veri` içinde tek işlevdir; Görevler ekranı onu kullanır. — *Bitti:* Testte plan 01.10–31.10, gerçekleşen 03.10–07.11 için "+5 g".
+- [x] **F3-20b** · KP · PR #120 · Bekleyen sipariş tek kuralla sayılır (BT-056; TASARIM.md): "Temin edildi" ve "İptal" dışındaki yazılı durumlar bekleyendir; durumu boş satır ile elle yazılmış durumda Geliş tarihi dolu satır sayılmaz. Kural `ortak/veri` içinde tek işlevdir; Tedarik sekmesi, kart ve özet onu kullanır. — *Bitti:* Testte her hal var, üç yerde sayı aynı.
+- [x] **F3-20c** · KP · PR #120 · Planlanan başlangıç, süre ve bitiş birbirine bağlıdır; biri değişince ötekiler TASARIM.md "Hesaplar"daki kurala göre değişir (BT-060, DEN-164). — *Bitti:* Oradaki her halin (silme, ters tarih, Ctrl+Z, tutmayan eski kayıt) testi var.
+- [x] **F3-20d** · KP · PR #120 · Sapma = gerçekleşen süre − planlanan süre (BT-058). Hesap `ortak/veri` içinde tek işlevdir; Görevler ekranı onu kullanır. — *Bitti:* Testte plan 01.10–31.10, gerçekleşen 03.10–07.11 için "+5 g".
 
 **Paket F3-P7** · KP · Kritik · Ret 0 · Aktarım: F3-21, F3-22
 
