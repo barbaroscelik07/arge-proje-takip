@@ -113,7 +113,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 **Paket F3-P4b** · ARY · Basit · Ret 0 · Hata düzeltmesi (KP-141): F3-16e (F3-P6'nın PR'ı bunu bekliyor. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
 
-- [~] **F3-16e** · ARY · PR — · Eşleştirme tablosunda satırın kendi dosyası eşleşmemişler listesindeyse dosya listesinde iki kez çıkmıyor. — *Bitti:* Testi var.
+- [d] **F3-16e** · ARY · PR #118 · Eşleştirme tablosunda satırın kendi dosyası eşleşmemişler listesindeyse dosya listesinde iki kez çıkmıyor. — *Bitti:* Testi var.
 
 **Paket F3-P5** · KP · Kritik · Ret 1 · Birleşti (PR #115, 25.12.2026) · Aktarılan projenin yazılması: F3-17, F3-18
 
