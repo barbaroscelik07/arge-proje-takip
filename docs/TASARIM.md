@@ -455,6 +455,16 @@ Görünüm: tasarım sayfasındaki "Excel'den aktar · 1 Dosyalar / 2 Önizleme 
    - **Çıkış:** "Geri" ile Dosyalar'a dönülünce yanıtlar durur; dosyası, adı, işlemi ya da projesi değişen satırınkiler silinir. Bir soru yanıtlandıysa ya da kategori seçildiyse ekrandan çıkarken sorulur: "Aktarımdan çıkılsın mı? Verdiğiniz yanıtlar silinir. Projelere hiçbir şey yazılmadı." (Vazgeç, Çık). Öteki durumlarda sorulmaz.
    - **Var olan proje okunamadı:** Sol listede kalır, "Okunamadı" yazar. Sağda "Programdaki proje okunamadı; aktarılmayacak." ve "Yeniden dene". "N projeyi aktar" onu saymaz.
 
+7. **Ayrıntılar (25.12.2026 04:36, KP-140):**
+   - **Klasör seçilince** alt klasörler de taranır, yalnızca Excel dosyaları alınır; başka türler ve Excel'in açık dosyalar için oluşturduğu "~$" ile başlayan geçici dosyalar sessizce atlanır. Hiç yoksa sarı şeritte "Klasörde Excel dosyası yok." ve "Tamam".
+   - **Yanlış kutuya bırakılan dosyalar:** 3 dosyaya kadar tek tek, daha çoksa tek cümle: "12 dosya Timeline kutusuna bırakıldı, ama durum düzeninde. Durum dosyalarına alındı."
+   - **Önizleme hazırlanırken** "Önizleme hazırlanıyor…" yazar, düğmeler kapalıdır. Şablon ya da kişi listesi okunamazsa Dosyalar ekranında kalınır: "Ortak klasördeki bazı bilgiler okunamadı; önizleme hazırlanamadı." ve "Yeniden dene".
+   - **Aktar onayı:** "5 proje aktarılsın mı?", "9 soruda önerilen seçenek kullanılacak.", "Vazgeç" ve "Aktar". Sayı yalnızca bakılmamış projelerin sorularıdır.
+   - **Çok sayfalı durum dosyası:** Her sayfa ayrı satırdır ("Durumlar.xlsx · Sayfa adı"). Başka düzendeki dolu sayfa "Tanınmayan dosya"da aynı biçimde görünür, boş sayfa görünmez.
+   - **Ürün adı hiçbir yerde yoksa** dosyanın adı yazılır ve "Adı kontrol edin" çıkar; ad değişince kalkar.
+   - **Önizleme açılınca** ilk proje seçilidir ve soruları bakılmış sayılır (gri etiket).
+   - **Yazılırken** kartın üstünde bilgi şeridi: "Excel'den aktarılıyor…". Projeler tablosunda yazılamayan değerin sebebi: "proje Excel'den aktarılıyor".
+
 #### Excel alanlarının yeri (24.12.2026, RAP-3)
 
 - **Boş sayılanlar:** 0 ya da 00:00 gösteren tarih hücreleri, köşeli parantezli yer tutucular ve hatalı (#REF!) formüller.
