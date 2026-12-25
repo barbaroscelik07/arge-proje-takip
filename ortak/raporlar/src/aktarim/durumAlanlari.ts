@@ -51,7 +51,7 @@ export function etkinMaddeOku(p: HamDurumProje, iz = new OkumaIzi()): AktarimEtk
 
 // "Lot No / Geliş Bilgisi" hücresi: içindeki tarih Geliş tarihi, kalanı Lot olur. Geliş bilgisi ya da tarih yazdığı
 // halde tarih ayrılamıyorsa (ör. "Mart 2026", 31.02.2026) metnin tamamı Lot'a yazılır ve uyarılır.
-const TARIH_DESENI = /(?<!\d)(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})(?!\d)/
+const TARIH_DESENI = /(?<!\d)(\d{1,2})[.,/-](\d{1,2})[.,/-](\d{4}|\d{2})(?!\d)/
 const TARIH_IZI = /geliş|\b\d{1,2}[./]\d{4}\b|\b(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\b/iu
 export function lotVeGelisOku(v: HamDeger): { lot: string | null; gelisTarihi: string | null; ayrilamadi: boolean } {
   if (v instanceof Date) return { lot: null, gelisTarihi: tarihOku(v), ayrilamadi: false }

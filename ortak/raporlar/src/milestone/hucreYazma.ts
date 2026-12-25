@@ -2,7 +2,7 @@
 // kütüphaneyle baştan kaydedilmez: yalnızca sayfanın XML'i değişir; çizimler, biçimler ve öteki bütün parçalar bayt bayt
 // aynı kalır (DENETIM H2). Hücrenin biçimi korunur; istenirse şablonun başka bir hücre biçimi verilir.
 // Formüllü hücreye yazılmaz: şablonda formül yoktur (H3), varsa şablon bozulmuştur ve hata verilir.
-import { girdiIcerigi, zipOku, zipYaz } from './zip.js'
+import { girdiIcerigi, zipOku, zipYaz, type ZipArsivi } from './zip.js'
 
 export interface HucreYazimi {
   deger: string | number
@@ -14,19 +14,21 @@ export type HucreYazimlari = Readonly<Record<string, HucreYazimi>>
 
 /** xlsx baytlarını alır, hücreleri yazılmış yeni xlsx baytlarını döndürür; girdi değişmez. */
 export function xlsxHucreYaz(kaynak: Buffer, sayfaAdi: string, yazimlar: HucreYazimlari): Buffer {
+  const { arsiv, yol, xml } = sayfayiBul(kaynak, sayfaAdi)
+  return zipYaz(arsiv, new Map([[yol, Buffer.from(sayfayaYaz(xml, yazimlar), 'utf8')]]), new Set())
+}
+
+/** Adı verilen sayfanın xlsx içindeki yeri ve ham XML'i. */
+export function sayfayiBul(kaynak: Buffer, sayfaAdi: string): { arsiv: ZipArsivi; yol: string; xml: string } {
   const arsiv = zipOku(kaynak)
   const oku = (ad: string): string => {
     const g = arsiv.girdiler.find((x) => x.ad === ad)
     if (!g) throw new Error(`xlsx içinde ${ad} bulunamadı.`)
     return girdiIcerigi(g).toString('utf8')
   }
-
   const kitapYolu = kitapYolunuBul(oku('_rels/.rels'))
-  const kitapIliskileri = oku(iliskiYolu(kitapYolu))
-  const sayfaYolu = sayfaYolunuBul(oku(kitapYolu), kitapIliskileri, kitapYolu, sayfaAdi)
-
-  const xml = sayfayaYaz(oku(sayfaYolu), yazimlar)
-  return zipYaz(arsiv, new Map([[sayfaYolu, Buffer.from(xml, 'utf8')]]), new Set())
+  const yol = sayfaYolunuBul(oku(kitapYolu), oku(iliskiYolu(kitapYolu)), kitapYolu, sayfaAdi)
+  return { arsiv, yol, xml: oku(yol) }
 }
 
 // ---------------------------------------------------------------- sayfa XML'i
@@ -156,7 +158,7 @@ function metinKacir(metin: string): string {
     .replace(/>/g, '&gt;')
 }
 
-function xmlCoz(metin: string): string {
+export function xmlCoz(metin: string): string {
   return metin
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
