@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 25.12.2026 10:20 (Baş tasarımcı, MIM-121)
+
+- Excel'de Geliş tarihi "+" ya da "GELDİ" olan malzeme Temin edildi sayılır, geliş tarihi boş kalır (RAP-25).
+- WebDAV klasöründeki 50 MB'den büyük doküman tıklanınca tarayıcıda açılır; eklerken kısa bilgi yazar. Ayrıntı: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 9.
+
 ## 25.12.2026 10:15 (Barbaros)
 
 - İlk yükleme klasörü şimdiden hazırlanır; Raporlama ajanı gördüğü hataları Barbaros'a sorarak düzeltir. 09:50'deki "0.3.0 ile" kararının yerine geçer.

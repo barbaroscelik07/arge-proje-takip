@@ -300,13 +300,17 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 2. **Ekleme penceresi:** Dosya (zorunlu, "Dosya seç"), Saklama, Görev (varsayılan Proje geneli), Açıklama (isteğe bağlı).
    - **Projeye kopyala (varsayılan):** Kopya projenin `dokumanlar\` klasörüne konur. Aynı adda dosya varsa yeni kopyanın adına numara eklenir ("Rapor (2).docx"); var olan dosyanın üzerine yazılmaz.
    - **Ağdaki dosyaya bağlantı:** Yalnızca ortak ağdaki dosyalar için; bilgisayardaki dosyada bu seçenek kapalıdır. Harfli ağ sürücüsünden (ör. Z:) seçilen dosyanın tam ağ adresi saklanır, çünkü sürücü harfi her bilgisayarda aynı olmayabilir; tam adres bulunamazsa bağlantı kurulmaz.
-   - Kopyalama başarısız olursa doküman listeye eklenmez ve uyarı şeridi çıkar. WebDAV bazı dosya türlerini kabul etmiyor (`.json` ve `.dll` görüldü); büyük dosyaların kopyalanması doğrulanmadı.
+   - Kopyalama başarısız olursa doküman listeye eklenmez ve uyarı şeridi çıkar. WebDAV bazı dosya türlerini kabul etmiyor (`.json` ve `.dll` görüldü); 119 MB'lık dosya kopyalandı (Barbaros, 0.1.3); açılması için 9. madde.
 3. **Kopyayı değiştirme (Barbaros, 23.12.2026):** Projedeki kopya açılıp değiştirilir ve kaydedilirse projedeki dosya değişir, herkes yeni halini görür. Eski hali saklanmaz. "Üzerine yazılmaz" kuralı programın veri dosyaları içindir; dokümanı Word ya da Excel kaydeder. Ağ klasörüne Word/Excel ile doğrudan kaydetme doğrulanmadı; F2-46 denemesinde normal kullanımda görülür.
 4. **Menü ("⋯"):** Aç, Bağlantıyı değiştir (yalnızca bağlantılarda), Listeden kaldır.
 5. **Listeden kaldır:** Önce onay sorulur; yalnızca kayıt listeden çıkar. Kopya `dokumanlar\` klasöründe, bağlantıdaki dosya kendi yerinde kalır. Ctrl+Z ile geri gelir.
 6. **Dosya bulunamadı:** Sekme açılınca dosyalar arkada bir kez kontrol edilir; bulunamayanda sarı zemin, lacivert yazılı "Dosya bulunamadı" etiketi görünür, satır kaybolmaz. Ağa ulaşılamıyorsa bu etiket gösterilmez.
 7. **Boş hal:** "Henüz doküman yok", "Doküman eklemek zorunlu değildir." ve "+ Doküman ekle".
 8. **Görev dokümanı:** Görev ayrıntısının altında o görevin dokümanları ve "+ Doküman ekle" bulunur; pencere görev seçili açılır. Kayıt tektir, iki yerde gösterilir. Görev silinirse dokümanları silinmez, "Proje geneli" olur.
+9. **50 MB'den büyük dosya (25.12.2026 10:20, MIM-121):** Windows, WebDAV klasöründeki 50.000.000 bayttan büyük dosyayı varsayılan ayarla açmaz (Microsoft belgesi; Barbaros'un gördüğü hatayla eşleştiği doğrulanmadı).
+   - **Eklerken** engellenmez; pencerede saklama seçeneğinin altında gri yazı: "Bu dosya 50 MB'den büyük. Tıklayınca tarayıcıyla indirilir; indirilen dosyada yaptığınız değişiklik projeye yansımaz."
+   - **Tıklayınca** WebDAV klasöründeki 50.000.000 bayttan büyük dosya doğrudan tarayıcıda açılır (indirilir). Adres ağ yolundan hesaplanır; hesaplanamazsa dosya normal yolla açılmaya çalışılır, açılamazsa "Dosya açılamadı. 50 MB'den büyük dosyalar bu klasörden doğrudan açılamıyor." yazar.
+   - Öteki ağ klasörlerindeki bağlantılar her boyutta normal yolla açılır.
 
 **Geçmiş sekmesi**
 1. **Liste:** Değişiklikler gün başlıkları altında, en yeni üstte. Sütunlar: Saat, Yer (ör. Bilgiler › Genel), Alan, Önceki değer, Yeni değer. Salt okunur, metin seçilip kopyalanabilir. Kişi ve bilgisayar bilgisi yoktur (S5).
@@ -518,6 +522,7 @@ Görünüm: tasarım sayfasındaki "Excel'den aktar · 1 Dosyalar / 2 Önizleme 
 - **Batch / SKT satırı:** Miktar lotun Gelen miktarına, geliş tarihi lotun Geliş tarihine yazılır.
 - **Farklı SKT:** Durum dosyasındaki SKT ile Timeline'daki geliş tarihinin ay ve yılı aynıysa Timeline'daki SKT önerilir; soru yine çıkar.
 - **Aynı üretici mi:** Bir ad ötekinin içinde tam kelime olarak geçiyorsa ya da iki kartta aynı lot no varsa üretici çifti başına bir soru: "Aynı üretici mi?" Adı içeren çiftte "Evet" önerilir. Yalnızca lot no aynıysa "Hayır" önerilir. "Evet"te tek kart açılır, uzun ad kullanılır, aynı lot no tek satır olur; farklı bilgiler sorulur, lotlar kaybolmaz.
+- **Geliş tarihi hücresindeki yazılar (25.12.2026 10:20, RAP-25):** Yalnızca "+", "GELDİ" ya da "Geldi" yazıyorsa durum Temin edildi, Geliş tarihi boş olur; tarih uydurulmaz. "gg.aa.yyyy (…)" ise tarih yazılır, yanındaki yazı o siparişin açıklamasına eklenir. Başka bir yazı varsa durum sipariş tarihine göre belirlenir, yazı siparişin açıklamasına eklenir. Açıklamada gelmeyeceği yazan satır olduğu gibi aktarılır, program yorumlamaz.
 - **Temin edildiği ülke** referans ürünün açıklamasına "Temin edildiği ülke: …" olarak yazılır.
 - **Versiyon No'da "CEP" ile başlayan metin** CEP Var ve belge no olur, DMF boş kalır. "CEP YOK" CEP Yok'tur.
 - **Hedef PSD:** Metnin tamamı ayrışmıyorsa hiçbir değer yazılmaz, metin notlara gider.
