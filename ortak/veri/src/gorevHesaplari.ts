@@ -1,10 +1,11 @@
+import { gorevDurumu } from './ilerleme'
 import type { ProjeGorevi, ProjeGorevleriVerisi } from './yeniProje'
 
 // F2-17: Görev tarih hesapları (TASARIM.md "Hesaplar").
 // - Planlanan bitiş = planlanan başlangıç + süre − 1 gün.
 // - Gerçekleşen süre = gerçekleşen bitiş − gerçekleşen başlangıç + 1 gün (planlanan süreyle aynı sayım).
-// - Sapma (gün) = gerçekleşen bitiş − planlanan bitiş; artı değer gecikmedir. Yalnızca iki tarih de varsa hesaplanır
-//   (Görevler A4 ekranında gerçekleşen bitişi olmayan görevin sapması "—").
+// - Sapma (gün; F3-20d) = gerçekleşen süre − planlanan süre (Timeline dosyasındaki formül; bitiş tarihleri farkı değildir).
+//   Tamamlanmamış ya da tarihi eksik görevde yoktur ("—").
 // - İsteğe bağlı öncül görev: planlanan başlangıç, öncülün planlanan bitişinden bir gün sonradır. Öncülün bitişi de
 //   kendi öncülünden hesaplanabilir (zincir). Elle girilen tarih bu hesabın önüne geçer: elle girilen planlanan başlangıç
 //   öncülden gelenin, elle girilen planlanan bitiş süreden hesaplananın yerine kullanılır.
@@ -109,10 +110,10 @@ export function gorevTarihHesaplari(veri: Pick<ProjeGorevleriVerisi, 'gorevler'>
     const e = bitis(k)
     const gb = g?.gerceklesen_baslangic
     const ge = g?.gerceklesen_bitis
-    const sure = typeof gb === 'string' && typeof ge === 'string' ? gunFarki(gb, ge) : null
-    const sapma = e.tarih !== null && typeof ge === 'string' ? gunFarki(e.tarih, ge) : null
+    const gerceklesenSure = gunSayimi(gb, ge)
     const planlananSure = b.tarih !== null && e.tarih !== null ? gunSayimi(b.tarih, e.tarih) : gecerliSure(g?.sure) ? g.sure : null
-    sonuc[k] = { planlananBaslangic: b.tarih, planlananBitis: e.tarih, planlananSure, gerceklesenSure: sure === null ? null : sure + 1, sapma }
+    const sapma = gorevDurumu(g) === 'Tamamlandı' && gerceklesenSure !== null && planlananSure !== null ? gerceklesenSure - planlananSure : null
+    sonuc[k] = { planlananBaslangic: b.tarih, planlananBitis: e.tarih, planlananSure, gerceklesenSure, sapma }
     if (b.dongu || e.dongu) sonuc[k].oncuDongusu = true
   }
   return sonuc
