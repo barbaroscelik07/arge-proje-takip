@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 25.12.2026 09:02 (Mimar)
+
+- Gerçek dosya denemesinin bulguları (RAP-19) F3-P3c ve F3-P3d paketlerine çevrildi. İkisi ve F3-33 bitmeden toplu aktarım şirkette denenmez.
+- `ortak/raporlar` değişince kullanıcı programının testleri de çalışır (DEN-174; F3-22a, KP).
+
 ## 25.12.2026 09:01 (Barbaros)
 
 - Timeline dosyalarındaki "U.Y." yazısı "uygulanamaz" demektir (doğrulandı).

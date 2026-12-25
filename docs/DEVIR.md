@@ -139,7 +139,6 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
 
-- (Denetleme; PR #119, Mimar için) Kullanıcı programı artık `ortak/raporlar` klasörünü kullanıyor, ama `test.yml`'de yalnızca o klasör değişince kullanıcı programının testleri çalışmıyor. Eklenip eklenmeyeceğine Mimar bakar. DEN-174 ile soruldu.
 
 ## Eklenecek testler
 
