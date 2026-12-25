@@ -213,10 +213,11 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
   | Alana bağlı doküman listeden kaldırıldı, sonra Ctrl+Z | Doküman ve bağ birlikte geri gelir |
   | Alandan "Kaldır" | Yalnızca alan boşalır, doküman listede kalır |
 
-**Paket F3-P8c** · KP · Basit · Ret 0 · Ekranlar: F3-30, F3-31
+**Paket F3-P8c** · KP · Basit · Ret 0 · Ekranlar: F3-30, F3-31, F3-31a
 
 - [ ] **F3-30** · KP · PR — · Bilgiler sekmesinde tablo ve sütun ekleme, düzenleme, sıralama, silme (K1–K9); satır işlemleri öteki tablolardaki gibi (K4). — *Bitti:* Testte kullanıcının tablosu ve hazır tabloya eklenen sütun kaydediliyor, kapatıp açınca duruyor.
 - [ ] **F3-31** · KP · PR — · Dosya / bağlantı alanı ve sütunu; Dokümanlar listesinde yeri; internet adresi varsayılan tarayıcıda açılır (K11–K15). — *Bitti:* Testte üç seçenek de çalışıyor; program adrese kendisi bağlanmıyor.
+- [ ] **F3-31a** · KP · PR — · WebDAV klasöründeki 50.000.000 bayttan büyük doküman tıklanınca tarayıcıda açılır; eklerken kısa bilgi yazar (TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 9; Barbaros denedi: 119 MB zip açılmıyor, küçük zip açılıyor). — *Bitti:* Testte sınırın altı ve üstü ile adresin hesaplanamadığı hal; gerçek ağ adresi repoda yok.
 
 **Sürüm ve deneme:** 0.2.0, F4-P6 birleşince yayımlanır (DEN); Excel aktarımı, çöp kutusu ve klasör kimliği onda gelir. Barbaros şirkette dener, sonra bütün bilgisayarlar 0.2.0'a geçer ve hazır klasör kopyalanır (F4-15). F3-P8b ve F3-P8c 0.3.0'da çıkar. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
 
@@ -335,7 +336,7 @@ Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontro
 
 **Paket F5-P4** · YP · Kritik · Ret 0 · Tam yedek ve geri yükleme: F5-09, F5-10
 
-- [ ] **F5-09** · YP · PR — · Tam yedek: ayrı klasöre, küçük parçalarla, durdurulabilir (3). — *Bitti:* Tablodaki satırların testi var.
+- [ ] **F5-09** · YP · PR — · Tam yedek: ayrı klasöre, küçük parçalarla, durdurulabilir (3). Ağdan okunamayan doküman (50 MB'tan büyük olabilir) yedeği durdurmaz, sonuçta adıyla yazılır; ilk denemede bu da denenir (BT-071). — *Bitti:* Tablodaki satırların testi var.
 - [ ] **F5-10** · YP · PR — · Geri yükleme: seçili projeler, bütün projeler, yalnızca ayarlar (4). — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
