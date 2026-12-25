@@ -92,14 +92,14 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 - [x] **F3-13b** · RAP · PR #117 · Önizlemede kategorisi "Referans ürün" seçilen malzeme, aynı dosya yeniden eklenince var olan referans ürünle eşleşir; ikinci satır açılmaz (DEN-167). — *Bitti:* Testte aynı dosya iki kez eklenince hiçbir tabloda satır sayısı artmıyor.
 
-**Paket F3-P3c** · RAP · Basit · Ret 1 · Gerçek dosya bulguları, yanlış yazılan bilgiler: F3-34, F3-35, F3-36, F3-37 (RAP-19, BT-066, BT-067; birleşince F3-P3d verilir)
+**Paket F3-P3c** · RAP · Basit · Ret 1 · Birleşti (PR #121, 25.12.2026; DEN-177 düzeltmelerinden sonra ONAY) · Gerçek dosya bulguları, yanlış yazılan bilgiler: F3-34, F3-35, F3-36, F3-37 (RAP-19, BT-066, BT-067; birleşince F3-P3d verilir)
 
 Kural: TASARIM.md "Excel alanlarının yeri" ve sonundaki 25.12.2026 eki. Her adımda aynı düzen uydurma veriyle kurulup test edilir. PR'dan önce Barbaros'un altı gerçek dosyası ajanın ortamında yeniden okunur; PR'a yalnızca sayılar yazılır.
 
-- [d] **F3-34** · RAP · PR #121 · Tarihler: formülün yazı sonucu, 2000'den önceki tarihler, virgüllü yazım, gün sayısı olarak gelen tarih (RAP-19: 1, 2, 9, 10). — *Bitti:* Hiçbir halde geçersiz tarih yazılmıyor; okunamayan değer nota gidiyor.
-- [d] **F3-35** · RAP · PR #121 · PSD hedefi, Doz / form, DMF ve CEP ("-", "CEP YOK") okunması (3, 4, 5). — *Bitti:* Her halin testi var; ayrışmayan metin yalnızca nota gidiyor.
-- [d] **F3-36** · RAP · PR #121 · "Genel notlar / Açıklamalar" bölümü notlara gider; malzeme listesindeki ara başlıklar sipariş olmaz (6; BT-066 1, 2). — *Bitti:* Testte sahte sipariş oluşmuyor.
-- [d] **F3-37** · RAP · PR #121 · "Aynı üretici" sorusu ve elle yazılmış "U.Y." görevler için proje başına tek soru (BT-066 3, 4; yeni kural). — *Bitti:* Testte soru sayısı ve önerilen seçenek doğru; formülden gelen "U.Y." boş sayılıyor.
+- [x] **F3-34** · RAP · PR #121 · Tarihler: formülün yazı sonucu, 2000'den önceki tarihler, virgüllü yazım, gün sayısı olarak gelen tarih (RAP-19: 1, 2, 9, 10). — *Bitti:* Hiçbir halde geçersiz tarih yazılmıyor; okunamayan değer nota gidiyor.
+- [x] **F3-35** · RAP · PR #121 · PSD hedefi, Doz / form, DMF ve CEP ("-", "CEP YOK") okunması (3, 4, 5). — *Bitti:* Her halin testi var; ayrışmayan metin yalnızca nota gidiyor.
+- [x] **F3-36** · RAP · PR #121 · "Genel notlar / Açıklamalar" bölümü notlara gider; malzeme listesindeki ara başlıklar sipariş olmaz (6; BT-066 1, 2). — *Bitti:* Testte sahte sipariş oluşmuyor.
+- [x] **F3-37** · RAP · PR #121 · "Aynı üretici" sorusu ve elle yazılmış "U.Y." görevler için proje başına tek soru (BT-066 3, 4; yeni kural). — *Bitti:* Testte soru sayısı ve önerilen seçenek doğru; formülden gelen "U.Y." boş sayılıyor.
 
 **Paket F3-P3d** · RAP · Basit · Ret 0 · Boş sayılan değerler ve şablon yazısı: F3-39 (25.12.2026 09:32: F3-38 ve F3-40 iptal; ilk yüklemeyi Raporlama ajanı hazırlayacağı için okuyucuda yalnızca yanlış bilgi yazan hatalar düzeltilir, RAP-21)
 

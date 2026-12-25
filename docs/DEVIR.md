@@ -27,7 +27,9 @@ Devir notu (PR #122; F3-P9, KP; F3-33, RAP):
 
 Doğrulanmayanlar (PR #122): Windows'un kendi penceresinde görünüm; şirket ağı ve aktarımın gerçek süresi; gerçek dosyalar (F3-33). Aktarımdan hemen sonra kapatılıp açılan programda yeni proje ilk 15 saniye listede görünmeyebilir; o arada aynı dosya yeniden aktarılırsa ikinci proje açılır (veri kaybı yok).
 
-PR #121 (F3-P3c, RAP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 25.12.2026 09:34). F3-34 ve F3-36 uygun. F3-35 ve F3-37'de birer bilgi kaybı var; düzeltme DEN-177 ile RAP'ta. PR açık, F3-P3d bu PR birleşince verilir.
+PR #121 (F3-P3c, RAP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 275b542; Denetleme, 25.12.2026 10:07). F3-34, F3-35, F3-36, F3-37 `[x]`. İlk denetimdeki iki bilgi kaybı (DEN-177) giderildi. Sıradaki RAP paketi F3-P3d (Basit, Ret 0; F3-39), DEN-179 ile RAP'ta. Dal: `adim/f3-39-bos-sayilanlar`. RAP-25'teki yeni bulgular Mimar'ın kararını bekliyor; karar F3-39'un metnini değiştirebilir.
+
+Doğrulanmayanlar (PR #121): Gerçek dosyaların sayıları (14 proje, kaybolan hücre 0) Raporlama ajanının ortamındandır; denetimde yeniden sayılmadı.
 
 PR #120 (F3-P6a, KP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 477e71e; Denetleme, 25.12.2026 09:01). F3-20b, F3-20c, F3-20d `[x]`. İlk denetimdeki iki bulgu (DEN-175) giderildi: öncüllü görevde elle yazılan bitiş kayıtta duruyor.
 
