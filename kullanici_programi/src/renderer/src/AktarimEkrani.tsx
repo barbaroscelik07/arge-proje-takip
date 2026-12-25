@@ -1,27 +1,31 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { AsamaBasligi, OnayPenceresi, RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
-import type { AktarimCevabi, AktarimDegisikligi, AktarimDurumu, AktarimKutusu, AktarimOnizlemeProjesi } from '../../kopru'
+import type { AktarimCevabi, AktarimDegisikligi, AktarimDurumu, AktarimIlerlemesi, AktarimKutusu, AktarimOnizlemeProjesi } from '../../kopru'
 import { AktarimDosyalari } from './AktarimDosyalari'
 import { AktarimOnizlemesi } from './AktarimOnizlemesi'
+import { AktarimSonuclari } from './AktarimSonuclari'
 
-// F3-19, F3-20: "Excel'den aktar" ekranı (TASARIM.md "Excel'den aktarma ekranları"): 1 Dosyalar, 2 Önizleme. Dosyalar,
-// eşleştirme ve cevaplar ana süreçteki oturumdadır (aktarimOturumu.ts); ekran onun son halini gösterir. Bu iki aşamada
-// hiçbir projeye yazılmaz. Cevap verilmişse ekrandan çıkarken sorulur.
+// F3-19 – F3-21: "Excel'den aktar" ekranı (TASARIM.md "Excel'den aktarma ekranları"): 1 Dosyalar, 2 Önizleme, 3 Aktarım. Dosyalar,
+// eşleştirme ve cevaplar ana süreçteki oturumdadır (aktarimOturumu.ts); ekran onun son halini gösterir. İlk iki aşamada
+// hiçbir projeye yazılmaz; cevap verilmişse ekrandan çıkarken sorulur. Aktarım ana süreçte yürür (aktarimIsi.ts) ve program
+// durumuyla gelir: ekrandan çıkılsa da sürer, ekran yeniden açılınca kaldığı yerden görünür.
 const ASAMALAR = ['Dosyalar', 'Önizleme', 'Aktarım'] as const
 const BOS: AktarimDurumu = { sira: 0, dosyaSayisi: { timeline: 0, durum: 0 }, uyarilar: [], satirlar: [], eslesmemis: { timeline: [], durum: [] }, projeler: [], taninmayan: [], onizlenebilir: false, cevapVar: false }
 const ACIKLAMALAR = {
   dosyalar: 'Dosyaları ait olduğu kutuya sürükleyin; program aynı ürünün iki dosyasını eşleştirir. Asıl dosyalar değişmez.',
-  onizleme: 'Henüz hiçbir şey yazılmadı. Soruları yanıtlayın, bilgileri gözden geçirin.'
+  onizleme: 'Henüz hiçbir şey yazılmadı. Soruları yanıtlayın, bilgileri gözden geçirin.',
+  aktarim: 'Projeler sırayla yazılır. Bir projedeki sorun ötekileri durdurmaz.'
 } as const
 
 export interface AktarimEkraniOzellikleri {
   duzenlemeAcik: boolean
   cikis: MutableRefObject<() => void> // menüden Projeler'e basılınca çağrılır: gerekiyorsa sorar, sonra kapatır
   onKapat: () => void
-  onAktar?: (satirlar: string[]) => void // F3-21; verilmezse aktarım başlatılamaz
+  aktarim: AktarimIlerlemesi | null // süren ya da sonucu kapatılmamış aktarım
+  onProjeAc: (kimlik: string) => void
 }
 
-export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, onAktar }: AktarimEkraniOzellikleri) {
+export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, aktarim, onProjeAc }: AktarimEkraniOzellikleri) {
   const [durum, setDurum] = useState(BOS)
   const [okunuyor, setOkunuyor] = useState(false)
   const [hazirlaniyor, setHazirlaniyor] = useState(false)
@@ -30,6 +34,7 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, onAktar }: Aktari
   const [hazirlanan, setHazirlanan] = useState(0) // kaçıncı önizleme; yeniden hazırlanınca ekrandaki yanıtlar sıfırlanır
   const [secili, setSecili] = useState('')
   const [cikisSoruluyor, setCikisSoruluyor] = useState(false)
+  const [baslatiliyor, setBaslatiliyor] = useState(false)
 
   const durumAl = useCallback((istek: Promise<AktarimDurumu>): Promise<void> => {
     // Uzun süren dosya okuması, sonradan yapılan değişiklikten geç dönebilir: hangisi yeniyse o kalır.
@@ -53,12 +58,12 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, onAktar }: Aktari
       window.removeEventListener('drop', engelle)
     }
   }, [])
-  const asama = projeler === null ? 'dosyalar' : 'onizleme'
+  const asama = aktarim !== null ? 'aktarim' : projeler === null ? 'dosyalar' : 'onizleme'
   useEffect(() => {
     document.documentElement.scrollTop = 0
   }, [asama])
 
-  const cik = (): void => ((projeler === null ? durum.cevapVar : projeler.some((p) => p.cevaplandi)) ? setCikisSoruluyor(true) : onKapat())
+  const cik = (): void => (aktarim === null && (projeler === null ? durum.cevapVar : projeler.some((p) => p.cevaplandi)) ? setCikisSoruluyor(true) : onKapat())
   cikis.current = cik
 
   const ekle = async (kutu: AktarimKutusu, yollar: string[]): Promise<void> => {
@@ -83,6 +88,12 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, onAktar }: Aktari
     if ('durum' in s) await durumAl(Promise.resolve(s.durum))
     else setOkunamadi(true)
   }, [durumAl])
+  const aktar = async (satirlar: string[]): Promise<void> => {
+    setBaslatiliyor(true)
+    const basladi = await window.arge.aktarimBaslat(satirlar).catch(() => false)
+    if (!basladi) await onizle() // önizleme artık geçerli değil: yeniden hazırlanır, hiçbir şey yazılmadı
+    setBaslatiliyor(false)
+  }
   const geri = (): void => {
     const cevapVar = projeler?.some((p) => p.cevaplandi) === true
     setDurum((d) => ({ ...d, cevapVar }))
@@ -108,12 +119,14 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, onAktar }: Aktari
           <h1 style={{ margin: 0, fontSize: YAZI_BOYUTU.sayfaBasligi, fontWeight: YAZI_KALINLIGI.kalin }}>Excel'den aktar</h1>
           <p style={{ margin: 0, fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>{ACIKLAMALAR[asama]}</p>
         </div>
-        <AsamaBasligi ad="Aktarım aşamaları" asamalar={ASAMALAR} secili={projeler === null ? 0 : 1} />
+        <AsamaBasligi ad="Aktarım aşamaları" asamalar={ASAMALAR} secili={Object.keys(ACIKLAMALAR).indexOf(asama)} />
       </header>
-      {projeler === null ? (
+      {aktarim !== null ? (
+        <AktarimSonuclari aktarim={aktarim} onProjeAc={onProjeAc} onProjeler={() => void window.arge.aktarimBitir().finally(onKapat)} />
+      ) : projeler === null ? (
         <AktarimDosyalari durum={durum} okunuyor={okunuyor} hazirlaniyor={hazirlaniyor} okunamadi={okunamadi} onEkle={(kutu, yollar) => void ekle(kutu, yollar)} onDegistir={degistir} onVazgec={cik} onOnizle={() => void onizle()} />
       ) : (
-        <AktarimOnizlemesi key={hazirlanan} projeler={projeler} secili={secili} onSec={setSecili} onCevap={cevapla} duzenlemeAcik={duzenlemeAcik} onGeri={geri} onAktar={onAktar} />
+        <AktarimOnizlemesi key={hazirlanan} projeler={projeler} secili={secili} onSec={setSecili} onCevap={cevapla} duzenlemeAcik={duzenlemeAcik && !baslatiliyor} onGeri={geri} onAktar={(satirlar) => void aktar(satirlar)} />
       )}
       {cikisSoruluyor && (
         <OnayPenceresi baslik="Aktarımdan çıkılsın mı?" onayAdi="Çık" onOnay={onKapat} onVazgec={() => setCikisSoruluyor(false)}>

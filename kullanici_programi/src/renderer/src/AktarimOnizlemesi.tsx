@@ -13,7 +13,7 @@ export interface AktarimOnizlemesiOzellikleri {
   onCevap: (satir: string, c: AktarimCevabi) => Promise<void>
   duzenlemeAcik: boolean
   onGeri: () => void
-  onAktar?: (satirlar: string[]) => void
+  onAktar: (satirlar: string[]) => void
 }
 
 export function AktarimOnizlemesi({ projeler, secili, onSec, onCevap, duzenlemeAcik, onGeri, onAktar }: AktarimOnizlemesiOzellikleri) {
@@ -28,7 +28,7 @@ export function AktarimOnizlemesi({ projeler, secili, onSec, onCevap, duzenlemeA
   const bakilmamis = aktarilacak.reduce((t, p) => t + (p.bakildi || p.kimlik === secili ? 0 : p.sorular.length), 0)
   const aktar = (): void => {
     setOnay(false)
-    onAktar?.(aktarilacak.map((p) => p.kimlik))
+    onAktar(aktarilacak.map((p) => p.kimlik))
   }
   return (
     <>
@@ -43,7 +43,7 @@ export function AktarimOnizlemesi({ projeler, secili, onSec, onCevap, duzenlemeA
         <Dugme buyuk onTikla={onGeri}>
           Geri
         </Dugme>
-        <Dugme tur="ana" buyuk kapali={aktarilacak.length === 0 || !duzenlemeAcik || onAktar === undefined} onTikla={() => (bakilmamis > 0 ? setOnay(true) : aktar())}>
+        <Dugme tur="ana" buyuk kapali={aktarilacak.length === 0 || !duzenlemeAcik} onTikla={() => (bakilmamis > 0 ? setOnay(true) : aktar())}>
           {aktarilacak.length} projeyi aktar
         </Dugme>
       </div>

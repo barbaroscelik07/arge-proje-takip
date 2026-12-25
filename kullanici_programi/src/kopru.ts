@@ -42,7 +42,12 @@ export const KOPRU_KANALLARI = {
   aktarimDegistir: 'arge:aktarim-degistir', // F3-19
   aktarimOnizle: 'arge:aktarim-onizle', // F3-20
   aktarimCevapla: 'arge:aktarim-cevapla', // F3-20
-  aktarimKapat: 'arge:aktarim-kapat' // F3-19
+  aktarimKapat: 'arge:aktarim-kapat', // F3-19
+  aktarimBaslat: 'arge:aktarim-baslat', // F3-21
+  aktarimDurdur: 'arge:aktarim-durdur', // F3-21
+  aktarimYenidenDene: 'arge:aktarim-yeniden-dene', // F3-21
+  aktarimBitir: 'arge:aktarim-bitir', // F3-21
+  kapanisYanitla: 'arge:kapanis-yanitla' // F3-21
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
@@ -63,6 +68,8 @@ export interface ProgramDurumu {
   kaydediliyor: boolean // F2-24 (MIM-53): program kapanıyor; ekran düzenlemeye kapalı, "Kaydediliyor…"
   sonYenileme: string | null // F2-26: özetlerin ağdan son başarılı yenilenmesi (ISO 8601); henüz yenilenmediyse null
   aktarilanProjeler?: string[] // F3-18: Excel'den aktarım yazılırken salt okunur olan projeler
+  aktarim?: AktarimIlerlemesi | null // F3-21: süren ya da sonucu henüz kapatılmamış aktarım
+  kapanisSoruluyor?: boolean // F3-21: aktarım sürerken program kapatılmak istendi; ekran sorar (kapanisYanitla)
 }
 
 // F2-22: Projeler listesinin (genel bakış) bir satırı: projenin özeti (F2-20).
@@ -308,6 +315,20 @@ export type AktarimCevabi =
   | { tur: 'kategori'; anahtar: string; kategori: string }
   | { tur: 'yenidenOku' }
 
+// F3-21: Aktarım aşaması. Ana süreçte yürür (aktarimIsi.ts); ekran değişse de sürer, program durumuyla bildirilir.
+export interface AktarimIlerlemesi {
+  satirlar: AktarilanProje[] // önizlemedeki sırayla
+  suruyor: boolean
+  durduruluyor: boolean // "Durdur"a basıldı: yazılmakta olan proje bitiyor
+}
+export interface AktarilanProje {
+  kimlik: string // eşleştirme satırı
+  ad: string
+  durum: 'bekliyor' | 'aktariliyor' | 'aktarildi' | 'aktarilamadi' | 'aktarilmadi'
+  ayrinti: string // aktarılanda dosyadan gelenlerin sayısı, aktarılamayanda nedeni; ötekilerde boş
+  proje: string | null // aktarıldığı proje
+}
+
 type Olusturuldu = Extract<YeniProjeSonucu, { durum: 'oluşturuldu' }>
 export type ArayuzYeniProjeSonucu = Exclude<YeniProjeSonucu, Olusturuldu> | Omit<Olusturuldu, 'ilkKayitlar'> | { durum: 'geçersiz istek'; hata: string }
 
@@ -344,5 +365,10 @@ export interface ArgeKopru {
   aktarimOnizle: () => Promise<AktarimOnizlemeSonucu> // F3-20: "Atla" dışındaki satırlar
   aktarimCevapla: (satir: string, c: AktarimCevabi) => Promise<AktarimOnizlemeProjesi | null> // F3-20; null: satırın önizlemesi artık yok, yeniden hazırlanır
   aktarimKapat: () => Promise<void> // F3-19
+  aktarimBaslat: (satirlar: string[]) => Promise<boolean> // F3-21: false: önizleme artık geçerli değil, hiçbir şey yazılmadı
+  aktarimDurdur: () => Promise<void> // F3-21
+  aktarimYenidenDene: (satir?: string) => Promise<void> // F3-21; satır verilmezse aktarılamayan ve aktarılmayanların hepsi
+  aktarimBitir: () => Promise<void> // F3-21: "Projelere dön": biten aktarımın sonucu kapanır
+  kapanisYanitla: (kapat: boolean) => Promise<void> // F3-21
   dosyaYolu: (dosya: File) => string // F3-19: sürüklenen dosyanın ya da klasörün yolu (ana sürece gitmez)
 }

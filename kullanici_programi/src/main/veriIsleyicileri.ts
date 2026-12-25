@@ -54,6 +54,7 @@ import { dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosy
 import { OtomatikKayit } from './otomatikKayit'
 import { taniIle } from './taniKaydi'
 import { yazilanKayitEkle } from './yazilanKayitlar'
+import { AktarimIsi } from './aktarimIsi'
 import type { AktarimOturumu } from './aktarimOturumu'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
@@ -687,6 +688,8 @@ export async function projeyiOlustur(o: VeriOrtami, olustur: (tarih?: Date) => P
       const [sonuc, tanim] = await Promise.all([olustur(tarih), milestoneTanimKaydiniOku(o.agYolu)])
       if (sonuc.durum !== 'oluşturuldu') return sonuc
       const { ilkKayitlar, ...proje } = sonuc
+      // F3-21: Klasör listesi yeni dosyaları geç gösterebilir; proje hemen açılınca kartı boş görünmesin ("Projeyi aç").
+      await Promise.all((Object.keys(ilkKayitlar) as (keyof typeof ilkKayitlar)[]).map((b) => kendiDosyasiniEkle(o, projeKlasoru(proje.kimlik), proje.kayitlar[b], ilkKayitlar[b])))
       try {
         const ozet = await yeniProjeninOzetiniYaz(join(o.agYolu, 'ozetler'), proje.kimlik, proje.kayitlar, ilkKayitlar, projeOzetiUreticisi(tanim), { tarih })
         await ozetEklendi?.(ozet)
@@ -735,7 +738,7 @@ export interface SistemIslevleri {
   ac: (yol: string) => Promise<string> // hata metni, yoksa ''
 }
 
-export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici, otomatik?: OtomatikKayit, sistem?: SistemIslevleri): Partial<Record<KopruIslevi, Isleyici>> {
+export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici, otomatik?: OtomatikKayit, sistem?: SistemIslevleri, aktarimIsi?: AktarimIsi): Partial<Record<KopruIslevi, Isleyici>> {
   const kayit = izlenenKayit(o, izleyici)
   const oto = otomatik ?? new OtomatikKayit(kayit)
   if (okuyucu !== undefined) oto.canli.dinleyici = () => okuyucu.listeDegisti() // F2-61
@@ -743,6 +746,7 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
   let aktarim: Promise<AktarimOturumu> | null = null
   const yeniOturum = async (): Promise<AktarimOturumu> => new (await import('./aktarimOturumu')).AktarimOturumu(o, oto, async () => canliListe(o, oto, await yerelOzetler(o.yerelKok)))
   const oturum = (): Promise<AktarimOturumu> => (aktarim ??= yeniOturum())
+  const is = aktarimIsi ?? new AktarimIsi(o, oto)
   return {
     ...(okuyucu === undefined ? {} : { ozetler: async () => canliListe(o, oto, await yerelOzetler(o.yerelKok)), projeAcildi: (kimlik: string) => okuyucu.projeyiDenetle(kimlik) }),
     ...(izleyici === undefined ? {} : { programDurumu: async () => izleyici.durum() }),
@@ -787,6 +791,11 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     aktarimOnizle: async () => (await oturum()).onizle(),
     aktarimCevapla: async (satir: string, c: AktarimCevabi) => (await oturum()).cevapla(satir, c),
     aktarimKapat: async () => void (aktarim = null),
+    // F3-21
+    aktarimBaslat: async (satirlar: string[]): Promise<boolean> => is.baslat((await oturum()).yazilacaklar(satirlar) ?? []),
+    aktarimDurdur: async () => is.durdur(),
+    aktarimYenidenDene: async (satir?: string) => is.yenidenDene(satir),
+    aktarimBitir: async () => is.bitir(),
     // F2-28: Ürün adı zorunludur. Yeni projenin özeti listeye hemen eklenir.
     yeniProje: async (urunAdi: string): Promise<ArayuzYeniProjeSonucu> => {
       const ad = typeof urunAdi === 'string' ? urunAdi.trim() : ''
@@ -836,6 +845,11 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     aktarimDegistir: async (): Promise<AktarimDurumu> => BOS_AKTARIM,
     aktarimOnizle: async (): Promise<AktarimOnizlemeSonucu> => ({ hata: 'BAGLANTI_YOK' }),
     aktarimCevapla: async () => null,
-    aktarimKapat: async () => undefined
+    aktarimKapat: async () => undefined,
+    aktarimBaslat: async (): Promise<boolean> => false,
+    aktarimDurdur: async () => undefined,
+    aktarimYenidenDene: async () => undefined,
+    aktarimBitir: async () => undefined,
+    kapanisYanitla: async () => undefined
   }
 }

@@ -41,6 +41,11 @@ const kopru: ArgeKopru = {
   aktarimOnizle: () => ipcRenderer.invoke(K.aktarimOnizle),
   aktarimCevapla: (satir, c) => ipcRenderer.invoke(K.aktarimCevapla, satir, c),
   aktarimKapat: () => ipcRenderer.invoke(K.aktarimKapat),
+  aktarimBaslat: (satirlar) => ipcRenderer.invoke(K.aktarimBaslat, satirlar),
+  aktarimDurdur: () => ipcRenderer.invoke(K.aktarimDurdur),
+  aktarimYenidenDene: (satir) => ipcRenderer.invoke(K.aktarimYenidenDene, satir),
+  aktarimBitir: () => ipcRenderer.invoke(K.aktarimBitir),
+  kapanisYanitla: (kapat) => ipcRenderer.invoke(K.kapanisYanitla, kapat),
   dosyaYolu: (dosya) => webUtils.getPathForFile(dosya)
 }
 contextBridge.exposeInMainWorld('arge', kopru)

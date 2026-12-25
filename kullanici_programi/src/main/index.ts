@@ -2,7 +2,7 @@ import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { OLAY_KANALLARI } from '../kopru'
 import { baglantiAyariniHazirla, YEREL_KOK } from './baglantiAyari'
-import { kapanisDenetimi, kapanistaKaydet, kopruyuKur } from './kurulum'
+import { kapanisDenetimi, kapanistaKaydet, kopruyuKur, type KapanisSorusu } from './kurulum'
 import { menuyuKaldir } from './menu'
 import { OZET_YENILEME_ARALIGI_MS } from './ozetOkuyucu'
 import { pencereAyarlari } from './pencereAyarlari'
@@ -76,12 +76,15 @@ if (tekProgram) void app.whenReady().then(() => {
   const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti) }, { dosyaSec, aktarimDosyaSec, ac: (yol) => shell.openPath(yol) })
   // F2-24: Kapanırken bekleyen değişiklikler kaybolmaz (bekleyen\ klasörüne yazılır); sonra program kapanır. MIM-54:
   // pencere çarpıyla kapatılınca da kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir.
+  let kapanisSorusu: KapanisSorusu | null | undefined
   kapanmaIstegi = kapanisDenetimi(
     () => kapanistaKaydet(kurulum, YEREL_KOK),
-    () => app.quit()
+    () => app.quit(),
+    () => kapanisSorusu?.sor() ?? null // F3-21: Excel'den aktarım sürüyorsa önce sorulur
   )
   app.on('before-quit', (olay) => kapanmaIstegi(olay))
-  void kurulum.then(({ okuyucu, izleyici }) => {
+  void kurulum.then(({ okuyucu, izleyici, kapanisSorusu: soru }) => {
+    kapanisSorusu = soru
     okuyucu?.baslat()
     void izleyici.denetle()
     setInterval(() => void izleyici.denetle(), OZET_YENILEME_ARALIGI_MS)

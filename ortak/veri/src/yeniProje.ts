@@ -48,6 +48,7 @@ interface BaslamisProje {
 export interface YeniProjeAyarlari extends BakimAyari {
   // bölümlerin ilk kayıt verisi; verilmezse {} (gorevler için şablondan). İşlev verilirse şablon okununca çağrılır.
   veriler?: Partial<Record<ProjeBolumu, unknown>> | ((sablon: Sablon) => Partial<Record<ProjeBolumu, unknown>>)
+  sablon?: Sablon // F3-21: verilirse ortak klasördeki son şablon okunmaz (aktarım, önizlemede gösterilen şablonla yazılır)
   deneme?: ProjeOlusturmaDenemesi
   urunAdi?: string // F2-28: ürün adı; genel bölümünün ilk kaydına yazılır
   tarih?: Date
@@ -165,7 +166,7 @@ export async function yeniProjeOlustur(kok: string, ayar: YeniProjeAyarlari = {}
   // verilirse şablon o bölüm için kullanılmaz.
   const verilen = ayar.veriler
   const sablonGerekli = typeof verilen === 'function' || verilen?.gorevler === undefined || BILGI_DOSYALARI.some((d) => verilen[d] === undefined)
-  const [bakim, okunanSablon, ilkNumara] = await Promise.allSettled([bakimDenetimi(ayar), sablonGerekli ? sonSablonuOku(kok) : null, siradakiProjeNumarasi(kok)])
+  const [bakim, okunanSablon, ilkNumara] = await Promise.allSettled([bakimDenetimi(ayar), ayar.sablon ?? (sablonGerekli ? sonSablonuOku(kok) : null), siradakiProjeNumarasi(kok)])
   if (bakim.status === 'rejected') throw bakim.reason
   if (bakim.value !== null) return bakim.value
   if (okunanSablon.status === 'rejected') {

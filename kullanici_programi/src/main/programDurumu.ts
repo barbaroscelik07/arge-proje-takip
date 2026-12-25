@@ -1,6 +1,6 @@
 import { agKlasoruneUlasilamiyor } from './baglantiAyari'
 import { bakimDurumu, bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
-import type { ArayuzBaglantiDurumu, ArayuzProje, ProgramDurumu } from '../kopru'
+import type { AktarimIlerlemesi, ArayuzBaglantiDurumu, ArayuzProje, ProgramDurumu } from '../kopru'
 import { bekleyenKlasoru, kendiDosyasiniEkle, ozetiYenile, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 
@@ -55,6 +55,15 @@ export class ProgramDurumuIzleyici {
   // F3-18: Excel'den aktarım yazılırken salt okunur olan projeler
   aktarilanlarDegisti(projeler: string[]): void {
     this.guncelle({ aktarilanProjeler: projeler })
+  }
+
+  // F3-21: Aktarımın ilerlemesi; null: aktarım yok ya da sonucu kapatıldı
+  aktarimDegisti(aktarim: AktarimIlerlemesi | null): void {
+    this.guncelle({ aktarim })
+  }
+
+  kapanisSoruluyor(soruluyor: boolean): void {
+    this.guncelle({ kapanisSoruluyor: soruluyor })
   }
 
   // Yerel disk uyarısını bellekteki kayıtlara ve son hatalara göre yeniden bulur.
