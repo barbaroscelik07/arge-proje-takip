@@ -8,7 +8,7 @@ import { AktarimOnizlemesi } from './AktarimOnizlemesi'
 // eşleştirme ve cevaplar ana süreçteki oturumdadır (aktarimOturumu.ts); ekran onun son halini gösterir. Bu iki aşamada
 // hiçbir projeye yazılmaz. Cevap verilmişse ekrandan çıkarken sorulur.
 const ASAMALAR = ['Dosyalar', 'Önizleme', 'Aktarım'] as const
-const BOS: AktarimDurumu = { dosyaSayisi: { timeline: 0, durum: 0 }, uyarilar: [], satirlar: [], eslesmemis: { timeline: [], durum: [] }, projeler: [], taninmayan: [], onizlenebilir: false, cevapVar: false }
+const BOS: AktarimDurumu = { sira: 0, dosyaSayisi: { timeline: 0, durum: 0 }, uyarilar: [], satirlar: [], eslesmemis: { timeline: [], durum: [] }, projeler: [], taninmayan: [], onizlenebilir: false, cevapVar: false }
 const ACIKLAMALAR = {
   dosyalar: 'Dosyaları ait olduğu kutuya sürükleyin; program aynı ürünün iki dosyasını eşleştirir. Asıl dosyalar değişmez.',
   onizleme: 'Henüz hiçbir şey yazılmadı. Soruları yanıtlayın, bilgileri gözden geçirin.'
@@ -27,13 +27,13 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, onAktar }: Aktari
   const [hazirlaniyor, setHazirlaniyor] = useState(false)
   const [okunamadi, setOkunamadi] = useState(false)
   const [projeler, setProjeler] = useState<AktarimOnizlemeProjesi[] | null>(null) // null: Dosyalar aşaması
+  const [hazirlanan, setHazirlanan] = useState(0) // kaçıncı önizleme; yeniden hazırlanınca ekrandaki yanıtlar sıfırlanır
   const [secili, setSecili] = useState('')
   const [cikisSoruluyor, setCikisSoruluyor] = useState(false)
-  const sonIstek = useRef(0) // art arda isteklerde geç gelen eski yanıt kullanılmaz
 
   const durumAl = useCallback((istek: Promise<AktarimDurumu>): Promise<void> => {
-    const bu = ++sonIstek.current
-    return istek.then((d) => bu === sonIstek.current && setDurum(d)).then(() => undefined, () => undefined)
+    // Uzun süren dosya okuması, sonradan yapılan değişiklikten geç dönebilir: hangisi yeniyse o kalır.
+    return istek.then((d) => setDurum((eski) => (d.sira > eski.sira ? d : eski))).then(() => undefined, () => undefined)
   }, [])
   useEffect(() => {
     void durumAl(window.arge.aktarimAc())
@@ -69,15 +69,20 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, onAktar }: Aktari
   }
   const degistir = (d: AktarimDegisikligi): void => void durumAl(window.arge.aktarimDegistir(d))
 
-  const onizle = async (): Promise<void> => {
+  const onizle = useCallback(async (): Promise<void> => {
     setHazirlaniyor(true)
     setOkunamadi(false)
     const s = await window.arge.aktarimOnizle().catch(() => ({ hata: 'OKUNAMADI' }))
     setHazirlaniyor(false)
-    if ('hata' in s) return setOkunamadi(true)
-    setProjeler(s.projeler)
-    setSecili((k) => (s.projeler.some((p) => p.kimlik === k) ? k : (s.projeler[0]?.kimlik ?? '')))
-  }
+    if ('projeler' in s) {
+      setProjeler(s.projeler)
+      setHazirlanan((n) => n + 1)
+      return setSecili((k) => (s.projeler.some((p) => p.kimlik === k) ? k : (s.projeler[0]?.kimlik ?? '')))
+    }
+    setProjeler(null)
+    if ('durum' in s) await durumAl(Promise.resolve(s.durum))
+    else setOkunamadi(true)
+  }, [durumAl])
   const geri = (): void => {
     const cevapVar = projeler?.some((p) => p.cevaplandi) === true
     setDurum((d) => ({ ...d, cevapVar }))
@@ -88,8 +93,10 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, onAktar }: Aktari
     const bu = (sonCevap.current.get(satir) ?? 0) + 1
     sonCevap.current.set(satir, bu)
     const p = await window.arge.aktarimCevapla(satir, c).catch(() => null)
-    if (p !== null && sonCevap.current.get(satir) === bu) setProjeler((l) => l?.map((x) => (x.kimlik === satir ? p : x)) ?? null)
-  }, [])
+    if (sonCevap.current.get(satir) !== bu) return
+    if (p !== null) setProjeler((l) => l?.map((x) => (x.kimlik === satir ? p : x)) ?? null)
+    else await onizle() // cevap kaydedilemedi: ekran kaydedilmemiş yanıtı işaretli göstermesin
+  }, [onizle])
 
   return (
     <>
@@ -106,7 +113,7 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, onAktar }: Aktari
       {projeler === null ? (
         <AktarimDosyalari durum={durum} okunuyor={okunuyor} hazirlaniyor={hazirlaniyor} okunamadi={okunamadi} onEkle={(kutu, yollar) => void ekle(kutu, yollar)} onDegistir={degistir} onVazgec={cik} onOnizle={() => void onizle()} />
       ) : (
-        <AktarimOnizlemesi projeler={projeler} secili={secili} onSec={setSecili} onCevap={cevapla} duzenlemeAcik={duzenlemeAcik} onGeri={geri} onAktar={onAktar} />
+        <AktarimOnizlemesi key={hazirlanan} projeler={projeler} secili={secili} onSec={setSecili} onCevap={cevapla} duzenlemeAcik={duzenlemeAcik} onGeri={geri} onAktar={onAktar} />
       )}
       {cikisSoruluyor && (
         <OnayPenceresi baslik="Aktarımdan çıkılsın mı?" onayAdi="Çık" onOnay={onKapat} onVazgec={() => setCikisSoruluyor(false)}>

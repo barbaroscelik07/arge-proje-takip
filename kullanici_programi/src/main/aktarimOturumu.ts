@@ -14,6 +14,8 @@ import type { VeriOrtami } from './veriIsleyicileri'
 //   ad, işlem ve proje korunur.
 // - Kullanıcı bir işlem seçmediyse işlem ada göre kendiliğinden gelir: aynı adlı proje programda varsa "Atla".
 // - Cevaplar satırın dosyasına, adına, işlemine ve projesine bağlıdır; biri değişince silinir.
+// - Önizleme hazırlanırken satırlar değişmez. Önizlenen işlem ve proje sabit kalır: başka bilgisayarda aynı adlı proje
+//   açılması satırı kendiliğinden "Atla" yapmaz, cevapları silmez (DEN-172).
 
 // Eşleştirilen öğe: Timeline dosyası ya da durum dosyasının bir sayfası (her sayfa bir projedir).
 interface Oge extends AktarimDosyaOgesi {
@@ -40,6 +42,7 @@ interface Satir {
   ad: string | null // kullanıcının yazdığı ad
   islem: AktarimYapilacakIslem | null // kullanıcının seçtiği işlem
   proje: string | null // kullanıcının seçtiği proje
+  onizlenen: { islem: AktarimYapilacakIslem; proje: string | null } | null // son önizlemedeki hali; satır değişince boşalır
   benzer: boolean // adlar birebir aynı değil ya da aynı ad birden çok dosyada
   elle: boolean // dosyaları kullanıcı eşleştirdi ya da ayırdı
 }
@@ -70,6 +73,8 @@ export class AktarimOturumu {
   private readonly onizlemeler = new Map<string, Onizleme>()
   private listeler: { sablon: Sablon; kisiler: KisiListesi } | null = null
   private no = 0
+  private sira = 0
+  private hazirlaniyor = false // önizleme hazırlanıyor
 
   constructor(
     private readonly o: VeriOrtami,
@@ -183,7 +188,7 @@ export class AktarimOturumu {
       const t = serbest.find((s) => s.timeline !== null && s.timeline === e.timeline)
       const d = serbest.find((s) => s.durum !== null && s.durum === e.durum)
       const eski = t ?? d
-      return { kimlik: eski?.kimlik ?? this.yeniKimlik(), timeline: e.timeline, durum: e.durum, ad: t?.ad ?? d?.ad ?? null, islem: t?.islem ?? d?.islem ?? null, proje: t?.proje ?? d?.proje ?? null, benzer: e.adiKontrolEt, elle: false }
+      return { kimlik: eski?.kimlik ?? this.yeniKimlik(), timeline: e.timeline, durum: e.durum, ad: t?.ad ?? d?.ad ?? null, islem: t?.islem ?? d?.islem ?? null, proje: t?.proje ?? d?.proje ?? null, onizlenen: null, benzer: e.adiKontrolEt, elle: false }
     })
     const yerinde = this.satirlar.flatMap((s) => (serbest.includes(s) ? sonuclar.filter((y) => y.kimlik === s.kimlik) : [s]))
     this.satirlar = [...yerinde, ...sonuclar.filter((y) => !yerinde.includes(y))]
@@ -192,12 +197,14 @@ export class AktarimOturumu {
   private ogeAdi = (x: Oge, ortak: Set<string>): string => (x.timeline !== undefined ? this.bulunanAd(x, undefined, ortak) : this.bulunanAd(undefined, x, ortak)).ad
 
   async degistir(d: AktarimDegisikligi): Promise<AktarimDurumu> {
+    if (this.hazirlaniyor) return this.durum()
     if (d.tur === 'uyarilariKapat') {
       this.yanlisKutu = []
       this.bosKlasor = false
     } else {
       const s = this.satirlar.find((x) => x.kimlik === d.satir)
       if (s !== undefined) {
+        s.onizlenen = null
         if (d.tur === 'ad') s.ad = d.ad.trim() || s.ad
         else if (d.tur === 'islem') s.islem = d.islem
         else if (d.tur === 'proje') s.proje = d.proje
@@ -219,7 +226,7 @@ export class AktarimOturumu {
     }
     Object.assign(s, { [taraf]: dosya, benzer: false, elle: true })
     if (eski !== null) {
-      const yeni: Satir = { kimlik: this.yeniKimlik(), timeline: null, durum: null, ad: null, islem: null, proje: null, benzer: false, elle: true }
+      const yeni: Satir = { kimlik: this.yeniKimlik(), timeline: null, durum: null, ad: null, islem: null, proje: null, onizlenen: null, benzer: false, elle: true }
       yeni[taraf] = eski
       this.satirlar.splice(this.satirlar.indexOf(s) + 1, 0, yeni)
     }
@@ -239,8 +246,10 @@ export class AktarimOturumu {
       const ad = s.ad ?? bulunan.ad
       const ayniAdlilar = projeler.filter((p) => p.ad !== '' && anahtar(p.ad) === anahtar(ad))
       const islemler: AktarimYapilacakIslem[] = projeler.length > 0 ? ['yeni', 'ekle', 'atla'] : ['yeni', 'atla']
-      const islem = s.islem !== null && islemler.includes(s.islem) ? s.islem : ayniAdlilar.length > 0 ? 'atla' : 'yeni'
-      const proje = islem !== 'ekle' ? null : projeler.some((p) => p.kimlik === s.proje) ? s.proje : ayniAdlilar.length === 1 ? ayniAdlilar[0].kimlik : null
+      const secilen = s.islem ?? s.onizlenen?.islem
+      const secilenProje = s.proje ?? s.onizlenen?.proje ?? null
+      const islem = secilen !== undefined && islemler.includes(secilen) ? secilen : ayniAdlilar.length > 0 ? 'atla' : 'yeni'
+      const proje = islem !== 'ekle' ? null : projeler.some((p) => p.kimlik === secilenProje) ? secilenProje : ayniAdlilar.length === 1 ? ayniAdlilar[0].kimlik : null
       const kontrol = s.ad === null && (bulunan.dosyaAdindan || s.benzer)
       const sonuc = ayniAdlilar.length > 0 ? 'programdaVar' : kontrol ? 'adiKontrol' : durum === undefined ? 'yalnizcaTimeline' : timeline === undefined ? 'yalnizcaDurum' : 'hazir'
       return { kimlik: s.kimlik, ad, timeline: goster(timeline), durum: goster(durum), sonuc, islem, islemler, proje, ...(sonuc === 'adiKontrol' && bulunan.dosyaAdindan ? { sonucAciklamasi: 'Dosyada ürün adı yok; dosya adından önerildi.' } : {}) }
@@ -251,6 +260,7 @@ export class AktarimOturumu {
     const eslesmemis = (taraf: AktarimKutusu, oteki: AktarimKutusu): AktarimDosyaOgesi[] => satirlar.filter((s) => s[oteki] === null).map((s) => s[taraf]!)
     const okunan = [...this.dosyalar.values()]
     return {
+      sira: ++this.sira, // yukarıdaki okumadan sonra: içerikle aynı sırada artar
       dosyaSayisi: { timeline: okunan.filter((d) => d.taraf === 'timeline').length, durum: okunan.filter((d) => d.taraf === 'durum').length },
       uyarilar: this.uyarilar(),
       satirlar,
@@ -276,6 +286,15 @@ export class AktarimOturumu {
 
   // "Atla" dışındaki satırların önizlemesi. Şablon, kişi listesi ve var olan projeler her girişte ağdan yeniden okunur.
   async onizle(): Promise<AktarimOnizlemeSonucu> {
+    this.hazirlaniyor = true
+    try {
+      return await this.onizlemeyiHazirla()
+    } finally {
+      this.hazirlaniyor = false
+    }
+  }
+
+  private async onizlemeyiHazirla(): Promise<AktarimOnizlemeSonucu> {
     try {
       // Dosyadaki görevler, yeni projenin de yazılacağı en son şablonla eşlenir (şablon yoksa varsayılan; yeniProje.ts).
       const [sablon, kisiler] = await Promise.all([sonSablonuOku(this.o.agYolu), kisiListesiniOku(this.o.agYolu)])
@@ -283,8 +302,12 @@ export class AktarimOturumu {
     } catch (e) {
       return { hata: (e as { code?: string }).code ?? 'OKUNAMADI' }
     }
+    const durum = await this.durum()
+    if (!durum.onizlenebilir) return { durum }
+    const onizlenecek = durum.satirlar.filter((s) => s.islem !== 'atla')
+    for (const s of onizlenecek) this.satirlar.find((x) => x.kimlik === s.kimlik)!.onizlenen = { islem: s.islem, proje: s.proje }
     const projeler: AktarimOnizlemeProjesi[] = []
-    for (const s of (await this.durum()).satirlar) if (s.islem !== 'atla') projeler.push(this.goster(s, await this.hazirla(s)))
+    for (const s of onizlenecek) projeler.push(this.goster(s, await this.hazirla(s)))
     return { projeler }
   }
 
@@ -343,17 +366,19 @@ export class AktarimOturumu {
   }
 
   async cevapla(satir: string, c: AktarimCevabi): Promise<AktarimOnizlemeProjesi | null> {
-    const s = (await this.durum()).satirlar.find((x) => x.kimlik === satir)
+    // Cevap beklemeden işlenir: art arda gelen cevaplar geliş sırasıyla geçer.
     let x = this.onizlemeler.get(satir)
-    if (s === undefined || x === undefined) return null
+    if (x === undefined) return null
     if (c.tur === 'bakildi') x.bakildi = true
     else if (c.tur === 'kategori') x.kategoriler[c.anahtar] = c.kategori
-    else if (c.tur === 'yenidenOku') x = await this.hazirla(s)
-    else {
+    else if (c.tur === 'yanit') {
       const soru = this.sonHali(x).sorular.find((q) => q.kod === c.soru)
       if (soru === undefined || c.yanit.secenek === soru.onerilen) delete x.cevaplar[c.soru]
       else x.cevaplar[c.soru] = { ...c.yanit }
     }
+    const s = (await this.durum()).satirlar.find((y) => y.kimlik === satir)
+    if (s === undefined || this.onizlemeler.get(satir) !== x) return null
+    if (c.tur === 'yenidenOku') x = await this.hazirla(s)
     return this.goster(s, x)
   }
 }

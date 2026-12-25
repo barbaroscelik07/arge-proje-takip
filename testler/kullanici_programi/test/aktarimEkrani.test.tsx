@@ -97,6 +97,46 @@ describe("Excel'den aktar › Dosyalar (F3-19)", { timeout: 60_000 }, () => {
     expect((screen.getByRole('button', { name: 'Önizle' }) as HTMLButtonElement).disabled).toBe(false)
   })
 
+  it('DEN-172 (B1): dosyalar okunurken yapılan değişiklik, yeni dosyaların görünmesini engellemiyor', async () => {
+    const [a, b] = [await timelineDosyasi(yol('Alfa.xlsx'), 'Alfa'), await timelineDosyasi(yol('Beta.xlsx'), 'Yeni ürün')]
+    await ekraniAc()
+    await aktarimiAc()
+    await birak('Timeline dosyaları', a)
+    fireEvent.drop(kutu('Timeline dosyaları'), { dataTransfer: { types: ['Files'], files: [Object.assign(new File([], 'Beta.xlsx'), { yol: b })] } })
+    expect(screen.queryAllByText('Dosyalar okunuyor…')).toHaveLength(2)
+    const ad = satirlar()[0].querySelector('input')!
+    fireEvent.change(ad, { target: { value: 'Alfa 10 mg' } })
+    fireEvent.keyDown(ad, { key: 'Enter' })
+    expect(screen.queryAllByText('Dosyalar okunuyor…')).toHaveLength(2) // değişiklik okuma sürerken yapıldı
+    await olunca(() => expect(screen.queryByText('Dosyalar okunuyor…')).toBeNull())
+    expect(yazilar().map((s) => s[0])).toEqual(['Alfa 10 mg', 'Yeni ürün'])
+    expect(kutu('Timeline dosyaları').textContent).toContain('2 dosya eklendi')
+  })
+
+  it('Geç dönen eski yanıt, sonraki değişikliğin sonucunu geri almıyor', async () => {
+    const t = await timelineDosyasi(yol('Alfa.xlsx'), 'Alfa')
+    await ekraniAc()
+    await aktarimiAc()
+    await birak('Timeline dosyaları', t)
+    const asil = window.arge.aktarimDegistir
+    const adYaz = (deger: string): void => {
+      const ad = satirlar()[0].querySelector('input')!
+      fireEvent.change(ad, { target: { value: deger } })
+      fireEvent.keyDown(ad, { key: 'Enter' })
+    }
+    window.arge.aktarimDegistir = async (d) => {
+      const s = await asil(d)
+      await new Promise((r) => setTimeout(r, 150))
+      return s
+    }
+    adYaz('Birinci')
+    window.arge.aktarimDegistir = asil
+    await bekle(20)
+    adYaz('İkinci')
+    await bekle(300)
+    expect(yazilar()[0][0]).toBe('İkinci')
+  })
+
   it('Yanıt verilmeden çıkışta sorulmuyor; "← Projeler", "Vazgeç" ve menü listeye dönüyor; yeniden açılınca boş', async () => {
     const t = await timelineDosyasi(yol('Alfa.xlsx'), 'Alfa')
     await ekraniAc()
@@ -167,6 +207,40 @@ describe("Excel'den aktar › Önizleme (F3-20)", { timeout: 60_000 }, () => {
     await dugmeyeBas('Çık')
     expect(baslikVar('Projeler')).toBe(true)
     expect(agHali()).toEqual(once)
+  })
+
+  it('DEN-172 (B2, B3): önizleme hazırlanırken tablo, kutular ve düğmeler kapalı; kutularda "Dosyalar okunuyor…" yazmıyor', async () => {
+    const t = await timelineDosyasi(yol('Alfa.xlsx'), 'Alfa')
+    await ekraniAc()
+    await aktarimiAc()
+    await birak('Timeline dosyaları', t)
+    const asil = window.arge.aktarimOnizle
+    let birakDevam = (): void => undefined
+    const engel = new Promise<void>((r) => (birakDevam = r))
+    window.arge.aktarimOnizle = () => engel.then(asil)
+    await dugmeyeBas('Önizle')
+    expect(screen.getByText('Önizleme hazırlanıyor…')).toBeTruthy()
+    expect(screen.queryByText('Dosyalar okunuyor…')).toBeNull()
+    expect(kutu('Timeline dosyaları').textContent).toContain('1 dosya eklendi')
+    for (const x of [satirlar()[0], kutu('Timeline dosyaları'), kutu('Durum dosyaları')]) expect(x.closest('[inert]')).not.toBeNull()
+    for (const ad of ['Vazgeç', 'Önizle']) expect((screen.getByRole('button', { name: ad }) as HTMLButtonElement).disabled).toBe(true)
+    birakDevam()
+    await olunca(() => expect(screen.queryByRole('navigation', { name: 'Aktarılacak projeler' })).not.toBeNull())
+    await dugmeyeBas('Geri')
+    expect(satirlar()[0].closest('[inert]')).toBeNull()
+  })
+
+  it('Yanıt kaydedilemediyse ekranda işaretli kalmıyor: önizleme yeniden hazırlanıyor', async () => {
+    await onizlemeyeGec()
+    const secenekler = (): HTMLElement[] => within(screen.getByRole('region', { name: 'Sorular' })).getAllByRole('radio')
+    const isaretliler = (): boolean[] => secenekler().map((r) => (r as HTMLInputElement).checked === true || r.getAttribute('aria-checked') === 'true')
+    const once = isaretliler()
+    const asil = window.arge.aktarimCevapla
+    window.arge.aktarimCevapla = async () => null
+    fireEvent.click(secenekler()[once.indexOf(false)])
+    expect(isaretliler()).not.toEqual(once)
+    window.arge.aktarimCevapla = asil
+    await olunca(() => expect(isaretliler()).toEqual(once))
   })
 
   it('Yazı kutusu: art arda yazılan harfler kaybolmuyor; boş bırakılınca önerilen seçenek işaretleniyor', async () => {

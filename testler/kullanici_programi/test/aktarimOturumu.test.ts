@@ -25,7 +25,7 @@ describe('aktarım oturumu', { timeout: 60_000 }, () => {
   const ekle = (kutu: AktarimKutusu, ...yollar: string[]): Promise<AktarimDurumu> => x.dosyaEkle(kutu, yollar)
   const onizle = async (): Promise<AktarimOnizlemeProjesi[]> => {
     const s = await x.onizle()
-    if ('hata' in s) throw new Error(s.hata)
+    if (!('projeler' in s)) throw new Error(JSON.stringify(s))
     return s.projeler
   }
 
@@ -177,7 +177,7 @@ describe('aktarım oturumu', { timeout: 60_000 }, () => {
       d = await x.degistir({ tur: 'dosya', satir: k, taraf: 'durum', dosya: d.satirlar[1].durum!.kimlik })
       expect(kisa(d).map((s) => (s as unknown[]).slice(0, 3))).toEqual([['Alfa', 'A takip.xlsx', 'A durum.xlsx'], ['Beta', null, 'B durum.xlsx']])
       // Satırın tek dosyası ayrılamaz
-      expect(await x.degistir({ tur: 'dosya', satir: satir(d, 'Beta').kimlik, taraf: 'durum', dosya: null })).toEqual(d)
+      expect(await x.degistir({ tur: 'dosya', satir: satir(d, 'Beta').kimlik, taraf: 'durum', dosya: null })).toEqual({ ...d, sira: expect.any(Number) })
     })
 
     it('Yapılacak işlem: aynı adlı tek proje seçili geliyor; adaş ya da farklı adda kullanıcı seçiyor; bir proje iki satırda seçilemiyor', async () => {
@@ -314,6 +314,57 @@ describe('aktarım oturumu', { timeout: 60_000 }, () => {
       expect(p.sorular.map((s) => s.baslik)).not.toContain('Genel proje bilgileri · Ürün adı')
       expect(p.bolumler[0].alanlar[0]).toEqual({ ad: 'Ürün adı', deger: 'Beta 5 mg' })
       expect(p.yeriOlmayan).toContainEqual({ ad: 'Ürün Adı', deger: 'Beta' })
+    })
+
+    it('Önizleme hazırlanırken satırlar değişmiyor (DEN-172)', async () => {
+      await birlikte()
+      const k = (await x.durum()).satirlar[0].kimlik
+      const is = onizle()
+      const d = await x.degistir({ tur: 'ad', satir: k, ad: 'Başka ad' })
+      expect(d.satirlar[0].ad).toBe('Alfa')
+      const [p] = await is
+      expect(p.ad).toBe('Alfa')
+      expect((await x.cevapla(k, { tur: 'kategori', anahtar: p.tedarik[0].anahtar, kategori: 'Kolon' }))!.tedarik[0].kategori).toBe('Kolon')
+      expect((await x.degistir({ tur: 'ad', satir: k, ad: 'Başka ad' })).satirlar[0].ad).toBe('Başka ad') // yeniden açık
+    })
+
+    it('Önizlemedeyken başka bilgisayarda aynı adlı proje açıldı: satır "Atla" olmuyor, cevaplar duruyor; ad değişince yeniden kendiliğinden belirleniyor', async () => {
+      await birlikte()
+      const [p] = await onizle()
+      const kategori = (ad: string) => x.cevapla(p.kimlik, { tur: 'kategori', anahtar: p.tedarik[0].anahtar, kategori: ad })
+      await kategori('Kolon')
+      ozetler = [ozet('P-0001', 'Alfa')]
+      expect(await kategori('Reaktif')).not.toBeNull()
+      const d = await x.durum()
+      expect([d.satirlar[0].islem, d.satirlar[0].sonuc, d.cevapVar]).toEqual(['yeni', 'programdaVar', true])
+      expect((await onizle())[0].tedarik[0].kategori).toBe('Reaktif')
+      await x.degistir({ tur: 'ad', satir: p.kimlik, ad: 'Alfa 2' })
+      expect((await x.degistir({ tur: 'ad', satir: p.kimlik, ad: 'Alfa' })).satirlar[0].islem).toBe('atla')
+    })
+
+    it('Art arda gelen cevaplar geliş sırasıyla işleniyor (proje listesi geç okunsa da)', async () => {
+      await birlikte()
+      const [p] = await onizle()
+      const q = p.sorular.find((s) => s.secenekler.some((y) => /retici/.test(y.yazi?.ad ?? '')))!
+      const secenek = q.secenekler.find((y) => y.yazi !== undefined)!.kimlik
+      const gecikmeler = [60, 5, 30]
+      const bekleyen = new AktarimOturumu(o, oto, async () => (await new Promise((r) => setTimeout(r, gecikmeler.shift() ?? 0)), ozetler))
+      Object.assign(x, { ozetler: (bekleyen as unknown as { ozetler: unknown }).ozetler })
+      const yanitlar = await Promise.all(['Ü', 'Ür', 'Üre'].map((yazi) => x.cevapla(p.kimlik, { tur: 'yanit', soru: q.kimlik, yanit: { secenek, yazi } })))
+      expect(yanitlar[2]!.sorular.find((s) => s.kimlik === q.kimlik)!.yanit.yazi).toBe('Üre')
+      expect((await onizle())[0].sorular.find((s) => s.kimlik === q.kimlik)!.yanit.yazi).toBe('Üre')
+    })
+
+    it('Seçili proje programdan kalktı: önizleme açılmıyor, cevap kabul edilmiyor; Dosyalar\'ın yeni hali dönüyor', async () => {
+      await yeniProje(o, 'Beta')
+      ozetler = [ozet('P-0001', 'Beta'), ozet('P-0002', 'Gama')]
+      const d = await ekle('timeline', await timelineDosyasi(yol('B.xlsx'), 'Beta'))
+      await x.degistir({ tur: 'islem', satir: d.satirlar[0].kimlik, islem: 'ekle' })
+      const [p] = await onizle()
+      ozetler = [ozet('P-0002', 'Gama')]
+      expect(await x.cevapla(p.kimlik, { tur: 'kategori', anahtar: p.tedarik[0].anahtar, kategori: 'Kolon' })).toBeNull()
+      const s = await x.onizle()
+      expect('durum' in s && [s.durum.onizlenebilir, s.durum.satirlar[0].proje]).toEqual([false, null])
     })
 
     it('Görevler ortak klasördeki en son şablonla eşleniyor; şablon okunamazsa önizleme açılmıyor', async () => {

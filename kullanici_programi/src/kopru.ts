@@ -266,6 +266,7 @@ export interface AktarimSatiri {
   projeUyarisi?: string
 }
 export interface AktarimDurumu {
+  sira: number // her yeni halde artar; ekran geç gelen eski hali kullanmaz
   dosyaSayisi: Record<AktarimKutusu, number>
   uyarilar: string[] // yanlış kutuya bırakılan dosyalar
   satirlar: AktarimSatiri[]
@@ -299,7 +300,8 @@ export interface AktarimOnizlemeProjesi {
   kategoriler: string[]
   yeriOlmayan: { ad: string; deger: string }[]
 }
-export type AktarimOnizlemeSonucu = { projeler: AktarimOnizlemeProjesi[] } | { hata: string } // hata: şablon ya da kişi listesi okunamadı
+// durum: satırlar bu arada önizlenemez oldu (ör. seçili proje artık yok); Dosyalar aşamasında kalınır.
+export type AktarimOnizlemeSonucu = { projeler: AktarimOnizlemeProjesi[] } | { durum: AktarimDurumu } | { hata: string } // hata: şablon ya da kişi listesi okunamadı
 export type AktarimCevabi =
   | { tur: 'bakildi' }
   | { tur: 'yanit'; soru: string; yanit: AktarimSoruYaniti }
@@ -340,7 +342,7 @@ export interface ArgeKopru {
   aktarimDosyaEkle: (kutu: AktarimKutusu, yollar: string[]) => Promise<AktarimDurumu> // F3-19: dosyalar ve klasörler
   aktarimDegistir: (d: AktarimDegisikligi) => Promise<AktarimDurumu> // F3-19
   aktarimOnizle: () => Promise<AktarimOnizlemeSonucu> // F3-20: "Atla" dışındaki satırlar
-  aktarimCevapla: (satir: string, c: AktarimCevabi) => Promise<AktarimOnizlemeProjesi | null> // F3-20; null: satır artık yok
+  aktarimCevapla: (satir: string, c: AktarimCevabi) => Promise<AktarimOnizlemeProjesi | null> // F3-20; null: satırın önizlemesi artık yok, yeniden hazırlanır
   aktarimKapat: () => Promise<void> // F3-19
   dosyaYolu: (dosya: File) => string // F3-19: sürüklenen dosyanın ya da klasörün yolu (ana sürece gitmez)
 }
