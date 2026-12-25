@@ -269,9 +269,9 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [ ] **F4-13** · KP · PR — · Durum Raporu'nun PDF'e yazdırılması; yazı tipi gömülü. — *Bitti:* Windows testinde PDF oluşuyor, sayfa sayısı doğru.
 - [ ] **F4-14** · KP · PR — · Baştan sona test: uydurma projelerle üç rapor, ağ varken ve yokken; arşiv ve çöp kuralları. — *Bitti:* Üç dosya açılıyor, ağ yokken uyarı yazısı çıkıyor.
 
-**Paket F4-P6** · KP · Kritik · Ret 0 · Ortak klasör değişince yerel bilgiler karışmaz: F4-16 (KP-150; tasarım metni Baş tasarımcıdan gelmeden başlamaz; 0.3.0'dan ve F4-15'ten önce biter)
+**Paket F4-P6** · KP · Kritik · Ret 0 · Ortak klasör değişince yerel bilgiler karışmaz: F4-16, F4-17 (KP-150; tasarım: TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler"; 0.3.0'dan ve F4-15'ten önce biter)
 
-- [ ] **F4-16** · KP · PR — · Program, yerel kopyanın ve bekleyen kayıtların hangi ortak klasöre ait olduğunu bilir. — *Bitti:* Tablodaki her satırın testi var; `deneme/mim-119-klasor-degisimi` dalındaki iki test geçiyor.
+- [ ] **F4-16** · KP · PR — · Klasör kimliği; yerel kopya, bekleyen kayıtlar, yazılan kayıtlar ve geri alma bilgisi kimliğe göre ayrı tutulur (1–4). — *Bitti:* Tablodaki her satırın testi var; `deneme/mim-119-klasor-degisimi` dalındaki iki test geçiyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -280,10 +280,14 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
   | Aynı klasörün başka yazılışı (sürücü harfi, ağ yolu) | Başka klasör sayılmaz; bekleyen kayıtlar yazılır |
   | Klasöre ulaşılamıyor, hangi klasör olduğu bilinmiyor | Hiçbir kayıt yazılmaz, bekler |
   | Önceki sürümden kalan yerel bilgiler, klasör değişmedi | Hiçbir bilgi kaybolmaz |
+  | İki bilgisayar aynı anda kimlik yazdı, öteki kayıt 2–4 sn geç göründü | İkisi de sonunda aynı kimliği kullanır; o arada yazılan ve bekleyen kayıtlar kaybolmaz |
+  | Eski klasöre yeniden bağlanıldı | Ayrılmış kayıtlar o klasöre gönderilir |
+
+- [ ] **F4-17** · KP · PR — · Önceki klasöre yazılamamış kayıtların şeridi, "Göster" listesi ve "Kopyala" (5). — *Bitti:* Testte sayı ve liste doğru; bekleyen kayıt yoksa hiçbir şey görünmüyor.
 
 **İlk yükleme** (Barbaros'un kararı, 25.12.2026 09:10; RAP-21) · RAP · F4-15. 0.3.0 şirkette denendikten sonra (sürüm Barbaros'un onayını bekliyor).
 
-- [ ] **F4-15** · RAP · PR — · Barbaros bütün projelerin güncel Excel dosyalarını Claude projesine ekler (GitHub reposuna değil; Claude projesinin RAR kabul edip etmediği doğrulanmadı, olmazsa dosyalar sohbete eklenir). Ajan her projeyi okur, düzeltir, emin olmadıklarını Barbaros'a sorar ve programa hazır klasörü şirkette kullanılan sürümün kayıt işleviyle üretir. Klasör yeni ve boş bir ortak klasöre kopyalanır; deneme klasörü olduğu gibi kalır, yalnızca `kisi_listesi` kaydı yenisine alınır. — *Bitti:* Klasör programda açılıyor; her dolu hücre ekrandaki bilgiyle karşılaştırıldı; sorular yanıtlandı; yeni proje sıradaki numarayı alıyor. Dosyalar ve klasör repoya konmaz.
+- [ ] **F4-15** · RAP · PR — · Barbaros bütün projelerin güncel Excel dosyalarını Claude projesine ekler (GitHub reposuna değil; Claude projesinin RAR kabul edip etmediği doğrulanmadı, olmazsa dosyalar sohbete eklenir). Ajan her projeyi okur, düzeltir, emin olmadıklarını Barbaros'a sorar ve programa hazır klasörü şirkette kullanılan sürümün kayıt işleviyle üretir. Klasör yeni ve boş bir ortak klasöre kopyalanır ve kendi kimliğiyle gelir; deneme klasörü olduğu gibi kalır, yalnızca `kisi_listesi` kaydı yenisine alınır (`sistem` klasörünün tamamı kopyalanmaz). Bütün bilgisayarlar F4-16'yı içeren sürüme geçmeden ortak klasör değiştirilmez (BT-069). — *Bitti:* Klasör programda açılıyor; her dolu hücre ekrandaki bilgiyle karşılaştırıldı; sorular yanıtlandı; yeni proje sıradaki numarayı alıyor. Dosyalar ve klasör repoya konmaz.
 
 **Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2a, F3-P8c birleşince verilir; F3-P8c'yi birleştiren ajan verir. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir; sonra F4-P6 (KP). Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
 
