@@ -101,16 +101,16 @@ Kural: TASARIM.md "Excel alanlarının yeri" ve sonundaki 25.12.2026 eki. Her ad
 - [d] **F3-36** · RAP · PR #121 · "Genel notlar / Açıklamalar" bölümü notlara gider; malzeme listesindeki ara başlıklar sipariş olmaz (6; BT-066 1, 2). — *Bitti:* Testte sahte sipariş oluşmuyor.
 - [d] **F3-37** · RAP · PR #121 · "Aynı üretici" sorusu ve elle yazılmış "U.Y." görevler için proje başına tek soru (BT-066 3, 4; yeni kural). — *Bitti:* Testte soru sayısı ve önerilen seçenek doğru; formülden gelen "U.Y." boş sayılıyor.
 
-**Paket F3-P3d** · RAP · Basit · Ret 0 · Gerçek dosya bulguları, yerini bulmayan ve gereksiz notlar: F3-38, F3-39, F3-40
+**Paket F3-P3d** · RAP · Basit · Ret 0 · Boş sayılan değerler ve şablon yazısı: F3-39 (25.12.2026 09:32: F3-38 ve F3-40 iptal; ilk yüklemeyi Raporlama ajanı hazırlayacağı için okuyucuda yalnızca yanlış bilgi yazan hatalar düzeltilir, RAP-21)
 
-- [ ] **F3-38** · RAP · PR — · Bütün hücreleri büyük harfli yazı olan tablo satırı bölüm başlığı sayılmaz; "Etken" sütunu olmayan lot tablosu tanınır; "-" ile ayrılmış sorumlular ayrılır (7, 8, 11). — *Bitti:* Her halin testi var.
-- [ ] **F3-39** · RAP · PR — · Atlananlar ve boş sayılanlar: "Süre Referansı" sayfası, "-" ve "U.Y.", şablon açıklaması (12, 13, 14). — *Bitti:* Bu hücreler ne nota ne siparişe gidiyor; DMF sürümündeki "U.Y" kuralı bozulmuyor.
-- [ ] **F3-40** · RAP · PR — · Kategori önerileri ve BT-066'nın 5. ve 6. maddesi (15). — *Bitti:* Her halin testi var.
+- [-] **F3-38** · RAP · PR — · Bütün hücreleri büyük harfli yazı olan tablo satırı bölüm başlığı sayılmaz; "Etken" sütunu olmayan lot tablosu tanınır; "-" ile ayrılmış sorumlular ayrılır (7, 8, 11). — *Bitti:* Her halin testi var.
+- [ ] **F3-39** · RAP · PR — · "-" ve "U.Y." boş sayılır (sahte sipariş ve "U.Y." proje kodu oluşmaz); 29 ve 30 numaralı görevlerdeki şablon yazısı açıklama olarak gelmez (13, 14). — *Bitti:* Bu değerler ne alana ne siparişe yazılıyor; DMF sürümündeki "U.Y" kuralı ve elle yazılmış "U.Y." görev sorusu bozulmuyor.
+- [-] **F3-40** · RAP · PR — · Kategori önerileri ve BT-066'nın 5. ve 6. maddesi (15). — *Bitti:* Her halin testi var.
 
 **Gerçek dosyalarla deneme** (Barbaros'un isteği, 24.12.2026 22:39) · RAP · F3-32, F3-33. Barbaros dolu 2–3 ya da daha fazla projenin Excel dosyalarını Raporlama ajanının sohbetine ekler. Dosyalar ve içlerindeki bilgiler repoya, PR'a ya da posta kutusuna yazılmaz; repoya yalnızca sayılar ve alan adları yazılır.
 
 - [x] **F3-32** · RAP · PR yok · Okuma denemesi (hemen yapılabilir): Her dosyada her dolu hücrenin yeri bulunur; okunamayan, yanlış alana giden ya da nota düşen bilgiler listelenir. Hata çıkarsa düzeltme adımı için Mimar'a yazılır. — *Bitti:* Barbaros'a sohbette proje proje sonuç verildi: aktarılan, nota yazılan, sorulan, eksik.
-- [ ] **F3-33** · RAP · PR — · Programda deneme (F3-P7 ve F3-P3d birleşince, şirket denemesinden önce): Aynı dosyalar programın kendi aktarım yolundan boş bir yerel klasöre aktarılır, program kapatılıp açılır, ekrandaki bilgiler Excel'deki her dolu hücreyle karşılaştırılır. — *Bitti:* Barbaros'a proje proje sonuç verildi; eksik ya da yanlış bilgi kalmadı. Bu adım bitmeden 0.2.0 toplu aktarım için önerilmez.
+- [ ] **F3-33** · RAP · PR — · Hazır klasörün provası (F3-P7 ve F3-P3d birleşince): Aynı altı dosyadan, programın kendi kayıt işleviyle boş bir yerel klasör üretilir; program bu klasörle açılır, kapatılıp yeniden açılır, ekrandaki bilgiler Excel'deki her dolu hücreyle karşılaştırılır. — *Bitti:* Barbaros'a proje proje sonuç verildi; eksik ya da yanlış bilgi kalmadı. Klasör repoya konmaz.
 
 **Paket F3-P4** · ARY · Basit · Ret 0 · Aktarma ekranlarının ortak bileşenleri: F3-14, F3-15, F3-16, F3-16a
 
@@ -213,7 +213,7 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 - [ ] **F3-30** · KP · PR — · Bilgiler sekmesinde tablo ve sütun ekleme, düzenleme, sıralama, silme (K1–K9); satır işlemleri öteki tablolardaki gibi (K4). — *Bitti:* Testte kullanıcının tablosu ve hazır tabloya eklenen sütun kaydediliyor, kapatıp açınca duruyor.
 - [ ] **F3-31** · KP · PR — · Dosya / bağlantı alanı ve sütunu; Dokümanlar listesinde yeri; internet adresi varsayılan tarayıcıda açılır (K11–K15). — *Bitti:* Testte üç seçenek de çalışıyor; program adrese kendisi bağlanmıyor.
 
-**Sürüm ve deneme:** 0.2.0 (DEN), sonra Barbaros şirkette önce 1–2 gerçek projeyle, sonra toplu aktarımla dener. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
+**Sürüm ve deneme:** 0.2.0 (DEN), sonra Barbaros şirkette 1–2 gerçek projeyle dener. Bütün projelerin ilk yüklemesi programdan yapılmaz (F4-15). En sonda faz sonu hedef kontrolü ve arşiv (MIM).
 
 ## Faz 4 – Raporlar `[~]`
 Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve Durum PDF'i.
@@ -268,6 +268,10 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [ ] **F4-12** · KP · PR — · Kayıt yeri, dosya adı ve sonuç (R Ortak 3–5). — *Bitti:* Testte var olan dosyanın üzerine yazılmıyor; son klasör hatırlanıyor; biri alınamazsa ötekiler alınıyor.
 - [ ] **F4-13** · KP · PR — · Durum Raporu'nun PDF'e yazdırılması; yazı tipi gömülü. — *Bitti:* Windows testinde PDF oluşuyor, sayfa sayısı doğru.
 - [ ] **F4-14** · KP · PR — · Baştan sona test: uydurma projelerle üç rapor, ağ varken ve yokken; arşiv ve çöp kuralları. — *Bitti:* Üç dosya açılıyor, ağ yokken uyarı yazısı çıkıyor.
+
+**İlk yükleme** (Barbaros'un kararı, 25.12.2026 09:10; RAP-21) · RAP · F4-15. 0.3.0 şirkette denendikten sonra (sürüm Barbaros'un onayını bekliyor).
+
+- [ ] **F4-15** · RAP · PR — · Barbaros bütün projelerin güncel Excel dosyalarını Raporlama ajanının sohbetine ekler. Ajan her projeyi okur, düzeltir, emin olmadıklarını Barbaros'a sorar ve programa hazır klasörü şirkette kullanılan sürümün kayıt işleviyle üretir. Klasör yeni ve boş bir ortak klasöre kopyalanır; deneme klasörü olduğu gibi kalır, yalnızca `kisi_listesi` kaydı yenisine alınır. — *Bitti:* Klasör programda açılıyor; her dolu hücre ekrandaki bilgiyle karşılaştırıldı; sorular yanıtlandı; yeni proje sıradaki numarayı alıyor. Dosyalar ve klasör repoya konmaz.
 
 **Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2a, F3-P8c birleşince verilir; F3-P8c'yi birleştiren ajan verir. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir. Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
 

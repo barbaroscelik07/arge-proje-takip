@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 25.12.2026 09:32 (Mimar, RAP-21)
+
+- Barbaros'un 09:10 kararı (ilk toplu yüklemeyi Raporlama ajanı hazır klasör olarak verir) yol haritasına geçirildi: F3-38 ve F3-40 iptal, F3-39 daraltıldı, F3-33 prova oldu, F4-15 eklendi. 09:02'deki "toplu aktarım" koşulunun yerine geçer.
+- Öneri (Barbaros'un onayını bekliyor): Hazır klasör 0.3.0 ile üretilir. Neden: Raporlar o sürümde gelir, ekip Excel'i o zaman bırakabilir; daha erken üretilirse Excel'ler değişmeye devam eder ve klasör eskir.
+- Hazır klasör, deneme klasörüne değil yeni ve boş bir ortak klasöre konur; numaralar çakışmaz.
+
 ## 25.12.2026 09:02 (Mimar)
 
 - Gerçek dosya denemesinin bulguları (RAP-19) F3-P3c ve F3-P3d paketlerine çevrildi. İkisi ve F3-33 bitmeden toplu aktarım şirkette denenmez.
