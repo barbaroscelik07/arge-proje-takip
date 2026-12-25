@@ -21,7 +21,7 @@ export { ortakSozcukler, dosyaAdindanAd, projeAdiBul, dosyalariEsle } from './ak
 export type { EslesmeSatiri, EslesmeGirdisi, AdKaynagi } from './aktarim/eslestirme.js'
 export { malzemeOku, referansUrunleriOku, kopyalariBirlestir, kategoriOner, siparisDurumu, adAnahtari } from './aktarim/malzeme.js'
 export type { MalzemeSonucu, BirlestirSonucu } from './aktarim/malzeme.js'
-export { etkinMaddeOku, psdHedefi, lotlariOku, lotlariBirlestir, lotVeGelisOku, formulasyonOku, grlsOku, durumNotlari } from './aktarim/durumAlanlari.js'
+export { etkinMaddeOku, psdHedefi, lotlariOku, lotlariBirlestir, sktOnerisi, lotVeGelisOku, formulasyonOku, grlsOku, durumNotlari } from './aktarim/durumAlanlari.js'
 export type { LotSonucu } from './aktarim/durumAlanlari.js'
 export { gorevleriOku, gorevDurumu, sorumlulariAyir, yuzdeleriOku } from './aktarim/gorev.js'
 export type { GorevSonucu } from './aktarim/gorev.js'

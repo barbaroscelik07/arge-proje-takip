@@ -110,12 +110,27 @@ function sablonlaEsle(satirlar: HamGorev[], sablon: SablonGorevi[]): Map<HamGore
   return eslesen
 }
 
-export function gorevleriOku(hamSatirlar: HamGorev[], sablonGorevleri: SablonGorevi[], liste: KisiListesi, kaynak: string): GorevSonucu {
+// Görevin tarih, süre, yüzde ya da durum hücresine elle "U.Y." yazılmış mı (formül sonucu timeline.ts'te boş sayılır)?
+// Bu hücrelerin yazısı bilgi olarak soruda kullanılır, ayrıca nota gitmez.
+const UY = /^U\.?\s*Y\.?$/i
+const uyMu = (v: HamDeger) => typeof v === 'string' && UY.test(v.trim())
+const UY_ALANLARI = ['planlananBaslangic', 'planlananSure', 'planlananBitis', 'gerceklesenBaslangic', 'gerceklesenBitis', 'yuzde'] as const
+function uyAyikla(h: HamGorev): { satir: HamGorev; uygulanamaz: boolean } {
+  const alanlar = UY_ALANLARI.filter((a) => uyMu(h[a]))
+  const yeriOlmayan = h.yeriOlmayan?.filter((x) => !(['Durum', 'Gerçekleşen süre (gün)'].includes(x.baslik) && uyMu(x.deger)))
+  if (alanlar.length === 0 && yeriOlmayan?.length === h.yeriOlmayan?.length) return { satir: h, uygulanamaz: false }
+  return { satir: { ...h, ...Object.fromEntries(alanlar.map((a) => [a, null])), yeriOlmayan }, uygulanamaz: true }
+}
+
+export function gorevleriOku(dosyadakiler: HamGorev[], sablonGorevleri: SablonGorevi[], liste: KisiListesi, kaynak: string): GorevSonucu {
+  const ayiklanan = dosyadakiler.map(uyAyikla)
+  const hamSatirlar = ayiklanan.map((x) => x.satir)
   const sonuc: GorevSonucu = { gorevler: [], notlar: [], uyarilar: [], sorular: [] }
   const eslesen = sablonlaEsle(hamSatirlar, sablonGorevleri)
   // Adı da numarasının şablon karşılığı da olmayan satır görev değildir; dolu hücreleri notlara gider.
   const satirlar = hamSatirlar.filter((h) => metinOku(h.ad) !== null || eslesen.has(h))
   const yuzde = yuzdeleriOku(satirlar.map((h, i) => ({ deger: h.yuzde, bicimli: h.yuzdeBicimli, etiket: String(i) })))
+  const uygulanamazlar: Array<{ gorev: number; ad: string; durum: AktarimGorevDurumu; gerceklesenBitis: string | null }> = []
   // Şablonda olmayan satır, üstündeki görevin grubuna eklenir.
   let sonGrup: number | null = null
 
@@ -187,7 +202,9 @@ export function gorevleriOku(hamSatirlar: HamGorev[], sablonGorevleri: SablonGor
       ...yorum
     })
     h.yeriOlmayan?.forEach((x) => notEt(x.baslik, x.deger))
+    if (ayiklanan[hamSatirlar.indexOf(h)]!.uygulanamaz) uygulanamazlar.push({ gorev, ad: gorevAdi, durum: yorum.durum, gerceklesenBitis: yorum.gerceklesenBitis })
   }
+  if (uygulanamazlar.length > 0) sonuc.sorular.unshift(uygulanamazSorusu(uygulanamazlar, sonuc.gorevler, kaynak))
 
   for (const h of hamSatirlar) {
     if (satirlar.includes(h)) continue
@@ -204,4 +221,23 @@ export function gorevleriOku(hamSatirlar: HamGorev[], sablonGorevleri: SablonGor
   const suresiz = sonuc.gorevler.filter((g) => g.planlananSure === null).length
   if (suresiz > 0) sonuc.uyarilar.push({ kod: 'planlanan-sure-bos', metin: `${suresiz} görevin planlanan süresi dosyada yok; boş gelir.`, kaynak })
   return sonuc
+}
+
+// Elle "U.Y." yazılan görevler için proje başına tek soru; "Evet" önerilir ve modele yazılır. "Hayır"da görevler yüzde ve
+// tarihe göre aktarılır.
+function uygulanamazSorusu(l: Array<{ gorev: number; ad: string; durum: AktarimGorevDurumu; gerceklesenBitis: string | null }>, gorevler: AktarimGorev[], kaynak: string): AktarimSorusu {
+  const degistir = (deger: (x: (typeof l)[number]) => Pick<AktarimGorev, 'durum' | 'gerceklesenBitis'>) =>
+    l.flatMap((x) => Object.entries(deger(x)).map(([alan, d]) => ({ yol: ['gorevler', x.gorev, alan], deger: d })))
+  for (const x of l) Object.assign(gorevler[x.gorev]!, { durum: 'Uygulanamaz', gerceklesenBitis: null })
+  return {
+    kod: 'gorev-uygulanamaz',
+    baslik: `${l.length} görevde U.Y. yazıyor. Uygulanamaz olarak aktarılsın mı?`,
+    aciklama: l.map((x) => x.ad).join(', '),
+    onerilen: 'evet',
+    kaynak,
+    secenekler: [
+      { kimlik: 'evet', ad: 'Evet', aciklama: 'Görevler Uygulanamaz olur, ilerlemeye katılmaz.', degisiklikler: degistir(() => ({ durum: 'Uygulanamaz', gerceklesenBitis: null })), not: { baslik: 'Dosyada U.Y. yazan görevler', metin: l.map((x) => x.ad).join(', ') } },
+      { kimlik: 'hayir', ad: 'Hayır', aciklama: 'Görevlerin durumu yüzde ve tarihe göre belirlenir.', degisiklikler: degistir((x) => ({ durum: x.durum, gerceklesenBitis: x.gerceklesenBitis })) }
+    ]
+  }
 }

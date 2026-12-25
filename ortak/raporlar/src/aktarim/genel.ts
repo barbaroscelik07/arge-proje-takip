@@ -169,11 +169,15 @@ export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · D
     const aciklamadaki = cepOku(aciklama)
     const cepTamami = aciklamadaki !== null && (aciklamadaki.var || adAnahtari(aciklama!).replace(CEP_YOK, '') === '')
     if (cepTamami) iz.okundu(satir, baslik.sutunlar.get('Durum / Açıklama')!)
+    // İki hücre de CEP'i anlatıyorsa belge no'su olan yazılır; ikisinde de varsa açıklamadaki (sertifika numarası oradadır).
+    // Ötekinin belge no'su ya da çelişen "CEP YOK" nota gider.
     let cep = cepVersiyonu ?? aciklamadaki
     if (cepVersiyonu !== null && aciklamadaki !== null) {
-      // İki hücre de CEP'i anlatıyor: belge no'su olan yazılır; açıklamadaki farklıysa nota gider.
-      if (cepVersiyonu.belgeNo === null) cep = aciklamadaki
-      else if (cepTamami && (aciklamadaki.belgeNo !== null || !aciklamadaki.var)) sonuc.notlar.push({ baslik: `DMF · ${ureticiHam ?? URETICI_BELIRTILMEMIS} · Durum / Açıklama`, metin: aciklama!, kaynak: kaynakAdi })
+      const cepNotu = (ad: string, metin: string) => sonuc.notlar.push({ baslik: `DMF · ${ureticiHam ?? URETICI_BELIRTILMEMIS} · ${ad}`, metin, kaynak: kaynakAdi })
+      if (aciklamadaki.belgeNo !== null) {
+        cep = aciklamadaki
+        cepNotu('Versiyon No', versiyon!)
+      } else if (cepTamami && !aciklamadaki.var) cepNotu('Durum / Açıklama', aciklama!)
     }
     const uretici = ureticiHam ?? URETICI_BELIRTILMEMIS
     const notEt = (ad: string, metin: string) => sonuc.notlar.push({ baslik: `DMF · ${uretici} · ${ad}`, metin, kaynak: kaynakAdi })

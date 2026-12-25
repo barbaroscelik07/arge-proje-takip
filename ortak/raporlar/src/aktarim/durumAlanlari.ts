@@ -116,9 +116,13 @@ const ayniDeger = (a: unknown, b: unknown): boolean => {
 }
 const ayniAd = (a: string | null, b: string | null) => (a === null || b === null ? a === b : adAnahtari(a) === adAnahtari(b))
 
+// Farklı iki SKT'den önerilen: ilkinin ay ve yılı ötekinin geliş tarihiyle aynıysa SKT yerine geliş tarihi yazılmıştır,
+// ötekinin SKT'si önerilir (BT-066). Değilse ilki.
+export const sktOnerisi = (lot: AktarimLot, oteki: AktarimLot): string | null => (lot.skt !== null && oteki.gelisTarihi?.slice(0, 7) === lot.skt ? oteki.skt : lot.skt)
+
 // Aynı üretici ve lot no iki dosyada da varsa tek satır olur; boş alanlar ötekinden dolar. İki dosyada farklı dolu alan
 // ilk listedeki değeriyle kalır ve onFark ile bildirilir (önizlemede sorulur).
-export function lotlariBirlestir(a: AktarimLot[], b: AktarimLot[], onFark?: (lot: AktarimLot, alan: LotAlani, oteki: AktarimLot[LotAlani]) => void): AktarimLot[] {
+export function lotlariBirlestir(a: AktarimLot[], b: AktarimLot[], onFark?: (lot: AktarimLot, alan: LotAlani, oteki: AktarimLot[LotAlani], otekiLot: AktarimLot) => void): AktarimLot[] {
   const cikti: AktarimLot[] = a.map((x) => ({ ...x }))
   for (const y of b) {
     const hedef = y.lot === null ? undefined : cikti.find((x) => ayniAd(x.lot, y.lot) && ayniAd(x.uretici, y.uretici))
@@ -126,7 +130,7 @@ export function lotlariBirlestir(a: AktarimLot[], b: AktarimLot[], onFark?: (lot
     for (const alan of LOT_ALANLARI) {
       if (y[alan] === null) continue
       if (hedef[alan] === null) hedef[alan] = y[alan] as never
-      else if (!ayniDeger(hedef[alan], y[alan])) onFark?.(hedef, alan, y[alan])
+      else if (!ayniDeger(hedef[alan], y[alan])) onFark?.(hedef, alan, y[alan], y)
     }
   }
   return cikti

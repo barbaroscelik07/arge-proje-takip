@@ -5,7 +5,7 @@ import { OkumaIzi, hucreYazisi } from './iz.js'
 import { tabloKalanlari, satirKalanlari } from './notlar.js'
 import { URETICI_BELIRTILMEMIS, bosUreticiSorusu, dmfCepOku, genelBilgiOku, kaynakOku, patentOku } from './genel.js'
 import { adAnahtari, kopyalariBirlestir, malzemeOku, referansUrun, referansUrunleriOku } from './malzeme.js'
-import { durumNotlari, etiketDegeri, etkinMaddeOku, formulasyonOku, grlsOku, lotlariBirlestir, lotlariOku, type LotAlani } from './durumAlanlari.js'
+import { durumNotlari, etiketDegeri, etkinMaddeOku, formulasyonOku, grlsOku, lotlariBirlestir, lotlariOku, sktOnerisi, type LotAlani } from './durumAlanlari.js'
 import { gorevleriOku, sorumlulariAyir } from './gorev.js'
 import { degerYazisi, metinOku, tarihOku } from './yardimci.js'
 import { kisiyiBul, type KisiListesi } from '../../../veri/src/index.js'
@@ -139,10 +139,11 @@ function referanslariEkle(p: AktarimProjesi, ad: string | null, urunDurumu: stri
 }
 
 // Lotlar üreticilerinin menşei kartına bağlanır; kartı olmayan üretici için kart açılır. İki dosyada farklı yazan lot
-// bilgisi sorulur; durum dosyasındaki değer önerilir (lot tablosu oradadır).
+// bilgisi sorulur; durum dosyasındaki değer önerilir (lot tablosu oradadır). Durum dosyasında SKT yerine geliş tarihi
+// yazılmışsa Timeline'daki SKT önerilir.
 function lotlariKartlaraDagit(p: AktarimProjesi, durumLotlari: AktarimLot[], timelineLotlari: AktarimLot[], ureticiler: string[]): void {
-  const farklar: Array<{ lot: AktarimLot; alan: LotAlani; oteki: unknown }> = []
-  const lotlar = lotlariBirlestir(durumLotlari, timelineLotlari, (lot, alan, oteki) => farklar.push({ lot, alan, oteki }))
+  const farklar: Array<{ lot: AktarimLot; alan: LotAlani; oteki: unknown; otekiLot: AktarimLot }> = []
+  const lotlar = lotlariBirlestir(durumLotlari, timelineLotlari, (lot, alan, oteki, otekiLot) => farklar.push({ lot, alan, oteki, otekiLot }))
   const kart = (uretici: string): AktarimMenseiKarti => {
     let k = p.menseiKartlari.find((x) => ayni(x.uretici, uretici))
     if (!k) p.menseiKartlari.push((k = { uretici, dmf: null, cep: null, gelisTarihi: null, lotlar: [] }))
@@ -161,13 +162,19 @@ function lotlariKartlaraDagit(p: AktarimProjesi, durumLotlari: AktarimLot[], tim
         const secenek = (kimlik: string, deger: unknown, aciklama: string) => ({
           kimlik, ad: degerYazisi(deger, f.alan), aciklama, degisiklikler: [{ yol: ['menseiKartlari', i, 'lotlar', j, f.alan], deger }], not: { baslik, metin: degerYazisi(deger, f.alan) }
         })
+        const secenekler = [secenek('durum', lot[f.alan], 'Durum dosyasından'), secenek('timeline', f.oteki, 'Timeline dosyasından')]
+        const timelineOnerilir = f.alan === 'skt' && sktOnerisi(lot, f.otekiLot) !== lot.skt
+        if (timelineOnerilir) {
+          lot.skt = f.otekiLot.skt
+          secenekler.reverse()
+        }
         p.sorular.push({
           kod: `lot-farki:${f.alan}:${adAnahtari(`${k.uretici} ${lot.lot}`)}`,
           baslik,
-          aciklama: 'İki dosyada farklı yazılmış.',
-          onerilen: 'durum',
+          aciklama: timelineOnerilir ? "Durum dosyasındaki SKT, Timeline'daki geliş tarihiyle aynı ay." : 'İki dosyada farklı yazılmış.',
+          onerilen: timelineOnerilir ? 'timeline' : 'durum',
           kaynak: p.kaynakSayfa,
-          secenekler: [secenek('durum', lot[f.alan], 'Durum dosyasından'), secenek('timeline', f.oteki, 'Timeline dosyasından')]
+          secenekler
         })
       }
     })

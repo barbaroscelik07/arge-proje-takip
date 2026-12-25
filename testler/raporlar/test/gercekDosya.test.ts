@@ -1,7 +1,7 @@
 import type ExcelJS from 'exceljs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { aktarimProjesiKur, dozVeForm, kopyalariBirlestir, lotlariBirlestir, okuDurum, okuTimeline, onizlemeHazirla, psdHedefi, sktOku, tarihOku, xlsxOku, type AktarimLot, type AktarimProjesi } from '../../../ortak/raporlar/src/index.js'
+import { aktarimProjesiKur, bosAktarimProjesi, dozVeForm, kopyalariBirlestir, lotlariBirlestir, okuDurum, okuTimeline, onizlemeHazirla, psdHedefi, sktOku, sktOnerisi, tarihOku, xlsxOku, type AktarimLot, type AktarimMenseiKarti, type AktarimProjesi } from '../../../ortak/raporlar/src/index.js'
 import { VARSAYILAN_SABLON_V1 } from '../../../ortak/veri/src/index.js'
 import { durumYaz, geciciKlasor, timelineYaz } from './yardimci/uydur.js'
 
@@ -113,7 +113,7 @@ describe('F3-35 PSD hedefi, doz / form, DMF ve CEP', () => {
     expect(await dene('DMF-1', 'CEPLİ')).toEqual({ dmf: [true, 'DMF-1'], cep: [true, null], not: [] })
     expect(await dene('CEP 2024-1', null)).toEqual({ dmf: null, cep: [true, 'CEP 2024-1'], not: [] })
     expect(await dene('CEP-01', 'CEPLİ')).toEqual({ dmf: null, cep: [true, 'CEP-01'], not: [] })
-    expect(await dene('CEP-01', 'CEP 2024-2 Rev 1')).toEqual({ dmf: null, cep: [true, 'CEP-01'], not: ['DMF · Üretici A · Durum / Açıklama = CEP 2024-2 Rev 1'] })
+    expect(await dene('CEP-01', 'CEP 2024-2 Rev 1')).toEqual({ dmf: null, cep: [true, 'CEP 2024-2 Rev 1'], not: ['DMF · Üretici A · Versiyon No = CEP-01'] })
     expect(await dene('CEP-01', 'CEP YOK')).toEqual({ dmf: null, cep: [true, 'CEP-01'], not: ['DMF · Üretici A · Durum / Açıklama = CEP YOK'] })
     expect(await dene('DMF-1', 'CEP YOK, sorulacak')).toEqual({ dmf: [true, 'DMF-1'], cep: [false, null], not: ['DMF · Üretici A · Durum / Açıklama = CEP YOK, sorulacak'] })
   })
@@ -173,5 +173,123 @@ describe('F3-36 genel notlar, ara başlıklar ve lot satırları', () => {
     const lot = (deger: number, birim: string | null): AktarimLot => ({ uretici: 'U', lot: 'L', miktar: { deger, birim }, gelisTarihi: null, skt: null, d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null })
     const farklar = (a: AktarimLot, b: AktarimLot) => { let n = 0; lotlariBirlestir([a], [b], () => n++); return n }
     expect([farklar(lot(75, 'GR'), lot(75, 'g')), farklar(lot(75, 'gram'), lot(75, 'g')), farklar(lot(75, 'g'), lot(75, 'kg')), farklar(lot(75, 'g'), lot(80, 'g'))]).toEqual([0, 0, 1, 1])
+  })
+})
+
+const lot = (x: Partial<AktarimLot>): AktarimLot => ({ uretici: null, lot: null, miktar: null, gelisTarihi: null, skt: null, d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null, ...x })
+const kart = (uretici: string, x: Partial<AktarimMenseiKarti> = {}): AktarimMenseiKarti => ({ uretici, dmf: null, cep: null, gelisTarihi: null, ...x, lotlar: (x.lotlar ?? []).map((l) => ({ ...l, uretici })) })
+const projeKur = (...menseiKartlari: AktarimMenseiKarti[]): AktarimProjesi => ({ ...bosAktarimProjesi('dosya'), menseiKartlari })
+const belge = (belgeNo: string) => ({ var: true, belgeNo })
+
+describe('F3-37 aynı üretici mi', () => {
+  const ciftSorulari = (p: AktarimProjesi, mevcut: AktarimProjesi | null = null) => onizlemeHazirla(p, {}, mevcut).sorular.filter((s) => s.kod.startsWith('ayni-uretici')).map((s) => s.onerilen)
+
+  it('ad tam sözcük olarak geçiyorsa "Evet"; yalnızca lot no aynıysa "Hayır" önerilir; ilgisiz çiftte soru yok', () => {
+    expect(ciftSorulari(projeKur(kart('ÖRNEK LAB'), kart('Örnek Lab. Pvt. Ltd.')))).toEqual(['evet'])
+    expect(ciftSorulari(projeKur(kart('Kimya Örnek'), kart('Örnek')))).toEqual(['evet'])
+    for (const [a, b] of [['Örnek', 'Örnekler Kimya'], ['Örnek Kimya', 'Örnek İlaç'], ['Örnek İlaç', 'Örnek Büyük İlaç']]) expect(ciftSorulari(projeKur(kart(a!), kart(b!))), `${a} / ${b}`).toEqual([])
+    expect(ciftSorulari(projeKur(kart('A Kimya', { lotlar: [lot({ lot: 'L-1' })] }), kart('B Kimya', { lotlar: [lot({ lot: 'l-1' })] })))).toEqual(['hayir'])
+    expect(ciftSorulari(projeKur(kart('Üretici belirtilmemiş'), kart('Üretici')))).toEqual([])
+    // Çift başına bir soru
+    expect(ciftSorulari(projeKur(kart('Örnek'), kart('Örnek Lab'), kart('Örnek Lab Ltd')))).toEqual(['evet', 'evet', 'evet'])
+  })
+
+  const cift = () => projeKur(
+    kart('Örnek Lab', { dmf: belge('DMF-1'), gelisTarihi: '2026-06-01', lotlar: [lot({ lot: 'L1', miktar: { deger: 75, birim: 'g' } })] }), kart('Başka'),
+    kart('ÖRNEK LAB LTD', { cep: belge('CEP-1'), gelisTarihi: '2026-07-01', lotlar: [lot({ lot: 'L1', skt: '2029-01', miktar: { deger: 80, birim: 'g' } }), lot({ lot: 'L2' })] })
+  )
+
+  it('"Evet": tek kart, uzun ad, aynı lot tek satır, lot kaybolmaz; farklı bilgi sorulur ve seçilmeyen nota gider', () => {
+    const o = onizlemeHazirla(cift())
+    expect(o.proje.menseiKartlari.map((k) => [k.uretici, k.dmf?.belgeNo, k.cep?.belgeNo, k.gelisTarihi, k.lotlar.map((l) => [l.uretici, l.lot, l.skt, l.miktar?.deger])])).toEqual([
+      ['ÖRNEK LAB LTD', 'DMF-1', 'CEP-1', '2026-06-01', [['ÖRNEK LAB LTD', 'L1', '2029-01', 75], ['ÖRNEK LAB LTD', 'L2', null, undefined]]], ['Başka', undefined, undefined, null, []]
+    ])
+    expect(o.sorular.map((s) => [s.baslik, s.secenekler.map((x) => x.ad)])).toEqual([
+      ['Aynı üretici mi? · “Örnek Lab” ve “ÖRNEK LAB LTD”', ['Evet', 'Hayır']], ['DMF / CEP · ÖRNEK LAB LTD · Geliş tarihi', ['01.06.2026', '01.07.2026']], ['Etkin madde · ÖRNEK LAB LTD · Lot L1 · Miktar', ['75 g', '80 g']]
+    ])
+    expect(notlar(o.proje)).toEqual(['DMF / CEP · ÖRNEK LAB LTD · Geliş tarihi = 01.07.2026', 'Etkin madde · ÖRNEK LAB LTD · Lot L1 · Miktar = 80 g'])
+    const s = onizlemeHazirla(cift(), Object.fromEntries(o.sorular.slice(1).map((x) => [x.kod, { secenek: x.secenekler[1]!.kimlik }]))).proje.menseiKartlari[0]!
+    expect([s.gelisTarihi, s.lotlar[0]!.miktar?.deger]).toEqual(['2026-07-01', 80])
+  })
+
+  it('"Hayır": iki kart olduğu gibi kalır, fark sorusu çıkmaz; girdi değişmez', () => {
+    const p = cift()
+    const o = onizlemeHazirla(p, { [onizlemeHazirla(p).sorular[0]!.kod]: { secenek: 'hayir' } })
+    expect([o.proje.menseiKartlari, o.sorular.length, o.proje.notlar]).toEqual([cift().menseiKartlari, 1, []])
+    expect(p).toEqual(cift())
+  })
+
+  it('üç yazılış tek kartta toplanır; üçünde de olan lot tek satırdır, bir alan için tek soru çıkar', () => {
+    const p = projeKur(...['Örnek', 'Örnek Lab', 'Örnek Lab Ltd'].map((u, i) => kart(u, { lotlar: [lot({ lot: 'L', d50: i + 1 })] })))
+    const o = onizlemeHazirla(p)
+    expect(o.proje.menseiKartlari.map((k) => [k.uretici, k.lotlar.map((l) => l.d50)])).toEqual([['Örnek Lab Ltd', [1]]])
+    expect(o.sorular.slice(3).map((s) => s.secenekler.map((x) => x.ad))).toEqual([['1', '2', '3']])
+  })
+
+  it('aynı dosya yeniden eklenince ilk aktarımın cevabı önerilir; kart ve lot sayısı artmaz', () => {
+    const lotluCift = () => projeKur(kart('A Kimya', { lotlar: [lot({ lot: 'L-1' })] }), kart('B Kimya Sanayi', { lotlar: [lot({ lot: 'L-1', skt: '2029-01' })] }))
+    for (const p of [cift(), lotluCift()]) {
+      const kod = onizlemeHazirla(p).sorular[0]!.kod
+      for (const secenek of ['evet', 'hayir']) {
+        const programdaki = { ...onizlemeHazirla(p, { [kod]: { secenek } }).proje, notlar: [] }
+        const o = onizlemeHazirla(p, {}, programdaki)
+        expect(o.sorular[0]!.cevap.secenek).toBe(secenek)
+        expect(o.proje.menseiKartlari).toEqual(programdaki.menseiKartlari)
+      }
+    }
+  })
+})
+
+describe('F3-37 SKT yerine geliş tarihi yazılmış lot', () => {
+  it('durum dosyasındaki SKT, Timeline\'daki geliş ayıyla aynıysa Timeline\'daki SKT önerilir; soru yine çıkar', () => {
+    const [durumLotu, timelineLotu] = [lot({ skt: '2026-07' }), lot({ skt: '2029-05', gelisTarihi: '2026-07-23' })]
+    expect([sktOnerisi(durumLotu, timelineLotu), sktOnerisi(lot({ skt: '2026-08' }), timelineLotu)]).toEqual(['2029-05', '2026-08'])
+  })
+
+  it('dosyalardan: önerilen seçenek ilk sırada ve modele yazılı', async () => {
+    const k = await geciciKlasor()
+    try {
+      const [t, d] = [join(k.yol, 't.xlsx'), join(k.yol, 'd.xlsx')]
+      await timelineYaz(t)
+      await durumYaz(d)
+      const kur = (gelis: Date | null) => async () => {
+        await timelineYaz(t, { duzenle: (w) => { const u = w.getWorksheet('Ürün Bilgisi')!; u.eachRow((s) => { if (s.getCell(6).value === 'LOT-UYDURMA-1') { s.getCell(4).value = gelis; u.getCell('D38').value = 'Geliş Tarihi' } }) } })
+        const p = aktarimProjesiKur({ ad: 'X', timeline: okuTimeline(await xlsxOku(t)), durum: okuDurum(await xlsxOku(d))[0]!, sablonGorevleri: VARSAYILAN_SABLON_V1.gorevler, kisiListesi: { kisiler: [] } })
+        return { soru: p.sorular.find((s) => s.kod.startsWith('lot-farki:skt'))!, skt: p.menseiKartlari.flatMap((x) => x.lotlar).find((l) => l.lot === 'LOT-UYDURMA-1')!.skt }
+      }
+      const once = await kur(null)()
+      expect(once.soru.onerilen).toBe('durum')
+      const [yil, ay] = once.skt!.split('-').map(Number)
+      const sonra = await kur(new Date(Date.UTC(yil!, ay! - 1, 15)))()
+      expect([sonra.soru.onerilen, sonra.soru.secenekler[0]!.kimlik, sonra.skt]).toEqual(['timeline', 'timeline', '2028-03'])
+    } finally {
+      await k.temizle()
+    }
+  })
+})
+
+describe('F3-37 elle "U.Y." yazılmış görevler', () => {
+  const uygulanamaz = () => dosyadan(({ surec }) => {
+    surec.getCell('G9').value = 'U.Y.'; surec.getCell('H9').value = 'u.y'
+    surec.getCell('K12').value = 'UY'
+    surec.getCell('L13').value = 'U.Y.'
+    surec.getCell('E14').value = { formula: '1+1', result: 'U.Y.' } as ExcelJS.CellFormulaValue
+  })
+
+  it('proje başına tek soru; "Evet" önerilir ve görevler Uygulanamaz olur; formülden gelen "U.Y." sayılmaz, not yazılmaz', async () => {
+    const o = onizlemeHazirla(await uygulanamaz())
+    const soru = o.sorular.filter((s) => s.baslik.includes('U.Y.'))
+    expect(soru.map((s) => [s.baslik, s.aciklama, s.cevap.secenek])).toEqual([
+      ['3 görevde U.Y. yazıyor. Uygulanamaz olarak aktarılsın mı?', 'Görev 5 · Hammadde analizleri, Görev 8 · Scale-up üretimi, Görev 9 · Scale-up üretimi analizleri', 'evet']
+    ])
+    expect(o.proje.gorevler.filter((g) => g.durum === 'Uygulanamaz').map((g) => g.no)).toEqual([5, 8, 9])
+    expect(notlar(o.proje).join('\n')).not.toMatch(/u\.?y\b/i)
+    expect(o.sorular.map((s) => s.kod)).not.toContain('gorev-yuzde:8')
+  })
+
+  it('"Hayır"da görev yüzde ve tarihe göre aktarılır; "U.Y." yoksa soru çıkmaz', async () => {
+    const o = onizlemeHazirla(await uygulanamaz(), { 'gorev-uygulanamaz': { secenek: 'hayir' } })
+    expect([5, 8, 9].map((no) => o.proje.gorevler.find((g) => g.no === no)!.durum)).toEqual(['Devam ediyor', 'Başlamadı', 'Başlamadı'])
+    expect((await dosyadan(() => {})).sorular.map((s) => s.kod)).not.toContain('gorev-uygulanamaz')
   })
 })
