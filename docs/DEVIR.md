@@ -15,7 +15,17 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P7 (Kritik, Ret 0; F3-21, F3-22), DEN-176 ile KP'de. Dal: `adim/f3-21-aktarim`. F3-21'in tasarım soruları (KP-146) Baş tasarımcının yanıtını bekliyor. F3-P7 birleşince F3-33 için Raporlama ajanına da yazılır. F4-P2a (RAP), F3-P8c birleşince verilir.
+Sıradaki KP paketi F3-P9 (Kritik, Ret 0; F3-23, F3-24), DEN-178 ile KP'de. Dal: `adim/f3-23-cop-kutusu`. F3-33 (RAP), F3-P3d birleşince verilir; F3-P3d'yi birleştiren ajan verir. F4-P2a (RAP), F3-P8c birleşince verilir.
+
+PR #122 (F3-P7, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, d79e4ae; Denetleme, 25.12.2026 09:51). F3-21, F3-22, F3-22a `[x]`.
+
+Devir notu (PR #122; F3-P9, KP; F3-33, RAP):
+- Aktarımı `aktarimIsi.ts` ana süreçte sırayla yürütür; sonuç "Projelere dön"e basılana kadar durur. Aktarılamama nedenleri `NEDENLER` listesindedir; F3-24'ün "Proje çöp kutusunda." nedeni oraya eklenir.
+- Yeni oluşan projenin ilk kayıtları yerel kopyaya da eklenir; proje, ağ listesi gecikse de dolu açılır.
+- Program aktarım sürerken kapatılırsa önce sorulur, yazılmakta olan proje en fazla 2 dakika beklenir.
+- `ortak/raporlar` değişince artık kullanıcı programının testleri de çalışır.
+
+Doğrulanmayanlar (PR #122): Windows'un kendi penceresinde görünüm; şirket ağı ve aktarımın gerçek süresi; gerçek dosyalar (F3-33). Aktarımdan hemen sonra kapatılıp açılan programda yeni proje ilk 15 saniye listede görünmeyebilir; o arada aynı dosya yeniden aktarılırsa ikinci proje açılır (veri kaybı yok).
 
 PR #121 (F3-P3c, RAP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 25.12.2026 09:34). F3-34 ve F3-36 uygun. F3-35 ve F3-37'de birer bilgi kaybı var; düzeltme DEN-177 ile RAP'ta. PR açık, F3-P3d bu PR birleşince verilir.
 
