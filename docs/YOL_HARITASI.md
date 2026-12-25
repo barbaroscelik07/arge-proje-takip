@@ -92,7 +92,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 - [x] **F3-13b** · RAP · PR #117 · Önizlemede kategorisi "Referans ürün" seçilen malzeme, aynı dosya yeniden eklenince var olan referans ürünle eşleşir; ikinci satır açılmaz (DEN-167). — *Bitti:* Testte aynı dosya iki kez eklenince hiçbir tabloda satır sayısı artmıyor.
 
-**Paket F3-P3c** · RAP · Basit · Ret 0 · Gerçek dosya bulguları, yanlış yazılan bilgiler: F3-34, F3-35, F3-36, F3-37 (RAP-19, BT-066, BT-067; birleşince F3-P3d verilir)
+**Paket F3-P3c** · RAP · Basit · Ret 1 · Gerçek dosya bulguları, yanlış yazılan bilgiler: F3-34, F3-35, F3-36, F3-37 (RAP-19, BT-066, BT-067; birleşince F3-P3d verilir)
 
 Kural: TASARIM.md "Excel alanlarının yeri" ve sonundaki 25.12.2026 eki. Her adımda aynı düzen uydurma veriyle kurulup test edilir. PR'dan önce Barbaros'un altı gerçek dosyası ajanın ortamında yeniden okunur; PR'a yalnızca sayılar yazılır.
 

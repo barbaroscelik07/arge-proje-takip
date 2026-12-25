@@ -17,6 +17,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 Sıradaki KP paketi F3-P7 (Kritik, Ret 0; F3-21, F3-22), DEN-176 ile KP'de. Dal: `adim/f3-21-aktarim`. F3-21'in tasarım soruları (KP-146) Baş tasarımcının yanıtını bekliyor. F3-P7 birleşince F3-33 için Raporlama ajanına da yazılır. F4-P2a (RAP), F3-P8c birleşince verilir.
 
+PR #121 (F3-P3c, RAP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 25.12.2026 09:34). F3-34 ve F3-36 uygun. F3-35 ve F3-37'de birer bilgi kaybı var; düzeltme DEN-177 ile RAP'ta. PR açık, F3-P3d bu PR birleşince verilir.
+
 PR #120 (F3-P6a, KP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 477e71e; Denetleme, 25.12.2026 09:01). F3-20b, F3-20c, F3-20d `[x]`. İlk denetimdeki iki bulgu (DEN-175) giderildi: öncüllü görevde elle yazılan bitiş kayıtta duruyor.
 
 Devir notu (PR #120; F4-P2a, RAP): Bekleyen sipariş `siparisBekliyor`, süre ve sapma `gorevTarihHesaplari` (`planlananSure`, `sapma`) ile bulunur; üçü de `ortak/veri` içindedir. Durum Raporu bekleyen siparişi, Proje Raporu süre ve sapmayı hâlâ kendi hesabıyla buluyor (F4-04a).
