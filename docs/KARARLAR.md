@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 25.12.2026 09:48 (Mimar, KP-150)
+
+- F4-16 eklendi (Paket F4-P6, Kritik): ortak klasör değişince eski klasörün bekleyen kaydı yeni klasörün aynı numaralı projesine yazılabiliyordu (deneme ile görüldü). Düzeltme birleşmeden şirkette ortak klasör değiştirilmez.
+- 0.1.3'ü Barbaros şirkette denedi, sorun görmedi (Barbaros, 09:47).
+
 ## 25.12.2026 09:48 (Baş tasarımcı)
 
 - Her ortak klasörün değişmeyen bir kimliği olur; bilgisayardaki yerel kopya ve bekleyen kayıtlar kimliğe göre ayrı tutulur (KP-150). Ayrıntı: TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler".

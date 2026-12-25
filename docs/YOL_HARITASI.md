@@ -38,7 +38,7 @@ Tamamlandı (15–21.12.2026). Adımlar, paketler ve dikkat notları: `docs/arsi
 
 ## Faz 2 – Kullanıcı programının çekirdeği `[x]`
 
-Tamamlandı (21–24.12.2026; son sürüm 0.1.3). Adımlar, paketler ve kural tabloları: `docs/arsiv/faz2_yol_haritasi.md`. Hedef kontrolü: `docs/arsiv/faz2_hedef_kontrolu.md`. Barbaros'un 0.1.3 denemesi bekleniyor; bulgu çıkarsa Faz 3'e ek paket olarak girer.
+Tamamlandı (21–24.12.2026; son sürüm 0.1.3). Adımlar, paketler ve kural tabloları: `docs/arsiv/faz2_yol_haritasi.md`. Hedef kontrolü: `docs/arsiv/faz2_hedef_kontrolu.md`. Barbaros 0.1.3'ü şirkette denedi, sorun görmedi (25.12.2026).
 
 ## Faz 3 – Excel aktarımı `[~]`
 
@@ -269,18 +269,30 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [ ] **F4-13** · KP · PR — · Durum Raporu'nun PDF'e yazdırılması; yazı tipi gömülü. — *Bitti:* Windows testinde PDF oluşuyor, sayfa sayısı doğru.
 - [ ] **F4-14** · KP · PR — · Baştan sona test: uydurma projelerle üç rapor, ağ varken ve yokken; arşiv ve çöp kuralları. — *Bitti:* Üç dosya açılıyor, ağ yokken uyarı yazısı çıkıyor.
 
+**Paket F4-P6** · KP · Kritik · Ret 0 · Ortak klasör değişince yerel bilgiler karışmaz: F4-16 (KP-150; tasarım metni Baş tasarımcıdan gelmeden başlamaz; 0.3.0'dan ve F4-15'ten önce biter)
+
+- [ ] **F4-16** · KP · PR — · Program, yerel kopyanın ve bekleyen kayıtların hangi ortak klasöre ait olduğunu bilir. — *Bitti:* Tablodaki her satırın testi var; `deneme/mim-119-klasor-degisimi` dalındaki iki test geçiyor.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Bağlantı başka klasöre çevrildi, bekleyen kayıt var | Kayıt yeni klasöre yazılmaz ve silinmez |
+  | Bağlantı başka klasöre çevrildi, iki klasörde de P-0001 var | Eski klasörün projesi ekranda hiç görünmez |
+  | Aynı klasörün başka yazılışı (sürücü harfi, ağ yolu) | Başka klasör sayılmaz; bekleyen kayıtlar yazılır |
+  | Klasöre ulaşılamıyor, hangi klasör olduğu bilinmiyor | Hiçbir kayıt yazılmaz, bekler |
+  | Önceki sürümden kalan yerel bilgiler, klasör değişmedi | Hiçbir bilgi kaybolmaz |
+
 **İlk yükleme** (Barbaros'un kararı, 25.12.2026 09:10; RAP-21) · RAP · F4-15. 0.3.0 şirkette denendikten sonra (sürüm Barbaros'un onayını bekliyor).
 
 - [ ] **F4-15** · RAP · PR — · Barbaros bütün projelerin güncel Excel dosyalarını Claude projesine ekler (GitHub reposuna değil; Claude projesinin RAR kabul edip etmediği doğrulanmadı, olmazsa dosyalar sohbete eklenir). Ajan her projeyi okur, düzeltir, emin olmadıklarını Barbaros'a sorar ve programa hazır klasörü şirkette kullanılan sürümün kayıt işleviyle üretir. Klasör yeni ve boş bir ortak klasöre kopyalanır; deneme klasörü olduğu gibi kalır, yalnızca `kisi_listesi` kaydı yenisine alınır. — *Bitti:* Klasör programda açılıyor; her dolu hücre ekrandaki bilgiyle karşılaştırıldı; sorular yanıtlandı; yeni proje sıradaki numarayı alıyor. Dosyalar ve klasör repoya konmaz.
 
-**Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2a, F3-P8c birleşince verilir; F3-P8c'yi birleştiren ajan verir. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir. Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
+**Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2a, F3-P8c birleşince verilir; F3-P8c'yi birleştiren ajan verir. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir; sonra F4-P6 (KP). Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
 
 ## Faz 5 – Kontrol Paneli `[ ]`
 Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları ve parola yapılır.
 
 **Kapı açıldı (BT-059, 24.12.2026):** Barbaros ekranları onayladı. Tasarım: TASARIM.md "Kontrol Paneli" (aşağıda KPn) ve çizimleri. DEN-72 ve DEN-143 orada cevaplandı.
 
-**Büyük dosya:** Program zip'i yaklaşık 119 MB. Barbaros daha önce görmüştü: Windows Gezgini zip'i ağdan masaüstüne kopyalayamıyor, tarayıcıyla ağ adresinden indirmek çalışıyor (TASARIM.md "WebDAV kararları"). Bu boyutta dosyanın programdan ağa yazılması denenmedi; F5-P4 ve F5-P9'dan önce şirkette denenir. Takılırsa Baş tasarımcıya yazılır (parçalara bölme).
+**Büyük dosya:** Program zip'i yaklaşık 119 MB. Barbaros daha önce görmüştü: Windows Gezgini zip'i ağdan masaüstüne kopyalayamıyor, tarayıcıyla ağ adresinden indirmek çalışıyor (TASARIM.md "WebDAV kararları"). Bu boyutta dosyanın programdan ağa yazılması denenmedi; F5-P4 ve F5-P9'dan önce şirkette denenir. Barbaros'tan 25.12.2026'da istendi: 0.1.3'te "Doküman ekle" ile (Projeye kopyala) zip'in kendisi eklenir. Takılırsa Baş tasarımcıya yazılır (parçalara bölme).
 
 **Klasör sahipliği:** Yalnızca yönetim işi yapan veri işlevleri (yedek, geri yükleme, kalıcı silme, temizlik, numara onarma, şablon yayımlama, sürüm yayımlama) yeni `ortak/yonetim/` klasöründe durur; sahibi Yönetici programı ajanıdır. Bunlar yazmayı `ortak/veri`nin merkezi yazma işleviyle yapar. `ortak/veri`de eksik işlev varsa istek Kullanıcı programı ajanına yazılır.
 
