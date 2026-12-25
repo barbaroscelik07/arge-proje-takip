@@ -133,6 +133,19 @@ describe('Görevler sekmesi (F2-39)', () => {
     expect(alan('Planlanan başlangıç').textContent).toBe('—')
   })
 
+  it('F3-20c: öncüllü görevde elle yazılan bitişte "hesaplandı" yazmıyor; öncül kaldırılınca bitiş kalıyor', async () => {
+    goster({ 13: { planlanan_baslangic: '2026-10-01', sure: 10 }, 14: { oncul: '13' }, 15: { oncul: '13', sure: 9 } })
+    await ac(GRUP7)
+    for (const no of [14, 15]) {
+      await ayrinti(no)
+      await alanaYaz('Planlanan bitiş', '15.10.2026')
+      expect([alan('Planlanan başlangıç').textContent, alan('Süre').textContent, alan('Planlanan bitiş').textContent]).toEqual(['11.10.2026hesaplandı', '5 gün', '15.10.2026'])
+      await alanaYaz('Öncül görev', '')
+      expect([alan('Planlanan başlangıç').textContent, alan('Planlanan bitiş').textContent]).toEqual(['—', '15.10.2026'])
+    }
+    expect([sonKayit().gorevler['14'].sure ?? null, sonKayit().gorevler['15'].sure]).toEqual([null, 5]) // boş süre kaydedilmez
+  })
+
   it('düzenleme kapalıyken (bakım modu) ayrıntı okunuyor, hiçbir şey değiştirilemiyor', async () => {
     goster({ 17: { sorumlu: 'Kişi A', aciklama: 'Not' } }, false)
     await ac(GRUP7)

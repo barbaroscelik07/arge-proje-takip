@@ -68,8 +68,8 @@ function alaniYaz(g: ProjeGorevi, alan: GorevAlani, deger: unknown): ProjeGorevi
   return yeni
 }
 
-// F3-20c: Planlanan başlangıç, süre ve bitiş birbirine bağlıdır (TASARIM.md "Hesaplar"). Elle girilmiş başlangıçta bitiş de
-// yazılabilir; başlangıç öncülden geliyorsa süre yazılır, bitiş hesaba bırakılır: öncül kayınca bitiş onunla kayar.
+// F3-20c: Planlanan başlangıç, süre ve bitiş birbirine bağlıdır (TASARIM.md "Hesaplar"). Elle yazılan
+// bitiş kayıtta durur. Başlangıcı öncülden gelen görevde süre boşsa yalnızca bitiş yazılır (süre gösterilir, kaydedilmez).
 export const BITIS_BASLANGICTAN_ONCE = 'BITIS_BASLANGICTAN_ONCE'
 const PLAN_ALANLARI = ['planlanan_baslangic', 'sure', 'planlanan_bitis'] as const satisfies readonly GorevAlani[]
 type PlanAlani = (typeof PLAN_ALANLARI)[number]
@@ -89,7 +89,8 @@ function planDegisikligi(g: ProjeGorevi, h: GorevTarihHesabi, oncuBaslangici: st
     if (h.planlananBaslangic === null) return { planlanan_bitis: deger as string | null }
     if (deger === null) return { sure: null, planlanan_bitis: null }
     const sure = gunSayimi(h.planlananBaslangic, deger as string)
-    return sure === null ? null : { sure, planlanan_bitis: elle ? (deger as string) : null }
+    if (sure === null) return null
+    return elle || sakliSure(g) !== null ? { sure, planlanan_bitis: deger as string } : { planlanan_bitis: deger as string }
   }
   // Başlangıç: süre aynı kalır, bitiş kayar. Yalnızca bitiş yazılıysa bitiş kalır, süre iki tarihten bulunur.
   const sure = elle || sakliSure(g) !== null ? (h.planlananSure ?? sakliSure(g)) : null

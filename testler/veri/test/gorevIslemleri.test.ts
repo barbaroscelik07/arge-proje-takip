@@ -271,13 +271,14 @@ describe('Planlanan başlangıç, süre ve bitiş birbirine bağlı (F3-20c)', (
   })
 
   it('Bitti: öncül kayınca süre aynı kalıyor, elle yazılmış bitiş de zincir boyunca kayıyor', () => {
-    const p = kur({ 1: { planlanan_baslangic: '2026-10-01', sure: 5 }, 2: { oncul: '1' }, 3: { oncul: '2', sure: 2, planlanan_bitis: '2026-10-12' } })
-    p.alan('2', 'planlanan_bitis', '2026-10-08') // 06.10 – 08.10
-    expect([p.kayit('2'), p.ekran('2')]).toEqual([[null, 3, null], ['2026-10-06', 3, '2026-10-08']])
-    // 3: başlangıcı bu işlemle 09.10 oldu (önce yoktu); yazılı süresi 2
+    const p = kur({ 1: { planlanan_baslangic: '2026-10-01', sure: 5 }, 2: { oncul: '1', sure: 10 }, 3: { oncul: '2', sure: 2, planlanan_bitis: '2026-10-12' } })
+    p.alan('2', 'planlanan_bitis', '2026-10-08') // 06.10 – 08.10: süre aynı işlemde güncellenir, elle yazılan bitiş kayıtta durur
+    expect([p.kayit('2'), p.ekran('2'), p.g('2').planlananBitis.hesaplandi]).toEqual([[null, 3, '2026-10-08'], ['2026-10-06', 3, '2026-10-08'], false])
+    // 3: başlangıcı bu işlemle 16.10'dan 09.10'a kaydı; tarihleri tersti, yazılı süresi 2
     expect([p.kayit('3'), p.ekran('3')]).toEqual([[null, 2, null], ['2026-10-09', 2, '2026-10-10']])
     p.alan('1', 'sure', 7)
     expect([p.ekran('2'), p.ekran('3')]).toEqual([['2026-10-08', 3, '2026-10-10'], ['2026-10-11', 2, '2026-10-12']])
+    expect([p.kayit('2'), p.g('2').planlananBitis.hesaplandi]).toEqual([[null, 3, null], true]) // kayınca hesaplanır
   })
 
   it('Bitti: eski kayıtta tarihler esas: öncül kayınca tarihlerden bulunan süre korunuyor; dokunulmayan görevin kaydı değişmiyor', () => {
@@ -305,6 +306,32 @@ describe('Planlanan başlangıç, süre ve bitiş birbirine bağlı (F3-20c)', (
     expect([p.ekran('2'), p.kayit('2')]).toEqual([['2026-10-16', null, '2026-10-10'], [null, null, '2026-10-10']])
     p.alan('2', 'planlanan_baslangic', '2026-10-09') // elle: bitiş kaymaz
     expect(p.kayit('2')).toEqual(['2026-10-09', 2, '2026-10-10'])
+  })
+
+  it('Bitti: süresi boş görevde öncülün mü bitişin mi önce girildiği fark etmiyor; elle yazılan bitiş "hesaplandı" değil ve öncül kaldırılınca kalıyor', () => {
+    const sonuclar = [['oncul', 'planlanan_bitis'], ['planlanan_bitis', 'oncul']].map((sira) => {
+      const p = kur({ 1: { planlanan_baslangic: '2026-10-01', sure: 5 } })
+      const adim = () => [p.ekran('2'), p.kayit('2'), p.g('2').planlananBitis.hesaplandi]
+      for (const alan of sira) p.alan('2', alan as GorevAlani, alan === 'oncul' ? '1' : '2026-10-10')
+      const girildi = adim()
+      p.alan('1', 'sure', 7)
+      const kaydi = adim()
+      p.alan('2', 'oncul', null)
+      return [girildi, kaydi, adim()]
+    })
+    expect(sonuclar[0]).toEqual([
+      [['2026-10-06', 5, '2026-10-10'], [null, null, '2026-10-10'], false],
+      [['2026-10-08', 3, '2026-10-10'], [null, null, '2026-10-10'], false],
+      [[null, null, '2026-10-10'], [null, null, '2026-10-10'], false]
+    ])
+    expect(sonuclar[1]).toEqual(sonuclar[0])
+  })
+
+  it('Bitti: süresi dolu görevde elle yazılan bitiş ve süresi öncül kaldırılınca kalıyor', () => {
+    const p = kur({ 1: { planlanan_baslangic: '2026-10-01', sure: 5 }, 2: { oncul: '1', sure: 10 } })
+    p.alan('2', 'planlanan_bitis', '2026-10-08')
+    p.alan('2', 'oncul', null)
+    expect([p.ekran('2'), p.kayit('2')]).toEqual([[null, 3, '2026-10-08'], [null, 3, '2026-10-08']])
   })
 
   it('Elle girilen başlangıç silinip öncüle dönülünce ve öncül seçilince de süre aynı kalıyor', () => {
