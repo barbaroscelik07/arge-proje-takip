@@ -259,8 +259,12 @@ export interface TedarikSekmesi {
   ozet: { siparis: number; teminEdildi: number; bekleyen: number }
 }
 
-const durumMu = (s: { durum: SiparisDurumu }, ...adlar: (typeof SIPARIS_DURUMLARI)[number][]): boolean => (adlar as string[]).includes(s.durum.metin)
-const bekliyor = (s: { durum: SiparisDurumu }): boolean => durumMu(s, 'Sipariş edilecek', 'Sipariş edildi')
+const durumMu = (s: { durum: SiparisDurumu }, ...adlar: (typeof SIPARIS_DURUMLARI)[number][]): boolean => (adlar as string[]).includes(metin(s.durum?.metin))
+// F3-20b: Bekleyen sipariş kuralı (BT-056; TASARIM.md "Üst satırdaki sayılar"): "Temin edildi" ve "İptal" dışındaki yazılı
+// durumlar, elle yazılanlar da. Durumu boş ya da malzemesi gelmiş (Geliş tarihi dolu) satır beklemez. Program ve raporlar
+// yalnızca bunu kullanır.
+export const siparisBekliyor = (s: { durum: SiparisDurumu; gelis_tarihi: string | null }): boolean =>
+  metin(s.durum?.metin) !== '' && !durumMu(s, 'Temin edildi', 'İptal') && metin(s.gelis_tarihi) === ''
 // Malzemesi gelmiş satır lottur; gelmemiş satır yalnızca sipariştir.
 const lotMu = (s: LotSatiri): boolean => s.gelis_tarihi !== null || durumMu(s, 'Temin edildi')
 
@@ -318,7 +322,7 @@ export function etkinMaddeSekmesi(dosyalar: Dosyalar): EtkinMaddeSekmesi {
       etkinMadde: etkinMaddeler.length,
       mensei: menseiler.length,
       lot: menseiler.reduce((t, m) => t + m.lotSayisi, 0),
-      bekleyen: menseiler.flatMap((m) => m.satirlar).filter(bekliyor).length
+      bekleyen: menseiler.flatMap((m) => m.satirlar).filter(siparisBekliyor).length
     }
   }
 }
@@ -336,6 +340,6 @@ export function tedarikSekmesi(dosyalar: Dosyalar): TedarikSekmesi {
       return { ...s, malzeme: urun?.ad || s.malzeme, referans_urun: urun === undefined ? null : s.referans_urun }
     }),
     urunler: [...urunler].map(([kimlik, u]) => ({ kimlik, ad: u.ad, doz_form: metin(u.doz_form), aciklama: metin(u.aciklama), bagli: satirlar.filter((s) => s.referans_urun === kimlik).length })),
-    ozet: { siparis: satirlar.length, teminEdildi: satirlar.filter((s) => durumMu(s, 'Temin edildi')).length, bekleyen: satirlar.filter(bekliyor).length }
+    ozet: { siparis: satirlar.length, teminEdildi: satirlar.filter((s) => durumMu(s, 'Temin edildi')).length, bekleyen: satirlar.filter(siparisBekliyor).length }
   }
 }
