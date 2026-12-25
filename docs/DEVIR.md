@@ -17,6 +17,12 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 Sıradaki KP paketi F3-P6 (Basit, Ret 0; F3-19, F3-20, F3-20a), DEN-170 ile KP'de. Dal: `adim/f3-19-aktarma-ekranlari`. F4-P2a (RAP), F3-P8c birleşince verilir.
 
+PR #118 (F3-P4b, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, a7c406e; Denetleme, 25.12.2026 06:37). F3-16e `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-171 ile bildirildi. F3-P6'nın PR'ı artık açılabilir.
+
+Devir notu (PR #118; F3-P6, KP): `eslesmemis` listesinde satırın kendi dosyası da bulunabilir; o satırda bir kez görünür. Özelliklerin adı ve biçimi değişmedi.
+
+Doğrulanmayanlar (PR #118): Electron penceresinde ve gerçek Windows'ta görünüm.
+
 PR #115 (F3-P5, KP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 6c5d949; Denetleme, 25.12.2026 01:43). F3-17, F3-18 `[x]`. İlk denetimdeki veri kaybı giderildi: aktarım yazılırken proje o bilgisayarda salt okunurdur.
 
 Devir notu (PR #115; F3-P6 ve F3-P7, KP):
