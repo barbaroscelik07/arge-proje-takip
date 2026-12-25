@@ -402,6 +402,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
   - Başlangıç değişince (elle ya da öncül kaydığı için) süre aynı kalır, bitiş kayar.
   - Bitiş silinince süre de boşalır; süre silinince bitiş de boşalır. Başlangıç boşsa hiçbiri hesaplanmaz, yazılanlar olduğu gibi durur.
   - Başlangıçtan önceki bitiş kabul edilmez: "Planlanan bitiş, başlangıçtan önce olamaz."
+  - **Süre boş, yalnızca bitiş yazılıysa (25.12.2026 07:14, KP-143):** Başlangıç elle girilince bitiş kaymaz, süre iki tarihten hesaplanıp aynı işlemde yazılır. Girilen başlangıç bitişten sonraysa aynı yazıyla kabul edilmez. Başlangıç öncül görevden geliyorsa süre yalnızca gösterilir, kaydedilmez; öncül kayınca bitiş yerinde kalır, başlangıç bitişi geçerse tarihler olduğu gibi görünür, süre ve sapma "—" olur.
   - Bağlı değişiklik tek işlemdir: tek Ctrl+Z ikisini birlikte geri alır.
   - Eski kayıtta süre ile tarihler tutmuyorsa tarihler esas alınır; süre ve sapma tarihlerden hesaplanarak gösterilir, kayıt kendiliğinden değiştirilmez.
 - **Önerim:** Her görevin isteğe bağlı bir "öncül görevi" olur ve planlanan başlangıç, öncülün bitişinden bir gün sonraya kendiliğinden ayarlanır. Timeline bugün görevleri bu şekilde zincirliyor. Elle girilen tarih bu hesabın önüne geçer.
