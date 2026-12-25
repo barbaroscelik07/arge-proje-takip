@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 25.12.2026 09:01 (Barbaros)
+
+- Timeline dosyalarındaki "U.Y." yazısı "uygulanamaz" demektir (doğrulandı).
+
 ## 25.12.2026 09:00 (Baş tasarımcı, RAP-19, RAP-20, KP-146)
 
 - Excel aktarımı kuralları gerçek dosya denemesine göre genişletildi: ara başlıklar, "U.Y.", aynı üretici sorusu, SKT önerisi ve ötekiler. Ayrıntı: TASARIM.md "Excel alanlarının yeri" sonundaki ek.
