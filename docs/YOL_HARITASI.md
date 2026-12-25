@@ -94,7 +94,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 **Gerçek dosyalarla deneme** (Barbaros'un isteği, 24.12.2026 22:39) · RAP · F3-32, F3-33. Barbaros dolu 2–3 ya da daha fazla projenin Excel dosyalarını Raporlama ajanının sohbetine ekler. Dosyalar ve içlerindeki bilgiler repoya, PR'a ya da posta kutusuna yazılmaz; repoya yalnızca sayılar ve alan adları yazılır.
 
-- [ ] **F3-32** · RAP · PR — · Okuma denemesi (hemen yapılabilir): Her dosyada her dolu hücrenin yeri bulunur; okunamayan, yanlış alana giden ya da nota düşen bilgiler listelenir. Hata çıkarsa düzeltme adımı için Mimar'a yazılır. — *Bitti:* Barbaros'a sohbette proje proje sonuç verildi: aktarılan, nota yazılan, sorulan, eksik.
+- [x] **F3-32** · RAP · PR yok · Okuma denemesi (hemen yapılabilir): Her dosyada her dolu hücrenin yeri bulunur; okunamayan, yanlış alana giden ya da nota düşen bilgiler listelenir. Hata çıkarsa düzeltme adımı için Mimar'a yazılır. — *Bitti:* Barbaros'a sohbette proje proje sonuç verildi: aktarılan, nota yazılan, sorulan, eksik.
 - [ ] **F3-33** · RAP · PR — · Programda deneme (F3-P7 birleşince, şirket denemesinden önce): Aynı dosyalar programın kendi aktarım yolundan boş bir yerel klasöre aktarılır, program kapatılıp açılır, ekrandaki bilgiler Excel'deki her dolu hücreyle karşılaştırılır. — *Bitti:* Barbaros'a proje proje sonuç verildi; eksik ya da yanlış bilgi kalmadı. Bu adım bitmeden 0.2.0 toplu aktarım için önerilmez.
 
 **Paket F3-P4** · ARY · Basit · Ret 0 · Aktarma ekranlarının ortak bileşenleri: F3-14, F3-15, F3-16, F3-16a
