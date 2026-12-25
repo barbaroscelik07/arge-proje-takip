@@ -188,7 +188,7 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 **Paket F3-P9a** · ARY · Basit · Ret 0 · F3-24a (KP-151; paralel yürür. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
 
-- [ ] **F3-24a** · ARY · PR — · Satır menüsüne "Geri yükle" işlemi. — *Bitti:* Bileşen testi var.
+- [~] **F3-24a** · ARY · PR — · Satır menüsüne "Geri yükle" işlemi. — *Bitti:* Bileşen testi var.
 
 **F3-P8 · Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı** (BT-035, BT-051). Tasarım: TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı" (aşağıda K). Üç pakettir.
 
