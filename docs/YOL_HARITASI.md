@@ -104,7 +104,7 @@ Kural: TASARIM.md "Excel alanlarının yeri" ve sonundaki 25.12.2026 eki. Her ad
 **Paket F3-P3d** · RAP · Basit · Ret 0 · Boş sayılan değerler ve şablon yazısı: F3-39, F3-39a (birleşince yeni paket verme; 25.12.2026 09:32: F3-38 ve F3-40 iptal; ilk yüklemeyi Raporlama ajanı hazırlayacağı için okuyucuda yalnızca yanlış bilgi yazan hatalar düzeltilir, RAP-21)
 
 - [-] **F3-38** · RAP · PR — · Bütün hücreleri büyük harfli yazı olan tablo satırı bölüm başlığı sayılmaz; "Etken" sütunu olmayan lot tablosu tanınır; "-" ile ayrılmış sorumlular ayrılır (7, 8, 11). — *Bitti:* Her halin testi var.
-- [ ] **F3-39** · RAP · PR — · "-" ve "U.Y." boş sayılır (sahte sipariş ve "U.Y." proje kodu oluşmaz); 29 ve 30 numaralı görevlerdeki şablon yazısı açıklama olarak gelmez (13, 14). — *Bitti:* Bu değerler ne alana ne siparişe yazılıyor; DMF sürümündeki "U.Y" kuralı ve elle yazılmış "U.Y." görev sorusu bozulmuyor.
+- [~] **F3-39** · RAP · PR — · "-" ve "U.Y." boş sayılır (sahte sipariş ve "U.Y." proje kodu oluşmaz); 29 ve 30 numaralı görevlerdeki şablon yazısı açıklama olarak gelmez (13, 14). — *Bitti:* Bu değerler ne alana ne siparişe yazılıyor; DMF sürümündeki "U.Y" kuralı ve elle yazılmış "U.Y." görev sorusu bozulmuyor.
 - [ ] **F3-39a** · RAP · PR — · Geliş Tarihi hücresinde "+" / "GELDİ" ve tarihin yanında yazı (RAP-25: 1); parantezli ara başlık sipariş olmaz (RAP-25: 2). İlk kural Baş tasarımcının onayına bağlı (MIM-121). — *Bitti:* Her halin testi var; gelmiş malzeme "Sipariş edildi" görünmüyor.
 - [-] **F3-40** · RAP · PR — · Kategori önerileri ve BT-066'nın 5. ve 6. maddesi (15). — *Bitti:* Her halin testi var.
 
