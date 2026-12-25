@@ -96,11 +96,11 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
       Object.assign(h, { durum: k.durum, gerceklesenBitis: k.gerceklesenBitis })
       return
     }
-    // Durum ve gerçekleşen bitiş birlikte değişir. Dosyadaki "Başlamadı" bilgi değildir, karşılaştırılmaz.
+    // Durum ve gerçekleşen bitiş birlikte değişir; Uygulanamaz olan görevde girilmiş bitiş kalır. Dosyadaki "Başlamadı" bilgi değildir, karşılaştırılmaz.
     if (k.durum !== 'Başlamadı' && k.durum !== h.durum) {
       const bitis = (g: AktarimGorev) => (bos(g.gerceklesenBitis) ? undefined : `Gerçekleşen bitiş ${degerYazisi(g.gerceklesenBitis, 'gerceklesenBitis')}`)
-      sor(`${kod}:durum`, `${gorevBasligi(k)} · Durum`, h.durum, k.durum, 'durum', [{ yol: [...yol, 'durum'], deger: k.durum }, { yol: [...yol, 'gerceklesenBitis'], deger: k.gerceklesenBitis }], { m: bitis(h), y: bitis(k) })
-    } else if (k.durum === 'Tamamlandı') alanlariKarsilastir(h as unknown as Satir, k as unknown as Satir, [['gerceklesenBitis', 'Gerçekleşen bitiş']], yol, gorevBasligi(k), kod)
+      sor(`${kod}:durum`, `${gorevBasligi(k)} · Durum`, h.durum, k.durum, 'durum', [{ yol: [...yol, 'durum'], deger: k.durum }, { yol: [...yol, 'gerceklesenBitis'], deger: k.gerceklesenBitis ?? (k.durum === 'Uygulanamaz' ? h.gerceklesenBitis : null) }], { m: bitis(h), y: bitis(k) })
+    } else if (k.durum === 'Tamamlandı' || k.durum === 'Uygulanamaz') alanlariKarsilastir(h as unknown as Satir, k as unknown as Satir, [['gerceklesenBitis', 'Gerçekleşen bitiş']], yol, gorevBasligi(k), kod)
   })
 
   // Proje sorumluları role göre karşılaştırılır (programda her rolün kendi alanı vardır).

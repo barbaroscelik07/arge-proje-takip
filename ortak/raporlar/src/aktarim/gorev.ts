@@ -224,11 +224,11 @@ export function gorevleriOku(dosyadakiler: HamGorev[], sablonGorevleri: SablonGo
 }
 
 // Elle "U.Y." yazılan görevler için proje başına tek soru; "Evet" önerilir ve modele yazılır. "Hayır"da görevler yüzde ve
-// tarihe göre aktarılır.
+// tarihe göre aktarılır. Girilmiş tarihler iki yanıtta da kalır (TASARIM "Uygulanamaz görev").
 function uygulanamazSorusu(l: Array<{ gorev: number; ad: string; durum: AktarimGorevDurumu; gerceklesenBitis: string | null }>, gorevler: AktarimGorev[], kaynak: string): AktarimSorusu {
   const degistir = (deger: (x: (typeof l)[number]) => Pick<AktarimGorev, 'durum' | 'gerceklesenBitis'>) =>
     l.flatMap((x) => Object.entries(deger(x)).map(([alan, d]) => ({ yol: ['gorevler', x.gorev, alan], deger: d })))
-  for (const x of l) Object.assign(gorevler[x.gorev]!, { durum: 'Uygulanamaz', gerceklesenBitis: null })
+  for (const x of l) gorevler[x.gorev]!.durum = 'Uygulanamaz'
   return {
     kod: 'gorev-uygulanamaz',
     baslik: `${l.length} görevde U.Y. yazıyor. Uygulanamaz olarak aktarılsın mı?`,
@@ -236,7 +236,7 @@ function uygulanamazSorusu(l: Array<{ gorev: number; ad: string; durum: AktarimG
     onerilen: 'evet',
     kaynak,
     secenekler: [
-      { kimlik: 'evet', ad: 'Evet', aciklama: 'Görevler Uygulanamaz olur, ilerlemeye katılmaz.', degisiklikler: degistir(() => ({ durum: 'Uygulanamaz', gerceklesenBitis: null })), not: { baslik: 'Dosyada U.Y. yazan görevler', metin: l.map((x) => x.ad).join(', ') } },
+      { kimlik: 'evet', ad: 'Evet', aciklama: 'Görevler Uygulanamaz olur, ilerlemeye katılmaz.', degisiklikler: degistir((x) => ({ durum: 'Uygulanamaz', gerceklesenBitis: x.gerceklesenBitis })), not: { baslik: 'Dosyada U.Y. yazan görevler', metin: l.map((x) => x.ad).join(', ') } },
       { kimlik: 'hayir', ad: 'Hayır', aciklama: 'Görevlerin durumu yüzde ve tarihe göre belirlenir.', degisiklikler: degistir((x) => ({ durum: x.durum, gerceklesenBitis: x.gerceklesenBitis })) }
     ]
   }

@@ -116,6 +116,13 @@ describe('F3-35 PSD hedefi, doz / form, DMF ve CEP', () => {
     expect(await dene('CEP-01', 'CEP 2024-2 Rev 1')).toEqual({ dmf: null, cep: [true, 'CEP 2024-2 Rev 1'], not: ['DMF · Üretici A · Versiyon No = CEP-01'] })
     expect(await dene('CEP-01', 'CEP YOK')).toEqual({ dmf: null, cep: [true, 'CEP-01'], not: ['DMF · Üretici A · Durum / Açıklama = CEP YOK'] })
     expect(await dene('DMF-1', 'CEP YOK, sorulacak')).toEqual({ dmf: [true, 'DMF-1'], cep: [false, null], not: ['DMF · Üretici A · Durum / Açıklama = CEP YOK, sorulacak'] })
+    // "CEP YOK"un yanındaki yazı ve çelişen hücre Versiyon No'da da kaybolmaz.
+    expect(await dene('CEP YOK, mart ayında gelecek', null)).toEqual({ dmf: null, cep: [false, null], not: ['DMF · Üretici A · Versiyon No = CEP YOK, mart ayında gelecek'] })
+    for (const a of ['CEP VAR', 'CEPLİ']) expect(await dene('CEP YOK', a)).toEqual({ dmf: null, cep: [false, null], not: [`DMF · Üretici A · Durum / Açıklama = ${a}`] })
+    expect(await dene('CEP YOK', 'CEP 2024-3')).toEqual({ dmf: null, cep: [true, 'CEP 2024-3'], not: ['DMF · Üretici A · Versiyon No = CEP YOK'] })
+    expect(await dene('CEP YOK, sorulacak', 'CEP YOK, bekleniyor')).toEqual({ dmf: null, cep: [false, null], not: ['DMF · Üretici A · Versiyon No = CEP YOK, sorulacak', 'DMF · Üretici A · Durum / Açıklama = CEP YOK, bekleniyor'] })
+    expect(await dene('CEP YOK', 'CEPSİZ')).toEqual({ dmf: null, cep: [false, null], not: [] })
+    expect(await dene('CEPLİ', 'CEP 2024-4')).toEqual({ dmf: null, cep: [true, 'CEP 2024-4'], not: [] })
   })
 })
 
@@ -291,5 +298,30 @@ describe('F3-37 elle "U.Y." yazılmış görevler', () => {
     const o = onizlemeHazirla(await uygulanamaz(), { 'gorev-uygulanamaz': { secenek: 'hayir' } })
     expect([5, 8, 9].map((no) => o.proje.gorevler.find((g) => g.no === no)!.durum)).toEqual(['Devam ediyor', 'Başlamadı', 'Başlamadı'])
     expect((await dosyadan(() => {})).sorular.map((s) => s.kod)).not.toContain('gorev-uygulanamaz')
+  })
+
+  it('girilmiş tarihler silinmez: %100 ve bitişi dolu görev iki yanıtta da bitişini korur', async () => {
+    const p = await dosyadan(({ surec }) => {
+      surec.getCell('E9').value = 'U.Y.'; surec.getCell('G9').value = new Date(Date.UTC(2026, 1, 2)); surec.getCell('H9').value = new Date(Date.UTC(2026, 2, 5)); surec.getCell('K9').value = 1
+    })
+    const gorev = (secenek?: string) => {
+      const o = onizlemeHazirla(p, secenek ? { 'gorev-uygulanamaz': { secenek } } : {})
+      const g = o.proje.gorevler.find((x) => x.no === 5)!
+      return [g.durum, g.gerceklesenBaslangic, g.gerceklesenBitis]
+    }
+    expect(gorev()).toEqual(['Uygulanamaz', '2026-02-02', '2026-03-05'])
+    expect(gorev('evet')).toEqual(['Uygulanamaz', '2026-02-02', '2026-03-05'])
+    expect(gorev('hayir')).toEqual(['Tamamlandı', '2026-02-02', '2026-03-05'])
+  })
+
+  it('programda bitişi girilmiş görev dosyada "U.Y." ise bitişi kalır', async () => {
+    const mevcut = structuredClone(onizlemeHazirla(await dosyadan(() => {})).proje)
+    mevcut.gorevler.forEach((g, i) => Object.assign(g, { kimlik: `g${i}` }))
+    Object.assign(mevcut.gorevler.find((g) => g.no === 8)!, { durum: 'Tamamlandı', gerceklesenBitis: '2026-03-05' })
+    const p = await uygulanamaz()
+    const kod = onizlemeHazirla(p, {}, mevcut).sorular.find((s) => s.baslik.includes('Scale-up üretimi · Durum'))!
+    const secenek = kod.secenekler.find((x) => x.ad.includes('Uygulanamaz'))!.kimlik
+    const g = onizlemeHazirla(p, { [kod.kod]: { secenek } }, mevcut).proje.gorevler.find((x) => x.no === 8)!
+    expect([g.durum, g.gerceklesenBitis]).toEqual(['Uygulanamaz', '2026-03-05'])
   })
 })
