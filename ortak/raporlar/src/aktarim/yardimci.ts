@@ -1,5 +1,5 @@
 import type { HamDeger } from './sayfa.js'
-import { bosTarihMi } from './bos.js'
+import { bosTarihMi, EN_ERKEN_YIL } from './bos.js'
 import type { AktarimMiktar } from './model.js'
 import { birimYaz } from '../../../veri/src/index.js'
 import type { HamBolum } from './timeline.js'
@@ -12,11 +12,13 @@ export function metinOku(v: HamDeger): string | null {
   return s
 }
 
-// Tarih hücresi: 0 / 00:00 ve boş tarihler null; gerçek tarih yerel yyyy-aa-gg olarak. "27.04.2026" gibi metin
-// olarak yazılmış tam tarih de okunur; başka metin null döner (notlara gider).
+// Tarih hücresi: 0 / 00:00 ve boş tarihler null; gerçek tarih yerel yyyy-aa-gg olarak. "27.04.2026" ya da "27,04,2026"
+// gibi metin olarak yazılmış tam tarih ve tarih biçimi verilmemiş hücredeki Excel gün sayısı da okunur; başka değer null
+// döner (notlara gider).
 export function tarihOku(v: HamDeger): string | null {
+  if (typeof v === 'number') return v >= ILK_GUN_SAYISI && v < SON_GUN_SAYISI ? tarihOku(new Date(1899, 11, 30 + Math.floor(v))) : null
   if (typeof v === 'string') {
-    const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(v.trim())
+    const m = /^(\d{1,2})[.,/-](\d{1,2})[.,/-](\d{4})$/.exec(v.trim())
     return m ? takvimTarihi(Number(m[3]), Number(m[2]), Number(m[1])) : null
   }
   if (!(v instanceof Date) || bosTarihMi(v)) return null
@@ -26,16 +28,19 @@ export function tarihOku(v: HamDeger): string | null {
   return `${yil}-${ay}-${gun}`
 }
 
+const ILK_GUN_SAYISI = 36_526 // 01.01.2000
+const SON_GUN_SAYISI = 73_051 // 01.01.2100
+
 // Takvimde olan tarih yyyy-aa-gg olarak; 31.02 gibi olmayan tarih null.
 export function takvimTarihi(yil: number, ay: number, gun: number): string | null {
   const t = new Date(yil, ay - 1, gun)
-  if (yil < 1901 || t.getFullYear() !== yil || t.getMonth() !== ay - 1 || t.getDate() !== gun) return null
+  if (yil < EN_ERKEN_YIL || t.getFullYear() !== yil || t.getMonth() !== ay - 1 || t.getDate() !== gun) return null
   return `${yil}-${String(ay).padStart(2, '0')}-${String(gun).padStart(2, '0')}`
 }
 
 // Son kullanma tarihi: tarih ya da "03.2028" gibi ay ve yıl. Programda SKT ay ve yıldır: yyyy-aa döner.
 export function sktOku(v: HamDeger): string | null {
-  const m = typeof v === 'string' ? /^(\d{1,2})[./-](\d{4})$/.exec(v.trim()) : null
+  const m = typeof v === 'string' ? /^(\d{1,2})[.,/-](\d{4})$/.exec(v.trim()) : null
   return (m ? takvimTarihi(Number(m[2]), Number(m[1]), 1) : tarihOku(v))?.slice(0, 7) ?? null
 }
 

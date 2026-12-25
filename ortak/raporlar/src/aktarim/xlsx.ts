@@ -1,4 +1,6 @@
+import { readFile } from 'node:fs/promises'
 import ExcelJS from 'exceljs'
+import { sayfayiBul, xmlCoz } from '../milestone/hucreYazma.js'
 import type { HamDeger, Sayfa as SayfaTipi } from './sayfa.js'
 import { Sayfa } from './sayfa.js'
 
@@ -8,7 +10,7 @@ const HATA = /^#(REF!|N\/A|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!)$/
 // hata sonuçları (#REF! gibi) null olur.
 function cevir(v: unknown): HamDeger {
   if (v === null || v === undefined) return null
-  if (v instanceof Date) return v
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v
   if (typeof v === 'number' || typeof v === 'boolean') return v
   if (typeof v === 'string') return HATA.test(v.trim()) ? null : v
   if (typeof v === 'object') {
@@ -23,10 +25,18 @@ function cevir(v: unknown): HamDeger {
   return null
 }
 
+// Formül hücresinin dosyada saklı yazı sonucu.
+function formulYazisi(xml: string, adres: string): string | null {
+  const hucre = new RegExp(`<c [^>]*\\br="${adres}"[^>]*>([\\s\\S]*?)</c>`).exec(xml)?.[1]
+  const v = hucre === undefined ? undefined : /<v[^>]*>([\s\S]*?)<\/v>/.exec(hucre)?.[1]
+  return v === undefined ? null : xmlCoz(v)
+}
+
 // Excel dosyasını sayfa sayfa ham değerlerle okur. Dosyaya yazılmaz; kaynak dosya değiştirilmez.
 export async function xlsxOku(yol: string): Promise<SayfaTipi[]> {
   const kitap = new ExcelJS.Workbook()
-  await kitap.xlsx.readFile(yol)
+  const dosya = await readFile(yol)
+  await kitap.xlsx.load(dosya as unknown as ArrayBuffer)
   const sayfalar: SayfaTipi[] = []
   for (const ws of kitap.worksheets) {
     const satirSayisi = ws.rowCount
@@ -34,6 +44,7 @@ export async function xlsxOku(yol: string): Promise<SayfaTipi[]> {
     const izgara: HamDeger[][] = [[]]
     const bicimler: Array<Array<string | undefined>> = [[]]
     const formuller = new Set<string>()
+    let sayfaXml: string | null = null
     for (let r = 1; r <= satirSayisi; r++) {
       const satir: HamDeger[] = [null]
       const bicimSatiri: Array<string | undefined> = [undefined]
@@ -41,8 +52,13 @@ export async function xlsxOku(yol: string): Promise<SayfaTipi[]> {
         const hucre = ws.getCell(r, c)
         // Birleşik alanda değer yalnızca sol üst hücrededir; exceljs ötekilerde de aynı değeri verir.
         const altHucre = hucre.isMerged && hucre.master.address !== hucre.address
-        satir.push(altHucre ? null : cevir(hucre.value))
-        if (!altHucre && hucre.type === ExcelJS.ValueType.Formula) formuller.add(`${r}:${c}`)
+        const formul = !altHucre && hucre.type === ExcelJS.ValueType.Formula
+        // Tarih biçimli hücrede formülün sonucu yazıysa exceljs yazıyı geçersiz tarihe çevirir; yazı XML'den okunur.
+        if (formul && hucre.result instanceof Date && Number.isNaN(hucre.result.getTime())) {
+          sayfaXml ??= sayfayiBul(dosya, ws.name).xml
+          satir.push(cevir(formulYazisi(sayfaXml, hucre.address)))
+        } else satir.push(altHucre ? null : cevir(hucre.value))
+        if (formul) formuller.add(`${r}:${c}`)
         bicimSatiri.push(typeof hucre.numFmt === 'string' ? hucre.numFmt : undefined)
       }
       izgara.push(satir)

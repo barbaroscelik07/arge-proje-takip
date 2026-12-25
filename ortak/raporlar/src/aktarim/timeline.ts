@@ -1,4 +1,5 @@
 import type { HamDeger, Sayfa } from './sayfa.js'
+import { tarihOku } from './yardimci.js'
 
 // Timeline dosyasının ham okunuşu. Değerler olduğu gibi döner: boş sayılanlar (0 tarih, #REF!, yer tutucu)
 // yorumlanmaz; bu, sonraki adımlarda (F3-06 ... F3-09) yapılır.
@@ -56,20 +57,22 @@ function satirKirp(sayfa: Sayfa, satir: number): HamDeger[] {
   return cikti
 }
 
-// Formun kendi bölüm başlıkları bu sözcüklerle biter.
-const BOLUM_SONU = /(BİLGİLERİ|ARAŞTIRMASI|SİPARİŞLERİ)$/
+// Formun kendi bölüm başlıkları.
+const FORM_BASLIGI = /(BİLGİLERİ|ARAŞTIRMASI|SİPARİŞLERİ)$|^GENEL NOTLAR( \/ AÇIKLAMALAR)?$/
+export const formBasligiMi = (baslik: string): boolean => FORM_BASLIGI.test(baslik)
 
 // Bölüm başlığı: A sütununda büyük harfli metin (ör. "GENEL PROJE BİLGİLERİ"). Başlık satırında aynı
 // satırın sağında sütun başlıkları da olabilir (ör. patent tablosu); o durumda bu başlıklar bölümün ilk satırı olur.
 // Köşeli parantezli yer tutucu ve kısaltmalar (ör. "DMF") başlık sayılmaz. Malzeme listesinin içinde büyük harfle
-// yazılmış malzeme ve üretici adları da başlık değildir; orada yalnızca formun kendi başlıkları bölüm açar.
+// yazılmış malzeme ve üretici adları, genel notlarda büyük harfli cümleler başlık değildir; oralarda yalnızca formun
+// kendi başlıkları bölüm açar.
 function bolumBasligi(sayfa: Sayfa, satir: number, aktif: HamBolum | null): string | null {
   const a = sayfa.deger(satir, 1)
   if (typeof a !== 'string') return null
   const metin = a.trim()
   if (metin.startsWith('[') || metin.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, '').length < 4) return null
   if (metin !== metin.toLocaleUpperCase('tr-TR')) return null
-  if (aktif?.baslik.endsWith('SİPARİŞLERİ') && !BOLUM_SONU.test(metin)) return null
+  if (aktif && /SİPARİŞLERİ$|^GENEL NOTLAR/.test(aktif.baslik) && !formBasligiMi(metin)) return null
   for (let c = 2; c <= sayfa.sutunSayisi; c++) {
     const v = sayfa.deger(satir, c)
     if (typeof v === 'number' || v instanceof Date) return null
@@ -99,6 +102,13 @@ function urunBilgisiniBol(sayfa: Sayfa): { bolumler: HamBolum[]; basSatirlari: H
 }
 
 const ILK_GOREV_SATIRI = 5
+
+// Tarih, süre ve yüzde hücresi: formülün yazı sonucu yalnızca tarih ya da sayıysa (ör. ürün bilgisindeki yazıyla yazılmış
+// tarih) bilgidir; ötekiler ("U.Y.", hata yazısı) dosyanın kendi hesabıdır, boş sayılır (BT-066). Elle yazılan değer olduğu gibi kalır.
+function hesapHucresi(sayfa: Sayfa, r: number, c: number): HamDeger {
+  const v = sayfa.deger(r, c)
+  return typeof v === 'string' && sayfa.formulMu(r, c) && tarihOku(v) === null && !/^%?\s*\d/.test(v.trim()) ? null : v
+}
 // Program bu sütunları kendisi hesaplar: formül sonucu bilgi sayılmaz, elle yazılmışsa notlara gider.
 const HESAPLANAN_SUTUNLAR: ReadonlyArray<[number, string]> = [[9, 'Gerçekleşen süre (gün)'], [10, 'Sapma (gün)'], [12, 'Durum']]
 const SON_SUTUN = 13
@@ -126,14 +136,14 @@ export function okuSurecTakibi(sayfa: Sayfa): HamGorev[] {
       no: sayfa.deger(r, 1),
       ad: sayfa.deger(r, 2),
       sorumlu: sayfa.deger(r, 3),
-      planlananBaslangic: sayfa.deger(r, 4),
-      planlananSure: sayfa.deger(r, 5),
-      planlananBitis: sayfa.deger(r, 6),
-      gerceklesenBaslangic: sayfa.deger(r, 7),
-      gerceklesenBitis: sayfa.deger(r, 8),
+      planlananBaslangic: hesapHucresi(sayfa, r, 4),
+      planlananSure: hesapHucresi(sayfa, r, 5),
+      planlananBitis: hesapHucresi(sayfa, r, 6),
+      gerceklesenBaslangic: hesapHucresi(sayfa, r, 7),
+      gerceklesenBitis: hesapHucresi(sayfa, r, 8),
       gerceklesenSure: sayfa.deger(r, 9),
       sapma: sayfa.deger(r, 10),
-      yuzde: sayfa.deger(r, 11),
+      yuzde: hesapHucresi(sayfa, r, 11),
       yuzdeBicimli: (sayfa.bicim(r, 11) ?? '').includes('%'),
       durum: sayfa.deger(r, 12),
       aciklama: sayfa.deger(r, 13),
@@ -156,7 +166,7 @@ function surecinGerisi(sayfa: Sayfa): { hedefBitis: HamDeger; yeriOlmayan: YeriO
       const v = sayfa.deger(r, c)
       if (BOS(v)) continue
       if (r < ILK_GOREV_SATIRI && sabitYaziMi(v)) { etiket = String(v).replace(/\s+/g, ' ').trim(); continue }
-      if (r < ILK_GOREV_SATIRI && etiket === 'Hedef Bitiş Tarihi') { hedefBitis = v; etiket = ''; continue }
+      if (r < ILK_GOREV_SATIRI && etiket === 'Hedef Bitiş Tarihi') { hedefBitis = hesapHucresi(sayfa, r, c); etiket = ''; continue }
       if (!sayfa.formulMu(r, c)) yeriOlmayan.push({ baslik: etiket || `${r}. satır`, deger: v })
     }
   }

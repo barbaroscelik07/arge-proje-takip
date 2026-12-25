@@ -7,9 +7,11 @@ import { metinOku, tarihOku, bolumBul, tabloBasligi, tabloVeriSatirlari, degerYa
 // Doz ve form (TASARIM "Excel alanlarının yeri"): rakam içeren bölümler Doz'a, kalanı Farmasötik form'a.
 // Rakam içeren ilk ve son sözcük arasındaki sözcükler ve hemen ardındaki birim (mg, mL, mg/ml, %…) Doz'a girer.
 const BIRIM_BICIMI = /^[A-Za-zµ%\/]{1,8}$/
+// "180 mg/FİLM TABLET": birimden sonraki "/" bir birim ("mg/ml", "mcg/doz") değilse yalnızca ayraçtır.
+const BIRIM_AYRACI = /(\d\s*(?:k?g|mg|mcg|µg|ml|l|iu|%))\s*\/\s*(?!(?:\d|(?:m?l|dl|k?g|mg|doz|saat|gün|m²|cm²)(?!\p{L})))/giu
 
 export function dozVeForm(metin: string): { doz: string | null; form: string | null } {
-  const sozcukler = metin.trim().split(/\s+/).filter((x) => x !== '')
+  const sozcukler = metin.trim().replace(BIRIM_AYRACI, '$1 ').split(/\s+/).filter((x) => x !== '')
   const rakamli = sozcukler.map((x) => /\d/.test(x))
   const ilk = rakamli.indexOf(true)
   if (ilk < 0) return { doz: null, form: metin.trim() || null }
@@ -128,8 +130,19 @@ export interface DmfCepSonucu {
 
 export const URETICI_BELIRTILMEMIS = 'Üretici belirtilmemiş'
 
+// "CEP" ile başlayan metin: "CEP YOK" / "CEPSİZ" → CEP yok (yanında başka yazı varsa hücre ayrıca nota gider); "CEP VAR" / "CEPLİ" → var, belge no yazmıyor; ötekiler →
+// var ve belge no (metnin tamamı). CEP'le başlamıyorsa null.
+const CEP_YOK = /^cep\s*(yok|siz)(?![a-z0-9])/
+function cepOku(metin: string | null): AktarimDmfCep | null {
+  const a = metin === null ? '' : adAnahtari(metin)
+  if (!a.startsWith('cep')) return null
+  if (CEP_YOK.test(a)) return { var: false, belgeNo: null }
+  return { var: true, belgeNo: /^cep\s*(var|li)$/.test(a) ? null : metin }
+}
+
 // DMF tablosu: Kaynağı = üretici; her üretici için bir menşei kartı. Versiyon No → DMF;
-// "U.Y" → DMF yok; açıklamada "CEP" ile başlayan metin → CEP (metnin tamamı); kalanlar üreticinin adıyla notlara.
+// "U.Y" → DMF yok; "-" → bilgi yok. Açıklamada ya da Versiyon No'da "CEP" ile başlayan metin → CEP; kalanlar üreticinin
+// adıyla notlara.
 export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · DMF BİLGİLERİ', iz = new OkumaIzi()): DmfCepSonucu {
   const sonuc: DmfCepSonucu = { kartlar: [], notlar: [], uyarilar: [] }
   const bolum = bolumBul(bolumler, 'DMF BİLGİLERİ')
@@ -148,17 +161,21 @@ export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · D
     const gelis = iz.al(satir, baslik.sutunlar.get('Geliş Tarihi'), tarihOku)
     const aciklama = metinOku(satir[baslik.sutunlar.get('Durum / Açıklama') ?? -1] ?? null)
 
+    const cepVersiyonu = cepOku(versiyon)
     let dmf: AktarimDmfCep | null = null
     if (versiyon !== null) {
-      dmf = /^U\.?\s*Y\.?$/i.test(versiyon) ? { var: false, belgeNo: null } : { var: true, belgeNo: versiyon }
+      dmf = /^U\.?\s*Y\.?$/i.test(versiyon) ? { var: false, belgeNo: null } : cepVersiyonu || /^[-–—]+$/.test(versiyon) ? null : { var: true, belgeNo: versiyon }
     }
-    let cep: AktarimDmfCep | null = null
-    if (aciklama !== null && /^CEP/i.test(aciklama)) {
-      cep = { var: true, belgeNo: aciklama }
-      iz.okundu(satir, baslik.sutunlar.get('Durum / Açıklama')!)
-    }
+    const aciklamadaki = cepOku(aciklama)
     const uretici = ureticiHam ?? URETICI_BELIRTILMEMIS
     const notEt = (ad: string, metin: string) => sonuc.notlar.push({ baslik: `DMF · ${uretici} · ${ad}`, metin, kaynak: kaynakAdi })
+    // İki hücre de CEP'i anlatıyorsa belge no'su olan yazılır; ikisinde de varsa açıklamadaki (sertifika numarası oradadır).
+    const cep = aciklamadaki !== null && (cepVersiyonu === null || aciklamadaki.belgeNo !== null) ? aciklamadaki : cepVersiyonu
+    // Hücrenin söylediği yazılan CEP'ten farklıysa ya da "CEP YOK"un yanında başka yazı varsa hücre nota gider.
+    const cepteVar = (okunan: AktarimDmfCep, metin: string) => okunan.var === cep!.var
+      && (okunan.var ? okunan.belgeNo === null || okunan.belgeNo === cep!.belgeNo : adAnahtari(metin).replace(CEP_YOK, '') === '')
+    if (cepVersiyonu !== null && !cepteVar(cepVersiyonu, versiyon!)) notEt('Versiyon No', versiyon!)
+    if (aciklamadaki !== null && cepteVar(aciklamadaki, aciklama!)) iz.okundu(satir, baslik.sutunlar.get('Durum / Açıklama')!)
     // Kalan açıklama, başlıksız sütun ve okunamayan hücreler notlara.
     for (const i of iz.kalanlar(satir)) {
       notEt(metinOku(basliklar[i] ?? null) ?? `${i + 1}. sütun`, hucreYazisi(satir[i]!))

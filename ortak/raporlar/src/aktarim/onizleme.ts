@@ -4,6 +4,7 @@ import { kartaKat } from './genel.js'
 import { gorevYorumla } from './gorev.js'
 import { alaniYaz, varOlanaEkle } from './karsilastir.js'
 import { adAnahtari } from './malzeme.js'
+import { ayniUreticiler } from './ureticiler.js'
 import { degerYazisi, sayiOku } from './yardimci.js'
 
 // F3-11: Önizleme verisi (TASARIM "Excel'den aktarma ekranları", 2. Önizleme). Hiçbir şey yazılmaz; cevaplar modele
@@ -80,10 +81,11 @@ function degistir(p: AktarimProjesi, yol: Array<string | number>, deger: unknown
 }
 
 // Dosyadan kurulan projenin önizlemesi. mevcut verilirse "Var olan projeye ekle": önce dosyanın kendi soruları, sonra
-// programdakiyle karşılaştırma soruları işlenir. Her cevap değişikliğinde yeniden çağrılır.
+// "Aynı üretici mi?" soruları, en son programdakiyle karşılaştırma soruları işlenir. Her cevap değişikliğinde yeniden çağrılır.
 export function onizlemeHazirla(dosyadaki: AktarimProjesi, cevaplar: Cevaplar = {}, mevcut: AktarimProjesi | null = null): AktarimOnizlemesi {
-  let proje = cevaplariIsle(dosyadaki, cevaplar)
-  let sorular = dosyadaki.sorular
+  const ureticiler = ayniUreticiler(cevaplariIsle(dosyadaki, cevaplar), (soru) => gecerliCevap(soru, cevaplar).secenek === 'evet', mevcut)
+  let proje = cevaplariIsle(ureticiler.proje, cevaplar)
+  let sorular = [...dosyadaki.sorular, ...ureticiler.ciftSorulari, ...ureticiler.proje.sorular]
   if (mevcut) {
     const birlesik = varOlanaEkle(proje, mevcut)
     sorular = [...sorular, ...birlesik.sorular]

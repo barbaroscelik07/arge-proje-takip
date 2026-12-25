@@ -45,9 +45,18 @@ function etiketliDeger<T>(satir: HamDeger[], etiket: 'batch' | 'skt', oku: (v: H
   return lotEtiketi(satir[idx + 1]) ? null : iz.al(satir, idx + 1, oku)
 }
 
+// Malzeme listesindeki ara başlıklar (BT-066): satırda yalnızca bu ad varsa sipariş açılmaz; bir sonraki başlığa kadar
+// altındaki siparişlerin açıklamasına eklenir.
+const ARA_BASLIKLAR = new Set(
+  ['Numune', 'İlgili Bileşikler', 'Miktar Tayini', 'Dissolüsyon', 'Kalıntı Çözücü Tayini', 'Tanıma', 'Yardımcı Madde ve Diğer Formülasyon Siparişleri'].map(adAnahtari)
+)
+
+// Listeden okunan sipariş; ara başlık kopyalar birleştirilirken açıklamaya eklenir.
+export type ListeKalemi = AktarimSiparis & { araBaslik?: string }
+
 export interface MalzemeSonucu {
   // Her kopya için ayrı liste; birleştirme ayrı yapılır.
-  listeler: AktarimSiparis[][]
+  listeler: ListeKalemi[][]
   // Her listenin tablosunda miktar ya da tarih sütunu varsa true (kopya seçimi için).
   miktarTarihSutunlu: boolean[]
   // Batch / SKT satırları. Batch ve SKT'si boş satırın yalnızca üreticisi alınır (ureticiler).
@@ -76,7 +85,8 @@ export function malzemeOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · 
     const adSutunu = sutun('Malzeme / Madde Adı') ?? 0
     const lotSutunu = (satir: HamDeger[]) => metinOku(satir[adSutunu] ?? null)
     let uretici: string | null = null
-    const liste: AktarimSiparis[] = []
+    let araBaslik: string | null = null
+    const liste: ListeKalemi[] = []
 
     satirlar.forEach((satir, i) => {
       if (batchSatiri(satir)) {
@@ -85,7 +95,9 @@ export function malzemeOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · 
         const skt = etiketliDeger(satir, 'skt', sktOku, iz)
         if (uretici !== null) ureticiEkle(uretici)
         if (lot !== null || skt !== null) {
-          const yeni: AktarimLot = { uretici, lot, miktar: null, gelisTarihi: null, skt, d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null }
+          const miktar = iz.al(satir, sutun('Miktar'), miktarOku)
+          if (miktar !== null && miktar.birim === null) sonuc.uyarilar.push({ kod: 'lot-birim-yok', metin: `${lot ?? uretici}: miktarda birim yazmıyor.`, kaynak: kaynakAdi })
+          const yeni: AktarimLot = { uretici, lot, miktar, gelisTarihi: iz.al(satir, sutun('Geliş Tarihi'), tarihOku), skt, d10: null, d50: null, d90: null, kaliteDegerlendirmesi: null }
           if (!sonuc.lotlar.some((l) => JSON.stringify(l) === JSON.stringify(yeni))) sonuc.lotlar.push(yeni)
         }
         return
@@ -97,6 +109,10 @@ export function malzemeOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · 
         return
       }
       uretici = null
+      if (yalnizcaAd && ARA_BASLIKLAR.has(adAnahtari(metinOku(satir[adSutunu] ?? null) ?? ''))) {
+        araBaslik = iz.al(satir, adSutunu, metinOku)
+        return
+      }
       const ad = iz.al(satir, adSutunu, metinOku)
       if (ad === null) return // adsız satırın dolu hücreleri notlara gider
       const miktar = iz.al(satir, sutun('Miktar'), miktarOku)
@@ -111,7 +127,8 @@ export function malzemeOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · 
         gelisTarihi,
         skt: null,
         durum: siparisDurumu(siparisTarihi, gelisTarihi),
-        aciklama: iz.al(satir, sutun('Durum / Açıklama'), metinOku)
+        aciklama: iz.al(satir, sutun('Durum / Açıklama'), metinOku),
+        ...(araBaslik === null ? {} : { araBaslik })
       })
     })
     if (liste.length > 0) {
@@ -160,10 +177,10 @@ const SIRALAR = ['Birinci', 'İkinci', 'Üçüncü', 'Dördüncü']
 
 // Kopyaları ad ve sırayla eşler. Boş alanlar ötekinden dolar. Farklı dolu alanlar soru olur; miktar/tarih sütunu olan
 // kopyanın değeri seçili gelir (TASARIM "Excel alanlarının yeri"). Aynı kopyada yinelenen ad silinmez, uyarılır.
-export function kopyalariBirlestir(listeler: AktarimSiparis[][], miktarTarihSutunlu: boolean[] = [], kaynakAdi = 'Ürün Bilgisi'): BirlestirSonucu {
+export function kopyalariBirlestir(listeler: ListeKalemi[][], miktarTarihSutunlu: boolean[] = [], kaynakAdi = 'Ürün Bilgisi'): BirlestirSonucu {
   const sonuc: BirlestirSonucu = { siparisler: [], uyarilar: [], sorular: [] }
   const secili = Math.max(0, miktarTarihSutunlu.indexOf(true))
-  const satirlar = new Map<string, Array<{ kopya: number; kalem: AktarimSiparis }>>()
+  const satirlar = new Map<string, Array<{ kopya: number; kalem: ListeKalemi }>>()
 
   listeler.forEach((liste, kopya) => {
     const sayac = new Map<string, number>()
@@ -183,7 +200,10 @@ export function kopyalariBirlestir(listeler: AktarimSiparis[][], miktarTarihSutu
 
   for (const [kimlik, kopyalar] of satirlar) {
     const satir = sonuc.siparisler.length
-    const kayit = { ...kopyalar[0]!.kalem }
+    const { araBaslik: _, ...kayit } = kopyalar[0]!.kalem
+    // Ara başlıklar her halde açıklamada kalır: açıklama iki kopyada farklıysa seçeneklerin hepsine eklenir.
+    const basliklar = kopyalar.flatMap(({ kalem }) => kalem.araBaslik ?? []).filter((b, i, d) => d.findIndex((x) => adAnahtari(x) === adAnahtari(b)) === i)
+    const baslikli = (alan: string, v: unknown) => (alan === 'aciklama' && basliklar.length > 0 ? [v, ...basliklar].filter((x) => x !== null).join(' · ') : v)
     for (const [alan, alanAdi] of LISTE_ALANLARI) {
       // Farklı dolu değerler; seçili kopyanınki (doluysa) başa gelir ve önerilir.
       const degerler = kopyalar
@@ -203,11 +223,12 @@ export function kopyalariBirlestir(listeler: AktarimSiparis[][], miktarTarihSutu
           kimlik: `liste${kopya + 1}`,
           ad: degerYazisi(kalem[alan], alan),
           aciklama: `${SIRALAR[kopya] ?? `${kopya + 1}.`} liste${miktarTarihSutunlu[kopya] ? ' (miktar ve tarih sütunu olan)' : ''}`,
-          degisiklikler: [{ yol: ['siparisler', satir, alan], deger: kalem[alan] }],
+          degisiklikler: [{ yol: ['siparisler', satir, alan], deger: baslikli(alan, kalem[alan]) }],
           not: { baslik, metin: degerYazisi(kalem[alan], alan) }
         }))
       })
     }
+    kayit.aciklama = baslikli('aciklama', kayit.aciklama) as string | null
     kayit.durum = siparisDurumu(kayit.siparisTarihi, kayit.gelisTarihi)
     sonuc.siparisler.push(kayit)
   }

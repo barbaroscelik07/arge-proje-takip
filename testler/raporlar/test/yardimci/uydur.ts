@@ -16,6 +16,8 @@ export interface UydurSecenek {
   durumSayfaSayisi?: number
   // Formda yeri olmayan bilgiler: ek etiket, ek sütun, ek bölüm, elle yazılmış hesap hücreleri, ek sayfa. Varsayılan: false.
   fazlalik?: boolean
+  // Dosya yazılmadan önce kitapta son değişiklik (gerçek dosyalarda görülen düzenler için).
+  duzenle?: (kitap: ExcelJS.Workbook) => void
 }
 
 // 1–30 süreç adları TASARIM.md "32 varsayılan görev" tablosundaki adlardır (süreç adları, ürün verisi değil).
@@ -217,6 +219,7 @@ export async function timelineYaz(yol: string, s: UydurSecenek = {}): Promise<vo
     surec.getCell('A37').value = 'Tablonun altındaki not'
     kitap.addWorksheet('Ek sayfa').getCell('B2').value = 'Ek sayfadaki bilgi'
   }
+  s.duzenle?.(kitap)
   await kitap.xlsx.writeFile(yol)
 }
 
@@ -276,6 +279,7 @@ export async function durumYaz(yol: string, s: UydurSecenek = {}): Promise<void>
       baslik(ws, 'A19', 'Deneme üretimi yapıldı'); baslik(ws, 'A28', 'Sayfanın altındaki not')
     }
   }
+  s.duzenle?.(kitap)
   await kitap.xlsx.writeFile(yol)
 }
 
