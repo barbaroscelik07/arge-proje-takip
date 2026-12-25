@@ -1,15 +1,12 @@
 import type { HamDeger } from './sayfa.js'
-import { bosTarihMi, EN_ERKEN_YIL } from './bos.js'
+import { bosMu, bosTarihMi, EN_ERKEN_YIL } from './bos.js'
 import type { AktarimMiktar } from './model.js'
 import { birimYaz } from '../../../veri/src/index.js'
 import type { HamBolum } from './timeline.js'
 
-// Boş ya da yer tutucu olmayan metin; boşsa null.
+// Boş sayılmayan metin; boşsa null.
 export function metinOku(v: HamDeger): string | null {
-  if (v === null) return null
-  const s = typeof v === 'string' ? v.trim() : String(v)
-  if (s === '' || /^\[[^\]]*\]$/.test(s)) return null
-  return s
+  return v === null || bosMu(v) ? null : String(v).trim()
 }
 
 // Tarih hücresi: 0 / 00:00 ve boş tarihler null; gerçek tarih yerel yyyy-aa-gg olarak. "27.04.2026" ya da "27,04,2026"

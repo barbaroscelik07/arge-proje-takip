@@ -1,6 +1,7 @@
 import type { HamBolum } from './timeline.js'
 import type { AktarimGenel, AktarimMenseiKarti, AktarimNotu, AktarimPatent, AktarimKaynak, AktarimUyarisi, AktarimDmfCep, AktarimSorusu } from './model.js'
 import { OkumaIzi, hucreYazisi } from './iz.js'
+import { uyMu } from './bos.js'
 import { adAnahtari } from './malzeme.js'
 import { metinOku, tarihOku, bolumBul, tabloBasligi, tabloVeriSatirlari, degerYazisi } from './yardimci.js'
 
@@ -141,7 +142,7 @@ function cepOku(metin: string | null): AktarimDmfCep | null {
 }
 
 // DMF tablosu: Kaynağı = üretici; her üretici için bir menşei kartı. Versiyon No → DMF;
-// "U.Y" → DMF yok; "-" → bilgi yok. Açıklamada ya da Versiyon No'da "CEP" ile başlayan metin → CEP; kalanlar üreticinin
+// "U.Y" → DMF yok. Açıklamada ya da Versiyon No'da "CEP" ile başlayan metin → CEP; kalanlar üreticinin
 // adıyla notlara.
 export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · DMF BİLGİLERİ', iz = new OkumaIzi()): DmfCepSonucu {
   const sonuc: DmfCepSonucu = { kartlar: [], notlar: [], uyarilar: [] }
@@ -157,14 +158,14 @@ export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · D
     if (metinOku(satir[0] ?? null)?.toLocaleUpperCase('tr-TR') === 'DMF') iz.okundu(satir, 0)
     if (iz.kalanlar(satir).length === 0) continue
     const ureticiHam = iz.al(satir, baslik.sutunlar.get('Kaynağı'), metinOku)
-    const versiyon = iz.al(satir, baslik.sutunlar.get('Versiyon No'), metinOku)
+    const versiyon = iz.al(satir, baslik.sutunlar.get('Versiyon No'), (v) => (uyMu(v) ? String(v).trim() : metinOku(v)))
     const gelis = iz.al(satir, baslik.sutunlar.get('Geliş Tarihi'), tarihOku)
     const aciklama = metinOku(satir[baslik.sutunlar.get('Durum / Açıklama') ?? -1] ?? null)
 
     const cepVersiyonu = cepOku(versiyon)
     let dmf: AktarimDmfCep | null = null
     if (versiyon !== null) {
-      dmf = /^U\.?\s*Y\.?$/i.test(versiyon) ? { var: false, belgeNo: null } : cepVersiyonu || /^[-–—]+$/.test(versiyon) ? null : { var: true, belgeNo: versiyon }
+      dmf = uyMu(versiyon) ? { var: false, belgeNo: null } : cepVersiyonu ? null : { var: true, belgeNo: versiyon }
     }
     const aciklamadaki = cepOku(aciklama)
     const uretici = ureticiHam ?? URETICI_BELIRTILMEMIS
