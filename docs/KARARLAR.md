@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 27.12.2026 23:35 (Mimar, RAP-27)
+
+- F4-17a eklendi (KP, 0.2.0'dan önce): tarihi yazmayan ama gelmiş sipariş projeye doğru durumla yazılır. Onaylı davranışı bozan hata düzeltmesi.
+
 ## 25.12.2026 10:25 (Barbaros)
 
 - Doküman menüsüne "Klasörü aç" eklenmez (MIM-121, 3. soru).
