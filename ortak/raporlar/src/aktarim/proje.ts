@@ -8,6 +8,7 @@ import { adAnahtari, kopyalariBirlestir, malzemeOku, referansUrun, referansUrunl
 import { durumNotlari, etiketDegeri, etkinMaddeOku, formulasyonOku, grlsOku, lotlariBirlestir, lotlariOku, sktOnerisi, type LotAlani } from './durumAlanlari.js'
 import { gorevleriOku, sorumlulariAyir } from './gorev.js'
 import { degerYazisi, metinOku, tarihOku } from './yardimci.js'
+import { bosMu } from './bos.js'
 import { kisiyiBul, type KisiListesi } from '../../../veri/src/index.js'
 
 // F3-11: Okunan bir dosya çiftini (ya da tek dosyayı) programdaki yerlerine göre tek projede toplar. Sorularda önerilen
@@ -54,7 +55,7 @@ export function aktarimProjesiKur(girdi: ProjeGirdisi): AktarimProjesi {
     const gorev = gorevleriOku(timeline.gorevler, girdi.sablonGorevleri, girdi.kisiListesi, SUREC_SAYFASI)
     p.gorevler = gorev.gorevler
     p.notlar.push(...dmf.notlar, ...bolumKalanlari(b, iz), ...satirKalanlari(timeline.basSatirlari, URUN_SAYFASI, URUN_SAYFASI, iz), ...gorev.notlar)
-    timeline.yeriOlmayan.forEach((x) => notEt(x.baslik, hucreYazisi(x.deger), SUREC_SAYFASI))
+    timeline.yeriOlmayan.forEach((x) => { if (!bosMu(x.deger)) notEt(x.baslik, hucreYazisi(x.deger), SUREC_SAYFASI) })
     p.uyarilar.push(...dmf.uyarilar, ...malzeme.uyarilar, ...birlesik.uyarilar, ...gorev.uyarilar)
     p.sorular.push(...birlesik.sorular, ...gorev.sorular)
   }

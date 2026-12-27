@@ -19,7 +19,7 @@ export { cevaplariIsle, onizlemeHazirla, aktarimOnayi } from './aktarim/onizleme
 export type { AktarimOnizlemesi, Cevaplar, OnizlemeBolumu, OnizlemeSorusu, SoruCevabi } from './aktarim/onizleme.js'
 export { ortakSozcukler, dosyaAdindanAd, projeAdiBul, dosyalariEsle } from './aktarim/eslestirme.js'
 export type { EslesmeSatiri, EslesmeGirdisi, AdKaynagi } from './aktarim/eslestirme.js'
-export { malzemeOku, referansUrunleriOku, kopyalariBirlestir, kategoriOner, siparisDurumu, adAnahtari } from './aktarim/malzeme.js'
+export { malzemeOku, referansUrunleriOku, kopyalariBirlestir, kategoriOner, siparisDurumu, adAnahtari, gelisOku } from './aktarim/malzeme.js'
 export type { MalzemeSonucu, BirlestirSonucu } from './aktarim/malzeme.js'
 export { etkinMaddeOku, psdHedefi, lotlariOku, lotlariBirlestir, sktOnerisi, lotVeGelisOku, formulasyonOku, grlsOku, durumNotlari } from './aktarim/durumAlanlari.js'
 export type { LotSonucu } from './aktarim/durumAlanlari.js'

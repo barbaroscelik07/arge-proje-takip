@@ -1,6 +1,6 @@
 import type { HamDeger } from './sayfa.js'
 import type { HamGorev } from './timeline.js'
-import { bosTarihMi } from './bos.js'
+import { bosMu, bosTarihMi, uyMu } from './bos.js'
 import { hucreYazisi } from './iz.js'
 import { adAnahtari } from './malzeme.js'
 import type { AktarimGorev, AktarimGorevDurumu, AktarimNotu, AktarimSorumlu, AktarimSorusu, AktarimUyarisi } from './model.js'
@@ -33,7 +33,7 @@ export function yuzdeleriOku(girdiler: YuzdeGirdisi[]): YuzdeSonucu {
   const okunamadi = (g: YuzdeGirdisi) => { okunamayan.push(g.etiket); return null }
   const degerler = girdiler.map((g) => {
     const d = g.deger
-    if (d === null || (typeof d === 'string' && d.trim() === '')) return null
+    if (bosMu(d)) return null
     if (typeof d === 'string') {
       const m = d.trim().match(/^%\s*(\d+(?:[.,]\d+)?)$|^(\d+(?:[.,]\d+)?)\s*%$/)
       if (!m) return okunamadi(g)
@@ -85,6 +85,9 @@ export function gorevYorumla(temel: GorevTemeli, yuzde: number | null): Pick<Akt
   return { durum, yuzde, gerceklesenBitis: bitti ? temel.gerceklesenBitis : null, aciklama: ekler.join(' · ') || null }
 }
 
+// Formun 29 ve 30 numaralı görevlerde hazır gelen yazısı bilgi değildir.
+const SABLON_YAZISI = /^Önerilen ek adım\s*[-–]\s*isteğe bağlı(,\s*silebilirsiniz)?\.?$/i
+
 export interface GorevSonucu {
   gorevler: AktarimGorev[]
   notlar: AktarimNotu[]
@@ -112,8 +115,6 @@ function sablonlaEsle(satirlar: HamGorev[], sablon: SablonGorevi[]): Map<HamGore
 
 // Görevin tarih, süre, yüzde ya da durum hücresine elle "U.Y." yazılmış mı (formül sonucu timeline.ts'te boş sayılır)?
 // Bu hücrelerin yazısı bilgi olarak soruda kullanılır, ayrıca nota gitmez.
-const UY = /^U\.?\s*Y\.?$/i
-const uyMu = (v: HamDeger) => typeof v === 'string' && UY.test(v.trim())
 const UY_ALANLARI = ['planlananBaslangic', 'planlananSure', 'planlananBitis', 'gerceklesenBaslangic', 'gerceklesenBitis', 'yuzde'] as const
 function uyAyikla(h: HamGorev): { satir: HamGorev; uygulanamaz: boolean } {
   const alanlar = UY_ALANLARI.filter((a) => uyMu(h[a]))
@@ -152,7 +153,7 @@ export function gorevleriOku(dosyadakiler: HamGorev[], sablonGorevleri: SablonGo
     }
 
     const temel: GorevTemeli = {
-      aciklama: metinOku(h.aciklama),
+      aciklama: SABLON_YAZISI.test(String(h.aciklama ?? '').trim()) ? null : metinOku(h.aciklama),
       gerceklesenBaslangic: oku('Gerçekleşen başlangıç', h.gerceklesenBaslangic, tarihOku),
       gerceklesenBitis: oku('Gerçekleşen bitiş', h.gerceklesenBitis, tarihOku)
     }
@@ -201,7 +202,7 @@ export function gorevleriOku(dosyadakiler: HamGorev[], sablonGorevleri: SablonGo
       gerceklesenBaslangic: temel.gerceklesenBaslangic,
       ...yorum
     })
-    h.yeriOlmayan?.forEach((x) => notEt(x.baslik, x.deger))
+    h.yeriOlmayan?.forEach((x) => { if (!bosMu(x.deger)) notEt(x.baslik, x.deger) })
     if (ayiklanan[hamSatirlar.indexOf(h)]!.uygulanamaz) uygulanamazlar.push({ gorev, ad: gorevAdi, durum: yorum.durum, gerceklesenBitis: yorum.gerceklesenBitis })
   }
   if (uygulanamazlar.length > 0) sonuc.sorular.unshift(uygulanamazSorusu(uygulanamazlar, sonuc.gorevler, kaynak))
