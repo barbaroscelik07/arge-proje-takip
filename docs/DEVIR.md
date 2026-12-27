@@ -15,9 +15,13 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P9 (Kritik, Ret 0; F3-23, F3-24), DEN-178 ile KP'de. Dal: `adim/f3-23-cop-kutusu`. F3-33 (RAP), F3-P3d birleşince verilir; F3-P3d'yi birleştiren ajan verir. F4-P2a (RAP), F3-P8c birleşince verilir.
+Sıradaki KP paketi F3-P9 (Kritik, Ret 0; F3-23, F3-24), DEN-178 ile KP'de. Dal: `adim/f3-23-cop-kutusu`. F4-P2a (RAP), F3-P8c birleşince verilir.
 
-PR #124 (F3-P3d, RAP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 27.12.2026 23:40). F3-39 uygun, F3-39a hatalı: Geliş Tarihi hücresinde tarihin yanında parantezsiz yazı varsa ("20.01.2027 bekleniyor") malzeme gelmiş sayılıyor; var olan projede elle seçilmiş "Sipariş edildi" sorusuz değişiyor. Düzeltme DEN-181 ile RAP'ta.
+PR #124 (F3-P3d, RAP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 16bd33e; Denetleme, 27.12.2026 23:54). F3-39, F3-39a `[x]`. İlk denetimdeki iki hata (DEN-181) giderildi. Yeni paket verilmedi (paket kuralı); RAP'ın süren işi F4-15.
+
+Devir notu (PR #124; F4-17a, KP): Tarihi yazmayan "Temin edildi" yalnızca modelde ve önizlemede var; `ortak/veri/src/aktarim.ts` projeye yazmıyor. Var olan projede elle seçilmiş durum farklıysa artık soru çıkıyor; "Dosyadaki" yanıtı da F4-17a'ya kadar projeye yazılmaz.
+
+Doğrulanmayanlar (PR #124): 14 gerçek dosyanın sayıları Raporlama ajanının ortamındandır; denetimde yeniden sayılmadı.
 
 PR #123 (F3-P9a, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 5e3db27; Denetleme, 25.12.2026 10:30). F3-24a `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-180 ile bildirildi.
 
@@ -160,7 +164,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
-- (Denetleme; PR #124) "Süre Referansı" sayfası aktarımda hâlâ not üretiyor (RAP-19: 12). TASARIM.md "Atlananlar" not istemiyor, ama hiçbir adımda yazılı değil; adım gerekip gerekmediğine Mimar karar verir.
+- (Denetleme; PR #124) "Süre Referansı" sayfası aktarımda hâlâ not üretiyor (RAP-19: 12). TASARIM.md "Atlananlar" not istemiyor, ama hiçbir adımda yazılı değil; adım gerekip gerekmediğine Mimar karar verir (DEN-183).
 
 
 ## Eklenecek testler
