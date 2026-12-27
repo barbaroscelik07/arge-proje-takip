@@ -355,20 +355,21 @@ describe('F3-39a geliş tarihi hücresindeki yazılar ve parantezli ara başlık
   it('gelisOku: "+" ve "GELDİ" gelmiştir; tarihin yanındaki yazı ayrılır; başka yazı yorumlanmaz', () => {
     for (const [v, tarih, geldi, yazi] of [
       ['+', null, true, null], ['GELDİ', null, true, null], [' Geldi ', null, true, null], ['05.03.2026', '2026-03-05', true, null],
-      ['05.03.2026 (2606 - 2607)', '2026-03-05', true, '(2606 - 2607)'], ['05.03.2026 depoda', '2026-03-05', true, 'depoda'], ["'05.03.2026", '2026-03-05', true, null], ['(05.03.2026)', '2026-03-05', true, null],
-      ['Geldi, eksik', null, false, 'Geldi, eksik'], ['mart ayında', null, false, 'mart ayında'], ['31.02.2026 (1)', null, false, '31.02.2026 (1)'], ['05.03.2026 / 07.03.2026', null, false, '05.03.2026 / 07.03.2026']
-    ] as const) expect(gelisOku(v), v).toEqual({ tarih, geldi, yazi })
+      ['05.03.2026 (11 - 12)', '2026-03-05', true, '(11 - 12)'], ['05.03.2026 (kutu 1) (kutu 2)', '2026-03-05', true, '(kutu 1) (kutu 2)'], ["'05.03.2026", '2026-03-05', true, null], ['(05.03.2026)', '2026-03-05', true, null],
+      ['Geldi, eksik', null, false, 'Geldi, eksik'], ['mart ayında', null, false, 'mart ayında'], ['05.03.2026 depoda', null, false, '05.03.2026 depoda'], ['20.01.2027 bekleniyor', null, false, '20.01.2027 bekleniyor'], ['05.03.2026 iptal', null, false, '05.03.2026 iptal'],
+      ['05.03.2026 (1) iptal', null, false, '05.03.2026 (1) iptal'], [0, null, false, null], ['0', null, false, null], ['31.02.2026 (1)', null, false, '31.02.2026 (1)'], ['05.03.2026 / 07.03.2026', null, false, '05.03.2026 / 07.03.2026']
+    ] as const) expect(gelisOku(v), String(v)).toEqual({ tarih, geldi, yazi })
     for (const v of [null, '-', 'U.Y.', '']) expect(gelisOku(v)).toBeNull()
   })
 
   it('siparişin durumu ve açıklaması; hücre nota gitmez', async () => {
     const p = await dosyadan(({ urun }) => listeyeEkle(urun, [
       ['Numune'], ['Uydurma 1', null, '01.02.2026', '+'], ['Uydurma 2', null, null, 'GELDİ', 'Kendi açıklaması'], ['Uydurma 3', null, '01.02.2026', '05.03.2026 (12)', 'Kendi açıklaması'],
-      ['Uydurma 4', null, '01.02.2026', 'mart ayında'], ['Uydurma 5', null, null, 'mart ayında'], ['Miktar Tayini (ÜRETİCİ X)'], ['Uydurma 6', null, '01.02.2026']
+      ['Uydurma 4', null, '01.02.2026', 'mart ayında'], ['Uydurma 5', null, null, '05.03.2026 iptal'], ['Uydurma 7', null, '01.12.2026', '20.01.2027 bekleniyor'], ['Miktar Tayini (ÜRETİCİ X)'], ['Uydurma 6', null, '01.02.2026']
     ]))
     expect(p.siparisler.filter((s) => s.ad.startsWith('Uydurma ') && /\d$/.test(s.ad)).map((s) => [s.ad, s.gelisTarihi, s.durum, s.aciklama])).toEqual([
       ['Uydurma 1', null, 'Temin edildi', 'Numune'], ['Uydurma 2', null, 'Temin edildi', 'Kendi açıklaması · Numune'], ['Uydurma 3', '2026-03-05', 'Temin edildi', 'Kendi açıklaması · (12) · Numune'],
-      ['Uydurma 4', null, 'Sipariş edildi', 'mart ayında · Numune'], ['Uydurma 5', null, null, 'mart ayında · Numune'], ['Uydurma 6', null, 'Sipariş edildi', 'Miktar Tayini (ÜRETİCİ X)']
+      ['Uydurma 4', null, 'Sipariş edildi', 'mart ayında · Numune'], ['Uydurma 5', null, null, '05.03.2026 iptal · Numune'], ['Uydurma 7', null, 'Sipariş edildi', '20.01.2027 bekleniyor · Numune'], ['Uydurma 6', null, 'Sipariş edildi', 'Miktar Tayini (ÜRETİCİ X)']
     ])
     expect(p.siparisler.some((s) => s.ad.startsWith('Miktar Tayini'))).toBe(false)
     expect(notlar(p).filter((n) => /Uydurma \d/.test(n))).toEqual([])
@@ -385,17 +386,25 @@ describe('F3-39a geliş tarihi hücresindeki yazılar ve parantezli ara başlık
     expect(yazili.aciklama).toMatch(/\(12\)$/)
   })
 
-  it('var olan projeye eklemede gelmemiş görünen siparişin durumu yenilenir; elle yazılmış başka durum değişmez', async () => {
-    const satir = (gelis: string | null) => dosyadan(({ urun }) => listeyeEkle(urun, [['Uydurma 1', null, '01.02.2026', gelis]]))
-    const [once, sonra] = [await satir(null), await satir('+')]
-    const ekle = (durum?: string) => {
+  it('var olan projeye eklemede gelmemiş görünen siparişin durumu yenilenir; elle seçilmiş durum sorulur, programdaki kalır', async () => {
+    const satir = (siparis: string | null, gelis: string | null) => dosyadan(({ urun }) => listeyeEkle(urun, [['Uydurma 1', null, siparis, gelis]]))
+    const dene = async (siparis: string | null, durum?: string, secenek = 'program') => {
+      const [once, sonra] = [await satir(siparis, null), await satir(siparis, '+')]
       const mevcut = structuredClone(onizlemeHazirla(once).proje)
       for (const l of [mevcut.siparisler, mevcut.referansUrunler, mevcut.gorevler, mevcut.menseiKartlari]) l.forEach((x, i) => Object.assign(x, { kimlik: `k${i}` }))
       const s = mevcut.siparisler.find((x) => x.ad === 'Uydurma 1')!
       if (durum) s.durum = durum as never
-      return onizlemeHazirla(sonra, {}, mevcut).proje.siparisler.filter((x) => x.ad === 'Uydurma 1').map((x) => [x.gelisTarihi, x.durum])
+      const soru = onizlemeHazirla(sonra, {}, mevcut).sorular.filter((x) => x.baslik === 'Tedarik · Uydurma 1 · Durum')
+      const o = onizlemeHazirla(sonra, Object.fromEntries(soru.map((x) => [x.kod, { secenek }])), mevcut)
+      const yeni = o.proje.siparisler.filter((x) => x.ad === 'Uydurma 1')
+      return [yeni.map((x) => [x.gelisTarihi, x.durum]), soru.map((x) => x.onerilen)]
     }
-    expect(ekle()).toEqual([[null, 'Temin edildi']])
-    expect(ekle('İptal edildi')).toEqual([[null, 'İptal edildi']])
+    // Tarihlerden gelen durum sorusuz yenilenir.
+    for (const [siparis, durum] of [['01.02.2026', undefined], [null, undefined], [null, 'Sipariş edilecek']] as const) expect(await dene(siparis, durum)).toEqual([[[null, 'Temin edildi']], []])
+    // Sipariş tarihi olmadan "Sipariş edildi" ancak elle seçilebilir.
+    for (const [siparis, durum] of [[null, 'Sipariş edildi'], ['01.02.2026', 'İptal edildi']] as const) {
+      expect(await dene(siparis, durum)).toEqual([[[null, durum]], ['program']])
+      expect(await dene(siparis, durum, 'dosya')).toEqual([[[null, 'Temin edildi']], ['program']])
+    }
   })
 })

@@ -16,19 +16,21 @@ export function kategoriOner(ad: string): string | null {
 }
 
 // Geliş Tarihi hücresi (BT-070): yalnızca "+" ya da "GELDİ" → malzeme gelmiş, tarihi yazmıyor; "gg.aa.yyyy (…)" → tarih ve
-// yanındaki yazı; tek başına ayraç ya da kesme işareti içindeki tarih tarihtir. Başka yazı olduğu gibi siparişin açıklamasına gider.
+// parantezli yazı; tek başına ayraç ya da kesme işareti içindeki tarih tarihtir. Başka yazı ("… bekleniyor", "… iptal")
+// yorumlanmaz, olduğu gibi siparişin açıklamasına gider. 0 boştur.
 export interface GelisBilgisi { tarih: string | null; geldi: boolean; yazi: string | null }
-const BASTAKI_TARIH = /^(\d{1,2}[.,/-]\d{1,2}[.,/-]\d{4})(?![\d.,/-])\s*(.+)$/s
+const PARANTEZLI_TARIH = /^(\d{1,2}[.,/-]\d{1,2}[.,/-]\d{4})\s*((?:\([^()]*\)\s*)+)$/
 export function gelisOku(v: HamDeger): GelisBilgisi | null {
   const tarih = tarihOku(v)
   if (tarih !== null) return { tarih, geldi: true, yazi: null }
   const metin = v instanceof Date ? null : metinOku(v)
   if (metin === null) return null
+  if (Number(metin) === 0) return { tarih: null, geldi: false, yazi: null }
   if (/^(\+|geldi)$/.test(adAnahtari(metin))) return { tarih: null, geldi: true, yazi: null }
   const yalin = tarihOku(metin.replace(/^['’(\s]+|['’)\s]+$/g, ''))
   if (yalin !== null) return { tarih: yalin, geldi: true, yazi: null }
-  const m = BASTAKI_TARIH.exec(metin)
-  const bastaki = m === null || /\d{1,2}[.,/-]\d{1,2}[.,/-]\d{4}/.test(m[2]!) ? null : tarihOku(m[1]!)
+  const m = PARANTEZLI_TARIH.exec(metin)
+  const bastaki = m && tarihOku(m[1]!)
   return bastaki === null ? { tarih: null, geldi: false, yazi: metin } : { tarih: bastaki, geldi: true, yazi: m![2]!.trim() }
 }
 

@@ -80,13 +80,16 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
 
   satirlariKarsilastir(sonuc.patentler, yeni.patentler, [(s) => `${s.tur}|${ad(s.ad)}`], [['talepTarihi', 'Talep tarihi'], ['cevapTarihi', 'Cevaplanma tarihi'], ['incelemeDurumu', 'İnceleme durumu']], ['patentler'], (s) => `Patent · ${s.ad ?? s.tur}`)
   satirlariKarsilastir(sonuc.kaynaklar, yeni.kaynaklar, [(s) => `${ad(s.apiUreticisi)}|${ad(s.ilgiliUrun)}|${ad(s.kaynak)}`], [['mensei', 'Menşei'], ['durum', 'Durum / açıklama']], ['kaynaklar'], (s) => `Kaynak · ${s.apiUreticisi ?? s.ilgiliUrun ?? s.kaynak ?? ''}`)
-  // Dosyada geldiği yazıp tarihi yazmayan sipariş ("+", "GELDİ"): programda da gelmemiş görünüyorsa durumu yenilenir.
-  const geldiyseYaz = (h: AktarimSiparis, k: AktarimSiparis) => {
-    if (k.durum === 'Temin edildi' && k.gelisTarihi === null && bos(h.gelisTarihi) && (h.durum === null || h.durum === 'Sipariş edilecek' || h.durum === 'Sipariş edildi')) h.durum = 'Temin edildi'
+  // Dosyada geldiği yazıp tarihi yazmayan sipariş ("+", "GELDİ"): programdaki durum tarihlerden geliyorsa yenilenir;
+  // elle seçilmişse (tarihlerden çıkan durumdan farklıysa) sorulur.
+  const geldiyseYaz = (baslik: string) => (h: AktarimSiparis, k: AktarimSiparis, yol: Yol, kod: string) => {
+    if (k.durum !== 'Temin edildi' || k.gelisTarihi !== null || !bos(h.gelisTarihi) || h.durum === 'Temin edildi') return
+    if (h.durum === null || h.durum === 'Sipariş edilecek' || h.durum === siparisDurumu(h.siparisTarihi, null)) h.durum = 'Temin edildi'
+    else sor(`${kod}:durum`, `${baslik} · ${k.ad} · Durum`, h.durum, k.durum, 'durum', [{ yol: [...yol, 'durum'], deger: k.durum }])
   }
   const { siparisler, referanslar } = referansOlanlariAyir(yeni.siparisler, yeni.referansUrunler, sonuc)
-  satirlariKarsilastir(sonuc.referansUrunler, referanslar, [(s) => ad(s.ad)], SIPARIS_ALANLARI.slice(1), ['referansUrunler'], (s) => `Referans ürün · ${s.ad}`, geldiyseYaz)
-  satirlariKarsilastir(sonuc.siparisler, siparisler, [(s) => ad(s.ad)], SIPARIS_ALANLARI, ['siparisler'], (s) => `Tedarik · ${s.ad}`, geldiyseYaz)
+  satirlariKarsilastir(sonuc.referansUrunler, referanslar, [(s) => ad(s.ad)], SIPARIS_ALANLARI.slice(1), ['referansUrunler'], (s) => `Referans ürün · ${s.ad}`, geldiyseYaz('Referans ürün'))
+  satirlariKarsilastir(sonuc.siparisler, siparisler, [(s) => ad(s.ad)], SIPARIS_ALANLARI, ['siparisler'], (s) => `Tedarik · ${s.ad}`, geldiyseYaz('Tedarik'))
   satirlariKarsilastir(sonuc.menseiKartlari, yeni.menseiKartlari, [(s) => ad(s.uretici)], [['dmf', 'DMF'], ['cep', 'CEP'], ['gelisTarihi', 'Geliş tarihi']], ['menseiKartlari'], (s) => `DMF / CEP · ${s.uretici ?? ''}`, (h, k, yol) =>
     satirlariKarsilastir(h.lotlar, k.lotlar, [(l) => ad(l.lot)], [['miktar', 'Miktar'], ['gelisTarihi', 'Geliş tarihi'], ['skt', 'SKT'], ['d10', 'D10'], ['d50', 'D50'], ['d90', 'D90'], ['kaliteDegerlendirmesi', 'Kalite değerlendirmesi']], [...yol, 'lotlar'], (l) => `${k.uretici ?? ''} · Lot ${l.lot ?? '—'}`)
   )
