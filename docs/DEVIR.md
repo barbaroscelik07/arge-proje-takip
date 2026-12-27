@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 25.12.2026 · Denetleme ajanı
+**Son güncelleme:** 28.12.2026 · Denetleme ajanı
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -15,7 +15,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P9 (Kritik, Ret 0; F3-23, F3-24), DEN-178 ile KP'de. Dal: `adim/f3-23-cop-kutusu`. F4-P2a (RAP), F3-P8c birleşince verilir.
+PR #125 (F3-P9, KP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 28.12.2026 00:20). F3-23 uygun; F3-24'te iki hata var: taşıma sürerken Ctrl+Z yanlış işlemi geri alabiliyor, geri alınan taşımanın "taşındı" şeridi ekranda kalıyor. Düzeltme DEN-184 ile KP'de. Dal: `adim/f3-23-cop-kutusu`. Birleşince sıradaki paket F4-P6 (KP). F4-P2a (RAP), F3-P8c birleşince verilir.
 
 PR #124 (F3-P3d, RAP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 16bd33e; Denetleme, 27.12.2026 23:54). F3-39, F3-39a `[x]`. İlk denetimdeki iki hata (DEN-181) giderildi. Yeni paket verilmedi (paket kuralı); RAP'ın süren işi F4-15.
 
@@ -165,7 +165,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
 - (Denetleme; PR #124) "Süre Referansı" sayfası aktarımda hâlâ not üretiyor (RAP-19: 12). TASARIM.md "Atlananlar" not istemiyor, ama hiçbir adımda yazılı değil; adım gerekip gerekmediğine Mimar karar verir (DEN-183).
-
+- (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, proje başka bilgisayarda çöpe taşınınca ya da bakım açılınca kayboluyor; ana proje seçimi ve "(çöp kutusunda)" yazısının adımı yok. Karar Mimar'da (DEN-185).
 
 ## Eklenecek testler
 
