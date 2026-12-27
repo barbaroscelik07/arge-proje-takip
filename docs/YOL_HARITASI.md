@@ -252,11 +252,12 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [x] **F4-05** · RAP · PR #114 · Görevler sayfası ve takvim. — *Bitti:* Testte sapma, uygulanamaz ve tarihsiz görev, ay sütunları ve bugünün çizgisi doğru.
 - [x] **F4-06** · RAP · PR #114 · Tedarik sayfası; etkin madde siparişleri dahil. — *Bitti:* Testte iki kaynaktan gelen siparişler tek tabloda, sayılar doğru.
 
-**Paket F4-P2a** · RAP · Basit · Ret 0 · Proje Raporu'nun kart sayfası ve bekleyen sipariş kuralı: F4-04, F4-04a (F3-P8c birleşmeden başlamaz)
+**Paket F4-P2a** · RAP · Basit · Ret 0 · Proje Raporu'nun kart sayfası ve bekleyen sipariş kuralı: F4-04, F4-04a, F4-04b (F3-P8c birleşmeden başlamaz)
 
 - [ ] **F4-04** · RAP · PR — · Proje Kartı sayfası; kullanıcının eklediği alan, tablo, sütun ve bölümler dahil (K16). — *Bitti:* Testte bütün bölümler sırasıyla var; boş tabloda "Kayıt yok"; silinen alan yok.
 
 - [ ] **F4-04a** · RAP · PR — · Raporlar bekleyen siparişi F3-20b'deki, süre ve sapmayı F3-20c ve F3-20d'deki ortak işlevle hesaplar (BT-056, BT-058, BT-060). — *Bitti:* Testte elle yazılmış durum Durum Raporu'nda görünüyor; rapor ve program sayısı aynı.
+- [ ] **F4-04b** · RAP · PR — · Excel aktarımında "Süre Referansı" sayfası atlanır, not üretmez (TASARIM.md "Atlananlar"; RAP-19: 12, DEN-183). — *Bitti:* Testte bu sayfadan hiçbir not gelmiyor; öteki sayfaların notları değişmiyor.
 
 **Paket F4-P3** · RAP · Basit · Ret 0 · Birleşti (PR #113, 24.12.2026) · Durum Raporu: F4-07, F4-08, F4-09
 
@@ -290,7 +291,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
   | Eski klasöre yeniden bağlanıldı | Ayrılmış kayıtlar o klasöre gönderilir |
 
 - [ ] **F4-17** · KP · PR — · Önceki klasöre yazılamamış kayıtların şeridi, "Göster" listesi ve "Kopyala" (5). — *Bitti:* Testte sayı ve liste doğru; bekleyen kayıt yoksa hiçbir şey görünmüyor.
-- [ ] **F4-17a** · KP · PR — · Excel aktarımında geldiği belli ama tarihi yazmayan sipariş projeye "Temin edildi" yazılır (`ortak/veri` siparişin durumunu yalnızca tarihlerden hesaplıyor; BT-070, RAP-27). — *Bitti:* Testte önizleme ile projeye yazılan durum aynı; sonradan girilen tarih durumu bozmuyor; var olan satırda kullanıcının elle yazdığı durum sorusuz değişmiyor.
+- [ ] **F4-17a** · KP · PR — · Excel aktarımında geldiği belli ama tarihi yazmayan sipariş projeye "Temin edildi" yazılır (`ortak/veri` siparişin durumunu yalnızca tarihlerden hesaplıyor; BT-070, RAP-27). — *Bitti:* Testte önizleme ile projeye yazılan durum aynı; sonradan girilen tarih durumu bozmuyor; var olan satırda kullanıcının elle yazdığı durum sorusuz değişmiyor; önizlemedeki durum sorusunda "Dosyadaki" seçilince o durum projeye yazılıyor (DEN-183).
 - [ ] **F4-18** · KP · PR — · Paket ayarlarında sürüm 0.2.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
 
 **İlk yükleme** (Barbaros'un kararları, 25.12.2026 09:10 ve 10:15; RAP-21) · RAP · F4-15. Hazırlık şimdi başlar, kopyalama 0.2.0 ile yapılır.

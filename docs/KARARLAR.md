@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 27.12.2026 23:53 (Mimar, DEN-183)
+
+- "Süre Referansı" sayfasının atlanması F4-04b oldu (RAP, F4-P2a). Ayrı paket açılmadı: bilgi yanlış yazılmıyor; hazır klasörde bu notları Raporlama ajanı çıkarır.
+- F4-17a'nın koşuluna, soruda seçilen durumun yazılması eklendi.
+
 ## 27.12.2026 23:35 (Mimar, RAP-27)
 
 - F4-17a eklendi (KP, 0.2.0'dan önce): tarihi yazmayan ama gelmiş sipariş projeye doğru durumla yazılır. Onaylı davranışı bozan hata düzeltmesi.
