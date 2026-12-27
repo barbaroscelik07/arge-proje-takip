@@ -436,8 +436,14 @@ Sorun: Bilgisayardaki yerel kopya ve bekleyen kayıtlar yalnızca proje numaras�
 1. **Kimlik:** Her ortak klasörün `sistem\` altında rastgele üretilmiş, hiç değişmeyen bir kimlik kaydı olur. Yoksa klasöre ilk bağlanan program yazar; aynı anda iki kayıt oluşursa bütün programlar adı alfabetik olarak önce gelen kaydı kullanır. Yolun yazılışı (sürücü harfi, ağ yolu) kimliği değiştirmez. Klasör bütünüyle başka yere kopyalanırsa kimliği de gelir; yerel bilgiler geçerli kalır.
 2. **Yerel bilgiler kimliğe göre ayrılır:** Yerel kopya, bekleyen kayıtlar, yazılan kayıtların listesi ve geri alma bilgisi her ortak klasör için ayrı tutulur. Bir klasörün bilgisi başka klasöre hiçbir zaman yazılmaz, ekranda da gösterilmez.
 3. **Kimlik okunamadan** (ağ yok) program, aynı bağlantı yoluyla en son çalıştığı klasörün yerel kopyasını açar. Bağlantı yolu değişmişse ve kimlik okunamıyorsa yerel kopya açılmaz: "Ortak klasöre ulaşılamıyor." Bekleyen kayıtlar kimlik okunup eşleşmeden gönderilmez.
-4. **Eski sürümden geçiş:** Kimliği olmayan yerel bilgiler, bağlantı yolu değişmediyse o klasörün sayılır; değiştiyse ayrı saklanır, gönderilmez.
+4. **Eski sürümden geçiş (28.12.2026 00:13, KP-153):** Eski sürüm bağlandığı yolu saklamadığı için kayıt adlarına bakılır. Yerel kopyadaki proje kayıtlarından ya da bekleyen kayıtların dayandığı kayıtlardan en az biri aynı adla ortak klasörde varsa yerel bilgiler o klasörün sayılır. Yalnızca proje kayıtları sayılır, `sistem\` kayıtları sayılmaz (kişi listesi yeni klasöre kopyalanabilir). Ortak klasörün listesi tam okunamadan karar verilmez. Hiçbiri yoksa bilgiler ayrı saklanır, gönderilmez, 5. maddedeki şeritte görünür.
 5. **Kullanıcıya bilgi:** Önceki klasöre yazılamamış kayıt varsa şerit: "Program başka bir ortak klasöre bağlandı. Önceki klasöre yazılamamış 3 değişiklik bu bilgisayarda saklanıyor." Düğmeler: "Göster" ve "Tamam". "Göster" salt okunur liste açar (Proje, Alan, Değer, Tarih) ve "Kopyala" ile metin olarak alınır; kullanıcı gerekiyorsa elle girer. Bekleyen kayıt yoksa hiçbir şey yazılmaz. Program eski klasöre yeniden bağlanırsa kayıtlar oraya gönderilir.
+6. **Ayrıntılar (28.12.2026 00:13, KP-153):**
+   - **Şerit:** "Tamam" program kapanana kadar gizler, sonraki açılışta yeniden görünür. "Göster" penceresinde "Bir daha gösterme" vardır; altında gri "Kayıtlar silinmez, bu bilgisayarda kalır." yazar. Basılınca bu kayıtlar için şerit bir daha çıkmaz; sonradan yeni kayıt ayrılırsa yeniden çıkar.
+   - **Birden çok önceki klasör:** Tek şerit, tek liste; sayı hepsinin toplamıdır. Klasörün yolu ya da adı yazılmaz.
+   - **Sayı** listedeki satır sayısıdır; değişen her alan bir satırdır. Proje adı bilinmiyorsa numarası yazılır ("P-0012").
+   - **Kimlik yokken yazılamıyorsa** (bakım açık ya da yazma hatası) program salt okunur çalışır, bekleyenler bekler; yazılabilince kimlik yazılır.
+   - **Kimlik okunmadan yapılan değişiklikler** yerel kopyası açılan klasörün sayılır. Kimlik başka çıkarsa yeni klasöre gönderilmez, şeritte görünür ve ekran yeni klasörün projelerine geçer.
 
 ### Excel aktarımı
 

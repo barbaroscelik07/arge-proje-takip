@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 00:13 (Baş tasarımcı, KP-153)
+
+- Eski sürümden geçişte yerel bilgilerin hangi ortak klasöre ait olduğu bağlantı yolundan değil, proje kayıtlarının adlarından anlaşılır. Ayrıntı: TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler" 4 ve 6.
+
 ## 27.12.2026 23:53 (Mimar, DEN-183)
 
 - "Süre Referansı" sayfasının atlanması F4-04b oldu (RAP, F4-P2a). Ayrı paket açılmadı: bilgi yanlış yazılmıyor; hazır klasörde bu notları Raporlama ajanı çıkarır.
