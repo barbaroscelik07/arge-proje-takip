@@ -4,7 +4,7 @@ import { BAGLANTI_UYARILARI } from './BaglantiUyarisi'
 // F2-23: Uyarılar (Faz 2 dikkat notları). Her durumun kendi uyarısı vardır. Ağ klasörüne ulaşılamıyorsa sistem\
 // klasörü uyarısı ayrıca gösterilmez (aynı nedenden olur). Bakım modunda program salt okunurdur: düzenleme kapalıdır.
 
-export type UyariKimligi = 'baglanti' | 'sistem-yazilamiyor' | 'yerel-disk' | 'bakim-modu' | 'guncelleme-gerekiyor' | 'bozuk-dosya'
+export type UyariKimligi = 'baglanti' | 'sistem-yazilamiyor' | 'yerel-disk' | 'bakim-modu' | 'kimlik-yazilamiyor' | 'guncelleme-gerekiyor' | 'bozuk-dosya'
 
 export interface Uyari {
   kimlik: UyariKimligi
@@ -15,6 +15,7 @@ export const UYARI_METINLERI = {
   'sistem-yazilamiyor': 'Ortak klasördeki sistem klasörüne ulaşılamıyor. Değişiklikler ağa yazılmıyor, bu bilgisayarda bekliyor; veri kaybolmaz.',
   'yerel-disk': 'Bu bilgisayarın diskine yazılamıyor (disk dolu olabilir). Bekleyen kayıtlar gönderilemiyor; disk düzelince gönderim kaldığı yerden sürer.',
   'bakim-modu': 'Bakım yapılıyor. Program salt okunur; şu an değişiklik yapılamaz.',
+  'kimlik-yazilamiyor': 'Ortak klasördeki sistem klasörüne yazılamıyor. Program salt okunur; yazılabilince kendiliğinden düzelir.',
   'guncelleme-gerekiyor': 'Bazı veriler programın daha yeni bir sürümüyle kaydedilmiş. Bu verilere yazılamaz; programı güncelleyin.',
   'bozuk-dosya': 'Bazı dosyalar okunamadı. Proje açıldı; okunamayan dosyaların yerine önceki geçerli kayıtlar gösteriliyor.'
 } as const
@@ -22,9 +23,10 @@ export const UYARI_METINLERI = {
 export function uyarilar(d: ProgramDurumu): Uyari[] {
   const liste: Uyari[] = []
   if (d.baglanti !== 'hazır') liste.push({ kimlik: 'baglanti', metin: BAGLANTI_UYARILARI[d.baglanti] })
-  if (d.baglanti === 'hazır' && d.bakim === 'bilinmiyor') liste.push({ kimlik: 'sistem-yazilamiyor', metin: UYARI_METINLERI['sistem-yazilamiyor'] })
+  if (d.baglanti === 'hazır' && d.bakim === 'bilinmiyor' && d.kimlikYok !== true) liste.push({ kimlik: 'sistem-yazilamiyor', metin: UYARI_METINLERI['sistem-yazilamiyor'] })
   if (d.yerelDiskHatasi !== null) liste.push({ kimlik: 'yerel-disk', metin: UYARI_METINLERI['yerel-disk'] })
   if (d.bakim === 'açık') liste.push({ kimlik: 'bakim-modu', metin: UYARI_METINLERI['bakim-modu'] })
+  if (d.kimlikYok === true && d.bakim !== 'açık') liste.push({ kimlik: 'kimlik-yazilamiyor', metin: UYARI_METINLERI['kimlik-yazilamiyor'] }) // F4-16
   if (d.guncellemeGerekiyor) liste.push({ kimlik: 'guncelleme-gerekiyor', metin: UYARI_METINLERI['guncelleme-gerekiyor'] })
   if (d.bozukDosyaOlanProjeler.length > 0) liste.push({ kimlik: 'bozuk-dosya', metin: `${UYARI_METINLERI['bozuk-dosya']} (${d.bozukDosyaOlanProjeler.join(', ')})` })
   return liste
@@ -32,4 +34,5 @@ export function uyarilar(d: ProgramDurumu): Uyari[] {
 
 // Bakım modunda düzenleme kapalıdır (ekranlar alanları salt okunur gösterir; kayıt da veri katmanında engellenir).
 // F2-24 (MIM-53): Program kapanırken de düzenleme kapalıdır ("Kaydediliyor…"; yeni değişiklik alınmaz).
-export const duzenlemeAcik = (d: ProgramDurumu | null): boolean => d?.bakim !== 'açık' && d?.kaydediliyor !== true
+// F4-16: Ortak klasörün kimliği yazılamadığı sürece de kapalıdır.
+export const duzenlemeAcik = (d: ProgramDurumu | null): boolean => d?.bakim !== 'açık' && d?.kaydediliyor !== true && d?.kimlikYok !== true

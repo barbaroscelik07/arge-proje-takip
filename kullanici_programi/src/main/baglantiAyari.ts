@@ -35,6 +35,16 @@ export async function agKlasoruneUlasilamiyor(agYolu: string): Promise<string | 
   }
 }
 
+// F4-16: Ağa bakmadan, ayar dosyasındaki yol. Dosya yoksa ya da okunamadıysa null.
+export async function kayitliAgYolu(programKlasoru: string): Promise<string | null> {
+  try {
+    const v = JSON.parse(await readFile(join(programKlasoru, BAGLANTI_DOSYASI), 'utf8')) as Partial<BaglantiAyari> | null
+    return typeof v?.agYolu === 'string' && v.agYolu.trim() !== '' ? v.agYolu : null
+  } catch {
+    return null
+  }
+}
+
 // Bağlantı ayarını okur; dosya yoksa yolu bir kez sorar (yoluSor) ve dosyaya yazar. Sonra yola ulaşılabildiğine bakar.
 export async function baglantiAyariniHazirla(programKlasoru: string, yoluSor: () => Promise<string | null>): Promise<BaglantiDurumu> {
   const dosya = join(programKlasoru, BAGLANTI_DOSYASI)

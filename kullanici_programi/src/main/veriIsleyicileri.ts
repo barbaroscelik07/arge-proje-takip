@@ -13,6 +13,7 @@ import {
   bolumSemasi,
   bolumuOku,
   bolumuYereldenOku,
+  klasorDogrula,
   klasoruYereldenOku,
   KART_DOSYALARI,
   cakismalariBul,
@@ -80,7 +81,9 @@ export interface VeriOrtami {
   agYolu: string // ortak ağ klasörü
   yerelKok: string // C:\ARGE_Takip (testte geçici klasör)
   simdi?: () => Date
+  nesil?: number // F4-16: program çalışırken başka bir ortak klasöre geçerse artar; önceki klasörün bellekteki bilgileri kullanılmaz
 }
+const ortamAnahtari = (o: VeriOrtami): string => `${o.agYolu}|${o.yerelKok}|${o.nesil ?? 0}`
 
 export const yerelKopyaKlasoru = (o: Pick<VeriOrtami, 'yerelKok'>): string => join(o.yerelKok, 'yerel_kopya')
 // F2-61: Ağın klasör listesi, programın az önce yazdığı dosyayı geç gösterebilir. Programın ağa yazdığı dosyaların adları
@@ -89,7 +92,7 @@ export const yerelKopyaKlasoru = (o: Pick<VeriOrtami, 'yerelKok'>): string => jo
 const yeniYazilanDosyalar = new Map<string, Set<string>>()
 const kendiOzetKayitlari = new Map<string, Map<string, Kayit>>()
 function ortamin<T>(harita: Map<string, T>, o: VeriOrtami, klasor: string, yeni: () => T): T {
-  const k = `${o.agYolu}|${o.yerelKok}|${klasor}`
+  const k = `${ortamAnahtari(o)}|${klasor}`
   if (!harita.has(k)) harita.set(k, yeni())
   return harita.get(k)!
 }
@@ -103,9 +106,10 @@ export async function kendiDosyasiniEkle(o: VeriOrtami, klasor: string, ad: stri
   if (!(await yerelKopyayaEkle(join(yerelKopyaKlasoru(o), klasor), ad, kayit))) adlar.delete(ad)
 }
 
-// Projenin bölümü ve bütün bölümleri, yerel kopya üzerinden. Ağa ulaşılamazsa hata fırlatılır.
-export const agdanBolum = (o: VeriOrtami, kimlik: string, bolum: string): ReturnType<typeof bolumuYereldenOku> => bolumuYereldenOku(join(o.agYolu, projeKlasoru(kimlik)), join(yerelKopyaKlasoru(o), projeKlasoru(kimlik)), bolum, yeniYazilanlar(o, projeKlasoru(kimlik)))
-export const agdanProje = (o: VeriOrtami, kimlik: string, secim?: (bolum: string) => boolean): ReturnType<typeof klasoruYereldenOku> => klasoruYereldenOku(join(o.agYolu, projeKlasoru(kimlik)), join(yerelKopyaKlasoru(o), projeKlasoru(kimlik)), secim, yeniYazilanlar(o, projeKlasoru(kimlik)))
+// Projenin bölümü ve bütün bölümleri, yerel kopya üzerinden. Ağa ulaşılamazsa ya da yol artık başka bir ortak klasörü
+// gösteriyorsa (F4-16) hata fırlatılır.
+export const agdanBolum = async (o: VeriOrtami, kimlik: string, bolum: string): ReturnType<typeof bolumuYereldenOku> => (await klasorDogrula(o.agYolu), bolumuYereldenOku(join(o.agYolu, projeKlasoru(kimlik)), join(yerelKopyaKlasoru(o), projeKlasoru(kimlik)), bolum, yeniYazilanlar(o, projeKlasoru(kimlik))))
+export const agdanProje = async (o: VeriOrtami, kimlik: string, secim?: (bolum: string) => boolean): ReturnType<typeof klasoruYereldenOku> => (await klasorDogrula(o.agYolu), klasoruYereldenOku(join(o.agYolu, projeKlasoru(kimlik)), join(yerelKopyaKlasoru(o), projeKlasoru(kimlik)), secim, yeniYazilanlar(o, projeKlasoru(kimlik))))
 
 export const bekleyenKlasoru = (o: VeriOrtami): string => join(o.yerelKok, 'bekleyen')
 
@@ -196,7 +200,7 @@ export async function bolumuBul(o: VeriOrtami, kimlik: string, bolum: string): P
 // okunamaz olursa sonraki kayıt dayanağını burada bulur (DEN-108). Bölüm başına son SON_KAYIT_SAYISI kayıt tutulur.
 const SON_KAYIT_SAYISI = 5
 const sonKayitlar = new Map<string, { ad: string; kayit: Kayit }[]>()
-const sonKayitAnahtari = (o: VeriOrtami, kimlik: string, bolum: string): string => `${o.agYolu}|${o.yerelKok}|projeler/${kimlik}|${bolum}`
+const sonKayitAnahtari = (o: VeriOrtami, kimlik: string, bolum: string): string => `${ortamAnahtari(o)}|projeler/${kimlik}|${bolum}`
 
 // F2-24 (DEN-110): Bu oturumda yazılan ya da bekletilen kayıtların dayanakları (ad → dayanak adları); yalnızca adlar
 // tutulur. Bir kaydın programın son kaydının atası olup olmadığı bununla bulunur.
@@ -499,7 +503,7 @@ interface YazmaDurumu {
 }
 const yazmaDurumlari = new Map<string, YazmaDurumu>()
 function yazmaDurumu(o: VeriOrtami): YazmaDurumu {
-  const k = `${o.agYolu}|${o.yerelKok}`
+  const k = ortamAnahtari(o)
   let d = yazmaDurumlari.get(k)
   if (d === undefined) yazmaDurumlari.set(k, (d = { kapaniyor: false, devralindi: false, isler: new Set(), surenler: new Set() }))
   return d
@@ -856,6 +860,8 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     aktarimDurdur: async () => undefined,
     aktarimYenidenDene: async () => undefined,
     aktarimBitir: async () => undefined,
-    kapanisYanitla: async () => undefined
+    kapanisYanitla: async () => undefined,
+    ayrilanKayitlar: async () => [],
+    ayrilanlariGizle: async () => undefined
   }
 }

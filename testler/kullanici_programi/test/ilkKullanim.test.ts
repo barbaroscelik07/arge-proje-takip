@@ -22,6 +22,7 @@ const e = vi.hoisted(() => ({
   one: 0, // pencerenin öne getirilmesi
   uygulama: new Map<string, (olay?: unknown) => void>(),
   menu: [] as string[],
+  sayfa: (): unknown => null, // preload'un sorduğu sayfa numarası (F4-16)
   kanallar: new Map<string, (olay: unknown, ...a: unknown[]) => unknown>(),
   pencere: new Map<string, (olay?: unknown) => void>()
 }))
@@ -44,7 +45,7 @@ vi.mock('electron', () => {
     app: { isPackaged: false, getAppPath: () => e.program, on: (ad: string, f: () => void) => void e.uygulama.set(ad, f), requestSingleInstanceLock: () => e.ilk, whenReady: async () => void e.menu.push('hazır'), quit: () => void e.cikis++ },
     BrowserWindow,
     dialog: { showOpenDialog: async () => (e.soru++, { canceled: false, filePaths: [e.secilen] }) },
-    ipcMain: { handle: (kanal: string, f: () => unknown) => e.kanallar.set(kanal, f) },
+    ipcMain: { handle: (kanal: string, f: () => unknown) => e.kanallar.set(kanal, f), on: (_kanal: string, f: (olay: { returnValue: unknown }) => void) => void (e.sayfa = () => { const o = { returnValue: null as unknown }; f(o); return o.returnValue }) },
     Menu: { setApplicationMenu: (m: unknown) => void e.menu.push(m === null ? 'menü yok' : 'menü') },
     shell: {}
   }
@@ -78,7 +79,7 @@ describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I
     await import('../../../kullanici_programi/src/main/index')
     await vi.waitFor(() => expect(e.kanallar.size).toBe(Object.keys(KOPRU_KANALLARI).length))
     // Köprüden geçen değerler kopyalanır
-    return Object.fromEntries(Object.entries(KOPRU_KANALLARI).map(([ad, kanal]) => [ad, async (...a: unknown[]) => structuredClone(await e.kanallar.get(kanal)!({}, ...structuredClone(a)))])) as unknown as ArgeKopru
+    return Object.fromEntries(Object.entries(KOPRU_KANALLARI).map(([ad, kanal]) => [ad, async (...a: unknown[]) => structuredClone(await e.kanallar.get(kanal)!({}, e.sayfa(), ...structuredClone(a)))])) as unknown as ArgeKopru
   }
   const kapat = async (): Promise<void> => {
     const once = e.cikis

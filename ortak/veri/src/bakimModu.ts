@@ -37,14 +37,45 @@ export type BakimDurumu =
   | { durum: 'açık' }
   | { durum: 'bilinmiyor'; hata: string } // bakım kaydı bir dosya ya da ağ hatası yüzünden okunamadı (hata: yalnızca kod)
 
+// F4-16: Programın bağlı olduğu ortak klasörün kimlikleri (klasorKimligi.ts). Her yazma, yazmadan hemen önce bakım durumuna
+// baktığı için denetim buradadır: klasörde bu kimliklerden hiçbiri görünmüyorsa yol başka bir ortak klasörü gösteriyordur,
+// durum "bilinmiyor" sayılır ve ağa hiçbir şey yazılmaz. Kimliği program az önce yazdıysa kayıt listede geç görünebilir;
+// KIMLIK_GORUNME_SURESI_MS boyunca görünmesi beklenmez.
+export const KIMLIK_GORUNME_SURESI_MS = 60_000
+export const BASKA_KLASOR = 'BASKA_KLASOR'
+const beklenenKimlikler = new Map<string, { kimlikler: ReadonlySet<string>; yazildi: number | null; goruldu?: number }>()
+export function klasorKimligiBekle(kok: string, kimlikler: readonly string[], yazildi: number | null = null): void {
+  beklenenKimlikler.set(kok, { kimlikler: new Set(kimlikler), yazildi })
+}
+export const kimlikYeniYazildi = (yazildi: number | null): boolean => yazildi !== null && Math.abs(Date.now() - yazildi) < KIMLIK_GORUNME_SURESI_MS
+function baskaKlasorMu(kok: string, adlar: readonly string[]): boolean {
+  const b = beklenenKimlikler.get(kok)
+  if (b === undefined || kimlikYeniYazildi(b.yazildi)) return false
+  if (!adlar.some((ad) => b.kimlikler.has(ad))) return true
+  b.goruldu = Date.now()
+  return false
+}
+
+// Okumalar için: yol başka bir ortak klasörü gösteriyorsa BASKA_KLASOR koduyla hata fırlatır; okuyan, ağa ulaşılamıyormuş gibi
+// yerel kopyayı kullanır. Yoksa yerel kopya öteki klasörün aynı numaralı projesiyle eşitlenirdi. Kimlik son
+// KIMLIK_DENETIM_ARALIGI_MS içinde görüldüyse yeniden bakılmaz.
+export const KIMLIK_DENETIM_ARALIGI_MS = 5_000
+export async function klasorDogrula(kok: string): Promise<void> {
+  const b = beklenenKimlikler.get(kok)
+  if (b === undefined || b.kimlikler.size === 0 || kimlikYeniYazildi(b.yazildi)) return
+  if (b.goruldu !== undefined && Math.abs(Date.now() - b.goruldu) < KIMLIK_DENETIM_ARALIGI_MS) return
+  if (baskaKlasorMu(kok, (await klasorListesi(kok, ['sistem'], { kesin: true })) ?? [])) throw Object.assign(new Error(BASKA_KLASOR), { code: BASKA_KLASOR })
+}
+
 // Bakım kaydının durumu (1. ret, D6/D8):
 // - sistem\ klasörü ya da bakim bölümü yoksa kapalı.
 // - Bölümün en yeni kayıtları (en yüksek n) arasında açık diyen varsa açık. En yeni kayıtlardan birinin içeriği bozuk
 //   ya da değeri geçersizse de açık sayılır (salt okunur, güvenli taraf); Kontrol Paneli daha yeni bir kayıt yazınca
 //   bu durum kalkar.
+// - Yol başka bir ortak klasörü gösteriyorsa (F4-16) bilinmiyor; kimliksiz: yalnızca bakım kaydına bakılır.
 // - sistem\ klasörü listelenemezse ya da en yeni kayıtlardan biri bir dosya/ağ hatası yüzünden okunamazsa (ve açık
 //   diyen bir kayıt da yoksa) bilinmiyor. Bilinmiyorken hiçbir yazma işlevi ağa yazmaz.
-export async function bakimDurumu(kok: string): Promise<BakimDurumu> {
+export async function bakimDurumu(kok: string, { kimliksiz = false } = {}): Promise<BakimDurumu> {
   const sistem = join(kok, 'sistem')
   let adlar: string[] | null
   try {
@@ -52,6 +83,7 @@ export async function bakimDurumu(kok: string): Promise<BakimDurumu> {
   } catch (e) {
     return { durum: 'bilinmiyor', hata: hataKodu(e) }
   }
+  if (!kimliksiz && baskaKlasorMu(kok, adlar ?? [])) return { durum: 'bilinmiyor', hata: BASKA_KLASOR }
   if (adlar === null) return { durum: 'kapalı' }
   const bakimAdlari = adlar.filter((ad) => kayitAdiCoz(ad)?.bolum === BAKIM_BOLUMU)
   if (bakimAdlari.length === 0) return { durum: 'kapalı' }

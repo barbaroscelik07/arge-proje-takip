@@ -49,6 +49,10 @@ describe('uyarılar (F2-23)', () => {
     expect(duzenlemeAcik({ ...SORUNSUZ, bakim: 'açık' })).toBe(false)
     expect(duzenlemeAcik(SORUNSUZ)).toBe(true)
     expect(duzenlemeAcik({ ...SORUNSUZ, bakim: 'bilinmiyor' })).toBe(true) // kayıtlar bekler, düzenleme sürer
+    // F4-16: ortak klasörün kimliği yazılamadı: salt okunur, nedeni yazıyor; bakım açıksa yalnızca bakım uyarısı
+    expect(duzenlemeAcik({ ...SORUNSUZ, kimlikYok: true })).toBe(false)
+    for (const bakim of ['kapalı', 'bilinmiyor'] as const) expect(uyarilar({ ...SORUNSUZ, bakim, kimlikYok: true }).map((u) => u.kimlik)).toEqual(['kimlik-yazilamiyor'])
+    expect(uyarilar({ ...SORUNSUZ, bakim: 'açık', kimlikYok: true }).map((u) => u.kimlik)).toEqual(['bakim-modu'])
   })
 })
 

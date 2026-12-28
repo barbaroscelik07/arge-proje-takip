@@ -179,7 +179,8 @@ describe('özetlerin okunması (F2-22)', () => {
     const kanallar = new Map<string, (olay: unknown, ...a: unknown[]) => Promise<unknown>>()
     let bitir: (b: BaglantiDurumu) => void = () => {}
     const baglanti = new Promise<BaglantiDurumu>((r) => (bitir = r)) // ağ denetimi bitmiyor
-    const kurulum = kopruyuKur({ handle: (k, f) => kanallar.set(k, f as never) }, baglanti, ortam.yerelKok, { ozetlerDegisti: () => {} })
+    writeFileSync(join(ortam.yerelKok, 'klasor_kimligi.json'), JSON.stringify({ kimlikler: ['klasor_kimligi_r1_00000001.dat'], yollar: [ortam.agYolu.toLowerCase()] })) // F4-16: önceki oturum bu yola bağlanmıştı
+    const kurulum = kopruyuKur({ handle: (k, f) => kanallar.set(k, f as never) }, baglanti, ortam.yerelKok, { ozetlerDegisti: () => {} }, undefined, Promise.resolve(ortam.agYolu)) // yol ayar dosyasından, ağ beklenmeden
     const liste = (await kanallar.get('arge:ozetler')!({})) as { kimlik: string; ozet: unknown }[]
     expect(urunAdlari(liste)).toEqual([
       ['P-0001', 'Ürün A'],
