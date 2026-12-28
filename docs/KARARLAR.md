@@ -2,6 +2,42 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 17:11 (Barbaros)
+
+- **Faz 6 KODLA** verildi (F6-01 – F6-30). Şimdilik yalnızca Arayüz ajanı başlar (F6-P1, F6-P2); öteki ajanların sırası değişmez.
+- Arayüz ajanı Faz 6'ya yeni sohbetle başlar. Kullanıcı programı ajanı da yeni sohbete geçer; zamanı (Mimar): F3-P11 birleşince, F4-P8'den önce.
+
+## 28.12.2026 17:06 (Mimar, BT-098)
+
+- Faz 6 adımlara bölündü: F6-01 – F6-30, 13 paket. KODLA bekliyor. Genel ekranlar 0.5.0'da, arşiv ile ana ve alt proje 0.6.0'da.
+- DEN-185'in "(çöp kutusunda)" notu kalktı: dozu olan ana proje çöpe taşınamaz.
+
+## 28.12.2026 17:04 (Barbaros)
+
+- Arşiv ekranı onaylandı. Ayrıntı: TASARIM.md "Arşiv ekranı".
+- Farklı dozlar ayrı ayrı takip ediliyor; ana ve alt proje yapılacak. Ortak bilgiler ana projede, görev ve tarihler dozda. Programdaki iki proje sonradan birleştirilebilir (Baş tasarımcının eklemesi). Ayrıntı: TASARIM.md "Ana ve alt proje".
+
+## 28.12.2026 17:04 (Mimar, BT-097)
+
+- F5-P11 eklendi (F5-49, F5-50; 0.4.0): kaldırılan dokümanın kopyası 30 gün sonra silinir. 0.4.0'dan önce kaldırılmış, tarihi bilinmeyen doküman hiç silinmez.
+
+## 28.12.2026 16:55 (Barbaros)
+
+- Projeye kopyalanmış doküman listeden kaldırılınca projedeki ve ikinci yedek yerindeki kopyası 30 gün sonra silinir; bu süre içinde geri alınabilir. Bağlantıda asıl dosya hiçbir zaman silinmez. 23.12.2026 tarihli "dosyayı silmez" kararının yerine geçer. Ayrıntı: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 5.
+
+## 28.12.2026 16:52 (Barbaros)
+
+- Bütün projelerin Görevler ve Dokümanlar ekranları onaylandı. Ayrıntı: TASARIM.md "Genel Görevler ve Dokümanlar ekranları".
+
+## 28.12.2026 16:47 (Barbaros)
+
+- Genel Tedarik ve Takvim ekranları onaylandı. Etkin madde siparişleri genel Tedarik'te salt okunur kalır, kilit işareti konmaz. Ayrıntı: TASARIM.md "Genel Tedarik ve Takvim ekranları".
+
+## 28.12.2026 16:42 (Barbaros)
+
+- Projeler'in kart ve zaman çizelgesi görünümleri onaylandı. Adları "Kartlar" ve "Zaman Çizelgesi"dir; ekranda "Kanban" ve "Gantt" yazmaz.
+- Projeler'de Takvim sekmesi olmaz; takvim yalnızca sol menüdedir. Ayrıntı: TASARIM.md "Projeler: Kartlar ve Zaman Çizelgesi".
+
 ## 28.12.2026 16:30 (Barbaros)
 
 - Genel Bakış ekranı "önce yapılacak işler" düzenindedir (seçenek A). Sorumlu süzgeci yoktur. Ekranın PDF çıktısı alınabilir. Faz 6'da yapılır. Ayrıntı: TASARIM.md "Genel Bakış ekranı".

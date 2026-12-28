@@ -153,10 +153,63 @@ Amaç: Program açılınca "bugün neye bakmalıyım?" sorusunu yanıtlamak. Ken
 7. **Okuma:** "Genel bakış ekranının okuma yöntemi" geçerlidir; ekran yalnızca özet dosyalarını okur. Bu bölümlerin bilgileri özette yoksa özete eklenir (özetin şema sürümü artar), proje dosyaları tek tek açılmaz.
 8. **Dar pencerede** yan yana bölümler alt alta gelir. Sarı etiket ile kırmızı tarih yan yana hücrede durmaz.
 
-**PDF çıktısı** (Barbaros istedi; örnek PDF onayı bekleniyor)
+**PDF çıktısı** (Barbaros istedi ve örneği onayladı, 28.12.2026 16:34)
 9. "PDF al" kayıt yerini sorar (Rapor al penceresindeki "Kayıt yeri", son klasör hatırlanır); kapsam ve içerik sorulmaz. Dosya adı `Genel Bakış - YYYY-AA-GG.pdf`. Hazırlanırken ve sonucunda raporlardaki davranış geçerlidir.
 10. A4 dikey; üst bant ve alt bilgi Durum Raporu ile aynıdır. Bölümler ekrandaki sıradadır, ama listeler **kısaltılmaz**: bütün geciken ve yaklaşan görevler, öncelikli projeler ve bekleyen siparişler yazılır; son açıklamalar en çok 10. Sorumlu ve proje ayrı sütundur. Bölüm başlığı ve ilk iki satır aynı sayfada kalır, sonraki sayfada tablo başlığı yinelenir.
 11. Durum Raporu'nun yerine geçmez: Durum Raporu bütün projelerin tablosunu ve proje sayfalarını, bu çıktı yapılacak işleri verir.
+
+### Projeler: Kartlar ve Zaman Çizelgesi (28.12.2026 16:42, Barbaros onaylı; çizimler "Projeler · Kartlar", "Projeler · Zaman Çizelgesi"; Faz 6)
+
+**Adlar:** Ekranda "Kanban" ve "Gantt" yazmaz; **Kartlar** ve **Zaman Çizelgesi** yazar. Projeler'de Takvim sekmesi yoktur, takvim yalnızca sol menüdedir. Görevler sekmesindeki düğme "Zaman çizelgesinde göster" olur. Sekmeler: Tablo, Kartlar, Zaman Çizelgesi; son açılan sekme bu bilgisayarda hatırlanır. Süzgeç satırı ve arama üç görünümde ortaktır. Durum kartları yalnızca Tablo'da görünür.
+
+**Kartlar**
+1. **Sütunlar** sağ üstten seçilir: Durum (ilk hal) ya da Öncelik. Durum'da Başlamadı, Devam ediyor, Beklemede, Tamamlandı geniş; Yarım kaldı ve İptal edildi dar durur, tıklayınca açılır. Öncelik'te 1–5 ve Belirlenmedi; boş sütun dar durur. Durumu girilmemiş proje varsa en solda "Durum girilmemiş" sütunu çıkar.
+2. **Kart:** Ürün adı, öncelik rozeti, Genel ve Milestone çubukları, sıradaki görev ile planlanan bitişi, varsa kırmızı "2 geciken görev". Tamamlandı ve İptal edildi projede sıradaki görev ve gecikme yazmaz. Sütunda sıra önceliğe, sonra ada göredir; elle sıralanmaz.
+3. **Sürükleme:** Kart başka sütuna bırakılınca durum ya da öncelik değişir (tek proje, onay sorulmaz); Ctrl+Z geri alır. Dar sütunun üzerinde beklenince sütun açılır. Klavyeyle: kartın "⋯" menüsünden "Durumu değiştir" ya da "Önceliği değiştir". Çöpteki ve salt okunur projenin kartı sürüklenmez.
+4. **Tıklama:** Karta bir kez tıklayınca proje kartı açılır. Sarı yalnızca sütun başlığındaki noktadadır; kartların içinde sarı yoktur.
+
+**Zaman Çizelgesi**
+5. **Satırlar:** Proje → 9 görev grubu → görev; ok ile açılıp kapanır. Sağda projede genel ilerleme, grupta tamamlanan / uygulanabilir, görevde sorumlu yazar. Uygulanamaz görev gösterilmez; görevi kalmayan grup gösterilmez.
+6. **Çubuklar:** Planlanan #BFE7EE, gerçekleşen #0E7490 (süren görevde bugüne kadar). Proje ve grup çubuğu, altındaki görevlerin en erken başlangıcından en geç bitişine kadardır. Hedef bitiş grafit baklava, bugün grafit dikey çizgi. Geciken görevin yanında kırmızı "20 gün gecikti". Tarihi olmayan satırda "Tarih girilmemiş".
+7. **Aralık:** 6, 12 (ilk hal) ya da 24 ay; geri, Bugün, ileri. Açılışta bugün, aralığın ilk dörtte biri dolayındadır. 24 ayda ay adı yerine üç ayda bir yazılır.
+8. **Çubuk sürüklenmez, bu ekranda tarih değiştirilmez:** bir görevin kayması öncül bağıyla ötekileri de kaydırır. Çubuğa tıklayınca küçük pencere açılır (Durum, Sorumlu, Planlanan, Gerçekleşen, "Görevi aç"); "Görevi aç" kartın Görevler sekmesinde o görevi gösterir.
+9. **Okuma:** Kapalı satırlar yalnızca özetten çizilir; projenin ilk ve son planlanan / gerçekleşen tarihleri özette yoksa eklenir. Görevler, proje açılınca okunur.
+10. **Karttan gelince** ("Zaman çizelgesinde göster") yalnızca o proje açık ve bütün grupları görünür gelir; üstte "Bütün projeleri göster" bulunur.
+
+### Genel Tedarik ve Takvim ekranları (28.12.2026 16:47, Barbaros onaylı; çizimler "Tedarik · bütün projeler", "Takvim"; Faz 6)
+
+**Tedarik**
+1. **Görünümler:** Bekleyen (ilk hal), Gelen, Tümü; yanlarında sayı. Bekleyen: durumu Temin edildi ya da İptal olmayan ve geliş tarihi boş satırlar. Gelen: geliş tarihi dolu ya da durumu Temin edildi. İptal yalnızca Tümü'ndedir. Durumu Tamamlandı ya da İptal edildi olan projenin siparişleri yalnızca Gelen ve Tümü'nde görünür; çöpteki ve arşivlenmiş projeler hiç görünmez.
+2. **Süzgeç:** Proje, Kategori, Durum ve arama (malzeme, proje, lot). Sağda "9 sipariş · 1 tanesinin günü geçti".
+3. **Sütunlar:** Malzeme / madde (altında kategori), Proje, Durum, Sipariş miktarı, Sipariş tarihi, Tahmini geliş, Geliş tarihi, Gelen miktar, Lot, SKT, Açıklama. Bekleyen'de sıra Tahmini geliş'e göredir, tarihsizler sonda; günü geçen Tahmini geliş kırmızıdır. Başlığa basınca sıralama değişir.
+4. **Düzenleme** projenin Tedarik sekmesindeki kurallarla aynıdır (Proje sütunu dışında bütün hücreler; durumun kendiliğinden değişmesi, Ctrl+Z, çakışma). Geliş tarihi yazılıp Gelen'e geçmesi gereken satır, görünüm değişene ya da ekrandan çıkılana kadar yerinde kalır.
+5. **Etkin madde siparişleri** burada salt okunurdur; **kilit işareti konmaz, satır ötekilerle aynı görünür** (Barbaros). Hücresine tıklanınca küçük pencere: "Bu sipariş projenin Etkin Madde sekmesinde düzenlenir." ve "Etkin Madde sekmesini aç".
+6. **"Sipariş ekle"** önce projeyi sorar (aranabilir liste), sonra o projenin sipariş penceresi açılır. Kategori "Etkin madde" seçilirse Etkin Madde sekmesine götürür.
+7. Projenin adına tıklayınca proje kartının Tedarik sekmesi açılır. Boşken "Bekleyen sipariş yok."
+
+**Takvim**
+8. **Ay görünümü,** pazartesiden başlar; Cumartesi ve Pazar dar. Geri, Bugün, ileri. Bugün grafit dairede. Öteki ayın günleri soluk ve boştur.
+9. **Üç tür tarih,** üstteki onay kutularıyla açılıp kapanır (bu bilgisayarda hatırlanır): Görev bitişi (planlanan), Sipariş gelişi (tahmini), Hedef bitiş (proje). Türler renk ve biçimle ayrılır (kare, halka, baklava). Yanında Proje süzgeci.
+10. **Satır:** Ad, altında proje. Tamamlanan görev, gelen sipariş ve tamamlanan projenin hedefi gri ve işaretlidir; tamamlanan iş planlanan gününde durur. Geciken satırda kırmızı "20 gün gecikti". Uygulanamaz görev ve iptal edilen sipariş görünmez. Durumu İptal edildi olan proje görünmez.
+11. Bir günde en çok 4 satır; fazlası "+3 daha", basınca o günün tamamı küçük pencerede açılır. Geciken üstte, bitmiş altta.
+12. Satıra tıklayınca projede o görev, sipariş ya da Bilgiler sekmesi açılır. Takvimde sürükleme ve düzenleme yoktur.
+
+**Okuma (iki ekran):** Bütün projelerin görev ve tedarik kayıtları gerekir. Önce bilgisayardaki yerel kopyadan gösterilir, değişen projeler arkada sırayla yenilenir; ekran beklemez. Yalnızca ekran açıkken çalışır.
+
+### Genel Görevler ve Dokümanlar ekranları (28.12.2026 16:52, Barbaros onaylı; çizimler "Görevler · bütün projeler", "Dokümanlar · bütün projeler"; Faz 6)
+
+**Görevler**
+1. **Görünümler:** Bitmemiş (ilk hal), Geciken, Yaklaşan (14 gün), Tamamlanan; yanlarında sayı. Uygulanamaz görevler yalnızca Durum süzgecinde "Uygulanamaz" seçilince, Bitmemiş'te gri görünür. Durumu Tamamlandı ya da İptal edildi olan projenin bitmemiş görevleri gösterilmez; çöpteki ve arşivlenmiş projeler hiç görünmez. Geciken ve Yaklaşan tanımı Genel Bakış'taki gibidir.
+2. **Süzgeç:** Proje, Sorumlu, Durum, Görev grubu ve arama (görev, proje, sorumlu).
+3. **Sütunlar:** Görev (altında grup), Proje, Sorumlu, Durum, Planlanan başlangıç, Planlanan bitiş (gecikmişse kırmızı, altında gri "41 gün gecikti"), Gerçekleşen başlangıç, Gerçekleşen bitiş. İlk sıra Planlanan bitiş'e göre, tarihsizler sonda; başlığa basınca değişir. Tamamlanan'da en son biten üstte.
+4. **Düzenleme:** Sorumlu, Durum ve tarihler projenin Görevler sekmesindeki kurallarla değişir (süre ve öncül hesabı, Ctrl+Z, çakışma aynı). Değişiklik başka görevleri kaydırırsa onlar da listede yenilenir. Görünüme artık uymayan satır, görünüm değişene ya da ekrandan çıkılana kadar yerinde kalır.
+5. Görev ekleme, silme, taşıma ve ad değiştirme burada yoktur; projenin Görevler sekmesindedir. Görev adına tıklayınca projede o görev, proje adına tıklayınca kartın Görevler sekmesi açılır.
+
+**Dokümanlar**
+6. **Sütunlar:** Doküman (tür rozeti, ad, varsa "Dosya bulunamadı"), Proje, Görev, Saklama, Eklenme tarihi, Açıklama, "⋯". En yeni üstte. Süzgeç: Proje, Dosya türü ve arama (ad, proje, açıklama).
+7. Ada tıklama, "⋯" menüsü, Görev ve Açıklama düzenleme projenin Dokümanlar sekmesiyle aynıdır. "Doküman ekle" önce projeyi sorar (aranabilir liste), sonra aynı pencere açılır.
+8. "Dosya bulunamadı" kontrolü yalnızca ekranda görünen satırlar için arkada, sırayla yapılır.
+9. Okuma, "Genel Tedarik ve Takvim ekranları"ndaki gibidir.
 
 ### Projeler tablosunda düzenleme (22.12.2026, MIM-60)
 
@@ -199,7 +252,7 @@ Amaç: Program açılınca "bugün neye bakmalıyım?" sorusunu yanıtlamak. Ken
 3. **Ağda ne olur:** Klasör taşınmaz, hiçbir dosya silinmez. Projeye normal kayıt kurallarıyla ayrı bir bölüm kaydı yazılır: çöpte ya da değil ve tarih, saat (kişi yazılmaz, MIM-97). Aynı bilgi özet kaydına da yazılır, böylece liste proje klasörünü açmadan ayıklanır. İkisi uyuşmazsa proje klasöründeki kayıt geçerlidir.
 4. **Toplu taşıma:** Projeler sırayla yazılır. Yazılamayan proje listede kalır ve uyarı şeridinde adıyla yazılır; ötekiler etkilenmez.
 5. **Geri getirme:** İşlemden sonra "3 proje çöp kutusuna taşındı · Geri al" görünür; Ctrl+Z de çalışır. Projeler listesindeki "Çöp kutusu" filtresi bu projeleri salt okunur gösterir (tarih ve saatiyle); "Geri yükle" tek ya da toplu çalışır, onay istemez.
-6. **Çöpteki proje** listelerde, sayılarda, genel ekranlarda, raporlarda, ana proje seçiminde ve Excel aktarımının "Programda var" denetiminde yer almaz. Alt projeleri taşınmaz; onlarda ana proje adının yanında "(çöp kutusunda)" yazar.
+6. **Çöpteki proje** listelerde, sayılarda, genel ekranlarda, raporlarda, ana proje seçiminde ve Excel aktarımının "Programda var" denetiminde yer almaz. Dozu olan ana proje çöpe taşınamaz ("Ana ve alt proje" 8).
 7. **Başka bilgisayarda açıksa:** Sonraki yenilemede kart salt okunur olur ve üstünde "Bu proje çöp kutusuna taşındı (24.12.2026 16:10)", "Geri yükle" ve "Projelere dön" görünür. O ana kadar girilen, henüz ağa yazılmamış değişiklikler yine yazılır; proje çöpte kalır.
 8. **Aynı anda taşıma ve geri yükleme:** Soru sorulmaz, geri yükleme geçerli olur. Birlikte iki kez taşıma tek işlem sayılır.
 9. **Geçmiş:** İki işlem de projenin Geçmiş sekmesine yazılır.
@@ -237,7 +290,7 @@ Durum etiketlerinde kırmızı kullanılmaz. Kırmızı yalnızca geciken tarih 
 | Ekran | Gösterdiği |
 | --- | --- |
 | Genel Bakış | Durumlara göre proje sayıları, öncelik grupları, genel ve Milestone ilerleme yüzdeleri, sorumlular, son açıklamalar, görev ve tedarik durumu |
-| Projeler | Tablo (Excel gibi hücre içi düzenleme), Kanban (duruma ya da önceliğe göre), Gantt ve Takvim görünümleri |
+| Projeler | Tablo (Excel gibi hücre içi düzenleme), Kartlar (duruma ya da önceliğe göre) ve Zaman Çizelgesi görünümleri |
 | Proje kartı | Sekmeler: Bilgiler, Etkin Madde, Görevler, Milestone, Tedarik, Dokümanlar, Geçmiş |
 | Tedarik | Bütün projelerin malzeme ve sipariş satırları tek listede |
 | Arşiv | Arşivlenmiş projeler; rapor alınabilir, proje yeniden aktif edilebilir |
@@ -281,7 +334,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Bilgiler / Etkin Madde / Ted
 - Durum listeden seçilir: Sipariş edilecek, Sipariş edildi, Temin edildi, İptal. Kullanıcı listede olmayan bir durumu serbest yazabilir. Hücre, serbest yazılabilen bir açılır listedir (21.12.2026, MIM-31). Tedarik A4 ekranında satırın altında açılan düğmeli panel yalnızca seçenekleri göstermek için çizilmiştir; programda bu panel yapılmaz.
 - Sipariş tarihi girilince durum kendiliğinden "Sipariş edildi", geliş tarihi girilince "Temin edildi" olur. Kullanıcı durumu elle değiştirebilir; elle seçilen ya da yazılan durum kendiliğinden ezilmez.
 
-**Genel Tedarik ekranı:** Bütün projelerin siparişlerini tek listede gösterir. Etkin madde siparişleri bu listede salt okunur görünür ve Etkin Madde sekmesinde düzenlenir. Ekranın görünümü Barbaros'a ayrıca gösterilecek.
+**Genel Tedarik ekranı:** Bütün projelerin siparişlerini tek listede gösterir. Etkin madde siparişleri bu listede salt okunur görünür ve Etkin Madde sekmesinde düzenlenir. Görünümü: "Genel Tedarik ve Takvim ekranları".
 
 ### Proje kartında ekleme, silme ve menüler (23.12.2026, MIM-64)
 
@@ -400,7 +453,13 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
    - Kopyalama başarısız olursa doküman listeye eklenmez ve uyarı şeridi çıkar. WebDAV bazı dosya türlerini kabul etmiyor (`.json` ve `.dll` görüldü); 119 MB'lık dosya kopyalandı (Barbaros, 0.1.3); açılması için 9. madde.
 3. **Kopyayı değiştirme (Barbaros, 23.12.2026):** Projedeki kopya açılıp değiştirilir ve kaydedilirse projedeki dosya değişir, herkes yeni halini görür. Eski hali saklanmaz. "Üzerine yazılmaz" kuralı programın veri dosyaları içindir; dokümanı Word ya da Excel kaydeder. Ağ klasörüne Word/Excel ile doğrudan kaydetme doğrulanmadı; F2-46 denemesinde normal kullanımda görülür.
 4. **Menü ("⋯"):** Aç, Bağlantıyı değiştir (yalnızca bağlantılarda), Listeden kaldır.
-5. **Listeden kaldır:** Önce onay sorulur; yalnızca kayıt listeden çıkar. Kopya `dokumanlar\` klasöründe, bağlantıdaki dosya kendi yerinde kalır. Ctrl+Z ile geri gelir.
+5. **Listeden kaldır (28.12.2026 16:55, Barbaros; önceki "kopya klasörde kalır" kuralının yerine geçer):**
+   - **Bağlantı:** Yalnızca bağlantı kalkar. **Asıl dosya hiçbir zaman silinmez.** Onay: "Bağlantı listeden kaldırılsın mı? Asıl dosya silinmez."
+   - **Projeye kopyalanmış doküman:** Listeden hemen çıkar; projedeki kopya ve ikinci yedek yerindeki kopyaları **30 gün sonra** silinir. Onay: ""Rapor.docx" listeden kaldırılsın mı? Projedeki kopyası 30 gün sonra silinir. Bu süre içinde geri alabilirsiniz."
+   - **Geri alma:** Ctrl+Z ya da listenin altındaki "Kaldırılan dokümanlar (2)" bağlantısı: ad, kaldırılma tarihi, "12 gün sonra silinecek" ve "Geri al". Kaldırılmış doküman yoksa bağlantı görünmez. Görev ve alan bağı da geri gelir.
+   - **Silme,** otomatik temizlikle birlikte ve onun koşullarıyla yapılır (o günün yedeği tamamlanmış, saat güvenilir). Şunların **hepsi** aranır: kaldırma kaydı en az 30 günlük; dosya projenin kendi `dokumanlar\` klasörünün içinde; aynı dosyayı kullanan başka doküman kaydı yok; dosya kaldırıldıktan sonra değiştirilmemiş; projenin doküman kaydı tam okunabildi ve birleştirilmemiş dalı yok; proje çöpte değil. Biri sağlanmıyorsa dosya silinmez.
+   - Doküman kaydında hiç yer almayan dosyalara ve bu kuraldan önce kaldırılmış dokümanların kopyalarına dokunulmaz.
+   - Dosya başka nedenle kaybolursa (klasörden elle silinmesi gibi) ikinci yedek yerindeki kopya kalır. İkinci yere o gün ulaşılamıyorsa oradaki kopya sonraki günlerde silinir.
 6. **Dosya bulunamadı:** Sekme açılınca dosyalar arkada bir kez kontrol edilir; bulunamayanda sarı zemin, lacivert yazılı "Dosya bulunamadı" etiketi görünür, satır kaybolmaz. Ağa ulaşılamıyorsa bu etiket gösterilmez.
 7. **Boş hal:** "Henüz doküman yok", "Doküman eklemek zorunlu değildir." ve "+ Doküman ekle".
 8. **Görev dokümanı:** Görev ayrıntısının altında o görevin dokümanları ve "+ Doküman ekle" bulunur; pencere görev seçili açılır. Kayıt tektir, iki yerde gösterilir. Görev silinirse dokümanları silinmez, "Proje geneli" olur.
@@ -518,9 +577,37 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 - Milestone ilerlemesi = tamamlanan Milestone / uygulanabilir Milestone.
 - Proje durumu ile ilerleme yüzdesi birbirinden bağımsızdır.
 
-### Ana ve alt proje (Önerim)
+### Ana ve alt proje: aynı ürünün dozları (28.12.2026 17:04, Barbaros onaylı; çizimler "Projeler · ana ve alt proje", "Doz ekle ve ortak bilgiler"; Faz 6, kritik)
 
-Ortak bilgiler (etkin madde, menşei, lot/PSD, DMF/CEP, patent, referans ürün) ana projede tutulur. Alt projeler bu bilgileri salt okunur gösterir; düzenleme ana projeden yapılır. Her alt projenin kendi formülasyonu, görevleri, durumu, önceliği ve ilerlemesi vardır.
+Barbaros farklı dozları ayrı ayrı takip ediyor. Ekranda alt proje için "doz" yazar.
+
+1. **Bilgilerin yeri:**
+
+   | Ana projede (bütün dozlarda ortak) | Her dozda ayrı |
+   | --- | --- |
+   | Etkin madde, menşei, etkin madde siparişi ve lotları, PSD; DMF / CEP; Patent; GRLS ve alternatif kaynaklar; Referans ürün tablosu | Durum, Öncelik, Tür, Doz, Farmasötik form, tarihler, sorumlular; Formülasyon ve üretim; görevler; Milestone; öteki siparişler; dokümanlar; Proje durumu ve açıklamalar; kullanıcının eklediği alan ve tablolar |
+
+2. **Ana projenin** kendi görevi, durumu, önceliği ve sorumlusu yoktur. Kartında yalnızca ortak bilgiler ve dozların listesi bulunur. Genel ilerlemesi dozların ortalamasıdır (İptal edildi ve "—" olanlar girmez).
+3. **Doz kartında** ortak bölümler salt okunur görünür; üstünde "Bu bilgiler bütün dozlarda ortaktır." ve "Ana projede düzenle" (ana projenin aynı bölümünü açar). Ana projede değişen bilgi bütün dozlarda hemen görünür.
+4. **Doz ekleme:** Projenin "⋯" menüsünde "Doz ekle". Pencere: Ana projenin adı; "Yeni doz" ya da "Programdaki bir proje"; doz adı ya da aranabilir proje listesi. Proje daha önce ana projeye bağlıysa ad sorulmaz, yeni doz aynı ana projeye eklenir.
+   - Yeni ana projeye ilk projenin ortak bilgileri kopyalanır. Dozun kendi eski kaydı silinmez, yalnızca gösterilmez.
+   - **Programdaki proje bağlanırken** ortak bilgiler karşılaştırılır: tablolarda satırlar birleştirilir (aynı üretici, aynı lot, aynı patent tek satır olur); aynı alanda iki farklı değer varsa pencerede sorulur, ana projedeki değer seçili gelir. Seçilmeyen değer dozun eski kaydında kalır. Sorular bitmeden hiçbir şey yazılmaz.
+5. **Ayırma:** Dozun "⋯" menüsünde "Ana projeden ayır": doz bağımsız proje olur, ortak bilgilerin o andaki hali kendisine kopyalanır. Onay sorulur. Son iki dozdan biri ayrılırsa ana proje kalır; hiç dozu kalmayan ana proje çöp kutusuna taşınır. Ekleme ve ayırma Ctrl+Z ile geri alınır.
+6. **Liste (Tablo):** Ana proje tek satır, ok ile açılır (açık / kapalı hali bu bilgisayarda hatırlanır); altında "Ana proje · 3 doz", Durum sütununda dozların sayısı ("2 devam ediyor, 1 başlamadı"). Dozlar girintilidir. Sayılara (Toplam proje, "28 proje", Genel Bakış) yalnızca dozlar girer, ana proje girmez. Sıralamada ana proje, sıralanan sütunda en önde gelen dozunun yerinde durur. Süzgeç ve aramada uyan doz ana projesiyle birlikte açık görünür.
+7. **Öteki ekranlar:** Kartlar, Genel Bakış, Görevler, Takvim ve Tedarik'te dozlar ayrı projeler gibidir. Etkin madde siparişi genel Tedarik'te bir kez, ana projenin adıyla görünür. Zaman Çizelgesi'nde ana proje dozların üstünde açılır satırdır.
+8. **Çöp kutusu:** Dozu olan ana proje çöpe taşınamaz: "Önce dozlarını taşıyın ya da ayırın." ("Çöpteki ana projenin yanında (çöp kutusunda) yazar" kuralının yerine geçer.) Son dozu da çöpe taşınan ana proje onunla birlikte taşınır, doz geri yüklenince geri gelir.
+9. **Raporlar:** Ana proje seçilince bütün dozları seçilmiş olur. Proje Raporu her doz için ayrı dosyadır, ortak bilgiler de yazılır. Milestone Raporu'nda dozlar aynı dosyada ayrı sayfadır. Proje Raporu geri aktarılırken ortak bir bilgi değişmişse önizlemede "Bütün dozlarda değişir" yazar ve ana projeye yazılır; Excel'den aktarma da aynıdır.
+10. **Bilgiler sekmesindeki "Ana proje" alanı** elle yazılmaz; bağlı ana projenin adını gösterir ve ona götürür. Bağlı değilse "—" ve "Doz ekle" bağlantısı.
+
+### Arşiv ekranı (28.12.2026 17:04, Barbaros onaylı; çizim "Arşiv"; Faz 6)
+
+1. **Amaç:** Biten ama saklanan projeler. Çöp kutusu yanlış açılanlar içindir.
+2. **Arşivleme:** Projeler'de satırın ve kartın "⋯" menüsünde "Arşivle", seçim satırında "Arşivle". Durumu Devam ediyor ya da Başlamadı ise onay: "Bu proje henüz bitmedi. Yine de arşivlensin mi?"; öteki durumlarda sorulmaz. Şerit: ""Rupatadin 10 mg Tablet" arşivlendi." (Geri al). Dosyalar yerinde kalır, projede yalnızca arşiv işareti ve tarihi değişir.
+3. **Liste:** Proje (altında tür), Durum, Genel ilerleme, Milestone, Formülasyon, Analitik, Hedef bitiş, Arşivlenme tarihi (en yeni üstte), "⋯" (Arşivden çıkar, Rapor al). Süzgeç: Tür, Durum, Formülasyon, Analitik ve arama. Seçim satırında "Arşivden çıkar" ve "Rapor al". Bu listede düzenleme yoktur.
+4. **Arşivdeki projenin kartı** açılır, bütün sekmeleri salt okunurdur; üstte "Bu proje arşivde." ve "Arşivden çıkar".
+5. Projeler, Genel Bakış, Görevler, Takvim, Dokümanlar ve Tedarik ekranlarında görünmez, sayılara girmez; günlük yedeğe ve haftalık Excel kopyasına girer.
+6. **Dozlar** tek tek arşivlenebilir. Ana projede "Arşivle" denirse "3 dozun hepsi arşivlensin mi?" sorulur. Bütün dozları arşivde olan ana proje de Arşiv'de görünür.
+7. Boşken "Arşivde proje yok."
 
 ### Tedarik
 
@@ -925,7 +1012,7 @@ Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.20
 2. **Düzen:** Seçilen klasörde `ARGE_Takip_Yedek\<ortak klasör kimliği>\` altında `gunluk\` ve `dokumanlar\P-0012\`.
 3. **Doküman eklenince:** "Projeye kopyala" bittikten sonra aynı kaynak dosyadan ikinci kopya arkada yazılır. Böylece ağdan okunamayan büyük dosya da yedeklenir (50 MB sınırına takılmadığı şirkette denenecek). İkinci kopyanın yazılamaması eklemeyi bozmaz; program açık kaldıkça ve sonraki açılışlarda, kaynak dosya aynı kaldıysa yeniden denenir.
 4. **Günde bir kez:** Günlük yedeği alan bilgisayar, projelerin `dokumanlar\` klasörlerini yedekteki listeyle karşılaştırır; eksik ya da değişmiş (boyutu ya da tarihi farklı) dosyaları kopyalar. O bilgisayar ikinci yere yazamıyorsa atlar; o gün başka bir bilgisayar tamamlar. "Tamamlandı" kaydı en son yazılır.
-5. **Hiçbir doküman kopyasının üzerine yazılmaz, hiçbiri silinmez.** Değişmiş doküman tarihli yeni adla yazılır ("Rapor (2026-12-28).docx"). Çöpe taşınan projenin ve listeden kaldırılan dokümanın kopyası kalır. Kopyadan sonra boyut karşılaştırılır; listeye geçmeyen dosya yarım sayılır, yeniden kopyalanır. "~$" ile başlayan geçici dosyalar alınmaz.
+5. **Hiçbir doküman kopyasının üzerine yazılmaz.** Kopya yalnızca, doküman programdan kaldırılıp 30 gün geçince silinir (Dokümanlar sekmesi 5). Değişmiş doküman tarihli yeni adla yazılır ("Rapor (2026-12-28).docx"). Çöpe taşınan projenin dokümanlarının kopyası kalır. Kopyadan sonra boyut karşılaştırılır; listeye geçmeyen dosya yarım sayılır, yeniden kopyalanır. "~$" ile başlayan geçici dosyalar alınmaz.
 6. **Ağdaki dosyaya bağlantı** olan dokümanlar yedeklenmez; dosya kendi yerindedir.
 7. **Günlük yedek** zip'i doğrulandıktan sonra `gunluk\` altına da kopyalanır; saklama kuralı aynıdır.
 8. **Yedek bölümünde görünen:** yer, son günlük yedek, son doküman yedeği ve varsa "2 dokümanın yedeği alınamadı" ile adları.
@@ -960,7 +1047,7 @@ Gerekçe: Her kayıt yeni dosyadır. Şirket ağında 100 dosyanın listesi 0,2�
    | Özetler ve geçmiş bölümleri | Son 5 revizyon **ve** son 2 gün |
    | Projenin öteki bölümleri | Son 10 revizyon **ve** son 30 gün |
    Yaş, kaydın içindeki tarihe göredir.
-3. **Hiç silinmeyenler:** her bölümün geçerli son kaydı; birleştirilmemiş dallar ve onların dayanakları; dönüşümden önceki yedek kayıt; bozuk ya da okunamayan kayıtlar; dokümanlar; `sistem\` kayıtları; tanınmayan adlı dosyalar.
+3. **Hiç silinmeyenler:** her bölümün geçerli son kaydı; birleştirilmemiş dallar ve onların dayanakları; dönüşümden önceki yedek kayıt; bozuk ya da okunamayan kayıtlar; dokümanlar (programdan kaldırılmış kopyalar dışında; Dokümanlar sekmesi 5); `sistem\` kayıtları; tanınmayan adlı dosyalar.
 4. **Emin olunmayan yerde silinmez:** Klasör listesi tam okunamadıysa ya da bölümün dayanak zinciri çözülemiyorsa o bölüm atlanır. Bilgisayarın saati, ortak klasördeki en yeni kaydın tarihinden 2 günden fazla ilerideyse o gün temizlik yapılmaz (yanlış saat bütün kayıtları eski gösterebilir).
 5. **Miktar:** Bir günde en çok 2.000 dosya, arkada ve aralıklarla. Program kapanırsa durur, ertesi gün sürer. Dosya başka bilgisayarca silinmişse hata sayılmaz.
 6. **Öteki bilgisayarlar:** Listede görünen dosya okunurken yoksa hata gösterilmez, liste yenilenir.
@@ -1173,7 +1260,7 @@ Eski projenin karar kaydı (K04–K73) incelendi. Bizim tasarımla örtüşmeyen
 - **Hata yalıtımı:** Tek bir projenin bozuk dosyası diğer projelerin açılmasını ve çalışmasını engellemez. Bozuk verinin üzerine otomatik yazılmaz.
 - **Yedek güvenliği:** Son geçerli yedek otomatik olarak hiçbir zaman silinmez. Yedek konumu ağ klasöründen farklı bir yer olarak seçilebilir; aynı depodaki yedek, deponun tamamen kaybına karşı koruma sağlamaz.
 - **Toplu işlem onayı:** Birden fazla projenin durumu ya da önceliği toplu değiştirilirken önce onay istenir.
-- **Ana ve alt proje arşivi:** Alt projeler tek tek arşivlenebilir. Aktif alt projesi olan bir ana proje arşivlenirken uyarı çıkar.
+- **Ana ve alt proje arşivi:** "Arşiv ekranı" 6.
 - **Hata kayıtları:** Ortak klasöre hata kaydı yazılmaz; `hata_kayitlari\` klasörü tasarımdan çıkarıldı (28.12.2026, MIM-126). Var olan boş klasöre dokunulmaz.
 - **Projeler arası bilgi kopyalama (isteğe bağlı, Faz 7):** Seçilen alanlar (örneğin API, patent, DMF, referans ürün) bir projeden diğerine önizleme ve onayla kopyalanabilir. Dolu alanlar onaysız ezilmez.
 

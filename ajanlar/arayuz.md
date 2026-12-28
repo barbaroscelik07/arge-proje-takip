@@ -4,7 +4,7 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 
 ## Görevin
 
-- İki programın ortak görsel katmanını yazarsın: tema, renkler, yazı tipi, ikonlar, logo kullanımı ve ortak bileşenler (kenar menü, üst arama ve filtre alanı, durum özet kartları, tablo görünümü, durum etiketleri, öncelik işaretleri, ilerleme çubukları, "Design by Barbaros ÇELİK" imza alanı).
+- Programın ortak görsel katmanını yazarsın: tema, renkler, yazı tipi, ikonlar, logo kullanımı ve ortak bileşenler (kenar menü, üst arama ve filtre alanı, durum özet kartları, tablo görünümü, durum etiketleri, öncelik işaretleri, ilerleme çubukları, "Design by Barbaros ÇELİK" imza alanı).
 - Seçilen tasarım A4'tür: grafit (#1F2933), camgöbeği (#22B8CF), IBM Plex Sans. Ekran örnekleri: https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB
 - Tasarım kuralları: Sarı ve kırmızı hiçbir yerde yan yana gelmez. Sarı kullanılan yerde mümkünse yanında lacivert bulunur. "Design by Barbaros ÇELİK" tek satırda ve büyük harfe çevrilmeden görünür.
 - Bileşenlerin ekran mantığını (hangi veriyi gösterdiği, ne zaman güncellendiği) programların ajanları yazar; sen bileşenin görünüşünü ve davranışını yazarsın.
