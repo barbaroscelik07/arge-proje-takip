@@ -1,5 +1,5 @@
 import {
-  durumAciklamasiOku, etkinMaddeSekmesi, fazIlerlemeleri, gorevDurumu, gorevTarihHesaplari, gunFarki, milestoneHesabi, ozetAlanlari, siradakiAdimlar, tedarikSekmesi,
+  durumAciklamasiOku, etkinMaddeSekmesi, fazIlerlemeleri, gorevDurumu, gorevTarihHesaplari, gunFarki, milestoneHesabi, ozetAlanlari, siparisBekliyor, siradakiAdimlar, tedarikSekmesi,
   type DurumAciklamasi, type FazIlerlemesi, type MilestoneTanimi, type OzetIlerlemesi, type ProjeGorevi
 } from '../../../veri/src/index.js'
 
@@ -60,7 +60,6 @@ const sirala = <T extends string | number>(a: T | null, b: T | null): number => 
 
 export const KAPANMIS: readonly string[] = ['Tamamlandı', 'İptal edildi'] // bu durumlardaki projede gecikme sayılmaz
 const GOREV_SIRASI = ['Devam ediyor', 'Beklemede', 'Başlamadı']
-const BEKLEYEN_SIPARIS = ['Sipariş edilecek', 'Sipariş edildi'] // TASARIM.md: programdaki "Bekleyen" sayısıyla aynı
 
 export function projeDurumu(veriler: Record<string, unknown>, tanim: MilestoneTanimi | null, bugun: string): ProjeDurumu {
   const o = ozetAlanlari(veriler, tanim)
@@ -105,12 +104,13 @@ export function projeDurumu(veriler: Record<string, unknown>, tanim: MilestoneTa
   return { ...p, ozet: projeCumlesi(p) }
 }
 
+// F4-04a: Bekleyen sipariş kuralı programla ortaktır (siparisBekliyor; F3-20b).
 function bekleyenSiparisler(veriler: Record<string, unknown>): RaporSiparisi[] {
   const etkin = etkinMaddeSekmesi(veriler).etkinMaddeler.flatMap((em) =>
-    em.menseiler.flatMap((m) => m.satirlar.map((s) => ({ ad: em.ad || '—', kategori: 'Etkin madde' as string | null, durum: s.durum.metin, tahminiGelis: tarih(s.tahmini_gelis) })))
+    em.menseiler.flatMap((m) => m.satirlar.filter(siparisBekliyor).map((s) => ({ ad: em.ad || '—', kategori: 'Etkin madde' as string | null, durum: s.durum.metin, tahminiGelis: tarih(s.tahmini_gelis) })))
   )
-  const tedarik = tedarikSekmesi(veriler).satirlar.map((s) => ({ ad: metin(s.malzeme) ?? '—', kategori: s.kategoriAdi, durum: s.durum.metin, tahminiGelis: tarih(s.tahmini_gelis) }))
-  return [...etkin, ...tedarik].filter((s) => BEKLEYEN_SIPARIS.includes(s.durum)).sort((a, b) => sirala(a.tahminiGelis, b.tahminiGelis))
+  const tedarik = tedarikSekmesi(veriler).satirlar.filter(siparisBekliyor).map((s) => ({ ad: metin(s.malzeme) ?? '—', kategori: s.kategoriAdi, durum: s.durum.metin, tahminiGelis: tarih(s.tahmini_gelis) }))
+  return [...etkin, ...tedarik].sort((a, b) => sirala(a.tahminiGelis, b.tahminiGelis))
 }
 
 // ---------------------------------------------------------------- hazır cümleler (yapay zekâ yok; H5)
