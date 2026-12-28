@@ -62,11 +62,11 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 **Güncel sıra (Denetleme ajanı için; üç fazın tek sırası, Mimar 28.12.2026 13:28):**
 
-1. **Kullanıcı programı ajanı:** F3-P8c → *sürüm 0.2.1* → F3-P10 → F4-P8 (F4-P7 de birleşmiş olmalı) → F4-P9 → F4-P5 → *sürüm 0.3.0* (F4-P2a ve F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
-2. **F3-P8c'yi birleştiren ajan:** Sürüm 0.2.1'i yayımlar; F3-P10'u (KP) ve F4-P2a'yı (RAP) verir.
-3. **Raporlama ajanı:** F4-P2a → F4-P10 (F4-P9 da birleşmiş olmalı; ikincisini birleştiren ajan verir). F4-P11'i yalnızca Mimar verir.
-4. **Arayüz ajanı:** F4-P7 paralel (MIM-135); birleştiren ajan yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar.
-5. **0.3.0'dan sonra durulur.** F5-P3 → F5-P5 → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır.
+1. **Kullanıcı programı ajanı:** F3-P8c → *sürüm 0.2.1* → F3-P10 → F4-P8 (F4-P7 de birleşmiş olmalı) → F4-P9 → F4-P5 → *sürüm 0.3.0* (F4-P2a, F4-P2b ve F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
+2. **F3-P8c'yi birleştiren ajan:** Sürüm 0.2.1'i yayımlar; F3-P10'u (KP) verir. F4-P2a'yı Mimar verdi (MIM-136).
+3. **Raporlama ajanı:** F4-P2a → F4-P2b → F4-P10 (F4-P9 da birleşmiş olmalı; ikincisini birleştiren ajan verir). F4-P11'i yalnızca Mimar verir.
+4. **Arayüz ajanı:** F4-P7 paralel (MIM-135); birleştiren ajan yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar. F5-P7 de paralel (MIM-137).
+5. **0.3.0'dan sonra durulur.** F5-P3 → F5-P5 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
 
 **Paket F3-P1** · RAP · Basit · Ret 0 · Birleşti (PR #103, 24.12.2026) · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
 
@@ -160,7 +160,6 @@ Kural: TASARIM.md "Excel alanlarının yeri" ve sonundaki 25.12.2026 eki. Her ad
 - [x] **F3-20** · KP · PR #119 · Önizleme ekranı (E2). — *Bitti:* Testte bu ekranda ağa hiçbir şey yazılmıyor; bakılmamış soru varsa onay çıkıyor.
 
 - [x] **F3-20a** · KP · PR #119 · Milestone sekmesinin üstünde "Product Management" yerine "Milestone" yazar (Barbaros, 24.12.2026 18:59). Yazı `ortak/arayuz/src/MilestoneSeridi.tsx` dosyasındadır; tek satır olduğu için ayrı Arayüz paketi açılmaz, Kullanıcı programı ajanı bu yazıyı değiştirebilir (Mimar'ın izni). — *Bitti:* Testte hiçbir ekranda "Product Management" yok.
-
 
 **Paket F3-P6a** · KP · Basit · Ret 1 · Ortak hesap kuralları: F3-20b, F3-20c, F3-20d (F3-P6'dan sonra)
 
@@ -279,9 +278,12 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [x] **F4-05** · RAP · PR #114 · Görevler sayfası ve takvim. — *Bitti:* Testte sapma, uygulanamaz ve tarihsiz görev, ay sütunları ve bugünün çizgisi doğru.
 - [x] **F4-06** · RAP · PR #114 · Tedarik sayfası; etkin madde siparişleri dahil. — *Bitti:* Testte iki kaynaktan gelen siparişler tek tabloda, sayılar doğru.
 
-**Paket F4-P2a** · RAP · Basit · Ret 0 · Proje Raporu'nun kart sayfası ve bekleyen sipariş kuralı: F4-04, F4-04a, F4-04b (F3-P8c birleşmeden başlamaz)
+**Proje Raporu Excel'de çalışır (Barbaros, 28.12.2026 14:38; BT-086):** Tasarım: TASARIM.md "Proje Raporu'nun Excel'de çalışması ve geri aktarılması" (aşağıda E). Çalışan dosya 0.3.0'da, geri aktarma 0.4.0'da (F5-P7 – F5-P9). Milestone Raporu ve Durum Raporu değişmez. Barbaros örneği gerçek Excel'de denedi, çalışıyor (14:46). **Bu işin bütün paketlerinde (F4-P2a, F4-P2b, F4-P10, F5-P8) Bitti koşulu:** PR'da uydurma verili üç proje (boş; uygulanamaz görevli; kullanıcının tablosu ve görevi olan) için üretilmiş Excel dosyaları bulunur, Denetleme ajanı bunları açıp kontrol eder (DENETIM.md H10, E 19).
 
-- [ ] **F4-04** · RAP · PR — · Proje Kartı sayfası; kullanıcının eklediği alan, tablo, sütun ve bölümler dahil (K16). — *Bitti:* Testte bütün bölümler sırasıyla var; boş tabloda "Kayıt yok"; silinen alan yok.
+**Paket F4-P2a** · RAP · Basit · Ret 0 · Proje Raporu'nun kart sayfası ve gizli bilgiler: F4-04, F4-34, F4-04a, F4-04b
+
+- [ ] **F4-04** · RAP · PR — · Proje Kartı sayfası; kullanıcının eklediği alan, tablo, sütun ve bölümler dahil (K16); her alan ayrı hücrede (E8), hesaplanan hücreler gri formül (E1, E2, E7). — *Bitti:* Testte bütün bölümler sırasıyla var; boş tabloda "Kayıt yok"; silinen alan yok; iki bilgi tek hücrede birleşmiyor; formülün sonucu programdaki değerle aynı.
+- [ ] **F4-34** · RAP · PR — · Gizli sayfa ve kimlik sütunları: biçim sürümü, ortak klasör, proje ve satır kimlikleri, raporun alındığı andaki değerler (E9); üç sayfanın hepsi için. — *Bitti:* Testte dosya geri okunup her satırın kimliği ve her düzenlenebilir hücrenin ilk değeri bulunuyor (0.3.0 ile alınan dosya 0.4.0'da aktarılabilsin diye); ağ yolu yok.
 
 - [ ] **F4-04a** · RAP · PR — · Raporlar bekleyen siparişi F3-20b'deki, süre ve sapmayı F3-20c ve F3-20d'deki ortak işlevle hesaplar (BT-056, BT-058, BT-060). — *Bitti:* Testte elle yazılmış durum Durum Raporu'nda görünüyor; rapor ve program sayısı aynı.
 - [ ] **F4-04b** · RAP · PR — · Excel aktarımında "Süre Referansı" sayfası atlanır, not üretmez (TASARIM.md "Atlananlar"; RAP-19: 12, DEN-183). — *Bitti:* Testte bu sayfadan hiçbir not gelmiyor; öteki sayfaların notları değişmiyor.
@@ -295,6 +297,12 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 **Paket F4-P4** · ARY · Basit · Ret 1 · Birleşti (PR #112, 24.12.2026) · Rapor ekranlarının ortak parçaları: F4-10
 
 - [x] **F4-10** · ARY · PR #112 · Rapor kartı, "Rapor al" penceresi ve sonuç satırı (R Ortak 2, 3, 5). — *Bitti:* Bileşen testleri var.
+
+**Paket F4-P2b** · RAP · Basit · Ret 0 · Görevler ve Tedarik sayfaları Excel'de çalışır: F4-35, F4-36, F4-37 (F4-P2a birleşince)
+
+- [ ] **F4-35** · RAP · PR — · Görevler: "Öncül görev no" sütunu ve formüller (E2, E3); Tedarik sayıları. — *Bitti:* Testte her formülün dosyadaki sonucu programın hesabıyla aynı; süre, öncül ve tarih değiştirilip yeniden hesaplanınca da aynı.
+- [ ] **F4-36** · RAP · PR — · Kendiliğinden yenilenen takvim, bugün çizgisi ve geciken tarihler (E4). — *Bitti:* Testte tarih değişince boyanan hücreler doğru.
+- [ ] **F4-37** · RAP · PR — · Açılır listeler, tarih denetimi, "Excel'de eklenen görevler" ve uzayan Tedarik tablosu (E5, E6). — *Bitti:* Testte yeni satırın formülleri çalışıyor; yazdırma alanı değişmiyor; makro, koruma ve parola yok.
 
 **Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14, F4-19
 
@@ -314,12 +322,13 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [x] **F4-23** · ARY · PR #134 · Boşken küçük düğmeye dönen metin kutusu; "API" etiketi. — *Bitti:* Bileşen testi var.
 - [x] **F4-24** · ARY · PR #134 · Program simgesi dosyalarının logo klasörüne alınması. — *Bitti:* `.ico` 16–256 boyutlarını taşıyor.
 
-**Paket F4-P8** · KP · Basit · Ret 0 · Projeler listesi ve simge: F4-25, F4-26, F4-27, F4-28 (F4-P7 birleşince)
+**Paket F4-P8** · KP · Basit · Ret 0 · Projeler listesi ve simge: F4-25, F4-26, F4-27, F4-28, F3-48 (F4-P7 birleşince)
 
 - [ ] **F4-25** · KP · PR — · Tür, proje adının altında; ayrı sütun kalkar; "İyileştirme" eklenir (Tür 1–5). — *Bitti:* Testte listeden seçme, serbest yazma ve boşaltma çalışıyor; kayıtlı türler değişmiyor.
 - [ ] **F4-26** · KP · PR — · Filtre satırı ve "Çöp kutusu" düğmesi (Filtre 6–8). — *Bitti:* Testte sayılar doğru, menüler birlikte süzüyor, seçim yeniden açılınca duruyor; geri yükleme çalışıyor.
 - [ ] **F4-27** · KP · PR — · Özetin satırın altında açılması. — *Bitti:* Testte sıralama, filtre, çöpe taşıma, yenileme ve karttan dönüş halleri doğru.
 - [ ] **F4-28** · KP · PR — · EXE, pencere ve görev çubuğu simgesi. — *Bitti:* Windows derlemesinde EXE'nin simgesi yeni dosyadan geliyor.
+- [ ] **F3-48** · KP · PR — · "Dosya / bağlantı" penceresinde 50 MB notu gri yazıyla ve seçilen saklamaya göre (KP-167; F3-47'yi kullanır, F5-P7 birleşmemişse sonraki pakete kalır). — *Bitti:* Testte iki saklama için not doğru.
 
 **Paket F4-P9** · KP · Kritik · Ret 0 · Yeni bilgi alanları: F4-29, F4-30
 
@@ -443,10 +452,10 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 - [x] **F5-35** · ARY · PR #130 · Kişisel Ayarlar'ın "Yedek" bölümü (Y İkinci yedek yeri 1, 8). — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
 - [-] **F5-36** · ARY · PR #130 · "Kişileri düzenle" penceresi (Y Kişileri düzenle 1, 2). — *Bitti:* Bileşen testi var. (İptal: Barbaros, 28.12.2026 09:20.)
 
-**Paket F5-P5** · KP · Kritik · Ret 0 · İkinci yedek yeri: F5-37, F5-38, F5-41 (0.4.0; F5-P4 birleşince)
+**Paket F5-P5** · KP · Kritik · Ret 0 · İkinci yedek yeri: F5-37, F5-38 (0.4.0; F5-P4 birleşince)
 
 - [ ] **F5-37** · KP · PR — · Yerin seçilmesi ve kaydı; günlük yedeğin ikinci kopyası (1, 2, 7). — *Bitti:* Ortak klasör, onun içi ve bilgisayar diski seçilemiyor; yer repoda yok; değiştirince eski yerdekilere dokunulmuyor.
-- [ ] **F5-41** · KP · PR — · Paket ayarlarında sürüm 0.4.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
+
 - [ ] **F5-38** · KP · PR — · Dokümanların yedeği: eklerken ve günde bir kez; durum ve uyarı (3–6, 8, 9). — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
@@ -464,6 +473,38 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 - [-] **F5-40** · KP · PR — · Kişileri düzenle penceresinin üç listeden açılması. (İptal: Barbaros, 28.12.2026 09:20.) Sürüm adımı F5-41 oldu.
 
 **Sıra:** Faz 3 bölümünün başındaki "Güncel sıra".
+
+**Proje Raporu'nun geri aktarılması (Barbaros, 28.12.2026 14:38; E 9–18; 0.4.0)**
+
+**Paket F5-P7** · ARY · Basit · Ret 0 · Ortak parçalar: F3-47, F5-42 (paralel; birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
+
+- [ ] **F3-47** · ARY · PR — · `DosyaBaglantiPenceresi`'nde seçilen saklamaya bağlı gri not (KP-167). — *Bitti:* Bileşen testi var.
+- [ ] **F5-42** · ARY · PR — · Aktarma ekranında üçüncü kutu ve yalnızca değişenleri gösteren önizleme: yer, programdaki değer, Excel'deki değer (E 10, 14). Çizimi yoksa önce Baş tasarımcıya sorulur. — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
+
+**Paket F5-P8** · RAP · Basit · Ret 0 · Dosyanın okunması ve karşılaştırılması: F5-43, F5-44 (F4-P10 birleşince)
+
+- [ ] **F5-43** · RAP · PR — · Proje Raporu'nun tanınması ve okunması (E 9, 13, 16). — *Bitti:* Excel'de kaydedilmiş, adı değişmiş, sıralanmış ve satır eklenmiş dosyalar okunuyor; gizli bilgisi silinmiş dosya reddediliyor.
+- [ ] **F5-44** · RAP · PR — · Değişikliklerin bulunması (E 11, 12). Yazmaz, yalnızca değişiklik listesi üretir. — *Bitti:* F5-P9 tablosundaki satırların okuma kısmı test edildi.
+
+**Paket F5-P9** · KP · Kritik · Ret 0 · Projeye yazılması ve ekran: F5-45, F5-46 (F5-P5, F5-P7, F5-P8 birleşince)
+
+- [ ] **F5-45** · KP · PR — · Değişikliklerin projeye yazılması (E 11–17). — *Bitti:* Tablodaki her satırın testi var.
+- [ ] **F5-46** · KP · PR — · Ekrana bağlanması; paket ayarlarında sürüm 0.4.0. — *Bitti:* Testte rapor alınıp Excel'de değiştirilip geri aktarılıyor; derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Hücre Excel'de değişmemiş, programda değişmiş | Programdaki kalır, soru yok |
+  | Hücre yalnızca Excel'de değişmiş | Excel'deki yazılır |
+  | İkisinde de değişmiş ve farklı | Sorulur; Excel'deki seçili gelir |
+  | Kimliği olmayan ya da kopyalanmış satır | Yeni kayıt; asıl satır değişmez |
+  | Excel'den satır silinmiş | Proje başına tek soru; "Kalsın" seçili; onaysız silinmez |
+  | Gri hücreye elle yazılmış | Alınmaz, adıyla yazılır (Planlanan başlangıç dışında) |
+  | Proje programda yok | Yeni proje açılır, bütün bilgiler gelir |
+  | Dosya başka bir ortak klasörden ve burada aynı numaralı başka proje var | O projeye yazılmaz; yeni proje açılır |
+  | Proje çöp kutusunda | Aktarılmaz, nedeni yazar |
+  | Aynı dosya ikinci kez aktarılır | "Yeni bilgi yoktu"; satırlar iki kez eklenmez |
+  | Aktarma yarıda kesilir | Proje bozulmaz; yeniden aktarınca tamamlanır |
+  | Excel'e girmeyenler (dokümanlar, Geçmiş, önceki açıklamalar) | Değişmez |
 
 **0.3.0 denemesinde ölçülecekler:** günlük yedeğin süresi ve boyutu; özet klasörünün az ve çok dosyayla listelenme süresi (Y Temizlik 9). **0.4.0 denemesinde:** 50 MB'tan büyük dosyanın ikinci yere yazılması; her kullanıcının ikinci klasöre yazabilmesi.
 

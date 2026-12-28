@@ -120,6 +120,7 @@ Faz 0 test programı sade arayüzle yapılır (Barbaros ve Baş tasarımcı kara
 - **H7** Raporların içeriği ve görünümü TASARIM.md "Raporlar" bölümüyle aynıdır (Barbaros onaylı, 24.12.2026). Raporlarda ve ekranlarda "PM" yazmaz, "Milestone" yazar (ekranlar F2-64a ile).
 - **H8** Var olan bir dosyanın üzerine yazılmaz; dosya adı kuralı "Raporlar › Ortak kurallar" 4. maddedir.
 - **H9** Excel aktarımında programda yeri olmayan dolu hücre "Excel'den aktarılan notlar"a yazılır, sessizce atlanmaz.
+- **H10** Proje Raporu'nu değiştiren PR'da Denetleme ajanı, programın ürettiği Excel'i kendisi açar ve formülleri yeniden hesaplayan bir programla kontrol eder (TASARIM.md "Proje Raporu'nun Excel'de çalışması ve geri aktarılması" 19). Testlerin geçmesi tek başına yetmez. Örnek dosyalar PR'da yoksa BEKLET. Hangi programla kontrol edildiği ve bakılamayan noktalar rapora yazılır.
 
 ## I · Dağıtım
 
