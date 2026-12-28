@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: { dedupe: ['react', 'react-dom'] },
   test: {
     environment: 'node',
+    // Gerçek tarayıcının kapanması da GitHub'ın Windows makinesinde 10 saniyeyi (varsayılan) aşabiliyor.
+    hookTimeout: 60_000,
     include: ['test/**/*.test.{ts,tsx}']
   }
 })
