@@ -12,6 +12,9 @@ import {
   kartGorunumu,
   kartIslemiUygula,
   projeGorevleri,
+  tedarikOku,
+  tedarikSatiriEkle,
+  tedarikSatiriniDegistir,
   VARSAYILAN_SABLON_V1,
   yeniProjeBilgiVerileri,
   type KartIslemi
@@ -209,5 +212,49 @@ describe('var olan projeye aktarım (F3-18)', () => {
     const once = islemler(bosProje(), { tur: 'gorevSil', gorev: '1' })
     const { veriler } = ekle(once, doluAktarim())
     expect(Object.values(veriler.gorevler.gorevler as Record<string, { no: number; ad: string }>).filter((g) => g.no > 32).map((g) => [g.no, g.ad])).toEqual([[33, 'Etkin madde patent incelemesi'], [34, 'Şablonda olmayan iş']])
+  })
+})
+
+// F4-17a: Geliş Tarihi hücresinde yalnızca "+" ya da "GELDİ" yazan sipariş: önizlemede durumu "Temin edildi", tarihi boş.
+describe('geldiği belli, tarihi yazmayan sipariş (F4-17a)', () => {
+  const geldi = (ad: string, ek: Partial<AktarimProjesi['siparisler'][number]> = {}) => siparis({ ad, kategori: 'Kolon', miktar: null, skt: null, aciklama: null, siparisTarihi: null, gelisTarihi: null, durum: 'Temin edildi', ...ek })
+  const dosya = (x: Partial<AktarimProjesi>) => aktarim((p) => void Object.assign(p, x))
+  const satirlar = (v: Veriler) => tedarikOku(v.tedarik).satirlar
+  const durumlar = (v: Veriler) => satirlar(v).map((s) => [s.malzeme, s.durum.metin, s.gelis_tarihi])
+
+  it('Bitti: önizleme ile projeye yazılan durum aynı (yeni proje, var olan proje, referans ürün)', () => {
+    const p = dosya({ siparisler: [geldi('A'), geldi('B', { siparisTarihi: '2026-05-01' }), geldi('C', { siparisTarihi: '2026-05-01', durum: 'Sipariş edildi' }), geldi('D', { durum: null })], referansUrunler: [geldi('Ref', { kategori: 'Referans ürün' })] })
+    const beklenen = [['A', 'Temin edildi', null], ['B', 'Temin edildi', null], ['C', 'Sipariş edildi', null], ['D', '', null], ['Ref', 'Temin edildi', null]]
+    expect([...onizlemeHazirla(p, {}).proje.siparisler, ...onizlemeHazirla(p, {}).proje.referansUrunler].map((s) => [s.ad, s.durum ?? '', s.gelisTarihi])).toEqual(beklenen)
+    expect(durumlar(doluProje(p))).toEqual(beklenen)
+    expect(durumlar(ekle(bosProje(), p).veriler)).toEqual(beklenen)
+  })
+
+  it('Bitti: sonradan girilen tarih durumu bozmuyor; aynı dosya yeniden eklenince bir şey değişmiyor', () => {
+    const p = dosya({ siparisler: [geldi('A')] })
+    const v = doluProje(p)
+    const [{ kimlik }] = satirlar(v)
+    for (const d of [{ siparis_tarihi: '2026-05-01' }, { tahmini_gelis: '2026-06-01' }, { gelis_tarihi: '2026-06-02' }]) {
+      const t = tedarikSatiriniDegistir(v.tedarik, kimlik, d)
+      expect(tedarikOku(t).satirlar[0].durum.metin).toBe('Temin edildi')
+    }
+    expect(ekle(v, p)).toMatchObject({ degisen: {}, sorular: [] })
+  })
+
+  it('Bitti: var olan satır: durumu tarihlerden geliyorsa sorusuz yazılıyor; elle yazılmışsa soruluyor, yanıtsız değişmiyor, "Dosyadaki" seçilince yazılıyor', () => {
+    let v = bosProje()
+    for (const d of [{ malzeme: 'A', siparis_tarihi: '2026-05-01' }, { malzeme: 'B', siparis_tarihi: '2026-05-01', durum: 'Tedarikçide stok yok' }, { malzeme: 'C', durum: 'İptal' }]) v = { ...v, tedarik: tedarikSatiriEkle(v.tedarik, { kategori: 'kolon', ...d }).veri }
+    const p = dosya({ siparisler: [geldi('A'), geldi('B'), geldi('C')] })
+    const ilk = ekle(v, p)
+    expect(ilk.sorular.map((s) => s.baslik)).toEqual(['Tedarik · B · Durum', 'Tedarik · C · Durum'])
+    expect(durumlar(ilk.veriler)).toEqual([['A', 'Temin edildi', null], ['B', 'Tedarikçide stok yok', null], ['C', 'İptal', null]])
+    expect(durumlar(ekle(v, p, dosyayiSec(ilk.sorular)).veriler)).toEqual([['A', 'Temin edildi', null], ['B', 'Temin edildi', null], ['C', 'Temin edildi', null]])
+  })
+
+  it('Siparişi olmayan referans ürün: "GELDİ" yazan dosyayla siparişi oluşuyor', () => {
+    const v = doluProje(dosya({ referansUrunler: [geldi('Ref', { kategori: 'Referans ürün', durum: null })] }))
+    const siparissiz = { ...v, tedarik: {} }
+    const s = ekle(siparissiz, dosya({ referansUrunler: [geldi('Ref', { kategori: 'Referans ürün' })] }))
+    expect(durumlar(s.veriler)).toEqual([['Ref', 'Temin edildi', null]])
   })
 })

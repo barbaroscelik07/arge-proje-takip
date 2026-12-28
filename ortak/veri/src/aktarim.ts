@@ -229,11 +229,15 @@ class Aktarim {
       else this.urunAciklamasi(urun, s.aciklama!, yeniBag)
     }
     if (!referans && degisti(m?.kategori, s.kategori)) degisen.kategori = this.kategori(s.kategori!)
-    if (satir !== undefined) this.tedarik.satirlar[m!.kimlik!] = siparisSatiri(satir, degisen, false)
-    else if (m === undefined || Object.keys(degisen).length > 0) {
+    // F4-17a: Dosyada geldiği yazıp tarihi yazmayan sipariş ("+", "GELDİ"). Tarihten bulunamadığı için elle girilmiş gibi yazılır;
+    // sonradan girilen tarih durumu bozmaz. Var olan satırda yalnızca önizlemede durumu değişmişse yazılır.
+    const geldi = s.durum === 'Temin edildi' && bos(s.gelisTarihi) && m?.durum !== 'Temin edildi'
+    const durumla = (x: TedarikSatiri): TedarikSatiri => (geldi ? { ...x, durum: { metin: 'Temin edildi', elle: true } } : x)
+    if (satir !== undefined) this.tedarik.satirlar[m!.kimlik!] = durumla(siparisSatiri(satir, degisen, false))
+    else if (m === undefined || geldi || Object.keys(degisen).length > 0) {
       const kimlik = yeniKimlik([...Object.keys(this.tedarik.satirlar), ...this.tedarik.satirSirasi])
       const yeni: Partial<TedarikSatiri> = { malzeme: s.ad, ...(siparissiz ? { kategori: REFERANS_URUN, referans_urun: urun } : {}) }
-      this.tedarik.satirlar[kimlik] = siparisSatiri({ ...bosTedarikSatiri(), ...yeni }, degisen, true)
+      this.tedarik.satirlar[kimlik] = durumla(siparisSatiri({ ...bosTedarikSatiri(), ...yeni }, degisen, true))
       this.tedarik.satirSirasi.push(kimlik)
     }
   }
