@@ -574,6 +574,12 @@ Proje çöpe taşınınca, bakım ya da zorunlu güncelleme açılınca, ortak k
 1. **Geçerli yazı** kutudan çıkılmış gibi girilmiş sayılır ve öteki bekleyen değişikliklerle aynı kurala uyar (bakımda bakım bitince yazılır; başkası aynı alanı değiştirdiyse çakışma sorulur). Üst şeritte yazar: "Yazmakta olduğunuz "Açıklama" alanı kaydedildi." Bakımda: "… bakım bitince kaydedilecek." Yazı değişmemişse hiçbir şey olmaz.
 2. **Geçersiz yazı** (yarım tarih gibi) kaydedilmez, şeritte metniyle görünür: ""Planlanan bitiş" alanına yazdığınız "12.1" kaydedilmedi." Düğmeler: "Kopyala" ve "Tamam". Kullanıcı kapatana kadar durur.
 3. **Açık pencere** (Sipariş ekle, Alan ekle, Tablo ekle gibi) kendiliğinden kapanmaz ve kaydedilmez. Kaydetme düğmesi soluk olur, nedeni pencerede yazar; yazılanlar seçilip kopyalanabilir. Salt okunurluk kalkınca düğme yeniden açılır.
+4. **Program kapatılırken (28.12.2026 16:31, MIM-139):**
+   - **Geçerli yazı** kutudan çıkılmış gibi kaydedilir, soru çıkmaz.
+   - **Geçersiz yazı** kapanışı durdurmaz. Bilgisayarda saklanır ve sonraki açılışta şeritte bir kez görünür: "Rupatadin 10 mg Tablet · "Planlanan bitiş" alanına yazdığınız "12.1" kaydedilmedi." (Kopyala, Tamam). "Tamam"a basılana kadar durur, sonra silinir. Birden çoksa alt alta.
+   - **İçine bir şey yazılmış ya da seçim yapılmış açık pencere** (Sipariş ekle gibi) varsa sorulur, çünkü birçok bilgi birlikte kaybolur: ""Sipariş ekle" penceresindeki bilgiler kaydedilmedi. Program kapatılsın mı?" Düğmeler: "Geri dön" (önerilen, Enter ve Esc) ve "Kapat". Hiçbir şey yazılmamış pencere için sorulmaz. "Kapat" denirse pencerenin içeriği saklanmaz.
+   - **Bilgisayar kapatılıyor ya da oturum kapanıyorsa** soru sorulmaz, kapanış geciktirilmez; geçerli yazı kaydedilir. Penceredeki yazılar geçersiz yazı gibi saklanır ve sonraki açılışta şeritte kopyalanabilir durumda görünür.
+   - Aktarım sürüyorsa önce aktarım sorusu gelir; ikisi aynı anda çıkmaz.
 
 ### Excel aktarımı
 
