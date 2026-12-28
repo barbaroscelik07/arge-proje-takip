@@ -742,6 +742,11 @@ Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.20
 8. **Yedek bölümünde görünen:** yer, son günlük yedek, son doküman yedeği ve varsa "2 dokümanın yedeği alınamadı" ile adları.
 9. **Uyarı:** Yer seçilmiş ve 7 gündür doküman yedeği tamamlanmamışsa sarı şerit: "7 gündür doküman yedeği alınamadı." Aynı anda günlük yedek uyarısı da varsa tek şeritte yazar.
 10. Temizlik (aşağıda) yalnızca ortak klasördeki günlük yedeğe bağlıdır; ikinci yere ulaşılamaması temizliği durdurmaz.
+11. **"Yedek" bölümünün görünümü (28.12.2026 08:58, ARY-35):**
+    - Beyaz kart: "İkinci yedek yeri" kutusu ve "Klasör seç" (seçiliyse "Değiştir"), gri "Bütün bilgisayarlar için geçerlidir."; "Son günlük yedek: 28.12.2026 08:12", "Son doküman yedeği: 28.12.2026 08:15" (alınmadıysa "Henüz alınmadı"). Alınamayan dokümanların en çok 10 adı, sonra "ve 3 doküman daha".
+    - **Seçilmemişken:** Kutuda gri "Seçilmedi", altında "Seçilmezse dokümanlar yedeklenmez, günlük yedek yalnızca ortak klasörde durur."; "Son doküman yedeği" satırı görünmez.
+    - **Seçerken** düğmede "Deneniyor…". Olmazsa eski yer kalır ve nedeni yazar: "Bu klasöre yazılamıyor.", "Ortak klasörün kendisi ya da içi seçilemez.", "Bilgisayarın kendi diski seçilemez, ağdaki bir klasörü seçin."
+    - **Değiştirme onayı** (ilk seçimde sorulmaz): "Yedek yeri değiştirilsin mi?" · "Bundan sonraki yedekler yeni yere alınır. Eski yerdeki dosyalara dokunulmaz." · "Değiştir".
 
 ### Otomatik temizlik (kritik)
 
@@ -768,6 +773,12 @@ Gerekçe: Her kayıt yeni dosyadır. Şirket ağında 100 dosyanın listesi 0,2�
 2. **Pencere:** Ad, Rol (Formülasyon sorumlusu, Analitik sorumlusu, Analist), Farklı yazılışlar; "+ Kişi ekle", satırda "Sil". Görünüm: arşivdeki "Kontrol Paneli · Kişiler" tablosu, pencere içinde.
 3. **Kurallar:** Bir ad ya da yazılış iki kişide olamaz. Ad değişince eski ad farklı yazılışlara eklenir. Silmek ya da ad değiştirmek projelerdeki yazılı adları değiştirmez; bu cümle pencerede gri yazar. Silme onay ister, Ctrl+Z geri getirir.
 4. **Kayıt:** `sistem\kisi_listesi`, kalıcı kimlik ve kilitsiz kayıt kurallarıyla. İki kişi aynı anda aynı adı eklerse ikisi de kalır, pencerede "Aynı ad iki kez var." yazar. Kayıt yoksa ilk ekleyen oluşturur; klasör listesi başarıyla okunup kayıt görülmediyse "yok" sayılır.
+5. **Ayrıntılar (28.12.2026 08:58, ARY-35):**
+   - Her değişiklik kutudan çıkınca kaydedilir; pencerede yalnızca "Kapat" vardır. Ctrl+Z pencere açıkken son işlemi, kutuda yazarken yazıyı geri alır. Var olan kişinin adı boş bırakılamaz, eski ad geri gelir.
+   - **Farklı yazılışlar:** Her etikette "×"; hücrenin sonunda "+ Yazılış ekle" (Enter ekler, Esc vazgeçer).
+   - **"+ Kişi ekle":** Sonda boş satır açılır, odak Ad kutusundadır; rol, pencerenin açıldığı listeden gelir. Boş bırakılırsa satır kalkar. Liste ada göre sıralıdır, yeni satır pencere yeniden açılana kadar sonda kalır. Kişi yoksa "Henüz kişi yok."
+   - **Silme:** "⋯" › "Sil". Onay: "A. Demir silinsin mi?" · "Projelerde yazılı ad değişmez." · "Sil".
+   - **Aynı ad:** Yazılan ad ya da yazılış başka kişide varsa kaydedilmez, altında "Bu ad A. Demir kişisinde var." yazar, yazı kutuda kalır. "Aynı ad iki kez var." iki satırda da adın altında görünür.
 
 ### Panelden kalan işler
 
