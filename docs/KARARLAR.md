@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 06:59 (Mimar, KP-157)
+
+- F3-44 eklendi (KP, F3-P8c, 0.3.0): ağ yokken yapılan değişiklik yeniden açılışta da görünür.
+
 ## 28.12.2026 05:00 (Mimar, BT-074)
 
 - F3-P10 eklendi (F3-42, F3-43): ekran salt okunur olurken yarım kalan yazı kaybolmaz. 0.2.0'ı bekletmez, 0.3.0'da çıkar.
