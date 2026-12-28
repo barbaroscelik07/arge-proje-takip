@@ -2,6 +2,14 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 12:41 (Barbaros)
+
+- Projeler listesinde tıklanan projenin bilgileri en altta değil, o satırın hemen altında açılır; "Proje kartını aç" oradadır.
+- "Excel'den aktarılan notlar" proje kartında uzun bir yığın olarak durmasın; bilgiler yerlerine yazılsın.
+- Etkin maddenin yanındaki "EM" yazısı "API" olur.
+- Program simgesi, programın sol üst köşesindeki kapsül resmi olur; yüksek çözünürlüklü.
+- Öneri (tasarımı Baş tasarımcıda): etkin madde sipariş durumu ve patent gibi bilgiler için "Proje Durumu ve Açıklamalar" altına yeni kutular.
+
 ## 28.12.2026 09:20 (Barbaros)
 
 - **"Kişileri düzenle" penceresi yapılmayacak.** Listede formülasyon ve analitik sorumlularının olması yeter; analistler ve ötekiler alanlara elle yazılır. 08:35 kararının kişi listesi kısmının yerine geçer. F5-36, F5-39, F5-40 iptal (Mimar, 09:21).
