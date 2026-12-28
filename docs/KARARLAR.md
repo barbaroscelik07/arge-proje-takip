@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 14:46 (Barbaros)
+
+- Çalışan Proje Raporu örneğini gerçek Excel'de denedi: çalışıyor.
+- Programın ürettiği Excel'i Denetleme ajanı da açıp kontrol eder. Kontrol listesi: TASARIM.md "Proje Raporu'nun Excel'de çalışması ve geri aktarılması" 19.
+
 ## 28.12.2026 14:38 (Barbaros)
 
 - Proje Raporu Excel'i kendi başına çalışır (formüller, takvim) ve "Excel'den aktar" ile programa geri aktarılabilir. Milestone Raporu ve Durum Raporu'na dokunulmaz. Ayrıntı: TASARIM.md "Proje Raporu'nun Excel'de çalışması ve geri aktarılması".

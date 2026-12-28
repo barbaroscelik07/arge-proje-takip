@@ -770,6 +770,11 @@ Amaç: Program çalışmazsa ya da bırakılırsa Barbaros işine Proje Raporu'y
 16. Gizli bilgiler silinmişse ya da dosya başka programda bozulmuşsa: "Bu dosyada program bilgisi yok, aktarılamıyor." Dosyanın adını değiştirmek ve başka klasöre taşımak sorun olmaz.
 17. Aktarma var olan kayıt kurallarıyla yazılır: yeni revizyon, Geçmiş kaydı, yarıda kalma ve çakışma kuralları aynıdır.
 18. **Excel'e girmeyenler:** dokümanların kendisi (yalnızca adları), Geçmiş, önceki açıklamalar. Geri aktarma bunlara dokunmaz.
+19. **Denetim (Barbaros, 28.12.2026 14:46):** Programın ürettiği Excel'i Denetleme ajanı da açıp kontrol eder; testlerin geçmesi tek başına yetmez. Kontrol, formülleri yeniden hesaplayan bir programla yapılır:
+    - Hiçbir hücrede hata (#AD?, #BAŞV!, #DEĞER! gibi) yoktur; açılış değerleri programdaki değerlerle aynıdır (bitiş, sapma, iki ilerleme, geciken görev, sipariş sayıları).
+    - Süre değişince bitiş ve öncülü olan görevler kayar; görev Tamamlandı olunca ilerlemeler değişir; boş satıra yazılan görev hesaplara girer; tabloya eklenen sipariş sayıya girer.
+    - Boş proje, uygulanamaz görevli proje ve kullanıcının eklediği tablo ile görevi olan proje ayrı ayrı denenir. Sayfaların görünüşüne bakılır.
+    - Geri aktarma kodlanınca: al → Excel'de değiştir → geri aktar → karşılaştır denemesi yapılır.
 
 ### Milestone Raporu (Excel)
 
