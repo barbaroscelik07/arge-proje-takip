@@ -76,6 +76,20 @@ describe('F4-06 tedarik sayfası', () => {
     expect(ws.getCell('B11').value).toBeNull()
   })
 
+  it('F4-37: Excel tablosu: süzgeç açık, kimlik sütunu tablonun içinde; sipariş yoksa tek boş satır', async () => {
+    const tablo = async (x: UydurProje) => {
+      const ws = (await rapor(x)).getWorksheet('Tedarik')!
+      const t = (ws.getTables() as unknown as Array<{ table: { name: string; tableRef: string; autoFilterRef: string; columns: Array<{ name: string }>; totalsRow: boolean } }>).map((y) => y.table)
+      return { ws, t }
+    }
+    const { t } = await tablo(p)
+    expect(t).toHaveLength(1)
+    expect(t[0]).toMatchObject({ name: 'Siparisler', tableRef: 'A5:L10', autoFilterRef: 'A5:L10' })
+    expect(t[0]!.columns.map((c) => c.name)).toEqual(['Kategori', 'Malzeme / madde', 'Sipariş miktarı', 'Gelen miktar', 'Sipariş tarihi', 'Tahmini geliş', 'Geliş tarihi', 'Lot', 'SKT', 'Durum', 'Açıklama', 'baslik:tedarik'])
+    const bos = await tablo({})
+    expect([dosyadaki(bos.ws.getCell('A4')), bos.t[0]!.tableRef, bos.ws.getCell('A6').value, bos.ws.getCell('L6').value]).toEqual(['0 kayıt · 0 temin edildi · 0 bekliyor', 'A5:L6', null, null])
+  })
+
   it('F4-35, F4-37: sayılar formül; tablonun altına yazılan sipariş sayılır; bekleyen kuralı programdaki', async () => {
     const kitap = await rapor(p, lot)
     const h = new Hesap(kitap)
@@ -90,6 +104,15 @@ describe('F4-06 tedarik sayfası', () => {
     h.yaz('Tedarik', 'J11', 'Temin edildi')
     h.yaz('Tedarik', 'J7', 'İptal')
     expect(sayilar()).toBe('6 kayıt · 3 temin edildi · 1 bekliyor')
+  })
+
+  it('F4-37: durumda açılır liste (başka durum da yazılabilir), tarihlerde denetim; eklenecek satırlarda da', async () => {
+    const ws = (await rapor(p)).getWorksheet('Tedarik')!
+    for (const r of [6, 10, 11, 200]) {
+      expect(ws.getCell(r, 10).dataValidation).toMatchObject({ type: 'list', formulae: ['"Sipariş edilecek,Sipariş edildi,Temin edildi,İptal"'] })
+      expect(ws.getCell(r, 10).dataValidation.showErrorMessage).toBeFalsy()
+      for (const c of [5, 6, 7, 9]) expect(ws.getCell(r, c).dataValidation).toMatchObject({ type: 'date', showErrorMessage: true })
+    }
   })
 
   it('uzun metin sığacağı satır yüksekliğini alır; Excel sınırını aşan metin kısaltılır', async () => {

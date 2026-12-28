@@ -1,7 +1,7 @@
 import type ExcelJS from 'exceljs'
-import { etkinMaddeSekmesi, tedarikSekmesi, type Miktar } from '../../../veri/src/index.js'
+import { etkinMaddeSekmesi, SIPARIS_DURUMLARI, tedarikSekmesi, type Miktar } from '../../../veri/src/index.js'
 import { ayHucresi, gorunenYazi, gri, griBag, metinHucresi, miktarHucresi, tarihHucresi, type DuzenlenenHucre, type Hucre } from './deger.js'
-import { BANT_SATIRI, degerYaz, formul, metinDegeri, satirYuksekligi, sayfaAc, tabloBasligi } from './gorunum.js'
+import { BANT_SATIRI, degerYaz, denetimEkle, formul, listeDenetimi, metinDegeri, satirYuksekligi, sayfaAc, tabloBasligi, tarihDenetimi } from './gorunum.js'
 import type { KartAdresleri } from './kart.js'
 import type { ProjeRaporuVerisi } from './rapor.js'
 
@@ -71,7 +71,13 @@ export function tedarikSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, ka
   const bekliyor = `COUNTIFS(${aralik('J')},"?*",${aralik('J')},"<>Temin edildi",${aralik('J')},"<>İptal",${aralik('G')},"")` // siparisBekliyor (F3-20b)
   degerYaz(ws.getCell(ozetSatiri, 1), formul(`${kayit}&" kayıt · "&COUNTIF(${aralik('J')},"Temin edildi")&" temin edildi · "&${bekliyor}&" bekliyor"`, { value: `${siparisler.length} kayıt · ${temin} temin edildi · ${bekleyen} bekliyor` }), { gri: true, kalin: true })
 
-  ws.getCell(baslikSatiri, KIMLIK_SUTUNU).value = KIMLIK_BASLIGI
+  // F4-37: Excel tablosu: altına yazılan sipariş tabloya kendiliğinden girer (E 6). Kimlik sütunu tablonun içindedir.
+  // Tabloda en az bir satır olmalıdır; sipariş yoksa o satır boştur.
+  ws.addTable({
+    name: 'Siparisler', ref: `A${baslikSatiri}`, headerRow: true, style: { theme: null as never, showRowStripes: false },
+    columns: [...SUTUNLAR.map(([name]) => ({ name, filterButton: true })), { name: KIMLIK_BASLIGI, filterButton: false }],
+    rows: Array.from({ length: Math.max(1, siparisler.length) }, () => Array<null>(KIMLIK_SUTUNU).fill(null))
+  })
   SUTUNLAR.forEach(([ad], i) => tabloBasligi(ws.getCell(baslikSatiri, i + 1), ad))
   const bosSatir = hucreleri({ kategori: null, malzeme: null, siparisMiktari: null, gelenMiktar: null, siparisTarihi: null, tahminiGelis: null, gelisTarihi: null, lot: null, skt: null, durum: '', aciklama: null }, tedarikYeri('*'))
   bosSatir.forEach((h, i) => p.program.ekle('Tedarik', KIMLIK_BASLIGI, i + 1, SUTUNLAR[i]![0], h))
@@ -94,7 +100,8 @@ export function tedarikSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, ka
     ws.getCell(r, KIMLIK_SUTUNU).value = s.kimlik
     ws.getRow(r).height = satirYuksekligi([0, 1, 7, 9, 10].map((i) => [gorunenYazi(degerler[i]!.deger), SUTUNLAR[i]![1]] as const))
   })
-  ws.autoFilter = { from: { row: baslikSatiri, column: 1 }, to: { row: baslikSatiri + Math.max(1, siparisler.length), column: KIMLIK_SUTUNU } }
+  denetimEkle(ws, `J${ilk}:J${son}`, listeDenetimi(SIPARIS_DURUMLARI, false))
+  for (const c of ['E', 'F', 'G', 'I']) denetimEkle(ws, `${c}${ilk}:${c}${son}`, tarihDenetimi())
 }
 
 // Satırın düzenlenebilen hücreleri, sütun sırasıyla. Kategori adıyla yazılır.

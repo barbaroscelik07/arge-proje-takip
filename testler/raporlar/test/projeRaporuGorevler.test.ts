@@ -1,7 +1,7 @@
 import ExcelJS from 'exceljs'
 import { afterAll, beforeAll, describe, it, expect, vi } from 'vitest'
 import { projeRaporu } from '../../../ortak/raporlar/src/index.js'
-import { gorevlerSekmesi, projeIlerlemesi, VARSAYILAN_MILESTONE_TANIMI, type KartGorevi, type ProjeGorevi, type ProjeGorevleriVerisi } from '../../../ortak/veri/src/index.js'
+import { gorevEkle, gorevlerSekmesi, projeIlerlemesi, VARSAYILAN_MILESTONE_TANIMI, type KartGorevi, type ProjeGorevi, type ProjeGorevleriVerisi } from '../../../ortak/veri/src/index.js'
 import { dosyadaki, formulu, Hesap } from './yardimci/hesapla.js'
 import { KAYNAKLAR, KIMLIKLER } from './yardimci/kaynaklar.js'
 import { bosProje, ORNEKLER, uygulanamazliProje } from './yardimci/ornekProjeler.js'
@@ -220,6 +220,79 @@ describe('F4-36 takvim ve koşullu biçimler', () => {
     h.yaz('Görevler', ws.getCell(r, C).address, 'Başlamadı')
     expect([B, F, G].map(bicim)).toEqual([[undefined, undefined], [undefined, undefined], [undefined, undefined]])
     expect(degerler(ws, 3).slice(8, 11)).toEqual(['', '', '—']) // tarihsiz tamamlanmış
+  })
+})
+
+describe('F4-37 eklenen görevler, listeler ve denetimler', () => {
+  const eklenenler = (ws: ExcelJS.Worksheet) => { const r = satirlar(ws).find((x) => ws.getCell(x, KIMLIK).value === 'eklenen')!; return { baslik: r, ilk: r + 1 } }
+
+  it('sonda "Excel\'de eklenen görevler" ve 8 boş satır: numaraları sıradaki ve gri, kimlikleri yok; hesaba girmez', async () => {
+    const { ws, h } = await ac(uydurProje({}))
+    const { baslik, ilk } = eklenenler(ws)
+    expect([ws.getCell(baslik, A).value, ws.rowCount - baslik]).toEqual(['Excel\'de eklenen görevler', 8])
+    expect(Array.from({ length: 8 }, (_, i) => [ws.getCell(ilk + i, A).value, dolgu(ws.getCell(ilk + i, A)), ws.getCell(ilk + i, B).value, ws.getCell(ilk + i, KIMLIK).value])).toEqual([33, 34, 35, 36, 37, 38, 39, 40].map((no) => [no, 'F1F4F8', null, null]))
+    expect(h.deger('Görevler', 'A4')).toBe('Genel ilerleme %0 · Milestone ilerleme %0')
+    expect(h.deger('Hesap', 'B3')).toBe(32)
+  })
+
+  it('boş satıra yazılan görevin formülleri çalışır; son grubun ve projenin sayısına girer; öncül olarak da gösterilebilir', async () => {
+    const v = uygulanamazliProje()
+    const { ws, h } = await ac(v)
+    const { ilk } = eklenenler(ws)
+    const yaz = (r: number, c: number, d: string | number | Date) => h.yaz('Görevler', ws.getCell(r, c).address, d)
+    yaz(ilk, F, gun('2026-12-01')); yaz(ilk, G, 10)
+    expect(h.deger('Hesap', 'B3')).toBe(28) // adı yazılmamış satır sayılmaz
+    yaz(ilk, B, 'Yeni uydurma görev')
+    yaz(ilk + 1, B, 'Ardından gelen'); yaz(ilk + 1, E, 33); yaz(ilk + 1, G, 5); yaz(ilk + 1, C, 'Tamamlandı')
+
+    // Programda aynı görevler son gruba eklense sonuç ne olurdu?
+    let veri = v['gorevler'] as ProjeGorevleriVerisi
+    for (const ad of ['Yeni uydurma görev', 'Ardından gelen']) veri = gorevEkle(veri, { ad, grup: 9 }).veri
+    const bul = (ad: string) => Object.entries(veri.gorevler).find(([, x]) => x.ad === ad)!
+    Object.assign(bul('Yeni uydurma görev')[1], { planlanan_baslangic: '2026-12-01', sure: 10 })
+    Object.assign(bul('Ardından gelen')[1], { oncul: bul('Yeni uydurma görev')[0], sure: 5, durum: 'Tamamlandı' })
+    programlaKarsilastir(h, ws, { ...v, gorevler: veri })
+    const p = projeIlerlemesi(veri)
+    expect([h.deger('Hesap', 'B2'), h.deger('Hesap', 'B3'), h.deger('Hesap', 'B4')]).toEqual([p.tamamlanan, p.uygulanabilir, p.yuzde])
+    expect(h.deger('Hesap', 'B5')).toBe(gorevlerSekmesi(veri, null, BUGUN).gruplar.flatMap((x) => x.gorevler).filter((x) => x.gecikmeli).length)
+    expect(h.kosullu('Görevler', ilk, H)?.font?.color?.argb).toBe('FFB42318')
+  })
+
+  it('bir grubun sonuna eklenen satır o grubun ve projenin sayısına girer', async () => {
+    const { ws, h } = await ac(uydurProje({}))
+    const [g1, g2] = grupSatirlari(ws)
+    h.satirEkle('Görevler', g2!)
+    h.yaz('Görevler', `B${g2!}`, 'Araya eklenen görev')
+    h.yaz('Görevler', `C${g2!}`, 'Tamamlandı')
+    expect([h.deger('Görevler', `E${g1!}`), h.deger('Görevler', `E${g2! + 1}`), h.deger('Hesap', 'B2'), h.deger('Hesap', 'B3')]).toEqual(['1 / 3 tamamlandı', '0 / 3 tamamlandı', 1, 33])
+  })
+
+  it('yazdırma alanı eklenen satırları içermez; şablon görevleri tek sayfada, görev eklenince ikinci sayfaya geçebilir', async () => {
+    const { ws } = await ac(uydurProje({}))
+    expect([ws.pageSetup.printArea, ws.pageSetup.fitToHeight]).toEqual([`A1:${ws.getColumn(ws.columnCount).letter}${eklenenler(ws).baslik - 1}`, 1])
+    const v = uydurProje({}) as Veri
+    v['gorevler'] = gorevEkle(v['gorevler'] as ProjeGorevleriVerisi, { ad: 'Uydurma ek görev', grup: 9 }).veri
+    const ek = (await ac(v)).ws
+    expect([ek.pageSetup.fitToHeight, ek.getCell(satirNo(ek, 33), B).value, ek.getCell(eklenenler(ek).ilk, A).value]).toEqual([0, 'Uydurma ek görev', 34])
+  })
+
+  it('durumda yalnızca programdaki durumlar, tarihlerde yalnızca tarih; hesaplanan sütunlarda denetim yok', async () => {
+    const { ws, kitap } = await ac(uydurProje({}))
+    for (const r of [ILK + 1, eklenenler(ws).ilk]) {
+      expect(ws.getCell(r, C).dataValidation).toMatchObject({ type: 'list', showErrorMessage: true, formulae: ['"Başlamadı,Devam ediyor,Beklemede,Tamamlandı,Uygulanamaz"'] })
+      for (const c of [F, I, J]) expect(ws.getCell(r, c).dataValidation).toMatchObject({ type: 'date', operator: 'between', showErrorMessage: true })
+      for (const c of [A, D, H, K]) expect(ws.getCell(r, c).dataValidation).toBeUndefined()
+    }
+    for (const s of kitap.worksheets) expect((s as unknown as { sheetProtection: unknown }).sheetProtection ?? null).toBeNull()
+  })
+
+  it('hiç grubu ve görevi olmayan projede de dosya açılır, eklenen görev sayılır', async () => {
+    const v = bosProje()
+    v['gorevler'] = { sablonSurumu: 1, grupSirasi: [], gruplar: {}, gorevSirasi: [], gorevler: {} }
+    const { ws, h } = await ac(v)
+    expect(h.deger('Görevler', 'A4')).toBe('Genel ilerleme — · Milestone ilerleme %0')
+    h.yaz('Görevler', ws.getCell(eklenenler(ws).ilk, B).address, 'İlk görev')
+    expect(h.deger('Hesap', 'B3')).toBe(1)
   })
 })
 

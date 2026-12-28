@@ -88,6 +88,19 @@ export function satirYuksekligi(hucreler: ReadonlyArray<readonly [metin: string,
   return Math.min(409, Math.max(enAz, 5 + 13 * Math.max(1, ...hucreler.map(([m, px]) => satirSayisi(m, px - 16, 11.5)))))
 }
 
+// ---------------------------------------------------------------- açılır liste ve tarih denetimi (E 5)
+
+// zorunlu değilse listede olmayan değer de yazılabilir (programdaki gibi, ör. sipariş durumu).
+export const listeDenetimi = (secenekler: readonly string[], zorunlu: boolean): ExcelJS.DataValidation => ({
+  type: 'list', allowBlank: true, formulae: [`"${secenekler.join(',')}"`], showErrorMessage: zorunlu, errorStyle: 'stop', errorTitle: 'Durum', error: 'Listedeki durumlardan birini seçin.'
+})
+export const tarihDenetimi = (): ExcelJS.DataValidation => ({
+  type: 'date', operator: 'between', allowBlank: true, formulae: [new Date(Date.UTC(1990, 0, 1)), new Date(Date.UTC(2199, 11, 31))], showErrorMessage: true, errorStyle: 'stop', errorTitle: 'Tarih', error: 'Bir tarih yazın (ör. 15.03.2027).'
+})
+
+// Aralığa tek kayıt olarak yazılır (exceljs'in türlerinde yoktur).
+export const denetimEkle = (ws: ExcelJS.Worksheet, aralik: string, d: ExcelJS.DataValidation): void => (ws as unknown as { dataValidations: { add: (a: string, d: ExcelJS.DataValidation) => void } }).dataValidations.add(aralik, d)
+
 // ---------------------------------------------------------------- sayfa
 
 export interface SayfaBilgisi {

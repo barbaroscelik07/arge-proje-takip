@@ -1,8 +1,8 @@
 import type ExcelJS from 'exceljs'
-import { bilgiAlaniDegeri, gorevlerSekmesi, gorevTarihHesaplari, type GorevlerSekmesi, type KartGorevi, type ProjeGorevleriVerisi } from '../../../veri/src/index.js'
+import { bilgiAlaniDegeri, GOREV_DURUMLARI, gorevlerSekmesi, gorevTarihHesaplari, type GorevlerSekmesi, type KartGorevi, type ProjeGorevleriVerisi } from '../../../veri/src/index.js'
 import { KAPANMIS } from '../durum/veri.js'
 import { gorunenYazi, gri, griBag, metinHucresi, sayiHucresi, tarihHucresi, type Hucre } from './deger.js'
-import { BANT_SATIRI, degerYaz, etiket, formul, RENK, satirYuksekligi, sayfaAc, sayiDegeri, tabloBasligi, tarihDegeri, yazi, YOK, type Deger } from './gorunum.js'
+import { BANT_SATIRI, degerYaz, denetimEkle, etiket, formul, listeDenetimi, RENK, satirYuksekligi, sayfaAc, sayiDegeri, tabloBasligi, tarihDegeri, tarihDenetimi, yazi, YOK, type Deger } from './gorunum.js'
 import { ILERLEME_HUCRELERI } from './hesap.js'
 import type { KartAdresleri } from './kart.js'
 import type { ProjeRaporuVerisi } from './rapor.js'
@@ -25,6 +25,7 @@ const KAPALI = `$B$${AYAR_SATIRI}` // gizli satırda: proje kapanmışsa 1
 const GRUP_ADI_SUTUNU = 4 // grup adı ilk dört sütunda, sayıları sağında
 const YARIM_AY = 17 // px
 const SABLON_GOREV_SAYISI = 32 // bu kadar görev tek sayfaya sığdırılır
+const BOS_GOREV = 8 // "Excel'de eklenen görevler"
 const RENKLER = { planlanan: 'BFE7EE', gerceklesen: '0E7490' } as const
 const AY_CIZGISI = 'E3E8EF'
 
@@ -32,7 +33,7 @@ interface Yerlesim { gruplar: GorevlerSekmesi['gruplar']; sonGorev: number; son:
 function yerlesim(p: ProjeRaporuVerisi): Yerlesim {
   const { gruplar } = gorevlerSekmesi(p.veriler['gorevler'], null, p.bugun)
   const sonGorev = ILK_SATIR - 1 + gruplar.reduce((t, g) => t + 1 + g.gorevler.length, 0)
-  return { gruplar, sonGorev, son: Math.max(ILK_SATIR, sonGorev) }
+  return { gruplar, sonGorev, son: sonGorev + 1 + BOS_GOREV }
 }
 
 // F4-04: Görev satırlarının aralıkları, Excel'de eklenen görevler dahil (Hesap sayfasının formülleri için). Görev adı
@@ -64,6 +65,7 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, k
   basliklar(ws, aylar)
 
   // F4-34: satır kimlikleri ve düzenlenebilen hücreler.
+  const siradaki = Math.max(0, ...gorevler.map((g) => g.no)) + 1
   const dongude = new Set(Object.entries(gorevTarihHesaplari({ gorevler: ((p.veriler['gorevler'] as Partial<ProjeGorevleriVerisi> | undefined)?.gorevler ?? {}) as ProjeGorevleriVerisi['gorevler'] })).flatMap(([k, h]) => (h.oncuDongusu ? [k] : [])))
   const noKimlik = new Map(gorevler.map((g) => [g.kimlik, g.no]))
   const satirYaz = (r: number, g: KartGorevi | null, no: number): void => {
@@ -101,8 +103,12 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, k
     r++
     for (const gorev of g.gorevler) satirYaz(r++, gorev, gorev.no)
   })
+  grupSatiri(r++, 'Excel\'de eklenen görevler', 'eklenen', null)
+  for (let i = 0; i < BOS_GOREV; i++) satirYaz(r++, null, siradaki + i)
 
   kosulluBicimler(ws, son, sonSutun)
+  denetimEkle(ws, `C${ILK_SATIR}:C${son}`, listeDenetimi(GOREV_DURUMLARI, true))
+  for (const c of ['F', 'I', 'J']) denetimEkle(ws, `${c}${ILK_SATIR}:${c}${son}`, tarihDenetimi())
 }
 
 // ---------------------------------------------------------------- satırlar
