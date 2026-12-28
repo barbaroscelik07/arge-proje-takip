@@ -570,10 +570,10 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **0.3.0 denemesinde ölçülecekler:** günlük yedeğin süresi ve boyutu; özet klasörünün az ve çok dosyayla listelenme süresi (Y Temizlik 9). **0.4.0 denemesinde:** 50 MB'tan büyük dosyanın ikinci yere yazılması; her kullanıcının ikinci klasöre yazabilmesi.
 
-## Faz 6 – Genel ekranlar, arşiv, ana ve alt proje `[ ]`
+## Faz 6 – Genel ekranlar, arşiv, ana ve alt proje `[~]`
 Bu fazda Genel Bakış, bütün projelerin Görevler, Tedarik, Takvim ve Dokümanlar ekranları, Kartlar, Zaman Çizelgesi, Arşiv ile ana ve alt proje (dozlar) yapılır.
 
-**Kapı açıldı (BT-097, BT-098):** Bütün ekranların tasarımı Barbaros'ça onaylandı (28.12.2026). Tasarım TASARIM.md'deki aynı adlı bölümlerdedir. **KODLA bekliyor.**
+**Kapı açıldı (BT-097, BT-098):** Bütün ekranların tasarımı Barbaros'ça onaylandı (28.12.2026). Tasarım TASARIM.md'deki aynı adlı bölümlerdedir. **KODLA: Barbaros, 28.12.2026 17:11;** şimdilik yalnızca Arayüz ajanı başlar.
 
 Genel kurallar: Ekranda "Kanban", "Gantt" yazmaz; Projeler'de Takvim sekmesi yoktur. Kaynaklar, Patent ve DMF/CEP ayrı ekran değildir, proje kartındadır. Yeni liste ekranları sayfaya sığmayan sayıda satırla ve kaydırılmış halde de denenir (HATALAR H28). Eşzamanlılık denemelerinde "kutu açık, henüz girilmemiş" hali de vardır (H29).
 
@@ -675,7 +675,7 @@ Genel kurallar: Ekranda "Kanban", "Gantt" yazmaz; Projeler'de Takvim sekmesi yok
 - [ ] **F6-29** · RAP · PR — · Proje Raporu'nda ortak bilgiler; Milestone Raporu'nda dozların ayrı sayfaları (9). — *Bitti:* Örnek dosyalar PR'da (DENETIM.md H10); Milestone sayfalarında şekiller duruyor.
 - [ ] **F6-30** · RAP · PR — · Geri aktarma ve Excel aktarımında ortak bilgi (9). — *Bitti:* Testte ortak bilgi yalnızca ana projeye gidiyor, "Bütün dozlarda değişir" bilgisi üretiliyor.
 
-**Sıra (Mimar; KODLA ve 0.4.0 sonrası başlar, ARY paketleri KODLA gelince hemen verilebilir):** F6-P1 ve F6-P2 (ARY) paralel. F6-P3 → F6-P5 (RAP) → F6-P4 → F6-P6 → F6-P7 → F6-P8 → *sürüm 0.5.0* → F6-P9 → F6-P10 → F6-P11 → F6-P12 (F6-P13 paralel) → *sürüm 0.6.0*.
+**Sıra (KP ve RAP paketleri 0.4.0'dan sonra, Mimar başlatır):** F6-P1 → F6-P2 (ARY; şimdi, paralel). F6-P1'i birleştiren Denetleme ajanı F6-P2'yi verir; F6-P2'yi birleştiren yeni paket vermez. Kullanıcı programı ajanının ortak bileşen isteği her zaman önce yapılır. F6-P3 → F6-P5 (RAP) → F6-P4 → F6-P6 → F6-P7 → F6-P8 → *sürüm 0.5.0* → F6-P9 → F6-P10 → F6-P11 → F6-P12 (F6-P13 paralel) → *sürüm 0.6.0*.
 
 **Bilgi:** Barbaros'un 14 projesinde aynı ürünün ayrı doz projesi görünmüyor; iki projede iki doz tek kayıtta (28.12.2026 ekran görüntüsü). "Programdaki bir proje" yine de yapılır (BT-098, 5).
 

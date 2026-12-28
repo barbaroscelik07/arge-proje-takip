@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 17:11 (Barbaros)
+
+- **Faz 6 KODLA** verildi (F6-01 – F6-30). Şimdilik yalnızca Arayüz ajanı başlar (F6-P1, F6-P2); öteki ajanların sırası değişmez.
+- Arayüz ajanı Faz 6'ya yeni sohbetle başlar. Kullanıcı programı ajanı da yeni sohbete geçer; zamanı (Mimar): F3-P11 birleşince, F4-P8'den önce.
+
 ## 28.12.2026 17:06 (Mimar, BT-098)
 
 - Faz 6 adımlara bölündü: F6-01 – F6-30, 13 paket. KODLA bekliyor. Genel ekranlar 0.5.0'da, arşiv ile ana ve alt proje 0.6.0'da.
