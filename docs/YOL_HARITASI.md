@@ -226,13 +226,13 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 **Paket F3-P10** · KP · Kritik · Ret 0 · Ekran salt okunur olurken yarım kalan yazı: F3-42, F3-43 (F3-P8c birleşince başlar; tasarım: TASARIM.md "Ekran salt okunur olurken yarım kalan yazı", BT-074)
 
-- [ ] **F3-42** · KP · PR — · Kutudaki yarım yazı (1, 2). — *Bitti:* Tablodaki her satırın testi var; ekranı salt okunur yapan beş halin (çöp kutusu, bakım, zorunlu güncelleme, Excel aktarımı, ortak klasör değişimi) hepsinde denendi. Zorunlu güncelleme henüz yapılmadıysa ortak salt okunur yolu üzerinden denenir ve PR'da yazılır.
+- [ ] **F3-42** · KP · PR — · Kutudaki yarım yazı (1, 2). — *Bitti:* Tablodaki her satırın testi var; ekranı salt okunur yapan hallerin (çöp kutusu, Excel aktarımı, ortak klasör değişimi, klasöre yazılamaması) hepsinde denendi. Bakım modu ve zorunlu güncelleme kapsamdan çıktı (Barbaros, 28.12.2026).
 - [ ] **F3-43** · KP · PR — · Açık ekleme pencereleri (3). — *Bitti:* Testte pencere kapanmıyor, kaydetme düğmesi soluk ve nedeni yazıyor, yazılanlar duruyor; salt okunurluk kalkınca düğme açılıyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
   | Geçerli yazı, proje çöpe taşındı | Yazı kaydedilir, şeritte yazar; proje çöpte kalır |
-  | Geçerli yazı, bakım açıldı | Bekleyen kayıt olur; bakım bitince yazılır |
+  | Geçerli yazı, ortak klasöre yazılamaz oldu | Bekleyen kayıt olur; yazılabilince yazılır |
   | Geçerli yazı, aynı alanı başkası değiştirdi | Çakışma sorulur, iki değer de kaybolmaz |
   | Yazı eski değerle aynı | Kayıt oluşmaz, şerit çıkmaz |
   | Geçersiz yazı | Kaydedilmez; metni şeritte durur, kullanıcı kapatınca gider |
@@ -323,106 +323,89 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2a, F3-P8c birleşince verilir; F3-P8c'yi birleştiren ajan F3-P10 (KP) ile birlikte verir. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir. F4-P6 öne alındı, sırası Faz 3'te. Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
 
-## Faz 5 – Kontrol Paneli `[ ]`
-Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları ve parola yapılır.
+## Faz 5 – Yedek, temizlik ve kişi listesi `[ ]`
+Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yedeği, eski kayıtların otomatik temizliği ve "Kişileri düzenle" eklenir.
 
-**Kapı açıldı (BT-059, 24.12.2026):** Barbaros ekranları onayladı. Tasarım: TASARIM.md "Kontrol Paneli" (aşağıda KPn) ve çizimleri. DEN-72 ve DEN-143 orada cevaplandı.
+**Karar (Barbaros, 28.12.2026 08:35 ve 08:43):** Kontrol Paneli yapılmayacak. F5-01 – F5-29 iptal (`docs/arsiv/faz5_kontrol_paneli_plani.md`). Tasarım: TASARIM.md "Günlük yedek, otomatik temizlik ve kişi listesi" (aşağıda Y).
 
-**Büyük dosya (Barbaros denedi, 25.12.2026):** 0.1.3, 119 MB'lık zip'i ortak klasöre yazabildi. Aynı dosya programdan tıklanınca ve Gezgin'le ağdan alınınca açılmıyor; tarayıcıyla indirme çalışıyor. Olası neden: Windows'un WebDAV istemcisi varsayılan olarak 50.000.000 bayttan büyük dosyayı ağdan indirmez (Microsoft belgesi). Hata penceresi yalnızca "… .zip açılamıyor" diyor, nedeni yazmıyor (Barbaros'un ekran görüntüsü, 25.12.2026); küçük bir zip aynı yerden açıldı, yani sorun büyüklükte (tam sınır ölçülmedi). Sonuç: F5-P9'da zip tek dosya olarak yazılabilir, indirme tarayıcıyla kalır; programın ağdan geri okuyacağı dosyalar (yedek parçaları) bu sınırın altında olur. Barbaros programı öteki bilgisayarlara kendisi kurabileceğini söyledi (25.12.2026 10:27); Faz 5 KODLA istenirken F5-P9 ve F5-25'in (sürüm yayımlama ve bildirimi) gerekip gerekmediği ona sorulur.
+**KODLA bekliyor.** Barbaros KODLA demeden bu fazdan hiçbir paket verilmez.
 
-**Klasör sahipliği:** Yalnızca yönetim işi yapan veri işlevleri (yedek, geri yükleme, kalıcı silme, temizlik, numara onarma, şablon yayımlama, sürüm yayımlama) yeni `ortak/yonetim/` klasöründe durur; sahibi Yönetici programı ajanıdır. Bunlar yazmayı `ortak/veri`nin merkezi yazma işleviyle yapar. `ortak/veri`de eksik işlev varsa istek Kullanıcı programı ajanına yazılır.
+**Neden iki sürüm (Mimar):** Yedek, gerçek verinin yanında bir an önce olmalı; bu yüzden F5-P1 ve F5-P2 0.3.0'a girer. Temizlik dosya sildiği için yedeğin şirkette çalıştığı görülmeden açılmaz, 0.4.0'da çıkar. F5-33 temizlikten bir sürüm önce bütün bilgisayarlara dağıtılmış olmalıdır; yoksa eski sürümlü program silinen dosyada hata verebilir.
 
-### Faz 5 adımları (Mimar, 24.12.2026 21:59; Barbaros: Faz 3 ve 4 bitmeden başlamaz)
+**Büyük dosya (Barbaros denedi, 25.12.2026):** Program 119 MB'lık dosyayı ağa yazabildi, ama ağdan geri okuyamadı; küçük zip açıldı. Olası neden: Windows'un WebDAV istemcisi varsayılan olarak 50.000.000 bayttan büyük dosyayı indirmez (tam sınır ölçülmedi). Doğrulamak için geri okunan yedek zip'i bu sınırın altında kalmalıdır.
 
-**Paket F5-P1** · YP · Basit · Ret 0 · Panelin iskeleti ve parola: F5-01, F5-02, F5-03
+### Faz 5 adımları (Mimar, 28.12.2026 08:50)
 
-- [ ] **F5-01** · YP · PR — · `kontrol_paneli/` ve `ortak/yonetim/` iskeleti (Electron, React, TypeScript), kendi test işi; menü ve boş ekranlar. — *Bitti:* Windows testinde panel açılıyor.
-- [ ] **F5-02** · YP · PR — · Parola belirleme, giriş, kurtarma anahtarı, yanlış deneme beklemesi (KPn Parola). — *Bitti:* Parolanın kendisi hiçbir dosyada yok; her kuralın testi var.
-- [ ] **F5-03** · YP · PR — · "Paneli kilitle" ve kendiliğinden kilitlenme. — *Bitti:* Testte süre dolunca kilitleniyor.
+**Paket F5-P1** · KP · Kritik · Ret 0 · Günlük yedek: F5-30, F5-31 (0.3.0)
 
-**Paket F5-P2** · YP · Basit · Ret 0 · Ayarlar ve Kişiler: F5-04, F5-05, F5-06
-
-- [ ] **F5-04** · YP · PR — · Ortak klasör, bakım modu, yenileme aralığı (KPn Ayarlar 1, 2, 4). — *Bitti:* Testte kayıtlar ağa yazılıyor.
-- [ ] **F5-05** · YP · PR — · Duyurular ve güvenlik ayarları (3, 5). — *Bitti:* Testte sınırlar ve parola değiştirme çalışıyor.
-- [ ] **F5-06** · YP · PR — · Kişiler ekranı. — *Bitti:* Testte aynı ad iki kişide olamıyor; ad değişince eski ad farklı yazılış oluyor.
-
-**Paket F5-P3** · YP · Kritik · Ret 0 · Günlük yedek ve saklama: F5-07, F5-08
-
-- [ ] **F5-07** · YP · PR — · Günlük yedeğin alınması ve doğrulanması (`ortak/yonetim`; KPn Yedekler 1). — *Bitti:* Tablodaki satırların testi var.
-- [ ] **F5-08** · YP · PR — · Eski yedeklerin silinmesi (2). — *Bitti:* Tablodaki satırların testi var.
+- [ ] **F5-30** · KP · PR — · Günlük yedeğin alınması, geri okunup doğrulanması (Y Günlük yedek 1–3). — *Bitti:* Tablodaki satırların testi var; zip'teki dosyalar ortak klasördekilerle aynı; alınma süresi 14 uydurma projeyle PR'a yazıldı.
+- [ ] **F5-31** · KP · PR — · Eski yedeklerin silinmesi ve uyarı şeridi (4, 5). — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
-  | Yedek yarıda kesildi | Geçerli sayılmaz; sonraki açılışta yenisi alınır |
-  | İki bilgisayar aynı anda aldı | İkisi de geçerli; proje verisi etkilenmez |
-  | Yedek alınırken proje değişti | Yedekteki proje kendi içinde tutarlı |
-  | Bütün yedekler süresi geçmiş | Son geçerli yedek silinmez |
-  | Ağa yazılamıyor | Kullanıcı beklemez, kapanış durmaz |
+  | Yedek yarıda kesildi | Geçerli sayılmaz; yeniden alınır, 2 gün sonra silinir |
+  | İki bilgisayar aynı anda aldı ya da biri ötekininkini geç gördü | İkisi de geçerli; proje verisi etkilenmez |
+  | Yedek alınırken proje değişti | Her bölüm için geçerli bir kayıt yedekte; yarım kayıt yok |
+  | Bütün yedekler 30 günden eski | En yeni 5 geçerli yedek kalır |
+  | Bilgisayarın saati ileri | En yeni 5 geçerli yedek yine kalır |
+  | Klasör listesi tam okunamadı ya da bir kayıt okunamadı | Yedek "tamamlandı" sayılmaz |
+  | Ağa yazılamıyor, zip okunamıyor ya da boyut sınırı aşıldı | Yedek geçersiz; kullanıcı beklemez, 3 gün sonra uyarı çıkar |
 
-**Paket F5-P4** · YP · Kritik · Ret 0 · Tam yedek ve geri yükleme: F5-09, F5-10
+**Paket F5-P2** · KP · Kritik · Ret 0 · Yedekten dönüş ve silinmiş dosya: F5-32, F5-33 (0.3.0)
 
-- [ ] **F5-09** · YP · PR — · Tam yedek: ayrı klasöre, küçük parçalarla, durdurulabilir (3). Ağdan okunamayan doküman (50 MB'tan büyük olabilir) yedeği durdurmaz, sonuçta adıyla yazılır; ilk denemede bu da denenir (BT-071). — *Bitti:* Tablodaki satırların testi var.
-- [ ] **F5-10** · YP · PR — · Geri yükleme: seçili projeler, bütün projeler, yalnızca ayarlar (4). — *Bitti:* Tablodaki satırların testi var.
-
-  | Durum | Beklenen sonuç |
-  | --- | --- |
-  | Geri yüklendi | Bugünkü kayıtlar silinmez; yedekteki bilgi yeni kayıt olur; işlem geri alınabilir |
-  | Yedek bozuk ya da yarım | Hiçbir şey yazılmadan durur |
-  | Geri yükleme yarıda kesildi | Yazılan projeler tam, kalanlar değişmemiş; yeniden denenebilir |
-  | O sırada kullanıcı çalışıyor | Bakım modu kuralı; bekleyen değişiklik kaybolmaz |
-  | Kalıcı silinmiş proje | Kendi numarasıyla döner; numara kaydı küçülmez |
-
-**Paket F5-P5** · YP · Kritik · Ret 0 · Kalıcı silme ve numara onarma: F5-11, F5-12
-
-- [ ] **F5-11** · YP · PR — · Çöp kutusu ekranı ve kalıcı silme (KPn Çöp kutusu 1–4). — *Bitti:* Yedekte olmayan proje silinemiyor; `son_proje_no` yazılamazsa silinmiyor; yarıda kesilince yeniden denenebiliyor; bağlantılı asıl dosyalara dokunulmuyor.
-- [ ] **F5-12** · YP · PR — · "Numarayı onar" (5). — *Bitti:* Testte yeni numara, okunabilen en büyük numara + 100.
-
-**Paket F5-P6** · YP · Kritik · Ret 0 · Eski kayıtların temizliği: F5-13
-
-- [ ] **F5-13** · YP · PR — · "Temizle" (KPn Genel durum 3; DEN-143). — *Bitti:* Tablodaki satırların testi var.
+- [ ] **F5-32** · KP · PR — · Yedekten elle dönüşün uydurma verili klasörde denenmesi ve `docs/YEDEKTEN_DONUS.md` (Y Günlük yedek 6). — *Bitti:* Tablodaki satırlar denendi; adımları Barbaros'un tek başına uygulayabileceği kadar kısa ve açık.
+- [ ] **F5-33** · KP · PR — · Listede görünüp okunurken silinmiş dosya (Y Temizlik 6). — *Bitti:* Bütün okuma yolları PR'da listelendi, her birinin testi var: hata çıkmıyor, liste yenileniyor, son geçerli kayıt gösteriliyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
-  | Kayıt 10 revizyon geride ama 90 günden yeni (ya da tersi) | Silinmez |
-  | Birleştirilmemiş dal, dayanağı, dönüşüm yedeği, geçmişin son kaydı | Silinmez |
-  | Temizlikten önceki yedek alınamadı | Temizlik başlamaz |
+  | Yedek yeni, boş klasöre açıldı | Program bağlanır; bütün projeler yedek günündeki haliyle görünür |
+  | Tek proje geri kondu | Öteki projeler değişmez |
+  | Bilgisayardaki yerel kopya geri konandan yeni | Ekran ortak klasördekini gösterir; yerel kopya kendiliğinden ağa yazılmaz |
+  | Geri dönüşten önceki bekleyen değişiklik var | Kaybolmaz; değer farklıysa sorulur |
+
+**Paket F5-P3** · KP · Kritik · Ret 0 · Otomatik temizlik: F5-34 (0.4.0; F5-P1 şirkette çalıştığı görülmeden verilmez)
+
+- [ ] **F5-34** · KP · PR — · Eski kayıtların silinmesi (Y Otomatik temizlik 1–7). — *Bitti:* Tablodaki satırların testi var; silinecek dosyaları seçen kural tek işlevde ve silmeden ayrı.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | O günün yedeği yok, yarım ya da doğrulanmamış | Hiçbir dosya silinmez |
+  | Yalnızca revizyon ya da yalnızca gün koşulu doldu | Silinmez |
+  | Geçerli son kayıt; birleştirilmemiş dal ve dayanağı; dönüşüm yedeği; bozuk kayıt; doküman; `sistem\` kaydı; tanınmayan dosya | Hiçbir zaman silinmez (her biri ayrı test) |
+  | Klasör listesi eksik geldi ya da dayanak zinciri çözülemiyor | O bölüm atlanır |
+  | Bilgisayarın saati 2 günden fazla ileride | O gün temizlik yapılmaz |
+  | Temizlik yarıda kesildi | Kalan kayıtlar okunur; ertesi gün sürer |
+  | İki bilgisayar aynı anda temizliyor | Hata çıkmaz; kalması gereken hiçbir kayıt silinmez |
+  | Temizlik sürerken yeni kayıt ya da eski dayanaklı dal geldi | Yeni kayıt ve dayanağı kalır |
   | Uzun süre kapalı bilgisayardaki değişikliğin dayanağı silinmiş | Değişiklik kaybolmaz; değer farklıysa sorulur |
 
-**Paket F5-P7** · YP · Basit · Ret 0 · Genel durum ve Yedekler ekranları: F5-14, F5-15, F5-16
+**Paket F5-P4** · ARY · Basit · Ret 0 · Ortak parçalar: F5-35, F5-36 (paralel yürür; birleştiren Denetleme ajanı yeni paket vermez)
 
-- [ ] **F5-14** · YP · PR — · Genel durum kartları ve denetim konuları (1, 2). — *Bitti:* Her konunun testi var.
-- [ ] **F5-15** · YP · PR — · Hata kayıtları (4). — *Bitti:* Dosyada kişi adı, yol ve proje içeriği yok.
-- [ ] **F5-16** · YP · PR — · Yedekler ekranı. — *Bitti:* Testte yedek alma, saklama ayarı ve geri yükleme ekrandan çalışıyor.
+- [ ] **F5-35** · ARY · PR — · Kişisel Ayarlar'ın "Yedek" bölümü (Y İkinci yedek yeri 1, 8). — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
+- [ ] **F5-36** · ARY · PR — · "Kişileri düzenle" penceresi (Y Kişileri düzenle 1, 2). — *Bitti:* Bileşen testi var.
 
-**Paket F5-P8** · YP · Basit · Ret 0 · Şablon düzenleme: F5-17, F5-18, F5-19, F5-20
+**Paket F5-P5** · KP · Kritik · Ret 0 · İkinci yedek yeri: F5-37, F5-38 (0.4.0; F5-P4 birleşince)
 
-- [ ] **F5-17** · YP · PR — · Taslak, yayımlama, önceki sürümler (KPn Şablon 1). — *Bitti:* Yayımlanmış şablon hiç değişmiyor, yenisi yazılıyor.
-- [ ] **F5-18** · YP · PR — · Bilgiler bölümleri; kilitli alanlar (2). — *Bitti:* Kilitli alan silinemiyor.
-- [ ] **F5-19** · YP · PR — · Görevler ve Milestone bağlantıları (3, 4). — *Bitti:* Silinen numara yeniden kullanılmıyor; görev en çok bir adıma bağlı.
-- [ ] **F5-20** · YP · PR — · Seçenek listeleri (5). — *Bitti:* Kilitli seçenek değişmiyor.
+- [ ] **F5-37** · KP · PR — · Yerin seçilmesi ve kaydı; günlük yedeğin ikinci kopyası (1, 2, 7). — *Bitti:* Ortak klasör, onun içi ve bilgisayar diski seçilemiyor; yer repoda yok; değiştirince eski yerdekilere dokunulmuyor.
+- [ ] **F5-38** · KP · PR — · Dokümanların yedeği: eklerken ve günde bir kez; durum ve uyarı (3–6, 8, 9). — *Bitti:* Tablodaki satırların testi var.
 
-**Paket F5-P8a** · YP · Kritik · Ret 0 · Şablonun var olan projelere eklenmesi: F5-21
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | İkinci yere yazılamadı | Doküman ekleme bozulmaz; sonra yeniden denenir |
+  | Kopyalama yarıda kesildi | Dosya listeye geçmez; yeniden kopyalanır |
+  | Doküman değişti | Eski kopya kalır, yenisi tarihli adla yazılır |
+  | Proje çöpe taşındı ya da doküman listeden kaldırıldı | Kopya kalır |
+  | 50 MB'tan büyük doküman eklendi | Kaynak dosyadan kopyalanır, ağdan okunmaz |
+  | O bilgisayarın ikinci yere yetkisi yok | Atlanır; başka bilgisayar tamamlar |
 
-- [ ] **F5-21** · YP · PR — · Yayımla penceresi ve seçilen projelere ekleme (6). — *Bitti:* Var olan hiçbir değer, ad ya da süre değişmiyor; aynı adlı alan ikinci kez eklenmiyor; yarıda kesilip yeniden denenince çift ekleme olmuyor.
+**Paket F5-P6** · KP · Kritik · Ret 0 · Kişileri düzenle: F5-39, F5-40 (0.4.0; F5-P4 birleşince)
 
-**Paket F5-P9** · YP · Basit · Ret 0 · Sürüm yayımlama: F5-22, F5-23
+- [ ] **F5-39** · KP · PR — · Kişi listesinin kaydı ve kuralları (Y Kişileri düzenle 3, 4). — *Bitti:* Testte iki kişinin aynı anda eklediği adlar kaybolmuyor; ad değişince eski ad farklı yazılış oluyor; kayıt yoksa ilk ekleyen oluşturuyor.
+- [ ] **F5-40** · KP · PR — · Pencerenin üç listeden açılması; Ctrl+Z; paket ayarlarında sürüm 0.4.0. — *Bitti:* Testte üç yerden de açılıyor; projelerde yazılı adlar değişmiyor.
 
-- [ ] **F5-22** · YP · PR — · Zip'in denetlenmesi, ağ yolunun eklenmesi, ağa yazılması; sürüm kaydı en son (KPn Sürüm 1). — *Bitti:* Yarıda kesilen yayımlama kullanıcıya görünmüyor; ağ yolu repoda yok.
-- [ ] **F5-23** · YP · PR — · Sürüm ekranı: son 3 sürüm, yeniden yayımlama, zorunlu güncelleme (3, 4). — *Bitti:* Veri biçimini yazamayan sürüm yayımlanamıyor.
+**Sıra (Mimar; KODLA gelince Denetleme sırasına işlenir):** F3-P8b → **F5-P1 → F5-P2** → F3-P8c → F3-P10 → F4-P5 → sürüm 0.3.0 ve şirkette deneme → F5-P3 → F5-P5 → F5-P6 → sürüm 0.4.0. F5-P4 (ARY) paralel.
 
-**Paket F5-P10** · KP · Basit · Ret 0 · Kullanıcı programındaki karşılıklar: F5-24, F5-25, F5-26, F5-27, F5-28
-
-- [ ] **F5-24** · KP · PR — · Günlük yedeği arkada alma (F5-07'nin işleviyle). — *Bitti:* Kapanış ve ekran beklemiyor.
-- [ ] **F5-25** · KP · PR — · Yeni sürüm bildirimi ve zorunlu güncelleme. — *Bitti:* Bekleyen kayıt kaybolmuyor.
-- [ ] **F5-26** · KP · PR — · Bakım yazısı, duyuru şeridi, yenileme aralığı. — *Bitti:* Her birinin testi var.
-- [ ] **F5-27** · KP · PR — · Yolun bir kez sorulmasının kaldırılması (F2-04). — *Bitti:* Bağlantı ayarı zip'ten geliyor; yoksa uyarı çıkıyor.
-- [ ] **F5-28** · KP · PR — · `build.yml`: Kontrol Paneli ayrı zip olarak derlenir. — *Bitti:* Release'te iki zip var.
-
-**Paket F5-P11** · ARY · Basit · Ret 0 · Panelin ortak parçaları: F5-29 (F5-P1 ile paralel)
-
-- [ ] **F5-29** · ARY · PR — · Panel menüsü ve logosu, parola ve kurtarma anahtarı ekranları, konu satırı, sürüm ve yedek listesi, "SİL" onayı; var olan bileşen yetiyorsa yenisi yapılmaz. — *Bitti:* Bileşen testleri var.
-
-**Sıra (Denetleme ajanı için):** F5-P1 → F5-P2 → F5-P3 → F5-P4 → F5-P5 → F5-P6 → F5-P7 → F5-P8 → F5-P8a → F5-P9 (YP). F5-P5, F3-P9 birleşmeden verilmez. F5-P11 (ARY) paralel. F5-P10 (KP), F4-P5 ve F5-P3 birleşince. Sonra baştan sona deneme, sürüm ve hedef kontrolü.
+**0.3.0 denemesinde ölçülecekler:** günlük yedeğin süresi ve boyutu; özet klasörünün az ve çok dosyayla listelenme süresi (Y Temizlik 9). **0.4.0 denemesinde:** 50 MB'tan büyük dosyanın ikinci yere yazılması; her kullanıcının ikinci klasöre yazabilmesi.
 
 ## Faz 6 – Görünümler `[ ]`
 Bu fazda genel bakış, Kanban, Gantt, takvim, tedarik ekranı ile ana ve alt proje yapılır.

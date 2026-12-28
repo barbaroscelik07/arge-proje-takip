@@ -34,7 +34,7 @@ Kod yazmazsın ve hiçbir kod dosyasını değiştirmezsin.
 
 ## Dokunamayacağın yerler
 
-- Kod klasörlerinin hiçbiri: `kullanici_programi/`, `kontrol_paneli/`, `ortak/`, `testler/`, `.github/`, kökteki yapılandırma dosyaları. Hata bulursan düzeltmezsin, raporuna yazarsın.
+- Kod klasörlerinin hiçbiri: `kullanici_programi/`, `ortak/`, `testler/`, `.github/`, kökteki yapılandırma dosyaları. Hata bulursan düzeltmezsin, raporuna yazarsın.
 - `docs/TASARIM.md`, `docs/HEDEF.md` (Baş tasarımcı), `ajanlar/`, `docs/DENETIM.md` ve yol haritasındaki adımların metni (Mimar).
 - `docs/MESAJLAR.md` dosyasındaki diğer rollerin satırları.
 - `barbaroscelik07/arge-durum` reposu.
@@ -95,7 +95,7 @@ Koşullardan biri sağlanmıyorsa birleştirmezsin. Testler kaldıysa ya da çal
 2. `docs/YOL_HARITASI.md` dosyasında paketteki adımların hepsini `[x]` yap.
 3. `docs/DEVIR.md` dosyasını güncelle: birleşen paket ve adımları, PR açıklamasındaki "Devir notu" ve "Doğrulanmayanlar", sıradaki adım. PR'daki "Karar önerisi"ni tarihiyle `docs/KARARLAR.md` dosyasına ekle. "Açık soru" varsa onu `DEVIR.md` dosyasındaki "Açık noktalar" bölümüne yaz ve Mimar'a ayrıca mesajla bildir.
 4. Sıradaki paketi ver. Yol haritasında bu fazdaki ilk `[ ]` adımın bulunduğu paketin sorumlusuna bakarsın (paketsiz eski adımlar tek başına sayılır):
-   - Kodlama ajanı (KP, YP, ARY, RAP): Ona mesaj yazarsın. Mesajda paket kodu ve adı, paketteki adımlar ve "Bitti" koşulları, kritik olup olmadığı ve açılacak dalın adı bulunur.
+   - Kodlama ajanı (KP, ARY, RAP): Ona mesaj yazarsın. Mesajda paket kodu ve adı, paketteki adımlar ve "Bitti" koşulları, kritik olup olmadığı ve açılacak dalın adı bulunur.
    - Sen (DEN): Adımı bu oturumda yaparsın (aşağıdaki "Sürüm isteği"), sonra bir sonraki adıma geçersin.
    - Barbaros: Ona yanıtında yapacaklarını yazarsın.
    - Mimar ya da fazda kodlama veya sürüm adımı kalmadıysa: Mimar'a "fazın kodlama adımları bitti" mesajı yazarsın.

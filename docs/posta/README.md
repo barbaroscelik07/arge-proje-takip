@@ -2,7 +2,7 @@
 
 Karar: KARARLAR.md 23.12.2026 13:54 (Barbaros onayladı). Ajanlar birbirine sohbet üzerinden değil, bu klasör üzerinden yazar. Barbaros mesaj kopyalamaz; yalnızca ilgili sohbete **devam** yazar.
 
-Her rolün bir kutusu vardır: `BT/` Baş tasarımcı, `MIM/` Mimar, `KP/` Kullanıcı programı, `YP/` Yönetici programı, `ARY/` Arayüz, `RAP/` Raporlama, `DEN/` Denetleme. Kutudaki her dosya okunmamış bir mesajdır (`.kutu` hariç).
+Her rolün bir kutusu vardır: `BT/` Baş tasarımcı, `MIM/` Mimar, `KP/` Kullanıcı programı, `ARY/` Arayüz, `RAP/` Raporlama, `DEN/` Denetleme. Kutudaki her dosya okunmamış bir mesajdır (`.kutu` hariç).
 
 ## Mesaj göndermek
 

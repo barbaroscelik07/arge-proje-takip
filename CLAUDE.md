@@ -1,9 +1,6 @@
 # ARGE Proje Takip — Ajan Kuralları
 
-Bu repo iki Windows programının kodunu ve projenin belleğini tutar:
-
-- **ARGE Proje Takip Programı**: Ar-Ge çalışanlarının kullandığı program.
-- **ARGE Proje Takip Programı Kontrol Paneli**: Yalnızca Barbaros'un kullandığı yönetim programı.
+Bu repo, Ar-Ge çalışanlarının kullandığı **ARGE Proje Takip Programı**'nın kodunu ve projenin belleğini tutar. Ayrı yönetici programı (Kontrol Paneli) yapılmayacak (Barbaros, 28.12.2026).
 
 Her oturum bu dosyayı ve kendi `ajanlar/` dosyasında yazan okuma listesini okuyarak başlar. Okuma listeleri gereksiz token harcanmasın diye kısadır: bir ajan yalnızca işine yarayan dosyaları ve bölümleri okur. Hedef, kapsam ve değişmez kararlar `docs/HEDEF.md` dosyasındadır. Tasarımın tamamı `docs/TASARIM.md` dosyasında, alınan kararlar `docs/KARARLAR.md` dosyasındadır.
 
@@ -25,7 +22,7 @@ Ajanlar birbirlerine `docs/posta/` klasöründeki posta kutularından yazar (KAR
 
 `Mesaj: <KOD>-<NO> · Gönderen: <rol> · Alıcı: <rol> · Tarih: GG.AA.YYYY · Saat: SS:DD`
 
-Her rolün kodu şudur: BT (Baş tasarımcı), MIM (Mimar), KP (Kullanıcı programı ajanı), YP (Yönetici programı ajanı), ARY (Arayüz ajanı), RAP (Raporlama ajanı), DEN (Denetleme ajanı). KOR (Koordinatör) kodu 14.12.2026'da rol kaldırıldığı için artık kullanılmaz.
+Her rolün kodu şudur: BT (Baş tasarımcı), MIM (Mimar), KP (Kullanıcı programı ajanı), ARY (Arayüz ajanı), RAP (Raporlama ajanı), DEN (Denetleme ajanı). KOR (Koordinatör) kodu 14.12.2026'da rol kaldırıldığı için artık kullanılmaz; YP (Yönetici programı ajanı) kodu 28.12.2026'da aynı nedenle kaldırıldı.
 
 Her rolün kendi sıra numarası vardır. Ajan, son kullandığı numarayı `docs/MESAJLAR.md` dosyasından okur; mesajı yazdıktan sonra bu dosyadaki kendi numarasını günceller.
 
@@ -38,7 +35,6 @@ Başka bir ajana iletilmesi gereken her şey, kısa bir not ya da istek olsa bil
 | Baş tasarımcı | Barbaros ile birlikte tasarım ve kararlar; `TASARIM.md` ve `KARARLAR.md` | Yazmaz, okumaz |
 | Mimar | Ajanların talimat dosyalarını (`ajanlar/`) ve denetim listesini (`docs/DENETIM.md`) yazar; fazları 2–5 dakikalık adımlara böler. Ajanlar arası istekleri, sapma durumlarını ve faz sonu hedef kontrolünü yürütür | Yazmaz, okumaz |
 | Kullanıcı programı ajanı | `kullanici_programi/`; `ortak/veri` klasörünün sahibi (veri katmanı ve hesaplar) | Yazar |
-| Yönetici programı ajanı | `kontrol_paneli/` | Yazar |
 | Arayüz ajanı | `ortak/arayuz` klasörünün sahibi (tema, ikonlar, logo, ortak bileşenler) | Yazar |
 | Raporlama ajanı | `ortak/raporlar` klasörünün sahibi (üç rapor ve Excel aktarımı) | Yazar |
 | Denetleme ajanı | Her PR'ı tasarıma, `docs/DENETIM.md` listesine ve test sonucuna göre inceler; sonucu sade Türkçe raporlar. Onay verdiği PR'ı birleştirir ve sıradaki adımı ilgili ajana verir. Her PR için yeni oturum açılır | Kod yazmaz |

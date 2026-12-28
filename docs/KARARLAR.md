@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 08:50 (Mimar, BT-077, BT-078)
+
+- Eski Faz 5 (F5-01 – F5-29) iptal; yeni Faz 5: F5-30 – F5-40 (6 paket). KODLA bekliyor.
+- Önerilen sıra: günlük yedek ve yedekten dönüş 0.3.0'da; temizlik, ikinci yedek yeri ve kişi listesi 0.4.0'da. Temizlik, yedeğin şirkette çalıştığı görülmeden açılmaz.
+- Yönetici programı ajanı ve posta kutusu kaldırıldı; belgeler güncellendi.
+
 ## 28.12.2026 08:43 (Barbaros)
 
 - Dokümanlar ve günlük yedek, ortak klasörden ayrı ikinci bir ağ klasörüne kullanıcı programı tarafından kendiliğinden kopyalanır. Klasör bir kez seçilir. Ayrıntı: TASARIM.md "İkinci yedek yeri". Kontrol Paneli'nin yapılmaması kararı sürer.

@@ -10,7 +10,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - Veri katmanı `ortak/veri/` klasöründe: kilitsiz kayıt (`.dat`, revizyon dosyaları, dayanak zinciri, birleştirme), geçmiş, şema, özetler, yerel kopya, bekleyen kayıtlar, bakım modu, şablon v1 ve Milestone tanımı (TASARIM.md "Kilitsiz kayıt yöntemi", "Faz 1 öncesi kararlar").
 - Tasarım: TASARIM.md ve KARARLAR.md. Arayüz tasarımları: https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB (seçilen A4).
 - Akış: Paket denetimi (21.12.2026). Kodlama ajanı paket başına tek PR açar, Denetleme mesajının içine başlatma mesajının tamamını koyar.
-- Ajanlar: Mimar, Kullanıcı programı, Yönetici programı, Arayüz, Raporlama, Denetleme (`ajanlar/`).
+- Ajanlar: Mimar, Kullanıcı programı, Arayüz, Raporlama, Denetleme (`ajanlar/`). Yönetici programı ajanı kaldırıldı (28.12.2026).
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok).
 
 ## Sıradaki adım
@@ -41,9 +41,9 @@ Doğrulanmayanlar (PR #126): Electron penceresinde ve gerçek Windows'ta görün
 
 PR #125 (F3-P9, KP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 59a6884; Denetleme, 28.12.2026 05:00). F3-23, F3-24 `[x]`. İlk denetimdeki iki bulgu (DEN-184) giderildi: Ctrl+Z süren taşımayı da geri alıyor, geri alınan taşımanın "taşındı" şeridi kalmıyor.
 
-Devir notu (PR #125; F4-P5, KP; F5-P5, YP):
+Devir notu (PR #125; F4-P5, KP):
 - Çöp bilgisi projenin `cop_kutusu` bölümündedir; özetteki karşılığı `copte` alanıdır (doluysa taşındığı zaman). Özet sürümü 4 oldu.
-- Raporlar ve genel ekranlar çöpteki projeleri almaz; ayıklamayı Faz 4 ve sonrasının ekranları kendisi yapar. Kalıcı silme Faz 5'tedir.
+- Raporlar ve genel ekranlar çöpteki projeleri almaz; ayıklamayı Faz 4 ve sonrasının ekranları kendisi yapar. Kalıcı silme yapılmayacak (28.12.2026).
 - Ana proje seçiminde çöptekilerin görünmemesi ve "(çöp kutusunda)" yazısı Faz 6'dadır (yol haritasında not var).
 
 Doğrulanmayanlar (PR #125): Windows'un kendi penceresinde görünüm; şirket ağında toplu taşımanın süresi ve gerçek eşzamanlı yazma.

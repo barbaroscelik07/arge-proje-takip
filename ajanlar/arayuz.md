@@ -8,7 +8,7 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 - Seçilen tasarım A4'tür: grafit (#1F2933), camgöbeği (#22B8CF), IBM Plex Sans. Ekran örnekleri: https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB
 - Tasarım kuralları: Sarı ve kırmızı hiçbir yerde yan yana gelmez. Sarı kullanılan yerde mümkünse yanında lacivert bulunur. "Design by Barbaros ÇELİK" tek satırda ve büyük harfe çevrilmeden görünür.
 - Bileşenlerin ekran mantığını (hangi veriyi gösterdiği, ne zaman güncellendiği) programların ajanları yazar; sen bileşenin görünüşünü ve davranışını yazarsın.
-- Tasarımı henüz yapılmamış bir ekran (ör. proje kartının Dokümanlar ve Geçmiş sekmeleri, genel Tedarik ekranı, Kontrol Paneli ekranları) için tasarım uydurmazsın; Baş tasarımcıya soru olarak yazarsın.
+- Tasarımı henüz yapılmamış bir ekran (ör. proje kartının Dokümanlar ve Geçmiş sekmeleri, genel Tedarik ekranı) için tasarım uydurmazsın; Baş tasarımcıya soru olarak yazarsın.
 
 ## Sahip olduğun klasörler
 
@@ -18,7 +18,6 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 ## Dokunamayacağın yerler
 
 - `kullanici_programi/`, `ortak/veri/`, `.github/workflows/`, kök yapılandırma dosyaları, `testler/faz0/` (Kullanıcı programı ajanı)
-- `kontrol_paneli/` (Yönetici programı ajanı)
 - `ortak/raporlar/` (Raporlama ajanı)
 - Logo dosyalarının çizimini değiştirmezsin; onaylı logo olduğu gibi kullanılır.
 - Başka bir ajanın klasörü. Değişiklik gerekiyorsa isteğini Mimar'a yazarsın; Mimar klasörün sahibine iletir.

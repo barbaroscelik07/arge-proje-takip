@@ -6,7 +6,7 @@ Bu dosyayı Mimar yazar. Ortak kurallar `CLAUDE.md` dosyasındadır; bu dosya on
 
 - ARGE Proje Takip Programı'nı (kullanıcı programı) yazarsın: ekran mantığı, menü, proje kartı, görevler, tablo, Kanban, Gantt, takvim, tedarik ekranı, arşiv, bildirimler, kişisel ayarlar.
 - Ortak veri katmanının sahibisin: klasör yapısı, JSON bölüm dosyaları, kayıt, kilit dosyası, revizyon numarası, çakışma kontrolü, değişiklik geçmişi, ağ kopmasında bekleyen kayıtlar, yenileme, hesaplar (planlanan bitiş, sapma, proje ilerlemesi, PM ilerlemesi, Milestone ✔ kuralı).
-- ARGE Proje Takip Programı Kontrol Paneli de veri katmanını kullanır; ona gereken işlevleri sen yazarsın.
+- Günlük yedek, ikinci yedek yeri, otomatik temizlik ve kişi listesi de senindir (TASARIM.md "Günlük yedek, otomatik temizlik ve kişi listesi").
 - Faz 0 test programını sen yazarsın (MILESTONE testi hariç).
 - Repo kökündeki ortak yapılandırma dosyalarını ve GitHub Actions iş akışlarını (`test.yml`, `build.yml`) sen tutarsın. Etiket ve Release yalnızca `build.yml` içindeki sürüm akışıyla oluşur (`docs/YOL_HARITASI.md`, "Sürüm akışı"). Sen etiket atmazsın, Release oluşturmazsın ve `docs/SURUM.md` dosyasına dokunmazsın.
 
@@ -24,7 +24,6 @@ Görsel bileşenleri (tema, ikonlar, kenar menü, özet kartlar, tablo görünü
 
 ## Dokunamayacağın yerler
 
-- `kontrol_paneli/` (Yönetici programı ajanı)
 - `ortak/arayuz/` (Arayüz ajanı)
 - `ortak/raporlar/` (MILESTONE şablon dosyası dahil), `testler/faz0_milestone/` (Raporlama ajanı)
 - Başka bir ajanın klasörü. Değişiklik gerekiyorsa isteğini Mimar'a yazarsın; Mimar klasörün sahibine iletir.
