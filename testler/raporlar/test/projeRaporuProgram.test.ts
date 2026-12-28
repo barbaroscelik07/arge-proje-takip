@@ -145,4 +145,23 @@ describe('F4-34 gizli sayfa ve kimlikler', () => {
     expect(kayitlar.find((k) => k.baslik === 'Üretim notu')!.ilk === uzun).toBe(true)
     expect(yapi['formulasyon'].bilgiBolumleri.formulasyon.alanlar.x4.deger === uzun).toBe(true)
   })
+
+  it('emoji gibi iki kod birimli karakterler nereye denk gelirse gelsin bozulmaz (hücrede ve gizli sayfada)', async () => {
+    for (let kayma = 0; kayma < 6; kayma++) {
+      const v = ekliProje()
+      const not = `${'x'.repeat(kayma)}${'😀𝛼 ş'.repeat(5_000)}`
+      Object.assign(v['genel'].bilgiBolumleri.genel.alanlar.urun_adi, { deger: 'Uydurma 𝛼 ürün 😀' })
+      v['formulasyon'].bilgiBolumleri.formulasyon.alanlar.x4.deger = not
+      const kitap = await rapor(v)
+      const { kayitlar, yapi } = oku(kitap)
+      expect(kayitlar.find((k) => k.baslik === 'Üretim notu')!.ilk === not).toBe(true)
+      expect(yapi['formulasyon'].bilgiBolumleri.formulasyon.alanlar.x4.deger === not).toBe(true)
+      const kart = kitap.getWorksheet('Proje Kartı')!
+      const hucre: string[] = []
+      kart.eachRow((r) => r.eachCell((h) => { if (typeof h.value === 'string') hucre.push(h.value) }))
+      expect(hucre).toContain('Uydurma 𝛼 ürün 😀')
+      expect(hucre.includes(not)).toBe(true)
+      expect(hucre.join('')).not.toMatch(/[\uE000-\uE7FF\uFFFD]/)
+    }
+  })
 })

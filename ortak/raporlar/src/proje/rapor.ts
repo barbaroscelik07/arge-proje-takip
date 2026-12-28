@@ -1,6 +1,7 @@
 import ExcelJS from 'exceljs'
 import { ozetAlanlari, type MilestoneTanimi, type OzetIlerlemesi } from '../../../veri/src/index.js'
 import { isoGun, KAPANMIS } from '../durum/veri.js'
+import { genisleriCevir, genisleriGeriKoy } from './genisKarakter.js'
 import { gorevlerSayfasi } from './gorevler.js'
 import { hesapPlani } from './hesap.js'
 import { kartSayfasi } from './kart.js'
@@ -36,7 +37,9 @@ export interface ProjeRaporuVerisi {
   kapanmis: boolean // Tamamlandı ya da İptal edildi: geciken tarih kırmızı yazılmaz
 }
 
-export async function projeRaporu(girdi: ProjeRaporuGirdisi, kaynaklar: ProjeRaporuKaynaklari): Promise<Uint8Array> {
+export async function projeRaporu(asil: ProjeRaporuGirdisi, kaynaklar: ProjeRaporuKaynaklari): Promise<Uint8Array> {
+  const { veri: veriler, cevrildi } = genisleriCevir(asil.veriler)
+  const girdi = { ...asil, veriler }
   const kitap = new ExcelJS.Workbook()
   kitap.created = kitap.modified = girdi.simdi
   const o = ozetAlanlari(girdi.veriler, girdi.tanim)
@@ -52,5 +55,6 @@ export async function projeRaporu(girdi: ProjeRaporuGirdisi, kaynaklar: ProjeRap
   tedarikSayfasi(kitap, p, kart)
   hesap.yaz(kitap, kart.durum)
   p.program.yaz(kitap, girdi.kimlik, girdi.veriler, girdi.simdi)
-  return new Uint8Array(await kitap.xlsx.writeBuffer())
+  const dosya = await kitap.xlsx.writeBuffer()
+  return new Uint8Array(cevrildi ? genisleriGeriKoy(Buffer.from(dosya)) : dosya)
 }

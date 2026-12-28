@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs'
 import { satirSayisi } from '../durum/duzen.js'
+import { basiniAl } from './genisKarakter.js'
 
 // F4-03: Proje Raporu sayfalarının ortak görünümü (TASARIM.md "Proje Raporu (Excel)" → Görünüm, Yazdırma). Üç sayfa da
 // buradaki işlevlerle kurulur: grafit bant, bölüm / tablo başlığı ve etiket biçimi, değer hücreleri, yazdırma ayarları.
@@ -42,7 +43,7 @@ export function formul(formula: string, { value, numFmt }: Deger): Deger {
 }
 
 const HUCRE_SINIRI = 32_767 // Excel hücresine sığan en çok karakter; aşılırsa Excel dosyayı bozuk sayar
-export const metinDegeri = (m: string | null | undefined): Deger => (m == null || m.trim() === '' ? BOS : { value: m.length > HUCRE_SINIRI ? `${m.slice(0, HUCRE_SINIRI - 1)}…` : m })
+export const metinDegeri = (m: string | null | undefined): Deger => (m == null || m.trim() === '' ? BOS : { value: m.length > HUCRE_SINIRI ? `${basiniAl(m, HUCRE_SINIRI - 1)}…` : m })
 export const sayiDegeri = (s: number | null): Deger => (s === null ? BOS : { value: s })
 // "YYYY-AA-GG" → gerçek tarih. Excel'in tarihleri 1900'de başlar; daha eskisi yazı olarak kalır.
 export function tarihDegeri(iso: string | null): Deger {

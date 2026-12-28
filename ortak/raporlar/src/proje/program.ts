@@ -1,6 +1,7 @@
 import type ExcelJS from 'exceljs'
 import { BILGI_DOSYALARI } from '../../../veri/src/index.js'
 import type { DuzenlenenHucre, HucreTuru } from './deger.js'
+import { basiniAl } from './genisKarakter.js'
 import { yazi } from './gorunum.js'
 
 // F4-34: Proje Raporu'nun programa geri aktarılabilmesi için gizli "Program" sayfası (E 9, 21): dosya biçimi sürümü,
@@ -63,14 +64,9 @@ function alanYapisi(veriler: Record<string, unknown>): Record<string, unknown> {
   return yapi
 }
 
-// Uzun metin hücrelere bölünür; iki kod birimli karakter (ör. emoji) ortadan bölünmez.
+// Uzun metin hücrelere bölünür.
 function parcala(metin: string): string[] {
   const parcalar: string[] = []
-  for (let i = 0; i < metin.length;) {
-    let son = Math.min(metin.length, i + PARCA)
-    if (son < metin.length && /[\uD800-\uDBFF]/.test(metin[son - 1]!)) son--
-    parcalar.push(metin.slice(i, son))
-    i = son
-  }
+  for (let i = 0; i < metin.length; i += parcalar.at(-1)!.length) parcalar.push(basiniAl(metin.slice(i, i + PARCA + 1), PARCA))
   return parcalar
 }
