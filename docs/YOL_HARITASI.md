@@ -198,10 +198,10 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 - [x] **F3-26** · ARY · PR #107 · "Sütun ekle" penceresi, tablo ve sütun menüleri, 10 sütun sınırı (K3, K5–K8). — *Bitti:* Bileşen testleri var.
 - [x] **F3-27** · ARY · PR #107 · Dosya / bağlantı alanı: görünümü, menüsü ve üç seçenekli penceresi (K11, K14, K15). — *Bitti:* Bileşen testleri var; `http` ve `https` dışındaki adres kabul edilmiyor.
 
-**Paket F3-P8b** · KP · Kritik · Ret 1 · Veri: F3-28, F3-29 (F4-P6 birleşince başlar)
+**Paket F3-P8b** · KP · Kritik · Ret 1 · Birleşti (PR #129, 28.12.2026) · Veri: F3-28, F3-29 (F4-P6 birleşince başlar)
 
-- [d] **F3-28** · KP · PR #129 · Kullanıcının tablo ve sütunlarının verisi, kalıcı kimlikle birleşmesi (K1–K10). Eski projeler dönüşüm gerektirmeden açılır; gerektiriyorsa önce Mimar'a yazılır. — *Bitti:* Tablodaki her satırın testi var.
-- [d] **F3-29** · KP · PR #129 · Dosya / bağlantı alanının verisi ve Dokümanlar ile bağı (K11–K15). — *Bitti:* Tablodaki her satırın testi var.
+- [x] **F3-28** · KP · PR #129 · Kullanıcının tablo ve sütunlarının verisi, kalıcı kimlikle birleşmesi (K1–K10). Eski projeler dönüşüm gerektirmeden açılır; gerektiriyorsa önce Mimar'a yazılır. — *Bitti:* Tablodaki her satırın testi var.
+- [x] **F3-29** · KP · PR #129 · Dosya / bağlantı alanının verisi ve Dokümanlar ile bağı (K11–K15). — *Bitti:* Tablodaki her satırın testi var.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
