@@ -293,7 +293,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P6** · KP · Kritik · Ret 0 · Ortak klasör değişince yerel bilgiler karışmaz: F4-16, F4-17, F4-17a, F4-18 (KP-150; tasarım: TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler"; F3-P9'dan hemen sonra, 0.2.0'dan önce)
 
-- [~] **F4-16** · KP · PR — · Klasör kimliği; yerel kopya, bekleyen kayıtlar, yazılan kayıtlar ve geri alma bilgisi kimliğe göre ayrı tutulur (1–4). — *Bitti:* Tablodaki her satırın testi var; `deneme/mim-119-klasor-degisimi` dalındaki iki test geçiyor.
+- [d] **F4-16** · KP · PR #127 · Klasör kimliği; yerel kopya, bekleyen kayıtlar, yazılan kayıtlar ve geri alma bilgisi kimliğe göre ayrı tutulur (1–4). — *Bitti:* Tablodaki her satırın testi var; `deneme/mim-119-klasor-degisimi` dalındaki iki test geçiyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -305,9 +305,9 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
   | İki bilgisayar aynı anda kimlik yazdı, öteki kayıt 2–4 sn geç göründü | İkisi de sonunda aynı kimliği kullanır; o arada yazılan ve bekleyen kayıtlar kaybolmaz |
   | Eski klasöre yeniden bağlanıldı | Ayrılmış kayıtlar o klasöre gönderilir |
 
-- [~] **F4-17** · KP · PR — · Önceki klasöre yazılamamış kayıtların şeridi, "Göster" listesi ve "Kopyala" (5). — *Bitti:* Testte sayı ve liste doğru; bekleyen kayıt yoksa hiçbir şey görünmüyor.
-- [~] **F4-17a** · KP · PR — · Excel aktarımında geldiği belli ama tarihi yazmayan sipariş projeye "Temin edildi" yazılır (`ortak/veri` siparişin durumunu yalnızca tarihlerden hesaplıyor; BT-070, RAP-27). — *Bitti:* Testte önizleme ile projeye yazılan durum aynı; sonradan girilen tarih durumu bozmuyor; var olan satırda kullanıcının elle yazdığı durum sorusuz değişmiyor; önizlemedeki durum sorusunda "Dosyadaki" seçilince o durum projeye yazılıyor (DEN-183).
-- [~] **F4-18** · KP · PR — · Paket ayarlarında sürüm 0.2.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
+- [d] **F4-17** · KP · PR #127 · Önceki klasöre yazılamamış kayıtların şeridi, "Göster" listesi ve "Kopyala" (5). — *Bitti:* Testte sayı ve liste doğru; bekleyen kayıt yoksa hiçbir şey görünmüyor.
+- [d] **F4-17a** · KP · PR #127 · Excel aktarımında geldiği belli ama tarihi yazmayan sipariş projeye "Temin edildi" yazılır (`ortak/veri` siparişin durumunu yalnızca tarihlerden hesaplıyor; BT-070, RAP-27). — *Bitti:* Testte önizleme ile projeye yazılan durum aynı; sonradan girilen tarih durumu bozmuyor; var olan satırda kullanıcının elle yazdığı durum sorusuz değişmiyor; önizlemedeki durum sorusunda "Dosyadaki" seçilince o durum projeye yazılıyor (DEN-183).
+- [d] **F4-18** · KP · PR #127 · Paket ayarlarında sürüm 0.2.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
 
 **Paket F4-P6a** · ARY · Basit · Ret 0 · Birleşti (PR #126, 28.12.2026) · F4-17b (KP-155; F4-17 bunu bekliyor, öncelikli. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
 
