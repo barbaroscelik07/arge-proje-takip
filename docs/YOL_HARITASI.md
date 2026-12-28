@@ -62,7 +62,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 **Güncel sıra (Denetleme ajanı için; üç fazın tek sırası, Mimar 28.12.2026 13:28):**
 
-1. **Kullanıcı programı ajanı:** F3-P8c → *sürüm 0.2.1* → F3-P10 → F4-P8 (F4-P7 de birleşmiş olmalı) → *sürüm 0.2.2* (F4-P8'i birleştiren ajan yayımlar, aynı anda F4-P12'yi verir) → F4-P12 → F4-P9 → F4-P5 → *sürüm 0.3.0* (F4-P2a, F4-P2b ve F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
+1. **Kullanıcı programı ajanı:** F3-P8c → *sürüm 0.2.1* → F3-P10 → F4-P8 (F4-P7 de birleşmiş olmalı) → F4-P12 → F4-P9 → F4-P5 → *sürüm 0.3.0* (F4-P2a, F4-P2b ve F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
 2. **F3-P8c'yi birleştiren ajan:** Sürüm 0.2.1'i yayımlar; F3-P10'u (KP) verir. F4-P2a'yı Mimar verdi (MIM-136).
 3. **Raporlama ajanı:** F4-P2a → F4-P2b → F4-P10 (F4-P9 da birleşmiş olmalı; ikincisini birleştiren ajan verir). F4-P11'i yalnızca Mimar verir.
 4. **Arayüz ajanı:** F4-P7 paralel (MIM-135); birleştiren ajan yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar. F5-P7 de paralel (MIM-137).
@@ -323,14 +323,15 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [x] **F4-23** · ARY · PR #134 · Boşken küçük düğmeye dönen metin kutusu; "API" etiketi. — *Bitti:* Bileşen testi var.
 - [x] **F4-24** · ARY · PR #134 · Program simgesi dosyalarının logo klasörüne alınması. — *Bitti:* `.ico` 16–256 boyutlarını taşıyor.
 
-**Paket F4-P8** · KP · Basit · Ret 0 · Projeler listesi ve simge: F4-25, F4-26, F4-27, F4-28, F3-48, F4-41 (F4-P7 birleşince)
+**Paket F4-P8** · KP · Basit · Ret 0 · Projeler listesi ve simge: F4-25, F4-26, F4-27, F4-28, F3-48, F4-42 (F4-P7 birleşince)
 
 - [ ] **F4-25** · KP · PR — · Tür, proje adının altında; ayrı sütun kalkar; "İyileştirme" eklenir (Tür 1–5). — *Bitti:* Testte listeden seçme, serbest yazma ve boşaltma çalışıyor; kayıtlı türler değişmiyor.
 - [ ] **F4-26** · KP · PR — · Filtre satırı ve "Çöp kutusu" düğmesi (Filtre 6–8). — *Bitti:* Testte sayılar doğru, menüler birlikte süzüyor, seçim yeniden açılınca duruyor; geri yükleme çalışıyor.
 - [ ] **F4-27** · KP · PR — · Özetin satırın altında açılması. — *Bitti:* Testte sıralama, filtre, çöpe taşıma, yenileme ve karttan dönüş halleri doğru.
 - [ ] **F4-28** · KP · PR — · EXE, pencere ve görev çubuğu simgesi. — *Bitti:* Windows derlemesinde EXE'nin simgesi yeni dosyadan geliyor.
 - [ ] **F3-48** · KP · PR — · "Dosya / bağlantı" penceresinde 50 MB notu gri yazıyla ve seçilen saklamaya göre (KP-167; F3-47'yi kullanır, F5-P7 birleşmemişse sonraki pakete kalır). — *Bitti:* Testte iki saklama için not doğru.
-- [ ] **F4-41** · KP · PR — · Paket ayarlarında sürüm 0.2.2. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
+- [-] **F4-41** · Sürüm 0.2.2 iptal (Barbaros, 28.12.2026 15:54: 0.3.0 beklenebilir).
+- [ ] **F4-42** · KP · PR — · Hata (Barbaros, 28.12.2026 15:54, 0.2.1): Sayfa en alttayken bir projeye tıklanınca sayfa yukarı kayıyor ve aradaki bir dizi proje birlikte seçiliyor. Olası neden (doğrulanmadı): özet değişirken sayfanın boyu kısalıyor, fare basılıyken satırlar imlecin altından kayıyor ve sürükleyerek seçme sanılıyor. — *Bitti:* Hata önce 0.2.1'deki düzende testle üretildi; F4-27'den sonra sayfanın başında, ortasında ve en altında tıklanan tek satır seçiliyor, sayfa kaymıyor; bilerek sürükleyerek seçme çalışıyor. Neden ortak tablodaysa Arayüz ajanına yazılır.
 
 **Paket F4-P12** · KP · Kritik · Ret 0 · Ortak klasörün hatırlanması ve seçimin denetlenmesi: F4-38, F4-39 (0.3.0; MIM-138, BT-093; TASARIM.md aynı adlı bölüm)
 

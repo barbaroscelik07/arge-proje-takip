@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 15:54 (Barbaros)
+
+- Ara sürüm 0.2.2 yapılmaz; Projeler listesi istekleri 0.3.0'da çıkar. 15:50'deki Mimar kararının yerine geçer.
+
 ## 28.12.2026 15:50 (Mimar)
 
 - Barbaros'un Projeler listesiyle ilgili istekleri (F4-P8) 0.3.0 beklenmeden **0.2.2** ile yayımlanır (F4-41).
