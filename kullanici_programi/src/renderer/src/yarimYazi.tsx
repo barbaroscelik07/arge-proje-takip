@@ -107,7 +107,7 @@ const dinle = (f: () => void): (() => void) => {
 }
 
 export function YarimYaziSeritleri() {
-  const liste = useSyncExternalStore(dinle, () => seritler)
+  const liste = useSyncExternalStore(dinle, () => seritler, () => seritler)
   return (
     <>
       {liste.map((s, i) => {
