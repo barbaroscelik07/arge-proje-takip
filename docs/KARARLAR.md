@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 15:27: Ortak klasörün hatırlanması (Baş tasarımcı, MIM-138)
+
+- Program ortak klasörün yolunu bilgisayarda da saklar; yeni sürüm kurulunca yeniden sormaz.
+- Seçilen klasörde proje yoksa yakınındaki klasörlere bakılır; karar verilmeden hiçbir yere bir şey yazılmaz. Ayrıntı: TASARIM.md "Ortak klasörün hatırlanması ve seçimin denetlenmesi".
+
 ## 28.12.2026 14:55 (Mimar, RAP-32)
 
 - İlerleme yüzdesinde tam yarımların yuvarlanması ve rapora verilecek kimlikler F4-P5'in adımlarına eklendi (F4-12, F4-14).

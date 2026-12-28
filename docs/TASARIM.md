@@ -510,6 +510,26 @@ Sorun: Bilgisayardaki yerel kopya ve bekleyen kayıtlar yalnızca proje numaras�
    - **"Göster" penceresi:** Başlık "Önceki klasöre yazılamamış değişiklikler". Alan sütununda yer birlikte yazar ("Tedarik › Laktoz › Geliş tarihi"). Silinen değer "(boş)", silinen satır "(silindi)". "Kopyala"ya basılınca düğme "Kopyalandı" olur (KP-156).
    - **Kimlik okunmadan yapılan değişiklikler** yerel kopyası açılan klasörün sayılır. Kimlik başka çıkarsa yeni klasöre gönderilmez, şeritte görünür ve ekran yeni klasörün projelerine geçer.
 
+### Ortak klasörün hatırlanması ve seçimin denetlenmesi (28.12.2026 15:27, MIM-138)
+
+Sorun: Yeni sürüm ayrı klasöre açılınca program ortak klasörü yeniden sordu; yanlış klasör seçilince liste uyarısız boş geldi ve seçilen yere boş klasörler açıldı.
+
+1. **Hatırlama:** Bağlanılan yol, program klasöründeki `baglanti.json`'dan başka bilgisayardaki yerel klasörde de saklanır. Sıra: program klasöründeki ayar, yoksa yerel klasördeki, o da yoksa soru. Yerelden alınan yol program klasörüne de yazılır. Hatırlanan yola ulaşılamıyorsa yeniden sorulmaz; var olan "Ortak klasöre ulaşılamıyor" davranışı geçerlidir.
+2. **Denetim:** Seçilen klasöre, karar verilene kadar **hiçbir şey yazılmaz** (klasör, kimlik kaydı, ayar). Bakarken "Klasöre bakılıyor…" yazar.
+
+   | Bulunan | Yapılan |
+   | --- | --- |
+   | Seçilen klasörde proje var (çöptekiler sayılır) | Sorulmadan kullanılır |
+   | Seçilende yok; en çok iki üstünde ya da hemen altında var | "Projeleriniz şu klasörde bulundu:" yol ve proje sayısı. Düğmeler: "Bu klasörü kullan" (önerilen), "Başka klasör seç". Birden çoksa liste, biri seçilir |
+   | Yakınında da yok, ama klasörde kimlik kaydı var | Sorulmadan kullanılır (hazırlanmış boş klasör) |
+   | Hiçbiri yok | "Bu klasörde proje bulunamadı. Yeni ve boş bir ortak klasör olarak kullanılsın mı?" Düğmeler: "Başka klasör seç" (önerilen), "Boş klasör olarak kullan" |
+   | Ulaşılamıyor ya da içi tam okunamadı | "Klasör okunamadı. Yolu ve ağ bağlantısını kontrol edin." Boş sayılmaz, ayar kaydedilmez |
+
+3. Kimlik kaydının bulunması tek başına doğru klasör demek değildir: yanlış seçimden kalan boş klasörde de kimlik olabilir. Bu yüzden önce projelere, sonra kimliğe bakılır.
+4. **Kayıtlı yolda hiç proje yoksa** aynı arama açılışta da yapılır; yalnızca yakında proje bulunursa sorulur. Böylece önceden yanlış kaydedilmiş yol da düzelir.
+5. Yanlış seçimden kalan boş klasörler program tarafından silinmez.
+6. **Klasörü değiştirme yeri:** Barbaros'un onayı bekleniyor (Kişisel Ayarlar'da "Ortak klasör" satırı ve "Değiştir" düğmesi). Onaya kadar adıma yazılmaz.
+
 ### Ekran salt okunur olurken yarım kalan yazı (28.12.2026 04:49, MIM-124)
 
 Proje çöpe taşınınca, bakım ya da zorunlu güncelleme açılınca, ortak klasör değişince veya projeye Excel'den aktarım başlayınca kullanıcı bir kutuya yazıyor olabilir. Yazdığı hiçbir şey sessizce kaybolmaz.
@@ -800,6 +820,11 @@ Amaç: Program çalışmazsa ya da bırakılırsa Barbaros işine Proje Raporu'y
     - **Programdaki bütün sütunlar yazılır** (Patent no, GRLS İlgili ürün, DMF belge no ve versiyonu, CEP belge no, Ülke). Sayfa genişliğine sığmayan tablo yazı küçültülerek değil, sütunları iki tabloya bölünerek sığdırılır.
     - **Kart tablosuna yeni satır:** Excel'de araya satır eklenir; "Kayıt yok" satırının üzerine yazılabilir. Yeni etkin madde, alan, sütun ve tablo Excel'de eklenmez.
     - Gizli sayfada görünen hücrelerin ilk değerleriyle birlikte projenin alan yapısı (tür, seçenek, kategori) da bulunur.
+22. **Görevler sayfası, ayrıntılar (28.12.2026 15:27, RAP-34):**
+    - **Eklenen görevin grubu:** Bir grubun arasına eklenen satır o gruba, "Excel'de eklenen görevler" satırlarındaki görev son gruba girer. Önizlemede yeni satırın bilgileri arasında "Grup: …" yazar. Projede hiç grup yoksa "Excel'de eklenen görevler" adında grup açılır.
+    - **Numara:** 8 boş satırda sıradaki numaralar gri ve hazır durur. Görev adı yazılmayan satır hiçbir hesaba girmez, aktarılmaz. Aktarırken numara programda doluysa yeni numara verilir; Excel'de o numarayı öncül gösteren görevler de yeni numaraya bağlanır. Excel'de aynı numara iki satırdaysa öncül, programdan gelen satıra bağlanır ve "Uyarılar"da yazar.
+    - **Hiç tarihi olmayan proje:** Takvim proje başlangıcının ayından, o yoksa raporun alındığı aydan başlar ve 12 ay sürer.
+    - **Grup satırı:** Solda grup adı kalın, sağında ayrı gri hücrede sayılar.
 
 ### Milestone Raporu (Excel)
 
@@ -908,7 +933,7 @@ Gerekçe: Her kayıt yeni dosyadır. Şirket ağında 100 dosyanın listesi 0,2�
 
 - **Şablon, Milestone bağlantıları, seçenek listeleri:** Değişiklik yeni program sürümüyle gelir. Bir projeye özel ekleme kullanıcı programında zaten yapılır.
 - **Yeni sürüm:** Zip'i Barbaros dağıtır. Programda sürüm bildirimi, zorunlu güncelleme, bakım modu ve duyuru yoktur. Eski program, tanımadığı yeni biçimdeki kayda yazmaz (veri biçimi kuralı geçerlidir).
-- **Ortak klasör yolu:** İlk açılışta bir kez sorulur (F2-04), öyle kalır.
+- **Ortak klasör yolu:** İlk açılışta bir kez sorulur (F2-04), öyle kalır. Yeni sürümde yeniden sorulmaz: "Ortak klasörün hatırlanması ve seçimin denetlenmesi" (28.12.2026).
 - **Kalıcı silme:** Yoktur; projeler çöp kutusunda durur. Numara klasörden okunabildiği için `son_proje_no` kaydı yazılmaz.
 - **Yarım kalan proje ve bozuk kayıt:** Program yarım projeyi göstermez, bozuk kaydın yerine son geçerli kaydı kullanır; bugünkü davranış sürer.
 - **Dokümanların yedeği:** "İkinci yedek yeri" bölümünde.
