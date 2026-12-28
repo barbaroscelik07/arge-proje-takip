@@ -26,9 +26,9 @@ export function EtkinMaddeKarti({ ad, eylemler, children }: EtkinMaddeKartiOzell
       <div style={{ ...BASLIK_SATIRI, padding: '16px 20px' }}>
         <span
           aria-hidden="true"
-          style={{ width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 9, background: RENKLER.grafit, color: RENKLER.camgobegi, fontSize: YAZI_BOYUTU.yardimci, fontWeight: YAZI_KALINLIGI.kalin }}
+          style={{ minWidth: 40, height: 34, boxSizing: 'border-box', padding: '0 7px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 9, background: RENKLER.grafit, color: RENKLER.camgobegi, fontSize: YAZI_BOYUTU.yardimci, fontWeight: YAZI_KALINLIGI.kalin }}
         >
-          EM
+          API
         </span>
         <h2 id={kimlik} style={{ flex: 1, minWidth: 120, margin: 0, fontSize: 17, fontWeight: YAZI_KALINLIGI.yariKalin, overflowWrap: 'anywhere' }}>
           {ad}

@@ -2,6 +2,22 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 13:28 (Mimar, BT-083, BT-085)
+
+- Barbaros'un onayladığı istekler F4-P7 – F4-P11 oldu (F4-20 – F4-33).
+- **0.2.1** eklendi: günlük yedek, F3-P8c birleşince hemen yayımlanır; gerçek projeler 0.2.0'da yedeksiz.
+- Üç fazın paket sırası tek yerde: YOL_HARITASI.md "Güncel sıra".
+
+## 28.12.2026 13:25 (Barbaros)
+
+- Projeler listesinin filtresi seçenek B: tek satırda açılır menüler (Tür, Durum, Öncelik, Formülasyon, Analitik) ve ayrı "Çöp kutusu" düğmesi. Tür, proje adının altında yazar; ayrı Tür sütunu kalkar; "İyileştirme" eklendi.
+- 28.12.2026 12:57 kararlarındaki çizimler onaylandı: özet satırın altında, dört açıklama kutusu, "API" etiketi, notların yerleri, program simgesi.
+
+## 28.12.2026 12:57 (Baş tasarımcı; Barbaros'un 12:41 istekleri, çizimler onayında)
+
+- Proje özeti tıklanan satırın altında açılır; "EM" yerine "API"; açıklama kutuları dörde çıkar (Etkin madde siparişi, Patent); etkin madde kartına Açıklama ve Farmakope ve analitik metot alanları; program simgesi logodaki kapsül.
+- "Excel'den aktarılan notlar" yerlerine yeni revizyonlarla taşınır (RAP-30). Ayrıntı: TASARIM.md'deki aynı adlı bölümler.
+
 ## 28.12.2026 12:54 (Barbaros)
 
 - Projeler listesinde proje adının altında farmasötik form yerine **proje türü** yazar. Yazıya tıklayınca seçenekler açılır (Jenerik, Lansman, Yeni ürün, İyileştirme, Pasif), başka bir tür de yazılabilir. Yanında kalem gibi bir işaret olmaz.
