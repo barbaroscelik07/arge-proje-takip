@@ -304,6 +304,12 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
 4. Bütün satırları taşınan ya da silinen projede not alanı kalkar. Kalkan alanın son hali Geçmiş'te durur.
 5. **Nasıl:** Hazır klasör yeniden kopyalanmaz. Barbaros ortak klasörün güncel kopyasını verir, Raporlama ajanı yalnızca **yeni revizyon dosyaları** üretir (her biri güncel kaydı dayanak gösterir, özet ve geçmişiyle), Barbaros bunları ortak klasöre ekler. Hiçbir dosyanın üzerine yazılmaz; arada değişiklik yapılmışsa olağan birleştirme ve çakışma kuralı işler. Yeni alanları tanıyan sürüm (0.3.0) kurulmadan yapılmaz. Gerçek veri repoya konmaz.
 6. **"Excel'den aktar" ekranı** da bundan sonra aynı yerlere yazar; yerini belirleyemediği satır notlarda kalır.
+7. **"GENEL NOTLAR / AÇIKLAMALAR" kutusu (28.12.2026 15:57, RAP-36):** Program satır satır bakar; yalnızca açık işaret varsa taşır, kuşkuda satır notlarda kalır.
+   - "farmakope", "monograf", "analitik metot" ya da ayrı sözcük olarak büyük harfle EP, USP, BP, JP, Ph. Eur. → Farmakope ve analitik metot. Kısaltmadan sonra patent numarası geliyorsa ("EP 1234567", "USP 6,123,456") sayılmaz.
+   - "MSDS", "SDS" ya da "güvenlik bilgi formu" → Etkin madde kartı › Açıklama. "Hammadde" sözcüğü tek başına yeterli değildir (yardımcı madde ya da sipariş notu olabilir).
+   - İkisi birden geçen ve hiçbiri geçmeyen satır notlarda kalır.
+   - Türkçe büyük / küçük harf farkı gözetilmez (kısaltmalar dışında). Satır değiştirilmeden, bölünmeden taşınır; önizlemede gideceği yer yazar.
+8. **Birden çok etkin madde:** Not, içinde yalnızca bir etkin maddenin adı geçiyorsa ona yazılır. Hiçbirinin ya da birden çoğunun adı geçiyorsa notlarda kalır; ilk etkin maddeye yazılmaz. Projede tek etkin madde varsa ada bakılmaz.
 
 ### Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı (24.12.2026 16:48, Barbaros onaylı)
 
