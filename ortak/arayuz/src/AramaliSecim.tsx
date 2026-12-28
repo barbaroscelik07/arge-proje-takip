@@ -9,7 +9,7 @@ import { GIRIS_STILI } from './YaziliGiris'
 const HARFLER: Readonly<Record<string, string>> = { ı: 'i', ş: 's', ğ: 'g', ü: 'u', ö: 'o', ç: 'c' }
 
 // Büyük/küçük ve Türkçe harf farkı sayılmadan aramak için: "IŞIK" ile "isik" aynıdır.
-const aramaAnahtari = (m: string) => m.trim().toLocaleLowerCase('tr-TR').replace(/[ışğüöç]/g, (h) => HARFLER[h])
+export const aramaAnahtari = (m: string) => m.trim().toLocaleLowerCase('tr-TR').replace(/[ışğüöç]/g, (h) => HARFLER[h])
 
 const LISTE_GENISLIGI = 340 // hücre dar; uzun proje adları için liste ondan geniştir
 
