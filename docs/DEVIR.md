@@ -15,7 +15,17 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F5-P2 (Kritik, Ret 0; F5-32, F5-33; yedekten dönüş ve silinmiş dosya), DEN-195 ile KP'de. Dal: `adim/f5-32-yedekten-donus`. Sonra F3-P8c, F3-P10, F4-P5. F4-P2a (RAP), F3-P8c birleşince verilir. Sürüm 0.2.0 yayımlandı (28.12.2026 08:27; Denetleme): Release `v0.2.0`, zip var, ağır taramalar Windows'ta geçti. Barbaros şirkette denedi, geri yükleme ve Excel aktarımı çalıştı; bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (F4-15).
+Sıradaki KP paketi F3-P8c (Basit, Ret 0; F3-30, F3-31, F3-31a, F3-44, F3-45; ekranlar), DEN-196 ile KP'de. Dal: `adim/f3-30-kullanici-tablolari`. Sonra F3-P10, F4-P5. F4-P2a (RAP), F3-P8c birleşince verilir. Sürüm 0.2.0 yayımlandı (28.12.2026 08:27; Denetleme): Release `v0.2.0`, zip var, ağır taramalar Windows'ta geçti. Barbaros şirkette denedi, geri yükleme ve Excel aktarımı çalıştı; bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (F4-15).
+
+PR #132 (F5-P2, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, a72ed39; Denetleme, 28.12.2026 12:45). F5-32, F5-33 `[x]`. `docs/YEDEKTEN_DONUS.md` hazır; açıklığına Barbaros okuyunca karar verir. Bütün klasör geri konunca eski yedeklerin eski klasörde kaldığını söyleyen cümleyi Denetleme ajanı ekledi.
+
+Devir notu (PR #132; F5-P3 ve F5-P5, KP):
+- Temizlenen kayıtların içeriği iki yerde okunur: `bolumuOku` ve `yerelKopya.ts` içindeki `esitle`. Okunamayan dosyada liste yenilenir, en çok 3 kez denenir. Yeni bir okuma yolu bunlardan geçmelidir.
+- Silinmiş dosya bozuk sayılmaz; listede duran ama başka bir hatayla okunamayan dosya yine bozuktur. Yeni liste alınamazsa hata verilir, bilgisayardaki kopyaya dokunulmaz.
+- Ağ listesi silineni göstermeyi sürdürürse günlük yedek o saat alınmaz, liste düzelince alınır.
+- Gerçekten bozuk bir dosya varsa o bölüm her okunduğunda bir liste daha alınır.
+
+Doğrulanmayanlar (PR #132): Şirket ağında klasör taşıma ve ad değiştirme; Windows'un "Tümünü ayıkla" komutu; silinmiş dosya için şirket ağının verdiği hata kodu; gerçek Electron penceresi. 0.3.0 şirkette denenirken, temizlik (F5-P3) açılmadan önce bakılır.
 
 PR #131 (F5-P1, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, cad2cb6; Denetleme, 28.12.2026 11:58). F5-30, F5-31 `[x]`.
 
