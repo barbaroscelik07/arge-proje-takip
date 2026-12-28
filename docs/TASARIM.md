@@ -153,7 +153,7 @@ Amaç: Program açılınca "bugün neye bakmalıyım?" sorusunu yanıtlamak. Ken
 7. **Okuma:** "Genel bakış ekranının okuma yöntemi" geçerlidir; ekran yalnızca özet dosyalarını okur. Bu bölümlerin bilgileri özette yoksa özete eklenir (özetin şema sürümü artar), proje dosyaları tek tek açılmaz.
 8. **Dar pencerede** yan yana bölümler alt alta gelir. Sarı etiket ile kırmızı tarih yan yana hücrede durmaz.
 
-**PDF çıktısı** (Barbaros istedi; örnek PDF onayı bekleniyor)
+**PDF çıktısı** (Barbaros istedi ve örneği onayladı, 28.12.2026 16:34)
 9. "PDF al" kayıt yerini sorar (Rapor al penceresindeki "Kayıt yeri", son klasör hatırlanır); kapsam ve içerik sorulmaz. Dosya adı `Genel Bakış - YYYY-AA-GG.pdf`. Hazırlanırken ve sonucunda raporlardaki davranış geçerlidir.
 10. A4 dikey; üst bant ve alt bilgi Durum Raporu ile aynıdır. Bölümler ekrandaki sıradadır, ama listeler **kısaltılmaz**: bütün geciken ve yaklaşan görevler, öncelikli projeler ve bekleyen siparişler yazılır; son açıklamalar en çok 10. Sorumlu ve proje ayrı sütundur. Bölüm başlığı ve ilk iki satır aynı sayfada kalır, sonraki sayfada tablo başlığı yinelenir.
 11. Durum Raporu'nun yerine geçmez: Durum Raporu bütün projelerin tablosunu ve proje sayfalarını, bu çıktı yapılacak işleri verir.
