@@ -186,7 +186,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 
 ## Açık noktalar
 
-- (Baş tasarımcı, 24.12.2026 21:56) Kontrol Paneli onaylandı ve TASARIM.md'ye yazıldı (BT-059). Bekleyen tasarım: genel Tedarik ekranı ve öteki Faz 6 ekranları (Faz 6 öncesi).
+- (Baş tasarımcı, 28.12.2026 08:37) Kontrol Paneli kapsamdan çıktı; yerine TASARIM.md "Günlük yedek, otomatik temizlik ve kişi listesi" (BT-077). Bekleyen tasarım: genel Tedarik ekranı ve öteki Faz 6 ekranları (Faz 6 öncesi).
 
 - (Mimar, 25.12.2026 09:48) Barbaros 0.1.3'ü şirkette denedi: "bir sorun gözükmüyor". Tek tek hangi maddelere baktığını yazmadı.
 - Büyük dosya (25.12.2026): programdan ortak klasöre yazma çalışıyor (119 MB), ağdan açma çalışmıyor; küçük zip açılıyor. Adım: F3-31a. Yedek için: F5-09.

@@ -12,12 +12,12 @@ Bir işin bu hedefe hizmet edip etmediği şu soruyla ölçülür: **Bu iş, Ar-
 
 `docs/TASARIM.md` dosyasında anlatılan her şey kapsam içidir:
 
-- İki program: ARGE Proje Takip Programı ve ARGE Proje Takip Programı Kontrol Paneli.
+- Tek program: ARGE Proje Takip Programı.
 - Proje kartı ve dinamik alanlar, 32 görev, 16 Milestone, etkin madde, menşei ve lot takibi, tedarik, dokümanlar, ana ve alt proje.
 - Tablo, Kanban, Gantt ve takvim görünümleri.
 - Excel aktarımı: tek dosya, çift dosya ve toplu aktarım.
 - Üç rapor: Proje Raporu (Excel), Milestone Raporu (Excel) ve Durum Raporu (PDF).
-- Kontrol Paneli'nin bütün bölümleri: şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları, parola.
+- Kullanıcı programı içinde günlük yedek, eski kayıtların otomatik temizliği ve kişi listesi.
 - Haftalık OK/OFF durum kontrolü.
 
 ## Kapsam dışı
@@ -28,6 +28,7 @@ Aşağıdakiler Barbaros açıkça istemedikçe yapılmaz:
 - Kullanıcı girişi, kullanıcı hesabı, yetki sistemi ya da kimlik kaydı.
 - Yapay zekâ kullanan ya da internete veri gönderen özellikler. Durum kontrolü bunun dışındadır; o yalnızca okuma yapar.
 - Web, mobil ya da macOS sürümü.
+- Ayrı yönetici programı (Kontrol Paneli): şablon ekranı, sürüm yayımlama, bakım modu, duyuru, parola, kalıcı silme (Barbaros, 28.12.2026).
 - E-posta, SMS ya da program dışı bildirim.
 - Görev terminleri ve gecikmeler için bildirim. Bunlar ekranda görünür, ayrıca bildirim gönderilmez.
 - Ar-Ge dışındaki departmanlar için özellik.

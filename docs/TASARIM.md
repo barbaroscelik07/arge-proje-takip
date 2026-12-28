@@ -10,7 +10,7 @@ Dec 13, 2026 · @Barbaros Çelik
 Sistem iki Windows programı ile şirketin ortak ağ klasöründen oluşur. Sunucu, veritabanı sunucusu ya da kurulum gerekmez. "Önerim" diye işaretli maddeler benim kararlarımdır; itiraz edilen her madde değiştirilebilir.
 
 - **ARGE Proje Takip Programı** (kullanıcı programı): Her bilgisayarda `C:\ARGE_Takip\` klasöründen çalışır.
-- **ARGE Proje Takip Programı Kontrol Paneli**: Yalnızca Barbaros kullanır.
+- (Ayrı yönetici programı, Kontrol Paneli, 28.12.2026'da kapsamdan çıkarıldı.)
 - **Ortak ağ klasörü**: Projeler, şablonlar, ayarlar, duyurular, yedekler ve yayımlanan program sürümü burada tutulur.
 - **GitHub**: Kaynak kod ve EXE derlemesi (Actions) burada yapılır. Ayrıca yalnızca OK/OFF bilgisi içeren ayrı bir status reposu bulunur.
 
@@ -18,7 +18,7 @@ Programlar birbirleriyle doğrudan haberleşmez. Her program ağ klasöründeki 
 
 ![Sistem mimarisi](gorseller/mimari.png)
 
-Kullanıcı programları ve Kontrol Paneli yalnızca ağ klasörünü okuyup yazar. GitHub'dan sadece haftalık durum dosyası okunur; yeni sürümü ağ klasörüne Barbaros koyar.
+Programlar yalnızca ağ klasörünü okuyup yazar. GitHub'dan sadece haftalık durum dosyası okunur; yeni sürümü Barbaros dağıtır.
 
 **Önerim:** Program, AeroSize'da olduğu gibi Electron ile yazılır. Arayüz HTML/CSS ile React + TypeScript kullanılarak hazırlanır; dosya ve ağ işlemlerini Node.js yapar. Her program kurulum gerektirmeden `C:\ARGE_Takip\` altında bir klasör olarak dağıtılır. Tek dosyalık portable EXE yerine klasör seçildi, çünkü portable EXE her açılışta kendini geçici bir klasöre açar. Bu hem açılışı yavaşlatır hem de İndirilenler'deki engele benzer bir engele takılabilir. Bu bilgi doğrulanmadı; iki seçenek de Faz 0'da denenecek.
 
@@ -152,7 +152,7 @@ Açık sorular:
 7. **Başka bilgisayarda açıksa:** Sonraki yenilemede kart salt okunur olur ve üstünde "Bu proje çöp kutusuna taşındı (24.12.2026 16:10)", "Geri yükle" ve "Projelere dön" görünür. O ana kadar girilen, henüz ağa yazılmamış değişiklikler yine yazılır; proje çöpte kalır.
 8. **Aynı anda taşıma ve geri yükleme:** Soru sorulmaz, geri yükleme geçerli olur. Birlikte iki kez taşıma tek işlem sayılır.
 9. **Geçmiş:** İki işlem de projenin Geçmiş sekmesine yazılır.
-10. Kalıcı silme yalnızca Kontrol Paneli'ndedir (Faz 5).
+10. Kalıcı silme yoktur; proje çöp kutusunda durur (28.12.2026).
 11. **Ekran ayrıntıları (25.12.2026 09:48, KP-149):**
     - **Filtre:** "Filtrele" satırında "Temizle"nin yanında "Çöp kutusu" onay kutusu. İşaretliyken yalnızca çöpteki projeler görünür, öteki filtreler ve arama onlarda çalışır; üstteki sayı kartları değişmez. Sonda "Çöpe taşındı" sütunu gelir ("24.12.2026 16:10"), en yeni üsttedir. Boşsa "Çöp kutusunda proje yok."
     - **"⋯" menüsü:** Projeler satırının sonunda ve kartta ürün adının sağında; içinde yalnızca "Çöp kutusuna taşı", çöpteki projede yalnızca "Geri yükle". Karttan taşınınca Projeler listesine dönülür.
@@ -289,7 +289,7 @@ Görünüm: tasarım sayfasındaki "Bilgiler · kendi tablonuz ve sütununuz", "
 **Öteki yerler**
 16. **Proje Raporu:** Kullanıcının tablosu kendi bölümünün sonunda, adı ve sütun başlıklarıyla yazılır; eklenen sütunlar hazır tabloların sağına gelir. Onay kutusu "Evet" ya da "—", dosya alanı dosya adı, internet adresi tıklanabilir bağlantı olur. Ağ yolu yazılmaz. Uzun metin hücrede kaydırılır.
 17. **Proje kopyalama:** Tablo ve sütunlar geçer; içerik, öteki Bilgiler alanlarıyla aynı kurala uyar, dosya bağları geçmez.
-18. Bütün projelerde görünecek tablo ve sütunlar Kontrol Paneli'nin şablon ekranında ele alınır (Faz 5 tasarımı).
+18. Bütün projelerde görünecek tablo ve sütunlar şablona yeni program sürümüyle eklenir (28.12.2026).
 19. **Veri halleri (28.12.2026 08:15, KP-159):**
     - İki kişi aynı anda sütun ekleyip 10 sınırını aşarsa ikisi de kalır; "+ Sütun ekle" sayı 10'un altına inene kadar soluktur. Proje Raporu bütün sütunları yazar.
     - İki kişi aynı anda aynı adla tablo ya da sütun eklerse ikisi de kalır, kullanıcı yeniden adlandırır.
@@ -380,8 +380,8 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 
 ### İlk kurulum ve yarım kalan proje (24.12.2026, KP-124)
 
-1. **Milestone tanımı:** Ortak klasörde tanım kaydı yoksa program içindeki varsayılan tanımı (16 adım, 5 faz) kullanır ve ağa bir şey yazmaz; şablon ve kişi listesiyle aynı yöntem. Tanımı yalnızca Kontrol Paneli yazar; yazınca özetler yeni tanımla üretilir. "Kayıt yok" yalnızca klasör listesi başarıyla alındığında kabul edilir; kayıt var ama okunamıyorsa ya da liste alınamıyorsa "Milestone tanımı okunamadı." uyarısı kalır, varsayılan kullanılmaz.
-2. **Yarım kalan proje:** Zorunlu bölümlerinden biri bile yazılamamış proje listede görünmez, numarası yeniden kullanılmaz. Kullanıcı uyarıyı görür ve yeniden dener. Yarım klasör silinmez; Kontrol Paneli'nin sağlık kontrolünde "yarım kalan kayıt" olarak görünür.
+1. **Milestone tanımı:** Ortak klasörde tanım kaydı yoksa program içindeki varsayılan tanımı (16 adım, 5 faz) kullanır ve ağa bir şey yazmaz; şablon ve kişi listesiyle aynı yöntem. Tanım yeni program sürümüyle değişir (28.12.2026). "Kayıt yok" yalnızca klasör listesi başarıyla alındığında kabul edilir; kayıt var ama okunamıyorsa ya da liste alınamıyorsa "Milestone tanımı okunamadı." uyarısı kalır, varsayılan kullanılmaz.
+2. **Yarım kalan proje:** Zorunlu bölümlerinden biri bile yazılamamış proje listede görünmez, numarası yeniden kullanılmaz. Kullanıcı uyarıyı görür ve yeniden dener. Yarım klasör silinmez.
 3. **Tamamlanmış ama özeti eksik proje:** Zorunlu bölümlerin hepsi yazılmış, yalnızca özet yazılamamışsa proje oluşturulmuş sayılır; hata uyarısı verilmez, özet arkada yeniden yazılır ve proje listede görünür. Hiçbir tam proje gizli kalmaz.
 4. **Hata verdiği halde yazılmış olabilir:** Ağ hata bildirdiğinde dosya yine de yazılmış olabilir (doğrulanmadı). Uyarı gösterilmeden önce eksik bölümler bir kez okunarak kontrol edilir; hepsi varsa 3. madde geçerlidir. Böylece kullanıcı yeniden deneyip aynı projeyi iki kez açmaz.
 
@@ -407,7 +407,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 
-- Kontrol Paneli'nde bir kişi listesi tutulur: kişinin adı, farklı yazılışları ve rolü (Formülasyon sorumlusu, Analitik sorumlusu, Analist). Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır. Yeni kişiyi Barbaros ekler; program değişikliği gerekmez.
+- Ortak klasörde bir kişi listesi tutulur ("Kişileri düzenle" penceresi, 28.12.2026): kişinin adı, farklı yazılışları ve rolü (Formülasyon sorumlusu, Analitik sorumlusu, Analist). Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır. Yeni kişi pencereden eklenir; program değişikliği gerekmez.
 - Başlangıç listesi repoda tutulmaz; ortak klasördeki `kisi_listesi` kaydındadır (24.12.2026, MIM-86). Kayıt yoksa ad önerisi çıkmaz, bütün alanlara serbest ad yazılabilir. Listede olmayan isimler analist sayılır.
 
 ### Hesaplar
@@ -633,7 +633,7 @@ Görevlerin şablondaki sırası grup sırasını izler (aşağıdaki tablo); nu
 | 8 · Ruhsatlandırma | 21, 24 |
 | 9 · Lansman hazırlıkları ve proje kapanışı | 23, 25, 26, 27, 28, 29, 30 |
 
-Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. Görev–Milestone bağlantılarını yönetici Kontrol Paneli'nden değiştirebilir; 16 adım ve 5 faz ise sabit kalır.
+Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. Görev–Milestone bağlantıları yeni program sürümüyle değişir (28.12.2026); 16 adım ve 5 faz ise sabit kalır.
 
 ## Raporlar
 
@@ -718,96 +718,58 @@ Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. 
    - Çizimdeki "17 proje sonraki sayfada devam ediyor." yazısı kullanılmaz.
    - Proje sayfaları genel özetteki tabloyla aynı sıradadır.
 
-## Kontrol Paneli
+## Günlük yedek, otomatik temizlik ve kişi listesi (28.12.2026 08:36, Barbaros onaylı)
 
-24.12.2026 21:56: Barbaros çizimleri onayladı. Bu bölüm önceki Kontrol Paneli, şablon, güncelleme, yedekleme ve parola maddelerinin yerine geçer. Görünüm: tasarım sayfasının en alt iki satırı, "Kontrol Paneli" (https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB).
+Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.2026 08:35). Eski tasarımı `docs/arsiv/kontrol_paneli_tasarimi.md` dosyasındadır, kodlama dayanağı değildir. Gerekli olan üç iş kullanıcı programında yapılır. Bu belgenin başka yerinde Kontrol Paneli'ne bırakılmış bir iş görülürse aşağıdaki "Panelden kalan işler" geçerlidir.
 
-Kontrol Paneli sistemi yönetmek için kullanılır, günlük proje takibi için değil. Yalnızca Barbaros kullanır ve parola ile açılır. Menü: Genel durum, Şablon, Kişiler, Çöp kutusu, Yedekler, Sürüm, Ayarlar. Logonun altında "Kontrol Paneli" yazar, menünün altında "Paneli kilitle" bulunur. Panel de kilitsiz kayıt kurallarıyla yazar; hiçbir dosyanın üzerine yazmaz.
+### Günlük yedek
 
-### Genel durum
+1. **Ne zaman:** Program ortak klasöre bağlandıktan sonra arkada bakar; `yedekler\` listesinde o günün tamamlanmış yedeği yoksa alır. Çakışmayı azaltmak için önce kısa rastgele bir süre bekler ve listeye yeniden bakar. İki bilgisayar aynı anda alırsa ikisi de geçerlidir. Kullanıcı beklemez, ekran ve kapanış gecikmez; kapanırsa yarım kalır, bir sonraki açılışta ya da başka bilgisayarda yeniden alınır.
+2. **İçerik:** Tek zip dosyası; içindeki klasör düzeni ortak klasörle aynıdır. Bütün projelerin (çöptekiler dahil) geçerli son kayıtları, birleştirilmemiş dallar ve dayanakları, geçmiş, özetler ve `sistem\`. **Dokümanlar girmez.** Yalnızca `yedekler\` ve dokümanlar dışarıda kalır.
+3. **Geçerlilik:** Zip yazıldıktan sonra geri okunup doğrulanır; "tamamlandı" kaydı en son yazılır. Bu kaydı olmayan yedek geçersizdir.
+4. **Saklama:** 30 gün. Eskiler yeni yedek tamamlanınca silinir; en yeni 5 geçerli yedek yaşına bakılmadan kalır. Yarım kalan yedek 2 gün sonra silinir.
+5. **Uyarı:** 3 gündür geçerli yedek yoksa sarı şerit: "3 gündür yedek alınamadı. Son yedek: 24.12.2026." Hiç yoksa ikinci cümle yazılmaz. Program salt okunurken (bakım, yazma hatası) yedek denenmez.
+6. **Geri dönüş:** Programda düğmesi yoktur. Zip sıradan dosyalardan oluşur; gerektiğinde elle geri kopyalanır. Adımları `docs/YEDEKTEN_DONUS.md` dosyasında yazılır ve uydurma verili bir klasörde denenir. Yanlış girilen tek bir değer için yedek gerekmez, önceki değer Geçmiş sekmesindedir.
 
-1. **Kartlar:** Ortak klasör (ulaşılıyor / ulaşılamıyor), Son yedek, Projeler (ve çöpteki sayı), Yayındaki sürüm.
-2. **Bakmanız gerekenler:** Denetim, panel açılınca bir kez arkada ve "Şimdi denetle" ile çalışır. Konular:
-   - Okunamayan kayıt: "Sağlam kaydı kullan" son geçerli kaydı yeni kayıt olarak yazar; bozuk dosya silinmez.
-   - Yarım kalan proje: "Çöp kutusuna taşı".
-   - Cevap bekleyen çakışma: yalnızca bilgi; soru proje açılınca programda sorulur.
-   - Son günlük yedek 2 günden, tam yedek 30 günden eski (hiç alınmadıysa da).
-   - Son proje numarası kaydı okunamıyor (aşağıda "Çöp kutusu" 5).
-   - Bakım modu açık.
-   - Konu yoksa "Sorun yok." yazar.
-3. **Eski kayıtlar (DEN-143):** Silmeyi yalnızca Kontrol Paneli yapar, kullanıcı programı hiç silmez. "Temizle" onay ister, önce günlük yedek türünde bir yedek alır. Bir kayıt ancak **hem** en son kayıttan 10 revizyon geride **hem de** 90 günden eskiyse silinir. Birleştirilmemiş dallar, onların dayanakları, dönüşüm yedeği ve geçmiş bölümlerinin son kaydı silinmez. 90 günün ölçüsü kaydın içindeki tarihtir.
-   - Uzun süre açılmamış bir programdaki değişikliğin dayandığı kayıt silinmişse ortak değer bilinmiyor sayılır ve "Ortak değeri bilinmeyen alanlar" kuralı uygulanır: değer farklıysa kullanıcıya sorulur, değişiklik kaybolmaz.
-4. **Hata kayıtları:** Aynı hata tek satırda, kaç kez görüldüğüyle. "Dosya olarak kaydet" ajanlara gönderilecek dosyayı üretir. "Temizle" onay ister.
+### Otomatik temizlik (kritik)
 
-### Şablon
+Gerekçe: Her kayıt yeni dosyadır. Şirket ağında 100 dosyanın listesi 0,2–0,5 sn sürdü; program özet klasörünü ve açık projeyi kısa aralıklarla listeler. Dosyalar birikirse yavaşlar (ne kadar yavaşlayacağı ölçülmedi).
 
-1. **Taslak ve yayımlama:** Değişiklikler panelin bilgisayarında taslak olarak durur, "Yayımla"ya basılınca yeni şablon sürümü yazılır (sablon\_v1, v2 …). "Değişiklikleri geri al" taslağı siler (onay ister). "Önceki sürümler" listesinden eski bir sürüm taslağa alınıp yeni sürüm olarak yayımlanır; geçmiş silinmez.
-2. **Bilgiler bölümleri:** Bölüm, alan, tablo ve sütun eklenir, adlandırılır, sıralanır, silinir; tür ve zorunluluk seçilir. Türler ve pencereler kullanıcı programındakiyle aynıdır (tabloda en çok 10 sütun). Yayımlanmış bir alanın türü değişmez; yalnızca taslakta yeni eklenenin türü değişir.
-   - Programın hesaplarında kullandığı alanlar (ürün adı, durum, öncelik, tür, formülasyon, analitik, hedef bitiş gibi) kilit işaretlidir: silinmez, türü değişmez. Referans Ürün ve DMF / CEP bölümlerinin tablosu, Etkin Madde ve Tedarik sekmeleri sabittir.
-   - "Zorunlu", boşken alanın yanında işaret gösterir; kaydı engellemez. (Yeni Proje penceresinin zorunlu alanları değişmez.)
-3. **Görevler:** Grup ve görev ekleme, adlandırma, sıralama, silme; öncül ve varsayılan süre. Görev numaraları sabittir; yeni görev en büyük numaranın bir fazlasını alır, silinen numara yeniden kullanılmaz. Milestone'a bağlı görev silinirken uyarılır.
-4. **Milestone bağlantıları:** 5 faz ve 16 adım sabittir; adıma görev bağlanır ya da bağ kaldırılır. Bir görev en çok bir adıma bağlıdır. Yayımlanınca bütün projelerin Milestone ilerlemesi yeni bağlantılara göre hesaplanır.
-5. **Seçenek listeleri:** Tür, Tedarik kategorisi, sipariş durumu ve birim gibi listeler; "Seçenekleri düzenle" penceresinin aynısı. Programın hesapta kullandığı seçenekler (Temin edildi, İptal, proje ve görev durumları) kilitlidir.
-6. **Yayımla penceresi:** Değişikliklerin listesi ve kapsam: "Yalnızca yeni projelere" ya da "Yeni projelere ve seçtiğim projelere". Seçim listesinde Tamamlandı, İptal edildi ve arşivdeki projeler seçili gelmez.
-   - Var olan projelere yalnızca **ekleme** yapılır: yeni bölüm, alan, tablo, sütun, görev. Silme, ad ve süre değişikliği uygulanmaz. Projede aynı adlı bölüm ya da alan varsa ikincisi eklenmez, sonuçta yazılır.
-   - Eklemeler proje proje yazılır; yazılamayan proje adıyla gösterilir, "Yeniden dene" vardır.
-   - Milestone bağlantısı değiştiyse seçime bakmadan bütün projeleri etkilediği sarı satırda yazar.
+1. **Ne zaman:** O günün yedeğini alan program, yedek **doğrulanıp tamamlandıktan sonra** yapar. Yedek yoksa ya da geçersizse o gün temizlik yoktur.
+2. **Ne silinir:** İki koşul birlikte aranır.
+   | Kayıt | Her zaman kalan |
+   | --- | --- |
+   | Özetler ve geçmiş bölümleri | Son 5 revizyon **ve** son 2 gün |
+   | Projenin öteki bölümleri | Son 10 revizyon **ve** son 30 gün |
+   Yaş, kaydın içindeki tarihe göredir.
+3. **Hiç silinmeyenler:** her bölümün geçerli son kaydı; birleştirilmemiş dallar ve onların dayanakları; dönüşümden önceki yedek kayıt; bozuk ya da okunamayan kayıtlar; dokümanlar; `sistem\` kayıtları; tanınmayan adlı dosyalar.
+4. **Emin olunmayan yerde silinmez:** Klasör listesi tam okunamadıysa ya da bölümün dayanak zinciri çözülemiyorsa o bölüm atlanır. Bilgisayarın saati, ortak klasördeki en yeni kaydın tarihinden 2 günden fazla ilerideyse o gün temizlik yapılmaz (yanlış saat bütün kayıtları eski gösterebilir).
+5. **Miktar:** Bir günde en çok 2.000 dosya, arkada ve aralıklarla. Program kapanırsa durur, ertesi gün sürer. Dosya başka bilgisayarca silinmişse hata sayılmaz.
+6. **Öteki bilgisayarlar:** Listede görünen dosya okunurken yoksa hata gösterilmez, liste yenilenir.
+7. **Uzun süre bağlanmamış bilgisayar:** Bekleyen değişikliğin dayanağı silinmişse "Ortak değeri bilinmeyen alanlar" kuralı uygulanır: farklı alanlar kullanıcıya sorulur, bilgi kaybolmaz.
+8. Kullanıcıya bir şey gösterilmez.
+9. **Hız denemesi:** 0.3.0 şirkette denenirken özet klasörünün listelenme süresi, az ve çok dosyayla ölçülür. Sonuca göre 2. maddedeki sayılar yeniden ele alınır.
 
-### Kişiler
+### Kişileri düzenle
 
-Ad, rol (Formülasyon sorumlusu, Analitik sorumlusu, Analist) ve farklı yazılışlar. Değişiklik hemen `kisi_listesi` kaydına yazılır. Bir ad ya da yazılış iki kişide olamaz. Ad değişince eski ad farklı yazılışlara eklenir. Silme ve ad değiştirme projelerdeki yazılı adları değiştirmez.
+1. **Yeri:** Formülasyon, Analitik ve Analist listelerinin en altında "Kişileri düzenle…"; "Seçenekleri düzenle" ile aynı yöntem. Parola yoktur, herkes kullanabilir.
+2. **Pencere:** Ad, Rol (Formülasyon sorumlusu, Analitik sorumlusu, Analist), Farklı yazılışlar; "+ Kişi ekle", satırda "Sil". Görünüm: arşivdeki "Kontrol Paneli · Kişiler" tablosu, pencere içinde.
+3. **Kurallar:** Bir ad ya da yazılış iki kişide olamaz. Ad değişince eski ad farklı yazılışlara eklenir. Silmek ya da ad değiştirmek projelerdeki yazılı adları değiştirmez; bu cümle pencerede gri yazar. Silme onay ister, Ctrl+Z geri getirir.
+4. **Kayıt:** `sistem\kisi_listesi`, kalıcı kimlik ve kilitsiz kayıt kurallarıyla. İki kişi aynı anda aynı adı eklerse ikisi de kalır, pencerede "Aynı ad iki kez var." yazar. Kayıt yoksa ilk ekleyen oluşturur; klasör listesi başarıyla okunup kayıt görülmediyse "yok" sayılır.
 
-### Çöp kutusu
+### Panelden kalan işler
 
-1. Çöpteki projeler: ad, numara, taşınma tarihi, son değişiklik, son yedekte var mı. "Geri yükle" onaysızdır. Kendiliğinden boşalmaz.
-2. **Kalıcı silme:** Tek ya da toplu. Pencerede adlar ve "SİL" yazma onayı ("sil" de kabul edilir; büyük/küçük ve İ/I farkı sayılmaz).
-3. Proje son geçerli yedekte yoksa "Kalıcı olarak sil" soluktur; "Önce yedek alınmalı." ve "Şimdi yedekle" görünür.
-4. Silmeden hemen önce `son_proje_no` kaydı yazılır; yazılamazsa silinmez ("Proje numarası kuralı"). Proje klasörü, kopyalanan dokümanlar ve özet kayıtları silinir; ağdaki bağlantılı asıl dosyalara dokunulmaz. Yarıda kesilirse proje çöpte kalır ve silme yeniden denenebilir.
-5. **`son_proje_no` kaydı okunamıyorsa (DEN-72):** Proje oluşturma durur, Genel durum'da konu görünür. "Numarayı onar" yeni geçerli kaydı şu değerle yazar: okunabilen bütün kaynakların (proje klasörleri, özetler, eski `son_proje_no` kayıtları, yedeklerdeki numaralar) en büyüğü **+ 100**. Numaralarda boşluk kalması sorun değildir; amaç silinmiş bir numaranın yeniden verilmemesidir. Pencerede "Yeni projeler P-0131'den başlayacak." yazar.
+- **Şablon, Milestone bağlantıları, seçenek listeleri:** Değişiklik yeni program sürümüyle gelir. Bir projeye özel ekleme kullanıcı programında zaten yapılır.
+- **Yeni sürüm:** Zip'i Barbaros dağıtır. Programda sürüm bildirimi, zorunlu güncelleme, bakım modu ve duyuru yoktur. Eski program, tanımadığı yeni biçimdeki kayda yazmaz (veri biçimi kuralı geçerlidir).
+- **Ortak klasör yolu:** İlk açılışta bir kez sorulur (F2-04), öyle kalır.
+- **Kalıcı silme:** Yoktur; projeler çöp kutusunda durur. Numara klasörden okunabildiği için `son_proje_no` kaydı yazılmaz.
+- **Yarım kalan proje ve bozuk kayıt:** Program yarım projeyi göstermez, bozuk kaydın yerine son geçerli kaydı kullanır; bugünkü davranış sürer.
+- **Dokümanların yedeği:** Program almaz. Barbaros `projeler\` klasörünü ara ara başka bir ağ klasörüne elle kopyalar.
 
-### Yedekler
-
-1. **Günlük yedek:** O gün programı ilk açan bilgisayar arkada alır; kullanıcı beklemez, kapanışı durdurmaz. İçerik: bütün projelerin geçerli son kayıtları, birleştirilmemiş dallar, geçmiş ve `sistem\` ayarları. **Dokümanları içermez.** Yer: ortak klasördeki `yedekler\`.
-   - Kilit dosyası yoktur: günün yedeği listede varsa alınmaz. İki bilgisayar aynı anda alırsa ikisi de geçerlidir; temizlikte biri silinir.
-   - Yarım kalan yedek geçerli sayılmaz: yedeğin tamamlandığını gösteren kayıt en son yazılır.
-2. **Saklama:** 30 gün (7, 30, 90, 365 seçilebilir). Son geçerli yedek otomatik olarak hiçbir zaman silinmez. Eski yedekleri Kontrol Paneli açıldığında siler.
-3. **Tam yedek:** Dokümanlar dahil. Barbaros başlatır, ilerleme görünür, durdurulabilir. Excel aktarımındaki ilerleme kartının görünümüyle "Tam yedek alınıyor… 120 / 214 doküman", çubuk ve "Durdur" ("Durduruluyor…"); altında "Durdurursanız bu yedek geçerli sayılmaz." Durdurulan yedeğin yazılmış dosyaları silinir, silinemezse listede görünmez (ARY-30). **Yer: ortak klasörden ayrı başka bir ağ klasörü (Barbaros, 24.12.2026 21:55);** yol panelde seçilir, repoya yazılmaz. Ortak klasörün içi seçilemez. Son 3 tam yedek saklanır. Klasöre ulaşılamıyorsa yedek başlamaz, uyarılır.
-   - Büyük tek bir zip yerine dosya dosya ya da küçük parçalar halinde yazılır. Gerekçe: WebDAV'da büyük dosyalar Windows sınırına takılabilir (doğrulanmadı).
-4. **Geri yükleme:** Seçtiğim projeler, Bütün projeler ya da Yalnızca ayarlar. Sıra: yedek doğrulanır, şimdiki durumun yedeği alınır ("Geri yükleme öncesi"), yedekteki bilgi en son kaydın üstüne **yeni kayıt** olarak yazılır. Bugünkü kayıtlar silinmez, geri yükleme de geri alınabilir.
-   - Pencerede her proje için kaç değişikliğin geri alınacağı yazar; değişmemişse "Aynı".
-   - "Bütün projeler"de işlem süresince bakım modu açılır, bitince önceki haline döner. Yedekten sonra oluşturulan projeler kalır.
-   - Kalıcı silinmiş proje kendi numarasıyla döner; dokümanları yalnızca tam yedekten gelir. Proje numarası kaydı küçülmez.
-
-### Sürüm
-
-1. Barbaros zip'i GitHub'dan tarayıcıyla indirir, panelde "Dosya seç" ile verir. Sürüm numarası zip'ten okunur; yayındakinden eskiyse ya da ARGE programı değilse yayımlanmaz. Panel, ortak klasör yolunu taşıyan bağlantı ayarı dosyasını zip'e ekler ve zip ile sürüm kaydını ağa yazar. Sürüm kaydı en son yazılır.
-2. **Bildirim:** Kullanıcı programı açılışta ve yenilemede "Yeni sürüm var: 0.6.0" gösterir; "İndir" zip'i tarayıcıda açar, "Sonra" o gün için gizler. Program kendini güncellemez.
-3. **Zorunlu güncelleme:** Açıksa eski sürüm salt okunur olur ve bildirim gizlenemez. Bilgisayarda bekleyen kayıtlar kaybolmaz, yeni sürümde gönderilir.
-4. Ağda son 3 sürüm saklanır. "Yeniden yayımla" eski sürümü yayına alır; o sürüm şimdiki veri biçimini yazamıyorsa düğme soluktur ve nedeni yazar.
-
-### Ayarlar
-
-1. **Ortak klasör:** Yol, "Değiştir", "Bağlantıyı dene". Değiştirme yalnızca panelin bağlandığı yeri ve sonraki sürümün taşıyacağı yolu değiştirir; dosyaları taşımaz. Kullanıcılara yeni sürüm yayımlanınca ulaşır.
-2. **Bakım modu:** Kullanıcı programları salt okunur olur, üst şeritte bakım yazısı görünür. Önceden yazılmış, bekleyen kayıtlar bilgisayarda durur, bakım bitince gönderilir. Panel yazabilir.
-3. **Duyurular:** Metin (en çok 200 karakter) ve son gün. Kullanıcı kapatabilir; son günden sonra görünmez.
-4. **Yenileme aralığı:** 30 sn, 1 dk (varsayılan), 2 dk, 5 dk.
-5. **Güvenlik:** Parola değiştirme (eski parola sorulur), yeni kurtarma anahtarı (eskisi geçersiz olur), kendiliğinden kilitlenme (5, 15, 30, 60 dakika; varsayılan 15).
-6. Bildirim türleri ve genel bakış alanlarının merkezi ayarı Faz 6'da, o ekranlarla birlikte ele alınır; Faz 5'te yapılmaz.
-
-### Parola
-
-Parolanın kendisi saklanmaz, yalnızca özeti saklanır; en az 8 karakterdir. İlk açılışta parola belirlenir ve kurtarma anahtarı bir kez gösterilir ("Yazdır", "Sakladım, devam et"). Anahtarın süresi dolmaz, tekrar kullanılabilir. 5 yanlış denemeden sonra 1 dakika beklenir. Parola sıfırlamak proje verilerine dokunmaz. Parola paneli korur; ortak klasördeki dosyaları şifrelemez.
-
-Ekran halleri (24.12.2026 23:07, ARY-30):
-
-- **İlk açılış:** Giriş kartında "Parola belirleyin", "Parola", "Parola (yeniden)", gri "En az 8 karakter.", "Devam et". Farklıysa "İki parola aynı değil."; kısa ya da farklıyken düğme soluktur. Sonra kurtarma anahtarı kartı gelir; Esc ile kapanmaz, yazdırmadan da devam edilebilir, ayrıca onay sorulmaz.
-- **Yanlış parola:** Kutunun altında "Parola yanlış.", kutu boşalır, odak kalır. 5. yanlışta kutu ve "Aç" kapanır, "Çok fazla yanlış deneme. 60 saniye sonra yeniden deneyin." geri sayar; panel kapatılıp açılsa da süre dolmadan açılmaz. Kırmızı kullanılmaz.
-- **Parolamı unuttum:** Aynı kartta "Kurtarma anahtarı", "Yeni parola", "Yeni parola (yeniden)", "Parolayı yenile", "Vazgeç". Büyük/küçük harf ve tire farkı sayılmaz. Yanlışsa "Kurtarma anahtarı yanlış."; 5 yanlış kuralı geçerlidir. Başarılı olunca panel açılır, anahtar değişmez.
-
-### Uzaktan çalışma durumu kontrolü (Önerim)
+## Uzaktan çalışma durumu kontrolü (Önerim)
 
 - Public bir GitHub reposunda (örneğin `barbaroscelik07/arge-durum`) tek bir dosya bulunur ve içinde yalnızca `OK` ya da `OFF` yazar. Bu dosyayı sizin adınıza ajanlar değiştirir.
-- İki program haftada bir bu dosyayı okur. `OFF` görürse bekleyen kayıtları tamamlar ve kapanır. İnternet erişimi yoksa çalışmaya devam eder.
+- Program haftada bir bu dosyayı okur. `OFF` görürse bekleyen kayıtları tamamlar ve kapanır. İnternet erişimi yoksa çalışmaya devam eder.
 - Bu kontrol sırasında dışarıya hiçbir veri gönderilmez, yalnızca okuma yapılır.
 
 ## Ajan mimarisi ve GitHub (Önerim)
@@ -854,7 +816,6 @@ Baş tasarımcı ve Mimar kod yazmaz, kod da okumaz. Kod hakkında bilmeleri ger
 | Mimar | Ajanları kurar: her ajanın talimat dosyası ve çalışma sınırları; yol haritasını 2–5 dakikalık adımlara böler | Yazmaz, okumaz |
 | Koordinatör | Adımları ilgili geliştiriciye verir, ajanlar arası istekleri taşır, DEVIR.md'yi tutar, onaylanan PR'ı birleştirir | Yazmaz, okumaz |
 | Kullanıcı programı ajanı | Kullanıcı programının ekran mantığı; ortak veri katmanı ve hesapların sahibi | Yazar |
-| Yönetici programı ajanı | Kontrol Paneli: şablon, ayar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyuru, hata kayıtları, parola | Yazar |
 | Arayüz ajanı | Tema, ikonlar ve iki programın ortak görsel bileşenleri: kenar menü, özet kartlar, tablo, durum etiketleri, ilerleme çubukları | Yazar |
 | Raporlama ajanı | Üç rapor ve Excel aktarımı | Yazar |
 | Denetleme ajanı | Her PR'ı tasarıma, denetim listesine ve test sonucuna göre inceler, sonucu sade Türkçe raporlar | Okur, yazmaz |
@@ -899,7 +860,7 @@ GitHub Actions testleri şirketin gerçek ağ klasörünü taklit edemez. Ağ da
 3. **Faz 2 – Kullanıcı programının çekirdeği:** Proje oluşturma, tablo görünümü, proje kartı, görevler, ilerleme ve Milestone hesabı.
 4. **Faz 3 – Excel aktarımı:** Tek dosya, çift dosya ve toplu aktarım.
 5. **Faz 4 – Raporlar:** Sırasıyla Milestone (birebir), Proje Raporu ve Durum PDF'i.
-6. **Faz 5 – Kontrol Paneli:** Şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları, parola.
+6. **Faz 5 – Yedek, temizlik, kişi listesi:** Kullanıcı programında (28.12.2026; Kontrol Paneli kapsamdan çıktı).
 7. **Faz 6 – Görünümler:** Genel bakış, Kanban, Gantt, takvim, tedarik ekranı, ana ve alt proje.
 8. **Faz 7 – Tamamlama:** Bildirimler, durum kontrolü, kişiselleştirme ve son testler.
 
@@ -911,7 +872,7 @@ Faz 0'da ortak klasöre yalnızca WebDAV ile erişilebildiği görüldü (`\\<su
 
 1. **Önce tanı testi:** Test programına bir tanı testi eklenir. Bu test farklı uzantıları (`.json`, `.dat`, `.txt` vb.) ve farklı yazma yollarını (üzerine yazma, yeni adla yazma, ad değiştirme, silme) dener. Revizyon numaralı dosya yöntemini dener. 100 dosyayı okuma süresini ölçer ve Electron'un ağ işleviyle durum dosyasının okunup okunamadığını dener. Bu test yeni bir test sürümüyle şirkette çalıştırılır.
 2. **Veri dosyaları:** İçerik JSON kalır. Uzantı, tanı testinde çalışan uzantıya göre seçilir. Kayıt ad değiştirmeye dayanmaz. Önerilen yöntem şöyledir: Her kayıtta adında revizyon numarası olan yeni bir dosya yazılır, okuyan program en yüksek numaralıyı alır, eski revizyonlar düzenli olarak silinir. Kilit dosyası yöntemi aynen kalır. Kesin yöntem tanı sonucuna göre belirlenir.
-3. **Yarı otomatik güncelleme:** Kontrol Paneli yeni sürümü ağa bir zip dosyası ve bir sürüm dosyası olarak yükler. Kullanıcı programı açılışta sürüm dosyasını okur ve "Yeni sürüm var" bildirimi gösterir. Bildirimdeki "İndir" düğmesi zip dosyasını tarayıcıda açar; kullanıcı zip'i indirip `C:\ARGE_Takip\` klasörüne açar. Kısa talimat bildirimde yazar. Program kendini otomatik güncellemez. Eski sürüm, yeni şemalı veriye yazamaz ve güncelleme yapılmasını ister. Önceki bölümdeki "çalışan EXE'nin yerini değiştirme" yöntemi kullanılmaz.
+3. **(28.12.2026'da kaldırıldı)** Yarı otomatik güncelleme: Kontrol Paneli yeni sürümü ağa bir zip dosyası ve bir sürüm dosyası olarak yükler. Kullanıcı programı açılışta sürüm dosyasını okur ve "Yeni sürüm var" bildirimi gösterir. Bildirimdeki "İndir" düğmesi zip dosyasını tarayıcıda açar; kullanıcı zip'i indirip `C:\ARGE_Takip\` klasörüne açar. Kısa talimat bildirimde yazar. Program kendini otomatik güncellemez. Eski sürüm, yeni şemalı veriye yazamaz ve güncelleme yapılmasını ister. Önceki bölümdeki "çalışan EXE'nin yerini değiştirme" yöntemi kullanılmaz.
 4. **Durum dosyası:** Haftalık durum kontrolü Electron'un ağ işleviyle yapılır, böylece Windows ara sunucu ayarı kendiliğinden kullanılır (doğrulanmadı, tanı testinde denenir). Bu işe yaramazsa ikinci seçenek olarak ayarlardan bir ara sunucu adresi girilir.
 5. **Dağıtım biçimi:** Klasör sürümü kesinleşti. Portable EXE kullanılmaz; açılışı yaklaşık 30 saniye sürüyor ve indirirken SmartScreen'e takılıyor.
 
@@ -951,7 +912,7 @@ v0.0.4 testinde kilit dosyası WebDAV'da işe yaramadı: bir bilgisayar 94 saniy
 
 1. **Değişiklik geçmişi:** Tek bir `gecmis.jsonl` dosyası kullanılmaz; ekleme de dosyanın tamamını yeniden yazdığı için "üzerine yazılmaz" kuralıyla çelişir. Geçmiş, diğer bölümlerle aynı yöntemle yazılan ayrı bir bölümdür. Dosya zamanla büyümesin diye her proje için yıl başına bir geçmiş bölümü tutulur (`gecmis_2026` gibi). Çakışmada iki listenin birleşimi alınır, kullanıcıya soru sorulmaz. Her kayıtta arkada iki dosya yazılır.
 2. **Özetlerin yeri:** Bütün projelerin özetleri tek bir `ozetler\` klasöründe, proje başına bir bölüm olarak tutulur. Böylece değişiklikleri bulmak için tek klasör listesi yeter. Özet proje verisinden üretildiği için çakışmada soru sorulmaz; özet proje verisinden yeniden üretilir.
-3. **Eski kayıt sayısı:** En son kayıttan 10 revizyon geride kalan **ve 90 günden eski** kayıtlar silinir; silmeyi yalnızca Kontrol Paneli yapar ("Kontrol Paneli › Genel durum" 3, 24.12.2026). Birleştirilmemiş dallar bu kurala bağlı değildir.
+3. **Eski kayıt sayısı:** Kurallar "Otomatik temizlik" bölümündedir (28.12.2026).
 4. **Dönüşüm yedeği:** Şema dönüşümünden önceki son kayıt yedek sayılır ve temizlikte silinmez. Ayrı bir yedek dosyası yazılmaz.
 5. **Birleştirme kaydı:** Otomatik ya da kullanıcı kararıyla yapılan birleştirmenin kaydı iki dayanak taşır; zincir iki dalı böyle bağlar.
 6. **Ortak değeri bilinmeyen alanlar (15.12.2026, MIM-17):** Birleştirmede her alanın ortak dayanaktaki değerine bakılır. Bu değer şu durumlarda bilinmez:
@@ -964,7 +925,7 @@ v0.0.4 testinde kilit dosyası WebDAV'da işe yaramadı: bir bilgisayar 94 saniy
 
 1. **Numara yeniden kullanılmaz:** Bir projeye verilen numara, proje çöp kutusuna taşınsa ya da kalıcı olarak silinse bile başka bir projeye verilmez. Aradaki boş numaralar doldurulmaz.
 2. **Yeni numara:** `projeler\`, `cop_kutusu\` ve `ozetler\` içindeki numaralar ile `sistem\` altındaki `son_proje_no` kaydının en büyüğü alınır, bir fazlası verilir. Klasör ya da kayıt henüz yoksa 0 sayılır. Var olduğu halde okunamıyorsa numara verilmez, proje oluşturulmaz ve kullanıcı uyarılır.
-3. **`son_proje_no` kaydını yalnızca Kontrol Paneli yazar:** Kayıt, kalıcı silmeden hemen önce o andaki en büyük numarayla yazılır (2. maddedeki dört kaynağın en büyüğü). Kayıt yazılamazsa kalıcı silme yapılmaz. Kullanıcı programı bu kaydı yalnızca okur; proje oluştururken yazmaz. Numara ancak kalıcı silmede klasörlerden kaybolduğu için bu yeterlidir.
+3. **(28.12.2026: Kalıcı silme olmadığı için bu kayıt yazılmaz; varsa okunur.)** Eski kural: Kayıt, kalıcı silmeden hemen önce o andaki en büyük numarayla yazılır (2. maddedeki dört kaynağın en büyüğü). Kayıt yazılamazsa kalıcı silme yapılmaz. Kullanıcı programı bu kaydı yalnızca okur; proje oluştururken yazmaz. Numara ancak kalıcı silmede klasörlerden kaybolduğu için bu yeterlidir.
 4. **Kayıt küçülmez:** Kayıt, diğer bölümlerle aynı kilitsiz yöntemle yazılır; çakışmada soru sorulmaz, büyük olan alınır. Yedekten geri yüklemede de geri yüklemeden önceki en büyük numara korunur.
 5. **Geri yükleme:** Çöp kutusundan geri yüklenen proje kendi numarasıyla döner. Çöpteki projenin klasörü yerinde ve kendi adıyla kaldığı için numarası okunabilir ("Projeyi çöp kutusuna taşıma").
 
@@ -986,10 +947,10 @@ Eski projenin karar kaydı (K04–K73) incelendi. Bizim tasarımla örtüşmeyen
 - Arşivlenen projeler başka klasöre taşınmaz. Proje yerinde kalır, yalnızca durumu ve arşiv işareti değişir.
 
 ### Eklenenler
-- **Program adları:** "ARGE Proje Takip Programı" ve "ARGE Proje Takip Programı Kontrol Paneli".
+- **Program adı:** "ARGE Proje Takip Programı".
 - **Menü modülleri:** Görevler, Takvim, Dokümanlar ve Raporlar, bütün projeleri kapsayan ayrı modüllerdir. Kaynaklar, Patent ve DMF/CEP ayrı modül değildir; bu bilgiler proje kartındadır.
 - **Veri sürümü:** Her veri dosyası bir şema sürümü taşır. Program, şemayı dönüştürmeden önce yedek alır. Dönüşüm başarısız olursa eski veri olduğu gibi kalır. Eski sürüm bir program, kendisinden yeni şemalı veriye yazamaz; kullanıcıya güncelleme yapması gerektiğini söyler.
-- **Ağ yolunun dağıtılması:** Ortak ağ klasörünün yolunu yönetici Kontrol Paneli'nde belirler. Yol, yayımlanan sürümle birlikte bir bağlantı ayarı dosyası olarak dağıtılır. Kullanıcı programı yolu sormaz, ağ taraması yapmaz; klasöre ulaşamazsa uyarır. (Faz 0 test programı yolu sormaya devam eder.) Kontrol Paneli gelene kadarki deneme sürümlerinde (21.12.2026): Bağlantı ayarı dosyası yoksa program ortak klasörün yolunu bir kez sorar ve dosyayı kendi klasörüne yazar; sonraki açılışlarda sormaz. Şirketin ağ yolu repoya ve sürüm dosyasına konmaz. Kontrol Paneli fazından sonra bu soru kaldırılır.
+- **Ağ yolu:** İlk açılışta bir kez sorulur (28.12.2026).
 - **Milestone ara durumları:** Programda her Milestone adımı şu durumlardan birinde gösterilir: Başlamadı, Devam ediyor, Tamamlandı, Uygulanamaz, Eşleştirilmemiş. Uygulanamaz adımlar Milestone ilerlemesinin paydasından çıkarılır. Excel çıktısı MILESTONE.xlsx ile birebir aynı kalır. Eşleştirilmemiş adımlar paydada kalır (22.12.2026, MIM-39): Böyle bir adım varken Milestone ilerlemesi %100 olmaz; Milestone ilerleme kartının alt yazısına ve Milestone sekmesinin üstüne "N adım eşleştirilmemiş · bağlantıyı yönetici Kontrol Paneli'nden kurar" yazılır. Kullanıcı programında yeni bir işlem yoktur; bağlantıyı yalnızca yönetici kurar (Şablon kuralları). Milestone adımına elle durum verilmez.
 - **İlerlemede kenar durumlar:** Uygulanabilir görevi olmayan bir projede ilerleme %100 değil "—" gösterilir. Milestone'a bağlı bir görev silinirken uyarı çıkar. Grup başlıkları ilerlemede görev sayılmaz.
 - **Durum açıklaması geçmişi:** Proje durum açıklamasının önceki halleri tarihleriyle saklanır. Raporda güncel açıklama yer alır.

@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 08:35 (Barbaros)
+
+- **Ayrı yönetici programı (Kontrol Paneli) yapılmayacak.** 24.12.2026 21:55 kararının yerine geçer. HEDEF.md ve TASARIM.md güncellendi, eski tasarım `docs/arsiv/kontrol_paneli_tasarimi.md` dosyasında.
+- Kullanıcı programına üç iş eklenir: günlük yedek, eski kayıtların otomatik temizliği, kişi listesini düzenleme. Kişi listesini herkes düzenleyebilir.
+- Temizlik yalnızca o günün yedeği doğrulandıktan sonra yapılır. Özet ve geçmişte son 5 revizyon ve 2 gün, öteki bölümlerde son 10 revizyon ve 30 gün kalır. DEN-143'ün 90 günlük kuralının yerine geçer.
+- Kalıcı silme, sürüm bildirimi, bakım modu, duyuru ve parola kapsamdan çıktı.
+
 ## 28.12.2026 08:32 (Mimar, DEN-189)
 
 - F3-44'e çakışma koşulu eklendi.
