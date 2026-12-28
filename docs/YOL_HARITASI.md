@@ -280,13 +280,13 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Proje Raporu Excel'de çalışır (Barbaros, 28.12.2026 14:38; BT-086):** Tasarım: TASARIM.md "Proje Raporu'nun Excel'de çalışması ve geri aktarılması" (aşağıda E). Çalışan dosya 0.3.0'da, geri aktarma 0.4.0'da (F5-P7 – F5-P9). Milestone Raporu ve Durum Raporu değişmez. Barbaros örneği gerçek Excel'de denedi, çalışıyor (14:46). **Bu işin bütün paketlerinde (F4-P2a, F4-P2b, F4-P10, F5-P8) Bitti koşulu:** PR'da uydurma verili üç proje (boş; uygulanamaz görevli; kullanıcının tablosu ve görevi olan) için üretilmiş Excel dosyaları bulunur, Denetleme ajanı bunları açıp kontrol eder (DENETIM.md H10, E 19).
 
-**Paket F4-P2a** · RAP · Basit · Ret 0 · Proje Raporu'nun kart sayfası ve gizli bilgiler: F4-04, F4-34, F4-04a, F4-04b
+**Paket F4-P2a** · RAP · Basit · Ret 0 · Birleşti (PR #135, 28.12.2026) · Proje Raporu'nun kart sayfası ve gizli bilgiler: F4-04, F4-34, F4-04a, F4-04b
 
-- [d] **F4-04** · RAP · PR #135 · Proje Kartı sayfası; kullanıcının eklediği alan, tablo, sütun ve bölümler dahil (K16); her alan ayrı hücrede (E8), hesaplanan hücreler gri formül (E1, E2, E7). — *Bitti:* Testte bütün bölümler sırasıyla var; boş tabloda "Kayıt yok"; silinen alan yok; iki bilgi tek hücrede birleşmiyor; formülün sonucu programdaki değerle aynı.
-- [d] **F4-34** · RAP · PR #135 · Gizli sayfa ve kimlik sütunları: biçim sürümü, ortak klasör, proje ve satır kimlikleri, raporun alındığı andaki değerler (E9); üç sayfanın hepsi için. — *Bitti:* Testte dosya geri okunup her satırın kimliği ve her düzenlenebilir hücrenin ilk değeri bulunuyor (0.3.0 ile alınan dosya 0.4.0'da aktarılabilsin diye); ağ yolu yok.
+- [x] **F4-04** · RAP · PR #135 · Proje Kartı sayfası; kullanıcının eklediği alan, tablo, sütun ve bölümler dahil (K16); her alan ayrı hücrede (E8), hesaplanan hücreler gri formül (E1, E2, E7). — *Bitti:* Testte bütün bölümler sırasıyla var; boş tabloda "Kayıt yok"; silinen alan yok; iki bilgi tek hücrede birleşmiyor; formülün sonucu programdaki değerle aynı.
+- [x] **F4-34** · RAP · PR #135 · Gizli sayfa ve kimlik sütunları: biçim sürümü, ortak klasör, proje ve satır kimlikleri, raporun alındığı andaki değerler (E9); üç sayfanın hepsi için. — *Bitti:* Testte dosya geri okunup her satırın kimliği ve her düzenlenebilir hücrenin ilk değeri bulunuyor (0.3.0 ile alınan dosya 0.4.0'da aktarılabilsin diye); ağ yolu yok.
 
-- [d] **F4-04a** · RAP · PR #135 · Raporlar bekleyen siparişi F3-20b'deki, süre ve sapmayı F3-20c ve F3-20d'deki ortak işlevle hesaplar (BT-056, BT-058, BT-060). — *Bitti:* Testte elle yazılmış durum Durum Raporu'nda görünüyor; rapor ve program sayısı aynı.
-- [d] **F4-04b** · RAP · PR #135 · Excel aktarımında "Süre Referansı" sayfası atlanır, not üretmez (TASARIM.md "Atlananlar"; RAP-19: 12, DEN-183). — *Bitti:* Testte bu sayfadan hiçbir not gelmiyor; öteki sayfaların notları değişmiyor.
+- [x] **F4-04a** · RAP · PR #135 · Raporlar bekleyen siparişi F3-20b'deki, süre ve sapmayı F3-20c ve F3-20d'deki ortak işlevle hesaplar (BT-056, BT-058, BT-060). — *Bitti:* Testte elle yazılmış durum Durum Raporu'nda görünüyor; rapor ve program sayısı aynı.
+- [x] **F4-04b** · RAP · PR #135 · Excel aktarımında "Süre Referansı" sayfası atlanır, not üretmez (TASARIM.md "Atlananlar"; RAP-19: 12, DEN-183). — *Bitti:* Testte bu sayfadan hiçbir not gelmiyor; öteki sayfaların notları değişmiyor.
 
 **Paket F4-P3** · RAP · Basit · Ret 0 · Birleşti (PR #113, 24.12.2026) · Durum Raporu: F4-07, F4-08, F4-09
 

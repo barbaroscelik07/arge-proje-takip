@@ -16,7 +16,20 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43), DEN-199 ile KP'de. Dal: `adim/f3-42-yarim-kalan-yazi`. Sonrası yol haritası "Güncel sıra". F4-P2a RAP'ta (MIM-136), F5-P7 ARY'de (MIM-137). Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43), DEN-199 ile KP'de. Dal: `adim/f3-42-yarim-kalan-yazi`. Sonrası yol haritası "Güncel sıra". RAP'ta F4-P2b (Basit, Ret 0; F4-35, F4-36, F4-37; DEN-200), dal `adim/f4-35-gorevler-tedarik-formulleri`. F5-P7 ARY'de (MIM-137; PR #136). Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #135 (F4-P2a, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 59ccb55; Denetleme, 28.12.2026 15:29). F4-04, F4-34, F4-04a, F4-04b `[x]`. Üç örnek Excel LibreOffice'te açılıp yeniden hesaplatıldı (481 formül): hata ve fark yok.
+
+Devir notu (PR #135):
+- **F4-P5 (KP):** `projeRaporu` girdisine `kimlik: { proje, klasorler }` verilir (`klasorler`: `klasorKimlikleri` sonucu). `veriler` içinde `dokumanlar` bölümü de verilmeli; yoksa doküman alanları "Doküman listeden kaldırılmış" görünür.
+- **F4-P2b (RAP):** "Açıklama" sütunu, Görevler ve Tedarik formülleri ve gri zeminleri bu pakette değildi. Sütun eklenince `gorevAraligi` ve `TEDARIK_SUTUNU` güncellenir.
+- **F4-P2b (RAP):** Planlanan bitiş formül olunca boş sonuç (`""`) Hesap sayfasındaki "En uzun gecikme" formülünde hataya yol açabilir; boş bitişli görevle denenmeli.
+- **F4-P2b (RAP):** Bölünen tablonun ikinci parçasındaki yinelenen ilk sütun formül olduğu hâlde "metin" biçiminde (örnek 3, Proje Kartı A57, A58); metin biçimi kaldırılmalı.
+- **F4-P10 (RAP):** `durum` bölümüne eklenen her "aciklama" alanı ve etkin madde kartındaki "uzun_metin" alanı kendiliğinden yazılır.
+- **F5-P8 (RAP):** Gizli "Program" sayfasının düzeni `ortak/raporlar/src/proje/program.ts` başında yazılı. "Kayıt yok" satırının kimliği `bos:` ile başlar; bu yazı veri sayılmaz.
+- 23 / 40 gibi tam yarım yüzdelerde rapor %58, program %57 gösterir; F4-14'te düzelir.
+
+Doğrulanmayanlar (PR #135): Dosya gerçek Excel'de açılmadı, kaydedilip geri okunmadı. 0.3.0 denenirken bakılır.
 
 PR #133 (F3-P8c, KP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 76e25a0; Denetleme, 28.12.2026 14:46). F3-30, F3-31, F3-31a, F3-44, F3-45, F3-46 `[x]`.
 
@@ -259,7 +272,6 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
-- (Denetleme; PR #124) "Süre Referansı" sayfası aktarımda hâlâ not üretiyor (RAP-19: 12). TASARIM.md "Atlananlar" not istemiyor, ama hiçbir adımda yazılı değil; adım gerekip gerekmediğine Mimar karar verir (DEN-183).
 - (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, ekran salt okunur olunca kayboluyor. Tasarımı yazıldı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı"); adımı F3-P10.
 
 - (Denetleme; PR #131) Program ağ yokken açılırsa günlük yedek için bir sonraki bakış bir saat sonradır; ağ hemen gelse de beklenir. Veri kaybı yok, sonraki açılış ya da başka bilgisayar alır. Ağ gelince hemen bakılması istenirse adım gerekir (Mimar, faz sonunda).

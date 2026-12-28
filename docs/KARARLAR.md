@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 15:29 (Denetleme; PR #135 birleşti)
+
+- Raporların testlerinde formülleri yeniden hesaplamak için HyperFormula 2.7.1 kullanılır (`testler/raporlar` geliştirme bağımlılığı, GPL-3.0). Yalnızca testtedir, programın içine girmez.
+
 ## 28.12.2026 15:27: Ortak klasörün hatırlanması (Baş tasarımcı, MIM-138)
 
 - Program ortak klasörün yolunu bilgisayarda da saklar; yeni sürüm kurulunca yeniden sormaz.
