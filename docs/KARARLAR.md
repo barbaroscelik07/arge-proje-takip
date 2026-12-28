@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 12:57 (Baş tasarımcı; Barbaros'un 12:41 istekleri, çizimler onayında)
+
+- Proje özeti tıklanan satırın altında açılır; "EM" yerine "API"; açıklama kutuları dörde çıkar (Etkin madde siparişi, Patent); etkin madde kartına Açıklama ve Farmakope ve analitik metot alanları; program simgesi logodaki kapsül.
+- "Excel'den aktarılan notlar" yerlerine yeni revizyonlarla taşınır (RAP-30). Ayrıntı: TASARIM.md'deki aynı adlı bölümler.
+
 ## 28.12.2026 12:54 (Barbaros)
 
 - Projeler listesinde proje adının altında farmasötik form yerine **proje türü** yazar. Yazıya tıklayınca seçenekler açılır (Jenerik, Lansman, Yeni ürün, İyileştirme, Pasif), başka bir tür de yazılabilir. Yanında kalem gibi bir işaret olmaz.

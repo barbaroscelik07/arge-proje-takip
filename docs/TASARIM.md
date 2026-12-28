@@ -108,7 +108,7 @@ Görsel tasarım Barbaros'un verdiği örneğe göre yapılır. Örneğin öğel
 - Durum özet kartları: Toplam, Devam eden, Tamamlanan, Beklemede
 - Görünüm sekmeleri ve rapor düğmeleri
 - Renkli durum etiketleri ve ilerleme çubuklarıyla proje tablosu
-- Seçilen projenin detayının tablonun altında açılması
+- Seçilen projenin özetinin, tıklanan satırın hemen altında açılması (28.12.2026)
 
 Örnekteki proje adları, kişiler ve tarihler temsilidir.
 
@@ -139,6 +139,14 @@ Açık sorular:
 4. **Onaydaki sayı:** Onay penceresinde yalnızca değeri gerçekten değişecek projeler sayılır.
 5. **Geri alma:** Toplu değişiklik ve yapıştırma tek işlemdir; bir Ctrl+Z hepsini geri alır. Birden fazla projenin durumu ya da önceliği geri dönecekse onay istenir. Alanı bu arada başkası değiştirmişse çakışma penceresi açılır; başkasının değeri sessizce ezilmez.
 6. **Dar pencere (23.12.2026, MIM-62):** Genel ilerleme ve Milestone ilerleme çubukları en az 40 px genişlikte çizilebiliyorsa görünür. İkisinden biri sığmıyorsa bütün satırlarda iki çubuk birlikte gizlenir, yalnızca yüzde ve sayı kalır; açılan yer Proje, Formülasyon ve Analitik sütunlarına verilir. Kenar menünün davranışı değişmez.
+
+### Proje özetinin satırın altında açılması (28.12.2026 12:57, MIM-131; çizim "Projeler · özet satırın altında")
+
+1. **Açma:** Satırın düzenlenmeyen bir yerine (Proje, Genel ilerleme, Milestone ilerleme) bir kez tıklayınca özet o satırın hemen altında açılır. Ürün adına çift tıklayınca proje kartı açılır. Düzenlenen hücreye (Durum, Tarih gibi) ve seçim kutusuna tıklamak özeti açmaz, kapatmaz.
+2. **İçerik** eskisiyle aynıdır (Genel bilgiler, Milestone fazları, Sıradaki adımlar). Sağ üstte dolgulu "Proje kartını aç" düğmesi ve kapatma oku; solda ince camgöbeği çizgi.
+3. **Kapatma:** Aynı satıra yeniden tıklamak, ok ya da Esc. Başka satıra tıklayınca önceki kapanır, yenisi açılır; aynı anda tek özet açıktır. Tıklanan satır farenin altından kaymaz. Özetin altı ekrana sığmıyorsa liste yalnızca "Proje kartını aç" ve özet görünecek kadar kayar.
+4. **Sıralama** değişince özet kendi projesiyle birlikte gider. **Filtre ya da arama** projeyi gizlerse ve proje çöpe taşınırsa özet kapanır. Başkasının değişikliği gelince içerik yenilenir, özet kapanmaz. Karttan listeye dönünce aynı özet açıktır.
+5. Özet satırı kopyalama, yapıştırma, seçim ve sayılara girmez.
 
 ### Projeyi çöp kutusuna taşıma (24.12.2026 16:04, MIM-96)
 
@@ -212,7 +220,8 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Bilgiler / Etkin Madde / Ted
 - **Referans Ürün:** Bu bölüm yalnızca görünür; ürün ve sipariş bilgileri Tedarik sekmesinde girilir. Ayrıntı: "Başka sekmede girilen bilgiler" (24.12.2026, MIM-90). Tedarik'te kategori "Referans ürün" seçilince bu bölümdeki ürünlerden biri seçilir (bağ); listede yoksa aynı yerden "+ Yeni referans ürün" ile bu bölüme eklenir (22.12.2026, MIM-37).
 - **GRLS ve Alternatif Kaynaklar:** Henüz çalışılmayan alternatif API üreticileri. Sütunlar: API üreticisi, Menşei, İlgili ürün, Kaynak (ör. GRLS, üretici teklifi, literatür), Durum / açıklama.
 - **DMF / CEP:** Bu bölüm yalnızca görünür; bilgi Etkin Madde sekmesinde girilir (24.12.2026, MIM-90). Üretici başına bir satır. Sütunlar: Üretici, DMF (Var/Yok, belge/versiyon no), CEP (Var/Yok, belge no), Geliş tarihi, Değerlendirme.
-- **Proje Durumu ve Açıklamalar:** İki ayrı serbest metin kutusu: **Formülasyon** ve **Analitik**. Her kutunun kendi son güncelleme tarihi ve "Önceki açıklamalar" geçmişi vardır. Raporda güncel açıklamalar yer alır.
+- **Proje Durumu ve Açıklamalar (28.12.2026 12:57, MIM-131; çizim "Açıklama kutuları ve API etiketi"):** Dört ayrı serbest metin kutusu: **Formülasyon**, **Analitik**, **Etkin madde siparişi**, **Patent**. Her kutunun kendi son güncelleme tarihi ve "Önceki açıklamalar" geçmişi vardır. Boş kutu yer kaplamaz: altta "+ Patent" gibi küçük düğme olur, basınca kutu açılır; boş bırakılırsa yeniden düğmeye döner. Dördü de programın kullandığı alandır (silinmez, adı değişmez).
+  - **Raporlar:** Proje Raporu'nda dolu kutuların güncel yazısı ve tarihi yer alır. Durum Raporu'nda "Son açıklamalar" aynı sırayla yalnızca dolu kutuları yazar; sığmayanın sonuna "…" konur.
 
 **Etkin Madde sekmesi**
 - Her etkin madde için bir kart: API adı, API formu (tuz/hidrat/polimorf), BCS sınıfı, hedef PSD (D10/D50/D90, µm).
@@ -237,7 +246,7 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
 1. **Alan ekleme:** Bölümün "+" düğmesi pencere açar: Alan adı (zorunlu), Alan türü (Kısa metin, Uzun metin, Sayı, Sayı + birim, Tarih, Açılır liste, Çoklu seçim, Onay kutusu); liste türlerinde Seçenekler, Sayı + birim'de Birimler (her satıra bir tane, en az bir). Alan bölümün sonuna eklenir ve "Bu projeye özel" etiketi alır.
 2. **Bölüm ekleme:** Pencere yalnızca bölüm adını sorar. Bölüm en sona boş gelir.
 3. **Alan menüsü:** Her alan adının sağında "⋯" menüsü vardır (Yeniden adlandır, Yukarı taşı, Aşağı taşı, Sil). Ekran kalabalık olmasın diye yalnızca fare alanın üstündeyken ya da alan klavyeyle seçiliyken görünür.
-4. **Programın kullandığı alanlar:** Ürün adı, Proje kodu, Durum, Öncelik, Proje türü, Doz, Farmasötik form, başlangıç ve hedef bitiş tarihi, Ana proje, üç sorumlu, Referans Ürün ve DMF / CEP tabloları, iki açıklama kutusu silinemez ve yeniden adlandırılamaz ("Sil" ve "Yeniden adlandır" soluk); yerleri değiştirilebilir. Bunları taşıyan bölümler silinemez, ama yeniden adlandırılabilir. Diğer şablon alanları ve bölümleri yeniden adlandırılabilir ve silinebilir.
+4. **Programın kullandığı alanlar:** Ürün adı, Proje kodu, Durum, Öncelik, Proje türü, Doz, Farmasötik form, başlangıç ve hedef bitiş tarihi, Ana proje, üç sorumlu, Referans Ürün ve DMF / CEP tabloları, dört açıklama kutusu silinemez ve yeniden adlandırılamaz ("Sil" ve "Yeniden adlandır" soluk); yerleri değiştirilebilir. Bunları taşıyan bölümler silinemez, ama yeniden adlandırılabilir. Diğer şablon alanları ve bölümleri yeniden adlandırılabilir ve silinebilir.
 5. **Dolu alan ya da bölüm silme:** Onay metni, kaç dolu alan ya da satırın silineceğini yazar. Silinen bilgi geçmişte durur.
 6. **Kullanıcının kendi tablosu ve sütunu, dosya/bağlantı alan türü:** Faz 3'ün son paketidir (F3-P8). Kurallar: "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı".
 7. **Önceki açıklamalar:** Basınca kutunun altında tarih ve metin listesi salt okunur açılır, yeniden basınca kapanır.
@@ -251,6 +260,33 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
 15. **Görev adı:** Satır ayrıntısında düzenlenir; yalnızca o projeyi etkiler. Görev numarası ve Milestone bağlantısı değişmez.
 16. **Görev dokümanı:** "Dokümanlar ve Geçmiş sekmeleri" bölümündedir (F2-42; F2-39'a girmez).
 17. **Seçenekleri düzenleme (23.12.2026, MIM-76, Barbaros onaylı):** Kullanıcının eklediği Açılır liste ve Çoklu seçim alanlarının "⋯" menüsünde "Seçenekleri düzenle", Sayı + birim alanlarında "Birimleri düzenle" bulunur; şablon alanlarında bulunmaz. Alan ekleme penceresindeki kutu (her satıra bir tane, en az bir) dolu açılır. Değişiklik yalnızca o projeyi etkiler. Kullanılan bir seçenek ya da birim listeden çıkarılırsa ya da yazılışı değiştirilirse alandaki değer silinmez ve değişmez, olduğu gibi görünür.
+
+### Etkin madde kartı: API etiketi ve iki uzun alan (28.12.2026 12:57, MIM-131)
+
+1. Etkin madde adının yanındaki dolgulu etikette "EM" yerine **"API"** yazar.
+2. Karta iki uzun metin alanı eklenir: **Açıklama** (hedef PSD'nin kaynağı ve gerekçesi, seçilen hammadde kaynağı, güvenlik bilgisi) ve **Farmakope ve analitik metot**. Boşken yalnızca "+ Açıklama" ve "+ Farmakope ve analitik metot" düğmeleri görünür. İkisi de Proje Raporu'nda etkin madde bölümünün sonuna yazılır, Durum Raporu'na girmez.
+3. Gerekçe: Farmakope ve metot bilgisi kalıcıdır; durum kutusuna yazılsaydı ilk yeni durum yazısında "Önceki açıklamalar"a inip gözden kaybolurdu.
+
+### "Excel'den aktarılan notlar"ın yerlerine taşınması (28.12.2026 12:57, RAP-30)
+
+| Tür | Yeri |
+| --- | --- |
+| Etkin madde siparişinin durumu | "Etkin madde siparişi" kutusu |
+| Patentin durumu | "Patent" kutusu |
+| Hedef PSD'nin kaynağı ve gerekçesi; seçilen hammadde kaynağı; MSDS özeti | Etkin madde kartı › Açıklama. Sınır değeri varsa ve D10 / D50 / D90 alanı boşsa oraya da yazılır |
+| Farmakope ve analitik metot notu | Etkin madde kartı › Farmakope ve analitik metot |
+| Analitik ilerleme, dissolüsyon sonucu, yazışma | "Analitik" kutusu |
+| Üretici satırının açıklaması, belge sürümü, teklif numunesi gelmedi | DMF / CEP, o üreticinin Değerlendirme'si |
+| Tuz ya da baz adı | API formu, var olan yazının yanına |
+| GRLS'de bulunamadı | GRLS tablosunda satır, "Durum / açıklama" |
+| Programda aynısı kayıtlı olan (gelen numune, BCS, lot ve tarihleri, "Gecikti") | Taşınmaz, silinir |
+
+1. **Tarih:** Kutuya taşınan yazı "Excel'den: " ile başlar, tarihi taşındığı gündür.
+2. **Barbaros hedefi bu arada doldurduysa** onunki korunur; metin alanında ve kutuda taşınan yazı altına eklenir. Tek değerli alanda taşınmaz, Barbaros'a sorulur.
+3. **Notu değiştirdiyse** güncel hali taşınır; **sildiği satır** geri getirilmez.
+4. Bütün satırları taşınan ya da silinen projede not alanı kalkar. Kalkan alanın son hali Geçmiş'te durur.
+5. **Nasıl:** Hazır klasör yeniden kopyalanmaz. Barbaros ortak klasörün güncel kopyasını verir, Raporlama ajanı yalnızca **yeni revizyon dosyaları** üretir (her biri güncel kaydı dayanak gösterir, özet ve geçmişiyle), Barbaros bunları ortak klasöre ekler. Hiçbir dosyanın üzerine yazılmaz; arada değişiklik yapılmışsa olağan birleştirme ve çakışma kuralı işler. Yeni alanları tanıyan sürüm (0.3.0) kurulmadan yapılmaz. Gerçek veri repoya konmaz.
+6. **"Excel'den aktar" ekranı** da bundan sonra aynı yerlere yazar; yerini belirleyemediği satır notlarda kalır.
 
 ### Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı (24.12.2026 16:48, Barbaros onaylı)
 
@@ -486,7 +522,7 @@ Görünüm: tasarım sayfasındaki "Excel'den aktar · 1 Dosyalar / 2 Önizleme 
    - **Hiç değiştirilmemiş görev** (durumu "Başlamadı", gerçekleşen tarihleri ve açıklaması boş) boş sayılır: dosyadaki durum, gerçekleşen tarihler ve açıklama sorusuz yazılır, önizlemede görünür. Bunlardan biri doluysa sorulur. Görevin sorumlusu, süresi ve planlanan tarihleri programda doluysa ve dosyadakinden farklıysa her durumda sorulur (DEN-156, MIM-106).
 2. **Önizleme:** Bu ekranda hiçbir şey yazılmaz. Solda projeler ve soru sayıları; sağda Sorular, Uyarılar, Aktarılacak bilgiler (bölüm bölüm açılır; Tedarik'te kategori burada seçilebilir) ve Programda yeri olmayan bilgiler. Sorularda önerilen seçenek işaretli gelir. Kullanıcının açıp bakmadığı sorular varsa "Aktar"a basınca onay sorulur: "9 soruda önerilen seçenek kullanılacak."
 3. **Aktarım:** Projeler sırayla yazılır, ilerleme görünür. Bir projedeki sorun ötekileri durdurmaz; "Aktarılamadı" ve "Yeniden dene" görünür. "Durdur" yazılmakta olan projeyi bitirir, kalanları bırakır. Yeniden denemede aktarılmış projeler ikinci kez yazılmaz.
-4. **Hiçbir bilgi sessizce kaybolmaz:** Programda yeri olmayan dolu hücreler, ayrıştırılamayan metinler ve sorularda seçilmeyen değerler, Genel Proje Bilgileri'ne eklenen "Excel'den aktarılan notlar" alanına (uzun metin, "Bu projeye özel") başlığıyla yazılır. Yazılacak not yoksa alan eklenmez.
+4. **Hiçbir bilgi sessizce kaybolmaz:** Programda yeri olmayan dolu hücreler, ayrıştırılamayan metinler ve sorularda seçilmeyen değerler, önce "Excel'den aktarılan notlar"ın yerlerine taşınması bölümündeki yerlere, orada yeri yoksa Genel Proje Bilgileri'ne eklenen "Excel'den aktarılan notlar" alanına (uzun metin, "Bu projeye özel") başlığıyla yazılır. Yazılacak not yoksa alan eklenmez.
 5. **Ayrıntılar (24.12.2026 16:04, ARY-21):**
    - **Renkler:** Yeni renk eklenmez. Aşama çizgisi #B8C2D0, biten aşamanın dairesi #E6F6F9, sürüklenirken kutunun zemini #ECF7F9.
    - **Okuma sürerken** "5 dosya eklendi" satırının yerinde "Dosyalar okunuyor…" yazar, kutunun düğmeleri kapalıdır. Dosya eklenmemişken satır görünmez.
@@ -638,6 +674,10 @@ Görevlerin şablondaki sırası grup sırasını izler (aşağıdaki tablo); nu
 | 9 · Lansman hazırlıkları ve proje kapanışı | 23, 25, 26, 27, 28, 29, 30 |
 
 Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. Görev–Milestone bağlantıları yeni program sürümüyle değişir (28.12.2026); 16 adım ve 5 faz ise sabit kalır.
+
+### Program simgesi (28.12.2026 12:57, MIM-131)
+
+Logodaki kapsül, grafit köşeleri yuvarlak kare üzerinde. EXE, pencere ve görev çubuğu simgesidir. Dosyalar `docs/tasarim/simge/`: `arge_simge.ico` (16, 20, 24, 32, 40, 48, 64, 128, 256), `arge_simge.svg` (büyük), `arge_simge_kucuk.svg` (64 ve altı; ayrıntısız, kalın çizgili). 64 piksel ve altında büyük çizim küçültülmez, sade çizim kullanılır.
 
 ## Raporlar
 
