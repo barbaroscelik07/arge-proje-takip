@@ -131,10 +131,12 @@ export interface BilgiIstegi {
   kimlik: string
   dosyalar: BilgiDosyalari
   islem: KartIslemi
+  taban?: BilgiDosyalari // F3-50: kutu ya da pencere açılırken görülen hal; o sırada kart yenilendiyse verilir
 }
 // alındı: işlem otomatik kayda (F2-24) verildi; dönen değerler ekranın yeni halidir. eklenen: eklenen
-// bölümün, alanın ya da satırın kimliği (F2-35, F2-35a, F2-36).
-export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; gorunum: KartGorunumu; ust: KartUstBolumu; eklenen?: string } | { durum: 'yazılmadı'; hata: string }
+// bölümün, alanın ya da satırın kimliği (F2-35, F2-35a, F2-36). F3-50: cakisma: aynı alanı başkası da değiştirmiş, çakışma sorulur;
+// degismedi: yazılacak bir şey yoktu.
+export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; gorunum: KartGorunumu; ust: KartUstBolumu; eklenen?: string; cakisma?: true; degismedi?: true } | { durum: 'yazılmadı'; hata: string }
 
 // F2-41c: Proje kartında Ctrl+Z. islem: geri alınan işlem (ekran değişen yeri gösterir). cakisma: işlemin değiştirdiği
 // alanı bu arada başkası da değiştirmiş; geri alma dal olarak yazıldı, çakışma sorusu sorulur (F2-25). yok: geri alınacak

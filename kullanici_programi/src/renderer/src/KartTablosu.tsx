@@ -3,6 +3,7 @@ import { OnayPenceresi, RENKLER, SATIR_ISLEMLERI, Tablo, YAZI_BOYUTU, type Satir
 import type { DokumanBagYeri, KartIslemi, TabloYeri } from '../../kopru'
 import { GosterilecekSatir } from './gosterilecekYer'
 import { useHucrePanosu, type PanoSecimi } from './useHucrePanosu'
+import { yaziAliniyor } from './yarimYazi'
 
 // F2-36: Proje kartındaki düzenlenebilen tablolar (Bilgiler, Etkin Madde lotları, Tedarik; TASARIM.md "Proje kartında
 // ekleme, silme ve menüler" 8 ve 9). Yeni satır sona boş gelir ve ilk hücresi düzenlemeye açılır; ilk değer girilince
@@ -94,7 +95,7 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
       return
     }
     yazildi.current = satir
-    if (o.ilkHucredenSonra !== undefined && sutun === tumSutunlar[0].kimlik) setBekleyen(satir)
+    if (o.ilkHucredenSonra !== undefined && sutun === tumSutunlar[0].kimlik && !yaziAliniyor()) setBekleyen(satir) // F3-42: ekran salt okunur olurken sıradaki hücre açılmaz
     ilkDegerYaziliyor(ozel === undefined ? yap(olagan('satirEkle')) : Promise.resolve(ozel()))
   }
   const ilkDegerYaziliyor = (yazma: Promise<string | undefined | void>): void =>

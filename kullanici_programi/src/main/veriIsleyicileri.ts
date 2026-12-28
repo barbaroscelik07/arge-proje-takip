@@ -52,6 +52,7 @@ import { bilgiDegistir, sonTanim, projeKartiniGetir, projeKartiniHizliGetir } fr
 import { gecmisiGetir } from './gecmisVerisi'
 import { kartiGeriAl } from './kartGeriAlma'
 import { canliListe, yerelOzetler } from './canliOzet'
+import { kutudanDegistir } from './kutudanDegistirme'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
 import { bekleyenZincirleri } from './bekleyenZinciri'
 import { adresAc, dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
@@ -782,7 +783,7 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
     },
     projeAyrintisi: (kimlik: string, ilk?: boolean) => (ilk === true ? projeAyrintisiniHizliGetir(o, kimlik, oto, sonTanim(o)) : projeAyrintisiniGetir(o, kimlik, oto)), // F2-27, F2-61
     projeKarti: (kimlik: string, ilk?: boolean) => (ilk === true ? projeKartiniHizliGetir(o, kimlik, oto) : projeKartiniGetir(o, kimlik, oto, (p) => izleyici?.projeOkundu(p))), // F2-33, F2-52
-    bilgiDegistir: async (istek: BilgiIstegi): Promise<BilgiSonucu> => bilgiDegistir(oto, istek, o.simdi?.(), sonTanim(o)), // F2-34
+    bilgiDegistir: async ({ taban, ...istek }: BilgiIstegi): Promise<BilgiSonucu> => (taban === undefined ? bilgiDegistir(oto, istek, o.simdi?.(), sonTanim(o)) : kutudanDegistir(o, oto, { ...istek, taban }, o.simdi?.(), sonTanim(o))), // F2-34, F3-50
     kartiGeriAl: (istek: Pick<BilgiIstegi, 'kimlik' | 'dosyalar'>): Promise<GeriAlmaSonucu> => kartiGeriAl(o, oto, istek, o.simdi?.(), sonTanim(o)), // F2-41c
     gecmis: (kimlik: string, yil?: number) => gecmisiGetir(o, kimlik, yil), // F2-43
     // F2-42

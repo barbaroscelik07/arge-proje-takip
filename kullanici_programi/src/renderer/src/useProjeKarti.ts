@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import type { ArayuzProjeKarti, GeriAlmaSonucu, KartIslemi } from '../../kopru'
-import { acikKutular, degisiklikVerildi, yaziAliniyor } from './yarimYazi'
+import type { ArayuzProjeKarti, BilgiDosyalari, GeriAlmaSonucu, KartIslemi } from '../../kopru'
+import { acikOgeler, degisiklikVerildi, verenOge } from './yarimYazi'
 
 export interface AcikKart {
   kart: ArayuzProjeKarti | null // null: ilk okuma sürüyor
@@ -17,16 +17,18 @@ export interface YazilmayanIslem {
 // F2-33: Açık projenin kartı: açılınca, düzenli yenilemede ve özetler değişince (surum) okunur.
 // F2-34: İşlemler sırayla, her biri bir öncekinin sonucuna uygulanır. Okuma sürerken işlem yapıldıysa okunan (eski) veri
 // kullanılmaz, yeniden okunur; böylece ekrandaki değer geri dönmez.
-// F3-42: Kutu açıkken kart yenilendiyse, ekran salt okunur olurken alınan yazı kullanıcının kutuyu açarken gördüğü karta göre
-// verilir (taban): aynı alanı bu arada başkası değiştirdiyse değeri ezilmez, çakışma sorulur.
-export function useProjeKarti(kimlik: string, surum: unknown, alan: RefObject<HTMLElement>): AcikKart {
+// F3-50: Kutu ya da pencere açıkken kart yenilendiyse değişiklik, açılırken görülen karta göre verilir (taban;
+// kutudanDegistirme.ts): aynı alanı bu arada başkası değiştirdiyse değeri ezilmez, çakışma sorulur (cakisti).
+export function useProjeKarti(kimlik: string, surum: unknown, alan: RefObject<HTMLElement>, cakisti: () => void): AcikKart {
   const [kart, setKart] = useState<ArayuzProjeKarti | null>(null)
   const [okuma, setOkuma] = useState(0)
   const [yazilmadi, setYazilmadi] = useState<YazilmayanIslem | null>(null)
   const son = useRef<ArayuzProjeKarti | null>(null)
   const sira = useRef<Promise<unknown>>(Promise.resolve())
   const islemSayisi = useRef(0)
-  const taban = useRef<{ kutu: HTMLElement; kart: ArayuzProjeKarti | null } | null>(null)
+  const tabanlar = useRef(new WeakMap<HTMLElement, BilgiDosyalari>()) // açık kutu ya da pencere → açılırken görülen veriler
+  const cakisinca = useRef(cakisti)
+  cakisinca.current = cakisti
   const yenidenOku = useCallback(() => setOkuma((n) => n + 1), [])
   const goster = (k: ArayuzProjeKarti): void => {
     son.current = k
@@ -49,9 +51,11 @@ export function useProjeKarti(kimlik: string, surum: unknown, alan: RefObject<HT
       if (!guncel) return
       if (islemSayisi.current !== once) yenidenOku()
       else if (!('hata' in k) || son.current === null || 'hata' in son.current) {
-        const kutu = acikKutular(alan.current)[0]
-        if (kutu === undefined) taban.current = null
-        else if (taban.current?.kutu !== kutu) taban.current = { kutu, kart: son.current }
+        const once = son.current
+        if (once !== null && !('hata' in once) && !('hata' in k)) {
+          const acik = acikOgeler(alan.current).filter((x) => !tabanlar.current.has(x))
+          if (acik.length > 0 && JSON.stringify(once.dosyalar) !== JSON.stringify(k.dosyalar)) for (const x of acik) tabanlar.current.set(x, once.dosyalar)
+        }
         goster(k) // okunamazsa ekrandaki kalır
       }
     })()
@@ -63,25 +67,25 @@ export function useProjeKarti(kimlik: string, surum: unknown, alan: RefObject<HT
   const degistir = useCallback(
     (islem: KartIslemi): Promise<string | undefined> => {
       islemSayisi.current++
-      const eski = yaziAliniyor() ? taban.current?.kart : undefined
-      taban.current = null
-      let alindi = false
+      const oge = verenOge(alan.current)
+      const taban = oge === null ? undefined : tabanlar.current.get(oge)
+      let sonuc: 'alındı' | 'alınmadı' | 'değişmedi' = 'alınmadı'
       const bu = sira.current.then(async () => {
-        const k = eski ?? son.current
+        const k = son.current
         if (k === null || 'hata' in k) return undefined
-        const s = await window.arge.bilgiDegistir({ kimlik, dosyalar: k.dosyalar, islem }).catch(() => ({ durum: 'yazılmadı', hata: undefined }) as const)
+        const s = await window.arge.bilgiDegistir({ kimlik, dosyalar: k.dosyalar, islem, ...(taban === undefined ? {} : { taban }) }).catch(() => ({ durum: 'yazılmadı', hata: undefined }) as const)
         setYazilmadi(s.durum === 'yazılmadı' ? { islem, hata: s.hata } : null)
         if (s.durum !== 'alındı') return undefined
-        alindi = true
-        if (eski) yenidenOku()
-        else goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: s.ust, ilk: undefined })
+        sonuc = s.degismedi ? 'değişmedi' : 'alındı'
+        if (s.cakisma) cakisinca.current()
+        goster({ ...k, dosyalar: s.dosyalar, ...s.gorunum, ust: s.ust, ilk: undefined })
         return s.eklenen
       })
       sira.current = bu
-      degisiklikVerildi(bu.then(() => alindi))
+      degisiklikVerildi(bu.then(() => sonuc))
       return bu
     },
-    [kimlik, yenidenOku]
+    [kimlik]
   )
   const geriAl = useCallback((): ReturnType<AcikKart['geriAl']> => {
     islemSayisi.current++

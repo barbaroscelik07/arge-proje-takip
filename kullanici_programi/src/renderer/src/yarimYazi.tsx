@@ -20,43 +20,89 @@ export function acikKutular(alan: ParentNode | null): HTMLElement[] {
   return [...new Set(adaylar)].filter((k) => !pencerede(k))
 }
 
-// Kutunun adı ve yazısı. Birden çok parçalı girişte (ör. sayı ve birimi) parçaların yazıları birlikte alınır. hataVar: kutu
-// kapanmadı, geçersiz değerin nedenini gösteriyor.
+// Girişin öğesi ve parçaları: birden çok kutulu girişte (ör. sayı ve birimi) hepsi tek giriştir.
+function giris(kutu: HTMLElement): { grup: HTMLElement | undefined; ustu: HTMLElement; parcalar: HTMLInputElement[] } {
+  const ustler: HTMLElement[] = []
+  for (let x = kutu.parentElement; x !== null && ustler.length < 4; x = x.parentElement) ustler.push(x)
+  const grup = ustler.find((x) => x.getAttribute('role') === 'group')
+  // Miktarın "<ad>: birim" kutusu: sayı kutusu, ortak çevrelerindedir.
+  const sayisi = /^(.*): birim$/.exec(kutu.getAttribute('aria-label') ?? '')?.[1]
+  const ust = grup ?? (sayisi === undefined ? undefined : ustler.find((x) => [...x.querySelectorAll('input')].some((k) => k.getAttribute('aria-label') === sayisi))) ?? ustler[0]
+  return { grup, ustu: ust.parentElement!, parcalar: [...ust.querySelectorAll<HTMLInputElement>(KUTULAR)] }
+}
+// Girişin kendisi yerine ilk kutusu: kutular giriş kapanınca ekrandan kalkar, çevresindeki öğe (ör. tablo hücresi) kalabilir.
+const ilkKutu = (kutu: HTMLElement): HTMLElement => giris(kutu).parcalar[0]
+
+// Kutunun adı ve yazısı. hataVar: kutu kapanmadı, geçersiz değerin nedenini gösteriyor.
 function kutuyuOku(kutu: HTMLElement): { alan: string; metin: string; hataVar: () => boolean } {
-  const [ust, ustu] = [kutu.parentElement!, kutu.parentElement!.parentElement!]
-  const grup = [ust, ustu].find((x) => x.getAttribute('role') === 'group')
-  const parcalar = [...(grup ?? ust).querySelectorAll<HTMLInputElement>(KUTULAR)]
+  const { grup, ustu, parcalar } = giris(kutu)
   const yazisi = (p: HTMLInputElement): string => (p.type !== 'checkbox' ? p.value : p.checked ? (p.closest('label')?.textContent ?? '') : '')
-  const cevre = grup?.parentElement ?? ustu
   return {
     alan: (grup ?? parcalar[0]).getAttribute('aria-label') ?? '',
     metin: parcalar.map(yazisi).filter((m) => m.trim() !== '').join(' '),
-    hataVar: () => cevre.isConnected && cevre.querySelector('[role="alert"], [aria-invalid="true"]') !== null
+    hataVar: () => ustu.isConnected && ustu.querySelector('[role="alert"], [aria-invalid="true"]') !== null
   }
 }
 
+// ─── Açılırken görülen hal (F3-50) ───
+// Kart yenilenirken açık duran girişler ve pencereler, yenilenmeden önceki halle eşlenir; değişiklik verilirken hangi giriş ya da
+// pencereden geldiğine bakılır. Yenilenmeden sonra açılanın kaydı yoktur: ekrandaki hal geçerlidir.
+let cikilan: HTMLElement | null = null // odağı şu an yitiren kutu: değerini bu olayda verir
+globalThis.document?.addEventListener(
+  'focusout',
+  (e) => {
+    cikilan = e.target as HTMLElement
+    queueMicrotask(() => (cikilan = null))
+  },
+  true
+)
+// Ekranda hep duran onay kutusu "açılmaz"; çoklu seçimin kutuları ise giriştir.
+const kalici = (k: HTMLElement): boolean => k.matches('[type="checkbox"]') && giris(k).grup === undefined
+const acikPencereleri = (alan: ParentNode | null): HTMLElement[] => [...(alan?.querySelectorAll<HTMLElement>('dialog') ?? [])]
+
+export function acikOgeler(alan: ParentNode | null): HTMLElement[] {
+  return [...new Set(acikKutular(alan).filter((k) => !kalici(k)).map(ilkKutu)), ...acikPencereleri(alan)]
+}
+export function verenOge(alan: HTMLElement | null): HTMLElement | null {
+  const kutu = cikilan ?? document.activeElement
+  if (kutu instanceof HTMLElement && alan?.contains(kutu) && kutu.matches(KUTULAR) && !pencerede(kutu)) return kalici(kutu) ? null : ilkKutu(kutu)
+  return acikPencereleri(alan).at(-1) ?? null
+}
+
 // ─── Yazının alınması ───
-let verilenler: Promise<boolean>[] | null = null // yazı alınırken verilen değişiklikler; true: alındı
+type VermeSonucu = 'alındı' | 'alınmadı' | 'değişmedi'
+let verilenler: Promise<VermeSonucu>[] | null = null // yazı alınırken verilen değişiklikler
 const gosterilen = new WeakMap<HTMLElement, string>() // şeride alınmış yazı: kutu ekrandan kalkmadan yeniden istenirse ikinci şerit çıkmaz
 
 export const yaziAliniyor = (): boolean => verilenler !== null
-export const degisiklikVerildi = (sonuc: Promise<boolean>): void => void verilenler?.push(sonuc)
+export const degisiklikVerildi = (sonuc: Promise<VermeSonucu>): void => void verilenler?.push(sonuc)
 
 // Döndüğünde kutular kapanmış ya da nedenini gösteriyordur; bitti: verilen değişiklikler sonuçlandı, şeritler ekranda.
 export async function yaziyiAl(alan: ParentNode | null): Promise<{ bitti: Promise<unknown> }> {
   const sonuclar: Promise<void>[] = []
+  const alinan = new Set<HTMLElement>()
   for (const kutu of acikKutular(alan)) {
+    const ilk = ilkKutu(kutu)
+    if (alinan.has(ilk)) continue // aynı girişin öteki kutusu
+    alinan.add(ilk)
     const { alan: ad, metin, hataVar } = kutuyuOku(kutu)
-    const verilen: Promise<boolean>[] = (verilenler = [])
+    const verilen: Promise<VermeSonucu>[] = (verilenler = [])
     try {
       kutu.blur()
     } finally {
       verilenler = null
     }
-    if (verilen.length > 0) sonuclar.push(Promise.all(verilen).then((s) => seritEkle({ alan: ad, metin: s.every(Boolean) ? null : metin })))
+    if (verilen.length > 0) {
+      sonuclar.push(
+        Promise.all(verilen).then((s) => {
+          if (s.includes('alınmadı')) seritEkle({ alan: ad, metin })
+          else if (s.includes('alındı')) seritEkle({ alan: ad, metin: null })
+        })
+      )
+    }
     await new Promise((r) => setTimeout(r, 0)) // kutu kapansın ya da nedenini göstersin
-    if (verilen.length > 0 || metin === '' || gosterilen.get(kutu) === metin || !hataVar()) continue
-    gosterilen.set(kutu, metin)
+    if (verilen.length > 0 || metin === '' || gosterilen.get(ilk) === metin || !hataVar()) continue
+    gosterilen.set(ilk, metin)
     seritEkle({ alan: ad, metin })
   }
   return { bitti: Promise.all(sonuclar) }

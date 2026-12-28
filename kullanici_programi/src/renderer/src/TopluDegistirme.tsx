@@ -64,10 +64,13 @@ export function useFareBekle(istenen: boolean): boolean {
 
 // Alanlarda seçilen projelerin ortak değeri görünür; değerler farklıysa alan boştur.
 export function TopluDegistirme({ secilen, onIslem, alanlarla, eylem }: { secilen: readonly ProjeSatiri[]; onIslem: (i: Islem) => void; alanlarla: boolean; eylem: SeritEylemi }) {
+  // F3-50: Açılır liste açıkken liste yenilendiyse değişiklik, açılırken görülen değerlere göre verilir.
+  const acilirken = useRef<{ kutu: Element; secilen: readonly ProjeSatiri[] } | null>(null)
+  const gorulen = (): readonly ProjeSatiri[] => (acilirken.current?.kutu.isConnected ? acilirken.current.secilen : secilen)
   const ortak = (yazi: (s: ProjeSatiri) => string): string => (new Set(secilen.map(yazi)).size === 1 ? yazi(secilen[0]) : '')
   const alan = (ad: TabloAlani & TopluAlan, deger: string, secenekler: readonly string[], oku: (m: string) => TabloDegeri) => (
-    <div style={{ flex: '0 1 220px', minWidth: 0 }}>
-      <Alan ad={DUZENLENEN_SUTUNLAR[ad]} tur="liste" deger={deger} secenekler={secenekler} onDegis={(m) => m !== '' && onIslem(topluIslem(secilen, ad, oku(m)))} />
+    <div style={{ flex: '0 1 220px', minWidth: 0 }} onFocus={(e) => void (e.target.matches('input') && acilirken.current?.kutu !== e.target && (acilirken.current = { kutu: e.target, secilen }))}>
+      <Alan ad={DUZENLENEN_SUTUNLAR[ad]} tur="liste" deger={deger} secenekler={secenekler} onDegis={(m) => m !== '' && onIslem(topluIslem(gorulen(), ad, oku(m)))} />
     </div>
   )
   return (

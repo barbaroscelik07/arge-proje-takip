@@ -11,7 +11,7 @@ import { hucreDegisikligi, sutunAdlari, type ProjeDegisikligi } from './tabloAla
 import type { YapistirmaPlani } from './tabloPanosu'
 import { TopluDegistirme, useFareBekle } from './TopluDegistirme'
 import { useTabloIslemleri } from './useTabloIslemleri'
-import { useSaltOkunurGecisi, yaziAliniyor } from './yarimYazi'
+import { useSaltOkunurGecisi } from './yarimYazi'
 import { YeniProjePenceresi } from './YeniProjePenceresi'
 import { ara, durumKartlari, sirala, type ProjeSatiri } from './projelerListesi'
 
@@ -78,9 +78,10 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
   const tablo = useRef<HTMLDivElement>(null)
   const tabloAcik = useSaltOkunurGecisi(duzenlemeAcik, tablo) // F3-42
   const hucreDuzenlendi: NonNullable<Parameters<typeof ProjelerTablosu>[0]['onDuzenle']> = (kimlik, alan, deger) => {
-    // F3-42: Ekran salt okunur olurken alınan yazı, kutu açılırken görülen değere göre verilir; bu arada başkasının yazdığı ezilmez.
-    const s = yaziAliniyor() ? duzenlenenSatir() : satirlar.find((x) => x.kimlik === kimlik)
-    const h = s == null ? null : hucreDegisikligi(s, alan, deger)
+    // F3-50: Değer, kutu açılırken görülene göre verilir; bu arada başkasının yazdığı ezilmez.
+    const acik = duzenlenenSatir()
+    const s = acik?.kimlik === kimlik ? acik : satirlar.find((x) => x.kimlik === kimlik)
+    const h = s === undefined ? null : hucreDegisikligi(s, alan, deger)
     if (h !== null) baslat({ degisiklikler: [{ kimlik, hucreler: [h] }] })
   }
 
