@@ -300,9 +300,9 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P2b** · RAP · Basit · Ret 0 · Görevler ve Tedarik sayfaları Excel'de çalışır: F4-35, F4-36, F4-37 (F4-P2a birleşince)
 
-- [ ] **F4-35** · RAP · PR — · Görevler: "Öncül görev no" sütunu ve formüller (E2, E3); Tedarik sayıları. — *Bitti:* Testte her formülün dosyadaki sonucu programın hesabıyla aynı; süre, öncül ve tarih değiştirilip yeniden hesaplanınca da aynı.
-- [ ] **F4-36** · RAP · PR — · Kendiliğinden yenilenen takvim, bugün çizgisi ve geciken tarihler (E4). — *Bitti:* Testte tarih değişince boyanan hücreler doğru.
-- [ ] **F4-37** · RAP · PR — · Açılır listeler, tarih denetimi, "Excel'de eklenen görevler" ve uzayan Tedarik tablosu (E5, E6). — *Bitti:* Testte yeni satırın formülleri çalışıyor; yazdırma alanı değişmiyor; makro, koruma ve parola yok.
+- [~] **F4-35** · RAP · PR — · Görevler: "Öncül görev no" sütunu ve formüller (E2, E3); Tedarik sayıları. — *Bitti:* Testte her formülün dosyadaki sonucu programın hesabıyla aynı; süre, öncül ve tarih değiştirilip yeniden hesaplanınca da aynı.
+- [~] **F4-36** · RAP · PR — · Kendiliğinden yenilenen takvim, bugün çizgisi ve geciken tarihler (E4). — *Bitti:* Testte tarih değişince boyanan hücreler doğru.
+- [~] **F4-37** · RAP · PR — · Açılır listeler, tarih denetimi, "Excel'de eklenen görevler" ve uzayan Tedarik tablosu (E5, E6). — *Bitti:* Testte yeni satırın formülleri çalışıyor; yazdırma alanı değişmiyor; makro, koruma ve parola yok.
 
 **Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14, F4-19
 
