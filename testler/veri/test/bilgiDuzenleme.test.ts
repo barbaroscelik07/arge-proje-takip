@@ -148,7 +148,7 @@ describe('alan işlemleri (F2-35a)', () => {
     expect(dene('formulasyon', 'yok')).toEqual({ hata: 'ALAN_YOK' })
   })
 
-  it('Bitti: sekiz türden alan ekleniyor: bölümün sonunda, "Bu projeye özel", boş; türüne uyan değer yazılıyor, uymayan yazılmıyor', () => {
+  it('Bitti: her türden alan ekleniyor: bölümün sonunda, "Bu projeye özel", boş; türüne uyan değer yazılıyor, uymayan yazılmıyor', () => {
     const SECENEKLER = ['A', 'B', 'C']
     const degerler: Record<string, { iyi: unknown[]; kotu: unknown[] }> = {
       metin: { iyi: ['x'], kotu: [5, ' '] },
@@ -158,7 +158,8 @@ describe('alan işlemleri (F2-35a)', () => {
       tarih: { iyi: ['2026-12-23'], kotu: ['23.12.2026'] },
       liste: { iyi: ['B'], kotu: ['Z'] },
       coklu_secim: { iyi: [['A', 'C']], kotu: [['A', 'Z'], [], 'A'] },
-      onay_kutusu: { iyi: [true, false], kotu: ['evet'] }
+      onay_kutusu: { iyi: [true, false], kotu: ['evet'] },
+      dosya: { iyi: [{ dokuman: 'aaaaaaa1' }, { adres: 'https://ornek.test/a?b=1', ad: '' }, { adres: 'HTTP://ornek.test', ad: 'Ad' }], kotu: ['x', {}, { dokuman: '' }, { dokuman: 1 }, { dokuman: 'a', ad: 'x' }, { adres: 'https://ornek.test' }, ...['ftp://ornek.test', 'ornek.test', 'file:///c:/x', 'javascript:alert(1)', 'https://', 'https://a b.test', ''].map((adres) => ({ adres, ad: '' }))] }
     }
     let d = yeniDosyalar()
     for (const alanTuru of EKLENEN_ALAN_TURLERI) {

@@ -86,11 +86,14 @@ export const SIRA_SORUSU = 'Satır sırası iki yerde değiştirildi'
 // - "Önceki açıklamalar" (gecmis) tek alan sayılmaz: iki tarafın listeleri birleşir (aciklamaGecmisiBirlestir). Seçimden
 //   sonra seçilmeyen açıklama da kutunun geçmişine eklenir (secileniYaz); hiçbir açıklama kaybolmaz.
 // F3-23: Çöp kutusu bilgisi ({copte, tarih}) de bileşiktir; iki taraf farklıysa soru yoktur (copBirlesimi).
+// F3-29: Dosya / bağlantı alanının değeri de bileşiktir: { dokuman } ya da { adres, ad }.
 export const BILESIK_DEGERLER: readonly (readonly string[])[] = [
   ['birim', 'sayi'],
   ['elle', 'metin'],
   ['metin', 'tarih'],
-  ['copte', 'tarih']
+  ['copte', 'tarih'],
+  ['dokuman'],
+  ['ad', 'adres']
 ]
 
 export function bilesikDeger(x: unknown): boolean {

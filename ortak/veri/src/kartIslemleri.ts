@@ -1,7 +1,7 @@
 import { adiAktar, bagSatirlari, type BelgeDurumu } from './baglar'
 import { bilgiBolumleriniOku, BILGI_DOSYALARI, type BilgiDosyasiVerisi, type HazirSutunTuru } from './bilgiBolumleri'
-import { bilgiIslemiUygula, doluMu, eklenenSutunDegeri, kartBolumleri, tasi, yeniKimlik, type BilgiIslemi, type KartBolumu, type TasimaYonu } from './bilgiDuzenleme'
-import { DOKUMAN_ISLEMLERI, dokumanIslemi, dokumanlarSekmesi, type DokumanIslemi, type KartDokumani } from './dokumanlar'
+import { bilgiIslemiUygula, doluMu, dosyaBagiMi, eklenenSutunDegeri, kartBolumleri, tasi, yeniKimlik, type BilgiIslemi, type KartBolumu, type TasimaYonu } from './bilgiDuzenleme'
+import { DOKUMAN_ISLEMLERI, dokumanBaglariniKaldir, dokumanIslemi, dokumanlarSekmesi, dokumanVar, type DokumanIslemi, type KartDokumani } from './dokumanlar'
 import { GOREV_ISLEMLERI, gorevIslemi, gorevlerSekmesi, milestoneSekmesi, type GorevIslemi, type GorevlerSekmesi, type MilestoneSekmesi } from './gorevIslemleri'
 import type { MilestoneTanimi } from './milestoneTanimi'
 import { DURUM_KUTULARI, durumAciklamasiniDegistir, type DurumKutusu } from './durumAciklamasi'
@@ -334,15 +334,28 @@ export const kartGorunumu = (dosyalar: Dosyalar, tanim: MilestoneTanimi | null, 
   tedarik: tedarikSekmesi(dosyalar),
   gorevler: gorevlerSekmesi(dosyalar.gorevler, tanim, bugun),
   milestone: milestoneSekmesi(dosyalar.gorevler, tanim, bugun),
-  dokumanlar: dokumanlarSekmesi(dosyalar.dokumanlar, dosyalar.gorevler)
+  dokumanlar: dokumanlarSekmesi(dosyalar)
 })
 
 // ---- İşlemler ----
 
 const BILGI_ISLEMLERI: readonly string[] = ['deger', 'bolumEkle', 'bolumAdi', 'bolumTasi', 'bolumSil', 'alanEkle', 'alanAdi', 'alanSecenekleri', 'alanTasi', 'alanSil', 'tabloEkle', 'tabloAdi', 'tabloTasi', 'tabloSil', 'sutunEkle', 'sutunAdi', 'sutunSecenekleri', 'sutunTasi', 'sutunSil'] satisfies BilgiIslemi['tur'][]
 
+// F3-29: Dokümanın eklenmesi ve bağlanması, ya da kaldırılması ve bağlarının boşalması tek işlemdir.
+function dokumanVeBaglari(dosyalar: Dosyalar, islem: DokumanIslemi, simdi: Date): KartIslemiSonucu {
+  const s = dokumanIslemi(dosyalar, islem, simdi, yeniKimlik)
+  if ('hata' in s) return s
+  if (islem.tur === 'dokumanKaldir') return { degisen: { ...s.degisen, ...dokumanBaglariniKaldir(dosyalar, islem.dokuman) } }
+  if (islem.tur !== 'dokumanEkle' || islem.bag === undefined) return s
+  if (!['deger', 'satirEkle', 'satirDeger'].includes(islem.bag.tur)) return { hata: 'BILINMEYEN_ISLEM' }
+  const b = kartIslemiUygula({ ...dosyalar, ...s.degisen }, { ...islem.bag, deger: { dokuman: s.eklenen! } }, simdi)
+  return 'hata' in b ? b : { degisen: { ...s.degisen, ...b.degisen }, eklenen: s.eklenen }
+}
+
 // dosyalar: kartın dosyaları (KART_DOSYALARI) → verisi. simdi: açıklamanın tarihi.
 export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: Date): KartIslemiSonucu {
+  // Yalnızca listede olan doküman bağlanır.
+  if (islem !== undefined && 'deger' in islem && dosyaBagiMi(islem.deger) && 'dokuman' in islem.deger && !dokumanVar(dosyalar.dokumanlar, islem.deger.dokuman)) return { hata: 'DOKUMAN_YOK' }
   switch (islem?.tur) {
     case 'satirEkle':
     case 'satirDeger':
@@ -362,7 +375,7 @@ export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: D
       }
     }
     default: {
-      if (DOKUMAN_ISLEMLERI.includes(islem?.tur)) return dokumanIslemi(dosyalar, islem as DokumanIslemi, simdi, yeniKimlik)
+      if (DOKUMAN_ISLEMLERI.includes(islem?.tur)) return dokumanVeBaglari(dosyalar, islem as DokumanIslemi, simdi)
       if (GOREV_ISLEMLERI.includes(islem?.tur)) return gorevIslemi(dosyalar, islem as GorevIslemi)
       if (SIPARIS_ISLEMLERI.includes(islem?.tur)) return siparisIslemi(dosyalar, islem as SiparisIslemi)
       if (!BILGI_ISLEMLERI.includes(islem?.tur)) return { hata: 'BILINMEYEN_ISLEM' }

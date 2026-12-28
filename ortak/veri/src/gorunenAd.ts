@@ -4,6 +4,7 @@ import { COP_BOLUMU, copBilgisiMi } from './copKutusu'
 import type { ProjeBilgiBolumu, ProjeBilgiTablosu } from './bilgiBolumleri'
 import { BILGI_DOSYALARI } from './bilgiBolumleri'
 import { doluMu } from './bilgiDuzenleme'
+import { bagliDosya, KALDIRILMIS_DOKUMAN } from './dokumanlar'
 import { LOT_SUTUNLARI, TEDARIK_SUTUNLARI, tedarikKategorileri } from './siparis'
 
 // F2-25a: Bir alanın kayıttaki yerinden (dosya ve yol) kullanıcının ekranda gördüğü ad ve değer yazısı (TASARIM.md
@@ -15,12 +16,13 @@ type Nesne = Record<string, unknown>
 export type KartSekmesi = 'Proje' | 'Bilgiler' | 'Etkin Madde' | 'Görevler' | 'Tedarik' | 'Dokümanlar'
 
 // Bir dosyanın kayıtlarında adı geçen öteki dosyalar: Tedarik → referans ürünler, Etkin Madde → DMF / CEP üreticileri,
-// Dokümanlar → görevler, bölüm sırası (genel) → Bilgiler bölümlerinin adları.
+// Dokümanlar → görevler, bölüm sırası (genel) → Bilgiler bölümlerinin adları, Bilgiler dosyaları → bağlı dokümanlar (F3-29).
 export const BAGLI_DOSYALAR: Readonly<Record<string, readonly string[]>> = {
+  ...Object.fromEntries(BILGI_DOSYALARI.map((d) => [d, ['dokumanlar']])),
   tedarik: ['referans'],
   etkin_madde: ['dmf_cep'],
   dokumanlar: ['gorevler'],
-  genel: BILGI_DOSYALARI.filter((d) => d !== 'genel')
+  genel: [...BILGI_DOSYALARI.filter((d) => d !== 'genel'), 'dokumanlar']
 }
 
 export interface GorunenAlan {
@@ -94,6 +96,13 @@ export function degerYazisi(v: unknown): string {
   return Object.values(x).map(degerYazisi).filter((m) => m !== '').join(' · ')
 }
 
+function dosyaYazisi(v: unknown, dokumanlar: unknown): string {
+  const b = bagliDosya(v, dokumanlar)
+  if (b === null) return degerYazisi(v)
+  if (b.tur === 'internet') return b.ad === '' ? b.adres : `${b.ad} (${b.adres})`
+  return b.tur === 'dosya' ? b.ad : KALDIRILMIS_DOKUMAN
+}
+
 const tariheGore = (tur: unknown) => (tur === 'tarih' || tur === 'ay' ? (v: unknown): string => tarihYazisi(metin(v)) : degerYazisi)
 
 // ---- Alanın yeri ----
@@ -134,7 +143,7 @@ export function gorunenAlan(dosya: string, yol: readonly string[], veriler: Nesn
   if (dosya === 'etkin_madde') return etkinMaddeAlani(yol, bul, veriler, siraMi ? sira : undefined)
   // F3-28: silinen sütunun adı ve satırların ona göre adı yedekten okunur; ikisinde de olan kayıtta verideki geçerlidir.
   const ikisi = (y: readonly string[]): Nesne => ({ ...nesne(oku(yedek, y)), ...nesne(oku(veriler[dosya], y)) })
-  return bilgiAlani(yol, bul, ikisi, siraMi ? sira : undefined)
+  return bilgiAlani(yol, bul, ikisi, veriler, siraMi ? sira : undefined)
 }
 
 const KAYIT_ADLARI: Readonly<Record<string, true>> = { 'Etkin madde': true, Menşei: true }
@@ -235,7 +244,8 @@ function etkinMaddeAlani(yol: readonly string[], bul: Bul, veriler: Nesne, sira:
   return { ...ortak, satir, alan: (parca !== undefined && MIKTAR_PARCALARI[parca]) || s?.ad || BILINMEYEN.alan, yazi: yaz(sutun) }
 }
 
-function bilgiAlani(yol: readonly string[], bul: Bul, ikisi: (yol: readonly string[]) => Nesne, sira: Sira): GorunenAlan {
+function bilgiAlani(yol: readonly string[], bul: Bul, ikisi: (yol: readonly string[]) => Nesne, veriler: Nesne, sira: Sira): GorunenAlan {
+  const turle = (tur: unknown) => (tur === 'dosya' ? (v: unknown): string => dosyaYazisi(v, veriler.dokumanlar) : tariheGore(tur)) // F3-29
   const sekme = 'Bilgiler' as const
   const [liste, b, altListe, k, alan, kimlik, sutun, parca] = yol
   const bolumYolu = ['bilgiBolumleri', b]
@@ -247,7 +257,7 @@ function bilgiAlani(yol: readonly string[], bul: Bul, ikisi: (yol: readonly stri
     return { ...ortak, satir: (t.sablondan === false || alan === 'sutunSirasi') && metin(t.ad) !== '' ? metin(t.ad) : null, ...sira() }
   }
   if (bolum === null) return { ...ortak, ...BILINMEYEN }
-  const alanYazisi = (a: unknown) => (v: unknown): string => tariheGore(nesne(a).tur)(v)
+  const alanYazisi = (a: unknown) => (v: unknown): string => turle(nesne(a).tur)(v)
   if (altListe === undefined) {
     return {
       ...ortak,
@@ -274,7 +284,7 @@ function bilgiAlani(yol: readonly string[], bul: Bul, ikisi: (yol: readonly stri
       const liste = (Array.isArray(x.sutunSirasi) ? x.sutunSirasi : []).filter((s) => nesneMi(kayitlar[s]))
       return [...liste, ...Object.keys(kayitlar).filter((s) => !liste.includes(s))].flatMap((s) => (nesneMi(kayitlar[s]) ? [{ kimlik: s, ad: metin(nesne(kayitlar[s]).ad), tur: String(nesne(kayitlar[s]).tur) }] : []))
     }
-    const hucreler = (sutunlar: readonly { kimlik: string; ad: string; tur: string }[], satir: unknown) => doluParcalar(sutunlar.map((s) => ({ ad: s.ad, yazi: tariheGore(s.tur)(nesne(satir)[s.kimlik]) })))
+    const hucreler = (sutunlar: readonly { kimlik: string; ad: string; tur: string }[], satir: unknown) => doluParcalar(sutunlar.map((s) => ({ ad: s.ad, yazi: turle(s.tur)(nesne(satir)[s.kimlik]) })))
     if (alan === undefined) {
       return {
         ...ortak,
@@ -290,7 +300,7 @@ function bilgiAlani(yol: readonly string[], bul: Bul, ikisi: (yol: readonly stri
     const sutunlar = siraliSutunlar(t, ikisi([...tabloYolu, 'sutunlar']))
     const satirAdi = (r: string): string => {
       const ilk = sutunlar[0]
-      return (ilk === undefined ? '' : tariheGore(ilk.tur)(ikisi([...tabloYolu, 'satirlar', r])[ilk.kimlik]).split('\n')[0].trim()) || ADSIZ_SATIR
+      return (ilk === undefined ? '' : turle(ilk.tur)(ikisi([...tabloYolu, 'satirlar', r])[ilk.kimlik]).split('\n')[0].trim()) || ADSIZ_SATIR
     }
     if (alan === 'sutunlar' && kimlik !== undefined) {
       const s = sutunBul(sutunlar, kimlik)
@@ -300,7 +310,7 @@ function bilgiAlani(yol: readonly string[], bul: Bul, ikisi: (yol: readonly stri
         const parcalar: Parcalar = (x) => {
           const degerler = nesne(nesne(x)[SUTUN_HUCRELERI])
           const satirlar = [...sira.filter((r) => Object.hasOwn(degerler, r)), ...Object.keys(degerler).filter((r) => !sira.includes(r))]
-          return doluParcalar([{ ad: 'Sütun adı', yazi: metin(nesne(x).ad) }, ...satirlar.map((r) => ({ ad: satirAdi(r), yazi: tariheGore(nesne(x).tur)(degerler[r]) }))])
+          return doluParcalar([{ ad: 'Sütun adı', yazi: metin(nesne(x).ad) }, ...satirlar.map((r) => ({ ad: satirAdi(r), yazi: turle(nesne(x).tur)(degerler[r]) }))])
         }
         return { ...ortak, satir: tabloAdi, ...kayitAlani('Sütun', parcalar) }
       }
@@ -312,7 +322,7 @@ function bilgiAlani(yol: readonly string[], bul: Bul, ikisi: (yol: readonly stri
       if (sutun === undefined) return { ...ortak, satir, ...kayitAlani('Satır', (x) => hucreler(sutunlar, x)) }
       const s = sutunBul(sutunlar, sutun)
       const ad = s?.ad ?? BILINMEYEN.alan
-      return { ...ortak, satir, alan: parca !== undefined && BELGE_PARCALARI[parca] ? `${ad} · ${BELGE_PARCALARI[parca]}` : ad, yazi: tariheGore(s?.tur) }
+      return { ...ortak, satir, alan: parca !== undefined && BELGE_PARCALARI[parca] ? `${ad} · ${BELGE_PARCALARI[parca]}` : ad, yazi: turle(s?.tur) }
     }
   }
   return { ...ortak, ...BILINMEYEN }

@@ -92,6 +92,7 @@ export function gosterilecekYer(islem: KartIslemi, g: KartGorunumu): Gosterilece
     case 'gorevTasi':
       return gorev(islem.gorev)
     case 'dokumanEkle':
+      if (islem.bag !== undefined) return gosterilecekYer({ ...islem.bag, deger: null }, g) // F3-29
       return { sekme: 'dokumanlar', ogeler: [] }
     case 'dokumanAlani':
     case 'dokumanBaglantisi':

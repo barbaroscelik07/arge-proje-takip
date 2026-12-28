@@ -1,11 +1,11 @@
 import { randomBytes } from 'node:crypto'
-import { bilgiBolumleriniOku, EKLENEN_ALAN_TURLERI, projeTurunuDegistir, type BilgiBolumuGorunumu, type BilgiDosyasiVerisi, type EklenenAlanTuru, type ProjeBilgiAlani, type ProjeBilgiSutunu } from './bilgiBolumleri'
+import { bilgiBolumleriniOku, EKLENEN_ALAN_TURLERI, projeTurunuDegistir, type BilgiBolumuGorunumu, type BilgiDosyasiVerisi, type DosyaBagi, type EklenenAlanTuru, type ProjeBilgiAlani, type ProjeBilgiSutunu } from './bilgiBolumleri'
 import { yerineKoy } from './birlestirme'
 import { tabloDegeriGecerli } from './tabloAlanlari'
 
 // F2-34: Bilgiler sekmesinde yapılan bir işlemin proje dosyalarının verisine uygulanması. Girdi değişmez; işlemin
 // değiştirdiği tek dosyanın yeni verisi döner. Dosyaya yazmak çağıranın işidir (otomatik kayıt).
-export type BilgiDegeri = string | number | boolean | string[] | { sayi: number; birim: string } | null
+export type BilgiDegeri = string | number | boolean | string[] | { sayi: number; birim: string } | DosyaBagi | null
 export type TasimaYonu = 'yukari' | 'asagi' | number // number: listedeki yeni sırası (sürükleme)
 // F3-28: Kullanıcının ekleyeceği sütun. secenekler: alanEkle'deki gibi.
 export interface YeniBilgiSutunu {
@@ -85,6 +85,19 @@ export function kartBolumleri(dosyalar: Record<string, unknown>): KartBolumu[] {
   }))
 }
 
+// F3-29: Yalnızca http:// ve https:// adresleri; adrese bağlanılmaz, yalnızca yazılışına bakılır.
+export function internetAdresiGecerli(adres: string): boolean {
+  const a = adres.trim()
+  return /^https?:\/\//i.test(a) && !/\s/.test(a) && URL.canParse(a)
+}
+
+export function dosyaBagiMi(deger: unknown): deger is DosyaBagi {
+  if (typeof deger !== 'object' || deger === null) return false
+  const d = deger as { dokuman?: unknown; adres?: unknown; ad?: unknown }
+  if (Object.hasOwn(d, 'dokuman')) return Object.keys(d).length === 1 && typeof d.dokuman === 'string' && d.dokuman !== ''
+  return Object.keys(d).length === 2 && typeof d.ad === 'string' && typeof d.adres === 'string' && internetAdresiGecerli(d.adres)
+}
+
 // Boş değer null'dur. Zorunlu alan (ürün adı) boş bırakılamaz. Açıklama kutuları (F2-36) ve ana proje (Faz 6) burada
 // değiştirilmez.
 export function bilgiDegeriGecerli(alan: Pick<ProjeBilgiAlani, 'tur' | 'zorunlu' | 'secenekler' | 'birimler'>, deger: unknown): deger is BilgiDegeri {
@@ -111,6 +124,8 @@ export function bilgiDegeriGecerli(alan: Pick<ProjeBilgiAlani, 'tur' | 'zorunlu'
       return Array.isArray(deger) && deger.length > 0 && deger.every((d) => alan.secenekler?.includes(d))
     case 'onay_kutusu':
       return typeof deger === 'boolean'
+    case 'dosya':
+      return dosyaBagiMi(deger)
     default:
       return typeof deger === 'string' && deger.trim() !== ''
   }
@@ -121,7 +136,10 @@ export function eklenenSutunDegeri(sutun: Pick<ProjeBilgiSutunu, 'tur' | 'secene
   const alan = { ...sutun, tur: sutun.tur as EklenenAlanTuru, deger: eski }
   return bilgiDegeriGecerli(eskiSecenekleriyle(alan), deger) ? yazilacak(alan.tur, deger) : undefined
 }
-const yazilacak = (tur: string, deger: BilgiDegeri): BilgiDegeri => (typeof deger === 'string' && tur !== 'uzun_metin' ? deger.trim() : deger)
+function yazilacak(tur: string, deger: BilgiDegeri): BilgiDegeri {
+  if (typeof deger === 'string' && tur !== 'uzun_metin') return deger.trim()
+  return dosyaBagiMi(deger) && 'adres' in deger ? { adres: deger.adres.trim(), ad: deger.ad.trim() } : deger
+}
 
 const adOku = (ad: unknown): string => (typeof ad === 'string' ? ad.trim() : '')
 
