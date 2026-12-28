@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 14:38 (Barbaros)
+
+- Proje Raporu Excel'i kendi başına çalışır (formüller, takvim) ve "Excel'den aktar" ile programa geri aktarılabilir. Milestone Raporu ve Durum Raporu'na dokunulmaz. Ayrıntı: TASARIM.md "Proje Raporu'nun Excel'de çalışması ve geri aktarılması".
+
 ## 28.12.2026 13:28 (Mimar, BT-083, BT-085)
 
 - Barbaros'un onayladığı istekler F4-P7 – F4-P11 oldu (F4-20 – F4-33).

@@ -717,7 +717,7 @@ Logodaki kapsül, grafit köşeleri yuvarlak kare üzerinde. EXE, pencere ve gö
 7. Raporlar programdaki en son bilgiyi yazar. Ağa ulaşılamıyorsa yerel kopyadan alınır ve pencerede "Ağa ulaşılamıyor, rapor bu bilgisayardaki son bilgilerle hazırlanacak." yazar.
 8. **Raporlarda "PM" yazılmaz, "Milestone" yazılır (Barbaros):** "Milestone ilerleme"; dar tablo sütununda "Milestone". Aynı yazı programın ekranlarında da kullanılır (Barbaros, 24.12.2026 16:40). Çizimlerde görülen "PM ilerleme" yazısının yerine geçer.
 9. Boş bilgi "—" yazılır. Geciken tarih kırmızı (#B42318). Sarı kullanılmaz.
-10. Hücrelere formül değil, raporun alındığı andaki değer yazılır. Tarih gerçek tarih (GG.AA.YYYY), sayı gerçek sayıdır.
+10. Milestone Raporu'nda hücrelere formül değil, raporun alındığı andaki değer yazılır. **Proje Raporu'nda hesaplanan hücreler formüldür** (28.12.2026; "Proje Raporu'nun Excel'de çalışması ve geri aktarılması"). Tarih gerçek tarih (GG.AA.YYYY), sayı gerçek sayıdır.
 
 11. **Ekran ayrıntıları (24.12.2026 19:05, ARY-26):**
     - **Raporlar ekranı:** Yan yana üç beyaz kart (dar pencerede alt alta): ad ve gri biçim etiketi, cümle, "Rapor al". Proje Raporu · Excel: "Projenin bütün bilgileri, görevleri ve siparişleri; üç sayfa." Milestone Raporu · Excel: "5 faz ve 16 adım, şirketin MILESTONE şablonunda." Durum Raporu · PDF: "Projelerin genel özeti ve her proje için bir sayfa."
@@ -741,6 +741,35 @@ Logodaki kapsül, grafit köşeleri yuvarlak kare üzerinde. EXE, pencere ve gö
    - **Takvim:** Her ay iki sütun (1–15, 16–ay sonu). Aralık, projedeki en erken ve en geç tarihin ayıdır. Planlanan #BFE7EE, gerçekleşen #0E7490 (üstte); süren görevde gerçekleşen bugüne kadar boyanır. Bugünün sütununda solda koyu dik çizgi, ay başlığı camgöbeği.
    - Uygulanamaz görev gri yazılır, tarihleri "—". Tarihsiz tamamlanmış görevde Gerçekleşen bitiş "Tarih girilmedi".
 3. **Tedarik:** Etkin madde siparişleri dahil bütün siparişler tek tabloda. Üstte "10 kayıt · 5 temin edildi · 5 bekliyor"; iptal edilen ve durumu boş satırlar yalnızca kayıt sayısına girer. Sütunlar: Kategori, Malzeme / madde, Sipariş miktarı, Gelen miktar, Sipariş tarihi, Tahmini geliş, Geliş tarihi, Lot, SKT, Durum, Açıklama. Excel süzgeci açıktır.
+
+### Proje Raporu'nun Excel'de çalışması ve geri aktarılması (28.12.2026 14:38, Barbaros)
+
+Amaç: Program çalışmazsa ya da bırakılırsa Barbaros işine Proje Raporu'yla sürdürebilmeli, sonra dosyayı programa geri aktarabilmeli. **Yalnızca Proje Raporu içindir; Milestone Raporu ve Durum Raporu değişmez.** Çelişirse bu bölüm "Proje Raporu (Excel)" bölümünün yerine geçer.
+
+**Çalışan dosya**
+1. **Makro yoktur** (.xlsx). Formüller Excel 2010 ve sonrasında bulunan işlevlerle yazılır; her formülün o andaki sonucu da dosyaya konur, böylece önizlemede boş görünmez.
+2. **Hesaplanan hücreler** açık gri (#F1F4F8): Planlanan bitiş, Sapma, öncülü olan görevin Planlanan başlangıcı, grup sayıları, Genel ilerleme, Milestone ilerleme, Geciken görev, Tedarik sayıları. Kartın altında: "Bu dosya Excel'de düzenlenip programa geri aktarılabilir. Gri hücreler kendiliğinden hesaplanır, üzerine yazmayın." Sayfa koruması ve parola yoktur.
+3. **Görevler:** "Sorumlu"dan sonra **Öncül görev no** sütunu gelir. Hesaplar programdakiyle aynıdır: bitiş = başlangıç + süre − 1; öncülü olanın başlangıcı = öncülün planlanan bitişi + 1, elle tarih yazılırsa o geçerlidir. Excel'de bitiş elle yazılmaz, süre değiştirilir.
+4. **Takvim** koşullu biçimlendirmeyle boyanır, tarih değişince kendiliğinden yenilenir; aralık son aydan 6 ay sonrasına kadar uzar. Bugün çizgisi ve geciken tarihin kırmızısı da açıldığı güne göre değişir.
+5. **Durum** ve tarih hücrelerinde açılır liste ve tarih denetimi vardır.
+6. **Yeni görev:** Listenin sonunda "Excel'de eklenen görevler" başlığı altında formülleri hazır 8 boş satır bulunur; yazdırma alanı dışındadır. **Yeni sipariş** Tedarik tablosunun hemen altına yazılır, tablo kendiliğinden uzar.
+7. **Milestone ilerleme** gizli "Hesap" sayfasındaki 16 adımın bağlantılarıyla hesaplanır.
+8. **Her alan ayrı hücrededir;** iki bilgi tek hücrede birleştirilmez (menşei, DMF no, versiyon, açıklama tarihi ayrı). Başka sayfadan gelen bilgi (referans ürünün sipariş durumu gibi) gridir. Boş bilgi, düzenlenen hücrede "—" değil boş bırakılır; tarihsiz tamamlanmış görevin bitişi de boştur.
+
+**Geri aktarma**
+9. Dosyada gizli bir sayfa ve her satırda gizli bir kimlik sütunu bulunur: dosya biçimi sürümü, ortak klasör kimliği, proje ve satır kimlikleri, raporun alındığı andaki değerler. Ağ yolu yazılmaz.
+10. "Excel'den aktar" ekranına üçüncü kutu eklenir: **"Proje Raporu"** ("Programdan aldığınız Excel"). Dosya yanlış kutuya bırakılırsa yine tanınır.
+11. **Yalnızca Excel'de değişen hücreler yazılır:** Hücre, raporun alındığı andaki değerle karşılaştırılır.
+    - Excel'de değişmemişse programdaki değer kalır, soru yoktur.
+    - Excel'de değişmiş, programda aynı kalmışsa Excel'deki yazılır.
+    - İkisinde de değişmiş ve farklıysa önizlemede sorulur; Excel'deki değer seçili gelir.
+12. **Satırlar:** Kimliği olmayan dolu satır yeni kayıttır. Aynı kimlik iki satırda varsa (kopyalanmış satır) ikincisi yeni kayıttır. Excel'den silinen satır için proje başına tek soru: "3 satır Excel'de yok. Programdan da silinsin mi?" Satır adları altında yazar, "Kalsın" seçili gelir.
+13. Gri hücreye elle yazılmış değer aktarılmaz; önizlemede "Hesaplanan hücreye yazılan 2 değer alınmadı" diye adıyla yazar. Tek istisna: gri Planlanan başlangıca elle yazılan tarih alınır.
+14. **Önizleme:** Yalnızca değişenler gösterilir: yer, programdaki değer, Excel'deki değer. Hiç değişiklik yoksa "Yeni bilgi yoktu."
+15. **Proje programda yoksa** (yeni ya da boş ortak klasör, silinmiş veri) dosyadaki bütün bilgilerle yeni proje açılır. Proje çöp kutusundaysa "Proje çöp kutusunda." yazar, aktarılmaz.
+16. Gizli bilgiler silinmişse ya da dosya başka programda bozulmuşsa: "Bu dosyada program bilgisi yok, aktarılamıyor." Dosyanın adını değiştirmek ve başka klasöre taşımak sorun olmaz.
+17. Aktarma var olan kayıt kurallarıyla yazılır: yeni revizyon, Geçmiş kaydı, yarıda kalma ve çakışma kuralları aynıdır.
+18. **Excel'e girmeyenler:** dokümanların kendisi (yalnızca adları), Geçmiş, önceki açıklamalar. Geri aktarma bunlara dokunmaz.
 
 ### Milestone Raporu (Excel)
 
