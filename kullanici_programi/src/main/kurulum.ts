@@ -70,7 +70,10 @@ export class KapanisSorusu {
 // başlamadan verilir; öteki bekleyen değişikliklerle birlikte saklanır.
 export async function kapanistanOnce(k: Kurulum): Promise<boolean> {
   const aktarimSorusu = k.kapanisSorusu?.sor() ?? null
-  if (aktarimSorusu !== null && !(await aktarimSorusu)) return false
+  if (aktarimSorusu !== null) {
+    if (!(await aktarimSorusu)) return false
+    k.aktarim?.durdur() // kullanıcı onayladı: sonraki soru beklenirken kalan projeler aktarılmaz
+  }
   return (await k.yarimYazi?.kapanista())?.kapat ?? true
 }
 // Windows oturumu kapanıyor (bilgisayar kapatılıyor): hiçbir şey sorulmaz. Açık yazılar dönmeden önce saklanmıştır; ekran yazıyı

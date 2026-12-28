@@ -392,6 +392,7 @@ describe('kutudan verilen çakışan değer ve kritik durumlar (F3-50)', { timeo
       await yenilensin()
       expect(await degerler()).toEqual(['5 mg', '8 mg'])
     })
+    await yenilensin()
     await soruluyor('5 mg', '8 mg')
   })
 
