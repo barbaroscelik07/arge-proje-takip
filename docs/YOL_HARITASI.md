@@ -200,8 +200,8 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 **Paket F3-P8b** · KP · Kritik · Ret 0 · Veri: F3-28, F3-29 (F4-P6 birleşince başlar)
 
-- [ ] **F3-28** · KP · PR — · Kullanıcının tablo ve sütunlarının verisi, kalıcı kimlikle birleşmesi (K1–K10). Eski projeler dönüşüm gerektirmeden açılır; gerektiriyorsa önce Mimar'a yazılır. — *Bitti:* Tablodaki her satırın testi var.
-- [ ] **F3-29** · KP · PR — · Dosya / bağlantı alanının verisi ve Dokümanlar ile bağı (K11–K15). — *Bitti:* Tablodaki her satırın testi var.
+- [~] **F3-28** · KP · PR — · Kullanıcının tablo ve sütunlarının verisi, kalıcı kimlikle birleşmesi (K1–K10). Eski projeler dönüşüm gerektirmeden açılır; gerektiriyorsa önce Mimar'a yazılır. — *Bitti:* Tablodaki her satırın testi var.
+- [~] **F3-29** · KP · PR — · Dosya / bağlantı alanının verisi ve Dokümanlar ile bağı (K11–K15). — *Bitti:* Tablodaki her satırın testi var.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
