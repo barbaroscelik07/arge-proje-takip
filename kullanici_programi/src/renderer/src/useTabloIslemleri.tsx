@@ -27,7 +27,7 @@ export interface TabloIslemleri {
   pencereler: ReactNode
 }
 
-export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAcik: boolean, yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu>, gecmis: MutableRefObject<GeriAlinabilir[]>, copuGeriAl: (i: CopIslemi) => void): TabloIslemleri {
+export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAcik: boolean, yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu>, gecmis: MutableRefObject<GeriAlinabilir[]>, copuGeriAl: (i: CopIslemi) => boolean): TabloIslemleri {
   const [yazilmayan, setYazilmayan] = useState<YazilmayanHucre[]>([])
   const [cakismali, setCakismali] = useState<string[]>([]) // çakışma sorusu sorulacak projeler, sırayla
   const [onaylanacak, setOnaylanacak] = useState<Islem | null>(null)
@@ -63,7 +63,7 @@ export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAci
     while (gecmis.current.length > 0) {
       const geriAlinan = gecmis.current.at(-1)!
       if (copIslemiMi(geriAlinan)) {
-        if (geriAlinan.kimlikler.some((k) => (satirlar.find((s) => s.kimlik === k)?.copte != null) === geriAlinan.copte)) return copuGeriAl(geriAlinan)
+        if (copuGeriAl(geriAlinan)) return
         gecmis.current = gecmis.current.slice(0, -1)
         continue
       }

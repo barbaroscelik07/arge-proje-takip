@@ -7,7 +7,7 @@ vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardi
 import { BAKIM_BOLUMU, bolumuOku, copDurumu, COP_BOLUMU, kayitYaz, VERI_SEMA_SURUMU } from '@arge/veri'
 import type { AktarimDurumu } from '../../../kullanici_programi/src/kopru'
 import { veriIsleyicileri } from '../../../kullanici_programi/src/main/veriIsleyicileri'
-import { alan, alanaYaz, baskaBilgisayar, bekle, dugmeyeBas, ekraniAc, geciciKlasor, kartiAc, listedeYaz, listeYazisi, olunca, program, programiKaldir, programKur, sekme, yazildi, yenile } from './yardimci/program'
+import { alan, alanaYaz, baskaBilgisayar, bekle, dugmeyeBas, ekraniAc, geciciKlasor, kartiAc, listedeYaz, listeYazisi, olunca, program, programiKaldir, programKur, sekme, yavas, yazildi, yenile } from './yardimci/program'
 import { timelineDosyasi } from './yardimci/excel'
 
 // F3-24: Çöp kutusu ekranları, çalışan programda (yardimci/program.tsx). Yazma kuralları: copKutusu.test.ts. Proje ve ürün
@@ -167,6 +167,159 @@ describe('çöp kutusu · Projeler listesi (F3-24)', { timeout: 60_000 }, () => 
     await copuAc()
     expect(adlar()).toEqual(['Alfa'])
     expect(within(satirlar()[0]).queryByRole('button', { name: /işlemler/ })).toBeNull()
+  })
+})
+
+// DEN-184: Ağ yavaşken işlem sürer, liste sonucu geç gösterir.
+describe('çöp kutusu · işlem sürerken Ctrl+Z (F3-24)', { timeout: 90_000 }, () => {
+  const tasi = async (...ad: string[]): Promise<void> => {
+    await sec(...ad)
+    fireEvent.click(within(secimSatiri()!).getByRole('button', { name: 'Çöp kutusuna taşı' }))
+    await bekle()
+    await dugmeyeBas('Çöp kutusuna taşı')
+  }
+  const serit = (): string | undefined => screen.queryByRole('note')?.textContent ?? undefined
+  // Yeni dosyalar ağ listesinde 2 sn geç görünür.
+  const agdaOlunca = (beklenen: boolean[]): Promise<void> => olunca(async () => expect([await agda('P-0001'), await agda('P-0002'), await agda('P-0003')]).toEqual(beklenen))
+  // Bütün işlemler bitince (sıradaki boş istek en sonda yanıtlanır)
+  const isler = async (): Promise<void> => {
+    await act(async () => void (await program.arge.copKutusu({ kimlikler: [], copte: true })))
+    await yazildi()
+    await yenile()
+  }
+
+  it('Hücre değişikliğinden sonra taşınıp hemen Ctrl+Z: taşıma geri alınıyor, hücre değişmiyor, şerit kalmıyor; ikinci Ctrl+Z hücreyi geri alıyor', async () => {
+    await ekraniAc()
+    await listedeYaz('Durum', 'Devam ediyor', 0)
+    await yazildi()
+    yavas()
+    await tasi('Beta')
+    expect(adlar()).toContain('Beta') // listeden henüz çıkmadı
+    await ctrlZ()
+    await isler()
+    expect([adlar(), listeYazisi('Durum', 0), serit()]).toEqual([['Alfa', 'Beta', 'Gama'], 'Devam ediyor', undefined])
+    await agdaOlunca([false, false, false])
+    await ctrlZ()
+    await olunca(() => expect(listeYazisi('Durum', 0)).toBe('Başlamadı'))
+  })
+
+  it('Toplu taşıma sürerken bir proje daha taşınıp Ctrl+Z: yalnızca son taşıma geri alınıyor; ikinci Ctrl+Z toplu taşımayı geri alıyor', async () => {
+    await ekraniAc()
+    yavas()
+    await tasi('Alfa', 'Beta')
+    await tasi('Gama')
+    expect(adlar()).toContain('Gama')
+    await ctrlZ()
+    await isler()
+    expect([adlar(), serit()]).toEqual([['Gama'], '2 proje çöp kutusuna taşındıGeri alKapat'])
+    await agdaOlunca([true, true, false])
+    await ctrlZ()
+    await isler()
+    expect([adlar(), serit()]).toEqual([['Alfa', 'Beta', 'Gama'], undefined])
+    await agdaOlunca([false, false, false])
+  })
+
+  it('Toplu taşıma sürerken geri alınıyor: projeler geri geliyor, "taşındı" şeridi hiç görünmüyor', async () => {
+    await ekraniAc()
+    yavas()
+    await tasi('Alfa', 'Beta', 'Gama')
+    await ctrlZ()
+    const gorulen: (string | undefined)[] = []
+    let bitti = false
+    void program.arge.copKutusu({ kimlikler: [], copte: true }).then(() => (bitti = true))
+    while (!bitti) {
+      gorulen.push(serit())
+      await bekle(20)
+    }
+    await isler()
+    expect([adlar(), new Set([...gorulen, serit()])]).toEqual([['Alfa', 'Beta', 'Gama'], new Set([undefined])])
+    await agdaOlunca([false, false, false])
+  })
+
+  it('Geri yüklemeden hemen sonra Ctrl+Z, geri yüklemeyi (onayla) geri alıyor; onun ardından önceki taşıma geri alınıyor', async () => {
+    await ekraniAc()
+    await tasi('Beta')
+    await tasi('Alfa')
+    await isler()
+    yavas()
+    await copuAc()
+    await menuden(within(satirlar()[adlar().indexOf('Alfa')]).getByRole('button', { name: /işlemler/ }), 'Geri yükle')
+    expect(adlar()).toContain('Alfa') // çöp kutusundan henüz çıkmadı
+    await ctrlZ()
+    expect(pencere()!.textContent).toContain('1 proje çöp kutusuna taşınsın mı?Alfa')
+    await dugmeyeBas('Çöp kutusuna taşı')
+    await ctrlZ() // Alfa'nın taşınması; liste iki işlem geride
+    expect(pencere()).toBeNull()
+    await isler()
+    expect([adlar(), serit()]).toEqual([['Beta'], undefined])
+    await agdaOlunca([false, true, false])
+    await ctrlZ()
+    await isler()
+    await agdaOlunca([false, false, false])
+  })
+
+  it('İşlem sürerken başlatılan ikinci taşıma da yazılamadıysa iki proje de adıyla yazıyor', async () => {
+    await ekraniAc()
+    let bitir = (): void => undefined
+    const kilit = new Promise<void>((r) => (bitir = r))
+    const isleri = ['P-0002', 'P-0003'].map((k) => program.kurulum.otomatik!.saltOkunurken(k, () => kilit))
+    yavas()
+    await tasi('Alfa', 'Beta')
+    await tasi('Gama')
+    await isler()
+    expect(screen.getByRole('alert').textContent).toBe("Çöp kutusuna taşınamayan projeler:Beta (proje Excel'den aktarılıyor)Gama (proje Excel'den aktarılıyor)Kapat")
+    expect([adlar(), serit()]).toEqual([['Beta', 'Gama'], '1 proje çöp kutusuna taşındıGeri alKapat'])
+    await act(async () => {
+      bitir()
+      await Promise.all(isleri)
+    })
+  })
+
+  it('Yazılamayan taşıma geri alma sırasını bozmuyor: Ctrl+Z ondan önceki geri yüklemeyi geri alıyor', async () => {
+    await baskasi(true, 'P-0002')
+    await ekraniAc()
+    await yenile()
+    await copuAc()
+    await menuden(within(satirlar()[0]).getByRole('button', { name: /işlemler/ }), 'Geri yükle')
+    await isler()
+    fireEvent.click(copFiltresi())
+    await bekle()
+    let bitir = (): void => undefined
+    const is = program.kurulum.otomatik!.saltOkunurken('P-0002', () => new Promise<void>((r) => (bitir = r)))
+    await tasi('Beta')
+    await olunca(() => expect(screen.getByRole('alert').textContent).toContain('Beta'))
+    await ctrlZ()
+    expect(pencere()!.textContent).toContain('1 proje çöp kutusuna taşınsın mı?Beta')
+    await act(async () => {
+      bitir()
+      await is
+    })
+  })
+
+  it('Taşınan projeler tek tek geri yüklenince şeritteki sayı azalıyor, sonuncusunda şerit kalkıyor', async () => {
+    await ekraniAc()
+    await tasi('Alfa', 'Beta')
+    await olunca(() => expect(serit()).toContain('2 proje'))
+    await copuAc()
+    for (const kalan of ['1 proje çöp kutusuna taşındıGeri alKapat', undefined]) {
+      await menuden(within(satirlar()[0]).getByRole('button', { name: /işlemler/ }), 'Geri yükle')
+      expect(serit()).toBe(kalan)
+      await isler()
+    }
+    expect(serit()).toBeUndefined()
+  })
+
+  it("Başka bilgisayar projeyi geri yüklediyse Ctrl+Z o taşımayı atlayıp bir önceki işlemi geri alıyor", async () => {
+    await ekraniAc()
+    await listedeYaz('Durum', 'Devam ediyor', 0)
+    await yazildi()
+    await tasi('Beta')
+    await isler()
+    await baskasi(false, 'P-0002')
+    await yenile()
+    await olunca(() => expect(adlar()).toEqual(['Alfa', 'Beta', 'Gama']))
+    await ctrlZ()
+    await olunca(() => expect(listeYazisi('Durum', 0)).toBe('Başlamadı'))
   })
 })
 

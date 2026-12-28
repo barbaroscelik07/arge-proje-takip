@@ -7,8 +7,9 @@ import { ozetDegeri, type ProjeDegisikligi } from './tabloAlanlari'
 export type HucreIslemi = ProjeDegisikligi[]
 // F3-24: çöp kutusuna taşıma (copte) ya da geri yükleme
 export interface CopIslemi {
-  kimlikler: string[]
+  kimlikler: string[] // sonuç gelince yalnızca yapılanlar kalır
   copte: boolean
+  bitti?: true // sonucu geldi
 }
 export type GeriAlinabilir = HucreIslemi | CopIslemi
 export const copIslemiMi = (g: GeriAlinabilir): g is CopIslemi => !Array.isArray(g)
