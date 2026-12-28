@@ -196,6 +196,21 @@ Amaç: Program açılınca "bugün neye bakmalıyım?" sorusunu yanıtlamak. Ken
 
 **Okuma (iki ekran):** Bütün projelerin görev ve tedarik kayıtları gerekir. Önce bilgisayardaki yerel kopyadan gösterilir, değişen projeler arkada sırayla yenilenir; ekran beklemez. Yalnızca ekran açıkken çalışır.
 
+### Genel Görevler ve Dokümanlar ekranları (28.12.2026 16:52, Barbaros onaylı; çizimler "Görevler · bütün projeler", "Dokümanlar · bütün projeler"; Faz 6)
+
+**Görevler**
+1. **Görünümler:** Bitmemiş (ilk hal), Geciken, Yaklaşan (14 gün), Tamamlanan; yanlarında sayı. Uygulanamaz görevler yalnızca Durum süzgecinde "Uygulanamaz" seçilince, Bitmemiş'te gri görünür. Durumu Tamamlandı ya da İptal edildi olan projenin bitmemiş görevleri gösterilmez; çöpteki ve arşivlenmiş projeler hiç görünmez. Geciken ve Yaklaşan tanımı Genel Bakış'taki gibidir.
+2. **Süzgeç:** Proje, Sorumlu, Durum, Görev grubu ve arama (görev, proje, sorumlu).
+3. **Sütunlar:** Görev (altında grup), Proje, Sorumlu, Durum, Planlanan başlangıç, Planlanan bitiş (gecikmişse kırmızı, altında gri "41 gün gecikti"), Gerçekleşen başlangıç, Gerçekleşen bitiş. İlk sıra Planlanan bitiş'e göre, tarihsizler sonda; başlığa basınca değişir. Tamamlanan'da en son biten üstte.
+4. **Düzenleme:** Sorumlu, Durum ve tarihler projenin Görevler sekmesindeki kurallarla değişir (süre ve öncül hesabı, Ctrl+Z, çakışma aynı). Değişiklik başka görevleri kaydırırsa onlar da listede yenilenir. Görünüme artık uymayan satır, görünüm değişene ya da ekrandan çıkılana kadar yerinde kalır.
+5. Görev ekleme, silme, taşıma ve ad değiştirme burada yoktur; projenin Görevler sekmesindedir. Görev adına tıklayınca projede o görev, proje adına tıklayınca kartın Görevler sekmesi açılır.
+
+**Dokümanlar**
+6. **Sütunlar:** Doküman (tür rozeti, ad, varsa "Dosya bulunamadı"), Proje, Görev, Saklama, Eklenme tarihi, Açıklama, "⋯". En yeni üstte. Süzgeç: Proje, Dosya türü ve arama (ad, proje, açıklama).
+7. Ada tıklama, "⋯" menüsü, Görev ve Açıklama düzenleme projenin Dokümanlar sekmesiyle aynıdır. "Doküman ekle" önce projeyi sorar (aranabilir liste), sonra aynı pencere açılır.
+8. "Dosya bulunamadı" kontrolü yalnızca ekranda görünen satırlar için arkada, sırayla yapılır.
+9. Okuma, "Genel Tedarik ve Takvim ekranları"ndaki gibidir.
+
 ### Projeler tablosunda düzenleme (22.12.2026, MIM-60)
 
 1. **Sütunlar:** Proje (altında Tür; "Projeler listesinde tür ve filtre"), Durum, Öncelik, Genel ilerleme, Milestone ilerleme, Formülasyon, Analitik, Hedef bitiş. A4 çizimindeki tek "Sorumlular" sütununun yerine iki ayrı sütun gelir. Proje, Genel ilerleme ve Milestone ilerleme salt okunurdur; diğerleri tabloda düzenlenir. Formülasyon ve Analitik hücreleri kişi listesinden öneren, Tür hücresi dört seçeneği gösteren, serbest yazılabilen açılır listedir.

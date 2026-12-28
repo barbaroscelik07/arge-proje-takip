@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 16:52 (Barbaros)
+
+- Bütün projelerin Görevler ve Dokümanlar ekranları onaylandı. Ayrıntı: TASARIM.md "Genel Görevler ve Dokümanlar ekranları".
+
 ## 28.12.2026 16:47 (Barbaros)
 
 - Genel Tedarik ve Takvim ekranları onaylandı. Etkin madde siparişleri genel Tedarik'te salt okunur kalır, kilit işareti konmaz. Ayrıntı: TASARIM.md "Genel Tedarik ve Takvim ekranları".
