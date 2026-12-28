@@ -62,7 +62,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 **Güncel sıra (Denetleme ajanı için; üç fazın tek sırası, Mimar 28.12.2026 13:28):**
 
-1. **Kullanıcı programı ajanı:** F3-P8c → *sürüm 0.2.1* → F3-P10 → F4-P8 (F4-P7 de birleşmiş olmalı) → F4-P12 → F4-P9 → F4-P5 → *sürüm 0.3.0* (F4-P2a, F4-P2b ve F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
+1. **Kullanıcı programı ajanı:** F3-P8c → *sürüm 0.2.1* → F3-P10 → **F3-P11** → F4-P8 (F4-P7 de birleşmiş olmalı) → F4-P12 → F4-P9 → F4-P5 → *sürüm 0.3.0* (F4-P2a, F4-P2b ve F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
 2. **F3-P8c'yi birleştiren ajan:** Sürüm 0.2.1'i yayımlar; F3-P10'u (KP) verir. F4-P2a'yı Mimar verdi (MIM-136).
 3. **Raporlama ajanı:** F4-P2a → F4-P2b → F4-P10 (F4-P9 da birleşmiş olmalı; ikincisini birleştiren ajan verir). F4-P11'i yalnızca Mimar verir.
 4. **Arayüz ajanı:** F4-P7 paralel (MIM-135); birleştiren ajan yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar. F5-P7 de paralel (MIM-137).
@@ -244,6 +244,20 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
   | Yazı eski değerle aynı | Kayıt oluşmaz, şerit çıkmaz |
   | Geçersiz yazı | Kaydedilmez; metni şeritte durur, kullanıcı kapatınca gider |
   | Ortak klasör değişti | Yazı yeni klasöre yazılmaz; önceki klasörün bekleyen kaydı olur (F4-16) |
+
+**Paket F3-P11** · KP · Kritik · Ret 0 · Kutuda yazarken gelen değişiklik ve kapanış: F3-50, F3-51 (KP-170; F3-P10'dan hemen sonra. 0.3.0'dan önce öteki bilgisayarlara kurulmaz)
+
+- [ ] **F3-50** · KP · PR — · Başkasının değeri sorusuz ezilmez: değişiklik, kutu açılırken görülen değere göre verilir. Kart, Projeler listesi ve bütün düzenlenen kutular. — *Bitti:* Tablodaki satırların testi var; düzeltmeden önce testin kaldığı PR'da yazıyor; düzenlenen kutuların listesi PR'da.
+- [ ] **F3-51** · KP · PR — · Program kapatılırken kutudaki yarım yazı kaybolmaz (geçersiz yazı için Baş tasarımcının yanıtı: MIM-139). — *Bitti:* Tablodaki satırların testi var; kapanış süresi uzamıyor.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | A yazarken B aynı alanı değiştirdi, A Enter'a bastı | Çakışma sorulur; iki değer de görünür |
+  | A yazarken B aynı alana A'nın yazdığını yazdı | Soru çıkmaz |
+  | A yazarken B başka alanı değiştirdi | İkisi de kalır, soru çıkmaz |
+  | A kutuyu açtı, değiştirmeden çıktı; B bu arada değiştirdi | B'nin değeri kalır, kayıt yazılmaz |
+  | Kutuda geçerli yazı varken pencere kapatıldı (ağ varken ve yokken) | Yazı kaydedilir ya da bekleyen kayıt olur; açılışta görünür |
+  | Kutuda değişmemiş yazı varken kapatıldı | Kayıt oluşmaz |
 
 **Sürüm ve deneme:** 0.2.0, F4-P6 birleşince yayımlanır (DEN); Excel aktarımı, çöp kutusu ve klasör kimliği onda gelir. Barbaros şirkette denedi: çöp kutusundan geri yükleme ve Excel'den aktarma çalıştı (28.12.2026 08:55). Sonra bütün bilgisayarlar 0.2.0'a geçer ve hazır klasör kopyalanır (F4-15). **0.2.1** yayımlandı (28.12.2026 14:55), F3-P8c ile: Barbaros gerçek projelerle çalışmaya başladı ve 0.2.0'da otomatik yedek yok; günlük yedek 0.2.1 ile gelir. F3-P10 0.3.0'da çıkar. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
 

@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 16:28 (Mimar, KP-170)
+
+- F3-P11 eklendi (F3-50, F3-51): kutuda yazarken gelen başkasının değeri sorusuz ezilmez; kapanışta yarım yazı kaybolmaz. Onaylı davranışı bozan iki hatanın düzeltmesi.
+- Program öteki bilgisayarlara 0.3.0 ile kurulur; o zamana kadar yalnızca Barbaros kullanır.
+
 ## 28.12.2026 16:07 (Denetleme; PR #137 birleşti)
 
 - Proje Raporu'nda öncül görevin bitişi OFFSET ile aranır. INDEX ile bütün bitiş sütununa bakan formül kendi satırını da kapsadığı için Excel'de döngüsel başvuru sayılır.
