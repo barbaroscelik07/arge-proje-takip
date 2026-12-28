@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, truncateSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +8,7 @@ import {
   BAKIM_BOLUMU,
   birlestirmeyiHazirla,
   cakismalariBul,
+  eskiYedekleriSil,
   gununYedegiVar,
   kayitYaz,
   klasorKimligiYaz,
@@ -18,6 +19,7 @@ import {
   VERI_SEMA_SURUMU,
   yedekAl,
   yedekleriListele,
+  yedekUyarisi,
   yeniKlasorKimligi,
   type BolumOkumaSonucu,
   type Kayit,
@@ -331,5 +333,145 @@ describe('yedeğin geçersiz kaldığı durumlar (F5-30; yol haritasındaki tabl
     expect((await yedekleriListele(kok)).map((y) => [y.gun, y.gecerli, y.kayit])).toEqual(expect.arrayContaining([[BUGUN, true, a.kayit], [BUGUN, true, b.kayit]]))
     webdav.kapat()
     expect([...dosyalar(kok)].filter(([ad]) => !ad.startsWith('yedekler/'))).toEqual(once)
+  })
+})
+
+describe('eski yedeklerin silinmesi ve uyarı (F5-31)', () => {
+  beforeEach(() => void mkdirSync(join(kok, 'yedekler')))
+  const gunOnce = (n: number): string => new Date(Date.UTC(2026, 11, 28 - n)).toISOString().slice(0, 10)
+  let sira = 0
+  // Uydurma yedek: iki parça ve (tamamsa) kaydı. Döner: dosya adları
+  const yedek = (gun: string, tamamMi = true): string[] => {
+    const ek = (++sira).toString(16).padStart(8, '0')
+    const parcalar = [`yedek_${gun}_${ek}_1.zip`, `yedek_${gun}_${ek}_2.zip`]
+    for (const p of parcalar) writeFileSync(join(kok, 'yedekler', p), 'zip')
+    if (!tamamMi) return parcalar
+    const ad = `yedek_${gun}_r1_${ek}.dat`
+    writeFileSync(join(kok, 'yedekler', ad), JSON.stringify(kayit(`yedek_${gun}`, 1, [], { parcalar })))
+    return [ad, ...parcalar]
+  }
+  const sil = (bugun = BUGUN): Promise<string[]> => eskiYedekleriSil(kok, bugun)
+
+  it('Bitti: 30 günden eski geçerli yedekler siliniyor; 30 günlük duruyor', async () => {
+    const kalan = [0, 1, 2, 3, 4, 29, 30].flatMap((n) => yedek(gunOnce(n)))
+    const giden = [31, 32, 60].flatMap((n) => yedek(gunOnce(n)))
+    expect((await sil()).sort()).toEqual(giden.sort())
+    expect(yedekte()).toEqual(kalan.sort())
+    expect(await sil()).toEqual([])
+  })
+
+  it('Bitti: bütün yedekler 30 günden eski: en yeni 5 geçerli yedek kalıyor (yarımlar sayılmaz)', async () => {
+    const kalan = [40, 41, 42, 43, 44].flatMap((n) => yedek(gunOnce(n)))
+    const giden = [...[45, 46].flatMap((n) => yedek(gunOnce(n))), ...yedek(gunOnce(39), false)]
+    expect((await sil()).sort()).toEqual(giden.sort())
+    expect(yedekte()).toEqual(kalan.sort())
+  })
+
+  it('Bitti: bilgisayarın saati ileri: en yeni 5 geçerli yedek yine kalıyor', async () => {
+    const hepsi = Array.from({ length: 8 }, (_, n) => yedek(gunOnce(n)))
+    await sil('2031-01-01')
+    expect(yedekte()).toEqual(hepsi.slice(0, 5).flat().sort())
+  })
+
+  it('Bitti: yarım yedek ve parçası eksik yedek 2 gün sonra siliniyor; bugünkü ve dünkü duruyor', async () => {
+    const kalan = [...yedek(gunOnce(0), false), ...yedek(gunOnce(1), false), ...yedek(gunOnce(5))]
+    const eksik = yedek(gunOnce(3))
+    rmSync(join(kok, 'yedekler', eksik[2]))
+    const giden = [...yedek(gunOnce(2), false), eksik[0], eksik[1]]
+    expect((await sil()).sort()).toEqual(giden.sort())
+    expect(yedekte()).toEqual(kalan.sort())
+  })
+
+  it('Bitti: yalnızca yedekler\\ altındaki yedek dosyaları siliniyor; proje verisi ve tanınmayan dosyalar duruyor', async () => {
+    await klasorYapisiniKur(kok)
+    const p = await projeOlustur(kok)
+    // Yedeğe benzeyen adlar başka klasörlerde ve biçimi tutmayan adlar yedekler\ içinde
+    const tuzaklar = [`projeler/P-0001/yedek_${gunOnce(90)}_00000001_1.zip`, `sistem/yedek_${gunOnce(90)}_00000001_1.zip`, 'yedekler/notlarim.txt', `yedekler/yedek_${gunOnce(90)}.zip`, `yedekler/Kopya yedek_${gunOnce(90)}_00000001_1.zip`, 'yedekler/yedek_2020-99-99_r1_00000001.dat']
+    for (const t of tuzaklar) writeFileSync(join(kok, t), 'x')
+    mkdirSync(join(kok, 'yedekler', 'ikinci'))
+    const once = [...dosyalar(kok).keys()]
+    const giden = [90, 91, 92].flatMap((n) => yedek(gunOnce(n), false))
+    webdav.kur(kok)
+    expect((await sil()).sort()).toEqual(giden.sort())
+    expect(webdav.islemler.filter((i) => ['writeFile', 'mkdir', 'unlink'].includes(i.islem)).every((i) => i.islem === 'unlink' && /^yedekler\/yedek_/.test(i.yol))).toBe(true)
+    webdav.kapat()
+    expect([...dosyalar(kok).keys()]).toEqual(once)
+    expect(existsSync(join(p.klasor, p.kayitlar.genel))).toBe(true)
+  })
+
+  it.each([0, 1])('Liste bir seferlik eksik gelirse (%d. okuma) geçerli yedek silinmiyor; liste ya da kayıt okunamazsa hiçbir şey silinmiyor', async (eksikOkuma) => {
+    const hepsi = [3, 4, 5].flatMap((n) => yedek(gunOnce(n)))
+    const yarim = yedek(gunOnce(6), false)
+    let liste = 0
+    webdav.kur(kok, {
+      hata: (i, y) => {
+        if (i === 'readdir' && y === 'yedekler') {
+          if (liste++ === eksikOkuma) hepsi.filter((ad) => ad.endsWith('_2.zip')).forEach((ad) => webdav.gizliler.add(join(kok, 'yedekler', ad)))
+          else webdav.gizliler.clear()
+        }
+        return null
+      }
+    })
+    const giden = await sil()
+    expect(giden.filter((ad) => !yarim.includes(ad))).toEqual([])
+    webdav.kapat()
+    await sil()
+    for (const islem of ['readdir', 'readFile']) {
+      webdav.kur(kok, { hata: (i, y) => (i === islem && y.startsWith('yedekler') ? 'EIO' : null) })
+      await expect(sil('2031-01-01')).rejects.toMatchObject({ code: 'EIO' })
+    }
+    webdav.kapat()
+    expect(yedekte()).toEqual(hepsi.sort())
+  })
+
+  it('Silme yarıda kesilirse kalan parçalar geçerli yedek sayılmıyor, sonra siliniyor; bakım açıkken silinmiyor', async () => {
+    const kalan = Array.from({ length: 5 }, (_, n) => yedek(gunOnce(n))).flat()
+    const eski = yedek(gunOnce(40))
+    let n = 0
+    webdav.kur(kok, { hata: (i) => (i === 'unlink' && ++n > 1 ? 'EBUSY' : null) })
+    expect(await sil()).toEqual([eski[0]]) // önce "tamamlandı" kaydı
+    webdav.kur(kok, { hata: (i) => (i === 'unlink' ? 'EBUSY' : null) })
+    const baska = yedek(gunOnce(41))
+    expect(await sil()).toEqual([])
+    webdav.kapat()
+    mkdirSync(join(kok, 'sistem'))
+    const a = await bakim(true, 1)
+    await expect(sil()).rejects.toMatchObject({ code: 'BAKIM' })
+    await bakim(false, 2, [a])
+    await sil()
+    expect(yedekte()).toEqual(kalan.sort())
+    expect(baska.length).toBe(3)
+  })
+
+  it('Bitti: 3 gündür geçerli yedek yoksa uyarı, gerçek gün sayısı ve son yedeğin günüyle; yarım yedek sayılmıyor', async () => {
+    mkdirSync(join(kok, 'sistem'))
+    yedek(gunOnce(0), false)
+    yedek(gunOnce(5))
+    expect(await yedekUyarisi(kok, BUGUN)).toEqual({ gun: 5, son: '2026-12-23' })
+    yedek(gunOnce(3))
+    expect(await yedekUyarisi(kok, BUGUN)).toEqual({ gun: 3, son: '2026-12-25' })
+    yedek(gunOnce(2))
+    expect(await yedekUyarisi(kok, BUGUN)).toBeNull()
+  })
+
+  it('Bitti: hiç yedek yoksa gün, ortak klasörün en eski kimlik kaydından sayılıyor; kimlik 3 günden yeniyse uyarı yok; okunamıyorsa hata', async () => {
+    rmSync(join(kok, 'yedekler'), { recursive: true })
+    mkdirSync(join(kok, 'sistem'))
+    expect(await yedekUyarisi(kok, BUGUN)).toBeNull() // kimlik de yok
+    await klasorKimligiYaz(kok, yeniKlasorKimligi(), new Date(2026, 11, 26, 9))
+    expect(await yedekUyarisi(kok, BUGUN)).toBeNull()
+    await klasorKimligiYaz(kok, yeniKlasorKimligi(), new Date(2026, 11, 24, 23, 59))
+    expect(await yedekUyarisi(kok, BUGUN)).toEqual({ gun: 4, son: null })
+    webdav.kur(kok, { hata: () => 'ENETUNREACH' })
+    await expect(yedekUyarisi(kok, BUGUN)).rejects.toMatchObject({ code: 'ENETUNREACH' })
+  })
+
+  it('Yedek alınıp eskiler silinince yeni yedek duruyor (uçtan uca)', async () => {
+    await ortakKlasor()
+    const eski = [31, 33, 34, 35, 36, 37].flatMap((n) => yedek(gunOnce(n)))
+    const s = await tamam()
+    await sil()
+    expect(yedekte()).toEqual([s.kayit, ...s.parcalar, ...eski.slice(0, 12)].sort())
+    cpSync(join(kok, 'yedekler', s.parcalar[0]), join(cikti, 'a.zip'))
   })
 })

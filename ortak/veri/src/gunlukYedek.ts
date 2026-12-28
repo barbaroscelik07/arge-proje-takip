@@ -4,6 +4,7 @@ import { baytOku, hataKodu, klasorAcVeyaVar, klasorListesi, metinOku, turluListe
 import { bakimDenetimi } from './bakimModu'
 import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
 import { kayitAdiCoz, kayitAdiUret, kayitIceriginiCoz, kayitMetni, VERI_SEMA_SURUMU, yeniRastgeleEk, type Kayit } from './kayitDosyasi'
+import { klasorKimlikleri } from './klasorKimligi'
 import { ozetKaydiVerisiGecerli } from './projeOzeti'
 import { donusumYedekleri } from './semaSurumu'
 import { dalKorumasi } from './temizlik'
@@ -17,6 +18,10 @@ import { BOS_ZIP_BOYUTU, ZIP_EN_COK_GIRDI, zipBirlestir, zipGirdisi, zipGirdisiB
 //   yedek_<gün>_r1_<ek>.dat           "tamamlandı" kaydı: parçaların adları; bütün parçalar geri okunup doğrulanınca yazılır
 // Kaydı olmayan, kaydı bozuk ya da bir parçası listede bulunmayan yedek geçersizdir. <gün>: alındığı bilgisayarın tarihi.
 export const YEDEK_PARCA_SINIRI = 40_000_000
+export const YEDEK_SAKLAMA_GUNU = 30
+export const YEDEK_EN_AZ = 5 // yaşına bakılmadan kalan en yeni geçerli yedek
+export const YARIM_YEDEK_GUNU = 2
+export const YEDEK_UYARI_GUNU = 3
 
 const YEDEKLENEN_KLASORLER = ['sistem', 'projeler', 'cop_kutusu', 'hata_kayitlari'] // ve ozetler\ (önce okunur); hata_kayitlari: 0.2.0'a kadar oluşturuluyordu
 const KAYIT_BOLUMU = /^yedek_(\d{4}-\d{2}-\d{2})$/
@@ -69,6 +74,25 @@ export async function yedekleriListele(kok: string): Promise<Yedek[]> {
 }
 
 export const gununYedegiVar = (yedekler: readonly Yedek[], gun: string): boolean => yedekler.some((y) => y.gecerli && y.gun === gun)
+
+// Uyarı şeridi (5): YEDEK_UYARI_GUNU gündür geçerli yedek yoksa kaç gün olduğu ve son yedeğin günü. Hiç yedek yoksa gün, ortak
+// klasörün kimlik kaydından sayılır. Okunamıyorsa hata fırlatılır (şerit çıkmaz).
+export interface YedekUyarisi {
+  gun: number
+  son: string | null // "YYYY-AA-GG"; hiç yedek yoksa null
+}
+export async function yedekUyarisi(kok: string, bugun: string): Promise<YedekUyarisi | null> {
+  const son = (await yedekleriListele(kok)).find((y) => y.gecerli)?.gun ?? null
+  let basi = son
+  if (basi === null) {
+    const tarihler = await Promise.all((await klasorKimlikleri(kok)).map(async (ad) => kayitIceriginiCoz(ad, await metinOku(join(kok, 'sistem', ad)))?.tarih))
+    const ilk = tarihler.filter((t) => t !== undefined).sort((a, b) => Date.parse(a) - Date.parse(b))[0]
+    if (ilk === undefined) return null
+    basi = yerelGun(new Date(ilk))
+  }
+  const gun = gunFarki(basi, bugun)
+  return gun >= YEDEK_UYARI_GUNU ? { gun, son } : null
+}
 
 // ---- Yedeğin alınması ----
 
@@ -228,7 +252,8 @@ export function parcalaraAyir(gruplar: readonly ZipGirdisi[][], sinir: number): 
 }
 
 // Yedeği alır: okur, parçaları yazar, her parçayı geri okuyup yazdığıyla karşılaştırır, en son "tamamlandı" kaydını yazar.
-// Hata fırlatmaz. Alınamazsa bu denemenin yazdığı parçalar silinmeye çalışılır (geçersizdir).
+// Hata fırlatmaz. Alınamazsa bu denemenin yazdığı parçalar silinmeye çalışılır (geçersizdir); silinemeyen yarım yedek sonra
+// silinir (eskiYedekleriSil).
 export async function yedekAl(kok: string, ayar: YedekAyari): Promise<YedekSonucu> {
   const gun = yerelGun(ayar.simdi)
   const ek = yeniRastgeleEk()
@@ -267,4 +292,35 @@ export async function yedekAl(kok: string, ayar: YedekAyari): Promise<YedekSonuc
     }
     return { durum: 'alınamadı', hata: hataKodu(e) }
   }
+}
+
+// ---- Eski yedeklerin silinmesi (4) ----
+
+// Silinecek yedekler; silmeden ayrı, tek işlev. Geçerli yedek 30 günden eskiyse ve en yeni 5 geçerli yedekten değilse, yarım
+// yedek 2 gün geçtiyse silinir.
+export function silinecekYedekler(yedekler: readonly Yedek[], bugun: string): Yedek[] {
+  const kalan = new Set(yedekler.filter((y) => y.gecerli).slice(0, YEDEK_EN_AZ))
+  return yedekler.filter((y) => !kalan.has(y) && (y.gecerli ? gunFarki(y.gun, bugun) > YEDEK_SAKLAMA_GUNU : gunFarki(y.gun, bugun) >= YARIM_YEDEK_GUNU))
+}
+
+// Yeni yedek tamamlanınca çağrılır. Liste iki kez alınır; yalnızca ikisinde de silinecek olan silinir (eksik gelen bir liste
+// geçerli yedeği yarım göstermesin). Önce "tamamlandı" kaydı silinir: yarıda kesilirse kalan parçalar yarım yedek sayılır.
+// Silinen dosyaların adları döner.
+export async function eskiYedekleriSil(kok: string, bugun: string, ayar: Pick<YedekAyari, 'devam'> = {}): Promise<string[]> {
+  const silinenler: string[] = []
+  const ilk = new Set(silinecekYedekler(await yedekleriListele(kok), bugun).map((y) => `${y.gun}_${y.ek}`))
+  if (ilk.size === 0) return silinenler
+  for (const y of silinecekYedekler(await yedekleriListele(kok), bugun)) {
+    if (!ilk.has(`${y.gun}_${y.ek}`)) continue
+    for (const ad of [...(y.kayit === null ? [] : [y.kayit]), ...y.parcalar]) {
+      await yazmaIzni(kok, ayar)
+      try {
+        await unlink(join(kok, 'yedekler', ad))
+        silinenler.push(ad)
+      } catch (e) {
+        if (hataKodu(e) !== 'ENOENT') break // kayıt silinemediyse parçalar da kalır; ertesi gün yeniden denenir
+      }
+    }
+  }
+  return silinenler
 }

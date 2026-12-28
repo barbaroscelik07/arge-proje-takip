@@ -241,7 +241,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
         ortam,
         aktarim,
         kapanisSorusu,
-        yedek: etiket === null ? null : new GunlukYedek(ortam),
+        yedek: etiket === null ? null : new GunlukYedek(ortam, { uyari: (u) => izleyici.yedekUyarisiDegisti(u) }),
         isleyiciler: {
           ...veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem, aktarim),
           kapanisYanitla: async (kapat: boolean) => kapanisSorusu.yanitla(kapat === true),

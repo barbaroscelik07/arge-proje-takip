@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { bakimDurumu, gununYedegiVar, klasorDogrula, yedekAl, yedekleriListele, yerelGun, type YedekSonucu } from '@arge/veri'
+import { bakimDurumu, eskiYedekleriSil, gununYedegiVar, klasorDogrula, yedekAl, yedekleriListele, yedekUyarisi, yerelGun, type YedekSonucu, type YedekUyarisi } from '@arge/veri'
 import { kapanisBasladi, yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
 // F5-30, F5-31: Günlük yedeğin zamanı ve uyarısı (TASARIM.md "Günlük yedek" 1, 4, 5); yedeğin kendisi @arge/veri →
@@ -11,6 +11,7 @@ import { kapanisBasladi, yazmaIsi, yerelKopyaKlasoru, type VeriOrtami } from './
 export const YEDEK_BAKMA_ARALIGI_MS = 60 * 60_000
 
 export interface GunlukYedekAyarlari {
+  uyari: (u: YedekUyarisi | null) => void
   bekleme?: () => number // rastgele bekleme, ms (testte değiştirilebilir)
   bitti?: (s: YedekSonucu) => void // testte kullanılır
 }
@@ -22,7 +23,7 @@ export class GunlukYedek {
 
   constructor(
     private readonly o: VeriOrtami,
-    private readonly ayar: GunlukYedekAyarlari = {}
+    private readonly ayar: GunlukYedekAyarlari
   ) {}
 
   baslat(): void {
@@ -58,10 +59,14 @@ export class GunlukYedek {
         if (!var_) {
           const s = await yedekAl(kok, { simdi: simdi(), devam: this.devam, yereldenOku: (klasor, ad) => readFile(join(yerelKopyaKlasoru(this.o), ...klasor, ad)).catch(() => null) })
           this.ayar.bitti?.(s)
+          var_ = s.durum === 'tamamlandı'
+          if (var_) await eskiYedekleriSil(kok, yerelGun(simdi()), { devam: this.devam }).catch(() => undefined)
         }
       }
+      if (!this.devam()) return
+      this.ayar.uyari(var_ ? null : await yedekUyarisi(kok, yerelGun(simdi())))
     } catch {
-      // yedek listesi okunamadı
+      if (this.devam()) this.ayar.uyari(null) // yedek listesi okunamadı
     }
   }
 }
