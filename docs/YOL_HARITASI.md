@@ -213,6 +213,10 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
   | Alana bağlı doküman listeden kaldırıldı, sonra Ctrl+Z | Doküman ve bağ birlikte geri gelir |
   | Alandan "Kaldır" | Yalnızca alan boşalır, doküman listede kalır |
 
+**Paket F3-P8d** · ARY · Basit · Ret 0 · F3-31b (KP-160; F3-P8b ile paralel, F3-31 bunu bekliyor. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
+
+- [~] **F3-31b** · ARY · PR — · Dosya / bağlantı alanında "Doküman listeden kaldırılmış" hali (K19). — *Bitti:* Bileşen testi var; menüde "Aç" yok.
+
 **Paket F3-P8c** · KP · Basit · Ret 0 · Ekranlar: F3-30, F3-31, F3-31a, F3-44
 
 - [ ] **F3-30** · KP · PR — · Bilgiler sekmesinde tablo ve sütun ekleme, düzenleme, sıralama, silme (K1–K9); satır işlemleri öteki tablolardaki gibi (K4). — *Bitti:* Testte kullanıcının tablosu ve hazır tabloya eklenen sütun kaydediliyor, kapatıp açınca duruyor.
