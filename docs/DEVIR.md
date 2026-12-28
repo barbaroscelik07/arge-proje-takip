@@ -16,7 +16,18 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43), DEN-199 ile KP'de. Dal: `adim/f3-42-yarim-kalan-yazi`. Sonrası yol haritası "Güncel sıra". RAP'ta F4-P2b (Basit, Ret 0; F4-35, F4-36, F4-37; DEN-200), dal `adim/f4-35-gorevler-tedarik-formulleri`. F5-P7 ARY'de (MIM-137; PR #136). Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43), DEN-199 ile KP'de. Dal: `adim/f3-42-yarim-kalan-yazi`. Sonrası yol haritası "Güncel sıra". RAP'ta F4-P2b (Basit, Ret 0; F4-35, F4-36, F4-37; DEN-200), dal `adim/f4-35-gorevler-tedarik-formulleri`. F5-P7 birleşti (PR #136); F3-43'ün beklediği parça hazır (DEN-201). Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #136 (F5-P7, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 1f6f663; Denetleme, 28.12.2026 15:43). F3-47, F3-49, F5-42 `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-201 ile bildirildi.
+
+Devir notu (PR #136; F3-43, F3-48 ve F5-P9, KP):
+- **F3-43:** `<KapaliNedeni.Provider value={neden}>` ekranın en dışında verilir. Zorunlu girişi boş olduğu için kapalı düğmede de neden verilmişse yazar; bu yüzden neden yalnızca ekran salt okunurken verilir, ötekinde `null`. Yazının öğesi pencere açıkken hep durur (`role="status"`, yokken boş).
+- **F3-48:** `<DosyaBaglantiPenceresi not={{ kopya: …, bağlantı: … }}>`; not çıkmayacak saklama verilmez. Not `uyari`dan ayrıdır.
+- **F5-P9:** `RaporTablosu`: aynı projenin raporlarından biri seçilince ötekileri "Atla" yapmak programın işidir; çöp kutusundaki projede `islemler` boş verilir.
+- **F5-P9:** `DegisecekBilgiler`e yalnızca değişikliği olan bölümler verilir, sorulan hücreler verilmez. Değerler ekranda göründüğü biçimde, boş değer `''` verilir. Hiç değişiklik yoksa kart görünmez.
+- **F5-P9:** "N projeyi aktar" sayısından değişikliği olmayan projeyi çıkarmak programın işidir. Üçüncü kutu `DosyaBirakmaKutusu`, hesaplanan hücre uyarısı `UyariListesi`, "Yeni bilgi yoktu." `BosHal` ile yapılır.
+
+Doğrulanmayanlar (PR #136): Gerçek Electron penceresinde görünüm; kullanıcı programının testleri bu değişiklikle Actions'ta çalışmadı (F3-P10'un PR'ında çalışacak).
 
 PR #135 (F4-P2a, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 59ccb55; Denetleme, 28.12.2026 15:29). F4-04, F4-34, F4-04a, F4-04b `[x]`. Üç örnek Excel LibreOffice'te açılıp yeniden hesaplatıldı (481 formül): hata ve fark yok.
 
