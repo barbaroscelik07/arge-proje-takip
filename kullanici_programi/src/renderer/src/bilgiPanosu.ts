@@ -112,6 +112,7 @@ export function bilgiYapistir(pano: readonly (readonly string[])[], secim: PanoS
       if (yazi.trim() === panoYazisi(sutun, eski, dokumanlar)) return
       const deger = hucreOku(sutun, yazi)
       if (deger === null && (eski === null || eski === false)) return // zaten boş
+      if (typeof deger === 'boolean' && deger === (eski === true)) return // "hayır" gibi başka yazılış
       if (deger === undefined) yazilmaz('uygun değer değil')
       else sonuc.hucreler.push({ satir: satir.kimlik, sutun: sutun.kimlik, deger })
     })

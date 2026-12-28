@@ -214,7 +214,7 @@ describe('kullanıcının tablosu ve sütunları (F3-30)', { timeout: 30_000 }, 
     }
     await sec(hucreler(satirlar(T)[0])[0])
     const once = kart.degisiklik.mock.calls.length
-    await yapistir('Bir\tevet\tb, c, a\t5 mg\tiki\t28.12.2026\t2,5\r\nİki\tbelki\tA, Z\t5 kg\tÜç\t28/12\t1.5\r\nFazla\r\n')
+    await yapistir('Bir\tevet\tb, c, a\t5 mg\tiki\t28.12.2026\t2,5\r\nİki\tbelki\tA, Z\t5 kg\tÜç\t28/12\t1.5\r\nFazla\r\n\r\n')
     const oku = (): string[][] => satirlar(T).map((s) => hucreler(s).slice(0, 7).map((h) => (h.querySelector('input') === null ? h.textContent! : String((h.querySelector('input') as HTMLInputElement).checked))))
     expect(oku()).toEqual([
       ['Bir', 'true', 'B, C, A', '5 mg', 'İki', '28.12.2026', '2,5'],
@@ -233,6 +233,21 @@ describe('kullanıcının tablosu ve sütunları (F3-30)', { timeout: 30_000 }, 
       ['x', 'false', '—', '—', '—', '—', '—'],
       ['y', 'false', '—', '—', '—', '—', '—']
     ])
+  })
+
+  it('Boş hücreye yapıştırılan boş değer yazılmıyor; dolu hücreyi boşaltıyor', async () => {
+    await tabloEkle(T, [['Ad'], ['Uygun', 'Onay kutusu'], ['Not']])
+    await bas(icinde(bolge(T), '+ Satır ekle'))
+    await yaz('x')
+    const satirVerisi = (): unknown[] => {
+      const { tablolar } = (kart.son.formulasyon.veri as { bilgiBolumleri: { formulasyon: { tablolar: Record<string, { ad: string; satirlar: Record<string, object> }> } } }).bilgiBolumleri.formulasyon
+      return Object.values(Object.values(Object.values(tablolar).find((t) => t.ad === T)!.satirlar)[0])
+    }
+    await sec(hucreler(satirlar(T)[0])[0])
+    await yapistir('y\t\t')
+    expect(satirVerisi()).toEqual(['y'])
+    await yapistir('\thayır\tnot')
+    expect(satirVerisi().sort()).toEqual(['not', null].sort())
   })
 
   it('Boş satıra yapıştırılan değerler satırı kaydediyor; hazır tabloya da yapıştırılıyor (liste serbest, tarih denetimli)', async () => {
@@ -261,8 +276,8 @@ describe('salt okunur kart (F3-30)', () => {
     expect(within(bolge(T)).queryByRole('button', { name: /ekle$|işlemler/ })).toBeNull()
     expect(yazilar(satirlar(T)[0])).toEqual(['S1', 'Hayır'])
     await sec(hucreler(satirlar(T)[0])[0])
-    await yapistir('Başka')
-    expect([yazilar(satirlar(T)[0])[0], kart.degisiklik.mock.calls.length]).toEqual(['S1', 0])
+    await yapistir('Başka\tbelki')
+    expect([yazilar(satirlar(T)[0])[0], kart.degisiklik.mock.calls.length, screen.queryByText(/Yazılmayan değerler/)]).toEqual(['S1', 0, null])
   })
 })
 
