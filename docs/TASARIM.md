@@ -54,7 +54,6 @@ Her proje ağ klasöründe kendi klasöründe durur. Projenin her bilgi bölüm�
   ozetler\               bütün projelerin kısa özetleri (proje başına bir bölüm)
   cop_kutusu\
   yedekler\
-  hata_kayitlari\
 ```
 
 Not (15.12.2026): Yukarıdaki adlar bölüm adlarıdır. Her bölüm `.dat` uzantılı revizyon dosyaları olarak yazılır; ayrıntı "Kilitsiz kayıt yöntemi" bölümündedir. Kilit klasörü yoktur.
@@ -726,10 +725,10 @@ Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.20
 
 1. **Ne zaman:** Program ortak klasöre bağlandıktan sonra arkada bakar; `yedekler\` listesinde o günün tamamlanmış yedeği yoksa alır. Çakışmayı azaltmak için önce kısa rastgele bir süre bekler ve listeye yeniden bakar. İki bilgisayar aynı anda alırsa ikisi de geçerlidir. Kullanıcı beklemez, ekran ve kapanış gecikmez; kapanırsa yarım kalır, bir sonraki açılışta ya da başka bilgisayarda yeniden alınır.
 2. **İçerik:** Tek zip dosyası; içindeki klasör düzeni ortak klasörle aynıdır. Bütün projelerin (çöptekiler dahil) geçerli son kayıtları, birleştirilmemiş dallar ve dayanakları, geçmiş, özetler ve `sistem\`. **Dokümanlar girmez;** onlar ikinci yedek yerine kopyalanır. Yalnızca `yedekler\` ve dokümanlar dışarıda kalır.
-3. **Geçerlilik:** Zip yazıldıktan sonra geri okunup doğrulanır; "tamamlandı" kaydı en son yazılır. Bu kaydı olmayan yedek geçersizdir.
+3. **Geçerlilik:** Zip yazıldıktan sonra geri okunup doğrulanır; "tamamlandı" kaydı en son yazılır. Zip 40 MB'ı geçecekse parçalara bölünür (WebDAV'da 50.000.000 bayttan büyük dosya okunamayabilir); bir projenin kayıtları aynı parçada kalır, sığmazsa bölünür. "Tamamlandı" kaydı bütün parçalar doğrulanınca yazılır ve parçaların adlarını taşır; bir parçası eksik yedek geçersizdir (28.12.2026 08:56, MIM-126). Bu kaydı olmayan yedek geçersizdir.
 4. **Saklama:** 30 gün. Eskiler yeni yedek tamamlanınca silinir; en yeni 5 geçerli yedek yaşına bakılmadan kalır. Yarım kalan yedek 2 gün sonra silinir.
 5. **Uyarı:** 3 gündür geçerli yedek yoksa sarı şerit: "3 gündür yedek alınamadı. Son yedek: 24.12.2026." Hiç yoksa ikinci cümle yazılmaz. Program salt okunurken (bakım, yazma hatası) yedek denenmez.
-6. **Geri dönüş:** Programda düğmesi yoktur. Zip sıradan dosyalardan oluşur; gerektiğinde elle geri kopyalanır. Adımları `docs/YEDEKTEN_DONUS.md` dosyasında yazılır ve uydurma verili bir klasörde denenir. Yanlış girilen tek bir değer için yedek gerekmez, önceki değer Geçmiş sekmesindedir.
+6. **Geri dönüş:** Programda düğmesi yoktur. Zip sıradan dosyalardan oluşur; gerektiğinde elle geri kopyalanır. Adımları `docs/YEDEKTEN_DONUS.md` dosyasında yazılır ve uydurma verili bir klasörde denenir. Bilgisayardaki yerel kopya daha yeniyse ekran ortak klasördekini gösterir, yerel kopya kendiliğinden ağa yazılmaz; gönderilmemiş değişiklik kaybolmaz, değer farklıysa sorulur (MIM-126). Yanlış girilen tek bir değer için yedek gerekmez, önceki değer Geçmiş sekmesindedir.
 
 ### İkinci yedek yeri: dokümanlar ve günlük yedeğin kopyası (28.12.2026 08:43, Barbaros onaylı)
 
@@ -972,7 +971,7 @@ Eski projenin karar kaydı (K04–K73) incelendi. Bizim tasarımla örtüşmeyen
 - **Yedek güvenliği:** Son geçerli yedek otomatik olarak hiçbir zaman silinmez. Yedek konumu ağ klasöründen farklı bir yer olarak seçilebilir; aynı depodaki yedek, deponun tamamen kaybına karşı koruma sağlamaz.
 - **Toplu işlem onayı:** Birden fazla projenin durumu ya da önceliği toplu değiştirilirken önce onay istenir.
 - **Ana ve alt proje arşivi:** Alt projeler tek tek arşivlenebilir. Aktif alt projesi olan bir ana proje arşivlenirken uyarı çıkar.
-- **Hata kayıtları:** Kayıtlarda kullanıcı adı, cihaz kimliği, proje içeriği ve dosya yolları bulunmaz.
+- **Hata kayıtları:** Ortak klasöre hata kaydı yazılmaz; `hata_kayitlari\` klasörü tasarımdan çıkarıldı (28.12.2026, MIM-126). Var olan boş klasöre dokunulmaz.
 - **Projeler arası bilgi kopyalama (isteğe bağlı, Faz 7):** Seçilen alanlar (örneğin API, patent, DMF, referans ürün) bir projeden diğerine önizleme ve onayla kopyalanabilir. Dolu alanlar onaysız ezilmez.
 
 ## Onaylanan noktalar
