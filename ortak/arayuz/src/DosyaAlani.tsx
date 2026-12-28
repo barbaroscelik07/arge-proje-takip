@@ -16,6 +16,8 @@ export type BagliDosya =
   | { tur: 'dosya'; ad: string; bulunamadi?: boolean }
   // ad boşsa adresin kendisi görünür.
   | { tur: 'internet'; adres: string; ad: string }
+  // Bağlı doküman Dokümanlar listesinden kaldırılmış (F3-31b): alan boş görünmez, açılacak dosya yoktur.
+  | { tur: 'kaldirilmis' }
 
 export interface DosyaAlaniOzellikleri {
   // Ekran okuyucu için, ör. "Üretim talimatı" ya da "Belge · 6. ay".
@@ -30,13 +32,14 @@ export interface DosyaAlaniOzellikleri {
 }
 
 const DOSYA_ISLEMLERI: readonly DosyaIslemi[] = ['ac', 'degistir', 'kaldir']
+const KALDIRILMIS_ISLEMLERI: readonly DosyaIslemi[] = ['degistir', 'kaldir']
 
 // Alanda ve tablo hücresinde aynıdır. Menü, fare üstündeyken ya da klavyeyle gelince görünür.
 export function DosyaAlani({ ad, deger, onAc, onSec, onKaldir }: DosyaAlaniOzellikleri) {
   const [fareUstunde, setFareUstunde] = useState(false)
   const [odakIcinde, setOdakIcinde] = useState(false)
   if (deger === null) return onSec ? <EkleDugmesi kucuk ad="Dosya ya da bağlantı" onTikla={onSec} /> : <span style={{ color: RENKLER.yaziIkincil }}>—</span>
-  const internet = deger.tur === 'internet'
+  const kaldirilmis = deger.tur === 'kaldirilmis'
   return (
     <div
       onMouseEnter={() => setFareUstunde(true)}
@@ -45,11 +48,17 @@ export function DosyaAlani({ ad, deger, onAc, onSec, onKaldir }: DosyaAlaniOzell
       onBlur={(o: FocusEvent) => setOdakIcinde(o.currentTarget.contains(o.relatedTarget))}
       style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}
     >
-      <DokumanAdi ad={internet ? deger.ad || deger.adres : deger.ad} adres={internet ? deger.adres : undefined} bulunamadi={!internet && deger.bulunamadi} onAc={onAc} />
+      {deger.tur === 'kaldirilmis' ? (
+        <span style={{ fontSize: YAZI_BOYUTU.tablo, color: RENKLER.yaziIkincil }}>Doküman listeden kaldırılmış</span>
+      ) : deger.tur === 'internet' ? (
+        <DokumanAdi ad={deger.ad || deger.adres} adres={deger.adres} onAc={onAc} />
+      ) : (
+        <DokumanAdi ad={deger.ad} bulunamadi={deger.bulunamadi} onAc={onAc} />
+      )}
       {onSec && (
         // Görünmezken de Tab sırasındadır: odak gelince görünür (alan menüsü gibi).
         <span data-menu style={{ display: 'inline-flex', opacity: fareUstunde || odakIcinde ? 1 : 0 }}>
-          <IslemMenusu kucuk ad={`${ad}: dosya işlemleri`} islemler={DOSYA_ISLEMLERI} onSec={(i) => (i === 'ac' ? onAc() : i === 'degistir' ? onSec() : onKaldir?.())} />
+          <IslemMenusu kucuk ad={`${ad}: dosya işlemleri`} islemler={kaldirilmis ? KALDIRILMIS_ISLEMLERI : DOSYA_ISLEMLERI} onSec={(i) => (i === 'ac' ? onAc() : i === 'degistir' ? onSec() : onKaldir?.())} />
         </span>
       )}
     </div>
