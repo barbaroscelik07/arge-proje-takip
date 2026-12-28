@@ -141,6 +141,8 @@ export interface SecilenDosya {
   ad: string
   agda: boolean // ağ klasöründe: bağlantı kurulabilir
   eklenemez: boolean // çalıştırılabilir dosya türü
+  // F3-31a: 50.000.000 bayttan büyük ve bu saklamayla WebDAV klasöründe duracak; tıklanınca tarayıcıyla indirilir
+  buyuk?: Partial<Record<KartDokumani['saklama'], true>>
 }
 export interface DokumanHazirlamaIstegi {
   kimlik: string
@@ -155,7 +157,7 @@ export type DokumanHazirlamaSonucu =
   | { durum: 'bakım modu' }
   | { durum: 'ağ yok'; hata: string }
 export type DokumanDurumu = 'var' | 'bulunamadı' | 'bilinmiyor' // bilinmiyor: ağa ulaşılamıyor, etiket gösterilmez
-export type DokumanAcSonucu = { durum: 'açıldı' | 'açılamadı' | 'açılamaz' | 'bulunamadı' | 'ağ yok' } // açılamaz: çalıştırılabilir dosya türü
+export type DokumanAcSonucu = { durum: 'açıldı' | 'açılamadı' | 'açılamaz' | 'bulunamadı' | 'ağ yok' | 'büyük dosya' } // açılamaz: çalıştırılabilir dosya türü; büyük dosya (F3-31a): 50 MB sınırı nedeniyle açılamamış olabilir
 
 // F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
 // türleri ve adları ekran özetlerden ekler.

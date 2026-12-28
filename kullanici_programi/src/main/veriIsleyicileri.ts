@@ -775,9 +775,9 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
       : {
           dosyaSec: async () => {
             const yol = await sistem.dosyaSec()
-            return yol === null ? null : secilenDosya(yol)
+            return yol === null ? null : secilenDosya(yol, o.agYolu)
           },
-          dokumanAc: (kimlik: string, d: DokumanDosyasi) => dokumanAc(o, kimlik, d, sistem.ac),
+          dokumanAc: (kimlik: string, d: DokumanDosyasi) => dokumanAc(o, kimlik, d, sistem),
           adresAc: (adres: string) => adresAc(adres, sistem.tarayicidaAc)
         }),
     dokumanHazirla: (istek: DokumanHazirlamaIstegi) => dokumanHazirla(o, istek),

@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BAKIM_BOLUMU, bekleyenleriListele, bolumuOku, gecmisiOku, gecmisSatirlari, kayitYaz, klasorYapisiniKur, VERI_SEMA_SURUMU, type DokumanlarVerisi } from '@arge/veri'
 import type { DokumanHazirlamaIstegi, KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
-import { agAdresiBul, dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya, type DokumanAyari } from '../../../kullanici_programi/src/main/dokumanlar'
+import { agAdresiBul, dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya, WEBDAV_SINIRI, webdavAdresi, type DokumanAyari } from '../../../kullanici_programi/src/main/dokumanlar'
 import { kapanistaKaydet } from '../../../kullanici_programi/src/main/kurulum'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
@@ -181,8 +181,8 @@ describe('ağdaki dosyaya bağlantı (F2-42)', () => {
     expect(await bag('\\\\sunucu\\arge\\Rapor.docx')).toMatchObject({ dosya: { yol: '\\\\sunucu\\arge\\Rapor.docx' } })
     for (const yol of ['Y:\\Rapor.docx', 'Z:\\silinmis.docx']) expect(await bag(yol)).toEqual({ durum: 'eklenemez', neden: 'ADRES_BULUNAMADI' })
     expect(listele()).toEqual([]) // bağlantıda kopya oluşmaz
-    expect(await secilenDosya('C:\\Belgeler\\Rapor.docx', surucu)).toEqual({ yol: 'C:\\Belgeler\\Rapor.docx', ad: 'Rapor.docx', agda: false, eklenemez: false })
-    expect(await secilenDosya('Z:\\Kur.exe', surucu)).toMatchObject({ agda: true, eklenemez: true })
+    expect(await secilenDosya('C:\\Belgeler\\Rapor.docx', o.agYolu, surucu)).toEqual({ yol: 'C:\\Belgeler\\Rapor.docx', ad: 'Rapor.docx', agda: false, eklenemez: false })
+    expect(await secilenDosya('Z:\\Kur.exe', o.agYolu, surucu)).toMatchObject({ agda: true, eklenemez: true })
   })
 
   // Gerçek harfli ağ sürücüsü yalnızca Windows'ta denenebilir; sürücü bağlanamazsa (ör. yetki yok) deneme atlanır.
@@ -221,7 +221,7 @@ describe('dosyanın durumu ve açılması (F2-42)', () => {
     writeFileSync(join(klasor(), 'Var.docx'), 'x')
     writeFileSync(join(klasor(), 'Kur.exe'), 'x')
     const ac = vi.fn(async () => '')
-    const dene = (yol: string) => dokumanAc(o, KIMLIK, { saklama: 'kopya', yol }, ac)
+    const dene = (yol: string) => dokumanAc(o, KIMLIK, { saklama: 'kopya', yol }, { ac, tarayicidaAc: async () => expect.unreachable() })
     expect(await dene('Var.docx')).toEqual({ durum: 'açıldı' })
     expect(ac.mock.calls).toEqual([[join(klasor(), 'Var.docx')]])
     expect(await dene('Kur.exe')).toEqual({ durum: 'açılamaz' })
@@ -232,6 +232,57 @@ describe('dosyanın durumu ve açılması (F2-42)', () => {
     expect(await dene('Var.docx')).toEqual({ durum: 'açılamadı' })
     renameSync(o.agYolu, `${o.agYolu}_x`)
     expect(await dene('Var.docx')).toEqual({ durum: 'ağ yok' })
+  })
+})
+
+// Sunucu ve klasör adları uydurmadır.
+describe('WebDAV klasöründeki büyük dosya (F3-31a)', () => {
+  it.each([
+    ['\\\\ornek\\DavWWWRoot\\Ar Ge\\Ölçüm (2) %5 #1.zip', { adres: 'http://ornek/Ar%20Ge/%C3%96l%C3%A7%C3%BCm%20(2)%20%255%20%231.zip' }],
+    ['\\\\ornek.test@SSL\\davwwwroot\\a\\b.zip', { adres: 'https://ornek.test/a/b.zip' }],
+    ['\\\\ornek@8080\\DavWWWRoot\\b.zip', { adres: 'http://ornek:8080/b.zip' }],
+    ['\\\\ornek@SSL@8443\\ortak\\b.zip', { adres: 'https://ornek:8443/ortak/b.zip' }],
+    ['\\\\ornek\\ortak\\b.zip', 'webdav değil'],
+    ['\\\\ornek@x@y\\DavWWWRoot\\b.zip', 'hesaplanamadı'],
+    ['\\\\or nek\\DavWWWRoot\\b.zip', 'hesaplanamadı'],
+    ['Z:\\b.zip', 'hesaplanamadı'],
+    ['', 'hesaplanamadı']
+  ])('Bitti: adres ağ yolundan hesaplanıyor: %s', (yol, sonuc) => {
+    expect(webdavAdresi(yol)).toEqual(sonuc)
+  })
+
+  const KOK = '\\\\ornek\\DavWWWRoot\\ARGE'
+  // Geçici klasördeki dosya, ortak klasörün WebDAV'daki yerindeymiş gibi
+  const webdavda = (boyut: number, kok = KOK): DokumanAyari => ({ boyut: async () => boyut, gercekYol: async (y) => `${kok}\\${basename(y)}` })
+  const deneme = async (ayar: DokumanAyari, acHatasi = '', tarayiciHatasi = false) => {
+    writeFileSync(join(klasor(), 'Ölçüm.zip'), 'x')
+    const [ac, tarayicidaAc] = [vi.fn(async () => acHatasi), vi.fn(async () => (tarayiciHatasi ? Promise.reject(new Error('yok')) : undefined))]
+    const s = await dokumanAc(o, KIMLIK, { saklama: 'kopya', yol: 'Ölçüm.zip' }, { ac, tarayicidaAc }, ayar)
+    return [s.durum, ac.mock.calls.length, ...(tarayicidaAc.mock.calls as unknown[][]).flat()]
+  }
+
+  it('Bitti: sınırın üstündeki dosya tarayıcıya veriliyor, sınırdaki ve altındaki olağan yolla açılıyor', async () => {
+    expect(await deneme(webdavda(WEBDAV_SINIRI + 1))).toEqual(['açıldı', 0, 'http://ornek/ARGE/%C3%96l%C3%A7%C3%BCm.zip'])
+    expect(await deneme(webdavda(WEBDAV_SINIRI))).toEqual(['açıldı', 1])
+    expect(await deneme(webdavda(WEBDAV_SINIRI), 'açılamadı')).toEqual(['açılamadı', 1])
+    expect(await deneme(webdavda(WEBDAV_SINIRI + 1), '', true)).toEqual(['büyük dosya', 0, expect.any(String)])
+  })
+
+  it('Bitti: adres hesaplanamıyorsa olağan yolla deneniyor, açılamazsa 50 MB nedeni bildiriliyor; öteki ağ klasöründe her boyut olağan yolla', async () => {
+    const adressiz: DokumanAyari = { boyut: async () => WEBDAV_SINIRI + 1, gercekYol: () => Promise.reject(new Error('yok')) }
+    expect(await deneme(adressiz)).toEqual(['açıldı', 1])
+    expect(await deneme(adressiz, 'açılamadı')).toEqual(['büyük dosya', 1])
+    expect(await deneme(webdavda(WEBDAV_SINIRI + 1, '\\\\ornek\\ortak'), 'açılamadı')).toEqual(['açılamadı', 1])
+    expect(await deneme({ ...webdavda(0), boyut: () => Promise.reject(new Error('okunamadı')) })).toEqual(['açıldı', 1])
+  })
+
+  it('Seçilen dosya: sınırın üstündeyse ve konacağı yer WebDAV ise bildiriliyor (kopya ve bağlantı ayrı)', async () => {
+    const buyuk = async (yol: string, agYolu: string, boyut = WEBDAV_SINIRI + 1) => (await secilenDosya(yol, agYolu, { boyut: async () => boyut, dosyaMi: async () => true, gercekYol: async (y) => (y.startsWith('Z:') ? y.replace('Z:', KOK) : y) })).buyuk
+    expect(await buyuk('C:\\a.zip', '\\\\ornek\\DavWWWRoot')).toEqual({ kopya: true })
+    expect(await buyuk('Z:\\a.zip', 'Z:\\takip')).toEqual({ kopya: true, bağlantı: true })
+    expect(await buyuk('Z:\\a.zip', '\\\\ornek\\ortak')).toEqual({ bağlantı: true })
+    expect(await buyuk('\\\\ornek\\ortak\\a.zip', KOK)).toEqual({ kopya: true })
+    expect(await buyuk('C:\\a.zip', KOK, WEBDAV_SINIRI)).toBeUndefined()
   })
 })
 

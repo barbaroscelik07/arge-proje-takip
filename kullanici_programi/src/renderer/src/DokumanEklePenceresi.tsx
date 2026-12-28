@@ -1,8 +1,8 @@
 import { useId, useRef, useState } from 'react'
-import { DosyaSecimi, OnayPenceresi, SecenekKartlari, UyariSeridi } from '@arge/arayuz'
+import { DosyaSecimi, OnayPenceresi, RENKLER, SecenekKartlari, UyariSeridi, YAZI_BOYUTU } from '@arge/arayuz'
 import type { KartDokumani, KartGorevi, SecilenDosya } from '../../kopru'
 import { ETIKET_STILI, PENCERE_KUTUSU } from './AdPenceresi'
-import { hazirlamaUyarisi, PROJE_GENELI, TUR_EKLENEMEZ } from './dokumanIslemleri'
+import { BUYUK_DOSYA_NOTU, hazirlamaUyarisi, PROJE_GENELI, TUR_EKLENEMEZ } from './dokumanIslemleri'
 import type { KartIslemiYap } from './KartTablosu'
 
 // F2-42a: "Doküman ekle" penceresi (A4). Dosya önce hazırlanır (kopyalanır ya da ağ adresi bulunur), sonra listeye
@@ -76,6 +76,7 @@ export function DokumanEklePenceresi({ proje, gorevler, gorev: ilkGorev, yap, on
             { kimlik: 'bağlantı', ad: 'Ağdaki dosyaya bağlantı', aciklama: 'Dosya yerinde kalır, buradan açılır. Yalnızca ortak ağdaki dosyalar için; bilgisayarınızdaki dosyada kapalıdır.', kapali: dosya?.agda === false }
           ]}
         />
+        {dosya?.buyuk?.[saklama] && <p style={{ margin: 0, fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>{BUYUK_DOSYA_NOTU}</p>}
         <div style={SUTUN}>
           <label htmlFor={`${kimlik}-gorev`} style={ETIKET_STILI}>
             Görev

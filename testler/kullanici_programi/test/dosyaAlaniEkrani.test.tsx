@@ -188,8 +188,9 @@ describe('dosya / bağlantı alanı (F3-31)', { timeout: 30_000 }, () => {
     secilen = { ...secilen, ad: 'x.exe', eklenemez: true }
     await bas(dugme('Dosya seç'))
     expect([pencere().getByRole('alert').textContent, dugme('Ekle').disabled]).toEqual(['Bu dosya türü eklenemez.', true])
-    secilen = { ...secilen, ad: 'Not.pdf', eklenemez: false }
+    secilen = { ...secilen, ad: 'Not.pdf', eklenemez: false, buyuk: { kopya: true } }
     await bas(dugme('Dosya seç'))
+    expect(pencere().getByText(/^Bu dosya 50 MB'den büyük\./)).toBeTruthy() // F3-31a
     let bitir: (s: DokumanHazirlamaSonucu) => void = () => undefined
     dokumanHazirla.mockImplementation(() => new Promise((r) => (bitir = r)))
     await bas(dugme('Ekle'))

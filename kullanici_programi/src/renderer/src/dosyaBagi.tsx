@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { DosyaAlani, DosyaBaglantiPenceresi, type BagliDosya, type DosyaSecimSonucu } from '@arge/arayuz'
 import type { DokumanBagYeri, DosyaBagi, KartDokumani, KartIslemi, SecilenDosya } from '../../kopru'
-import { hazirlamaUyarisi, TUR_EKLENEMEZ, useBulunamayanlar, useDokumanAc } from './dokumanIslemleri'
+import { BUYUK_DOSYA_NOTU, hazirlamaUyarisi, TUR_EKLENEMEZ, useBulunamayanlar, useDokumanAc } from './dokumanIslemleri'
 
 // F3-31: Bilgiler sekmesindeki dosya / bağlantı alanı ve sütunu (TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı
 // alanı" 11–15, 19). Alan, Dokümanlar listesindeki tek kayda ya da internet adresine bağlıdır.
@@ -114,7 +114,8 @@ export function DosyaPenceresi({ baslik, deger, kapali, onBagla, onEkle, onKapat
       onDosyaSec={() => void dosyaSec()}
       dokumanlar={dokumanlar}
       hazirlaniyor={hazirlaniyor}
-      uyari={uyari}
+      // F3-31a: Seçilen saklamayı yalnızca ortak pencere bilir; not, iki saklamadan birinde gerekiyorsa görünür.
+      uyari={uyari ?? (dosya?.buyuk?.kopya || dosya?.buyuk?.bağlantı ? BUYUK_DOSYA_NOTU : null)}
       kapali={kapali}
       onOnay={(s) => void onayla(s)}
       onVazgec={onKapat}
