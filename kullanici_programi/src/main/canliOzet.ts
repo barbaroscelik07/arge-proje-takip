@@ -46,10 +46,9 @@ export function canliListe(o: VeriOrtami, oto: OtomatikKayit, satirlar: readonly
       if (alanlar === undefined || ozet === null) continue
       const tutulan = oto.tutulan(s.kimlik, bolum)
       const son = kendiSonKaydi(o, s.kimlik, bolum)
-      if (tutulan === undefined && (son === undefined || kapsiyor(kaynaklar?.[bolum], son.ad))) {
-        oto.canli.ozeteYansidi(s.kimlik, bolum)
-        continue
-      }
+      const yansidi = tutulan === undefined && (son === undefined || kapsiyor(kaynaklar?.[bolum], son.ad))
+      oto.canli.ozeteYansidi(s.kimlik, bolum, yansidi)
+      if (yansidi) continue
       const canli = ozetAlanlari({ [bolum]: tutulan?.veri ?? son!.kayit.veri }, sonTanim(o))
       ozet = { ...ozet, ...Object.fromEntries([...alanlar].filter((a) => a !== 'pm_ilerlemesi' || canli[a] !== null).map((a) => [a, canli[a]])) }
     }
