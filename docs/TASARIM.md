@@ -453,7 +453,13 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
    - Kopyalama başarısız olursa doküman listeye eklenmez ve uyarı şeridi çıkar. WebDAV bazı dosya türlerini kabul etmiyor (`.json` ve `.dll` görüldü); 119 MB'lık dosya kopyalandı (Barbaros, 0.1.3); açılması için 9. madde.
 3. **Kopyayı değiştirme (Barbaros, 23.12.2026):** Projedeki kopya açılıp değiştirilir ve kaydedilirse projedeki dosya değişir, herkes yeni halini görür. Eski hali saklanmaz. "Üzerine yazılmaz" kuralı programın veri dosyaları içindir; dokümanı Word ya da Excel kaydeder. Ağ klasörüne Word/Excel ile doğrudan kaydetme doğrulanmadı; F2-46 denemesinde normal kullanımda görülür.
 4. **Menü ("⋯"):** Aç, Bağlantıyı değiştir (yalnızca bağlantılarda), Listeden kaldır.
-5. **Listeden kaldır:** Önce onay sorulur; yalnızca kayıt listeden çıkar. Kopya `dokumanlar\` klasöründe, bağlantıdaki dosya kendi yerinde kalır. Ctrl+Z ile geri gelir.
+5. **Listeden kaldır (28.12.2026 16:55, Barbaros; önceki "kopya klasörde kalır" kuralının yerine geçer):**
+   - **Bağlantı:** Yalnızca bağlantı kalkar. **Asıl dosya hiçbir zaman silinmez.** Onay: "Bağlantı listeden kaldırılsın mı? Asıl dosya silinmez."
+   - **Projeye kopyalanmış doküman:** Listeden hemen çıkar; projedeki kopya ve ikinci yedek yerindeki kopyaları **30 gün sonra** silinir. Onay: ""Rapor.docx" listeden kaldırılsın mı? Projedeki kopyası 30 gün sonra silinir. Bu süre içinde geri alabilirsiniz."
+   - **Geri alma:** Ctrl+Z ya da listenin altındaki "Kaldırılan dokümanlar (2)" bağlantısı: ad, kaldırılma tarihi, "12 gün sonra silinecek" ve "Geri al". Kaldırılmış doküman yoksa bağlantı görünmez. Görev ve alan bağı da geri gelir.
+   - **Silme,** otomatik temizlikle birlikte ve onun koşullarıyla yapılır (o günün yedeği tamamlanmış, saat güvenilir). Şunların **hepsi** aranır: kaldırma kaydı en az 30 günlük; dosya projenin kendi `dokumanlar\` klasörünün içinde; aynı dosyayı kullanan başka doküman kaydı yok; dosya kaldırıldıktan sonra değiştirilmemiş; projenin doküman kaydı tam okunabildi ve birleştirilmemiş dalı yok; proje çöpte değil. Biri sağlanmıyorsa dosya silinmez.
+   - Doküman kaydında hiç yer almayan dosyalara ve bu kuraldan önce kaldırılmış dokümanların kopyalarına dokunulmaz.
+   - Dosya başka nedenle kaybolursa (klasörden elle silinmesi gibi) ikinci yedek yerindeki kopya kalır. İkinci yere o gün ulaşılamıyorsa oradaki kopya sonraki günlerde silinir.
 6. **Dosya bulunamadı:** Sekme açılınca dosyalar arkada bir kez kontrol edilir; bulunamayanda sarı zemin, lacivert yazılı "Dosya bulunamadı" etiketi görünür, satır kaybolmaz. Ağa ulaşılamıyorsa bu etiket gösterilmez.
 7. **Boş hal:** "Henüz doküman yok", "Doküman eklemek zorunlu değildir." ve "+ Doküman ekle".
 8. **Görev dokümanı:** Görev ayrıntısının altında o görevin dokümanları ve "+ Doküman ekle" bulunur; pencere görev seçili açılır. Kayıt tektir, iki yerde gösterilir. Görev silinirse dokümanları silinmez, "Proje geneli" olur.
@@ -978,7 +984,7 @@ Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.20
 2. **Düzen:** Seçilen klasörde `ARGE_Takip_Yedek\<ortak klasör kimliği>\` altında `gunluk\` ve `dokumanlar\P-0012\`.
 3. **Doküman eklenince:** "Projeye kopyala" bittikten sonra aynı kaynak dosyadan ikinci kopya arkada yazılır. Böylece ağdan okunamayan büyük dosya da yedeklenir (50 MB sınırına takılmadığı şirkette denenecek). İkinci kopyanın yazılamaması eklemeyi bozmaz; program açık kaldıkça ve sonraki açılışlarda, kaynak dosya aynı kaldıysa yeniden denenir.
 4. **Günde bir kez:** Günlük yedeği alan bilgisayar, projelerin `dokumanlar\` klasörlerini yedekteki listeyle karşılaştırır; eksik ya da değişmiş (boyutu ya da tarihi farklı) dosyaları kopyalar. O bilgisayar ikinci yere yazamıyorsa atlar; o gün başka bir bilgisayar tamamlar. "Tamamlandı" kaydı en son yazılır.
-5. **Hiçbir doküman kopyasının üzerine yazılmaz, hiçbiri silinmez.** Değişmiş doküman tarihli yeni adla yazılır ("Rapor (2026-12-28).docx"). Çöpe taşınan projenin ve listeden kaldırılan dokümanın kopyası kalır. Kopyadan sonra boyut karşılaştırılır; listeye geçmeyen dosya yarım sayılır, yeniden kopyalanır. "~$" ile başlayan geçici dosyalar alınmaz.
+5. **Hiçbir doküman kopyasının üzerine yazılmaz.** Kopya yalnızca, doküman programdan kaldırılıp 30 gün geçince silinir (Dokümanlar sekmesi 5). Değişmiş doküman tarihli yeni adla yazılır ("Rapor (2026-12-28).docx"). Çöpe taşınan projenin dokümanlarının kopyası kalır. Kopyadan sonra boyut karşılaştırılır; listeye geçmeyen dosya yarım sayılır, yeniden kopyalanır. "~$" ile başlayan geçici dosyalar alınmaz.
 6. **Ağdaki dosyaya bağlantı** olan dokümanlar yedeklenmez; dosya kendi yerindedir.
 7. **Günlük yedek** zip'i doğrulandıktan sonra `gunluk\` altına da kopyalanır; saklama kuralı aynıdır.
 8. **Yedek bölümünde görünen:** yer, son günlük yedek, son doküman yedeği ve varsa "2 dokümanın yedeği alınamadı" ile adları.
@@ -1013,7 +1019,7 @@ Gerekçe: Her kayıt yeni dosyadır. Şirket ağında 100 dosyanın listesi 0,2�
    | Özetler ve geçmiş bölümleri | Son 5 revizyon **ve** son 2 gün |
    | Projenin öteki bölümleri | Son 10 revizyon **ve** son 30 gün |
    Yaş, kaydın içindeki tarihe göredir.
-3. **Hiç silinmeyenler:** her bölümün geçerli son kaydı; birleştirilmemiş dallar ve onların dayanakları; dönüşümden önceki yedek kayıt; bozuk ya da okunamayan kayıtlar; dokümanlar; `sistem\` kayıtları; tanınmayan adlı dosyalar.
+3. **Hiç silinmeyenler:** her bölümün geçerli son kaydı; birleştirilmemiş dallar ve onların dayanakları; dönüşümden önceki yedek kayıt; bozuk ya da okunamayan kayıtlar; dokümanlar (programdan kaldırılmış kopyalar dışında; Dokümanlar sekmesi 5); `sistem\` kayıtları; tanınmayan adlı dosyalar.
 4. **Emin olunmayan yerde silinmez:** Klasör listesi tam okunamadıysa ya da bölümün dayanak zinciri çözülemiyorsa o bölüm atlanır. Bilgisayarın saati, ortak klasördeki en yeni kaydın tarihinden 2 günden fazla ilerideyse o gün temizlik yapılmaz (yanlış saat bütün kayıtları eski gösterebilir).
 5. **Miktar:** Bir günde en çok 2.000 dosya, arkada ve aralıklarla. Program kapanırsa durur, ertesi gün sürer. Dosya başka bilgisayarca silinmişse hata sayılmaz.
 6. **Öteki bilgisayarlar:** Listede görünen dosya okunurken yoksa hata gösterilmez, liste yenilenir.

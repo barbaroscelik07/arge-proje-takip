@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 16:55 (Barbaros)
+
+- Projeye kopyalanmış doküman listeden kaldırılınca projedeki ve ikinci yedek yerindeki kopyası 30 gün sonra silinir; bu süre içinde geri alınabilir. Bağlantıda asıl dosya hiçbir zaman silinmez. 23.12.2026 tarihli "dosyayı silmez" kararının yerine geçer. Ayrıntı: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 5.
+
 ## 28.12.2026 16:52 (Barbaros)
 
 - Bütün projelerin Görevler ve Dokümanlar ekranları onaylandı. Ayrıntı: TASARIM.md "Genel Görevler ve Dokümanlar ekranları".
