@@ -775,6 +775,21 @@ Amaç: Program çalışmazsa ya da bırakılırsa Barbaros işine Proje Raporu'y
     - Süre değişince bitiş ve öncülü olan görevler kayar; görev Tamamlandı olunca ilerlemeler değişir; boş satıra yazılan görev hesaplara girer; tabloya eklenen sipariş sayıya girer.
     - Boş proje, uygulanamaz görevli proje ve kullanıcının eklediği tablo ile görevi olan proje ayrı ayrı denenir. Sayfaların görünüşüne bakılır.
     - Geri aktarma kodlanınca: al → Excel'de değiştir → geri aktar → karşılaştır denemesi yapılır.
+20. **Ekran (28.12.2026 14:55, ARY-40):**
+    - **Dosyalar:** "Proje Raporu" kutusu ötekilerin aynısı ve yanındadır. Altta ayrı "Proje Raporları" tablosu: Proje (ad ve numara) · Dosya (adı, altında gri "son kayıt 28.12.2026 14:20") · Sonuç · Yapılacak işlem. Rapor yoksa bu tablo, yalnızca rapor varsa eşleştirme tablosu görünmez.
+
+      | Hal | Sonuç | İşlem |
+      | --- | --- | --- |
+      | Proje programda var | "Programda var" (mavi) | Değişenleri aktar (seçili) / Atla |
+      | Proje programda yok | "Programda yok" (gri) | Yeni proje oluştur (seçili) / Atla |
+      | Rapor başka ortak klasörden alınmış | "Başka klasörden" (gri); aynı adlı proje varsa altında "Bu adda bir proje programda var." | Yeni proje oluştur (aynı ad yoksa seçili) / Atla (aynı ad varsa seçili). Var olan projeye yazılmaz |
+      | Proje çöp kutusunda | "Çöp kutusunda" (gri) | "Aktarılmaz" |
+      | Aynı projenin birden çok raporu | "Aynı proje" (sarı), "Bu projenin başka raporu da eklendi." | Excel'de en son kaydedilen "Değişenleri aktar", ötekiler "Atla" gelir; aynı anda yalnızca biri aktarılır |
+
+      Proje, numarasıyla değil ortak klasör kimliği ve numarasıyla **birlikte** tanınır; başka klasörün P-0001'i bu klasörün P-0001'i sayılmaz.
+    - **Önizleme, sorular:** Başlık yer ("Görev 5 · Hammadde analizleri · Süre"), açıklama "Rapor alındıktan sonra programda da değişmiş.", seçenekler "Excel'deki: 12" (seçili) ve "Programdaki: 10". Sorulan hücre alttaki tabloda yinelenmez. Silinen satırlar projede tek soru, en çok 10 ad, "Kalsın" seçili.
+    - **"Değişecek bilgiler (12)":** Bölümler açık gelir ("Görevler · 5 değişiklik"), bütün satırlar görünür. Sütunlar Yer (satırın adı, altında gri sütun adı) · Programdaki (gri) · Excel'deki. Boş değer "—". Yeni satır tek satırda, gri "Yeni satır" etiketiyle, bilgileri alt alta. Yeşil, kırmızı, üstü çizili yazı kullanılmaz.
+    - Hesaplanan hücreye yazılanlar "Uyarılar" kartında yerleriyle. Değişiklik yoksa "Yeni bilgi yoktu.", solda "Değişiklik yok"; proje "N projeyi aktar" sayısına girmez. Yeni açılacak projede "Aktarılacak bilgiler" kartı kullanılır.
 
 ### Milestone Raporu (Excel)
 
