@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
-import { fireEvent } from '@testing-library/react'
-import { mkdirSync, renameSync } from 'node:fs'
+import { cleanup, fireEvent } from '@testing-library/react'
+import { mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
-import { bekleyenleriListele, bilgiAlaniDegeri, bolumuOku, klasorKimlikleri, tabloAlaniDegeri, VARSAYILAN_SABLON_V1 } from '@arge/veri'
+import { BAKIM_BOLUMU, bekleyenleriListele, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorKimlikleri, tabloAlaniDegeri, VARSAYILAN_SABLON_V1, VERI_SEMA_SURUMU } from '@arge/veri'
 import { onizlemeHazirla } from '../../../ortak/raporlar/src/aktarim/onizleme'
 import { aktarimTabani } from '../../../kullanici_programi/src/main/aktarimYazma'
 import { copKutusuIsleyici } from '../../../kullanici_programi/src/main/copKutusu'
 import { hucreDuzenleyici } from '../../../kullanici_programi/src/main/hucreDuzenleme'
+import { kapanistaKaydet } from '../../../kullanici_programi/src/main/kurulum'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { bilgiDegistir, projeKartiniGetir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
 import { izlenenKayit, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
@@ -35,6 +36,9 @@ const hucreAc = async (sutun: string, yazi: string): Promise<void> => {
 const seritler = (): string[] => [...document.querySelectorAll('[role="note"], [role="alert"]')].map((s) => s.textContent!).filter((m) => /Yazmakta olduğunuz|alanına yazdığınız/.test(m))
 const KAYDEDILDI = (ad: string): string => `Yazmakta olduğunuz "${ad}" alanı kaydedildi.Tamam`
 const KAYDEDILMEDI = (ad: string, yazi: string): string => `"${ad}" alanına yazdığınız "${yazi}" kaydedilmedi.KopyalaTamam`
+const seritleriKapat = async (): Promise<void> => {
+  while (seritler().length > 0) await dugmeyeBas('Tamam')
+}
 const saltOkunur = (): Promise<void> => olunca(() => expect(alan('Doz')).toBeUndefined())
 const agdaki = async (ag = program.o.agYolu): Promise<{ doz: unknown; form: unknown; tarih: unknown; durum: unknown }> => {
   const v = (await bolumuOku(join(ag, 'projeler', P), 'genel')).esas!.kayit.veri as Parameters<typeof tabloAlaniDegeri>[0]
@@ -111,7 +115,7 @@ beforeEach(async () => {
   webdav.kur(program.o.agYolu)
 })
 afterEach(async () => {
-  while (seritler().length > 0) await dugmeyeBas('Tamam')
+  await seritleriKapat()
   vi.restoreAllMocks()
   await programiKaldir()
   delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
@@ -368,6 +372,111 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await yenilensin()
     await saltOkunur()
     expect(seritler()).toEqual([KAYDEDILMEDI('Proje başlangıç tarihi', '12.1')])
+  })
+})
+
+// DENETIM.md D13: alınan yazı otomatik kayda verilir; kritik durumlarda da bir kez yazılır, kaybolmaz.
+describe('alınan yazı ve kritik durumlar (F3-42)', { timeout: 60_000 }, () => {
+  const kapat = (): Promise<unknown> => kapanistaKaydet(Promise.resolve(program.kurulum), program.o.yerelKok, 3000)
+  const yazidanSonraCope = async (yazi = '5 mg'): Promise<void> => {
+    await kutuAc('Doz', yazi)
+    await baska().cop(true)
+    await yenilensin()
+    await saltOkunur()
+  }
+  const yenidenAc = async (): Promise<void> => {
+    await seritleriKapat()
+    cleanup()
+    webdav.kur(program.o.agYolu)
+    await programiAc(program.o)
+    await olunca(async () => {
+      await denetle()
+      expect((await agdaki()).doz).toBe('5 mg')
+    })
+  }
+  const dozKayitlari = async (): Promise<number> => [...(await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).kayitlar.values()].filter((k) => bilgiAlaniDegeri(k.kayit.veri as never, 'genel', 'doz') === '5 mg').length
+
+  it('(1) Kaydın yanıtı gelmeden program kapanıyor: sonraki açılışta tek kayıt', async () => {
+    await kartta()
+    await yazidanSonraCope()
+    webdav.kur(program.o.agYolu, { sonHata: (i, yol) => (i === 'writeFile' && yol.includes('genel_r2') ? 'EIO' : null) })
+    await olunca(() => expect(webdav.islemler.some((x) => x.islem === 'writeFile' && x.yol.includes('genel_r2'))).toBe(true))
+    await kapat()
+    await yenidenAc()
+    expect(await dozKayitlari()).toBe(1)
+  })
+
+  it('(2) Yazı alınır alınmaz program kapanıyor: bekleyen kayıt oluyor, sonraki açılışta yazılıyor', async () => {
+    await kartta()
+    await yazidanSonraCope()
+    await kapat()
+    expect((await agdaki()).doz).toBeNull()
+    await yenidenAc()
+    expect(await dozKayitlari()).toBe(1)
+  })
+
+  it('(3) Yarım yazı alanı eski haline döndürüyor: son değer kalıyor', async () => {
+    await kartta()
+    await alanaYaz('Doz', '5 mg')
+    await yazidanSonraCope('') // 5 mg henüz yazılmadı
+    expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    await yazildi()
+    expect((await agdaki()).doz).toBeNull()
+  })
+
+  it('(4) Ağa da yerel diske de yazılamıyor: değer programda bekliyor, düzelince yazılıyor', async () => {
+    await kartta()
+    const bekleyen = join(program.o.yerelKok, 'bekleyen')
+    rmSync(bekleyen, { recursive: true, force: true })
+    writeFileSync(bekleyen, '') // klasör açılamaz
+    await kutuAc('Doz', '5 mg')
+    await baska().cop(true)
+    webdav.kur(program.o.agYolu, { hata: (i) => (i === 'writeFile' ? 'EACCES' : null) })
+    await yenilensin()
+    await saltOkunur()
+    await olunca(() => expect(document.body.textContent).toContain('Bu bilgisayarın diskine yazılamıyor'))
+    rmSync(bekleyen)
+    webdav.kur(program.o.agYolu)
+    await olunca(async () => {
+      await denetle()
+      expect((await agdaki()).doz).toBe('5 mg')
+    })
+  })
+
+  it('(5) Bakım açılıyor: yazı tutuluyor, bakım bitince yazılıyor', async () => {
+    const bakim = (acik: boolean, n: number, dayanak: string[] = []): Promise<string> => kayitYaz(join(program.o.agYolu, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n, dayanak, tarih: new Date().toISOString(), veri: { acik }, degisenAlanlar: [] })
+    await kartta()
+    await kutuAc('Doz', '5 mg')
+    const ad = await bakim(true, 1)
+    await yenilensin()
+    await saltOkunur()
+    await bekle(2500)
+    expect([seritler(), (await agdaki()).doz]).toEqual([[KAYDEDILDI('Doz')], null])
+    await bakim(false, 2, [ad])
+    await denetle()
+    await program.kurulum.otomatik!.hemenKaydet(P, 'genel')
+    expect((await agdaki()).doz).toBe('5 mg')
+  })
+
+  it('(6) İki yazar: başkasının aynı alana yazdığı kayıt ağ listesinde geç görünüyor; ikisi de kaybolmuyor', async () => {
+    await kartta()
+    await kutuAc('Doz', '5 mg')
+    const b = baska()
+    webdav.kur(program.o.agYolu, { gecListe: true })
+    await b.yaz(dozu('8 mg'))
+    webdav.kur(program.o.agYolu) // çöp kaydı hemen, öteki geç görünüyor
+    const gizli = readdirSync(join(program.o.agYolu, 'projeler', P)).filter((ad) => /^(genel|gecmis_\d+)_r2_/.test(ad)).map((ad) => join(program.o.agYolu, 'projeler', P, ad))
+    gizli.forEach((yol) => webdav.gizliler.add(yol))
+    await b.cop(true)
+    await yenilensin()
+    await saltOkunur()
+    await yazildi()
+    webdav.gorunsun()
+    await b.cop(false)
+    await yenilensin()
+    await olunca(() => expect(soruPenceresi()).not.toBeNull())
+    expect([soruPenceresi()!.textContent!.includes('5 mg'), soruPenceresi()!.textContent!.includes('8 mg')]).toEqual([true, true])
+    await dugmeyeBas('Sonra karar ver')
   })
 })
 
