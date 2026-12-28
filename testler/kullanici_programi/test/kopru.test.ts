@@ -15,11 +15,11 @@ const { anaSurec, invoke, exposeInMainWorld } = vi.hoisted(() => {
   const anaSurec = new Map<string, (olay: unknown, ...a: unknown[]) => unknown>()
   return {
     anaSurec,
-    invoke: vi.fn((kanal: string, ...a: unknown[]) => Promise.resolve(anaSurec.get(kanal)!({ sender: 'arayüz' }, ...a))),
+    invoke: vi.fn((kanal: string, _sayfa: unknown, ...a: unknown[]) => Promise.resolve(anaSurec.get(kanal)!({ sender: 'arayüz' }, ...a))),
     exposeInMainWorld: vi.fn()
   }
 })
-vi.mock('electron', () => ({ contextBridge: { exposeInMainWorld }, ipcRenderer: { invoke, on: vi.fn(), removeListener: vi.fn() }, webUtils: { getPathForFile: vi.fn() } }))
+vi.mock('electron', () => ({ contextBridge: { exposeInMainWorld }, ipcRenderer: { invoke, sendSync: () => 1, on: vi.fn(), removeListener: vi.fn() }, webUtils: { getPathForFile: vi.fn() } }))
 
 const programKlasoru = join(__dirname, '../../../kullanici_programi')
 
@@ -56,11 +56,11 @@ describe('köprü (F2-21)', () => {
   it('Bitti: arayüz tarafından çağrılan işlevler ana süreçte çalışıyor (yeni proje, okuma, kayıt, özet)', async () => {
     const y = await arge.yeniProje('Ürün')
     expect(y).toMatchObject({ durum: 'oluşturuldu', kimlik: 'P-0001' })
-    expect(invoke).toHaveBeenCalledWith(KOPRU_KANALLARI.yeniProje, 'Ürün')
+    expect(invoke).toHaveBeenCalledWith(KOPRU_KANALLARI.yeniProje, 1, 'Ürün')
     expect(existsSync(join(ortam.agYolu, 'projeler', 'P-0001'))).toBe(true) // dosyayı ana süreç yazdı
 
     const p = await arge.projeOku('P-0001')
-    expect(invoke).toHaveBeenCalledWith(KOPRU_KANALLARI.projeOku, 'P-0001')
+    expect(invoke).toHaveBeenCalledWith(KOPRU_KANALLARI.projeOku, 1, 'P-0001')
     expect(Object.keys(p.bolumler).sort()).toEqual(['dmf_cep', 'dokumanlar', 'etkin_madde', 'formulasyon', 'genel', 'gorevler', 'grls', 'patent', 'referans', 'tedarik'])
     expect(p).toMatchObject({ yereldenOkundu: false, okunamayanBolumler: [] })
     const genel = p.bolumler.genel

@@ -1,8 +1,8 @@
 import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
-import { OLAY_KANALLARI } from '../kopru'
-import { baglantiAyariniHazirla, YEREL_KOK } from './baglantiAyari'
-import { kapanisDenetimi, kapanistaKaydet, kopruyuKur, type KapanisSorusu } from './kurulum'
+import { OLAY_KANALLARI, SAYFA_KANALI } from '../kopru'
+import { baglantiAyariniHazirla, kayitliAgYolu, YEREL_KOK } from './baglantiAyari'
+import { kapanisDenetimi, kapanistaKaydet, kopruyuKur, sayfaKapisi, type Kurulum } from './kurulum'
 import { menuyuKaldir } from './menu'
 import { OZET_YENILEME_ARALIGI_MS } from './ozetOkuyucu'
 import { pencereAyarlari } from './pencereAyarlari'
@@ -70,24 +70,32 @@ if (tekProgram) void app.whenReady().then(() => {
   // hazırlanması (ağ klasörünün denetimi) beklenmez. Yerel özet listesi hemen gelir; ozetler\ klasörü düzenli
   // yenilenir; açılış denetimi arkada ve sırayla.
   const pencere = pencereAc()
+  const ayardakiYol = kayitliAgYolu(programKlasoru()) // F4-16: açılıştaki liste ağ denetimini beklemez
   const baglanti = baglantiAyariniHazirla(programKlasoru(), () => yoluSor(pencere))
   // F2-23: Uyarıların kaynağı olan durumlar izlenir (açılışta ve düzenli); değişince arayüze bildirilir.
   const bildir = (kanal: string) => () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(kanal))
-  const kurulum = kopruyuKur(ipcMain, baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti) }, { dosyaSec, aktarimDosyaSec, ac: (yol) => shell.openPath(yol) })
+  // F4-16: Başka bir ortak klasöre geçilince ekran baştan yüklenir; eski sayfanın istekleri yanıtsız kalır.
+  const kapi = sayfaKapisi()
+  ipcMain.on(SAYFA_KANALI, (olay) => void (olay.returnValue = kapi.sayfa()))
+  const klasorDegisti = (): void => {
+    kapi.ilerlet()
+    BrowserWindow.getAllWindows().forEach((w) => w.webContents.reload())
+  }
+  const kurulum = kopruyuKur(kapi.ipc(ipcMain), baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti), klasorDegisti }, { dosyaSec, aktarimDosyaSec, ac: (yol) => shell.openPath(yol) }, ayardakiYol)
   // F2-24: Kapanırken bekleyen değişiklikler kaybolmaz (bekleyen\ klasörüne yazılır); sonra program kapanır. MIM-54:
   // pencere çarpıyla kapatılınca da kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir.
-  let kapanisSorusu: KapanisSorusu | null | undefined
+  let acik: Kurulum | null = null
   kapanmaIstegi = kapanisDenetimi(
     () => kapanistaKaydet(kurulum, YEREL_KOK),
     () => app.quit(),
-    () => kapanisSorusu?.sor() ?? null // F3-21: Excel'den aktarım sürüyorsa önce sorulur
+    () => acik?.kapanisSorusu?.sor() ?? null // F3-21: Excel'den aktarım sürüyorsa önce sorulur
   )
   app.on('before-quit', (olay) => kapanmaIstegi(olay))
-  void kurulum.then(({ okuyucu, izleyici, kapanisSorusu: soru }) => {
-    kapanisSorusu = soru
-    okuyucu?.baslat()
-    void izleyici.denetle()
-    setInterval(() => void izleyici.denetle(), OZET_YENILEME_ARALIGI_MS)
+  void kurulum.then((k) => {
+    acik = k
+    k.baslat?.()
+    void k.izleyici.denetle()
+    setInterval(() => void k.izleyici.denetle(), OZET_YENILEME_ARALIGI_MS)
   })
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) pencereAc()

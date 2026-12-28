@@ -1,12 +1,14 @@
+import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { bellektekileriKlasoreYaz, bosBekleyenDosyalariniSil } from '@arge/veri'
+import { bakimDurumu, bellektekileriKlasoreYaz, bosBekleyenDosyalariniSil, kimlikYeniYazildi, klasorKimligiBekle, klasorKimligiYaz, klasorKimlikleri, yeniKlasorKimligi } from '@arge/veri'
 import type { KopruIslevi } from '../kopru'
 import { AktarimIsi } from './aktarimIsi'
 import type { BaglantiDurumu } from './baglantiAyari'
 import { OzetOkuyucu, yerelOzetListesi } from './ozetOkuyucu'
 import { OtomatikKayit } from './otomatikKayit'
 import { ProgramDurumuIzleyici } from './programDurumu'
-import { baglantisizIsleyiciler, izlenenKayit, kanallariKaydet, kapanisiBaslat, kapanistaSurenleriDevral, surenIsleriBekle, veriIsleyicileri, type IpcKaydi, type Isleyici, type SistemIslevleri, type VeriOrtami } from './veriIsleyicileri'
+import { baglantisizIsleyiciler, izlenenKayit, kanallariKaydet, kapanisBasladi, kapanisiBaslat, kapanistaSurenleriDevral, surenIsleriBekle, veriIsleyicileri, type IpcKaydi, type Isleyici, type SistemIslevleri, type VeriOrtami } from './veriIsleyicileri'
+import { ayniKlasor, etiketOku, GECICI_KLASOR, klasoruEtkinlestir, yoldanEtkinlestir, yoluVar, type Etiket } from './yerelBilgi'
 
 // F2-22: Köprü işlevleri program açılırken hemen kaydedilir; bağlantı ayarının hazırlanması (ağ klasörünün denetimi)
 // beklenmez (TASARIM.md "Genel bakış ekranının okuma yöntemi" 1). Yerel özet listesi ağdan ve bağlantı ayarından
@@ -18,6 +20,8 @@ const YAZANLAR: KopruIslevi[] = ['yeniProje', 'bilgiDegistir', 'kartiGeriAl', 'd
 const yazmaBekliyorMu = new WeakMap<Promise<Kurulum>, () => boolean>()
 const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla', 'aktarimAc', 'aktarimDosyaSec', 'aktarimDosyaEkle', 'aktarimDegistir', 'aktarimOnizle', 'aktarimCevapla', 'aktarimKapat', 'aktarimBaslat', 'aktarimDurdur', 'aktarimYenidenDene', 'aktarimBitir', 'kapanisYanitla', 'copKutusu']
 
+// F4-16: Program çalışırken başka bir ortak klasöre geçilirse bu nesnenin alanları yenilenir; alanlar saklanmaz, her seferinde
+// buradan okunur.
 export interface Kurulum {
   okuyucu: OzetOkuyucu | null // ağ yolu varsa özet okuyucusu (başlatılmamış)
   izleyici: ProgramDurumuIzleyici // F2-23: uyarıların kaynağı olan durumlar
@@ -25,6 +29,8 @@ export interface Kurulum {
   ortam?: VeriOrtami | null // F2-24 (MIM-54): merkezi yazma işlevinin ortamı (ağ yolu yoksa null)
   aktarim?: AktarimIsi | null // F3-21: Excel'den aktarım (ağ yolu yoksa null)
   kapanisSorusu?: KapanisSorusu | null // F3-21
+  gecis?: Promise<void> | null // F4-16: başka bir ortak klasöre geçiliyor
+  baslat?: () => void // özet okuyucusunu başlatır; geçişte yenisi de başlar
 }
 
 // F3-21: Aktarım sürerken program kapatılmak istenirse ekran sorar (TASARIM.md "Excel'den aktarma ekranları" 8). Soru
@@ -74,7 +80,11 @@ const enFazla = async <T>(is: Promise<T>, sure: number, yedek: T): Promise<T> =>
 export async function kapanistaKaydet(kurulum: Promise<Kurulum>, yerelKok: string, sure = KAPANIS_SURESI_MS, yazmaSuresi = KAPANIS_SURESI_MS, aktarimSuresi = AKTARIM_BEKLEME_MS): Promise<void> {
   const k = await enFazla<Kurulum | null>(kurulum, yazmaBekliyorMu.get(kurulum)?.() === false ? 0 : sure, null)
   if (k === null) return
-  const { otomatik, izleyici, ortam, aktarim } = k
+  if (k.gecis) await enFazla(k.gecis, sure, undefined) // F4-16
+  await kapat(k, yerelKok, sure, yazmaSuresi, aktarimSuresi)
+}
+
+async function kapat({ otomatik, izleyici, ortam, aktarim }: Kurulum, yerelKok: string, sure = KAPANIS_SURESI_MS, yazmaSuresi = KAPANIS_SURESI_MS, aktarimSuresi = AKTARIM_BEKLEME_MS): Promise<void> {
   izleyici.kapanisBasladi()
   if (aktarim?.suruyor) await enFazla(aktarim.durdurVeBekle(), aktarimSuresi, undefined)
   // (1) Dur
@@ -137,46 +147,174 @@ export function kapanisDenetimi(kapanis: () => Promise<void>, cik: () => void, s
   }
 }
 
-export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yerelKok: string, bildir: { ozetlerDegisti: () => void; durumDegisti?: () => void }, sistem?: SistemIslevleri): Promise<Kurulum> {
-  const hazir = baglanti.then((b) => {
-    if (!('agYolu' in b)) {
-      const izleyici = new ProgramDurumuIzleyici(null, b.durum)
-      return { okuyucu: null, izleyici, otomatik: null, ortam: null, aktarim: null, kapanisSorusu: null, isleyiciler: { ...baglantisizIsleyiciler(), programDurumu: async () => izleyici.durum() } }
+// F4-16: Ortak klasör değişince ekran baştan yüklenir (ekrandaki proje ve geri alma bilgisi önceki klasöründür). Eski sayfanın
+// o arada gönderdiği istekler yeni klasöre uygulanmasın diye her istek, sayfasının numarasını taşır; eskininki yanıtsız kalır.
+export function sayfaKapisi(): { sayfa: () => number; ilerlet: () => void; ipc: (asil: IpcKaydi) => IpcKaydi } {
+  let sayfa = 1
+  return {
+    sayfa: () => sayfa,
+    ilerlet: () => void sayfa++,
+    ipc: (asil) => ({ handle: (kanal, f) => asil.handle(kanal, (olay, istekSayfasi: unknown, ...a) => (istekSayfasi === sayfa ? f(olay, ...a) : new Promise(() => undefined))) })
+  }
+}
+
+export interface KopruBildirimleri {
+  ozetlerDegisti: () => void
+  durumDegisti?: () => void
+  klasorDegisti?: () => void // F4-16: program çalışırken başka bir ortak klasöre geçti
+}
+
+// F4-16: Yerel bilgiler ortak klasöre göre ayrılır (yerelBilgi.ts; TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler").
+// - Bu yoldan daha önce bağlanıldıysa o klasörün yerel bilgileri ağ beklenmeden açılır; klasör ilk denetimde doğrulanır.
+//   Doğrulanmadan ağa hiçbir şey yazılmaz (bakimDurumu her yazmada kimliğe de bakar).
+// - Yol yeniyse önce klasörün kimliği okunur (yoksa yazılır). Klasöre ulaşılamıyorsa yerel bilgi açılmaz.
+// - Kimlik yazılamıyorsa (bakım ya da yazma hatası) program salt okunur çalışır; yerel bilgilere dokunulmaz.
+// - Her düzenli denetimde ve liste yenilemesinden önce kimliğe yeniden bakılır. Klasör değiştiyse süren işler kapanıştaki
+//   gibi bitirilir, yerel bilgiler ayrılır, program yeni klasörle sürer.
+// ayardakiYol: ayar dosyasındaki yol, ağ denetimi beklenmeden (açılıştaki liste için).
+export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yerelKok: string, bildir: KopruBildirimleri, sistem?: SistemIslevleri, ayardakiYol: Promise<string | null> = baglanti.then((b) => ('agYolu' in b ? b.agYolu : null))): Promise<Kurulum> {
+  type Parcalar = Pick<Kurulum, 'okuyucu' | 'izleyici' | 'otomatik' | 'ortam' | 'aktarim' | 'kapanisSorusu'> & { isleyiciler: Partial<Record<KopruIslevi, Isleyici>> }
+  let isleyiciler: Parcalar['isleyiciler'] = {}
+  let basladi = false
+  const k: Kurulum = {
+    okuyucu: null,
+    izleyici: new ProgramDurumuIzleyici(null, 'hazır'),
+    otomatik: null,
+    baslat: () => {
+      basladi = true
+      k.okuyucu?.baslat()
     }
-    const ortam = { agYolu: b.agYolu, yerelKok }
-    const okuyucu: OzetOkuyucu = new OzetOkuyucu(ortam, { degisti: bildir.ozetlerDegisti, yenilendi: () => izleyici.ozetlerYenilendi() })
-    const izleyici: ProgramDurumuIzleyici = new ProgramDurumuIzleyici(ortam, b.durum, () => {
-      okuyucu.bakimGoruldu(izleyici.durum().bakim) // F2-16f
+  }
+  const kullan = ({ isleyiciler: i, ...parcalar }: Parcalar): void => {
+    Object.assign(k, parcalar)
+    isleyiciler = i
+  }
+  const ortamsiz = (durum: BaglantiDurumu['durum'], klasoruDenetle?: () => Promise<unknown>): Parcalar => {
+    const izleyici = new ProgramDurumuIzleyici(null, durum, bildir.durumDegisti, { klasoruDenetle })
+    return { okuyucu: null, izleyici, otomatik: null, ortam: null, aktarim: null, kapanisSorusu: null, isleyiciler: { ...baglantisizIsleyiciler(), programDurumu: async () => izleyici.durum() } }
+  }
+
+  const hazir = baglanti.then(async (b) => {
+    if (!('agYolu' in b)) return kullan(ortamsiz(b.durum))
+    const { agYolu } = b
+    let nesil = 0
+    let etiket: Etiket | null = null // yerel bilgilerin klasörü; null: henüz bilinmiyor ya da kimlik yazılamıyor
+    let yazilacakKimlik: string | null = null
+    let sonDogrulama = 0
+    let suren: Promise<boolean> | null = null
+
+    const ortamli = (durum: BaglantiDurumu['durum']): Parcalar => {
+      const ortam: VeriOrtami = { agYolu, yerelKok: etiket === null ? join(yerelKok, GECICI_KLASOR) : yerelKok, nesil: nesil++ }
+      klasorKimligiBekle(agYolu, etiket?.kimlikler ?? [], etiket?.yazildi)
+      const okuyucu: OzetOkuyucu = new OzetOkuyucu(ortam, {
+        degisti: bildir.ozetlerDegisti,
+        yenilendi: () => izleyici.ozetlerYenilendi(),
+        once: async () => Date.now() - sonDogrulama < 5_000 || denetle()
+      })
+      const izleyici: ProgramDurumuIzleyici = new ProgramDurumuIzleyici(
+        ortam,
+        durum,
+        () => {
+          okuyucu.bakimGoruldu(izleyici.durum().bakim) // F2-16f
+          bildir.durumDegisti?.()
+        },
+        { klasoruDenetle: denetle, ...(etiket === null ? { kimlikYok: true } : {}) }
+      )
+      const otomatik = new OtomatikKayit({ ...izlenenKayit(ortam, izleyici), saltOkunurDegisti: (projeler) => izleyici.aktarilanlarDegisti(projeler) })
+      const aktarim: AktarimIsi = new AktarimIsi(ortam, otomatik, {
+        degisti: (d) => {
+          izleyici.aktarimDegisti(d)
+          if (!aktarim.suruyor) kapanisSorusu.yanitla(false)
+        },
+        ozetEklendi: (ozet) => okuyucu.ozetEklendi(ozet)
+      })
+      const kapanisSorusu = new KapanisSorusu(aktarim, (s) => izleyici.kapanisSoruluyor(s))
+      return { okuyucu, izleyici, otomatik, ortam, aktarim, kapanisSorusu, isleyiciler: { ...veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem, aktarim), kapanisYanitla: async (kapat: boolean) => kapanisSorusu.yanitla(kapat === true) } }
+    }
+
+    // Bağlı olunan klasörün kimlikleri; yoksa yazılır. null: yazılamadı.
+    const kimlikleriBul = async (): Promise<{ kimlikler: string[]; yazildi?: number } | null> => {
+      const kimlikler = await klasorKimlikleri(agYolu)
+      if (kimlikler.length > 0) return { kimlikler }
+      if (etiket !== null && kimlikYeniYazildi(etiket.yazildi ?? null)) return { kimlikler: etiket.kimlikler } // listede henüz görünmüyor
+      if ((await bakimDurumu(agYolu, { kimliksiz: true })).durum !== 'kapalı') return null
+      yazilacakKimlik ??= yeniKlasorKimligi() // yanıtı gelmeyen yazma aynı adla yinelenir
+      try {
+        await klasorKimligiYaz(agYolu, yazilacakKimlik)
+      } catch {
+        return null
+      }
+      const yazildi = { kimlikler: [yazilacakKimlik], yazildi: Date.now() }
+      yazilacakKimlik = null
+      return yazildi
+    }
+
+    // Kullanılan ortam bağlı olunan klasörün mü. Değilse doğrusuna geçer.
+    const denetle = (): Promise<boolean> =>
+      (suren ??= (async () => {
+        if (k.ortam && kapanisBasladi(k.ortam)) return false
+        const b = await kimlikleriBul().catch(() => undefined)
+        if (b === undefined) return false // klasör okunamadı
+        const listedeYok = etiket !== null && kimlikYeniYazildi(etiket.yazildi ?? null) && b !== null && !ayniKlasor(etiket, b.kimlikler)
+        if (b !== null && etiket !== null && (listedeYok || ayniKlasor(etiket, b.kimlikler))) {
+          if (!listedeYok && (sonDogrulama === 0 || !b.kimlikler.every((x) => etiket!.kimlikler.includes(x)))) {
+            etiket = await klasoruEtkinlestir(yerelKok, agYolu, b.kimlikler).catch(() => etiket)
+            klasorKimligiBekle(agYolu, etiket!.kimlikler, etiket!.yazildi)
+          }
+          sonDogrulama = Date.now()
+          return true
+        }
+        if (b === null && k.ortam && etiket === null) return true // salt okunur çalışma sürüyor
+        await (k.gecis = gec(b).finally(() => (k.gecis = null)))
+        return false
+      })().finally(() => (suren = null)))
+
+    const gec = async (b: { kimlikler: string[]; yazildi?: number } | null): Promise<void> => {
+      const eski = { ...k }
+      const eskiEtiket = etiket
+      if (eski.ortam && eskiEtiket !== null) await kapat(eski, yerelKok) // önceki klasörün değişiklikleri kendi yerine yazılır
+      etiket = null
+      if (b !== null) {
+        // Yerel diske yazılamadı ya da eski bilgilerin klasörü bulunamadıysa sonraki denetimde yeniden denenir.
+        etiket = await klasoruEtkinlestir(yerelKok, agYolu, b.kimlikler, b.yazildi).catch(() => null)
+        if (etiket !== null) sonDogrulama = Date.now()
+      }
+      if (etiket === null && eskiEtiket === null && eski.ortam) return // salt okunur çalışma sürüyor
+      if (eski.ortam) kapanisiBaslat(eski.ortam)
+      eski.okuyucu?.durdur()
+      if (etiket === null) await rm(join(yerelKok, GECICI_KLASOR), { recursive: true, force: true }).catch(() => undefined) // önceki kullanımdan kalan, başka klasörün olabilir
+      kullan(ortamli('hazır'))
+      if (basladi) k.okuyucu?.baslat()
+      if (eskiEtiket !== null) bildir.klasorDegisti?.()
+      bildir.ozetlerDegisti()
       bildir.durumDegisti?.()
-    })
-    const otomatik = new OtomatikKayit({ ...izlenenKayit(ortam, izleyici), saltOkunurDegisti: (projeler) => izleyici.aktarilanlarDegisti(projeler) })
-    const aktarim: AktarimIsi = new AktarimIsi(ortam, otomatik, {
-      degisti: (d) => {
-        izleyici.aktarimDegisti(d)
-        if (!aktarim.suruyor) kapanisSorusu.yanitla(false)
-      },
-      ozetEklendi: (ozet) => okuyucu.ozetEklendi(ozet)
-    })
-    const kapanisSorusu = new KapanisSorusu(aktarim, (s) => izleyici.kapanisSoruluyor(s))
-    const isleyiciler: Partial<Record<KopruIslevi, Isleyici>> = { ...veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem, aktarim), kapanisYanitla: async (kapat: boolean) => kapanisSorusu.yanitla(kapat === true) }
-    return { okuyucu, izleyici, otomatik, ortam, aktarim, kapanisSorusu, isleyiciler }
+    }
+
+    etiket = await yoldanEtkinlestir(yerelKok, agYolu).catch(() => null)
+    if (etiket !== null) return kullan(ortamli(b.durum))
+    kullan(ortamsiz('ulaşılamıyor', denetle))
+    if (b.durum === 'hazır') await denetle()
   })
-  let canliOzetler: Isleyici | undefined
-  void hazir.then((h) => (canliOzetler = h.okuyucu === null ? undefined : h.isleyiciler.ozetler))
+
+  // Açılışta liste ağ beklenmeden gösterilir: yerel bilgiler ayardaki yolun klasörününse.
+  const acilisListesi = async (): Promise<unknown> => {
+    const [yol, e] = await Promise.all([ayardakiYol, etiketOku(yerelKok).catch(() => null)])
+    return yol !== null && e !== null && yoluVar(e, yol) ? yerelOzetListesi(yerelKok) : []
+  }
   let bekleyenYazma = 0
   const bekleyen = (ad: KopruIslevi): Isleyici => async (...a) => {
     if (YAZANLAR.includes(ad)) bekleyenYazma++
-    const h = await hazir
+    await hazir
     if (YAZANLAR.includes(ad)) bekleyenYazma--
-    return h.isleyiciler[ad]!(...a)
+    return isleyiciler[ad]!(...a)
   }
   kanallariKaydet(ipc, {
     baglantiDurumu: async () => (await baglanti).durum,
-    ozetler: () => (canliOzetler ?? (() => yerelOzetListesi(yerelKok)))(), // bağlantı hazır olunca programda değişen değerlerle (F2-61)
+    ozetler: () => (k.okuyucu === null ? acilisListesi() : isleyiciler.ozetler!()), // bağlantı hazır olunca programda değişen değerlerle (F2-61)
     ...Object.fromEntries(BAGLANTIYI_BEKLEYENLER.map((ad) => [ad, bekleyen(ad)]))
   })
   const temizlik = acilisTemizligi(yerelKok)
-  const kurulum = Promise.all([hazir, temizlik]).then(([{ isleyiciler: _, ...k }]) => k)
+  const kurulum = Promise.all([hazir, temizlik]).then(() => k)
   yazmaBekliyorMu.set(kurulum, () => bekleyenYazma > 0)
   return kurulum
 }

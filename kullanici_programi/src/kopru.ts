@@ -53,6 +53,8 @@ export const KOPRU_KANALLARI = {
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
 // F2-22: Ana süreçten arayüze giden bildirimler.
+// F4-16: Açılan sayfanın numarası (preload; kurulum.ts → sayfaKapisi)
+export const SAYFA_KANALI = 'arge:sayfa'
 export const OLAY_KANALLARI = {
   ozetlerDegisti: 'arge:ozetler-degisti',
   durumDegisti: 'arge:durum-degisti' // F2-23
@@ -70,6 +72,7 @@ export interface ProgramDurumu {
   sonYenileme: string | null // F2-26: özetlerin ağdan son başarılı yenilenmesi (ISO 8601); henüz yenilenmediyse null
   aktarilanProjeler?: string[] // F3-18: Excel'den aktarım yazılırken salt okunur olan projeler
   aktarim?: AktarimIlerlemesi | null // F3-21: süren ya da sonucu henüz kapatılmamış aktarım
+  kimlikYok?: true // F4-16: ortak klasörün kimliği henüz yazılamadı (bakım ya da yazma hatası); program salt okunur
   kapanisSoruluyor?: boolean // F3-21: aktarım sürerken program kapatılmak istendi; ekran sorar (kapanisYanitla)
 }
 

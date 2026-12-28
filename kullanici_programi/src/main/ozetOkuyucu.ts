@@ -26,6 +26,7 @@ export async function yerelOzetListesi(yerelKok: string): Promise<OzetSatiri[]> 
 type OzetDenetimi = { yenidenUretildi: boolean; guncel?: boolean }
 
 export interface OzetOkuyucuAyarlari {
+  once?: () => Promise<boolean> // F4-16: ağ hâlâ aynı ortak klasör mü; değilse yenilenmez
   degisti?: () => void // liste değişti (arayüze bildirilir)
   yenilendi?: () => void // F2-26: ozetler\ klasörü ağdan başarıyla yenilendi
   guncelOku?: (kimlik: string) => Promise<OzetDenetimi> // testte değiştirilebilir (F1-19a denetimi)
@@ -57,6 +58,7 @@ export class OzetOkuyucu {
   // döndürür. Ağa ulaşılamazsa yerel liste döner. Bir şey değiştiyse "değişti" bildirilir. Aynı anda tek yenileme çalışır.
   yenile(): Promise<OzetSatiri[]> {
     this.yenileniyor ??= (async () => {
+      if (this.ayar.once !== undefined && !(await this.ayar.once().catch(() => false))) return this.yereldenListe()
       try {
         await this.yazilamayanlariYaz()
         const e = await (this.ayar.esitle ?? yerelKopyayiEsitle)(this.agOzetler, this.yerelOzetler, { yeniYazilanlar: yeniYazilanlar(this.o, 'ozetler') })

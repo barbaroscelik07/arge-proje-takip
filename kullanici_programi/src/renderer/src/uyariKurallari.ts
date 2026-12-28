@@ -32,4 +32,5 @@ export function uyarilar(d: ProgramDurumu): Uyari[] {
 
 // Bakım modunda düzenleme kapalıdır (ekranlar alanları salt okunur gösterir; kayıt da veri katmanında engellenir).
 // F2-24 (MIM-53): Program kapanırken de düzenleme kapalıdır ("Kaydediliyor…"; yeni değişiklik alınmaz).
-export const duzenlemeAcik = (d: ProgramDurumu | null): boolean => d?.bakim !== 'açık' && d?.kaydediliyor !== true
+// F4-16: Ortak klasörün kimliği yazılamadığı sürece de kapalıdır.
+export const duzenlemeAcik = (d: ProgramDurumu | null): boolean => d?.bakim !== 'açık' && d?.kaydediliyor !== true && d?.kimlikYok !== true

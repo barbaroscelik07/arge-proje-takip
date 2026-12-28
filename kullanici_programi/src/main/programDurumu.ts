@@ -1,7 +1,7 @@
 import { agKlasoruneUlasilamiyor } from './baglantiAyari'
 import { bakimDurumu, bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
 import type { AktarimIlerlemesi, ArayuzBaglantiDurumu, ArayuzProje, ProgramDurumu } from '../kopru'
-import { bekleyenKlasoru, kendiDosyasiniEkle, ozetiYenile, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
+import { bekleyenKlasoru, kapanisBasladi, kendiDosyasiniEkle, ozetiYenile, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
 import { yazilanKayitEkle } from './yazilanKayitlar'
 
 // F2-23: Uyarıların kaynağı olan durumları izler (Faz 2 dikkat notları). Ana süreçte tutulur; değişince arayüze
@@ -24,6 +24,8 @@ import { yazilanKayitEkle } from './yazilanKayitlar'
 export interface IzleyiciAyari {
   gonder?: typeof bekleyenleriGonder // testte değiştirilebilir
   yerelYazici?: BekleyenAyarlari['yerelYazici'] // testte değiştirilebilir (ör. dolu disk taklidi)
+  klasoruDenetle?: () => Promise<unknown> // F4-16: yol hâlâ aynı ortak klasörü mü gösteriyor (kurulum.ts)
+  kimlikYok?: true // F4-16: ortak klasörün kimliği yazılamadı, program salt okunur
 }
 
 export class ProgramDurumuIzleyici {
@@ -38,7 +40,7 @@ export class ProgramDurumuIzleyici {
     private readonly degisti?: () => void,
     private readonly ayar: IzleyiciAyari = {}
   ) {
-    this.d = { baglanti, bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false, sonYenileme: null }
+    this.d = { baglanti, bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false, sonYenileme: null, ...(ayar.kimlikYok ? { kimlikYok: true } : {}) }
   }
 
   durum(): ProgramDurumu {
@@ -92,7 +94,7 @@ export class ProgramDurumuIzleyici {
   // F2-24 (MIM-55): Denetim kapanış işaretinden geçer: kapanış başladıysa başlamaz. F2-63: Süren denetimin yalnızca bekleyen
   // kayıtları gönderen kısmı kapanışta beklenir; gönderilecek kayıt yoksa kapanış denetimi beklemez.
   async denetle(): Promise<void> {
-    if (this.o === null) return
+    if (this.o === null) return void (await this.ayar.klasoruDenetle?.())
     await yazmaIsi(this.o, () => this.denetimiYap(), true)
   }
 
@@ -101,7 +103,11 @@ export class ProgramDurumuIzleyici {
     const bekleyen = bekleyenKlasoru(this.o)
     const ulasilamiyor = (await agKlasoruneUlasilamiyor(this.o.agYolu)) !== null
     this.guncelle({ baglanti: ulasilamiyor ? 'ulaşılamıyor' : 'hazır' })
-    if (!ulasilamiyor) this.guncelle({ bakim: (await bakimDurumu(this.o.agYolu)).durum })
+    if (!ulasilamiyor) {
+      await this.ayar.klasoruDenetle?.()
+      if (kapanisBasladi(this.o)) return // başka bir ortak klasöre geçildi; bu izleyici artık kullanılmıyor
+      this.guncelle({ bakim: (await bakimDurumu(this.o.agYolu, { kimliksiz: true })).durum })
+    }
     // Bellekteki kayıtlar bekleyen\ klasörüne (ağ olmasa da)
     const bellekHatasi = await bellektekileriKlasoreYaz(bekleyen, { yerelYazici: this.ayar.yerelYazici })
     if (bellekHatasi !== null) this.bellekHatasi = bellekHatasi
