@@ -362,8 +362,12 @@ describe('alan işlemleri (F2-35a)', () => {
     await bekle()
   }
   const FORMUL = 'Formülasyon ve Üretim'
+  const alanPenceresi = (): void => {
+    fireEvent.click(screen.getByRole('button', { name: `${FORMUL}: ekle` }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Alan ekle' }))
+  }
   const ekle = async (ad: string, tur: string, liste?: string): Promise<void> => {
-    fireEvent.click(screen.getByRole('button', { name: `${FORMUL}: alan ekle` }))
+    alanPenceresi()
     fireEvent.change(screen.getByRole('textbox', { name: 'Alan adı' }), { target: { value: ad } })
     const s = screen.getByRole('combobox', { name: 'Alan türü' }) as HTMLSelectElement
     fireEvent.change(s, { target: { value: [...s.options].find((o) => o.textContent === tur)!.value } })
@@ -371,10 +375,10 @@ describe('alan işlemleri (F2-35a)', () => {
     await bas('Ekle')
   }
 
-  it('Bitti: sekiz türden alan ekleniyor, "Bu projeye özel" etiketiyle bölümün sonunda görünüyor ve kendi türünün kutusuyla düzenleniyor', async () => {
+  it('Bitti: her türden alan ekleniyor, "Bu projeye özel" etiketiyle bölümün sonunda görünüyor ve kendi türünün kutusuyla düzenleniyor', async () => {
     await kartiAc()
-    fireEvent.click(screen.getByRole('button', { name: `${FORMUL}: alan ekle` }))
-    expect([...(screen.getByRole('combobox', { name: 'Alan türü' }) as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['Kısa metin', 'Uzun metin', 'Sayı', 'Sayı + birim', 'Tarih', 'Açılır liste', 'Çoklu seçim', 'Onay kutusu'])
+    alanPenceresi()
+    expect([...(screen.getByRole('combobox', { name: 'Alan türü' }) as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['Kısa metin', 'Uzun metin', 'Sayı', 'Sayı + birim', 'Tarih', 'Açılır liste', 'Çoklu seçim', 'Onay kutusu', 'Dosya / bağlantı'])
     await bas('Vazgeç')
     const b = within(bolum(FORMUL))
     const deger = (ad: string): HTMLElement => b.getByRole('button', { name: new RegExp(`^${ad} `) })
@@ -416,7 +420,7 @@ describe('alan işlemleri (F2-35a)', () => {
 
   it('Bitti: adsız alan ve seçeneksiz liste eklenemiyor', async () => {
     await kartiAc()
-    fireEvent.click(screen.getByRole('button', { name: `${FORMUL}: alan ekle` }))
+    alanPenceresi()
     expect(dugme('Ekle').disabled).toBe(true)
     fireEvent.change(screen.getByRole('textbox', { name: 'Alan adı' }), { target: { value: 'X' } })
     expect(dugme('Ekle').disabled).toBe(false)
@@ -505,11 +509,11 @@ describe('alan işlemleri (F2-35a)', () => {
     expect(alanAdlari(FORMUL)).toEqual(['Üretim yöntemi', 'Üretim formatı'])
   })
 
-  it('Tablolu bölümde "+" sona boş satır açıyor; değer girilmeden kayıt oluşmuyor', async () => {
+  it('Tablolu bölümde tablonun altındaki "+ Satır ekle" sona boş satır açıyor; değer girilmeden kayıt oluşmuyor', async () => {
     await kartiAc()
     const satirlar = (): HTMLElement[] => within(screen.getByRole('grid', { name: 'Patentler' })).getAllByRole('row').slice(1)
     expect(satirlar()).toHaveLength(0)
-    fireEvent.click(screen.getByRole('button', { name: 'Patent Bilgileri: satır ekle' }))
+    fireEvent.click(within(bolum('Patent Bilgileri')).getByRole('button', { name: '+ Satır ekle' }))
     expect(satirlar()).toHaveLength(1)
     expect(screen.getByRole('combobox')).toBeTruthy() // ilk hücre düzenlemede
     expect(screen.queryByRole('dialog')).toBeNull()

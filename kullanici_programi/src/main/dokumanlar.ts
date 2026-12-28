@@ -1,8 +1,8 @@
 import { mkdir, open, realpath, rm, stat, type FileHandle } from 'node:fs/promises'
 import { join, win32 } from 'node:path'
-import { agAdresiMi, bakimDenetimi, calistirilabilirMi, dosyaAdiGecerli, numaraliAd, projeNumarasi } from '@arge/veri'
+import { agAdresiMi, bakimDenetimi, calistirilabilirMi, dosyaAdiGecerli, internetAdresiGecerli, numaraliAd, projeNumarasi } from '@arge/veri'
 import type { DokumanAcSonucu, DokumanDosyasi, DokumanDurumu, DokumanHazirlamaIstegi, DokumanHazirlamaSonucu, SecilenDosya } from '../kopru'
-import { kapanisBasladi, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
+import { kapanisBasladi, yazmaIsi, type SistemIslevleri, type VeriOrtami } from './veriIsleyicileri'
 
 // F2-42: Dokümanların dosya işlemleri (TASARIM.md "Dokümanlar ve Geçmiş sekmeleri"; "Görevler, sürükleme, doküman ekleme
 // ve geri alma ayrıntıları" 12, 13). Dosya önce hazırlanır (projeye kopyalanır ya da ağ adresi bulunur); ekran ancak
@@ -21,6 +21,7 @@ const projeKlasoru = (o: VeriOrtami, kimlik: string): string => join(o.agYolu, '
 export interface DokumanAyari {
   gercekYol?: (yol: string) => Promise<string>
   dosyaMi?: (yol: string) => Promise<boolean>
+  boyut?: (yol: string) => Promise<number>
   parcaYaz?: (hedef: FileHandle, parca: Uint8Array) => Promise<unknown>
 }
 const dosyaMi = async (yol: string): Promise<boolean> => (await stat(yol)).isFile()
@@ -38,9 +39,34 @@ export async function agAdresiBul(yol: string, ayar: DokumanAyari = {}): Promise
   }
 }
 
-// Dosya seçme penceresinden gelen dosya. agda: bağlantı seçeneği kullanılabilir.
-export async function secilenDosya(yol: string, ayar: DokumanAyari = {}): Promise<SecilenDosya> {
-  return { yol, ad: win32.basename(yol), agda: 'yol' in (await agAdresiBul(yol, ayar)), eklenemez: calistirilabilirMi(yol) }
+// F3-31a: Windows, WebDAV klasöründeki 50.000.000 bayttan büyük dosyayı varsayılan ayarla açmaz (TASARIM.md "Dokümanlar ve Geçmiş
+// sekmeleri" 9). Böyle dosya tarayıcıya verilir; adresi ağ yolundan hesaplanır.
+export const WEBDAV_SINIRI = 50_000_000
+const boyutu = async (yol: string, ayar: DokumanAyari): Promise<number> => (ayar.boyut ?? (async (y) => (await stat(y)).size))(yol)
+
+// \\sunucu[@SSL][@port]\DavWWWRoot\klasör\dosya → http(s)://sunucu[:port]/klasör/dosya. Yalnızca WebDAV'da görülen iki işaretten biri
+// (DavWWWRoot, sunucu adında @) yoksa olağan ağ klasörüdür.
+export function webdavAdresi(yol: string): { adres: string } | 'webdav değil' | 'hesaplanamadı' {
+  if (!agAdresiMi(yol)) return 'hesaplanamadı'
+  const [sunucu, ilk, ...kalan] = yol.slice(2).split('\\')
+  const kok = ilk.toLowerCase() === 'davwwwroot'
+  if (!kok && !sunucu.includes('@')) return 'webdav değil'
+  const p = /^([^@]+)(@ssl)?(?:@(\d+))?$/i.exec(sunucu)
+  const adres = p && `${p[2] ? 'https' : 'http'}://${p[1]}${p[3] ? `:${p[3]}` : ''}/${(kok ? kalan : [ilk, ...kalan]).map(encodeURIComponent).join('/')}`
+  return adres !== null && URL.canParse(adres) ? { adres } : 'hesaplanamadı'
+}
+
+// Harfli sürücüdeki yol önce tam ağ yoluna çevrilir; çevrilemezse ''.
+const agYolunaCevir = async (yol: string, ayar: DokumanAyari): Promise<string> => (yol.startsWith('\\\\') ? yol : (ayar.gercekYol ?? ((y) => realpath(y)))(yol).catch(() => ''))
+
+// Dosya seçme penceresinden gelen dosya. agda: bağlantı seçeneği kullanılabilir. agYolu: kopyanın konacağı ortak klasör.
+export async function secilenDosya(yol: string, agYolu: string, ayar: DokumanAyari = {}): Promise<SecilenDosya> {
+  const agdaki = await agAdresiBul(yol, ayar)
+  const dosya = { yol, ad: win32.basename(yol), agda: 'yol' in agdaki, eklenemez: calistirilabilirMi(yol) }
+  if ((await boyutu(yol, ayar).catch(() => 0)) <= WEBDAV_SINIRI) return dosya
+  const webdavda = (y: string): boolean => typeof webdavAdresi(y) === 'object'
+  const kopya = webdavda(win32.join(await agYolunaCevir(win32.normalize(agYolu), ayar), dosya.ad))
+  return { ...dosya, buyuk: { ...(kopya ? { kopya: true } : {}), ...('yol' in agdaki && webdavda(agdaki.yol) ? { bağlantı: true } : {}) } }
 }
 
 // Hazırlanan dosyalar: isteğin başından yanıtı dönene kadar.
@@ -163,12 +189,30 @@ export async function dokumanDurumlari(o: VeriOrtami, kimlik: string, dokumanlar
   return sonuc
 }
 
-// Dosyayı Windows'taki varsayılan programıyla açar. ac: Electron'un shell.openPath'i (hata metni, yoksa '').
-export async function dokumanAc(o: VeriOrtami, kimlik: string, d: DokumanDosyasi, ac: (yol: string) => Promise<string>): Promise<DokumanAcSonucu> {
+// Dosyayı Windows'taki varsayılan programıyla açar. ac: Electron'un shell.openPath'i (hata metni, yoksa ''). F3-31a: WebDAV'daki büyük
+// dosya tarayicidaAc'a (shell.openExternal) verilir; adresi hesaplanamıyorsa olağan yolla denenir.
+export async function dokumanAc(o: VeriOrtami, kimlik: string, d: DokumanDosyasi, { ac, tarayicidaAc }: Pick<SistemIslevleri, 'ac' | 'tarayicidaAc'>, ayar: DokumanAyari = {}): Promise<DokumanAcSonucu> {
   const yol = dosyaYolu(o, kimlik, d)
   if (yol === null) return { durum: 'bulunamadı' }
   if (calistirilabilirMi(yol)) return { durum: 'açılamaz' }
   const s = await dokumanDurumu(o, kimlik, d)
   if (s !== 'var') return { durum: s === 'bulunamadı' ? 'bulunamadı' : 'ağ yok' }
-  return (await ac(yol)) === '' ? { durum: 'açıldı' } : { durum: 'açılamadı' }
+  const w = (await boyutu(yol, ayar).catch(() => 0)) > WEBDAV_SINIRI ? webdavAdresi(await agYolunaCevir(yol, ayar)) : 'webdav değil'
+  if (typeof w === 'object') {
+    return tarayicidaAc(w.adres).then(
+      () => ({ durum: 'açıldı' }),
+      () => ({ durum: 'büyük dosya' })
+    )
+  }
+  return (await ac(yol)) === '' ? { durum: 'açıldı' } : { durum: w === 'webdav değil' ? 'açılamadı' : 'büyük dosya' }
+}
+
+// F3-31: İnternet adresini kullanıcının varsayılan tarayıcısında açar. Program adrese bağlanmaz, okumaz, denetlemez; yalnızca
+// http:// ve https:// adresleri verilir. ac: Electron'un shell.openExternal'ı.
+export async function adresAc(adres: string, ac: (adres: string) => Promise<unknown>): Promise<boolean> {
+  if (typeof adres !== 'string' || !internetAdresiGecerli(adres)) return false
+  return ac(new URL(adres.trim()).href).then(
+    () => true,
+    () => false
+  )
 }

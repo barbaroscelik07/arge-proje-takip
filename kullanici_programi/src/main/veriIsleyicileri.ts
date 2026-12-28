@@ -53,7 +53,8 @@ import { gecmisiGetir } from './gecmisVerisi'
 import { kartiGeriAl } from './kartGeriAlma'
 import { canliListe, yerelOzetler } from './canliOzet'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
-import { dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
+import { bekleyenZincirleri } from './bekleyenZinciri'
+import { adresAc, dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
 import { OtomatikKayit } from './otomatikKayit'
 import { taniIle } from './taniKaydi'
 import { yazilanKayitEkle } from './yazilanKayitlar'
@@ -161,6 +162,9 @@ async function kendiKayitlariyla(o: VeriOrtami, p: ArayuzProje): Promise<ArayuzP
     const son = await devamEdenKendiKaydi(o, p.kimlik, bolum, b.esas.ad)
     if (son !== undefined) b.esas = { ad: son.ad, veri: son.kayit.veri }
   }
+  // F3-44: Çöp kutusu bölümü ilk taşımayla oluşur; kaydı bekliyorsa ne ağda ne yerel kopyada vardır.
+  const cop = p.bolumler[COP_BOLUMU] === undefined ? await devamEdenKendiKaydi(o, p.kimlik, COP_BOLUMU, null) : undefined
+  if (cop !== undefined) p.bolumler[COP_BOLUMU] = { esas: { ad: cop.ad, veri: cop.kayit.veri }, cakismaVar: false, bozukDosyaVar: false, sema: cop.kayit.sema }
   return p
 }
 
@@ -211,6 +215,18 @@ function sonKayitEkle(o: VeriOrtami, kimlik: string, ad: string, kayit: Kayit): 
   sonKayitlar.set(k, [...(sonKayitlar.get(k) ?? []).filter((x) => x.ad !== ad), { ad, kayit }].slice(-SON_KAYIT_SAYISI))
   if (!soyAgaci.has(k)) soyAgaci.set(k, new Map())
   soyAgaci.get(k)!.set(ad, kayit.dayanak)
+}
+
+// F3-44: Önceki çalışmada bekletilmiş kayıtlar bu oturumda bekletilmiş gibi tanınır; kart, liste ve sonraki kayıtlar onları görür. Bir şey eklendiyse true.
+export async function bekleyenleriTani(o: VeriOrtami, oto: OtomatikKayit): Promise<boolean> {
+  const zincirler = await bekleyenZincirleri(o.yerelKok).catch(() => [])
+  for (const { kimlik, bolum, kayitlar } of zincirler) {
+    for (const { ad, kayit } of kayitlar) {
+      sonKayitEkle(o, kimlik, ad, kayit)
+      oto.canli.yazildi(kimlik, bolum, kayit.veri, kayit.degisenAlanlar)
+    }
+  }
+  return zincirler.length > 0
 }
 
 // Testte: programın yeniden açılmasının taklidi (bu oturumun kayıtları, yazma kilidi ve süren yazmalar unutulur).
@@ -744,6 +760,7 @@ export interface SistemIslevleri {
   dosyaSec: () => Promise<string | null>
   aktarimDosyaSec?: (tur: 'dosya' | 'klasor') => Promise<string[]> // F3-19
   ac: (yol: string) => Promise<string> // hata metni, yoksa ''
+  tarayicidaAc: (adres: string) => Promise<unknown> // varsayılan tarayıcı; açılamazsa hata fırlatır
 }
 
 export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici, otomatik?: OtomatikKayit, sistem?: SistemIslevleri, aktarimIsi?: AktarimIsi): Partial<Record<KopruIslevi, Isleyici>> {
@@ -774,9 +791,10 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
       : {
           dosyaSec: async () => {
             const yol = await sistem.dosyaSec()
-            return yol === null ? null : secilenDosya(yol)
+            return yol === null ? null : secilenDosya(yol, o.agYolu)
           },
-          dokumanAc: (kimlik: string, d: DokumanDosyasi) => dokumanAc(o, kimlik, d, sistem.ac)
+          dokumanAc: (kimlik: string, d: DokumanDosyasi) => dokumanAc(o, kimlik, d, sistem),
+          adresAc: (adres: string) => adresAc(adres, sistem.tarayicidaAc)
         }),
     dokumanHazirla: (istek: DokumanHazirlamaIstegi) => dokumanHazirla(o, istek),
     dokumanVazgec: async () => dokumanVazgec(o),
@@ -842,6 +860,7 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     dokumanVazgec: async () => undefined,
     dokumanDurumlari: async () => ({}),
     dokumanAc: async (): Promise<DokumanAcSonucu> => ({ durum: 'ağ yok' }),
+    adresAc: async () => false,
     filtreSecenekleri: async () => varsayilanFiltreSecenekleri(),
     hucreleriDegistir: async (istek: HucreIstegi): Promise<HucreSonucu> => hicbiriYazilmadi(istek.hucreler, 'BAGLANTI_YOK'),
     copKutusu: async (istek: CopIstegi): Promise<CopSonucu> => ({ yapilan: [], yazilmayan: istek.kimlikler.map((kimlik) => ({ kimlik, hata: 'BAGLANTI_YOK' })) }),

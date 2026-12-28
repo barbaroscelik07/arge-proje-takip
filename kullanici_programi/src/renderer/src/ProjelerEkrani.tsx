@@ -31,6 +31,7 @@ export interface ProjelerEkraniOzellikleri {
   gecmis: MutableRefObject<GeriAlinabilir[]>
   onKartAc: (kimlik: string) => void // F2-33
   onAktar: () => void // F3-19: "Excel'den aktar" ekranını açar
+  listeBilinmiyor: boolean // F3-45
   baglanti: ProgramDurumu['baglanti'] | null // F2-53; null: ortak klasör henüz bilinmiyor (yolu soruluyor olabilir)
   cop: CopKutusu
   gorunur: boolean // F2-33: proje kartı açıkken ekran gizlidir; arama, filtre ve seçim korunur
@@ -38,7 +39,7 @@ export interface ProjelerEkraniOzellikleri {
 
 const COP_SIRASI: TabloSirasi = { sutun: 'copte', yon: 'azalan' }
 
-export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis, onKartAc, onAktar, gorunur, baglanti }: ProjelerEkraniOzellikleri) {
+export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis, onKartAc, onAktar, gorunur, baglanti, listeBilinmiyor }: ProjelerEkraniOzellikleri) {
   const [aranan, setAranan] = useState('')
   const [siralama, setSiralama] = useState<TabloSirasi | null>(null)
   const [secili, setSecili] = useState<string[]>([])
@@ -106,11 +107,13 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
         setFiltre(BOS_FILTRE)
         if (copAcik) copuAc(false)
       }} />}
-      <DurumOzeti>
-        {durumKartlari(satirlar).map((k) => (
-          <DurumOzetKarti key={k.ad} {...k} />
-        ))}
-      </DurumOzeti>
+      {!(listeBilinmiyor && tumu.length === 0) && (
+        <DurumOzeti>
+          {durumKartlari(satirlar).map((k) => (
+            <DurumOzetKarti key={k.ad} {...k} />
+          ))}
+        </DurumOzeti>
+      )}
       {uyarilar}
       {cop.seritler}
       {topluAcik && duzenlemeAcik && secilenler.length > 0 && (

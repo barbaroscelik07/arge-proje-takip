@@ -1,6 +1,7 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useContext, useId, useState, type ReactNode } from 'react'
 import { Alan, ProjeDurumuEtiketi, RENKLER, tarihYaz, YAZI_BOYUTU, type AlanOzellikleri } from '@arge/arayuz'
 import type { KartIslemi, KartBilgiBolumu, FiltreSecenekleri } from '../../kopru'
+import { bagliDosyasi, DosyaOrtamiBaglami } from './dosyaBagi'
 import { BELIRLENMEDI, durumOku, metin, oncelikOku } from './projelerListesi'
 import { duzenlenenMi } from './tabloAlanlari'
 
@@ -46,7 +47,8 @@ export type DegerDegistir = (deger: Extract<KartIslemi, { tur: 'deger' }>['deger
 
 // F2-34: Bilgiler sekmesindeki alan: veri katmanındaki alan türü → ortak alan bileşeni (F2-10). onDegis verilmezse alan
 // salt okunurdur (ör. bakım modu).
-export function BilgiAlani({ a, secenekler, onDegis, ...menu }: { a: Alani; secenekler: FiltreSecenekleri; onDegis?: DegerDegistir } & Pick<AlanOzellikleri, 'onIslem' | 'kapaliIslemler' | 'ekIslem' | 'tutamac'>) {
+export function BilgiAlani({ a, secenekler, onDegis, onDosyaSec, ...menu }: { a: Alani; secenekler: FiltreSecenekleri; onDegis?: DegerDegistir; onDosyaSec?: () => void } & Pick<AlanOzellikleri, 'onIslem' | 'kapaliIslemler' | 'ekIslem' | 'tutamac'>) {
+  const dosyalar = useContext(DosyaOrtamiBaglami)
   const ortak = { ad: a.ad, zorunlu: a.zorunlu, ozel: !a.sablondan, ...menu }
   const yazi = metin(a.deger)
   const metinDegis = onDegis && ((d: string): void => onDegis(d || null))
@@ -73,6 +75,8 @@ export function BilgiAlani({ a, secenekler, onDegis, ...menu }: { a: Alani; sece
       return <Alan {...ortak} tur="cokluSecim" deger={Array.isArray(a.deger) ? (a.deger as string[]) : []} secenekler={a.secenekler ?? []} onDegis={onDegis && ((d) => onDegis(d.length === 0 ? null : [...d]))} />
     case 'onay_kutusu':
       return <Alan {...ortak} tur="onayKutusu" deger={a.deger === true} onDegis={onDegis} />
+    case 'dosya': // F3-31
+      return <Alan {...ortak} tur="dosya" deger={bagliDosyasi(a.deger, dosyalar)} onAc={() => dosyalar.ac(a.deger)} onSec={onDosyaSec} onKaldir={onDegis && (() => onDegis(null))} />
     default:
       return <Alan {...ortak} tur="kisaMetin" deger={yazi} onDegis={metinDegis} />
   }

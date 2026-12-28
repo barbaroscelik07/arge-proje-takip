@@ -6,10 +6,11 @@ import { AktarimIsi } from './aktarimIsi'
 import { GunlukYedek } from './gunlukYedek'
 import { ayrilanKayitlar, ayrilanlariGizle } from './ayrilanKayitlar'
 import type { BaglantiDurumu } from './baglantiAyari'
-import { OzetOkuyucu, yerelOzetListesi } from './ozetOkuyucu'
+import { acilisListesi } from './canliOzet'
+import { OzetOkuyucu } from './ozetOkuyucu'
 import { OtomatikKayit } from './otomatikKayit'
 import { ProgramDurumuIzleyici } from './programDurumu'
-import { baglantisizIsleyiciler, izlenenKayit, kanallariKaydet, kapanisBasladi, kapanisiBaslat, kapanistaSurenleriDevral, surenIsleriBekle, veriIsleyicileri, type IpcKaydi, type Isleyici, type SistemIslevleri, type VeriOrtami } from './veriIsleyicileri'
+import { baglantisizIsleyiciler, bekleyenleriTani, izlenenKayit, kanallariKaydet, kapanisBasladi, kapanisiBaslat, kapanistaSurenleriDevral, surenIsleriBekle, veriIsleyicileri, type IpcKaydi, type Isleyici, type SistemIslevleri, type VeriOrtami } from './veriIsleyicileri'
 import { ayniKlasor, etiketOku, GECICI_KLASOR, klasoruEtkinlestir, yoldanEtkinlestir, yoluVar, type Etiket } from './yerelBilgi'
 
 // F2-22: Köprü işlevleri program açılırken hemen kaydedilir; bağlantı ayarının hazırlanması (ağ klasörünün denetimi)
@@ -20,7 +21,7 @@ import { ayniKlasor, etiketOku, GECICI_KLASOR, klasoruEtkinlestir, yoldanEtkinle
 // F2-63: Bunlardan biri bağlantıyı beklerken program kapatılırsa kaydedilecek bir şey vardır; kapanış bağlantıyı bekler.
 const YAZANLAR: KopruIslevi[] = ['yeniProje', 'bilgiDegistir', 'kartiGeriAl', 'degisiklik', 'hucreleriDegistir', 'cakismaYanitla', 'dokumanHazirla', 'copKutusu']
 const yazmaBekliyorMu = new WeakMap<Promise<Kurulum>, () => boolean>()
-const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla', 'aktarimAc', 'aktarimDosyaSec', 'aktarimDosyaEkle', 'aktarimDegistir', 'aktarimOnizle', 'aktarimCevapla', 'aktarimKapat', 'aktarimBaslat', 'aktarimDurdur', 'aktarimYenidenDene', 'aktarimBitir', 'kapanisYanitla', 'copKutusu', 'ayrilanKayitlar', 'ayrilanlariGizle']
+const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'adresAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla', 'aktarimAc', 'aktarimDosyaSec', 'aktarimDosyaEkle', 'aktarimDegistir', 'aktarimOnizle', 'aktarimCevapla', 'aktarimKapat', 'aktarimBaslat', 'aktarimDurdur', 'aktarimYenidenDene', 'aktarimBitir', 'kapanisYanitla', 'copKutusu', 'ayrilanKayitlar', 'ayrilanlariGizle']
 
 // F4-16: Program çalışırken başka bir ortak klasöre geçilirse bu nesnenin alanları yenilenir; alanlar saklanmaz, her seferinde
 // buradan okunur.
@@ -214,6 +215,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
       const okuyucu: OzetOkuyucu = new OzetOkuyucu(ortam, {
         degisti: bildir.ozetlerDegisti,
         yenilendi: () => izleyici.ozetlerYenilendi(),
+        okunamadi: () => izleyici.ozetlerOkunamadi(),
         once: async () => Date.now() - sonDogrulama < 5_000 || denetle()
       })
       const izleyici: ProgramDurumuIzleyici = new ProgramDurumuIzleyici(
@@ -299,6 +301,13 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
         return false
       })().finally(() => (suren = null)))
 
+    // F3-44: Önceki çalışmada bekletilmiş değişiklikler ekran açılmadan tanınır.
+    const ortamiAc = async (p: Parcalar): Promise<void> => {
+      const bekleyenVar = await bekleyenleriTani(p.ortam!, p.otomatik!)
+      kullan(p)
+      if (bekleyenVar) bildir.ozetlerDegisti()
+    }
+
     const gec = async (b: { kimlikler: string[]; yazildi?: number } | null): Promise<void> => {
       const eski = { ...k }
       const eskiEtiket = etiket
@@ -313,7 +322,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
       if (eski.ortam) kapanisiBaslat(eski.ortam)
       eski.okuyucu?.durdur()
       if (etiket === null) await rm(join(yerelKok, GECICI_KLASOR), { recursive: true, force: true }).catch(() => undefined) // önceki kullanımdan kalan, başka klasörün olabilir
-      kullan(ortamli('hazır'))
+      await ortamiAc(ortamli('hazır'))
       void ayrilanlariSay()
       if (basladi) k.baslat?.()
       if (eskiEtiket !== null) bildir.klasorDegisti?.()
@@ -322,15 +331,15 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     }
 
     etiket = await yoldanEtkinlestir(yerelKok, agYolu).catch(() => null)
-    if (etiket !== null) return kullan(ortamli(b.durum))
+    if (etiket !== null) return ortamiAc(ortamli(b.durum))
     kullan(ortamsiz('ulaşılamıyor', denetle))
     if (b.durum === 'hazır') await denetle()
   })
 
   // Açılışta liste ağ beklenmeden gösterilir: yerel bilgiler ayardaki yolun klasörününse.
-  const acilisListesi = async (): Promise<unknown> => {
+  const ilkListe = async (): Promise<unknown> => {
     const [yol, e] = await Promise.all([ayardakiYol, etiketOku(yerelKok).catch(() => null)])
-    return yol !== null && e !== null && yoluVar(e, yol) ? yerelOzetListesi(yerelKok) : []
+    return yol !== null && e !== null && yoluVar(e, yol) ? acilisListesi(yerelKok) : []
   }
   let bekleyenYazma = 0
   const bekleyen = (ad: KopruIslevi): Isleyici => async (...a) => {
@@ -341,7 +350,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
   }
   kanallariKaydet(ipc, {
     baglantiDurumu: async () => (await baglanti).durum,
-    ozetler: () => (k.okuyucu === null ? acilisListesi() : isleyiciler.ozetler!()), // bağlantı hazır olunca programda değişen değerlerle (F2-61)
+    ozetler: () => (k.okuyucu === null ? ilkListe() : isleyiciler.ozetler!()), // bağlantı hazır olunca programda değişen değerlerle (F2-61)
     ...Object.fromEntries(BAGLANTIYI_BEKLEYENLER.map((ad) => [ad, bekleyen(ad)]))
   })
   const temizlik = acilisTemizligi(yerelKok)

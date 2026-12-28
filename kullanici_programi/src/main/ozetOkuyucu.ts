@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { guncelOzetiOku, klasorListesi, milestoneTanimKaydiniOku, projeNumarasi, projeOzetiUreticisi, yerelKopyayaEkle, yerelKopyayiEsitle, type EsitlemeAyarlari, type EsitlemeSonucu, type YeniOzet } from '@arge/veri'
+import { guncelOzetiOku, klasorListesi, klasorYapisiniKur, milestoneTanimKaydiniOku, projeNumarasi, projeOzetiUreticisi, yerelKopyayaEkle, yerelKopyayiEsitle, type EsitlemeAyarlari, type EsitlemeSonucu, type YeniOzet } from '@arge/veri'
 import type { OzetSatiri, ProgramDurumu } from '../kopru'
 import { yerelOzetler } from './canliOzet'
 import { ozetAyarlari, yazmaIsi, yeniYazilanlar, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
@@ -15,7 +15,11 @@ import { ozetAyarlari, yazmaIsi, yeniYazilanlar, yerelKopyaKlasoru, type VeriOrt
 // yazabildiği için kapanış işaretinden geçer (yazmaIsi): kapanış başladıktan sonra yeni özet yazılmaz; yazılmakta
 // olan özet beklenir, yalnızca okuyan denetim beklenmez (F2-63).
 
+// F3-45 (RAP-29): ozetler\ klasörü yoksa ya da boşsa ama projeler\ doluysa özetler proje kayıtlarından yeniden üretilir: açılışta
+// açılış denetimiyle, program açıkken klasör boşalırsa aynı denetim en çok OZET_URETME_ARALIGI_MS'de bir yinelenerek.
+
 export const OZET_YENILEME_ARALIGI_MS = 15_000
+export const OZET_URETME_ARALIGI_MS = 5 * 60_000
 
 // Yerel kopyadaki özetler (ağa ve bağlantı ayarına bakılmaz; yalnızca bilgisayardaki klasör). Yerel kopya henüz yoksa
 // boş liste.
@@ -29,6 +33,7 @@ export interface OzetOkuyucuAyarlari {
   once?: () => Promise<boolean> // F4-16: ağ hâlâ aynı ortak klasör mü; değilse yenilenmez
   degisti?: () => void // liste değişti (arayüze bildirilir)
   yenilendi?: () => void // F2-26: ozetler\ klasörü ağdan başarıyla yenilendi
+  okunamadi?: () => void // F3-45: ağa ulaşılıyor olsa da ozetler\ klasörü okunamadı
   guncelOku?: (kimlik: string) => Promise<OzetDenetimi> // testte değiştirilebilir (F1-19a denetimi)
   esitle?: (ag: string, yerel: string, ayar?: EsitlemeAyarlari) => Promise<EsitlemeSonucu> // testte değiştirilebilir
 }
@@ -40,6 +45,7 @@ export class OzetOkuyucu {
   private bakimVardi = false
   private readonly yazilamayanlar = new Map<string, string>() // proje → yalnızca yerelde duran ilk özetin adı
   private yenileniyor: Promise<OzetSatiri[]> | null = null
+  private sonUretme: number | null = null // son açılış denetiminin bitişi; ilk denetime kadar null
 
   constructor(
     private readonly o: VeriOrtami,
@@ -64,10 +70,16 @@ export class OzetOkuyucu {
         const e = await (this.ayar.esitle ?? yerelKopyayiEsitle)(this.agOzetler, this.yerelOzetler, { yeniYazilanlar: yeniYazilanlar(this.o, 'ozetler') })
         this.ayar.yenilendi?.()
         if (e.agdanOkunanlar.length > 0 || e.silinenler.length > 0) this.ayar.degisti?.()
+        if ((await this.yereldenListe()).length === 0) this.eksikOzetleriUret()
       } catch {
         // Ağa ulaşılamadı ya da yerel kopya yazılamadı: liste yerel kopyadan. F2-53: Yeni kurulumda ozetler\ klasörü ilk
         // projeyle açılır; o zamana kadar ortak klasörün listesinde bu klasörün olmadığının görülmesi de yenilemedir.
-        if ((await klasorListesi(this.o.agYolu, ['ozetler'], { kesin: true }).catch(() => undefined)) === null) this.ayar.yenilendi?.()
+        const liste = await klasorListesi(this.o.agYolu, ['ozetler'], { kesin: true }).catch(() => undefined)
+        if (liste === undefined) this.ayar.okunamadi?.()
+        else if (liste === null) {
+          this.ayar.yenilendi?.()
+          this.eksikOzetleriUret()
+        }
       }
       return this.yereldenListe()
     })().finally(() => {
@@ -119,6 +131,13 @@ export class OzetOkuyucu {
     }
   }
 
+  // F3-45: Program açıkken özetler kaybolduysa yeniden üretilir. Beklenmez; ilk açılış denetimi zaten sırada ise ona bırakılır.
+  private eksikOzetleriUret(): void {
+    if (this.sonUretme === null || Date.now() - this.sonUretme < OZET_URETME_ARALIGI_MS) return
+    this.sonUretme = null
+    void this.acilisDenetimi()
+  }
+
   // Açılış denetimi: projeler tek tek, sırayla denetlenir (projeler\ klasörünün tek listesi; alınamazsa yerel özetler).
   async acilisDenetimi(): Promise<void> {
     let kimlikler: string[]
@@ -127,7 +146,12 @@ export class OzetOkuyucu {
     } catch {
       kimlikler = (await this.yereldenListe()).map((s) => s.kimlik)
     }
+    // F3-45: Klasör yoksa özetler yazılamaz; önce açılır (bakım ve klasör kimliği denetiminden geçerek).
+    if (kimlikler.length > 0 && (await klasorListesi(this.o.agYolu, ['ozetler'], { kesin: true }).catch(() => undefined)) === null) {
+      await Promise.resolve(yazmaIsi(this.o, () => klasorYapisiniKur(this.o.agYolu, { bakimKoku: this.o.agYolu }))).catch(() => undefined)
+    }
     for (const kimlik of kimlikler.sort()) await this.projeyiDenetle(kimlik)
+    this.sonUretme = Date.now()
   }
 
   // F2-16f: Program durumunun bakım bilgisi. Bakım (ya da sistem\ klasörünün okunamaması; o sırada da ağa özet yazılmaz)

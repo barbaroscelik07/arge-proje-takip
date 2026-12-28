@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
 import { tabloAlaniDegeri } from '@arge/veri'
 import { webdav } from '../../veri/test/yardimci/webdav'
+import { YANSIMA_SURESI_MS } from '../../../kullanici_programi/src/main/canliDegerler'
 import type { ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { agda, alan, alanaYaz, baslik, bekle, dugmeyeBas, ekraniAc, hucre, kartiAc, listeden, listedeYaz, listeyeDon, listeYazisi, olunca, P, program, programiKaldir, programKur, sekme, soruCikmiyor, tabloSatirlari, yavas, yazildi, yazmaSuruyor, yenile } from './yardimci/program'
 
@@ -196,6 +199,39 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
       expect([baslik().textContent, alan('Ürün adı').textContent, hucre('Proje').textContent]).toEqual(['Yeni Ad', 'Yeni Ad', expect.stringContaining('Yeni Ad')])
     }
     await yazildi()
+  })
+
+  it('Yeni özet ağ listesinde görünüp yeniden kayboluyor: listedeki yeni değer eskisine dönmüyor', async () => {
+    webdav.kur(program.o.agYolu)
+    await ekraniAc()
+    await kartiAc()
+    await alanaYaz('Ürün adı', 'Yeni Ad')
+    await yazildi()
+    const listede = async (): Promise<unknown> => ((await program.arge.ozetler())[0].ozet as { urun_adi: string }).urun_adi
+    const yerelKopya = join(program.o.yerelKok, 'yerel_kopya', 'ozetler')
+    await yenile()
+    const yeni = readdirSync(yerelKopya).find((ad) => ad.startsWith(`${P}_r2_`))!
+    expect([yeni !== undefined, await listede()]).toEqual([true, 'Yeni Ad'])
+    webdav.gizliler.add(join(program.o.agYolu, 'ozetler', yeni))
+    await yenile()
+    expect([readdirSync(yerelKopya).includes(yeni), await listede()]).toEqual([false, 'Yeni Ad'])
+    webdav.gorunsun()
+    await yenile()
+    expect(await listede()).toBe('Yeni Ad')
+    // Özet bir süre hep yansıttıysa bundan sonra özetteki geçerlidir (kayboluş arada olduysa süre yeniden başlar)
+    const { canli } = program.kurulum.otomatik!
+    const simdi = Date.now()
+    const saat = vi.spyOn(Date, 'now')
+    try {
+      saat.mockReturnValue(simdi + YANSIMA_SURESI_MS - 5_000)
+      await listede()
+      expect(canli.ozeteYansiyacaklar(P, 'genel')).toBeDefined()
+      saat.mockReturnValue(simdi + YANSIMA_SURESI_MS + 5_000)
+      await listede()
+      expect(canli.ozeteYansiyacaklar(P, 'genel')).toBeUndefined()
+    } finally {
+      saat.mockRestore()
+    }
   })
 
   it('Ağa yazılamıyor: yeni değer iki ekranda da kalıyor, "Kaydedilmeyi bekliyor" görünüyor; düzelince yazılıyor', async () => {

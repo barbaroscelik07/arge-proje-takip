@@ -69,6 +69,21 @@ describe('Dokümanlar sekmesi (F2-42a)', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  it('F3-31a: büyük dosyada not yalnızca seçili saklamada görünüyor; eklemeyi engellemiyor; açılamazsa nedeni yazıyor', async () => {
+    secilen = { yol: 'Z:\\Olcum.zip', ad: 'Olcum.zip', agda: true, eklenemez: false, buyuk: { kopya: true } }
+    await goster(IKI)
+    await pencereAc()
+    const NOT = "Bu dosya 50 MB'den büyük. Tıklayınca tarayıcıyla indirilir; indirilen dosyada yaptığınız değişiklik projeye yansımaz."
+    expect(within(pencere()).getByText(NOT)).toBeTruthy()
+    await bas(within(pencere()).getByRole('radio', { name: 'Ağdaki dosyaya bağlantı' }))
+    expect(within(pencere()).queryByText(NOT)).toBeNull()
+    await bas(dugme('Ekle'))
+    expect(liste()).toHaveLength(3)
+    dokumanAc.mockResolvedValueOnce({ durum: 'büyük dosya' })
+    await menu(1, 'Aç')
+    expect(screen.getByRole('alert').textContent).toBe("Dosya açılamadı. 50 MB'den büyük dosyalar bu klasörden doğrudan açılamıyor.")
+  })
+
   it('Bitti: kopya olarak eklenen doküman listede; pencerede varsayılanlar; bilgisayardaki dosyada bağlantı kapalı', async () => {
     await goster(IKI)
     await bas(screen.getByRole('button', { name: '+ Doküman ekle' }))

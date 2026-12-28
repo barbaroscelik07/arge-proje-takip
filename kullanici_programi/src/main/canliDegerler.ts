@@ -11,6 +11,9 @@ import type { DegisiklikIstegi, HucreDegisikligi, HucreIstegi } from '../kopru'
 // - Yoldaki hücreler: Projeler tablosunda yapılan ve sırası beklendiği ya da ağdaki hali okunduğu için henüz kayda verilmemiş değişiklikler;
 //   kart ve liste bu sırada da son değeri gösterir.
 const GENEL = 'genel'
+// Yeni özet ağ listesinde bir görünüp yeniden kaybolabilir (WebDAV listesi geç yenilenir): özete yansıdığı görülen alanlar, özet bu
+// süre boyunca hep yansıtmışsa bırakılır.
+export const YANSIMA_SURESI_MS = 60_000
 export type YoldakiHucre = HucreDegisikligi & { gecersiz?: true } // gecersiz: alan sonra başka ekrandan değişti
 
 export function degerAl(veri: unknown, yol: readonly string[]): unknown {
@@ -25,6 +28,7 @@ export function degerAl(veri: unknown, yol: readonly string[]): unknown {
 export class CanliDegerler {
   private readonly yazilan = new Map<string, Map<string, unknown>>() // proje|bölüm → alanın yolu → bu programın yazdığı son değer
   private readonly ozetAlanlari = new Map<string, Set<keyof ProjeOzeti>>() // proje|bölüm → özete yansıması beklenen alanlar
+  private readonly yansiyanlar = new Map<string, number>() // proje|bölüm → özete yansıdığı ilk görülen zaman
   private readonly yoldakiler = new Map<string, YoldakiHucre[]>()
   private tablodanVeriliyor = false
   dinleyici: () => void = () => undefined // değer değişti: ekranlara bildirilir
@@ -39,6 +43,7 @@ export class CanliDegerler {
   // Bu programın değer yazdığı alanlar: ekrandaki değişiklikler ve çakışma sorusunda seçilen değerler (veri: yeni hali).
   yazildi(kimlik: string, bolum: string, veri: unknown, yollar: readonly string[]): void {
     const k = `${kimlik}|${bolum}`
+    this.yansiyanlar.delete(k)
     if (!this.yazilan.has(k)) this.yazilan.set(k, new Map())
     if (!this.ozetAlanlari.has(k)) this.ozetAlanlari.set(k, new Set())
     for (const yol of yollar) {
@@ -58,8 +63,15 @@ export class CanliDegerler {
     return this.ozetAlanlari.get(`${kimlik}|${bolum}`)
   }
 
-  ozeteYansidi(kimlik: string, bolum: string): void {
-    this.ozetAlanlari.delete(`${kimlik}|${bolum}`)
+  ozeteYansidi(kimlik: string, bolum: string, yansidi: boolean): void {
+    const k = `${kimlik}|${bolum}`
+    if (!yansidi) return void this.yansiyanlar.delete(k)
+    const ilk = this.yansiyanlar.get(k)
+    if (ilk === undefined) this.yansiyanlar.set(k, Date.now())
+    else if (Date.now() - ilk >= YANSIMA_SURESI_MS) {
+      this.yansiyanlar.delete(k)
+      this.ozetAlanlari.delete(k)
+    }
   }
 
   // Projeler tablosundaki değişikliğin kayda verilmesi; aynı alanın sırada bekleyen, daha yeni değişikliğini geçersiz kılmaz.

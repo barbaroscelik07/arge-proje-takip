@@ -6,8 +6,9 @@ import { BilgilerSekmesi } from '../../../kullanici_programi/src/renderer/src/Bi
 import { bas, bekle, degisiklik, dosyalar, menuden, Sahne, sahne, satirlar, yaz, yazilar } from './yardimci/kartSahnesi'
 
 // F2-36: Bilgiler sekmesindeki tablolar ve açıklama kutuları.
-const goster = (ilk: BilgiDosyalari, acik = true) => render(<Sahne ilk={ilk} acik={acik}>{(g, degistir) => <BilgilerSekmesi bolumler={g.bolumler} degistir={degistir} onSekme={() => undefined} />}</Sahne>)
-const ekle = (bolum: string): Promise<void> => bas(screen.getByRole('button', { name: `${bolum}: satır ekle` }))
+const goster = (ilk: BilgiDosyalari, acik = true) => render(<Sahne ilk={ilk} acik={acik}>{(g, degistir) => <BilgilerSekmesi proje="P-0001" dokumanlar={g.dokumanlar} bolumler={g.bolumler} degistir={degistir} onSekme={() => undefined} />}</Sahne>)
+const satirEkle = (bolum: string): HTMLElement => within(screen.getByRole('region', { name: bolum })).getByRole('button', { name: '+ Satır ekle' })
+const ekle = (bolum: string): Promise<void> => bas(satirEkle(bolum))
 const satirMenusu = (satir: HTMLElement, islem: string): Promise<void> => menuden(satir, /satır: işlemler/, islem)
 
 beforeEach(() => {
@@ -24,7 +25,7 @@ afterEach(() => {
 const GRLS = 'GRLS ve Alternatif Kaynaklar'
 
 describe('Bilgiler tabloları (F2-36)', () => {
-  it('Bitti: "+" ile açılan satır ilk değerle kaydediliyor; hücre düzenleniyor; listeden ve serbest değer', async () => {
+  it('Bitti: "+ Satır ekle" ile açılan satır ilk değerle kaydediliyor; hücre düzenleniyor; listeden ve serbest değer', async () => {
     goster(dosyalar())
     await ekle(GRLS)
     expect(degisiklik).not.toHaveBeenCalled()
@@ -42,7 +43,7 @@ describe('Bilgiler tabloları (F2-36)', () => {
 
   it('Birim formül tablosunun altındaki "+ Satır ekle" satır açıyor', async () => {
     goster(dosyalar())
-    await bas(screen.getByRole('button', { name: '+ Satır ekle' }))
+    await ekle('Formülasyon ve Üretim')
     await yaz('Laktoz')
     expect(yazilar(satirlar('Birim formül')[0])[0]).toBe('Laktoz')
   })
@@ -54,7 +55,7 @@ describe('Bilgiler tabloları (F2-36)', () => {
     fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' })
     await bekle()
     expect(satirlar('Alternatif kaynaklar')).toHaveLength(1) // satırda kalındı: başka hücreye yazılabilir
-    act(() => screen.getByRole('button', { name: `${GRLS}: satır ekle` }).focus())
+    act(() => satirEkle(GRLS).focus())
     await bekle()
     expect(satirlar('Alternatif kaynaklar')).toHaveLength(0)
     expect(degisiklik).not.toHaveBeenCalled()
@@ -91,7 +92,7 @@ describe('Bilgiler tabloları (F2-36)', () => {
     await yaz('Üretici K')
     cleanup()
     goster(sahne.son, false)
-    expect(screen.queryByRole('button', { name: /satır ekle|işlemleri/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /ekle$|işlemleri/ })).toBeNull()
     fireEvent.doubleClick(within(satirlar('Alternatif kaynaklar')[0]).getAllByRole('gridcell')[0])
     expect(screen.queryByRole('textbox')).toBeNull()
   })

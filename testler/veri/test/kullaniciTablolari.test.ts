@@ -442,3 +442,30 @@ describe('kullanıcının tablosu ve sütunu: geçmiş (F3-28)', () => {
     expect(satirlar(d, yap(d, deger(S1, ay, 9)).d)).toEqual([['değişti', '9', 'Ay', '6', '9']])
   })
 })
+
+describe('birden çok hücreye yapıştırma (F3-30)', () => {
+  const yer = { tur: 'bilgi', bolum: 'patent', tablo: 'patentler' } as const
+  const [S1, YENI] = ['a0000001', 'a0000002']
+  const bir = (): D => yap(yeni(), { tur: 'satirEkle', yer, satir: S1, sutun: 'patent_turu', deger: 'Hammadde' }).d
+  const yapistir = (hucreler: { satir: string; sutun: string; deger: unknown }[], y?: string): KartIslemi => ({ tur: 'satirYapistir', yer, hucreler, ...(y === undefined ? {} : { yeni: y }) })
+  const satirlari = (d: D): unknown => tablo(d, 'patent', 'patentler')!.satirlar
+
+  it('hücreler tek işlemde yazılıyor; boş satır yalnızca dolu değerle ve sona ekleniyor', () => {
+    const s = yap(bir(), yapistir([{ satir: S1, sutun: 'patent_no', deger: 'EP1' }, { satir: YENI, sutun: 'patent_no', deger: 'EP2' }, { satir: YENI, sutun: 'patent_turu', deger: null }], YENI))
+    expect(satirlari(s.d)).toEqual([{ kimlik: S1, patent_turu: 'Hammadde', patent_no: 'EP1' }, { kimlik: YENI, patent_no: 'EP2', patent_turu: null }])
+    expect(s.eklenen).toBe(YENI)
+    expect(satirlari(yap(bir(), yapistir([{ satir: S1, sutun: 'patent_no', deger: 'EP1' }, { satir: YENI, sutun: 'patent_no', deger: null }], YENI)).d)).toHaveLength(1)
+  })
+
+  it('bir hücre bile yazılamıyorsa hiçbiri yazılmıyor', () => {
+    const d = bir()
+    const iyi = { satir: S1, sutun: 'patent_no', deger: 'EP1' }
+    expect(hata(d, yapistir([]))).toEqual({ hata: 'GECERSIZ_DEGER' })
+    expect(hata(d, yapistir([iyi, { satir: S1, sutun: 'talep_tarihi', deger: 'dün' }]))).toEqual({ hata: 'GECERSIZ_DEGER' })
+    expect(hata(d, yapistir([iyi, { satir: 'a0000009', sutun: 'patent_no', deger: 'x' }]))).toEqual({ hata: 'SATIR_YOK' })
+    for (const y of [S1, '__proto__']) expect(hata(d, yapistir([{ satir: y, sutun: 'patent_no', deger: 'x' }], y))).toEqual({ hata: 'GECERSIZ_KIMLIK' })
+    const t = yap(d, { tur: 'sutunEkle', bolum: 'patent', tablo: 'patentler', yeni: { ad: 'Belge', tur: 'dosya' } })
+    expect(hata(t.d, yapistir([{ satir: S1, sutun: t.eklenen, deger: { dokuman: 'd0000001' } }]))).toEqual({ hata: 'GECERSIZ_DEGER' })
+    expect(satirlari(yap(t.d, yapistir([{ satir: S1, sutun: t.eklenen, deger: { adres: 'https://ornek.test/a', ad: '' } }])).d)).toMatchObject([{ [t.eklenen]: { adres: 'https://ornek.test/a', ad: '' } }])
+  })
+})

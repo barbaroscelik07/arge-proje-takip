@@ -1,7 +1,7 @@
-import type { EklenenAlanTuru, GecmisSatiri, GuncellemeGerekiyor, KartBilgiBolumu, KartDokumani, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, SiparisSutunu, TabloAlani, TabloDegeri, TabloYeri, UreticiSecimi, YedekUyarisi, YeniProjeSonucu } from '@arge/veri'
+import type { DokumanBagYeri, DosyaBagi, EklenenAlanTuru, GecmisSatiri, GuncellemeGerekiyor, KartBilgiBolumu, KartDokumani, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, SiparisSutunu, TabloAlani, TabloDegeri, TabloYeri, UreticiSecimi, YedekUyarisi, YeniProjeSonucu } from '@arge/veri'
 
 export type { TabloAlani, TabloDegeri } // F2-29
-export type { EklenenAlanTuru, KartBilgiBolumu, KartDokumani, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, SiparisSutunu, TabloYeri, UreticiSecimi } // F2-34 – F2-42
+export type { DokumanBagYeri, DosyaBagi, EklenenAlanTuru, KartBilgiBolumu, KartDokumani, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, SiparisSutunu, TabloYeri, UreticiSecimi } // F2-34 – F2-42
 export type { ProjeOzeti } // F2-26: özetin içeriği (F2-20)
 
 // F2-02: Ana süreç ile arayüz arasındaki köprü (kanal adları ve türler). Arayüz dosyalara doğrudan erişmez; her şey
@@ -30,6 +30,7 @@ export const KOPRU_KANALLARI = {
   dokumanVazgec: 'arge:dokuman-vazgec', // F2-42
   dokumanDurumlari: 'arge:dokuman-durumlari', // F2-42
   dokumanAc: 'arge:dokuman-ac', // F2-42
+  adresAc: 'arge:adres-ac', // F3-31
   filtreSecenekleri: 'arge:filtre-secenekleri', // F2-27
   programDurumu: 'arge:program-durumu', // F2-23
   degisiklik: 'arge:degisiklik', // F2-24
@@ -72,6 +73,7 @@ export interface ProgramDurumu {
   bekleyenProjeler: string[] // F2-24: ağa yazılamayıp bekleyen kaydı olan projeler ("kaydedilmeyi bekliyor")
   kaydediliyor: boolean // F2-24 (MIM-53): program kapanıyor; ekran düzenlemeye kapalı, "Kaydediliyor…"
   sonYenileme: string | null // F2-26: özetlerin ağdan son başarılı yenilenmesi (ISO 8601); henüz yenilenmediyse null
+  listeOkunamadi?: true // F3-45: ortak klasöre ulaşılıyor ama proje özetleri okunamıyor
   aktarilanProjeler?: string[] // F3-18: Excel'den aktarım yazılırken salt okunur olan projeler
   aktarim?: AktarimIlerlemesi | null // F3-21: süren ya da sonucu henüz kapatılmamış aktarım
   ayrilanSayisi?: number // F4-17: önceki ortak klasöre yazılamamış, bu bilgisayarda saklanan değişiklikler (ayrilanKayitlar)
@@ -140,6 +142,8 @@ export interface SecilenDosya {
   ad: string
   agda: boolean // ağ klasöründe: bağlantı kurulabilir
   eklenemez: boolean // çalıştırılabilir dosya türü
+  // F3-31a: 50.000.000 bayttan büyük ve bu saklamayla WebDAV klasöründe duracak; tıklanınca tarayıcıyla indirilir
+  buyuk?: Partial<Record<KartDokumani['saklama'], true>>
 }
 export interface DokumanHazirlamaIstegi {
   kimlik: string
@@ -154,7 +158,7 @@ export type DokumanHazirlamaSonucu =
   | { durum: 'bakım modu' }
   | { durum: 'ağ yok'; hata: string }
 export type DokumanDurumu = 'var' | 'bulunamadı' | 'bilinmiyor' // bilinmiyor: ağa ulaşılamıyor, etiket gösterilmez
-export type DokumanAcSonucu = { durum: 'açıldı' | 'açılamadı' | 'açılamaz' | 'bulunamadı' | 'ağ yok' } // açılamaz: çalıştırılabilir dosya türü
+export type DokumanAcSonucu = { durum: 'açıldı' | 'açılamadı' | 'açılamaz' | 'bulunamadı' | 'ağ yok' | 'büyük dosya' } // açılamaz: çalıştırılabilir dosya türü; büyük dosya (F3-31a): 50 MB sınırı nedeniyle açılamamış olabilir
 
 // F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
 // türleri ve adları ekran özetlerden ekler.
@@ -379,6 +383,7 @@ export interface ArgeKopru {
   dokumanVazgec: () => Promise<void> // F2-42: süren kopyalamayı durdurur
   dokumanDurumlari: (kimlik: string, dokumanlar: (DokumanDosyasi & { kimlik: string })[]) => Promise<Record<string, DokumanDurumu>> // F2-42: dosyalar yerinde mi
   dokumanAc: (kimlik: string, dokuman: DokumanDosyasi) => Promise<DokumanAcSonucu> // F2-42
+  adresAc: (adres: string) => Promise<boolean> // F3-31: internet adresini varsayılan tarayıcıda açar; açılamadıysa false
   filtreSecenekleri: () => Promise<FiltreSecenekleri> // F2-27
   ozetlerDegisti: (dinleyici: () => void) => () => void // F2-22: liste değişince çağrılır; dönen işlev dinlemeyi bırakır
   programDurumu: () => Promise<ProgramDurumu> // F2-23

@@ -42,6 +42,8 @@ export type SatirKartIslemi =
   | { tur: 'satirEkle' | 'satirDeger'; yer: TabloYeri; satir: string; sutun: string; deger: unknown }
   | { tur: 'satirCogalt' | 'satirSil'; yer: TabloYeri; satir: string }
   | { tur: 'satirTasi'; yer: TabloYeri; satir: string; yon: TasimaYonu }
+  // F3-30: Birden çok hücreye yapıştırma tek işlemdir. yeni: henüz kaydı olmayan boş satır; hücrelerinden biri doluysa eklenir.
+  | { tur: 'satirYapistir'; yer: TabloYeri; hucreler: { satir: string; sutun: string; deger: unknown }[]; yeni?: string }
 export type AciklamaIslemi = { tur: 'aciklama'; alan: string; metin: string }
 // F2-59: Menşei kartından DMF / CEP bilgisi (TASARIM.md "Başka sekmede girilen bilgiler" 2). kayit: kartın bağlanacağı DMF / CEP satırı; 'yeni': bu
 // üretici için satır açılır; null: yalnızca bağ kalkar. degisen: yalnızca değiştirilen bilgiler.
@@ -205,6 +207,22 @@ function satirIslemi(dosyalar: Dosyalar, islem: SatirKartIslemi): KartIslemiSonu
     t.siraYaz([...sira, islem.satir])
     return sonuc({}, islem.satir)
   }
+  if (islem.tur === 'satirYapistir') {
+    const { hucreler, yeni } = islem
+    if (!Array.isArray(hucreler) || hucreler.length === 0) return { hata: 'GECERSIZ_DEGER' }
+    const eklenir = yeni !== undefined && hucreler.some((h) => h.satir === yeni && doluMu(h.deger))
+    if (eklenir && (!/^[0-9a-f]{8}$/.test(yeni) || Object.hasOwn(satirlar, yeni))) return { hata: 'GECERSIZ_KIMLIK' }
+    if (eklenir) satirlar[yeni] = t.bos()
+    for (const h of hucreler) {
+      if (h.satir === yeni && !eklenir) continue
+      if (!Object.hasOwn(satirlar, h.satir)) return { hata: 'SATIR_YOK' }
+      const s = dosyaBagiMi(h.deger) && 'dokuman' in h.deger ? null : t.yaz(satirlar[h.satir], h.sutun, h.deger) // yalnızca internet adresi yapıştırılır
+      if (s === null) return { hata: 'GECERSIZ_DEGER' }
+      satirlar[h.satir] = s
+    }
+    if (eklenir) t.siraYaz([...sira, yeni])
+    return sonuc({}, eklenir ? yeni : undefined)
+  }
   const satir = Object.hasOwn(satirlar, islem.satir) ? satirlar[islem.satir] : undefined
   if (satir === undefined) return { hata: 'SATIR_YOK' }
   switch (islem.tur) {
@@ -362,6 +380,7 @@ export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: D
     case 'satirCogalt':
     case 'satirTasi':
     case 'satirSil':
+    case 'satirYapistir':
       return satirIslemi(dosyalar, islem)
     case 'menseiBelgesi':
       return menseiBelgesi(dosyalar, islem)

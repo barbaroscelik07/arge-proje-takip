@@ -3,6 +3,7 @@ import { COP_BOLUMU, kayitAdiCoz, ozetAlanlari, ozetleriOku, type OzetKaynaklari
 import type { OzetSatiri } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { sonTanim } from './projeKartiVerisi'
+import { bekleyenOzetDegerleri, bekleyenZincirleri } from './bekleyenZinciri'
 import { kendiSonKaydi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
 // F2-61: Projeler listesi. Liste yerel özet kopyasından okunur; bu programda değişen alanların özete henüz yansımamış
@@ -28,6 +29,15 @@ function kapsiyor(kaynak: string | null | undefined, son: string): boolean {
   return a !== null && b !== null && (a.n > b.n || (a.n === b.n && kaynak! <= son))
 }
 
+// F3-44: Açılışta, bağlantı hazır olana kadar gösterilen liste: yerel özetler, önceki çalışmada bekletilmiş değişikliklerle.
+export async function acilisListesi(yerelKok: string): Promise<OzetSatiri[]> {
+  const zincirler = await bekleyenZincirleri(yerelKok).catch(() => [])
+  return (await yerelOzetler(yerelKok)).map(({ kaynaklar, ...s }) => {
+    const kendi = zincirler.filter((z) => z.kimlik === s.kimlik && !kapsiyor(kaynaklar?.[z.bolum], z.kayitlar.at(-1)!.ad))
+    return s.ozet === null ? s : { ...s, ozet: Object.assign({ ...(s.ozet as object) }, ...kendi.map(bekleyenOzetDegerleri)) }
+  })
+}
+
 export function canliListe(o: VeriOrtami, oto: OtomatikKayit, satirlar: readonly OkunanSatir[]): OzetSatiri[] {
   return satirlar.map(({ kaynaklar, ...s }) => {
     let ozet = s.ozet as Record<string, unknown> | null
@@ -36,10 +46,9 @@ export function canliListe(o: VeriOrtami, oto: OtomatikKayit, satirlar: readonly
       if (alanlar === undefined || ozet === null) continue
       const tutulan = oto.tutulan(s.kimlik, bolum)
       const son = kendiSonKaydi(o, s.kimlik, bolum)
-      if (tutulan === undefined && (son === undefined || kapsiyor(kaynaklar?.[bolum], son.ad))) {
-        oto.canli.ozeteYansidi(s.kimlik, bolum)
-        continue
-      }
+      const yansidi = tutulan === undefined && (son === undefined || kapsiyor(kaynaklar?.[bolum], son.ad))
+      oto.canli.ozeteYansidi(s.kimlik, bolum, yansidi)
+      if (yansidi) continue
       const canli = ozetAlanlari({ [bolum]: tutulan?.veri ?? son!.kayit.veri }, sonTanim(o))
       ozet = { ...ozet, ...Object.fromEntries([...alanlar].filter((a) => a !== 'pm_ilerlemesi' || canli[a] !== null).map((a) => [a, canli[a]])) }
     }

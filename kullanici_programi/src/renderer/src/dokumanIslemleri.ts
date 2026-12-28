@@ -5,6 +5,9 @@ import type { DokumanHazirlamaSonucu, KartDokumani } from '../../kopru'
 // ayrıntısı). Dosya işlemleri ana süreçtedir.
 export const PROJE_GENELI = 'Proje geneli'
 export const TUR_EKLENEMEZ = 'Bu dosya türü eklenemez.'
+// F3-31a (TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 9)
+export const BUYUK_DOSYA_NOTU = "Bu dosya 50 MB'den büyük. Tıklayınca tarayıcıyla indirilir; indirilen dosyada yaptığınız değişiklik projeye yansımaz."
+const BUYUK_DOSYA_ACILAMADI = "Dosya açılamadı. 50 MB'den büyük dosyalar bu klasörden doğrudan açılamıyor."
 
 export function hazirlamaUyarisi(s: Exclude<DokumanHazirlamaSonucu, { durum: 'hazır' | 'vazgeçildi' }>): string {
   switch (s.durum) {
@@ -38,7 +41,8 @@ export function useDokumanAc(proje: string): { ac: (d: KartDokumani) => void; uy
   const ac = (d: KartDokumani): void => {
     setUyari(null)
     void window.arge.dokumanAc(proje, { saklama: d.saklama, yol: d.yol }).then(({ durum }) => {
-      if (durum !== 'açıldı') setUyari(`"${d.ad}" ${ACMA_UYARILARI[durum]}`)
+      if (durum === 'büyük dosya') setUyari(BUYUK_DOSYA_ACILAMADI)
+      else if (durum !== 'açıldı') setUyari(`"${d.ad}" ${ACMA_UYARILARI[durum]}`)
     })
   }
   return { ac, uyari }

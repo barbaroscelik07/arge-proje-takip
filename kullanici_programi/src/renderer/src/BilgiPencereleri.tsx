@@ -1,12 +1,18 @@
 import { useId, useState } from 'react'
-import { GIRIS_STILI, OnayPenceresi } from '@arge/arayuz'
+import { GIRIS_STILI, OnayPenceresi, SutunEklePenceresi, TabloEklePenceresi } from '@arge/arayuz'
 import type { EklenenAlanTuru, KartBilgiBolumu, KartIslemi } from '../../kopru'
 import { AdPenceresi, ETIKET_STILI } from './AdPenceresi'
+import { DosyaPenceresi } from './dosyaBagi'
 
 // F2-35: Bilgiler sekmesinin pencereleri: ad sorma ve silme onayı (TASARIM.md "Proje kartında ekleme, silme ve menüler").
-export type AcikPencere = { tur: 'bolumEkle' } | { tur: 'bolumAdi' | 'bolumSil' | 'alanEkle'; bolum: string } | { tur: 'alanAdi' | 'alanSil' | 'alanSecenekleri'; bolum: string; alan: string }
+export type AcikPencere =
+  | { tur: 'bolumEkle' }
+  | { tur: 'bolumAdi' | 'bolumSil' | 'alanEkle' | 'tabloEkle'; bolum: string }
+  | { tur: 'alanAdi' | 'alanSil' | 'alanSecenekleri' | 'alanDosyasi'; bolum: string; alan: string }
+  | { tur: 'tabloAdi' | 'tabloSil' | 'sutunEkle'; bolum: string; tablo: string } // F3-30
+  | { tur: 'sutunAdi' | 'sutunSil' | 'sutunSecenekleri'; bolum: string; tablo: string; sutun: string }
 
-// F2-35a: Alan türleri, penceredeki sırayla. liste: o türde sorulan listenin adı.
+// F2-35a: Alan ve sütun türleri, penceredeki sırayla. liste: o türde sorulan listenin adı.
 export const ALAN_TURLERI: readonly { tur: EklenenAlanTuru; ad: string; liste?: 'Birimler' | 'Seçenekler' }[] = [
   { tur: 'metin', ad: 'Kısa metin' },
   { tur: 'uzun_metin', ad: 'Uzun metin' },
@@ -15,12 +21,13 @@ export const ALAN_TURLERI: readonly { tur: EklenenAlanTuru; ad: string; liste?: 
   { tur: 'tarih', ad: 'Tarih' },
   { tur: 'liste', ad: 'Açılır liste', liste: 'Seçenekler' },
   { tur: 'coklu_secim', ad: 'Çoklu seçim', liste: 'Seçenekler' },
-  { tur: 'onay_kutusu', ad: 'Onay kutusu' }
+  { tur: 'onay_kutusu', ad: 'Onay kutusu' },
+  { tur: 'dosya', ad: 'Dosya / bağlantı' } // F3-31
 ]
 const SUTUN = { display: 'flex', flexDirection: 'column', gap: 4 } as const
 
-// F2-35b: Alanın menüsündeki ek seçenek; şablon alanlarında ve listesiz türlerde yoktur.
-export function secenekDuzenlemeAdi(a: KartBilgiBolumu['alanlar'][number]): string | undefined {
+// F2-35b: Alanın ve sütunun menüsündeki ek seçenek; şablondakilerde ve listesiz türlerde yoktur.
+export function secenekDuzenlemeAdi(a: { tur: string; sablondan: boolean }): string | undefined {
   const liste = a.sablondan ? undefined : ALAN_TURLERI.find((t) => t.tur === a.tur)?.liste
   return liste && { Birimler: 'Birimleri düzenle', Seçenekler: 'Seçenekleri düzenle' }[liste]
 }
@@ -100,6 +107,9 @@ export function silmeMetni(doluAlan: number, doluSatir: number): string {
   return sayilar.length === 0 ? 'İçinde girilmiş bilgi yok.' : `${sayilar.join(' ve ')} silinecek. Silinen bilgi geçmişte durur.`
 }
 
+// Tablo ve sütun silme onayının yazısı.
+const icindekiler = (sayi: number, yazi: string): string => (sayi === 0 ? 'İçinde girilmiş bilgi yok.' : `${yazi} Silinen bilgi geçmişte durur.`)
+
 export interface BilgiPencereleriOzellikleri {
   pencere: AcikPencere
   bolumler: readonly KartBilgiBolumu[]
@@ -121,10 +131,16 @@ export function BilgiPencereleri({ pencere: p, bolumler, kapali, onYap, onKapat 
   if (p.tur === 'bolumAdi') {
     return <AdPenceresi baslik="Bölümü yeniden adlandır" etiket="Bölüm adı" onayAdi="Kaydet" ilk={b.ad} kapali={kapali} onOnay={(ad) => yap({ tur: 'bolumAdi', bolum: b.kimlik, ad })} onVazgec={onKapat} />
   }
+  if (p.tur === 'tabloEkle') return <TabloEklePenceresi turler={ALAN_TURLERI} kapali={kapali} onOnay={(t) => yap({ tur: 'tabloEkle', bolum: b.kimlik, ...t })} onVazgec={onKapat} />
+  if ('tablo' in p) return <TabloPencereleri p={p} b={b} kapali={kapali} yap={yap} onKapat={onKapat} />
   if (p.tur === 'alanEkle') return <AlanEklePenceresi kapali={kapali} onOnay={(a) => yap({ tur: 'alanEkle', bolum: b.kimlik, ...a })} onVazgec={onKapat} />
-  if (p.tur === 'alanAdi' || p.tur === 'alanSil' || p.tur === 'alanSecenekleri') {
+  if (p.tur === 'alanAdi' || p.tur === 'alanSil' || p.tur === 'alanSecenekleri' || p.tur === 'alanDosyasi') {
     const a = b.alanlar.find((x) => x.kimlik === p.alan)
     if (a === undefined) return null
+    if (p.tur === 'alanDosyasi') {
+      const yer = { tur: 'deger', bolum: b.kimlik, alan: a.kimlik } as const
+      return <DosyaPenceresi baslik={a.ad} deger={a.deger} kapali={kapali} onBagla={(deger) => void onYap({ ...yer, deger })} onEkle={(islem) => void onYap(islem(yer))} onKapat={onKapat} />
+    }
     if (p.tur === 'alanSecenekleri') {
       return (
         <SecenekPenceresi
@@ -149,6 +165,58 @@ export function BilgiPencereleri({ pencere: p, bolumler, kapali, onYap, onKapat 
   return (
     <OnayPenceresi baslik={`"${b.ad}" bölümü silinsin mi?`} onayAdi="Sil" onayKapali={kapali} onOnay={() => yap({ tur: 'bolumSil', bolum: b.kimlik })} onVazgec={onKapat}>
       {silmeMetni(b.doluAlan, b.doluSatir)}
+    </OnayPenceresi>
+  )
+}
+
+// F3-30: Kullanıcının tablosu ve sütunları.
+function TabloPencereleri({ p, b, kapali, yap, onKapat }: { p: Extract<AcikPencere, { tablo: string }>; b: KartBilgiBolumu; kapali: boolean; yap: (islem: KartIslemi) => void; onKapat: () => void }) {
+  const t = b.tablolar.find((x) => x.kimlik === p.tablo)
+  if (t === undefined) return null // pencere açıkken başka bilgisayarda silindi
+  const yer = { bolum: b.kimlik, tablo: t.kimlik }
+  if (p.tur === 'sutunEkle') {
+    // Hazır tablo bölümün adıyla anılır (tasarımdaki "Sütun ekle · Patent Bilgileri").
+    return <SutunEklePenceresi tabloAdi={t.sablondan && b.tablolar.length === 1 && b.alanlar.length === 0 ? b.ad : t.ad} kullanilan={t.sutunlar.map((s) => s.ad)} turler={ALAN_TURLERI} kapali={kapali} onOnay={(yeni) => yap({ tur: 'sutunEkle', ...yer, yeni })} onVazgec={onKapat} />
+  }
+  if (p.tur === 'tabloAdi') return <AdPenceresi baslik="Tabloyu yeniden adlandır" etiket="Tablo adı" onayAdi="Kaydet" ilk={t.ad} kapali={kapali} onOnay={(ad) => yap({ tur: 'tabloAdi', ...yer, ad })} onVazgec={onKapat} />
+  if (p.tur === 'tabloSil') {
+    return (
+      <OnayPenceresi baslik={`"${t.ad}" tablosu silinsin mi?`} onayAdi="Sil" onayKapali={kapali} onOnay={() => yap({ tur: 'tabloSil', ...yer })} onVazgec={onKapat}>
+        {icindekiler(t.satirlar.length, `Bu tabloda ${t.satirlar.length} satır var.`)}
+      </OnayPenceresi>
+    )
+  }
+  const s = 'sutun' in p ? t.sutunlar.find((x) => x.kimlik === p.sutun) : undefined
+  if (s === undefined) return null
+  if (p.tur === 'sutunAdi') {
+    return (
+      <AdPenceresi
+        baslik="Sütunu yeniden adlandır"
+        etiket="Sütun adı"
+        onayAdi="Kaydet"
+        ilk={s.ad}
+        kapali={kapali}
+        kullanilan={t.sutunlar.filter((x) => x !== s).map((x) => x.ad)}
+        onOnay={(ad) => yap({ tur: 'sutunAdi', ...yer, sutun: s.kimlik, ad })}
+        onVazgec={onKapat}
+      />
+    )
+  }
+  if (p.tur === 'sutunSecenekleri') {
+    return (
+      <SecenekPenceresi
+        baslik={secenekDuzenlemeAdi(s) ?? ''}
+        listeAdi={ALAN_TURLERI.find((x) => x.tur === s.tur)?.liste ?? ''}
+        ilk={s.birimler ?? s.secenekler ?? []}
+        kapali={kapali}
+        onOnay={(secenekler) => yap({ tur: 'sutunSecenekleri', ...yer, sutun: s.kimlik, secenekler: [...secenekler] })}
+        onVazgec={onKapat}
+      />
+    )
+  }
+  return (
+    <OnayPenceresi baslik={`"${s.ad}" sütunu silinsin mi?`} onayAdi="Sil" onayKapali={kapali} onOnay={() => yap({ tur: 'sutunSil', ...yer, sutun: s.kimlik })} onVazgec={onKapat}>
+      {icindekiler(s.doluHucre, `Bu sütunda ${s.doluHucre} dolu hücre var.`)}
     </OnayPenceresi>
   )
 }
