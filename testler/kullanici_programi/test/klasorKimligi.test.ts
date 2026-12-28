@@ -2,7 +2,20 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
+// Adı değiştirilirken hata verecek yollar: yol parçası → kaç kez
+const tasinamaz = vi.hoisted(() => new Map<string, number>())
+vi.mock('node:fs/promises', async (asil) => {
+  const fs = (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil())
+  const rename = async (kaynak: string, hedef: string): Promise<void> => {
+    for (const [parca, kalan] of tasinamaz) {
+      if (!kaynak.includes(parca) || kalan === 0) continue
+      tasinamaz.set(parca, kalan - 1)
+      throw Object.assign(new Error('EPERM'), { code: 'EPERM' })
+    }
+    return fs.rename(kaynak, hedef)
+  }
+  return { ...fs, rename, default: { ...fs, rename } }
+})
 import { BAKIM_BOLUMU, bekleyenleriListele, bilgiAlaniDegeri, bolumuOku, kayitYaz, klasorKimlikleri, VERI_SEMA_SURUMU } from '@arge/veri'
 import { KOPRU_KANALLARI, type ArgeKopru, type BilgiSonucu, type ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import type { BaglantiDurumu } from '../../../kullanici_programi/src/main/baglantiAyari'
@@ -25,6 +38,7 @@ let acik: Acik[] = []
 beforeEach(() => void (tmp = mkdtempSync(join(tmpdir(), 'arge-iki-'))))
 afterEach(async () => {
   webdav.kapat()
+  tasinamaz.clear()
   for (const a of acik) await a.kapat()
   acik = []
   rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
@@ -222,6 +236,23 @@ describe('ortak klasör program çalışırken değişiyor (F4-16)', { timeout: 
     renameSync(e, join(tmp, 'kenar'))
     renameSync(y, e)
   }
+
+  // [taşınamayan, kaç kez, ilk denetimde geçildi mi]
+  it.each([['yerel_kopya', 3, true], ['klasor_kimligi.json', 3, true], ['yerel_kopya', 15, false]])('Windows %s klasörünü ya da dosyasını o an kullanıyor (%i kez): kısa sürerse aynı denetimde, uzun sürerse sonrakinde yeni klasöre geçiliyor', async (ad, kez, hemen) => {
+    const [e, y] = await ikiKlasor()
+    const a = await ac(e)
+    await kart(a)
+    const simdi = Date.now()
+    vi.spyOn(Date, 'now').mockImplementation(() => simdi + 120_000)
+    yerDegistir(e, y)
+    tasinamaz.set(join('yerel', ad), kez)
+    await a.k.izleyici.denetle()
+    expect(a.k.yedek !== null).toBe(hemen) // yerel bilgiler yeni klasörün olmadıkça salt okunurdur
+    await a.k.izleyici.denetle()
+    expect([a.k.yedek !== null, await liste(a).then(async () => (await kart(a)).ust.urunAdi), oncekiler().length]).toEqual([true, 'Yeni ürün', 1])
+    await a.kapat()
+    vi.restoreAllMocks()
+  })
 
   it('Aynı yol başka klasörü göstermeye başladı: sonraki değişiklik ona yazılmıyor; denetimde yeni klasöre geçiliyor, ekran yenileniyor', async () => {
     const [e, y] = await ikiKlasor()

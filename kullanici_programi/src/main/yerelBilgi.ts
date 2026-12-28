@@ -38,6 +38,20 @@ export async function etiketOku(klasor: string): Promise<Etiket | null> {
   }
 }
 
+// Windows'ta içindeki bir dosya o an okunuyorsa (bu program, virüs tarayıcı) klasör taşınamaz; kısa aralarla yeniden denenir.
+const TASIMA_DENEMESI = 10
+const TASIMA_ARASI_MS = 100
+async function yerineGecir(kaynak: string, hedef: string): Promise<void> {
+  for (let deneme = 1; ; deneme++) {
+    try {
+      return await rename(kaynak, hedef)
+    } catch (e) {
+      if (deneme === TASIMA_DENEMESI || !['EPERM', 'EACCES', 'EBUSY'].includes(kod(e) ?? '')) throw e
+      await new Promise((r) => setTimeout(r, TASIMA_ARASI_MS))
+    }
+  }
+}
+
 // Yarım kalmasın diye önce yanına yazılır, sonra yerine geçer.
 const etiketYaz = (klasor: string, e: Etiket): Promise<void> => jsonYaz(klasor, ETIKET_DOSYASI, e)
 export async function jsonYaz(klasor: string, dosya: string, veri: unknown): Promise<void> {
@@ -45,7 +59,7 @@ export async function jsonYaz(klasor: string, dosya: string, veri: unknown): Pro
   const gecici = join(klasor, `${dosya}.${randomBytes(4).toString('hex')}`)
   try {
     await writeFile(gecici, JSON.stringify(veri), 'utf8')
-    await rename(gecici, join(klasor, dosya))
+    await yerineGecir(gecici, join(klasor, dosya))
   } catch (h) {
     await rm(gecici, { force: true }).catch(() => undefined)
     throw h
@@ -57,7 +71,7 @@ const varMi = (yol: string): Promise<boolean> => stat(yol).then(() => true, (e) 
 // Klasörü taşır; hedefte aynı adlı klasör varsa içindekiler tek tek taşınır, hedefte zaten olan dosya kalır.
 async function tasi(kaynak: string, hedef: string): Promise<void> {
   if (!(await varMi(kaynak))) return
-  if (!(await varMi(hedef))) return rename(kaynak, hedef)
+  if (!(await varMi(hedef))) return yerineGecir(kaynak, hedef)
   if (!(await stat(kaynak)).isDirectory()) return rm(kaynak)
   for (const ad of (await readdir(kaynak)).sort()) await tasi(join(kaynak, ad), join(hedef, ad))
   await rmdir(kaynak)
