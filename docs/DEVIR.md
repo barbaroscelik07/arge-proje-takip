@@ -15,7 +15,19 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P8c (Basit, Ret 0; F3-30, F3-31, F3-31a, F3-44, F3-45; ekranlar), DEN-196 ile KP'de. Dal: `adim/f3-30-kullanici-tablolari`. Sonra F3-P10, F4-P5. F4-P2a (RAP), F3-P8c birleşince verilir. Sürüm 0.2.0 yayımlandı (28.12.2026 08:27; Denetleme): Release `v0.2.0`, zip var, ağır taramalar Windows'ta geçti. Barbaros şirkette denedi, geri yükleme ve Excel aktarımı çalıştı; bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (F4-15).
+Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43); sürüm 0.2.1 yayımlanınca verilir. Sonra "Güncel sıra" (yol haritası). F4-P2a (RAP) **verilmedi**: Baş tasarımcı (BT-086), Proje Raporu'nun yeni tasarımı adımlara yazılmadan verilmemesini istedi; Mimar'dan bekleniyor (DEN-198).
+
+PR #133 (F3-P8c, KP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 76e25a0; Denetleme, 28.12.2026 14:46). F3-30, F3-31, F3-31a, F3-44, F3-45, F3-46 `[x]`.
+
+Devir notu (PR #133; F3-P10, F4-P8, KP; F4-P2a, RAP):
+- Tabloda birden çok hücreye yapıştırma tek işlemdir (`satirYapistir`); Patent, GRLS ve Birim formül tablolarında da çalışır. Etkin Madde ve Tedarik tablolarında yoktur.
+- Kopyala / yapıştır iki yerde de `useHucrePanosu` ile yapılır. Açık özet satırını (`data-ayrinti`) saymaz; F4-27'deki satır kayması notunun bu kısmı yapıldı.
+- Önceki çalışmada bekletilmiş kayıtlar açılışta `bekleyenleriTani` ile tanınır; yalnızca okur, kayıtları olağan gönderim yazar.
+- Listede yeni değer, özet onu 60 saniye boyunca yansıtmadan bırakılmaz (`YANSIMA_SURESI_MS`). Ara sıra kalan `tekKaynak` testinin nedeni buydu (ARY-39).
+- Yerel klasörün taşınması kısa süre yeniden denenir (`yerineGecir`). `gunlukYedek` testinin Actions'ta bir kez kalmasının asıl nedeninin bu olduğu doğrulanmadı.
+- Zip'teki ağ adresi denetimi yalın `DavWWWRoot` ve `@SSL` sözcüklerini adres saymaz; yol ya da sunucu adıyla birlikte yazılanı yakalar.
+
+Doğrulanmayanlar (PR #133): Şirket ağında büyük dosyanın tarayıcıda açılması ve hesaplanan adresin doğruluğu; tarayıcının oturum isteyip istemediği; Windows'ta gerçek dosya seçme penceresi ve varsayılan tarayıcı. 0.2.1 şirkette denenirken bakılır.
 
 PR #134 (F4-P7, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 75d7c59; Denetleme, 28.12.2026 14:14). F4-20 – F4-24 `[x]`. Yeni paket verilmedi (Güncel sıra 4); Kullanıcı programı ajanına DEN-197 ile bildirildi. F4-P8 artık yalnızca kendi sırasını (F3-P8c, sürüm 0.2.1, F3-P10) bekliyor.
 
@@ -240,7 +252,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Baş tasarımcı, 28.12.2026 13:25) Barbaros'un ilk izlenimlerinin tasarımı onaylandı ve TASARIM.md'ye yazıldı (BT-083, BT-084, BT-085).
 
 - (Mimar, 25.12.2026 09:48) Barbaros 0.1.3'ü şirkette denedi: "bir sorun gözükmüyor". Tek tek hangi maddelere baktığını yazmadı.
-- Büyük dosya (25.12.2026): programdan ortak klasöre yazma çalışıyor (119 MB), ağdan açma çalışmıyor; küçük zip açılıyor. Adım: F3-31a. Yedek için: F5-09.
+- Büyük dosya (25.12.2026): programdan ortak klasöre yazma çalışıyor (119 MB), ağdan açma çalışmıyor; küçük zip açılıyor. F3-31a birleşti (PR #133); 0.2.1 ile şirkette denenecek. Yedek için: F5-09.
 - (Denetleme; DEN-161) Şirket ağında yeni dosyalar listede geç görünürse geçmiş klasöründe fazladan dosya birikebilir; veri kaybı yok. 0.1.3 denemesinden sonra bakılır.
 - (Raporlama; PR #111) Şablonun sayfa parolası bilgisi taşıyan ilk hali `adim/f4-01-milestone-raporu` dalının eski commit'lerinde; ajanlar dal silemez, Barbaros'a soruldu.
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.
@@ -249,11 +261,9 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Denetleme; PR #124) "Süre Referansı" sayfası aktarımda hâlâ not üretiyor (RAP-19: 12). TASARIM.md "Atlananlar" not istemiyor, ama hiçbir adımda yazılı değil; adım gerekip gerekmediğine Mimar karar verir (DEN-183).
 - (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, ekran salt okunur olunca kayboluyor. Tasarımı yazıldı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı"); adımı F3-P10.
 
-- (Denetleme; PR #127) Aynı alan ağ yokken iki ayrı açılışta değiştirilirse, ağ gelince kullanıcıya kendi iki değeri için çakışma sorusu çıkıyor. İki değer de korunuyor. Bu PR'dan önce de vardı; nedeni kartın bekleyen değeri göstermemesiyle ilgili görünüyor (doğrulanmadı). F3-44'te bakılması Mimar'a yazıldı (DEN-189).
-
 - (Denetleme; PR #131) Program ağ yokken açılırsa günlük yedek için bir sonraki bakış bir saat sonradır; ağ hemen gelse de beklenir. Veri kaybı yok, sonraki açılış ya da başka bilgisayar alır. Ağ gelince hemen bakılması istenirse adım gerekir (Mimar, faz sonunda).
 
-- (Arayüz ajanı; PR #134) Kullanıcı programının `tekKaynak.test.tsx` testlerinden biri ("Yazma bitmeden arkadan ağ yenilemesi geliyor") işlemci yükü altında ara sıra kalıyor; `main`de de kalıyor. Yalnızca testin zamanlaması mı, listede gerçek bir geri dönme mi, doğrulanmadı. Kullanıcı programı ajanında (ARY-39).
+- (Denetleme; PR #133) "Dosya / bağlantı" penceresinde 50 MB notu gri yazı yerine sarı şeritte görünüyor ve seçilen saklamaya göre değişmiyor. Not yeri Arayüz ajanından istendi (KP-167); hazır olunca KP kullanır. Yol haritasında adımı yok (DEN-198).
 
 ## Eklenecek testler
 

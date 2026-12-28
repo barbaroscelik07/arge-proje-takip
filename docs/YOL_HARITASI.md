@@ -223,14 +223,14 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 - [x] **F3-31b** · ARY · PR #128 · Dosya / bağlantı alanında "Doküman listeden kaldırılmış" hali (K19). — *Bitti:* Bileşen testi var; menüde "Aç" yok.
 
-**Paket F3-P8c** · KP · Basit · Ret 0 · Ekranlar: F3-30, F3-31, F3-31a, F3-44, F3-45, F3-46 (F5-P2 ve F5-P4 birleşince başlar)
+**Paket F3-P8c** · KP · Basit · Ret 0 · Birleşti (PR #133, 28.12.2026) · Ekranlar: F3-30, F3-31, F3-31a, F3-44, F3-45, F3-46 (F5-P2 ve F5-P4 birleşince başlar)
 
-- [d] **F3-30** · KP · PR #133 · Bilgiler sekmesinde tablo ve sütun ekleme, düzenleme, sıralama, silme (K1–K9); satır işlemleri öteki tablolardaki gibi (K4). — *Bitti:* Testte kullanıcının tablosu ve hazır tabloya eklenen sütun kaydediliyor, kapatıp açınca duruyor.
-- [d] **F3-31** · KP · PR #133 · Dosya / bağlantı alanı ve sütunu; Dokümanlar listesinde yeri; internet adresi varsayılan tarayıcıda açılır (K11–K15). — *Bitti:* Testte üç seçenek de çalışıyor; program adrese kendisi bağlanmıyor.
-- [d] **F3-31a** · KP · PR #133 · WebDAV klasöründeki 50.000.000 bayttan büyük doküman tıklanınca tarayıcıda açılır; eklerken kısa bilgi yazar (TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 9; Barbaros denedi: 119 MB zip açılmıyor, küçük zip açılıyor). — *Bitti:* Testte sınırın altı ve üstü ile adresin hesaplanamadığı hal; gerçek ağ adresi repoda yok.
-- [d] **F3-44** · KP · PR #133 · Ağ yokken yapılan değişiklik, program kapatılıp ağ yokken yeniden açılınca da ekranda görünür (KP-157; kayıt kaybolmuyor, yalnızca eski değer gösteriliyordu). — *Bitti:* Testte kart, liste ve genel sayılar bekleyen değeri gösteriyor; ağ gelince yazılıyor ve iki kez yazılmıyor; önceki klasörün bekleyen kaydı görünmüyor; aynı alan ağ yokken iki ayrı açılışta değiştirilince son değer çakışma sorusu çıkmadan yazılıyor (DEN-189).
-- [d] **F3-45** · KP · PR #133 · Ortak klasörde `projeler\` dolu, ama `ozetler\` klasörü yoksa liste boş gelmez; özetler proje kayıtlarından yeniden üretilir (RAP-29). — *Bitti:* Testte klasör yokken, boşken ve bir projenin özeti eksikken bütün projeler listede; ağ okunamıyorsa "0 proje" yerine ağ uyarısı çıkıyor.
-- [d] **F3-46** · KP · PR #133 · Paket ayarlarında sürüm 0.2.1. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
+- [x] **F3-30** · KP · PR #133 · Bilgiler sekmesinde tablo ve sütun ekleme, düzenleme, sıralama, silme (K1–K9); satır işlemleri öteki tablolardaki gibi (K4). — *Bitti:* Testte kullanıcının tablosu ve hazır tabloya eklenen sütun kaydediliyor, kapatıp açınca duruyor.
+- [x] **F3-31** · KP · PR #133 · Dosya / bağlantı alanı ve sütunu; Dokümanlar listesinde yeri; internet adresi varsayılan tarayıcıda açılır (K11–K15). — *Bitti:* Testte üç seçenek de çalışıyor; program adrese kendisi bağlanmıyor.
+- [x] **F3-31a** · KP · PR #133 · WebDAV klasöründeki 50.000.000 bayttan büyük doküman tıklanınca tarayıcıda açılır; eklerken kısa bilgi yazar (TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 9; Barbaros denedi: 119 MB zip açılmıyor, küçük zip açılıyor). — *Bitti:* Testte sınırın altı ve üstü ile adresin hesaplanamadığı hal; gerçek ağ adresi repoda yok.
+- [x] **F3-44** · KP · PR #133 · Ağ yokken yapılan değişiklik, program kapatılıp ağ yokken yeniden açılınca da ekranda görünür (KP-157; kayıt kaybolmuyor, yalnızca eski değer gösteriliyordu). — *Bitti:* Testte kart, liste ve genel sayılar bekleyen değeri gösteriyor; ağ gelince yazılıyor ve iki kez yazılmıyor; önceki klasörün bekleyen kaydı görünmüyor; aynı alan ağ yokken iki ayrı açılışta değiştirilince son değer çakışma sorusu çıkmadan yazılıyor (DEN-189).
+- [x] **F3-45** · KP · PR #133 · Ortak klasörde `projeler\` dolu, ama `ozetler\` klasörü yoksa liste boş gelmez; özetler proje kayıtlarından yeniden üretilir (RAP-29). — *Bitti:* Testte klasör yokken, boşken ve bir projenin özeti eksikken bütün projeler listede; ağ okunamıyorsa "0 proje" yerine ağ uyarısı çıkıyor.
+- [x] **F3-46** · KP · PR #133 · Paket ayarlarında sürüm 0.2.1. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
 
 **Paket F3-P10** · KP · Kritik · Ret 0 · Ekran salt okunur olurken yarım kalan yazı: F3-42, F3-43 (F3-P8c birleşince başlar; tasarım: TASARIM.md "Ekran salt okunur olurken yarım kalan yazı", BT-074)
 
