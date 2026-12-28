@@ -174,7 +174,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
 - (Denetleme; PR #124) "Süre Referansı" sayfası aktarımda hâlâ not üretiyor (RAP-19: 12). TASARIM.md "Atlananlar" not istemiyor, ama hiçbir adımda yazılı değil; adım gerekip gerekmediğine Mimar karar verir (DEN-183).
-- (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, ekran salt okunur olunca kayboluyor. Tasarımı yazıldı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı", BT-074); adımını Mimar ekler.
+- (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, ekran salt okunur olunca kayboluyor. Tasarımı yazıldı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı"); adımı F3-P10.
 
 ## Eklenecek testler
 
