@@ -1,7 +1,6 @@
-import { fileURLToPath } from 'node:url'
-import { build } from 'esbuild'
 import type { Browser } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { betikDerle } from './yardimci/betikDerle'
 import { tarayiciAc, tarayiciVar } from './yardimci/tarayici'
 
 // F3-16b: Gizli bir kutu odak alamaz; jsdom bunu bilmez. Bu yüzden açılan listenin odağı ve yeri gerçek tarayıcıda denenir.
@@ -22,15 +21,7 @@ describe.skipIf(!tarayiciVar)('AramaliSecim gerçek tarayıcıda (F3-16b)', () =
   let tarayici: Browser
   let betik: string
   beforeAll(async () => {
-    const klasor = (yol: string) => fileURLToPath(new URL(yol, import.meta.url))
-    const sonuc = await build({
-      stdin: { contents: PROGRAM, resolveDir: klasor('.'), loader: 'tsx' },
-      nodePaths: [klasor('../node_modules')],
-      bundle: true,
-      write: false,
-      jsx: 'automatic'
-    })
-    betik = sonuc.outputFiles[0].text
+    betik = await betikDerle(PROGRAM)
     tarayici = await tarayiciAc()
   }, 60_000)
   afterAll(() => tarayici?.close())

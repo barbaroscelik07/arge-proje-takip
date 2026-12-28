@@ -1,11 +1,12 @@
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { zamanYaz } from './bicim'
 import { Dugme } from './Dugme'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
 // Programın önünde açılan pencere. Tarayıcının kendi <dialog> öğesi kullanılır: arkadaki ekran tıklanamaz, Tab
 // pencerenin içinde kalır, kapanınca odak eski yerine döner. Esc, onKapat'ı çağırır.
-function Pencere({ baslik, onKapat, children }: { baslik: string; onKapat: () => void; children: ReactNode }) {
+// genislik: px, ekrandan taşmaz. stil: pencerenin iç düzeni.
+function Pencere({ baslik, onKapat, genislik = 520, stil, children }: { baslik: string; onKapat: () => void; genislik?: number; stil?: CSSProperties; children: ReactNode }) {
   const pencere = useRef<HTMLDialogElement>(null)
   const baslikKimligi = useId()
   useLayoutEffect(() => {
@@ -29,7 +30,7 @@ function Pencere({ baslik, onKapat, children }: { baslik: string; onKapat: () =>
         onKapat()
       }}
       style={{
-        width: 'min(520px, calc(100vw - 48px))',
+        width: `min(${genislik}px, calc(100vw - 48px))`,
         boxSizing: 'border-box',
         padding: '22px 24px',
         border: `1px solid ${RENKLER.cizgi}`,
@@ -37,7 +38,8 @@ function Pencere({ baslik, onKapat, children }: { baslik: string; onKapat: () =>
         background: RENKLER.beyaz,
         color: RENKLER.lacivert,
         fontSize: YAZI_BOYUTU.govde,
-        lineHeight: 1.5
+        lineHeight: 1.5,
+        ...stil
       }}
     >
       <h2 id={baslikKimligi} style={{ margin: '0 0 8px', fontSize: YAZI_BOYUTU.altBaslik, fontWeight: YAZI_KALINLIGI.kalin }}>
@@ -73,6 +75,53 @@ export function OnayPenceresi({ baslik, children, onayAdi, onOnay, onVazgec, ona
         </Dugme>
         <Dugme tur="ana" kapali={onayKapali} onTikla={onOnay}>
           {onayAdi}
+        </Dugme>
+      </div>
+    </Pencere>
+  )
+}
+
+interface PencereEylemi {
+  ad: string
+  onSec: () => void
+}
+
+export interface BilgiPenceresiOzellikleri {
+  baslik: string
+  children: ReactNode
+  // Tablo için geniş pencere.
+  genis?: boolean
+  onKapat: () => void
+  // "Kapat"ın solundaki düğmeler, ör. "Kopyala".
+  eylemler?: readonly PencereEylemi[]
+  // Solda, ayrı duran düğme ve altındaki gri açıklama, ör. "Bir daha gösterme".
+  altEylem?: PencereEylemi & { aciklama: string }
+}
+
+// Salt okunur bilgi penceresi (F4-17b). Odak "Kapat"tadır, Esc de kapatır. Uzun içerik pencerenin içinde kayar; başlık ve
+// düğmeler yerinde kalır.
+export function BilgiPenceresi({ baslik, children, genis = false, onKapat, eylemler = [], altEylem }: BilgiPenceresiOzellikleri) {
+  return (
+    <Pencere baslik={baslik} onKapat={onKapat} genislik={genis ? 880 : undefined} stil={{ display: 'flex', flexDirection: 'column', maxHeight: 'calc(100vh - 48px)', overflow: 'hidden' }}>
+      {/* tabIndex: uzun içerik klavyeyle de kaydırılabilsin. */}
+      <div data-icerik tabIndex={0} style={{ flex: '0 1 auto', minHeight: 0, overflowY: 'auto' }}>
+        {children}
+      </div>
+      <div style={{ ...DUGMELER, flex: 'none', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        {altEylem && (
+          <div style={{ marginRight: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+            <Dugme onTikla={altEylem.onSec}>{altEylem.ad}</Dugme>
+            <span style={{ fontSize: YAZI_BOYUTU.etiket, color: RENKLER.yaziIkincil }}>{altEylem.aciklama}</span>
+          </div>
+        )}
+        {/* Anahtar sıradır: düğmenin adı değişince ("Kopyala" → "Kopyalandı") odak düğmede kalır. */}
+        {eylemler.map((e, i) => (
+          <Dugme key={i} onTikla={e.onSec}>
+            {e.ad}
+          </Dugme>
+        ))}
+        <Dugme odaklan onTikla={onKapat}>
+          Kapat
         </Dugme>
       </div>
     </Pencere>
