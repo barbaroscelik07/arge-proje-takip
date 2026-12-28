@@ -725,11 +725,24 @@ Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.20
 ### Günlük yedek
 
 1. **Ne zaman:** Program ortak klasöre bağlandıktan sonra arkada bakar; `yedekler\` listesinde o günün tamamlanmış yedeği yoksa alır. Çakışmayı azaltmak için önce kısa rastgele bir süre bekler ve listeye yeniden bakar. İki bilgisayar aynı anda alırsa ikisi de geçerlidir. Kullanıcı beklemez, ekran ve kapanış gecikmez; kapanırsa yarım kalır, bir sonraki açılışta ya da başka bilgisayarda yeniden alınır.
-2. **İçerik:** Tek zip dosyası; içindeki klasör düzeni ortak klasörle aynıdır. Bütün projelerin (çöptekiler dahil) geçerli son kayıtları, birleştirilmemiş dallar ve dayanakları, geçmiş, özetler ve `sistem\`. **Dokümanlar girmez.** Yalnızca `yedekler\` ve dokümanlar dışarıda kalır.
+2. **İçerik:** Tek zip dosyası; içindeki klasör düzeni ortak klasörle aynıdır. Bütün projelerin (çöptekiler dahil) geçerli son kayıtları, birleştirilmemiş dallar ve dayanakları, geçmiş, özetler ve `sistem\`. **Dokümanlar girmez;** onlar ikinci yedek yerine kopyalanır. Yalnızca `yedekler\` ve dokümanlar dışarıda kalır.
 3. **Geçerlilik:** Zip yazıldıktan sonra geri okunup doğrulanır; "tamamlandı" kaydı en son yazılır. Bu kaydı olmayan yedek geçersizdir.
 4. **Saklama:** 30 gün. Eskiler yeni yedek tamamlanınca silinir; en yeni 5 geçerli yedek yaşına bakılmadan kalır. Yarım kalan yedek 2 gün sonra silinir.
 5. **Uyarı:** 3 gündür geçerli yedek yoksa sarı şerit: "3 gündür yedek alınamadı. Son yedek: 24.12.2026." Hiç yoksa ikinci cümle yazılmaz. Program salt okunurken (bakım, yazma hatası) yedek denenmez.
 6. **Geri dönüş:** Programda düğmesi yoktur. Zip sıradan dosyalardan oluşur; gerektiğinde elle geri kopyalanır. Adımları `docs/YEDEKTEN_DONUS.md` dosyasında yazılır ve uydurma verili bir klasörde denenir. Yanlış girilen tek bir değer için yedek gerekmez, önceki değer Geçmiş sekmesindedir.
+
+### İkinci yedek yeri: dokümanlar ve günlük yedeğin kopyası (28.12.2026 08:43, Barbaros onaylı)
+
+1. **Yer:** Ortak klasörden ayrı bir ağ klasörü. Kişisel Ayarlar ekranındaki "Yedek" bölümünden bir kez seçilir; altında gri "Bütün bilgisayarlar için geçerlidir." yazar. Yol `sistem\yedek_yeri` kaydında tutulur (repoya yazılmaz). Harfli sürücüden seçilirse tam ağ adresi saklanır. Ortak klasörün kendisi ya da içi ve bilgisayarın kendi diski seçilemez. Seçerken deneme dosyası yazılıp silinir; yazılamazsa "Bu klasöre yazılamıyor." Yer değiştirme onay ister; eski yerdeki dosyalara dokunulmaz. Seçilmemişse bu bölümdeki işler yapılmaz.
+2. **Düzen:** Seçilen klasörde `ARGE_Takip_Yedek\<ortak klasör kimliği>\` altında `gunluk\` ve `dokumanlar\P-0012\`.
+3. **Doküman eklenince:** "Projeye kopyala" bittikten sonra aynı kaynak dosyadan ikinci kopya arkada yazılır. Böylece ağdan okunamayan büyük dosya da yedeklenir (50 MB sınırına takılmadığı şirkette denenecek). İkinci kopyanın yazılamaması eklemeyi bozmaz; program açık kaldıkça ve sonraki açılışlarda, kaynak dosya aynı kaldıysa yeniden denenir.
+4. **Günde bir kez:** Günlük yedeği alan bilgisayar, projelerin `dokumanlar\` klasörlerini yedekteki listeyle karşılaştırır; eksik ya da değişmiş (boyutu ya da tarihi farklı) dosyaları kopyalar. O bilgisayar ikinci yere yazamıyorsa atlar; o gün başka bir bilgisayar tamamlar. "Tamamlandı" kaydı en son yazılır.
+5. **Hiçbir doküman kopyasının üzerine yazılmaz, hiçbiri silinmez.** Değişmiş doküman tarihli yeni adla yazılır ("Rapor (2026-12-28).docx"). Çöpe taşınan projenin ve listeden kaldırılan dokümanın kopyası kalır. Kopyadan sonra boyut karşılaştırılır; listeye geçmeyen dosya yarım sayılır, yeniden kopyalanır. "~$" ile başlayan geçici dosyalar alınmaz.
+6. **Ağdaki dosyaya bağlantı** olan dokümanlar yedeklenmez; dosya kendi yerindedir.
+7. **Günlük yedek** zip'i doğrulandıktan sonra `gunluk\` altına da kopyalanır; saklama kuralı aynıdır.
+8. **Yedek bölümünde görünen:** yer, son günlük yedek, son doküman yedeği ve varsa "2 dokümanın yedeği alınamadı" ile adları.
+9. **Uyarı:** Yer seçilmiş ve 7 gündür doküman yedeği tamamlanmamışsa sarı şerit: "7 gündür doküman yedeği alınamadı." Aynı anda günlük yedek uyarısı da varsa tek şeritte yazar.
+10. Temizlik (aşağıda) yalnızca ortak klasördeki günlük yedeğe bağlıdır; ikinci yere ulaşılamaması temizliği durdurmaz.
 
 ### Otomatik temizlik (kritik)
 
@@ -764,7 +777,7 @@ Gerekçe: Her kayıt yeni dosyadır. Şirket ağında 100 dosyanın listesi 0,2�
 - **Ortak klasör yolu:** İlk açılışta bir kez sorulur (F2-04), öyle kalır.
 - **Kalıcı silme:** Yoktur; projeler çöp kutusunda durur. Numara klasörden okunabildiği için `son_proje_no` kaydı yazılmaz.
 - **Yarım kalan proje ve bozuk kayıt:** Program yarım projeyi göstermez, bozuk kaydın yerine son geçerli kaydı kullanır; bugünkü davranış sürer.
-- **Dokümanların yedeği:** Program almaz. Barbaros `projeler\` klasörünü ara ara başka bir ağ klasörüne elle kopyalar.
+- **Dokümanların yedeği:** "İkinci yedek yeri" bölümünde.
 
 ## Uzaktan çalışma durumu kontrolü (Önerim)
 

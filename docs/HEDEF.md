@@ -17,7 +17,7 @@ Bir işin bu hedefe hizmet edip etmediği şu soruyla ölçülür: **Bu iş, Ar-
 - Tablo, Kanban, Gantt ve takvim görünümleri.
 - Excel aktarımı: tek dosya, çift dosya ve toplu aktarım.
 - Üç rapor: Proje Raporu (Excel), Milestone Raporu (Excel) ve Durum Raporu (PDF).
-- Kullanıcı programı içinde günlük yedek, eski kayıtların otomatik temizliği ve kişi listesi.
+- Kullanıcı programı içinde günlük yedek, dokümanların ikinci bir ağ klasörüne otomatik yedeği, eski kayıtların otomatik temizliği ve kişi listesi.
 - Haftalık OK/OFF durum kontrolü.
 
 ## Kapsam dışı

@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 08:43 (Barbaros)
+
+- Dokümanlar ve günlük yedek, ortak klasörden ayrı ikinci bir ağ klasörüne kullanıcı programı tarafından kendiliğinden kopyalanır. Klasör bir kez seçilir. Ayrıntı: TASARIM.md "İkinci yedek yeri". Kontrol Paneli'nin yapılmaması kararı sürer.
+
 ## 28.12.2026 08:35 (Barbaros)
 
 - **Ayrı yönetici programı (Kontrol Paneli) yapılmayacak.** 24.12.2026 21:55 kararının yerine geçer. HEDEF.md ve TASARIM.md güncellendi, eski tasarım `docs/arsiv/kontrol_paneli_tasarimi.md` dosyasında.
