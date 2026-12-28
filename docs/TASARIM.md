@@ -442,7 +442,8 @@ Sorun: Bilgisayardaki yerel kopya ve bekleyen kayıtlar yalnızca proje numaras�
    - **Şerit:** "Tamam" program kapanana kadar gizler, sonraki açılışta yeniden görünür. "Göster" penceresinde "Bir daha gösterme" vardır; altında gri "Kayıtlar silinmez, bu bilgisayarda kalır." yazar. Basılınca bu kayıtlar için şerit bir daha çıkmaz; sonradan yeni kayıt ayrılırsa yeniden çıkar.
    - **Birden çok önceki klasör:** Tek şerit, tek liste; sayı hepsinin toplamıdır. Klasörün yolu ya da adı yazılmaz.
    - **Sayı** listedeki satır sayısıdır; değişen her alan bir satırdır. Proje adı bilinmiyorsa numarası yazılır ("P-0012").
-   - **Kimlik yokken yazılamıyorsa** (bakım açık ya da yazma hatası) program salt okunur çalışır, bekleyenler bekler; yazılabilince kimlik yazılır.
+   - **Kimlik yokken yazılamıyorsa** (bakım açık ya da yazma hatası) program salt okunur çalışır, bekleyenler bekler; yazılabilince kimlik yazılır. Neden bakım değilse sarı şeritte yazar: "Ortak klasördeki sistem klasörüne yazılamıyor. Program salt okunur; yazılabilince kendiliğinden düzelir." (KP-156)
+   - **"Göster" penceresi:** Başlık "Önceki klasöre yazılamamış değişiklikler". Alan sütununda yer birlikte yazar ("Tedarik › Laktoz › Geliş tarihi"). Silinen değer "(boş)", silinen satır "(silindi)". "Kopyala"ya basılınca düğme "Kopyalandı" olur (KP-156).
    - **Kimlik okunmadan yapılan değişiklikler** yerel kopyası açılan klasörün sayılır. Kimlik başka çıkarsa yeni klasöre gönderilmez, şeritte görünür ve ekran yeni klasörün projelerine geçer.
 
 ### Ekran salt okunur olurken yarım kalan yazı (28.12.2026 04:49, MIM-124)
