@@ -130,7 +130,7 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await baska().cop(true)
     await yenilensin()
     await saltOkunur()
-    expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILDI('Doz')]))
     await bekle(300) // sıradaki yenileme beklenmeden de salt okunur kalıyor
     expect([alan('Doz'), document.body.textContent!.includes('Bu proje çöp kutusuna taşındı')]).toEqual([undefined, true])
     await yazildi()
@@ -150,7 +150,7 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await baska().cop(true)
     await yenilensin()
     await saltOkunur()
-    expect(seritler()).toEqual([KAYDEDILDI(ad)])
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILDI(ad)]))
     await yazildi()
     const v = (await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).esas!.kayit.veri
     expect(JSON.stringify(v)).toContain(JSON.stringify(yazi))
@@ -271,7 +271,7 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await b.cop(true)
     await yenilensin()
     await saltOkunur()
-    expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILDI('Doz')]))
     await yazildi()
     await yenilensin()
     expect(soruPenceresi()).toBeNull() // çöpteki projede soru sorulmaz
@@ -389,7 +389,7 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await baska().cop(true)
     await yenilensin()
     await saltOkunur()
-    expect(seritler()).toEqual([KAYDEDILMEDI('Proje başlangıç tarihi', '12.1')])
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILMEDI('Proje başlangıç tarihi', '12.1')]))
   })
 
   // DEN-202
@@ -426,7 +426,7 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await b.cop(true)
     await yenilensin()
     await saltOkunur()
-    expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILDI('Doz')]))
     await yazildi()
     await baska().cop(false)
     await yenilensin()
