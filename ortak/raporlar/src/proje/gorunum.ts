@@ -14,6 +14,8 @@ export const RENK = {
   soluk: '5B6576',
   geciken: 'B42318',
   bantYazisi: 'C9D2DD',
+  hesap: 'F1F4F8', // hesaplanan ve başka yerden gelen (gri) hücre
+  baglanti: '0E7490',
   beyaz: 'FFFFFF',
   yazi: '0F1B2D'
 } as const
@@ -28,17 +30,20 @@ const cizgi: Partial<ExcelJS.Border> = { style: 'thin', color: { argb: `FF${RENK
 const CERCEVE: Partial<ExcelJS.Borders> = { top: cizgi, bottom: cizgi, left: cizgi, right: cizgi }
 const HIZA = (orta = false): Partial<ExcelJS.Alignment> => ({ vertical: 'middle', wrapText: true, ...(orta ? { horizontal: 'center' } : { horizontal: 'left', indent: 1 }) })
 
-// ---------------------------------------------------------------- değerler (formül yazılmaz; tarih ve sayı gerçektir)
+// ---------------------------------------------------------------- değerler (tarih ve sayı gerçektir)
 
 export interface Deger { value: ExcelJS.CellValue; numFmt?: string }
 export const YOK: Deger = { value: '—' }
+export const BOS: Deger = { value: null } // düzenlenen hücrede boş bilgi "—" değil boştur (E 8)
+// Formül, o andaki sonucuyla yazılır: önizlemede boş görünmez (E 1). Boş sonuç boş metindir.
+export const formul = (formula: string, sonuc: Deger): Deger => ({ ...sonuc, value: { formula, result: sonuc.value ?? '' } as ExcelJS.CellFormulaValue })
 
 const HUCRE_SINIRI = 32_767 // Excel hücresine sığan en çok karakter; aşılırsa Excel dosyayı bozuk sayar
-export const metinDegeri = (m: string | null | undefined): Deger => (m == null || m.trim() === '' ? YOK : { value: m.length > HUCRE_SINIRI ? `${m.slice(0, HUCRE_SINIRI - 1)}…` : m })
-export const sayiDegeri = (s: number | null): Deger => (s === null ? YOK : { value: s })
+export const metinDegeri = (m: string | null | undefined): Deger => (m == null || m.trim() === '' ? BOS : { value: m.length > HUCRE_SINIRI ? `${m.slice(0, HUCRE_SINIRI - 1)}…` : m })
+export const sayiDegeri = (s: number | null): Deger => (s === null ? BOS : { value: s })
 // "YYYY-AA-GG" → gerçek tarih. Excel'in tarihleri 1900'de başlar; daha eskisi yazı olarak kalır.
 export function tarihDegeri(iso: string | null): Deger {
-  if (iso === null || iso === '') return YOK
+  if (iso === null || iso === '') return BOS
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso < '1900-03-01') return { value: iso.split('-').reverse().join('.') }
   return { value: new Date(`${iso}T00:00:00Z`), numFmt: 'dd.mm.yyyy' }
 }
@@ -48,16 +53,17 @@ export const ayDegeri = (ay: string | null): Deger => {
   return m ? { value: new Date(`${m[1]}-01T00:00:00Z`), numFmt: 'mm.yyyy' } : metinDegeri(ay)
 }
 // Hücrede sayı durur, birim biçimdedir ("5 kg").
-export const miktarDegeri = (m: { sayi: number; birim: string } | null): Deger => (m === null ? YOK : { value: m.sayi, numFmt: `General" ${m.birim.replace(/["\\]/g, '')}"` })
+export const miktarDegeri = (m: { sayi: number; birim: string } | null): Deger => (m === null ? BOS : { value: m.sayi, numFmt: `General" ${m.birim.replace(/["\\]/g, '')}"` })
 
 // ---------------------------------------------------------------- hücreler
 
-export interface Bicim { orta?: boolean; renk?: string; kalin?: boolean }
+export interface Bicim { orta?: boolean; renk?: string; kalin?: boolean; gri?: boolean } // gri: elle değiştirilmeyen hücre
 
 export function degerYaz(h: ExcelJS.Cell, d: Deger, b: Bicim = {}): void {
   h.value = d.value
   if (d.numFmt !== undefined) h.numFmt = d.numFmt
   h.font = yazi(b)
+  if (b.gri) h.fill = dolgu(RENK.hesap)
   h.border = CERCEVE
   h.alignment = HIZA(b.orta)
 }
@@ -87,9 +93,10 @@ export interface SayfaBilgisi {
   sutunlar: readonly number[] // px
   basliklar: readonly [ilk: number, son: number] // dondurulan ve yazdırırken yinelenen başlık satırları
   tekSayfa?: boolean // yazdırırken yüksekliği de bir sayfaya sığdırır
+  kimlikSutunu: number // satır kimliklerinin gizli sütunu (F4-34)
 }
 
-export function sayfaAc(kitap: ExcelJS.Workbook, s: SayfaBilgisi, proje: { ad: string; simdi: Date; logo: number }): ExcelJS.Worksheet {
+export function sayfaAc(kitap: ExcelJS.Workbook, s: SayfaBilgisi, proje: { ad: Deger; simdi: Date; logo: number }): { ws: ExcelJS.Worksheet; adHucresi: ExcelJS.Cell } {
   const ws = kitap.addWorksheet(s.ad, {
     views: [{ state: 'frozen', ySplit: s.basliklar[1], showGridLines: false }],
     pageSetup: {
@@ -100,6 +107,7 @@ export function sayfaAc(kitap: ExcelJS.Workbook, s: SayfaBilgisi, proje: { ad: s
     headerFooter: { oddFooter: '&R&"Arial,Regular"&8Sayfa &P / &N' }
   })
   s.sutunlar.forEach((px, i) => { ws.getColumn(i + 1).width = px / 7 })
+  ws.getColumn(s.kimlikSutunu).hidden = true
 
   // Bant: solda logo, yanında proje adı ve sayfa adı, sağda rapor tarihi; altında ince camgöbeği çizgi.
   const son = s.sutunlar.length
@@ -125,9 +133,9 @@ export function sayfaAc(kitap: ExcelJS.Workbook, s: SayfaBilgisi, proje: { ad: s
   }
   const t = proje.simdi
   const an: Deger = { value: new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate(), t.getHours(), t.getMinutes())), numFmt: 'dd.mm.yyyy hh:mm' }
-  yaz(1, baslikIlk, tarihIlk - 1, { value: proje.ad }, yazi({ renk: RENK.beyaz, kalin: true, boyut: 16 }), { vertical: 'bottom', horizontal: 'left', indent: girinti, shrinkToFit: true })
+  yaz(1, baslikIlk, tarihIlk - 1, proje.ad, yazi({ renk: RENK.beyaz, kalin: true, boyut: 16 }), { vertical: 'bottom', horizontal: 'left', indent: girinti, shrinkToFit: true })
   yaz(2, baslikIlk, tarihIlk - 1, { value: `Proje Raporu · ${s.ad}` }, yazi({ renk: RENK.bantYazisi }), { vertical: 'top', horizontal: 'left', indent: girinti })
   yaz(1, tarihIlk, son, { value: 'Rapor tarihi' }, yazi({ renk: RENK.bantYazisi }), { vertical: 'bottom', horizontal: 'right', indent: 1 })
   yaz(2, tarihIlk, son, an, yazi({ renk: RENK.beyaz, kalin: true }), { vertical: 'top', horizontal: 'right', indent: 1 })
-  return ws
+  return { ws, adHucresi: ws.getCell(1, baslikIlk) }
 }

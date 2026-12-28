@@ -1,7 +1,9 @@
 import type ExcelJS from 'exceljs'
 import { gorevlerSekmesi, type KartGorevi } from '../../../veri/src/index.js'
 import { gunYazisi } from '../durum/veri.js'
+import { griBag } from './deger.js'
 import { BANT_SATIRI, degerYaz, dolgu, etiket, metinDegeri, RENK, satirYuksekligi, sayfaAc, sayiDegeri, tabloBasligi, tarihDegeri, yazi, YOK, type Deger } from './gorunum.js'
+import type { KartAdresleri } from './kart.js'
 import type { ProjeRaporuVerisi } from './rapor.js'
 import { AYLAR, takvim, type Takvim } from './takvim.js'
 
@@ -10,31 +12,41 @@ import { AYLAR, takvim, type Takvim } from './takvim.js'
 const SUTUNLAR: ReadonlyArray<readonly [ad: string, px: number]> = [
   ['No', 36], ['Görev', 310], ['Durum', 100], ['Sorumlu', 100], ['Planlanan başlangıç', 86], ['Süre (gün)', 50], ['Planlanan bitiş', 86], ['Gerçekleşen başlangıç', 94], ['Gerçekleşen bitiş', 94], ['Sapma (gün)', 60]
 ]
-const ILK_AY = SUTUNLAR.length + 1
+const KIMLIK_SUTUNU = SUTUNLAR.length + 1 // gizli
+const ILK_AY = KIMLIK_SUTUNU + 1
+const ILK_SATIR = BANT_SATIRI + 4 // ilk grup satırı
 const YARIM_AY = 17 // px
 const SABLON_GOREV_SAYISI = 32 // bu kadar görev tek sayfaya sığdırılır
 const RENKLER = { planlanan: 'BFE7EE', gerceklesen: '0E7490' } as const
 const AY_CIZGISI = 'E3E8EF'
 
-export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi): void {
+// F4-04: Görev satırlarının "Görev no", "Durum" ve "Planlanan bitiş" aralıkları (Hesap sayfasının formülleri için).
+export function gorevAraligi(p: ProjeRaporuVerisi): { no: string; durum: string; bitis: string } {
+  const { gruplar } = gorevlerSekmesi(p.veriler['gorevler'], null, p.bugun)
+  const son = Math.max(ILK_SATIR, ILK_SATIR - 1 + gruplar.reduce((t, g) => t + 1 + g.gorevler.length, 0))
+  const aralik = (sutun: string) => `Görevler!$${sutun}$${ILK_SATIR}:$${sutun}$${son}`
+  return { no: aralik('A'), durum: aralik('C'), bitis: aralik('G') }
+}
+
+export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, kart: KartAdresleri): void {
   const { gruplar } = gorevlerSekmesi(p.veriler['gorevler'], null, p.bugun)
   const gorevler = gruplar.flatMap((g) => g.gorevler)
   const t = takvim(gorevler, p.bugun)
   const [ozetSatiri, yilSatiri, aySatiri] = [BANT_SATIRI + 1, BANT_SATIRI + 2, BANT_SATIRI + 3]
-  const ws = sayfaAc(kitap, {
-    ad: 'Görevler', yon: 'landscape', sutunlar: [...SUTUNLAR.map(([, px]) => px), ...t.aylar.flatMap(() => [YARIM_AY, YARIM_AY])],
-    basliklar: [yilSatiri, aySatiri], tekSayfa: gorevler.length <= SABLON_GOREV_SAYISI
-  }, p)
-  const son = ILK_AY - 1 + t.aylar.length * 2
+  const { ws } = sayfaAc(kitap, {
+    ad: 'Görevler', yon: 'landscape', sutunlar: [...SUTUNLAR.map(([, px]) => px), 0, ...t.aylar.flatMap(() => [YARIM_AY, YARIM_AY])],
+    basliklar: [yilSatiri, aySatiri], tekSayfa: gorevler.length <= SABLON_GOREV_SAYISI, kimlikSutunu: KIMLIK_SUTUNU
+  }, { ...p, ad: griBag(kart.urunAdi, { value: p.ad }).deger })
+  const son = t.aylar.length === 0 ? SUTUNLAR.length : ILK_AY - 1 + t.aylar.length * 2
 
   ws.mergeCells(ozetSatiri, 1, ozetSatiri, son)
   ws.getRow(ozetSatiri).height = 22
   Object.assign(ws.getCell(ozetSatiri, 1), { value: { richText: ozetYazisi(p, t) }, alignment: { vertical: 'middle', horizontal: 'left', indent: 1 } })
   basliklar(ws, yilSatiri, aySatiri, t)
 
-  let r = aySatiri + 1
+  let r = ILK_SATIR
   for (const g of gruplar) {
-    ws.mergeCells(r, 1, r, ILK_AY - 1)
+    ws.mergeCells(r, 1, r, SUTUNLAR.length)
     etiket(ws.getCell(r, 1), {
       richText: [
         { text: `${g.no} · ${g.ad}`, font: yazi({ kalin: true }) },
@@ -45,8 +57,16 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi): 
       ws.mergeCells(r, ILK_AY, r, son)
       etiket(ws.getCell(r, ILK_AY), null)
     }
+    ws.getCell(r, KIMLIK_SUTUNU).value = `grup:${g.kimlik}`
     ws.getRow(r++).height = 18
     for (const gorev of g.gorevler) gorevSatiri(ws, r++, gorev, t, p.kapanmis)
+  }
+  // E 21: Uygulanamaz görevin tarihleri hücrede durur, "—" görünür; durum değişince geri gelir.
+  if (r > ILK_SATIR) {
+    ws.addConditionalFormatting({
+      ref: `E${ILK_SATIR}:I${r - 1}`,
+      rules: [{ type: 'expression', priority: 1, formulae: [`$C${ILK_SATIR}="Uygulanamaz"`], style: { numFmt: '"—";"—";"—"' } as Partial<ExcelJS.Style> }]
+    })
   }
 }
 
@@ -87,17 +107,15 @@ function basliklar(ws: ExcelJS.Worksheet, yilSatiri: number, aySatiri: number, t
 
 function gorevSatiri(ws: ExcelJS.Worksheet, r: number, g: KartGorevi, t: Takvim, projeKapanmis: boolean): void {
   const uygulanamaz = g.durum === 'Uygulanamaz'
-  const bitti = g.durum === 'Tamamlandı'
   // F4-04a: Süre ve sapma programdaki ortak hesaptan gelir (gorevTarihHesaplari; F3-20c, F3-20d).
   const sapma: Deger = g.sapma === null ? YOK : { value: g.sapma, numFmt: '+0;"−"0;0' }
-  const tarihler: Deger[] = uygulanamaz
-    ? [YOK, YOK, YOK, YOK, YOK]
-    : [tarihDegeri(g.planlananBaslangic.tarih), sayiDegeri(g.sure), tarihDegeri(g.planlananBitis.tarih), tarihDegeri(g.gerceklesenBaslangic), bitti && g.gerceklesenBitis === null ? { value: 'Tarih girilmedi' } : tarihDegeri(g.gerceklesenBitis)]
+  const tarihler: Deger[] = [tarihDegeri(g.planlananBaslangic.tarih), sayiDegeri(g.sure), tarihDegeri(g.planlananBitis.tarih), tarihDegeri(g.gerceklesenBaslangic), tarihDegeri(g.gerceklesenBitis)]
   const degerler: Deger[] = [sayiDegeri(g.no), metinDegeri(g.ad), metinDegeri(g.durum), metinDegeri(g.sorumlu), ...tarihler, sapma]
   degerler.forEach((d, i) => {
     const geciken = i === 6 && g.gecikmeli && !projeKapanmis
     degerYaz(ws.getCell(r, i + 1), d, { orta: i !== 1, ...(uygulanamaz ? { renk: RENK.soluk } : geciken ? { renk: RENK.geciken, kalin: true } : {}) })
   })
+  ws.getCell(r, KIMLIK_SUTUNU).value = `gorev:${g.kimlik}`
   ws.getRow(r).height = satirYuksekligi([[g.ad, SUTUNLAR[1]![1]], [g.sorumlu ?? '', SUTUNLAR[3]![1]]])
 
   // Takvim: çubuklar satırdan ince görünsün diye üstte ve altta kalın beyaz çizgi; ay başında ince, bugünde koyu dik çizgi.
