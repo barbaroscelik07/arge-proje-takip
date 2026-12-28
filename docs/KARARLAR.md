@@ -2,6 +2,13 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 12:54 (Barbaros)
+
+- Projeler listesinde proje adının altında farmasötik form yerine **proje türü** yazar. Yazıya tıklayınca seçenekler açılır (Jenerik, Lansman, Yeni ürün, İyileştirme, Pasif), başka bir tür de yazılabilir. Yanında kalem gibi bir işaret olmaz.
+- Tür seçeneklerine eksik olan "İyileştirme" eklenir. Türe göre filtre kalır.
+- Filtre bölümü daha kullanışlı bir menü olarak yeniden tasarlanır (tasarım Baş tasarımcıda).
+- Yeni ortak klasöre geçildi, 14 proje görünüyor (F4-15 kapandı).
+
 ## 28.12.2026 12:41 (Barbaros)
 
 - Projeler listesinde tıklanan projenin bilgileri en altta değil, o satırın hemen altında açılır; "Proje kartını aç" oradadır.
