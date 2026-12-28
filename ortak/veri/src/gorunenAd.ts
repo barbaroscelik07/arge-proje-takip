@@ -1,5 +1,5 @@
 import { bagSatirlari } from './baglar'
-import { SIRA_LISTELERI } from './birlestirme'
+import { SIRA_LISTELERI, SUTUN_HUCRELERI } from './birlestirme'
 import { COP_BOLUMU, copBilgisiMi } from './copKutusu'
 import type { ProjeBilgiBolumu, ProjeBilgiTablosu } from './bilgiBolumleri'
 import { BILGI_DOSYALARI } from './bilgiBolumleri'
@@ -119,7 +119,9 @@ export function gorunenAlan(dosya: string, yol: readonly string[], veriler: Nesn
     const kayitlar = SIRA_LISTELERI[son]
     const ad = (k: string): string => {
       if (kayitlar === null) return metin(nesne(bul(['bilgiBolumleri', k])).ad) || bolumAdi(veriler, k) || 'Bölüm'
-      const g = yer([...yol.slice(0, -1), kayitlar, k])
+      const kayitYolu = [...yol.slice(0, -1), kayitlar, k]
+      if (kayitlar === 'tablolar' || kayitlar === 'sutunlar') return metin(nesne(bul(kayitYolu)).ad) || (kayitlar === 'tablolar' ? 'Tablo' : 'Sütun') // F3-28
+      const g = yer(kayitYolu)
       return g.satir ?? (g.alan in KAYIT_ADLARI ? (g.bolum ?? g.alan) : g.alan)
     }
     return { alan: SIRA_ADLARI[son], yazi: (v) => (Array.isArray(v) ? v.map((k) => ad(String(k))).join('\n') : '') }
@@ -130,7 +132,9 @@ export function gorunenAlan(dosya: string, yol: readonly string[], veriler: Nesn
   if (dosya === 'dokumanlar') return dokumanAlani(yol, bul, veriler)
   if (dosya === 'tedarik') return tedarikAlani(yol, bul, veriler, siraMi ? sira : undefined)
   if (dosya === 'etkin_madde') return etkinMaddeAlani(yol, bul, veriler, siraMi ? sira : undefined)
-  return bilgiAlani(yol, bul, siraMi ? sira : undefined)
+  // F3-28: silinen sütunun adı ve satırların ona göre adı yedekten okunur; ikisinde de olan kayıtta verideki geçerlidir.
+  const ikisi = (y: readonly string[]): Nesne => ({ ...nesne(oku(yedek, y)), ...nesne(oku(veriler[dosya], y)) })
+  return bilgiAlani(yol, bul, ikisi, siraMi ? sira : undefined)
 }
 
 const KAYIT_ADLARI: Readonly<Record<string, true>> = { 'Etkin madde': true, Menşei: true }
@@ -231,13 +235,17 @@ function etkinMaddeAlani(yol: readonly string[], bul: Bul, veriler: Nesne, sira:
   return { ...ortak, satir, alan: (parca !== undefined && MIKTAR_PARCALARI[parca]) || s?.ad || BILINMEYEN.alan, yazi: yaz(sutun) }
 }
 
-function bilgiAlani(yol: readonly string[], bul: Bul, sira: Sira): GorunenAlan {
+function bilgiAlani(yol: readonly string[], bul: Bul, ikisi: (yol: readonly string[]) => Nesne, sira: Sira): GorunenAlan {
   const sekme = 'Bilgiler' as const
   const [liste, b, altListe, k, alan, kimlik, sutun, parca] = yol
   const bolumYolu = ['bilgiBolumleri', b]
   const bolum = liste === 'bilgiBolumleri' && b !== undefined ? (nesne(bul(bolumYolu)) as Partial<ProjeBilgiBolumu>) : null
   const ortak = { sekme, bolum: bolum === null ? null : metin(bolum.ad) || 'Adsız bölüm', satir: null }
-  if (sira) return { ...ortak, ...sira() }
+  if (sira) {
+    // F3-28: bölümde birden çok tablo olabilir; kullanıcının tablosunun ve sütunların sırasında tablonun adı da yazar.
+    const t = altListe === 'tablolar' && k !== undefined ? nesne(bul([...bolumYolu, 'tablolar', k])) : {}
+    return { ...ortak, satir: (t.sablondan === false || alan === 'sutunSirasi') && metin(t.ad) !== '' ? metin(t.ad) : null, ...sira() }
+  }
   if (bolum === null) return { ...ortak, ...BILINMEYEN }
   const alanYazisi = (a: unknown) => (v: unknown): string => tariheGore(nesne(a).tur)(v)
   if (altListe === undefined) {
@@ -258,14 +266,50 @@ function bilgiAlani(yol: readonly string[], bul: Bul, sira: Sira): GorunenAlan {
     return { ...ortak, satir: ek === undefined ? null : ad, alan: ek ?? ad, yazi: alanYazisi(a) }
   }
   if (altListe === 'tablolar' && k !== undefined) {
-    const t = nesne(bul([...bolumYolu, 'tablolar', k])) as Partial<ProjeBilgiTablosu>
-    if (alan === undefined || alan === 'ad') return { ...ortak, satir: metin(t.ad) || null, alan: alan === 'ad' ? 'Tablo adı' : 'Tablo', yazi: (v) => degerYazisi(nesneMi(v) ? v.ad : v) }
-    if (alan === 'sutunlar') return { ...ortak, satir: metin(t.ad) || null, alan: 'Sütun', yazi: (v) => degerYazisi(nesneMi(v) ? v.ad : v) }
+    const tabloYolu = [...bolumYolu, 'tablolar', k]
+    const t = nesne(bul(tabloYolu)) as Partial<ProjeBilgiTablosu>
+    const tabloAdi = metin(t.ad) || null
+    // Sütunlar sırasıyla; silinmiş olanlar sonda.
+    const siraliSutunlar = (x: Partial<ProjeBilgiTablosu>, kayitlar: Nesne): { kimlik: string; ad: string; tur: string }[] => {
+      const liste = (Array.isArray(x.sutunSirasi) ? x.sutunSirasi : []).filter((s) => nesneMi(kayitlar[s]))
+      return [...liste, ...Object.keys(kayitlar).filter((s) => !liste.includes(s))].flatMap((s) => (nesneMi(kayitlar[s]) ? [{ kimlik: s, ad: metin(nesne(kayitlar[s]).ad), tur: String(nesne(kayitlar[s]).tur) }] : []))
+    }
+    const hucreler = (sutunlar: readonly { kimlik: string; ad: string; tur: string }[], satir: unknown) => doluParcalar(sutunlar.map((s) => ({ ad: s.ad, yazi: tariheGore(s.tur)(nesne(satir)[s.kimlik]) })))
+    if (alan === undefined) {
+      return {
+        ...ortak,
+        ...kayitAlani('Tablo', (x) => {
+          const tablo = nesne(x) as Partial<ProjeBilgiTablosu>
+          const satirSirasi = Array.isArray(tablo.satirSirasi) ? tablo.satirSirasi : []
+          const satirlar = satirSirasi.map((r) => hucreler(siraliSutunlar(tablo, nesne(tablo.sutunlar)), nesne(tablo.satirlar)[r]).map((h) => h.yazi.replace(/\n/g, ', ')).join(' · '))
+          return doluParcalar([{ ad: 'Tablo adı', yazi: metin(tablo.ad) }, ...satirlar.map((yazi, i) => ({ ad: `${i + 1}. satır`, yazi }))])
+        })
+      }
+    }
+    if (alan === 'ad') return { ...ortak, satir: tabloAdi, alan: 'Tablo adı', yazi: degerYazisi }
+    const sutunlar = siraliSutunlar(t, ikisi([...tabloYolu, 'sutunlar']))
+    const satirAdi = (r: string): string => {
+      const ilk = sutunlar[0]
+      return (ilk === undefined ? '' : tariheGore(ilk.tur)(ikisi([...tabloYolu, 'satirlar', r])[ilk.kimlik]).split('\n')[0].trim()) || ADSIZ_SATIR
+    }
+    if (alan === 'sutunlar' && kimlik !== undefined) {
+      const s = sutunBul(sutunlar, kimlik)
+      if (sutun === undefined) {
+        // Sütunun kaydı, birleştirmede ve geçmişte hücreleriyle gelir (SUTUN_HUCRELERI).
+        const sira = Array.isArray(t.satirSirasi) ? t.satirSirasi : []
+        const parcalar: Parcalar = (x) => {
+          const degerler = nesne(nesne(x)[SUTUN_HUCRELERI])
+          const satirlar = [...sira.filter((r) => Object.hasOwn(degerler, r)), ...Object.keys(degerler).filter((r) => !sira.includes(r))]
+          return doluParcalar([{ ad: 'Sütun adı', yazi: metin(nesne(x).ad) }, ...satirlar.map((r) => ({ ad: satirAdi(r), yazi: tariheGore(nesne(x).tur)(degerler[r]) }))])
+        }
+        return { ...ortak, satir: tabloAdi, ...kayitAlani('Sütun', parcalar) }
+      }
+      const ek = { secenekler: 'Seçenekler', birimler: 'Birimler' }[sutun]
+      return { ...ortak, satir: tabloAdi, alan: ek === undefined ? 'Sütun adı' : `${s?.ad ?? BILINMEYEN.alan} · ${ek}`, yazi: degerYazisi }
+    }
     if (alan === 'satirlar' && kimlik !== undefined) {
-      const sutunlar = (Array.isArray(t.sutunSirasi) ? t.sutunSirasi : []).flatMap((s) => (nesneMi(t.sutunlar?.[s]) ? [{ kimlik: s, ...t.sutunlar![s] }] : []))
-      const kayit = nesne(bul(yol.slice(0, 6)))
-      const satir = metin(kayit[sutunlar[0]?.kimlik]) || ADSIZ_SATIR
-      if (sutun === undefined) return { ...ortak, satir, ...kayitAlani('Satır', (x) => doluParcalar(sutunlar.map((s) => ({ ad: s.ad, yazi: tariheGore(s.tur)(nesne(x)[s.kimlik]) })))) }
+      const satir = satirAdi(kimlik)
+      if (sutun === undefined) return { ...ortak, satir, ...kayitAlani('Satır', (x) => hucreler(sutunlar, x)) }
       const s = sutunBul(sutunlar, sutun)
       const ad = s?.ad ?? BILINMEYEN.alan
       return { ...ortak, satir, alan: parca !== undefined && BELGE_PARCALARI[parca] ? `${ad} · ${BELGE_PARCALARI[parca]}` : ad, yazi: tariheGore(s?.tur) }

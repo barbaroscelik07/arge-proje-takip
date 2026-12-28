@@ -53,6 +53,17 @@ export function gosterilecekYer(islem: KartIslemi, g: KartGorunumu): Gosterilece
     case 'bolumTasi':
     case 'bolumSil':
       return bilgi(islem.bolum)
+    case 'tabloEkle': // F3-28
+      return bilgi(islem.bolum)
+    case 'tabloAdi':
+    case 'tabloTasi':
+    case 'tabloSil':
+    case 'sutunEkle':
+    case 'sutunAdi':
+    case 'sutunSecenekleri':
+    case 'sutunTasi':
+    case 'sutunSil':
+      return bilgi(islem.bolum, islem.tablo)
     case 'bolumEkle':
       return { sekme: 'bilgiler', ogeler: [] }
     case 'etkinMaddeEkle':

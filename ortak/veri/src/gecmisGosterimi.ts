@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { farkliAlanlar, SIRA_LISTELERI, type SecilmeyenDeger } from './birlestirme'
+import { farkliAlanlar, SIRA_LISTELERI, sutunHucreleriyle, sutunKaydiMi, type SecilmeyenDeger } from './birlestirme'
 import { COP_BOLUMU, copBilgisi } from './copKutusu'
 import type { GecmisGirisi } from './gecmis'
 import { degerYazisi, gorunenAlan, type GorunenAlan, type KartSekmesi } from './gorunenAd'
@@ -37,6 +37,13 @@ const KAYIT_NESNELERI = new Set(['bilgiBolumleri', 'dokumanlar', ...Object.value
 export function yoldakiDeger(veri: unknown, yol: readonly string[]): unknown {
   return yol.reduce<unknown>((x, k) => (nesneMi(x) && Object.hasOwn(x, k) ? x[k] : undefined), veri)
 }
+// F3-28: Tablo sütunu hücreleriyle birlikte tek kayıttır: eklenmesi ve silinmesi tek satırdır, içindeki değerler özette yazar.
+const kayitDegeri = (veri: unknown, yol: Yol): unknown => (sutunKaydiMi(yol) ? sutunHucreleriyle(veri, yol) : yoldakiDeger(veri, yol))
+function sutunuylaDegisti(onceki: unknown, yeni: unknown, yol: Yol): boolean {
+  if (yol.at(-3) !== 'satirlar') return false
+  const sutun = [...yol.slice(0, -3), 'sutunlar', yol.at(-1)!]
+  return (yoldakiDeger(onceki, sutun) === undefined) !== (yoldakiDeger(yeni, sutun) === undefined)
+}
 const altinda = (ust: Yol, yol: Yol): boolean => ust.length <= yol.length && ust.every((k, i) => k === yol[i])
 
 // Kayıt nesnesinin kendisi eklendiyse ya da silindiyse (ör. boş dosyaya ilk satır) içindeki her kayıt ayrı yoldur.
@@ -67,7 +74,7 @@ function yeriDegisenler(a: string[], b: string[]): [string[], string[]] {
 const SAYI_YA_DA_TARIH = /^[\d.,/ ]+$/
 // Kaydın dolu alanlarının kısa özeti. Tek başına anlaşılmayan değerin (tarih, sayı, Var / Yok) önüne alanın adı yazılır.
 function ozet(g: GorunenAlan, kayit: unknown): string {
-  const etiketli = g.alan === 'Bölüm' || g.alan === 'Etkin madde' // alanları kullanıcı belirler
+  const etiketli = ['Bölüm', 'Etkin madde', 'Tablo', 'Sütun'].includes(g.alan) // alanları kullanıcı belirler
   return (g.parcalar?.(kayit) ?? [])
     .map(({ ad, yazi }) => {
       const y = yazi.replace(/\s*\n\s*/g, ', ')
@@ -83,8 +90,9 @@ function degerinYazisi(g: GorunenAlan, v: unknown): string {
 }
 
 function gosterim(dosya: string, yol: Yol, onceki: unknown, yeni: unknown, bagli: Record<string, unknown>): GecmisGosterimi[] {
-  const [a, b] = [yoldakiDeger(onceki, yol), yoldakiDeger(yeni, yol)]
+  const [a, b] = [kayitDegeri(onceki, yol), kayitDegeri(yeni, yol)]
   const son = yol.at(-1)!
+  if (sutunuylaDegisti(onceki, yeni, yol)) return []
   const siraMi = Object.hasOwn(SIRA_LISTELERI, son)
   if (siraMi && !siraDegisti(a, b)) return []
   if (son === 'gecmis' && yoldakiDeger(yeni ?? onceki, [...yol.slice(0, -1), 'deger']) !== undefined) return []
@@ -122,7 +130,7 @@ export function gecmisGosterimleri(
     secilmeyenler.map((s) => {
       const yol = s.alan.split('.')
       const g = gorunenAlan(dosya, yol, { ...bagli, [dosya]: yeni }, dalVerisi === undefined ? onceki : yoldakiDeger(onceki, yol) === undefined ? dalVerisi : onceki)
-      return [s.alan, [{ tur: 'çakışma çözüldü' as const, sekme: g.sekme, bolum: g.bolum, satir: g.satir, alan: g.alan, onceki: degerinYazisi(g, s.deger), yeni: degerinYazisi(g, yoldakiDeger(yeni, yol)) }]]
+      return [s.alan, [{ tur: 'çakışma çözüldü' as const, sekme: g.sekme, bolum: g.bolum, satir: g.satir, alan: g.alan, onceki: degerinYazisi(g, s.deger), yeni: degerinYazisi(g, kayitDegeri(yeni, yol)) }]]
     })
   )
   return { alanlar, sorular }
