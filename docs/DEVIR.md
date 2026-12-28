@@ -15,7 +15,16 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #125 (F3-P9, KP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 28.12.2026 00:20). F3-23 uygun; F3-24'te iki hata var: taşıma sürerken Ctrl+Z yanlış işlemi geri alabiliyor, geri alınan taşımanın "taşındı" şeridi ekranda kalıyor. Düzeltme DEN-184 ile KP'de. Dal: `adim/f3-23-cop-kutusu`. Birleşince sıradaki paket F4-P6 (KP). F4-P2a (RAP), F3-P8c birleşince verilir.
+Sıradaki KP paketi F4-P6 (Kritik, Ret 0; F4-16, F4-17, F4-17a, F4-18), DEN-186 ile KP'de. Dal: `adim/f4-16-klasor-kimligi`. Birleştiren Denetleme ajanı 0.2.0'ı yayımlar ve aynı anda F3-P8b'yi verir. F4-P2a (RAP), F3-P8c birleşince verilir.
+
+PR #125 (F3-P9, KP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 59a6884; Denetleme, 28.12.2026 05:00). F3-23, F3-24 `[x]`. İlk denetimdeki iki bulgu (DEN-184) giderildi: Ctrl+Z süren taşımayı da geri alıyor, geri alınan taşımanın "taşındı" şeridi kalmıyor.
+
+Devir notu (PR #125; F4-P5, KP; F5-P5, YP):
+- Çöp bilgisi projenin `cop_kutusu` bölümündedir; özetteki karşılığı `copte` alanıdır (doluysa taşındığı zaman). Özet sürümü 4 oldu.
+- Raporlar ve genel ekranlar çöpteki projeleri almaz; ayıklamayı Faz 4 ve sonrasının ekranları kendisi yapar. Kalıcı silme Faz 5'tedir.
+- Ana proje seçiminde çöptekilerin görünmemesi ve "(çöp kutusunda)" yazısı Faz 6'dadır (yol haritasında not var).
+
+Doğrulanmayanlar (PR #125): Windows'un kendi penceresinde görünüm; şirket ağında toplu taşımanın süresi ve gerçek eşzamanlı yazma.
 
 PR #124 (F3-P3d, RAP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 16bd33e; Denetleme, 27.12.2026 23:54). F3-39, F3-39a `[x]`. İlk denetimdeki iki hata (DEN-181) giderildi. Yeni paket verilmedi (paket kuralı); RAP'ın süren işi F4-15.
 
@@ -165,7 +174,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
 - (Denetleme; PR #124) "Süre Referansı" sayfası aktarımda hâlâ not üretiyor (RAP-19: 12). TASARIM.md "Atlananlar" not istemiyor, ama hiçbir adımda yazılı değil; adım gerekip gerekmediğine Mimar karar verir (DEN-183).
-- (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, proje başka bilgisayarda çöpe taşınınca ya da bakım açılınca kayboluyor; ana proje seçimi ve "(çöp kutusunda)" yazısının adımı yok. Karar Mimar'da (DEN-185).
+- (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, ekran salt okunur olunca kayboluyor. Tasarımı yazıldı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı", BT-074); adımını Mimar ekler.
 
 ## Eklenecek testler
 
