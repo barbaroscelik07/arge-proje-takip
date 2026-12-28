@@ -296,6 +296,11 @@ Görünüm: tasarım sayfasındaki "Bilgiler · kendi tablonuz ve sütununuz", "
     - Alan, satır, sütun ya da tablo silinirse bağlı doküman listede kalır; adın altındaki gri yer yazısı kalkar.
     - Satır çoğaltılınca bağ da kopyalanır ("Bu doküman 2 alanda kullanılıyor.").
     - Biri dokümanı listeden kaldırırken öteki onu bir alana bağladıysa soru sorulmaz, doküman kaldırılmış olur. Alan boş görünmez: gri "Doküman listeden kaldırılmış" yazar, menüsünde "Değiştir" ve "Kaldır" vardır. "Değiştir" ile açılan pencerede hiçbir kayıt seçili gelmez, düğmesinde yine "Değiştir" yazar (DEN-191). Doküman Ctrl+Z ile gelirse bağ da görünür. Raporda "—".
+20. **Ekran ayrıntıları (28.12.2026 09:30, KP-162):**
+    - **Dokümanın yer yazısı:** Alanda alanın adı, tabloda tablonun adı; birden çoksa virgülle, aynı ad bir kez: "Bilgiler › Talimat, Stabilite sonuçları".
+    - **Yapıştırma:** Onay kutusu "Evet" / "Hayır", Çoklu seçim virgülle ayrılmış seçenekler, Sayı + birim "5 mg", Dosya / bağlantı yalnızca `http://` ya da `https://` adresi kabul eder. Uymayan değer yazılmaz, öteki tablolardaki gibi bildirilir.
+    - Kullanıcının tablosu bölümün hazır tablosunun üstüne taşınamaz.
+    - Boş satır ilk değer girilince kaydedilir; kutunun işaretlenmesi ve dosyanın bağlanması da ilk değerdir.
 
 ### Dokümanlar ve Geçmiş sekmeleri (23.12.2026, Barbaros onaylı)
 
@@ -406,7 +411,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 
 ### Kişi listesi (21.12.2026, Barbaros onaylı)
 
-- Ortak klasörde bir kişi listesi tutulur ("Kişileri düzenle" penceresi, 28.12.2026): kişinin adı, farklı yazılışları ve rolü (Formülasyon sorumlusu, Analitik sorumlusu, Analist). Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır. Yeni kişi pencereden eklenir; program değişikliği gerekmez.
+- Ortak klasörde bir kişi listesi tutulur: kişinin adı, farklı yazılışları ve rolü (Formülasyon sorumlusu, Analitik sorumlusu, Analist). Sorumlu adı önerme ve Excel aktarımı bu listeyi kullanır. Programda düzenleme ekranı yoktur; listede olmayan ad alana serbestçe yazılır (Barbaros, 28.12.2026 09:20).
 - Başlangıç listesi repoda tutulmaz; ortak klasördeki `kisi_listesi` kaydındadır (24.12.2026, MIM-86). Kayıt yoksa ad önerisi çıkmaz, bütün alanlara serbest ad yazılabilir. Listede olmayan isimler analist sayılır.
 
 ### Hesaplar
@@ -717,9 +722,9 @@ Görev numaraları sizin onayladığınız 32 görevlik listedekiyle aynıdır. 
    - Çizimdeki "17 proje sonraki sayfada devam ediyor." yazısı kullanılmaz.
    - Proje sayfaları genel özetteki tabloyla aynı sıradadır.
 
-## Günlük yedek, otomatik temizlik ve kişi listesi (28.12.2026 08:36, Barbaros onaylı)
+## Günlük yedek ve otomatik temizlik (28.12.2026 08:36, Barbaros onaylı)
 
-Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.2026 08:35). Eski tasarımı `docs/arsiv/kontrol_paneli_tasarimi.md` dosyasındadır, kodlama dayanağı değildir. Gerekli olan üç iş kullanıcı programında yapılır. Bu belgenin başka yerinde Kontrol Paneli'ne bırakılmış bir iş görülürse aşağıdaki "Panelden kalan işler" geçerlidir.
+Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.2026 08:35). Eski tasarımı `docs/arsiv/kontrol_paneli_tasarimi.md` dosyasındadır, kodlama dayanağı değildir. Gerekli olan işler (yedek ve temizlik) kullanıcı programında yapılır. Bu belgenin başka yerinde Kontrol Paneli'ne bırakılmış bir iş görülürse aşağıdaki "Panelden kalan işler" geçerlidir.
 
 ### Günlük yedek
 
@@ -727,7 +732,7 @@ Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.20
 2. **İçerik:** Tek zip dosyası; içindeki klasör düzeni ortak klasörle aynıdır. Bütün projelerin (çöptekiler dahil) geçerli son kayıtları, birleştirilmemiş dallar ve dayanakları, geçmiş, özetler ve `sistem\`. **Dokümanlar girmez;** onlar ikinci yedek yerine kopyalanır. Yalnızca `yedekler\` ve dokümanlar dışarıda kalır.
 3. **Geçerlilik:** Zip yazıldıktan sonra geri okunup doğrulanır; "tamamlandı" kaydı en son yazılır. Zip 40 MB'ı geçecekse parçalara bölünür (WebDAV'da 50.000.000 bayttan büyük dosya okunamayabilir); bir projenin kayıtları aynı parçada kalır, sığmazsa bölünür. "Tamamlandı" kaydı bütün parçalar doğrulanınca yazılır ve parçaların adlarını taşır; bir parçası eksik yedek geçersizdir (28.12.2026 08:56, MIM-126). Bu kaydı olmayan yedek geçersizdir.
 4. **Saklama:** 30 gün. Eskiler yeni yedek tamamlanınca silinir; en yeni 5 geçerli yedek yaşına bakılmadan kalır. Yarım kalan yedek 2 gün sonra silinir.
-5. **Uyarı:** 3 gündür geçerli yedek yoksa sarı şerit: "3 gündür yedek alınamadı. Son yedek: 24.12.2026." Hiç yoksa ikinci cümle yazılmaz. Program salt okunurken (bakım, yazma hatası) yedek denenmez.
+5. **Uyarı:** 3 gün ya da daha uzun süredir geçerli yedek yoksa sarı şerit, gerçek gün sayısıyla: "5 gündür yedek alınamadı. Son yedek: 23.12.2026." Hiç yedek yoksa gün, ortak klasörün kimlik kaydının tarihinden sayılır ve ikinci cümle yazılmaz; kimlik 3 günden yeniyse şerit çıkmaz. Yedek listesi okunamıyorsa (ağ yok) bu şerit çıkmaz. Program salt okunurken yedek denenmez. Program açık kalırsa saatte bir bakılır; gün değişmiş ve o günün yedeği yoksa alınır (28.12.2026 09:30, KP-162).
 6. **Geri dönüş:** Programda düğmesi yoktur. Zip sıradan dosyalardan oluşur; gerektiğinde elle geri kopyalanır. Adımları `docs/YEDEKTEN_DONUS.md` dosyasında yazılır ve uydurma verili bir klasörde denenir. Bilgisayardaki yerel kopya daha yeniyse ekran ortak klasördekini gösterir, yerel kopya kendiliğinden ağa yazılmaz; gönderilmemiş değişiklik kaybolmaz, değer farklıysa sorulur (MIM-126). Yanlış girilen tek bir değer için yedek gerekmez, önceki değer Geçmiş sekmesindedir.
 
 ### İkinci yedek yeri: dokümanlar ve günlük yedeğin kopyası (28.12.2026 08:43, Barbaros onaylı)
@@ -767,18 +772,9 @@ Gerekçe: Her kayıt yeni dosyadır. Şirket ağında 100 dosyanın listesi 0,2�
 8. Kullanıcıya bir şey gösterilmez.
 9. **Hız denemesi:** 0.3.0 şirkette denenirken özet klasörünün listelenme süresi, az ve çok dosyayla ölçülür. Sonuca göre 2. maddedeki sayılar yeniden ele alınır.
 
-### Kişileri düzenle
+### Kişi listesi
 
-1. **Yeri:** Formülasyon, Analitik ve Analist listelerinin en altında "Kişileri düzenle…"; "Seçenekleri düzenle" ile aynı yöntem. Parola yoktur, herkes kullanabilir.
-2. **Pencere:** Ad, Rol (Formülasyon sorumlusu, Analitik sorumlusu, Analist), Farklı yazılışlar; "+ Kişi ekle", satırda "Sil". Görünüm: arşivdeki "Kontrol Paneli · Kişiler" tablosu, pencere içinde.
-3. **Kurallar:** Bir ad ya da yazılış iki kişide olamaz. Ad değişince eski ad farklı yazılışlara eklenir. Silmek ya da ad değiştirmek projelerdeki yazılı adları değiştirmez; bu cümle pencerede gri yazar. Silme onay ister, Ctrl+Z geri getirir.
-4. **Kayıt:** `sistem\kisi_listesi`, kalıcı kimlik ve kilitsiz kayıt kurallarıyla. İki kişi aynı anda aynı adı eklerse ikisi de kalır, pencerede "Aynı ad iki kez var." yazar. Kayıt yoksa ilk ekleyen oluşturur; klasör listesi başarıyla okunup kayıt görülmediyse "yok" sayılır.
-5. **Ayrıntılar (28.12.2026 08:58, ARY-35):**
-   - Her değişiklik kutudan çıkınca kaydedilir; pencerede yalnızca "Kapat" vardır. Ctrl+Z pencere açıkken son işlemi, kutuda yazarken yazıyı geri alır. Var olan kişinin adı boş bırakılamaz, eski ad geri gelir.
-   - **Farklı yazılışlar:** Her etikette "×"; hücrenin sonunda "+ Yazılış ekle" (Enter ekler, Esc vazgeçer).
-   - **"+ Kişi ekle":** Sonda boş satır açılır, odak Ad kutusundadır; rol, pencerenin açıldığı listeden gelir. Boş bırakılırsa satır kalkar. Liste ada göre sıralıdır, yeni satır pencere yeniden açılana kadar sonda kalır. Kişi yoksa "Henüz kişi yok."
-   - **Silme:** "⋯" › "Sil". Onay: "A. Demir silinsin mi?" · "Projelerde yazılı ad değişmez." · "Sil".
-   - **Aynı ad:** Yazılan ad ya da yazılış başka kişide varsa kaydedilmez, altında "Bu ad A. Demir kişisinde var." yazar, yazı kutuda kalır. "Aynı ad iki kez var." iki satırda da adın altında görünür.
+"Kişileri düzenle" penceresi **yapılmayacak** (Barbaros, 28.12.2026 09:20; MIM-130). Ortak klasördeki `kisi_listesi` kaydı olduğu gibi kalır ve ad önerir. Listede olmayan ad alana serbestçe yazılır. Programda düzenleme ekranı yoktur.
 
 ### Panelden kalan işler
 
@@ -883,7 +879,7 @@ GitHub Actions testleri şirketin gerçek ağ klasörünü taklit edemez. Ağ da
 3. **Faz 2 – Kullanıcı programının çekirdeği:** Proje oluşturma, tablo görünümü, proje kartı, görevler, ilerleme ve Milestone hesabı.
 4. **Faz 3 – Excel aktarımı:** Tek dosya, çift dosya ve toplu aktarım.
 5. **Faz 4 – Raporlar:** Sırasıyla Milestone (birebir), Proje Raporu ve Durum PDF'i.
-6. **Faz 5 – Yedek, temizlik, kişi listesi:** Kullanıcı programında (28.12.2026; Kontrol Paneli kapsamdan çıktı).
+6. **Faz 5 – Yedek ve temizlik:** Kullanıcı programında (28.12.2026; Kontrol Paneli kapsamdan çıktı).
 7. **Faz 6 – Görünümler:** Genel bakış, Kanban, Gantt, takvim, tedarik ekranı, ana ve alt proje.
 8. **Faz 7 – Tamamlama:** Bildirimler, durum kontrolü, kişiselleştirme ve son testler.
 

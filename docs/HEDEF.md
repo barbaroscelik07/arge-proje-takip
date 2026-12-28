@@ -17,7 +17,7 @@ Bir işin bu hedefe hizmet edip etmediği şu soruyla ölçülür: **Bu iş, Ar-
 - Tablo, Kanban, Gantt ve takvim görünümleri.
 - Excel aktarımı: tek dosya, çift dosya ve toplu aktarım.
 - Üç rapor: Proje Raporu (Excel), Milestone Raporu (Excel) ve Durum Raporu (PDF).
-- Kullanıcı programı içinde günlük yedek, dokümanların ikinci bir ağ klasörüne otomatik yedeği, eski kayıtların otomatik temizliği ve kişi listesi.
+- Kullanıcı programı içinde günlük yedek, dokümanların ikinci bir ağ klasörüne otomatik yedeği, eski kayıtların otomatik temizliği.
 - Haftalık OK/OFF durum kontrolü.
 
 ## Kapsam dışı
@@ -28,6 +28,7 @@ Aşağıdakiler Barbaros açıkça istemedikçe yapılmaz:
 - Kullanıcı girişi, kullanıcı hesabı, yetki sistemi ya da kimlik kaydı.
 - Yapay zekâ kullanan ya da internete veri gönderen özellikler. Durum kontrolü bunun dışındadır; o yalnızca okuma yapar.
 - Web, mobil ya da macOS sürümü.
+- Kişi listesini düzenleme ekranı (Barbaros, 28.12.2026).
 - Ayrı yönetici programı (Kontrol Paneli): şablon ekranı, sürüm yayımlama, bakım modu, duyuru, parola, kalıcı silme (Barbaros, 28.12.2026).
 - E-posta, SMS ya da program dışı bildirim.
 - Görev terminleri ve gecikmeler için bildirim. Bunlar ekranda görünür, ayrıca bildirim gönderilmez.
