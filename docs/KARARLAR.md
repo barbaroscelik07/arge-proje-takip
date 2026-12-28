@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 17:04 (Mimar, BT-097)
+
+- F5-P11 eklendi (F5-49, F5-50; 0.4.0): kaldırılan dokümanın kopyası 30 gün sonra silinir. 0.4.0'dan önce kaldırılmış, tarihi bilinmeyen doküman hiç silinmez.
+
 ## 28.12.2026 16:55 (Barbaros)
 
 - Projeye kopyalanmış doküman listeden kaldırılınca projedeki ve ikinci yedek yerindeki kopyası 30 gün sonra silinir; bu süre içinde geri alınabilir. Bağlantıda asıl dosya hiçbir zaman silinmez. 23.12.2026 tarihli "dosyayı silmez" kararının yerine geçer. Ayrıntı: TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 5.

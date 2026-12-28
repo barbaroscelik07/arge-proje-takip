@@ -66,7 +66,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 2. **F3-P8c'yi birleştiren ajan:** Sürüm 0.2.1'i yayımlar; F3-P10'u (KP) verir. F4-P2a'yı Mimar verdi (MIM-136).
 3. **Raporlama ajanı:** F4-P2a → F4-P2b → F4-P10 (F4-P9 da birleşmiş olmalı; ikincisini birleştiren ajan verir). F4-P11'i yalnızca Mimar verir.
 4. **Arayüz ajanı:** F4-P7 paralel (MIM-135); birleştiren ajan yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar. F5-P7 de paralel (MIM-137).
-5. **0.3.0'dan sonra durulur.** F5-P3 → F5-P5 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
+5. **0.3.0'dan sonra durulur.** F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
 
 **Paket F3-P1** · RAP · Basit · Ret 0 · Birleşti (PR #103, 24.12.2026) · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
 
@@ -515,6 +515,25 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
   | Hazırlık yarıda kesildi | Yarım dosya kopya sayılmaz; kalan projeler sonra sürer |
   | İki bilgisayar aynı anda hazırladı | Hiçbir dosya bozulmaz; fazlası sonraki saklamada temizlenir |
 
+**Paket F5-P11** · KP · Kritik · Ret 0 · Kaldırılan dokümanın kopyasının silinmesi: F5-49, F5-50 (0.4.0; F5-P5 birleşince; Barbaros onayladı, BT-097; TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 5)
+
+- [ ] **F5-49** · KP · PR — · Kaldırma tarihinin saklanması, yeni onay yazısı, "Kaldırılan dokümanlar" listesi ve "Geri al". — *Bitti:* Testte doküman, görev ve alan bağıyla geri geliyor; bağlantıda eski davranış sürüyor.
+- [ ] **F5-50** · KP · PR — · 30 gün sonra silme; projedeki ve ikinci yedekteki kopya. — *Bitti:* Tablodaki her satırın ayrı testi var; silinecek dosyayı seçen kural silmeden ayrı işlevde.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Kaldırılalı 29 gün oldu | Silinmez |
+  | Kaldırılalı 30 gün oldu, bütün koşullar sağlandı | İki yerdeki kopya silinir |
+  | Bağlantı (kopya değil) | Asıl dosyaya hiçbir zaman dokunulmaz |
+  | Aynı dosyayı kullanan başka kayıt var | Silinmez |
+  | Doküman geri alındı | Silinmez |
+  | Kayıttaki yol projenin `dokumanlar\` klasörünün dışını gösteriyor | Silinmez |
+  | Dosya kaldırıldıktan sonra değiştirilmiş | Silinmez |
+  | Doküman kaydı tam okunamadı ya da birleştirilmemiş dalı var | Silinmez |
+  | Proje çöp kutusunda | Silinmez |
+  | O günün yedeği yok ya da saat güvenilir değil | Silinmez |
+  | Doküman 0.4.0'dan önce kaldırılmış, tarihi yok | Silinmez |
+
 **Proje Raporu'nun geri aktarılması (Barbaros, 28.12.2026 14:38; E 9–18; 0.4.0)**
 
 **Paket F5-P7** · ARY · Basit · Ret 0 · Ortak parçalar: F3-47, F3-49, F5-42 (paralel; birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
@@ -557,8 +576,8 @@ Bu fazda genel bakış, Kanban, Gantt, takvim, tedarik ekranı ile ana ve alt pr
 Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
 
 - Görevler, Takvim, Dokümanlar ve Raporlar: bütün projeleri kapsayan ayrı menü modülleri. Kaynaklar, Patent ve DMF/CEP ayrı modül değildir, proje kartındadır.
-- Genel Tedarik ekranının görünümü henüz çizilmedi (BT-020). Bu ekranı kullanan adımdan önce Mimar Baş tasarımcıya haber verir; görünüm TASARIM.md'ye yazılmadan o adım verilmez.
-- Faz 2'de gösterilmeyen öğeler bu fazda eklenir: Kanban, Gantt ve Takvim sekmeleri, Görevler sekmesindeki "Gantt'ta göster".
+- **Kapı (28.12.2026, BT-097):** Genel Bakış ve PDF çıktısı, Kartlar, Zaman Çizelgesi, Genel Tedarik, Takvim, Genel Görevler ve Dokümanlar ekranlarının tasarımı Barbaros'ça onaylandı (TASARIM.md). Kalan: Arşiv, ana ve alt proje. Bunlar yazılınca Mimar fazı adımlara böler ve KODLA ister.
+- Faz 2'de gösterilmeyen öğeler bu fazda eklenir: Kartlar ve Zaman Çizelgesi (ekranda "Kanban" ve "Gantt" yazmaz; Projeler'de Takvim sekmesi yoktur, Takvim ayrı ekrandır), Görevler sekmesinden zaman çizelgesine geçiş.
 - Ana ve alt proje arşivi: alt projeler tek tek arşivlenebilir; aktif alt projesi olan ana proje arşivlenirken uyarı çıkar; arşivlenen proje taşınmaz.
 - Ana proje seçiminde çöpteki projeler görünmez; ana projesi çöpte olan alt projede adın yanında "(çöp kutusunda)" yazar (TASARIM.md "Projeyi çöp kutusuna taşıma" 6; DEN-185. Ana proje seçme ekranı bu fazda geldiği için F3-24'te yapılmadı).
 
