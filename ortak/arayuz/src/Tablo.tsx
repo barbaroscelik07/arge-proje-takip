@@ -1,6 +1,8 @@
-import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { AsagiOkIkonu, TutamacIkonu, YukariOkIkonu } from './ikonlar'
 import { IslemMenusu, KUCUK_DUGME, type EkIslem, type SatirIslemi, type SutunIslemi } from './IslemMenusu'
+import { kaydirmaAlani } from './kaydirma'
+import { SatirOzeti } from './SatirOzeti'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
 export interface TabloSirasi {
@@ -21,7 +23,8 @@ export interface TabloSutunu<S> {
   baslik: string
   genislik?: number | string
   // Hücrede görünen içerik. "secili": satır seçili (etiket ve çubuk zeminleri için).
-  hucre: (satir: S, secili: boolean) => ReactNode
+  // "etkin": klavyeyle üzerinde durulan satır; yalnızca o satırdaki düğmeler Tab sırasına girsin diye (F4-22).
+  hucre: (satir: S, secili: boolean, etkin: boolean) => ReactNode
   // Düzenleme kutusu, ör. (s, g) => <MetinGirisi {...g} deger={s.ad} />. Verilmezse sütun salt okunurdur.
   duzenle?: (satir: S, giris: HucreGirisi) => ReactNode
   siralanir?: boolean
@@ -81,9 +84,20 @@ export interface TabloOzellikleri<S> {
   gosterilecekSatir?: string
   // İsteğe bağlı satır altı ayrıntısı (F2-11c, Görevler tablosu): verilirse satırın salt okunur bir hücresine tıklanınca altında bu içerik açılır.
   ayrinti?: (satir: S) => ReactNode
+  // Satırın hemen altında açılan özet (F4-21, Projeler listesi). Açılması ve kapanması "ayrinti" gibidir; ikisi birlikte
+  // verilmez. Satırı listeden kalkınca (filtre, arama, çöp kutusu) kapanır.
+  ozet?: TabloOzeti<S>
   // Proje kartındaki daha alçak satırlar.
   sik?: boolean
   enAzGenislik?: number
+}
+
+export interface TabloOzeti<S> {
+  ad: (satir: S) => string // ör. ürün adı
+  acAdi: string // ör. "Proje kartını aç"
+  // Özetteki düğmeye basınca ya da satırın adına (satirBasligi sütunu) çift tıklayınca.
+  onAc: (satir: string) => void
+  icerik: (satir: S) => ReactNode
 }
 
 interface Yer {
@@ -109,7 +123,8 @@ function hucreOgesinde(olay: { target: EventTarget }): boolean {
 // verilen tabloda salt okunur hücreye tıklamak (ya da orada Enter) satırın ayrıntısını açıp kapatır, Esc kapatır; aynı anda
 // tek ayrıntı açıktır (BT-024).
 export function Tablo<S>(o: TabloOzellikleri<S>) {
-  const { sutunlar, satirlar, satirKimligi, seciliSatirlar = [], satirMenusu, onTasi } = o
+  const { sutunlar, satirlar, satirKimligi, seciliSatirlar = [], satirMenusu, onTasi, ozet } = o
+  const acilir = o.ayrinti !== undefined || ozet !== undefined
   const kimlikler = satirlar.map(satirKimligi)
   const sutunKimlikleri = sutunlar.map((s) => s.kimlik)
 
@@ -118,6 +133,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
   const [suruklenen, setSuruklenen] = useState<string | null>(null)
   const [birakma, setBirakma] = useState<{ satir: string; alta: boolean } | null>(null)
   const [acikAyrinti, setAcikAyrinti] = useState<string | null>(null)
+  const [boslukYeri, setBoslukYeri] = useState<{ satir: string; yukseklik: number } | null>(null) // kapanan özetin tutulan yeri (F4-21)
   const govde = useRef<HTMLTableSectionElement>(null)
   const odakIste = useRef(false)
   const bitti = useRef(false) // düzenleme kutusu, şu an işlenen tuşla kapandı
@@ -176,9 +192,48 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
       return false
     }
     setAcikAyrinti(yeni)
+    setBoslukYeri(null)
     return true
   }
   const ayrintiyiAcKapat = (satir: string) => ayrintiyiDegistir(acikAyrinti === satir ? null : satir)
+
+  // F4-21: Özet açılıp kapanırken tıklanan satır farenin altından kaymaz. Önce liste kaydırılır; kaydırmanın yetmediği
+  // kadar (ör. sayfa zaten en üstteyken) kapanan özetin yeri boş tutulur ve fare satırdan ayrılınca kapanır.
+  const tutulan = useRef<{ satir: string; ust: number; kapanan: string | null } | null>(null)
+  const satirOgesi = (satir: string) => govde.current?.querySelectorAll('tr:not([data-ayrinti])')[kimlikler.indexOf(satir)]
+  const satiriTut = (satir: string) => {
+    const oge = satirOgesi(satir)
+    if (ozet && oge) tutulan.current = { satir, ust: oge.getBoundingClientRect().top, kapanan: acikAyrinti }
+  }
+  useLayoutEffect(() => {
+    const t = tutulan.current
+    const oge = t && satirOgesi(t.satir)
+    if (!t || !oge) return
+    const kayma = () => oge.getBoundingClientRect().top - t.ust
+    if (Math.abs(kayma()) >= 1) kaydirmaAlani(oge).scrollTop += kayma()
+    const kalan = Math.abs(kayma())
+    if (kalan >= 1 && t.kapanan !== null && boslukYeri === null) return setBoslukYeri({ satir: t.kapanan, yukseklik: kalan }) // yer açılınca bir kez daha
+    tutulan.current = null
+  }, [acikAyrinti, boslukYeri])
+  const boslugaGerekKalmadi = (olay: MouseEvent) => {
+    const gidilen = olay.relatedTarget instanceof Element ? olay.relatedTarget.closest('tr') : null
+    if (boslukYeri !== null && !gidilen?.hasAttribute('data-acik')) setBoslukYeri(null)
+  }
+
+  const sirasi = kimlikler.join('\n')
+  useEffect(() => {
+    setBoslukYeri(null)
+    if (ozet && acikAyrinti !== null && !kimlikler.includes(acikAyrinti)) setAcikAyrinti(null)
+  }, [sirasi])
+
+  // Çift tıklama ilk tıklanan satır içindir: özet açılırken liste kaydıysa ikinci tıklama başka yere denk gelebilir.
+  const ilkTiklanan = useRef<Yer | null>(null)
+  const ciftTiklandi = () => {
+    const y = ilkTiklanan.current
+    if (!ozet || !y || !sutunlar.find((s) => s.kimlik === y.sutun)?.satirBasligi) return
+    setAcikAyrinti(y.satir) // karttan dönünce özet açık bulunur
+    ozet.onAc(y.satir)
+  }
 
   const ayrintidaTus = (olay: KeyboardEvent, satir: string) => {
     // Alan düzenlenirken basılan Esc'yi alan kullanır (defaultPrevented); açık bir pencerenin Esc'si de pencerenindir.
@@ -264,7 +319,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
     } else if (kisayol) return
     else if (yonler[olay.key]) git(...yonler[olay.key], genislet)
     else if (olay.key === 'Escape' && acikAyrinti !== null) ayrintiyiDegistir(null)
-    else if (olay.key === 'Enter' && o.ayrinti && !duzenlenir(y.sutun)) ayrintiyiAcKapat(y.satir)
+    else if (olay.key === 'Enter' && acilir && !duzenlenir(y.sutun)) ayrintiyiAcKapat(y.satir)
     else if (olay.key === 'Enter' || olay.key === 'F2') duzenlemeyiAc(y)
     else if (olay.key.length === 1) duzenlemeyiAc(y, olay.key)
     else return
@@ -283,8 +338,10 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
 
   const tiklandi = (olay: MouseEvent, { satir, sutun }: Yer) => {
     // Çift tıklamanın ikincisi, seçim tıklamaları ve hücredeki düğme ya da bağlantılar ayrıntıyı açıp kapatmaz.
-    if (!o.ayrinti || olay.detail > 1 || olay.ctrlKey || olay.metaKey || olay.shiftKey) return
+    if (!acilir || olay.detail > 1 || olay.ctrlKey || olay.metaKey || olay.shiftKey) return
     if (hucreOgesinde(olay) || duzenlenir(sutun)) return // düzenlenebilen hücreye tıklamak yalnızca seçer (F2-11q)
+    ilkTiklanan.current = { satir, sutun }
+    satiriTut(satir)
     ayrintiyiAcKapat(satir)
   }
 
@@ -369,13 +426,22 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
             {satirMenusu && <th aria-label="Satır işlemleri" style={{ ...baslikStili, width: DAR_HUCRE, padding: 0 }} />}
           </tr>
         </thead>
-        <tbody ref={govde}>
+        <tbody
+          ref={govde}
+          onClickCapture={(olay) => {
+            if (olay.detail <= 1) ilkTiklanan.current = null
+          }}
+          onDoubleClick={ciftTiklandi}
+        >
           {satirlar.map((satir, r) => {
             const kimlik = kimlikler[r]
-            const ayrintiAcik = o.ayrinti !== undefined && acikAyrinti === kimlik
+            const ayrintiAcik = acilir && acikAyrinti === kimlik
+            const ozetAcik = ayrintiAcik && ozet !== undefined
             const sonSatir = r === satirlar.length - 1
-            // Ayrıntısı açık satır, ayrıntısıyla aynı zemindedir; seçili satır zemini kullanılmaz.
-            const secili = seciliSatirlar.includes(kimlik) && !ayrintiAcik
+            // Ayrıntısı açık satır, ayrıntısıyla aynı zemindedir; seçili satır zemini kullanılmaz. Özeti açık satır ise seçili
+            // satır gibi görünür.
+            const secili = ozetAcik || (seciliSatirlar.includes(kimlik) && !ayrintiAcik)
+            const sutunSayisi = sutunlar.length + (onTasi ? 1 : 0) + (satirMenusu ? 1 : 0)
             const etkinSatir = etkin?.satir === kimlik
             const hedefMi = birakma?.satir === kimlik
             const hucreStili: CSSProperties = {
@@ -385,8 +451,8 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
               textAlign: 'left',
               verticalAlign: 'middle',
               padding: o.sik ? '11px 16px' : '12px 16px',
-              background: ayrintiAcik ? RENKLER.ayrintiZemini : secili ? RENKLER.seciliZemin : RENKLER.beyaz,
-              borderBottom: sonSatir || ayrintiAcik ? 'none' : `1px solid ${RENKLER.satirCizgisi}`,
+              background: ayrintiAcik && !ozetAcik ? RENKLER.ayrintiZemini : secili ? RENKLER.seciliZemin : RENKLER.beyaz,
+              borderBottom: ozetAcik ? `1px solid ${RENKLER.satirCizgisi}` : sonSatir || ayrintiAcik ? 'none' : `1px solid ${RENKLER.satirCizgisi}`,
               // Sürüklenen satırın bırakılacağı yer camgöbeği çizgiyle gösterilir.
               boxShadow: hedefMi ? `inset 0 ${birakma.alta ? -2 : 2}px 0 ${RENKLER.camgobegi}` : undefined
             }
@@ -394,7 +460,9 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
               <Fragment key={kimlik}>
                 <tr
                   aria-selected={seciliSatirlar.includes(kimlik)}
-                  aria-expanded={o.ayrinti && ayrintiAcik}
+                  aria-expanded={acilir ? ayrintiAcik : undefined}
+                  data-acik={ozetAcik || undefined}
+                  onMouseLeave={boslukYeri === null ? undefined : boslugaGerekKalmadi}
                   style={{ opacity: suruklenen === kimlik ? 0.5 : undefined }}
                   onDragOver={(olay) => {
                     if (suruklenen === null) return // başka bir tablodan ya da programın dışından gelen sürükleme
@@ -468,7 +536,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                         onKeyDown={(olay) => tus(olay, y)}
                         style={{
                           ...hucreStili,
-                          ...(duzenleniyor ? { padding: '4px 6px' } : { cursor: o.ayrinti && !duzenlenir(s.kimlik) ? 'pointer' : 'default', userSelect: 'none' }),
+                          ...(duzenleniyor ? { padding: '4px 6px' } : { cursor: acilir && !duzenlenir(s.kimlik) ? 'pointer' : 'default', userSelect: 'none' }),
                           ...(aralikta && cokluSecim ? { background: RENKLER.vurguZemini } : {}),
                           outline: 'none',
                           // Seçimin son hücresi çerçevelidir; tabloya hiç dokunulmadıysa çerçeve görünmez.
@@ -485,7 +553,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                               },
                               onVazgec: () => duzenlemeyiKapat(y)
                             })
-                          : s.hucre(satir, secili)}
+                          : s.hucre(satir, secili, etkinSatir)}
                       </Hucre>
                     )
                   })}
@@ -511,7 +579,28 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                     </td>
                   )}
                 </tr>
-                {ayrintiAcik && (
+                {ozetAcik && (
+                  <tr data-ayrinti data-acik onKeyDown={(olay) => ayrintidaTus(olay, kimlik)} onMouseLeave={boslukYeri === null ? undefined : boslugaGerekKalmadi}>
+                    <td colSpan={sutunSayisi} style={{ padding: 0, background: RENKLER.ayrintiZemini, borderBottom: sonSatir ? 'none' : `1px solid ${RENKLER.satirCizgisi}` }}>
+                      <SatirOzeti
+                        ad={ozet.ad(satir)}
+                        acAdi={ozet.acAdi}
+                        onAc={() => ozet.onAc(kimlik)}
+                        onKapat={() => {
+                          if (ayrintiyiDegistir(null)) sec({ satir: kimlik, sutun: etkin?.satir === kimlik ? etkin.sutun : sutunKimlikleri[0] })
+                        }}
+                      >
+                        {ozet.icerik(satir)}
+                      </SatirOzeti>
+                    </td>
+                  </tr>
+                )}
+                {boslukYeri?.satir === kimlik && !ozetAcik && (
+                  <tr data-ayrinti data-bosluk aria-hidden="true">
+                    <td colSpan={sutunSayisi} style={{ height: boslukYeri.yukseklik, padding: 0, background: RENKLER.acikZemin }} />
+                  </tr>
+                )}
+                {ayrintiAcik && !ozetAcik && (
                   <tr
                     data-ayrinti
                     onKeyDown={(olay) => ayrintidaTus(olay, kimlik)}
@@ -527,7 +616,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                     }}
                   >
                     <td
-                      colSpan={sutunlar.length + (onTasi ? 1 : 0) + (satirMenusu ? 1 : 0)}
+                      colSpan={sutunSayisi}
                       style={{
                         padding: '4px 16px 16px',
                         background: RENKLER.ayrintiZemini,
