@@ -1,10 +1,11 @@
 import type { ProgramDurumu } from '../../kopru'
+import { tarihYaz } from '@arge/arayuz'
 import { BAGLANTI_UYARILARI } from './BaglantiUyarisi'
 
 // F2-23: Uyarılar (Faz 2 dikkat notları). Her durumun kendi uyarısı vardır. Ağ klasörüne ulaşılamıyorsa sistem\
 // klasörü uyarısı ayrıca gösterilmez (aynı nedenden olur). Bakım modunda program salt okunurdur: düzenleme kapalıdır.
 
-export type UyariKimligi = 'baglanti' | 'sistem-yazilamiyor' | 'yerel-disk' | 'bakim-modu' | 'kimlik-yazilamiyor' | 'guncelleme-gerekiyor' | 'bozuk-dosya'
+export type UyariKimligi = 'baglanti' | 'sistem-yazilamiyor' | 'yerel-disk' | 'bakim-modu' | 'kimlik-yazilamiyor' | 'guncelleme-gerekiyor' | 'bozuk-dosya' | 'yedek'
 
 export interface Uyari {
   kimlik: UyariKimligi
@@ -29,6 +30,8 @@ export function uyarilar(d: ProgramDurumu): Uyari[] {
   if (d.kimlikYok === true && d.bakim !== 'açık') liste.push({ kimlik: 'kimlik-yazilamiyor', metin: UYARI_METINLERI['kimlik-yazilamiyor'] }) // F4-16
   if (d.guncellemeGerekiyor) liste.push({ kimlik: 'guncelleme-gerekiyor', metin: UYARI_METINLERI['guncelleme-gerekiyor'] })
   if (d.bozukDosyaOlanProjeler.length > 0) liste.push({ kimlik: 'bozuk-dosya', metin: `${UYARI_METINLERI['bozuk-dosya']} (${d.bozukDosyaOlanProjeler.join(', ')})` })
+  // F5-31: ağ yokken yedek listesi bilinmez
+  if (d.yedekUyarisi && d.baglanti === 'hazır') liste.push({ kimlik: 'yedek', metin: `${d.yedekUyarisi.gun} gündür yedek alınamadı.${d.yedekUyarisi.son === null ? '' : ` Son yedek: ${tarihYaz(d.yedekUyarisi.son)}.`}` })
   return liste
 }
 

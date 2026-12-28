@@ -17,7 +17,7 @@ describe('klasör yapısı (F1-17; yerel geçici klasör)', () => {
 
   it('Bitti: boş bir kökte altı klasör oluşuyor (ozetler\\ F1-19 ile eklendi)', async () => {
     const s = await klasorYapisiniKur(kok)
-    expect(s.olusturulanlar).toEqual(['sistem', 'projeler', 'ozetler', 'cop_kutusu', 'yedekler', 'hata_kayitlari'])
+    expect(s.olusturulanlar).toEqual(['sistem', 'projeler', 'ozetler', 'cop_kutusu', 'yedekler'])
     expect(s.varOlanlar).toEqual([])
     expect(s.sorunlar).toEqual([])
     expect(readdirSync(kok).sort()).toEqual([...KLASORLER].sort())
@@ -33,7 +33,7 @@ describe('klasör yapısı (F1-17; yerel geçici klasör)', () => {
 
     const s = await klasorYapisiniKur(kok)
     expect(s.varOlanlar).toEqual(['sistem', 'projeler'])
-    expect(s.olusturulanlar).toEqual(['ozetler', 'cop_kutusu', 'yedekler', 'hata_kayitlari'])
+    expect(s.olusturulanlar).toEqual(['ozetler', 'cop_kutusu', 'yedekler'])
     expect(s.sorunlar).toEqual([])
     expect(readdirSync(join(kok, 'projeler'))).toEqual(['P-0001'])
     expect(readFileSync(join(kok, 'projeler', 'P-0001', 'genel_r1_aaaaaaaa.dat'), 'utf8')).toBe('icerik')
@@ -56,7 +56,7 @@ describe('klasör yapısı (F1-17; yerel geçici klasör)', () => {
     const s = await klasorYapisiniKur(kok)
     expect(s.sorunlar).toEqual([{ klasor: 'yedekler', hata: 'klasör değil' }])
     expect(readFileSync(join(kok, 'yedekler'), 'utf8')).toBe('dosya')
-    expect(s.olusturulanlar).toEqual(['sistem', 'projeler', 'ozetler', 'cop_kutusu', 'hata_kayitlari'])
+    expect(s.olusturulanlar).toEqual(['sistem', 'projeler', 'ozetler', 'cop_kutusu'])
   })
 
   it('Kök yoksa oluşturulmuyor; her klasör için hata kodu dönüyor, yol içermiyor', async () => {

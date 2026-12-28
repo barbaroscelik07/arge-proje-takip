@@ -35,6 +35,12 @@ describe('uyarılar (F2-23)', () => {
     expect(uyarilar({ ...SORUNSUZ, bakim: 'açık' })).toEqual([{ kimlik: 'bakim-modu', metin: UYARI_METINLERI['bakim-modu'] }])
     expect(uyarilar({ ...SORUNSUZ, guncellemeGerekiyor: true })).toEqual([{ kimlik: 'guncelleme-gerekiyor', metin: UYARI_METINLERI['guncelleme-gerekiyor'] }])
     expect(uyarilar({ ...SORUNSUZ, bozukDosyaOlanProjeler: ['P-0001', 'P-0004'] })).toEqual([{ kimlik: 'bozuk-dosya', metin: `${UYARI_METINLERI['bozuk-dosya']} (P-0001, P-0004)` }])
+    // F5-31: günlük yedek; ağ yokken gösterilmez
+    const yedek = { ...SORUNSUZ, yedekUyarisi: { gun: 5, son: '2026-12-23' } }
+    expect(uyarilar(yedek)).toEqual([{ kimlik: 'yedek', metin: '5 gündür yedek alınamadı. Son yedek: 23.12.2026.' }])
+    expect(uyarilar({ ...SORUNSUZ, yedekUyarisi: { gun: 3, son: null } })).toEqual([{ kimlik: 'yedek', metin: '3 gündür yedek alınamadı.' }])
+    expect(uyarilar({ ...SORUNSUZ, yedekUyarisi: null })).toEqual([])
+    expect(kimlikler({ ...yedek, baglanti: 'ulaşılamıyor' })).toEqual(['baglanti'])
     // Ağa ulaşılamıyorsa sistem\ uyarısı ayrıca gösterilmiyor (aynı nedenden)
     expect(kimlikler({ ...SORUNSUZ, baglanti: 'ulaşılamıyor', bakim: 'bilinmiyor' })).toEqual(['baglanti'])
     // Birden çok durum birlikte

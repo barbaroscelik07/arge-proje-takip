@@ -1,5 +1,5 @@
 import { agKlasoruneUlasilamiyor } from './baglantiAyari'
-import { bakimDurumu, bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari } from '@arge/veri'
+import { bakimDurumu, bekleyenleriGonder, bekleyenleriListele, bellektekiBekleyenler, bellektekileriKlasoreYaz, VERI_SEMA_SURUMU, type BekleyenAyarlari, type YedekUyarisi } from '@arge/veri'
 import type { AktarimIlerlemesi, ArayuzBaglantiDurumu, ArayuzProje, ProgramDurumu } from '../kopru'
 import { bekleyenKlasoru, kapanisBasladi, kendiDosyasiniEkle, ozetiYenile, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
 import { yazilanKayitEkle } from './yazilanKayitlar'
@@ -67,6 +67,11 @@ export class ProgramDurumuIzleyici {
   // F4-17
   ayrilanSayisi(sayi: number): void {
     this.guncelle({ ayrilanSayisi: sayi })
+  }
+
+  // F5-31
+  yedekUyarisiDegisti(yedekUyarisi: YedekUyarisi | null): void {
+    this.guncelle({ yedekUyarisi })
   }
 
   kapanisSoruluyor(soruluyor: boolean): void {

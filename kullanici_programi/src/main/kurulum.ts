@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { bakimDurumu, bellektekileriKlasoreYaz, bosBekleyenDosyalariniSil, kimlikYeniYazildi, klasorKimligiBekle, klasorKimligiYaz, klasorKimlikleri, yeniKlasorKimligi } from '@arge/veri'
 import type { AyrilanKayit, KopruIslevi } from '../kopru'
 import { AktarimIsi } from './aktarimIsi'
+import { GunlukYedek } from './gunlukYedek'
 import { ayrilanKayitlar, ayrilanlariGizle } from './ayrilanKayitlar'
 import type { BaglantiDurumu } from './baglantiAyari'
 import { OzetOkuyucu, yerelOzetListesi } from './ozetOkuyucu'
@@ -30,8 +31,9 @@ export interface Kurulum {
   ortam?: VeriOrtami | null // F2-24 (MIM-54): merkezi yazma işlevinin ortamı (ağ yolu yoksa null)
   aktarim?: AktarimIsi | null // F3-21: Excel'den aktarım (ağ yolu yoksa null)
   kapanisSorusu?: KapanisSorusu | null // F3-21
+  yedek?: GunlukYedek | null // F5-30: günlük yedek (salt okunur çalışırken null)
   gecis?: Promise<void> | null // F4-16: başka bir ortak klasöre geçiliyor
-  baslat?: () => void // özet okuyucusunu başlatır; geçişte yenisi de başlar
+  baslat?: () => void // özet okuyucusunu ve günlük yedeği başlatır; geçişte yenileri de başlar
 }
 
 // F3-21: Aktarım sürerken program kapatılmak istenirse ekran sorar (TASARIM.md "Excel'den aktarma ekranları" 8). Soru
@@ -85,8 +87,9 @@ export async function kapanistaKaydet(kurulum: Promise<Kurulum>, yerelKok: strin
   await kapat(k, yerelKok, sure, yazmaSuresi, aktarimSuresi)
 }
 
-async function kapat({ otomatik, izleyici, ortam, aktarim }: Kurulum, yerelKok: string, sure = KAPANIS_SURESI_MS, yazmaSuresi = KAPANIS_SURESI_MS, aktarimSuresi = AKTARIM_BEKLEME_MS): Promise<void> {
+async function kapat({ otomatik, izleyici, ortam, aktarim, yedek }: Kurulum, yerelKok: string, sure = KAPANIS_SURESI_MS, yazmaSuresi = KAPANIS_SURESI_MS, aktarimSuresi = AKTARIM_BEKLEME_MS): Promise<void> {
   izleyici.kapanisBasladi()
+  yedek?.durdur() // beklenmez; yarım kalan yedek geçersizdir
   if (aktarim?.suruyor) await enFazla(aktarim.durdurVeBekle(), aktarimSuresi, undefined)
   // (1) Dur
   if (ortam != null) kapanisiBaslat(ortam)
@@ -174,7 +177,7 @@ export interface KopruBildirimleri {
 //   gibi bitirilir, yerel bilgiler ayrılır, program yeni klasörle sürer.
 // ayardakiYol: ayar dosyasındaki yol, ağ denetimi beklenmeden (açılıştaki liste için).
 export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yerelKok: string, bildir: KopruBildirimleri, sistem?: SistemIslevleri, ayardakiYol: Promise<string | null> = baglanti.then((b) => ('agYolu' in b ? b.agYolu : null))): Promise<Kurulum> {
-  type Parcalar = Pick<Kurulum, 'okuyucu' | 'izleyici' | 'otomatik' | 'ortam' | 'aktarim' | 'kapanisSorusu'> & { isleyiciler: Partial<Record<KopruIslevi, Isleyici>> }
+  type Parcalar = Pick<Kurulum, 'okuyucu' | 'izleyici' | 'otomatik' | 'ortam' | 'aktarim' | 'kapanisSorusu' | 'yedek'> & { isleyiciler: Partial<Record<KopruIslevi, Isleyici>> }
   let isleyiciler: Parcalar['isleyiciler'] = {}
   let basladi = false
   const k: Kurulum = {
@@ -184,6 +187,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     baslat: () => {
       basladi = true
       k.okuyucu?.baslat()
+      k.yedek?.baslat()
     }
   }
   const kullan = ({ isleyiciler: i, ...parcalar }: Parcalar): void => {
@@ -192,7 +196,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
   }
   const ortamsiz = (durum: BaglantiDurumu['durum'], klasoruDenetle?: () => Promise<unknown>): Parcalar => {
     const izleyici = new ProgramDurumuIzleyici(null, durum, bildir.durumDegisti, { klasoruDenetle })
-    return { okuyucu: null, izleyici, otomatik: null, ortam: null, aktarim: null, kapanisSorusu: null, isleyiciler: { ...baglantisizIsleyiciler(), programDurumu: async () => izleyici.durum() } }
+    return { okuyucu: null, izleyici, otomatik: null, ortam: null, aktarim: null, kapanisSorusu: null, yedek: null, isleyiciler: { ...baglantisizIsleyiciler(), programDurumu: async () => izleyici.durum() } }
   }
 
   const hazir = baglanti.then(async (b) => {
@@ -237,6 +241,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
         ortam,
         aktarim,
         kapanisSorusu,
+        yedek: etiket === null ? null : new GunlukYedek(ortam, { uyari: (u) => izleyici.yedekUyarisiDegisti(u) }),
         isleyiciler: {
           ...veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem, aktarim),
           kapanisYanitla: async (kapat: boolean) => kapanisSorusu.yanitla(kapat === true),
@@ -310,7 +315,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
       if (etiket === null) await rm(join(yerelKok, GECICI_KLASOR), { recursive: true, force: true }).catch(() => undefined) // önceki kullanımdan kalan, başka klasörün olabilir
       kullan(ortamli('hazır'))
       void ayrilanlariSay()
-      if (basladi) k.okuyucu?.baslat()
+      if (basladi) k.baslat?.()
       if (eskiEtiket !== null) bildir.klasorDegisti?.()
       bildir.ozetlerDegisti()
       bildir.durumDegisti?.()

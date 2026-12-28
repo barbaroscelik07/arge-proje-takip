@@ -1,4 +1,4 @@
-import type { EklenenAlanTuru, GecmisSatiri, GuncellemeGerekiyor, KartBilgiBolumu, KartDokumani, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, SiparisSutunu, TabloAlani, TabloDegeri, TabloYeri, UreticiSecimi, YeniProjeSonucu } from '@arge/veri'
+import type { EklenenAlanTuru, GecmisSatiri, GuncellemeGerekiyor, KartBilgiBolumu, KartDokumani, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, KartUstBolumu, KayitYazmaSonucu, ProjeAyrintisi, ProjeOzeti, SiparisSutunu, TabloAlani, TabloDegeri, TabloYeri, UreticiSecimi, YedekUyarisi, YeniProjeSonucu } from '@arge/veri'
 
 export type { TabloAlani, TabloDegeri } // F2-29
 export type { EklenenAlanTuru, KartBilgiBolumu, KartDokumani, KartEtkinMadde, KartGorevi, KartGorunumu, KartIslemi, KartMensei, KartTabloSatiri, KartTablosuGorunumu, SiparisSutunu, TabloYeri, UreticiSecimi } // F2-34 – F2-42
@@ -76,6 +76,7 @@ export interface ProgramDurumu {
   aktarim?: AktarimIlerlemesi | null // F3-21: süren ya da sonucu henüz kapatılmamış aktarım
   ayrilanSayisi?: number // F4-17: önceki ortak klasöre yazılamamış, bu bilgisayarda saklanan değişiklikler (ayrilanKayitlar)
   kimlikYok?: true // F4-16: ortak klasörün kimliği henüz yazılamadı (bakım ya da yazma hatası); program salt okunur
+  yedekUyarisi?: YedekUyarisi | null // F5-31: 3 gün ya da daha uzun süredir geçerli günlük yedek yok
   kapanisSoruluyor?: boolean // F3-21: aktarım sürerken program kapatılmak istendi; ekran sorar (kapanisYanitla)
 }
 
