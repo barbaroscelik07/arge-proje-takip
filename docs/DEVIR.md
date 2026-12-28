@@ -16,7 +16,17 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43), DEN-199 ile KP'de. Dal: `adim/f3-42-yarim-kalan-yazi`. Sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. F5-P7 birleşti (PR #136); F3-43'ün beklediği parça hazır (DEN-201). Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi F3-P11 (Kritik, Ret 0; F3-50, F3-51), DEN-202 ile KP'de. Dal: `adim/f3-50-kutuda-gelen-degisiklik`. Sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #138 (F3-P10, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 8020a24; Denetleme, 28.12.2026 16:32). F3-42, F3-43 `[x]`. Ekran salt okunur olurken kutudaki yazı kaydediliyor ya da metniyle şeritte kalıyor; açık pencere kapanmıyor.
+
+Devir notu (PR #138):
+- **F4-P8, F4-P9 (KP):** Yeni kutular (tür, metin kutuları) `aria-label` taşıyıp kutudan çıkınca değerini veriyorsa kendiliğinden kapsanır; yeni listeli hücre `AcikHucre` ile sarılmalıdır. Yeni pencereler `OnayPenceresi` kullanırsa neden yazısı kendiliğinden gelir.
+- **F3-P11 (KP), denetimde görülen iki küçük nokta (veri kaybı yok):** (1) "Kutu açılırken görülen hal" ilk kutudan kalabiliyor: kutu açıkken kart yenilenir, kutu değişmeden kapanır, ikinci kutuya yazılırken aktarım başlarsa, kullanıcının zaten gördüğü değer için de çakışma sorulur. (2) Sayı ve birimli kutuda geçersiz sayı bırakılıp birim kutusuna dönülmüşse aynı şerit iki kez çıkar.
+- Proje bu bilgisayarda hiç okunmadıysa ve listede yazarken ortak klasör değiştiyse bekleyen kayıt oluşmaz; yazı "kaydedilmedi" şeridinde durur.
+- Klasör kimliği kaybolup klasöre de yazılamıyorsa açık pencerenin düğmesi klasör düzelince açılmaz; pencere kapanınca ekran yenilenir (iki nadir durum).
+
+Doğrulanmayanlar (PR #138): Windows'ta gerçek pencere ve şirket ağı. 0.3.0 denenirken bakılır.
 
 PR #137 (F4-P2b, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 2f5b4fe; Denetleme, 28.12.2026 16:07). F4-35, F4-36, F4-37 `[x]`. Birleşmiş F4-34'teki bir hata da düzeltildi: emoji gibi karakterler dosyada bozulabiliyordu. Üç örnek Excel LibreOffice'te yeniden hesaplatıldı (861 formül): hata ve fark yok; süre, durum, öncül, yeni görev ve yeni sipariş denemeleri doğru. Yeni paket verilmedi.
 
@@ -292,7 +302,6 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
-- (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, ekran salt okunur olunca kayboluyor. Tasarımı yazıldı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı"); adımı F3-P10.
 
 - (Denetleme; PR #131) Program ağ yokken açılırsa günlük yedek için bir sonraki bakış bir saat sonradır; ağ hemen gelse de beklenir. Veri kaybı yok, sonraki açılış ya da başka bilgisayar alır. Ağ gelince hemen bakılması istenirse adım gerekir (Mimar, faz sonunda).
 
@@ -302,7 +311,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 
 Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi ajan. Test eklenince satır silinir.
 
-- (henüz yok)
+- F3-42 · Projeler listesinde geçersiz yazı (Durum'da listede olmayan değer, Hedef bitiş'te "12.1") varken proje çöpe taşınıyor: metni şeritte. `act` içinde yenileme, kutunun hatası çizilmeden bakıldığı için bu testi yanıltabiliyor; `act` dışında doğru çalışıyor. · KP (F3-P11 ile; DEN-202)
 
 ## Zamanlama bulguları
 
