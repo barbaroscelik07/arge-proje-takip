@@ -60,7 +60,7 @@ Dikkat (Mimar bu fazı adımlara bölerken kullanır):
 
 Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel alanlarının yeri" (aşağıda Y). Kaynak dosyalar yalnızca okunur. Testler uydurma dosyalarla yapılır. F3-P1 – F3-P4, Faz 2'nin son paketleriyle paralel yürüyebilir; F3-P5 ve sonrası F2-P21 birleşince başlar. Sorumluluk: dosyadan aktarım modeline kadar Raporlama, modelin ortak klasöre yazılması ve ekranlar Kullanıcı programı, ortak bileşenler Arayüz ajanı.
 
-**Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P6a → F3-P7 → F3-P9 → **F4-P6** → sürüm 0.2.0 (F4-P6'yı birleştiren ajan yayımlar, aynı anda F3-P8b'yi verir) → F3-P8b → F3-P8c (F3-P8a da birleşmiş olmalı). F3-P8a (ARY) paralel yürür, birleşince yeni paket verme.
+**Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P6a → F3-P7 → F3-P9 → **F4-P6** → sürüm 0.2.0 (F4-P6'yı birleştiren ajan yayımlar, aynı anda F3-P8b'yi verir) → F3-P8b → F3-P8c (F3-P8a da birleşmiş olmalı) → F3-P10. F3-P8a (ARY) paralel yürür, birleşince yeni paket verme.
 
 **Paket F3-P1** · RAP · Basit · Ret 0 · Birleşti (PR #103, 24.12.2026) · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
 
@@ -219,7 +219,21 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 - [ ] **F3-31** · KP · PR — · Dosya / bağlantı alanı ve sütunu; Dokümanlar listesinde yeri; internet adresi varsayılan tarayıcıda açılır (K11–K15). — *Bitti:* Testte üç seçenek de çalışıyor; program adrese kendisi bağlanmıyor.
 - [ ] **F3-31a** · KP · PR — · WebDAV klasöründeki 50.000.000 bayttan büyük doküman tıklanınca tarayıcıda açılır; eklerken kısa bilgi yazar (TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 9; Barbaros denedi: 119 MB zip açılmıyor, küçük zip açılıyor). — *Bitti:* Testte sınırın altı ve üstü ile adresin hesaplanamadığı hal; gerçek ağ adresi repoda yok.
 
-**Sürüm ve deneme:** 0.2.0, F4-P6 birleşince yayımlanır (DEN); Excel aktarımı, çöp kutusu ve klasör kimliği onda gelir. Barbaros şirkette dener, sonra bütün bilgisayarlar 0.2.0'a geçer ve hazır klasör kopyalanır (F4-15). F3-P8b ve F3-P8c 0.3.0'da çıkar. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
+**Paket F3-P10** · KP · Kritik · Ret 0 · Ekran salt okunur olurken yarım kalan yazı: F3-42, F3-43 (F3-P8c birleşince başlar; tasarım: TASARIM.md "Ekran salt okunur olurken yarım kalan yazı", BT-074)
+
+- [ ] **F3-42** · KP · PR — · Kutudaki yarım yazı (1, 2). — *Bitti:* Tablodaki her satırın testi var; ekranı salt okunur yapan beş halin (çöp kutusu, bakım, zorunlu güncelleme, Excel aktarımı, ortak klasör değişimi) hepsinde denendi. Zorunlu güncelleme henüz yapılmadıysa ortak salt okunur yolu üzerinden denenir ve PR'da yazılır.
+- [ ] **F3-43** · KP · PR — · Açık ekleme pencereleri (3). — *Bitti:* Testte pencere kapanmıyor, kaydetme düğmesi soluk ve nedeni yazıyor, yazılanlar duruyor; salt okunurluk kalkınca düğme açılıyor.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Geçerli yazı, proje çöpe taşındı | Yazı kaydedilir, şeritte yazar; proje çöpte kalır |
+  | Geçerli yazı, bakım açıldı | Bekleyen kayıt olur; bakım bitince yazılır |
+  | Geçerli yazı, aynı alanı başkası değiştirdi | Çakışma sorulur, iki değer de kaybolmaz |
+  | Yazı eski değerle aynı | Kayıt oluşmaz, şerit çıkmaz |
+  | Geçersiz yazı | Kaydedilmez; metni şeritte durur, kullanıcı kapatınca gider |
+  | Ortak klasör değişti | Yazı yeni klasöre yazılmaz; önceki klasörün bekleyen kaydı olur (F4-16) |
+
+**Sürüm ve deneme:** 0.2.0, F4-P6 birleşince yayımlanır (DEN); Excel aktarımı, çöp kutusu ve klasör kimliği onda gelir. Barbaros şirkette dener, sonra bütün bilgisayarlar 0.2.0'a geçer ve hazır klasör kopyalanır (F4-15). F3-P8b, F3-P8c ve F3-P10 0.3.0'da çıkar. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
 
 ## Faz 4 – Raporlar `[~]`
 Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve Durum PDF'i.
@@ -298,7 +312,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 - [~] **F4-15** · RAP · PR — · **Hazırlık (şimdi):** Ajan, Claude projesindeki RAR'dan her projeyi okur, gördüğü hataları ve emin olmadıklarını Barbaros'a sohbette sorar, yanıtlara göre düzeltir. Düzeltmeler ayrı tutulur; bir Excel sonradan değişirse yalnızca o proje yeniden okunur, yanıtlar yeniden sorulmaz. **Üretim:** Klasör programın kayıt işleviyle üretilir. **Kopyalama (0.2.0):** Yeni ve boş bir ortak klasöre, kendi kimliğiyle; deneme klasörü olduğu gibi kalır, yalnızca `kisi_listesi` kaydı alınır (`sistem`in tamamı kopyalanmaz). Bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (BT-069). — *Bitti:* Klasör 0.2.0'da açılıyor, kapatılıp yeniden açılıyor; her dolu hücre ekrandaki bilgiyle karşılaştırıldı; sorular yanıtlandı; yeni proje sıradaki numarayı alıyor. Dosyalar, klasör ve içlerindeki bilgiler repoya yazılmaz.
 
-**Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2a, F3-P8c birleşince verilir; F3-P8c'yi birleştiren ajan verir. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir. F4-P6 öne alındı, sırası Faz 3'te. Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
+**Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2a, F3-P8c birleşince verilir; F3-P8c'yi birleştiren ajan F3-P10 (KP) ile birlikte verir. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir. F4-P6 öne alındı, sırası Faz 3'te. Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
 
 ## Faz 5 – Kontrol Paneli `[ ]`
 Bu fazda şablon, ayarlar, sürüm, bakım, yedek, çöp kutusu, sağlık kontrolü, duyurular, hata kayıtları ve parola yapılır.

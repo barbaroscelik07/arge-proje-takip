@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 05:00 (Mimar, BT-074)
+
+- F3-P10 eklendi (F3-42, F3-43): ekran salt okunur olurken yarım kalan yazı kaybolmaz. 0.2.0'ı bekletmez, 0.3.0'da çıkar.
+
 ## 28.12.2026 04:49 (Baş tasarımcı, MIM-124)
 
 - Ekran salt okunur olurken kutuda yarım kalan yazı kaybolmaz: geçerliyse kaydedilir ve şeritte yazar, geçersizse metniyle gösterilir. Açık pencere kapanmaz. Ayrıntı: TASARIM.md "Ekran salt okunur olurken yarım kalan yazı".
