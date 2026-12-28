@@ -131,6 +131,33 @@ Açık sorular:
 - Sağ üstte kullanıcı adı yer alıyor. Programda giriş yok ve kimlik kaydedilmiyor. Bu ad, kişisel ayarlardan girilen ve yalnızca o bilgisayarda görünen bir etiket olabilir.
 - Örnekteki menüde Görevler, Raporlar, Kaynaklar, Patent / Fikri Mülkiyet, DMF / CEP, Analiz ve Stabilite ekranları var. Bunlar bütün projeleri kapsayan ayrı ekranlar olarak mı yapılacak?
 
+### Genel Bakış ekranı (28.12.2026 16:30, Barbaros onaylı; çizim "Genel Bakış (seçilen, 28.12.2026)"; Faz 6)
+
+Amaç: Program açılınca "bugün neye bakmalıyım?" sorusunu yanıtlamak. Kenar menünün ilk ekranıdır.
+
+1. **Üst alan:** Ekranın adı, altında günün tarihi, sağda "PDF al". Sorumlu süzgeci **yoktur** (Barbaros).
+2. **Durum kartları:** Toplam, Başlamadı, Devam ediyor, Beklemede, Tamamlandı, Yarım kaldı / İptal. Karta tıklayınca Projeler ekranı o durumla süzülmüş açılır.
+3. **Bölümler:**
+
+   | Bölüm | İçerik | Ekranda en çok | Alt bağlantı |
+   | --- | --- | --- | --- |
+   | Geciken görevler | Görev (altında proje), Sorumlu, Planlanan bitiş (kırmızı), Gecikme. En uzun gecikme üstte | 5 | "Tümünü göster (11)": Görevler ekranı, gecikenler |
+   | Yaklaşan görevler | Planlanan bitişi bugün ile 14 gün sonrası arasında olan, tamamlanmamış, uygulanabilir görevler: Görev, Sorumlu, Bitiş (altında "bugün", "yarın", "3 gün") | 5 | "Görevler ekranını aç" |
+   | Öncelikli projeler | Önceliği 1 ve 2 olanlar: Öncelik, Proje (altında tür), Durum, Genel ilerleme, Milestone, Sıradaki görev (altında planlanan bitişi), Hedef bitiş | 8 | "Bütün projeleri göster (28)" |
+   | Bekleyen siparişler | Malzeme (altında proje), Sipariş tarihi, Tahmini geliş (günü geçtiyse kırmızı). Tahmini gelişi erken olan üstte, tarihsiz sonda | 5 | "Tedarik ekranını aç" |
+   | Son açıklamalar | Proje, kutunun adı, tarih, açıklamanın ilk iki satırı. En yeni üstte | 5 | Yok |
+
+4. **Sayılmayanlar:** Çöpteki ve arşivlenmiş projeler hiçbir bölümde yoktur. Durumu Tamamlandı ya da İptal edildi olan proje geciken, yaklaşan, öncelikli ve sipariş bölümlerine girmez. Gecikme hesabı Durum Raporu 4. maddedeki gibidir.
+5. **Tıklama:** Görev, projenin Görevler sekmesinde o görevi; sipariş, Tedarik sekmesinde o satırı; açıklama, Proje durumu ve açıklamalar bölümünü; proje, kartını açar. Bu ekranda düzenleme yapılmaz.
+6. **Boş bölüm** gizlenmez: "Geciken görev yok.", "14 gün içinde biten görev yok.", "Önceliği 1 ya da 2 olan proje yok.", "Bekleyen sipariş yok.", "Henüz açıklama yok."
+7. **Okuma:** "Genel bakış ekranının okuma yöntemi" geçerlidir; ekran yalnızca özet dosyalarını okur. Bu bölümlerin bilgileri özette yoksa özete eklenir (özetin şema sürümü artar), proje dosyaları tek tek açılmaz.
+8. **Dar pencerede** yan yana bölümler alt alta gelir. Sarı etiket ile kırmızı tarih yan yana hücrede durmaz.
+
+**PDF çıktısı** (Barbaros istedi; örnek PDF onayı bekleniyor)
+9. "PDF al" kayıt yerini sorar (Rapor al penceresindeki "Kayıt yeri", son klasör hatırlanır); kapsam ve içerik sorulmaz. Dosya adı `Genel Bakış - YYYY-AA-GG.pdf`. Hazırlanırken ve sonucunda raporlardaki davranış geçerlidir.
+10. A4 dikey; üst bant ve alt bilgi Durum Raporu ile aynıdır. Bölümler ekrandaki sıradadır, ama listeler **kısaltılmaz**: bütün geciken ve yaklaşan görevler, öncelikli projeler ve bekleyen siparişler yazılır; son açıklamalar en çok 10. Sorumlu ve proje ayrı sütundur. Bölüm başlığı ve ilk iki satır aynı sayfada kalır, sonraki sayfada tablo başlığı yinelenir.
+11. Durum Raporu'nun yerine geçmez: Durum Raporu bütün projelerin tablosunu ve proje sayfalarını, bu çıktı yapılacak işleri verir.
+
 ### Projeler tablosunda düzenleme (22.12.2026, MIM-60)
 
 1. **Sütunlar:** Proje (altında Tür; "Projeler listesinde tür ve filtre"), Durum, Öncelik, Genel ilerleme, Milestone ilerleme, Formülasyon, Analitik, Hedef bitiş. A4 çizimindeki tek "Sorumlular" sütununun yerine iki ayrı sütun gelir. Proje, Genel ilerleme ve Milestone ilerleme salt okunurdur; diğerleri tabloda düzenlenir. Formülasyon ve Analitik hücreleri kişi listesinden öneren, Tür hücresi dört seçeneği gösteren, serbest yazılabilen açılır listedir.

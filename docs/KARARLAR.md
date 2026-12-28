@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 16:30 (Barbaros)
+
+- Genel Bakış ekranı "önce yapılacak işler" düzenindedir (seçenek A). Sorumlu süzgeci yoktur. Ekranın PDF çıktısı alınabilir. Faz 6'da yapılır. Ayrıntı: TASARIM.md "Genel Bakış ekranı".
+
 ## 28.12.2026 16:28 (Mimar, KP-170)
 
 - F3-P11 eklendi (F3-50, F3-51): kutuda yazarken gelen başkasının değeri sorusuz ezilmez; kapanışta yarım yazı kaybolmaz. Onaylı davranışı bozan iki hatanın düzeltmesi.
