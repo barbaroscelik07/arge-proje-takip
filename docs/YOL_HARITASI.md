@@ -62,7 +62,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 **Güncel sıra (Denetleme ajanı için; üç fazın tek sırası, Mimar 28.12.2026 13:28):**
 
-1. **Kullanıcı programı ajanı:** F3-P8c → *sürüm 0.2.1* → F3-P10 → F4-P8 (F4-P7 de birleşmiş olmalı) → F4-P9 → F4-P5 → *sürüm 0.3.0* (F4-P2a, F4-P2b ve F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
+1. **Kullanıcı programı ajanı:** F3-P8c → *sürüm 0.2.1* → F3-P10 → F4-P8 (F4-P7 de birleşmiş olmalı) → F4-P12 → F4-P9 → F4-P5 → *sürüm 0.3.0* (F4-P2a, F4-P2b ve F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
 2. **F3-P8c'yi birleştiren ajan:** Sürüm 0.2.1'i yayımlar; F3-P10'u (KP) verir. F4-P2a'yı Mimar verdi (MIM-136).
 3. **Raporlama ajanı:** F4-P2a → F4-P2b → F4-P10 (F4-P9 da birleşmiş olmalı; ikincisini birleştiren ajan verir). F4-P11'i yalnızca Mimar verir.
 4. **Arayüz ajanı:** F4-P7 paralel (MIM-135); birleştiren ajan yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar. F5-P7 de paralel (MIM-137).
@@ -329,6 +329,11 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [ ] **F4-27** · KP · PR — · Özetin satırın altında açılması. — *Bitti:* Testte sıralama, filtre, çöpe taşıma, yenileme ve karttan dönüş halleri doğru.
 - [ ] **F4-28** · KP · PR — · EXE, pencere ve görev çubuğu simgesi. — *Bitti:* Windows derlemesinde EXE'nin simgesi yeni dosyadan geliyor.
 - [ ] **F3-48** · KP · PR — · "Dosya / bağlantı" penceresinde 50 MB notu gri yazıyla ve seçilen saklamaya göre (KP-167; F3-47'yi kullanır, F5-P7 birleşmemişse sonraki pakete kalır). — *Bitti:* Testte iki saklama için not doğru.
+
+**Paket F4-P12** · KP · Kritik · Ret 0 · Ortak klasörün hatırlanması ve seçimin denetlenmesi: F4-38, F4-39 (0.3.0; MIM-138, BT-093; TASARIM.md aynı adlı bölüm)
+
+- [ ] **F4-38** · KP · PR — · Bağlanılan yol bilgisayardaki yerel klasörde de saklanır (1); `docs/YEDEKTEN_DONUS.md` 50. satırdaki "`baglanti.json` dosyasını silin" adımı buna göre düzeltilir. — *Bitti:* Testte yeni sürüm boş klasöre açılınca soru çıkmıyor; hatırlanan yola ulaşılamıyorsa yeniden sorulmuyor.
+- [ ] **F4-39** · KP · PR — · Seçilen klasörün denetlenmesi (2–5; 6. madde Barbaros'un onayını bekliyor, yapılmaz). — *Bitti:* Tasarımdaki tablonun her satırının testi var; karar verilene kadar seçilen klasöre ve ayara hiçbir şey yazılmadığı gösterildi; bir üst, iki üst ve bir alt klasör denendi; önceden yanlış kaydedilmiş yol açılışta yakalanıyor.
 
 **Paket F4-P9** · KP · Kritik · Ret 0 · Yeni bilgi alanları: F4-29, F4-30
 

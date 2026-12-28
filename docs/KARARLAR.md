@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 15:30 (Mimar, BT-093)
+
+- F4-P12 eklendi (F4-38, F4-39; 0.3.0): program ortak klasörü hatırlar, yanlış seçimi yakalar.
+- Barbaros 0.2.1'de doğru klasöre bağlı, 14 projesini görüyor (15:30; önceki sürümün ayar dosyası kopyalandı).
+
 ## 28.12.2026 15:29 (Denetleme; PR #135 birleşti)
 
 - Raporların testlerinde formülleri yeniden hesaplamak için HyperFormula 2.7.1 kullanılır (`testler/raporlar` geliştirme bağımlılığı, GPL-3.0). Yalnızca testtedir, programın içine girmez.
