@@ -491,9 +491,10 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Proje Raporu'nun geri aktarılması (Barbaros, 28.12.2026 14:38; E 9–18; 0.4.0)**
 
-**Paket F5-P7** · ARY · Basit · Ret 0 · Ortak parçalar: F3-47, F5-42 (paralel; birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
+**Paket F5-P7** · ARY · Basit · Ret 0 · Ortak parçalar: F3-47, F3-49, F5-42 (paralel; birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
 
 - [d] **F3-47** · ARY · PR #136 · `DosyaBaglantiPenceresi`'nde seçilen saklamaya bağlı gri not (KP-167). — *Bitti:* Bileşen testi var.
+- [~] **F3-49** · ARY · PR #136 · `OnayPenceresi`'nde kaydetme düğmesi kapalıyken nedeni (KP-168; TASARIM "Ekran salt okunur olurken yarım kalan yazı" 3; F3-43 bunu bekliyor). — *Bitti:* Bileşen testi var; neden yokken pencereler değişmiyor.
 - [d] **F5-42** · ARY · PR #136 · Aktarma ekranında üçüncü kutu ve yalnızca değişenleri gösteren önizleme: yer, programdaki değer, Excel'deki değer (E 10, 14). Çizimi yoksa önce Baş tasarımcıya sorulur. — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
 
 **Paket F5-P8** · RAP · Basit · Ret 0 · Dosyanın okunması ve karşılaştırılması: F5-43, F5-44 (F4-P10 birleşince)
