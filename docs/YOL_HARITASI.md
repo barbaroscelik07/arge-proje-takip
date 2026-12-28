@@ -66,7 +66,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 2. **F3-P8c'yi birleştiren ajan:** Sürüm 0.2.1'i yayımlar; F3-P10'u (KP) verir. F4-P2a'yı Mimar verdi (MIM-136).
 3. **Raporlama ajanı:** F4-P2a → F4-P2b → F4-P10 (F4-P9 da birleşmiş olmalı; ikincisini birleştiren ajan verir). F4-P11'i yalnızca Mimar verir.
 4. **Arayüz ajanı:** F4-P7 paralel (MIM-135); birleştiren ajan yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar. F5-P7 de paralel (MIM-137).
-5. **0.3.0'dan sonra durulur.** F5-P3 → F5-P5 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
+5. **0.3.0'dan sonra durulur.** F5-P3 → F5-P5 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
 
 **Paket F3-P1** · RAP · Basit · Ret 0 · Birleşti (PR #103, 24.12.2026) · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
 
@@ -473,6 +473,21 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 - [-] **F5-40** · KP · PR — · Kişileri düzenle penceresinin üç listeden açılması. (İptal: Barbaros, 28.12.2026 09:20.) Sürüm adımı F5-41 oldu.
 
 **Sıra:** Faz 3 bölümünün başındaki "Güncel sıra".
+
+**Paket F5-P10** · KP · Kritik · Ret 0 · Haftalık Excel kopyası: F5-47, F5-48 (0.4.0; F5-P5 birleşince; Barbaros, 28.12.2026 14:50; TASARIM.md "Haftalık Excel kopyası")
+
+- [ ] **F5-47** · KP · PR — · Kopyaların hazırlanması ve yazılması (1–5, 7). — *Bitti:* 14 uydurma projeyle toplam süre PR'da yazıyor; hazırlık sürerken ekranın takılmadığı ölçülerek gösterildi; kapanış gecikmiyor; yalnızca değişen proje yeniden üretiliyor.
+- [ ] **F5-48** · KP · PR — · Saklama kuralı (6). — *Bitti:* Tablodaki satırların testi var.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Projenin 5. dosyası yazıldı | En eskisi silinir, en yeni 4 kalır |
+  | Eski dosya Excel'de değiştirilmiş (boyutu ya da tarihi farklı) | Silinmez |
+  | Klasörde programın yazmadığı bir dosya var | Silinmez |
+  | Eski dosya o an Excel'de açık | Silinemezse geçilir, hata çıkmaz |
+  | Proje uzun süre değişmemiş | En yeni dosyası yaşına bakılmadan kalır |
+  | Hazırlık yarıda kesildi | Yarım dosya kopya sayılmaz; kalan projeler sonra sürer |
+  | İki bilgisayar aynı anda hazırladı | Hiçbir dosya bozulmaz; fazlası sonraki saklamada temizlenir |
 
 **Proje Raporu'nun geri aktarılması (Barbaros, 28.12.2026 14:38; E 9–18; 0.4.0)**
 

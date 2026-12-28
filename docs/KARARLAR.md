@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 14:53 (Mimar, BT-088)
+
+- Haftalık Excel kopyası F5-P10 oldu (F5-47, F5-48); 0.4.0'da çıkar, 0.3.0'ı geciktirmez.
+
 ## 28.12.2026 14:50 (Barbaros)
 
 - Program haftada bir, değişen projelerin Proje Raporu Excel'ini yedek klasörüne kendiliğinden koyar; arkada, teker teker, tek bilgisayar. Ayrıntı: TASARIM.md "Haftalık Excel kopyası".
