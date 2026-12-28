@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 13:28 (Mimar, BT-083, BT-085)
+
+- Barbaros'un onayladığı istekler F4-P7 – F4-P11 oldu (F4-20 – F4-33).
+- **0.2.1** eklendi: günlük yedek, F3-P8c birleşince hemen yayımlanır; gerçek projeler 0.2.0'da yedeksiz.
+- Üç fazın paket sırası tek yerde: YOL_HARITASI.md "Güncel sıra".
+
 ## 28.12.2026 13:25 (Barbaros)
 
 - Projeler listesinin filtresi seçenek B: tek satırda açılır menüler (Tür, Durum, Öncelik, Formülasyon, Analitik) ve ayrı "Çöp kutusu" düğmesi. Tür, proje adının altında yazar; ayrı Tür sütunu kalkar; "İyileştirme" eklendi.
