@@ -5,8 +5,8 @@ import { hataKodu, klasorAcVeyaVar, klasorMu } from './agIslemi'
 // F1-17: Ortak ağ klasörünün kökünde (TASARIM.md "Klasör yapısı") bu klasörleri, yoksa oluşturur.
 // Var olan klasörlere dokunulmaz (içerikleri ve ayarları değişmez). Kökün kendisi oluşturulmaz: kök, ayarlarda seçilen
 // ortak klasördür; yoksa her klasör için sorun döner. Aynı adda bir dosya varsa ona dokunulmaz, sorun olarak döner.
-// ozetler\ F1-19'da eklendi (KARARLAR.md, 21.12.2026 08:40); sıra TASARIM.md "Klasör yapısı" ile aynı.
-export const KLASORLER = ['sistem', 'projeler', 'ozetler', 'cop_kutusu', 'yedekler', 'hata_kayitlari'] as const
+// ozetler\ F1-19'da eklendi (KARARLAR.md, 21.12.2026 08:40). hata_kayitlari\ artık oluşturulmaz (F5-30; BT-079). Sıra TASARIM.md "Klasör yapısı" ile aynı.
+export const KLASORLER = ['sistem', 'projeler', 'ozetler', 'cop_kutusu', 'yedekler'] as const
 
 export interface KlasorYapisiSonucu {
   olusturulanlar: string[]

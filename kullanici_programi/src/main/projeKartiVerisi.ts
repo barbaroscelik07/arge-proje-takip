@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from 'node:util'
-import { BAGLI_DOSYALAR, COP_BOLUMU, copTarihi, KART_DOSYALARI, kartGorunumu, kartIslemiUygula, kartUstBolumu, type DokumanlarVerisi, type MilestoneTanimi } from '@arge/veri'
+import { BAGLI_DOSYALAR, COP_BOLUMU, copTarihi, KART_DOSYALARI, kartGorunumu, kartIslemiUygula, kartUstBolumu, yerelGun, type DokumanlarVerisi, type MilestoneTanimi } from '@arge/veri'
 import type { ArayuzProje, ArayuzProjeKarti, BilgiDosyalari, BilgiIstegi, BilgiSonucu, KartIslemi } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
-import { projeVerileri, projeVerileriniHizliOku, yerelGun, type ProjeVerileri } from './projelerEkraniVerisi'
+import { projeVerileri, projeVerileriniHizliOku, type ProjeVerileri } from './projelerEkraniVerisi'
 import type { VeriOrtami } from './veriIsleyicileri'
 
 // F2-33, F2-34: Açılan proje kartının ana süreçte hazırlanan verisi ve kartta düzenleme. Ekran, gördüğü

@@ -1,13 +1,11 @@
 import { join } from 'node:path'
-import { kisiListesiniOku, kisiyiBul, milestoneTanimKaydiniOku, type KisiListesi, type KisiRolu, type MilestoneTanimi, PROJE_TURLERI, projeAyrintisi, type ProjeOzeti, VARSAYILAN_KISI_LISTESI, yerelKopyayaEkle } from '@arge/veri'
+import { kisiListesiniOku, kisiyiBul, milestoneTanimKaydiniOku, type KisiListesi, type KisiRolu, type MilestoneTanimi, PROJE_TURLERI, projeAyrintisi, type ProjeOzeti, VARSAYILAN_KISI_LISTESI, yerelGun, yerelKopyayaEkle } from '@arge/veri'
 import type { ArayuzProje, ArayuzProjeAyrintisi, FiltreSecenekleri } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { yerelOzetListesi } from './ozetOkuyucu'
 import { GECMIS_BOLUMU, projeOku, projeyiYereldenOku, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
 // F2-27: Projeler ekranının ana süreçte hazırlanan verileri: seçilen projenin özeti ve filtre seçenekleri.
-
-export const yerelGun = (t: Date): string => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
 
 // Projenin bölüm verileri. Proje ağ yoksa yerel kopyadan okunur; programın bekleyen kaydı ve kullanıcının az önce
 // düzenlediği, kaydı henüz yapılmamış değerler de görünür (F2-29).

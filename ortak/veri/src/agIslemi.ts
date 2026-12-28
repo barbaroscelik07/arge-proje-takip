@@ -57,7 +57,10 @@ async function izle<T>(islem: string, yol: string, is: () => Promise<T>): Promis
 
 export const listele = (klasor: string): Promise<string[]> => izle('liste', klasor, () => fs.readdir(klasor))
 export const metinOku = (dosya: string): Promise<string> => izle('okuma', dosya, () => fs.readFile(dosya, 'utf8'))
-export const yeniDosyaYaz = (dosya: string, metin: string): Promise<void> => izle('yazma', dosya, () => fs.writeFile(dosya, metin, { encoding: 'utf8', flag: 'wx' }))
+export const yeniDosyaYaz = (dosya: string, icerik: string | Buffer): Promise<void> => izle('yazma', dosya, () => fs.writeFile(dosya, icerik, { encoding: 'utf8', flag: 'wx' }))
+// F5-30: günlük yedek
+export const baytOku = (dosya: string): Promise<Buffer> => izle('okuma', dosya, () => fs.readFile(dosya))
+export const turluListele = (klasor: string): Promise<{ ad: string; klasorMu: boolean }[]> => izle('liste', klasor, async () => (await fs.readdir(klasor, { withFileTypes: true })).map((g) => ({ ad: g.name, klasorMu: g.isDirectory() })))
 export const klasorAc = (klasor: string): Promise<void> => izle('klasör açma', klasor, async () => void (await fs.mkdir(klasor))) // recursive değil: üst klasör oluşturulmaz
 export const klasorMu = (yol: string): Promise<boolean> => izle('klasör denetimi', yol, async () => (await fs.stat(yol)).isDirectory())
 

@@ -5,8 +5,8 @@ import { join, relative, resolve, sep } from 'node:path'
 // disk) etkilenmez. Taklit, Faz 0 ölçümlerine ve henüz doğrulanmamış olasılıklara dayanır; gerçek ağın kendisi değildir.
 // Kullanım: vi.mock('node:fs/promises', async (asil) => (await import('./yardimci/webdav')).webdavTaklidi(await asil()))
 type Fs = typeof import('node:fs/promises')
-type Islem = 'readdir' | 'readFile' | 'stat' | 'mkdir' | 'writeFile'
-const YAZMALAR: readonly Islem[] = ['mkdir', 'writeFile']
+type Islem = 'readdir' | 'readFile' | 'stat' | 'mkdir' | 'writeFile' | 'unlink'
+const YAZMALAR: readonly Islem[] = ['mkdir', 'writeFile', 'unlink']
 
 interface Ayarlar {
   kok: string // '' ise taklit kapalı
@@ -55,7 +55,7 @@ export function webdavTaklidi(asil: Fs): Fs {
         const verilen = ayar.hata(islem, kayit.yol)
         if (verilen !== null) throw hataUret(verilen)
         const s = await f(yol, ...kalan)
-        if (YAZMALAR.includes(islem) && ayar.gecListe !== false) {
+        if (YAZMALAR.includes(islem) && islem !== 'unlink' && ayar.gecListe !== false) {
           webdav.gizliler.add(tam)
           if (typeof ayar.gecListe === 'number') setTimeout(() => webdav.gizliler.delete(tam), ayar.gecListe)
         }
@@ -70,6 +70,6 @@ export function webdavTaklidi(asil: Fs): Fs {
         throw hataUret(kod)
       }
     }
-  const taklit = { ...asil, readdir: sar('readdir'), readFile: sar('readFile'), stat: sar('stat'), mkdir: sar('mkdir'), writeFile: sar('writeFile') } as unknown as Fs
+  const taklit = { ...asil, readdir: sar('readdir'), readFile: sar('readFile'), stat: sar('stat'), mkdir: sar('mkdir'), writeFile: sar('writeFile'), unlink: sar('unlink') } as unknown as Fs
   return { ...taklit, default: taklit } as unknown as Fs
 }
