@@ -64,6 +64,8 @@ export interface OnayPenceresiOzellikleri {
   onayAdi: string
   onOnay: () => void
   onVazgec: () => void
+  // Vazgeçme düğmesinin yazısı (F3-52), ör. "Geri dön"; verilmezse "Vazgeç".
+  vazgecAdi?: string
   // Onay düğmesi basılamaz (F2-11g), ör. zorunlu giriş boşken.
   onayKapali?: boolean
 }
@@ -71,7 +73,7 @@ export interface OnayPenceresiOzellikleri {
 // Pencere açılınca odak "Vazgeç" düğmesindedir; yanlışlıkla basılan Enter işi yapmaz. İçerikte data-odaklan taşıyan bir
 // giriş varsa odak ona gider (F2-11g), ör. <input data-odaklan />. Onay düğmesi kapalıyken KapaliNedeni varsa düğmelerin
 // üstünde yazar.
-export function OnayPenceresi({ baslik, children, onayAdi, onOnay, onVazgec, onayKapali }: OnayPenceresiOzellikleri) {
+export function OnayPenceresi({ baslik, children, onayAdi, onOnay, onVazgec, vazgecAdi = 'Vazgeç', onayKapali }: OnayPenceresiOzellikleri) {
   const neden = useContext(KapaliNedeni)
   return (
     <Pencere baslik={baslik} onKapat={onVazgec}>
@@ -82,7 +84,7 @@ export function OnayPenceresi({ baslik, children, onayAdi, onOnay, onVazgec, ona
       </div>
       <div style={DUGMELER}>
         <Dugme odaklan onTikla={onVazgec}>
-          Vazgeç
+          {vazgecAdi}
         </Dugme>
         <Dugme tur="ana" kapali={onayKapali} onTikla={onOnay}>
           {onayAdi}
