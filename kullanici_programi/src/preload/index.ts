@@ -51,6 +51,8 @@ const kopru: ArgeKopru = {
   aktarimYenidenDene: (satir) => cagir(K.aktarimYenidenDene, satir),
   aktarimBitir: () => cagir(K.aktarimBitir),
   kapanisYanitla: (kapat) => cagir(K.kapanisYanitla, kapat),
+  ayrilanKayitlar: () => cagir(K.ayrilanKayitlar),
+  ayrilanlariGizle: () => cagir(K.ayrilanlariGizle),
   dosyaYolu: (dosya) => webUtils.getPathForFile(dosya)
 }
 contextBridge.exposeInMainWorld('arge', kopru)

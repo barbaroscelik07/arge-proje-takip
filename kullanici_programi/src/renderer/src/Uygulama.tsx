@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ProgramCercevesi } from '@arge/arayuz'
 import type { OzetSatiri, ProgramDurumu } from '../../kopru'
 import { AktarimEkrani } from './AktarimEkrani'
+import { AyrilanKayitlar } from './AyrilanKayitlar'
 import { KapanisSorusu } from './KapanisSorusu'
 import { Menu } from './Menu'
 import { ProjeKarti } from './ProjeKarti'
@@ -61,6 +62,7 @@ export function Uygulama() {
   return (
     <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} onProjeler={() => (aktarimAcik ? aktarimdanCik.current() : kartKapat())} />}>
       <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
+      <AyrilanKayitlar sayi={durum?.ayrilanSayisi ?? 0} />
       <div style={{ display: listeGorunur ? 'contents' : 'none' }}>
         <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} cop={cop} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} />
       </div>

@@ -64,6 +64,11 @@ export class ProgramDurumuIzleyici {
     this.guncelle({ aktarim })
   }
 
+  // F4-17
+  ayrilanSayisi(sayi: number): void {
+    this.guncelle({ ayrilanSayisi: sayi })
+  }
+
   kapanisSoruluyor(soruluyor: boolean): void {
     this.guncelle({ kapanisSoruluyor: soruluyor })
   }

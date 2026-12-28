@@ -860,6 +860,8 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     aktarimDurdur: async () => undefined,
     aktarimYenidenDene: async () => undefined,
     aktarimBitir: async () => undefined,
-    kapanisYanitla: async () => undefined
+    kapanisYanitla: async () => undefined,
+    ayrilanKayitlar: async () => [],
+    ayrilanlariGizle: async () => undefined
   }
 }

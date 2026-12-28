@@ -39,12 +39,13 @@ export async function etiketOku(klasor: string): Promise<Etiket | null> {
 }
 
 // Yarım kalmasın diye önce yanına yazılır, sonra yerine geçer.
-async function etiketYaz(klasor: string, e: Etiket): Promise<void> {
+const etiketYaz = (klasor: string, e: Etiket): Promise<void> => jsonYaz(klasor, ETIKET_DOSYASI, e)
+export async function jsonYaz(klasor: string, dosya: string, veri: unknown): Promise<void> {
   await mkdir(klasor, { recursive: true })
-  const gecici = join(klasor, `${ETIKET_DOSYASI}.${randomBytes(4).toString('hex')}`)
+  const gecici = join(klasor, `${dosya}.${randomBytes(4).toString('hex')}`)
   try {
-    await writeFile(gecici, JSON.stringify(e), 'utf8')
-    await rename(gecici, join(klasor, ETIKET_DOSYASI))
+    await writeFile(gecici, JSON.stringify(veri), 'utf8')
+    await rename(gecici, join(klasor, dosya))
   } catch (h) {
     await rm(gecici, { force: true }).catch(() => undefined)
     throw h
@@ -62,7 +63,7 @@ async function tasi(kaynak: string, hedef: string): Promise<void> {
   await rmdir(kaynak)
 }
 
-const oncekiler = async (kok: string): Promise<{ klasor: string; etiket: Etiket }[]> => {
+export const oncekiler = async (kok: string): Promise<{ klasor: string; etiket: Etiket }[]> => {
   const ust = join(kok, ONCEKI_KLASORLER)
   const adlar = await readdir(ust).catch((e) => (yok(e) ? [] : Promise.reject(e)))
   const liste: { klasor: string; etiket: Etiket }[] = []

@@ -48,7 +48,9 @@ export const KOPRU_KANALLARI = {
   aktarimDurdur: 'arge:aktarim-durdur', // F3-21
   aktarimYenidenDene: 'arge:aktarim-yeniden-dene', // F3-21
   aktarimBitir: 'arge:aktarim-bitir', // F3-21
-  kapanisYanitla: 'arge:kapanis-yanitla' // F3-21
+  kapanisYanitla: 'arge:kapanis-yanitla', // F3-21
+  ayrilanKayitlar: 'arge:ayrilan-kayitlar', // F4-17
+  ayrilanlariGizle: 'arge:ayrilanlari-gizle' // F4-17
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
@@ -72,8 +74,18 @@ export interface ProgramDurumu {
   sonYenileme: string | null // F2-26: özetlerin ağdan son başarılı yenilenmesi (ISO 8601); henüz yenilenmediyse null
   aktarilanProjeler?: string[] // F3-18: Excel'den aktarım yazılırken salt okunur olan projeler
   aktarim?: AktarimIlerlemesi | null // F3-21: süren ya da sonucu henüz kapatılmamış aktarım
+  ayrilanSayisi?: number // F4-17: önceki ortak klasöre yazılamamış, bu bilgisayarda saklanan değişiklikler (ayrilanKayitlar)
   kimlikYok?: true // F4-16: ortak klasörün kimliği henüz yazılamadı (bakım ya da yazma hatası); program salt okunur
   kapanisSoruluyor?: boolean // F3-21: aktarım sürerken program kapatılmak istendi; ekran sorar (kapanisYanitla)
+}
+
+// F4-17: Önceki ortak klasöre yazılamamış değişiklik: değişen alanın son değeri.
+export interface AyrilanKayit {
+  kimlik: string
+  proje: string // ürün adı; bilinmiyorsa numarası
+  alan: string // ör. "Tedarik › Laktoz › Geliş tarihi"
+  deger: string
+  tarih: string // ISO 8601
 }
 
 // F2-22: Projeler listesinin (genel bakış) bir satırı: projenin özeti (F2-20).
@@ -387,5 +399,7 @@ export interface ArgeKopru {
   aktarimYenidenDene: (satir?: string) => Promise<void> // F3-21; satır verilmezse aktarılamayan ve aktarılmayanların hepsi
   aktarimBitir: () => Promise<void> // F3-21: "Projelere dön": biten aktarımın sonucu kapanır
   kapanisYanitla: (kapat: boolean) => Promise<void> // F3-21
+  ayrilanKayitlar: () => Promise<AyrilanKayit[]> // F4-17
+  ayrilanlariGizle: () => Promise<void> // F4-17: şu an listede olanlar bir daha gösterilmez; kayıtlar silinmez
   dosyaYolu: (dosya: File) => string // F3-19: sürüklenen dosyanın ya da klasörün yolu (ana sürece gitmez)
 }

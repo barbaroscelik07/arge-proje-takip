@@ -9,6 +9,7 @@ import type { BaglantiDurumu } from '../../../kullanici_programi/src/main/baglan
 import { kapanistaKaydet, kopruyuKur, sayfaKapisi, type Kurulum } from '../../../kullanici_programi/src/main/kurulum'
 import { sonKayitlariUnut, yeniProje } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { oturumdaYazilanlariUnut } from '../../../kullanici_programi/src/main/yazilanKayitlar'
+import { etiketOku, klasoruEtkinlestir } from '../../../kullanici_programi/src/main/yerelBilgi'
 import { webdav } from '../../veri/test/yardimci/webdav'
 
 // F4-16: Ortak klasör değişince yerel bilgiler karışmaz (TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler" 1–4;
@@ -341,6 +342,52 @@ describe('kimlik yazılamıyor, disk ve yarım kalma (F4-16)', { timeout: 60_000
     webdav.kapat()
     await a.k.izleyici.denetle()
     expect([(await a.arge.programDurumu()).kimlikYok, (await klasorKimlikleri(e)).length]).toEqual([undefined, 1])
+  })
+
+  it('(1) Yanıtı gelmeyen kimlik yazması listede de görünmüyor: yeniden denemede aynı ad kullanılıyor, ikinci kimlik oluşmuyor', async () => {
+    const e = await klasor('eski', 'Eski ürün')
+    let bozuk = true
+    webdav.kur(e, { gecListe: true, sonHata: (islem, yol) => (bozuk && islem === 'writeFile' && yol.includes('klasor_kimligi') ? 'EIO' : null) })
+    const a = await ac(e)
+    bozuk = false
+    await a.k.izleyici.denetle()
+    expect((await a.arge.programDurumu()).kimlikYok).toBeUndefined()
+    webdav.gorunsun()
+    expect(await klasorKimlikleri(e)).toHaveLength(1)
+  })
+
+  it('Az önce yazılan kimlik listede henüz görünmüyorken yapılan değişiklik ağa yazılıyor', async () => {
+    const e = await klasor('eski', 'Eski ürün')
+    webdav.kur(e, { gecListe: true })
+    const a = await ac(e)
+    await dozYaz(a, '4 mg')
+    await kaydet(a)
+    expect([await klasorKimlikleri(e), await bekleyenler()]).toEqual([[], []])
+    webdav.gorunsun()
+    expect((await agda(e)).doz).toBe('4 mg')
+  })
+
+  it('Önceki sürümden yalnızca bekleyen kayıt kalmışsa klasör, dayandığı kayıttan tanınıyor', async () => {
+    const [e] = await ikiKlasor()
+    await bekleyenBirak(e)
+    eskiSurumdenKalsin()
+    rmSync(yerel('yerel_kopya'), { recursive: true })
+    const b = await ac(e)
+    await b.k.izleyici.denetle()
+    expect([(await agda(e)).doz, oncekiler()]).toEqual(['99 mg', []])
+  })
+
+  it('Yol yalnızca son gösterdiği klasörün etiketinde kalıyor; etiket yazılamazsa öteki klasöre geçilmiyor', async () => {
+    const [e] = await ikiKlasor()
+    await bekleyenBirak(e)
+    const X = ['klasor_kimligi_r1_0000000a.dat']
+    webdav.kur(yerel(), { hata: (islem, yol) => (islem === 'writeFile' && yol.startsWith('klasor_kimligi.json') ? 'ENOSPC' : null) })
+    await expect(klasoruEtkinlestir(yerel(), e, X)).rejects.toThrow()
+    webdav.kapat()
+    expect((await etiketOku(yerel()))!.kimlikler).not.toEqual(X)
+    await klasoruEtkinlestir(yerel(), e, X)
+    expect([(await etiketOku(yerel()))!.yollar, (await etiketOku(yerel('onceki_klasorler', oncekiler()[0])))!.yollar]).toEqual([[e.toLowerCase()], []])
+    expect([await bekleyenler(), await bekleyenler(yerel('onceki_klasorler', oncekiler()[0]))]).toEqual([[], ['projeler/P-0001']])
   })
 
   it('Kimlik yazılıp hemen kapatıldı, liste henüz göstermiyor: yeniden açılınca ikinci kimlik yazılmıyor', async () => {

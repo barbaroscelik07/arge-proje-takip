@@ -1,8 +1,9 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { bakimDurumu, bellektekileriKlasoreYaz, bosBekleyenDosyalariniSil, kimlikYeniYazildi, klasorKimligiBekle, klasorKimligiYaz, klasorKimlikleri, yeniKlasorKimligi } from '@arge/veri'
-import type { KopruIslevi } from '../kopru'
+import type { AyrilanKayit, KopruIslevi } from '../kopru'
 import { AktarimIsi } from './aktarimIsi'
+import { ayrilanKayitlar, ayrilanlariGizle } from './ayrilanKayitlar'
 import type { BaglantiDurumu } from './baglantiAyari'
 import { OzetOkuyucu, yerelOzetListesi } from './ozetOkuyucu'
 import { OtomatikKayit } from './otomatikKayit'
@@ -18,7 +19,7 @@ import { ayniKlasor, etiketOku, GECICI_KLASOR, klasoruEtkinlestir, yoldanEtkinle
 // F2-63: Bunlardan biri bağlantıyı beklerken program kapatılırsa kaydedilecek bir şey vardır; kapanış bağlantıyı bekler.
 const YAZANLAR: KopruIslevi[] = ['yeniProje', 'bilgiDegistir', 'kartiGeriAl', 'degisiklik', 'hucreleriDegistir', 'cakismaYanitla', 'dokumanHazirla', 'copKutusu']
 const yazmaBekliyorMu = new WeakMap<Promise<Kurulum>, () => boolean>()
-const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla', 'aktarimAc', 'aktarimDosyaSec', 'aktarimDosyaEkle', 'aktarimDegistir', 'aktarimOnizle', 'aktarimCevapla', 'aktarimKapat', 'aktarimBaslat', 'aktarimDurdur', 'aktarimYenidenDene', 'aktarimBitir', 'kapanisYanitla', 'copKutusu']
+const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla', 'aktarimAc', 'aktarimDosyaSec', 'aktarimDosyaEkle', 'aktarimDegistir', 'aktarimOnizle', 'aktarimCevapla', 'aktarimKapat', 'aktarimBaslat', 'aktarimDurdur', 'aktarimYenidenDene', 'aktarimBitir', 'kapanisYanitla', 'copKutusu', 'ayrilanKayitlar', 'ayrilanlariGizle']
 
 // F4-16: Program çalışırken başka bir ortak klasöre geçilirse bu nesnenin alanları yenilenir; alanlar saklanmaz, her seferinde
 // buradan okunur.
@@ -229,7 +230,30 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
         ozetEklendi: (ozet) => okuyucu.ozetEklendi(ozet)
       })
       const kapanisSorusu = new KapanisSorusu(aktarim, (s) => izleyici.kapanisSoruluyor(s))
-      return { okuyucu, izleyici, otomatik, ortam, aktarim, kapanisSorusu, isleyiciler: { ...veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem, aktarim), kapanisYanitla: async (kapat: boolean) => kapanisSorusu.yanitla(kapat === true) } }
+      return {
+        okuyucu,
+        izleyici,
+        otomatik,
+        ortam,
+        aktarim,
+        kapanisSorusu,
+        isleyiciler: {
+          ...veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem, aktarim),
+          kapanisYanitla: async (kapat: boolean) => kapanisSorusu.yanitla(kapat === true),
+          ayrilanKayitlar: ayrilanlar, // F4-17
+          ayrilanlariGizle: async () => {
+            if (etiket !== null) await ayrilanlariGizle(yerelKok, etiket).catch(() => undefined)
+            await ayrilanlariSay()
+          }
+        }
+      }
+    }
+
+    // F4-17: Önceki klasörlere yazılamamış değişiklikler. Bağlı olunan klasör doğrulanınca sayılır.
+    const ayrilanlar = async (): Promise<AyrilanKayit[]> => (etiket === null ? [] : ayrilanKayitlar(yerelKok, etiket).catch(() => []))
+    const ayrilanlariSay = async (): Promise<void> => {
+      const izleyici = k.izleyici
+      izleyici.ayrilanSayisi((await ayrilanlar()).length)
     }
 
     // Bağlı olunan klasörün kimlikleri; yoksa yazılır. null: yazılamadı.
@@ -260,6 +284,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
           if (!listedeYok && (sonDogrulama === 0 || !b.kimlikler.every((x) => etiket!.kimlikler.includes(x)))) {
             etiket = await klasoruEtkinlestir(yerelKok, agYolu, b.kimlikler).catch(() => etiket)
             klasorKimligiBekle(agYolu, etiket!.kimlikler, etiket!.yazildi)
+            void ayrilanlariSay()
           }
           sonDogrulama = Date.now()
           return true
@@ -284,6 +309,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
       eski.okuyucu?.durdur()
       if (etiket === null) await rm(join(yerelKok, GECICI_KLASOR), { recursive: true, force: true }).catch(() => undefined) // önceki kullanımdan kalan, başka klasörün olabilir
       kullan(ortamli('hazır'))
+      void ayrilanlariSay()
       if (basladi) k.okuyucu?.baslat()
       if (eskiEtiket !== null) bildir.klasorDegisti?.()
       bildir.ozetlerDegisti()
