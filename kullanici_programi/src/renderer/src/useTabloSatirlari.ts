@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObjec
 import { hicbiriYazilmadi, type HucreSonucu, type OzetSatiri, type ProgramDurumu } from '../../kopru'
 import type { GeriAlinabilir } from './geriAlma'
 import type { ProjeSatiri } from './projelerListesi'
+import { degisiklikVerildi } from './yarimYazi'
 import { ozetDegeri, tabloSatirlari, usttekileriSuz, type ProjeDegisikligi, type UsttekiDeger } from './tabloAlanlari'
 
 // F2-29: Projeler tablosunun satırları ve hücrelerin yazılması. yaz: değerleri tabloda hemen gösterir ve ana sürece
@@ -26,7 +27,9 @@ export function useTabloSatirlari(ozetler: OzetSatiri[], durum: ProgramDurumu | 
     const yeni = hucreler.map((h): UsttekiDeger => ({ kimlik, alan: h.alan, taban: ozetDegeri(ozet, h.alan), deger: h.yeni, zaman: Date.now() }))
     const ayniHucre = (u: UsttekiDeger): boolean => u.kimlik === kimlik && hucreler.some((h) => h.alan === u.alan)
     setUstteki((u) => [...u.filter((x) => !ayniHucre(x)), ...yeni])
-    const s = await window.arge.hucreleriDegistir({ kimlik, hucreler }).catch(() => hicbiriYazilmadi(hucreler, 'BEKLENMEYEN'))
+    const yazma = window.arge.hucreleriDegistir({ kimlik, hucreler }).catch(() => hicbiriYazilmadi(hucreler, 'BEKLENMEYEN'))
+    degisiklikVerildi(yazma.then((s) => s.yazilmayan.length === 0)) // F3-42
+    const s = await yazma
     const geriAlinan = yeni.filter((y) => s.cakisma.includes(y.alan) || s.yazilmayan.some((h) => h.alan === y.alan))
     setUstteki((u) => u.filter((x) => !geriAlinan.includes(x))) // yeni dizi: açık özet de yenilenir
     return s

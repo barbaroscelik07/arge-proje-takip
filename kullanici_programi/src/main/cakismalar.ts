@@ -115,8 +115,16 @@ async function bekleyenKaydiVar(o: VeriOrtami, kimlik: string, bolum: string): P
 // Kapanış başladıysa soru dönmez, birleştirme yapılmaz; süren iş kapanışta beklenir (MIM-55).
 export async function cakismalariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSorusu[]> {
   if (typeof kimlik !== 'string' || projeNumarasi(kimlik) === null) return []
-  return (await yazmaIsi(o, () => sorulariGetir(o, kimlik), true)) ?? []
+  const k = `${o.agYolu}|${o.yerelKok}|${kimlik}`
+  const bu = (sirada.get(k) ?? Promise.resolve()).then(async () => (await yazmaIsi(o, () => sorulariGetir(o, kimlik), true)) ?? [])
+  const bitti = bu.then(() => undefined, () => undefined)
+  sirada.set(k, bitti)
+  void bitti.then(() => sirada.get(k) === bitti && sirada.delete(k))
+  return bu
 }
+// F3-42: Aynı projenin istekleri sırayla: geri yüklenen projede kart iki kez sorabilir; ikisi birden birleştirirse birleşik kayıtlar
+// yeniden çakışır ve art arda yeni kayıtlar yazılırdı.
+const sirada = new Map<string, Promise<void>>()
 
 async function sorulariGetir(o: VeriOrtami, kimlik: string): Promise<CakismaSorusu[]> {
   // F2-52: Proje bir kez, birlikte okunur; yalnızca çakışması olan bölüm yeniden okunup ele alınır.

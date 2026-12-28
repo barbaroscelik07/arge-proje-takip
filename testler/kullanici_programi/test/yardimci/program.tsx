@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect } from 'vitest'
 import { ozetleriOku, type BilgiDosyasiVerisi, type ProjeOzeti } from '@arge/veri'
-import { KOPRU_KANALLARI, type ArgeKopru, type KopruIslevi } from '../../../../kullanici_programi/src/kopru'
+import { KOPRU_KANALLARI, type ArgeKopru, type KopruIslevi, type YaziIstegi } from '../../../../kullanici_programi/src/kopru'
 import { kapanistaKaydet, kopruyuKur, type Kurulum } from '../../../../kullanici_programi/src/main/kurulum'
 import { projeOku, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../../kullanici_programi/src/main/veriIsleyicileri'
 import { oturumdaYazilanlariUnut } from '../../../../kullanici_programi/src/main/yazilanKayitlar'
@@ -35,14 +35,17 @@ export async function programKur(urunler: readonly string[] = ['Deneme Ürün'])
 }
 
 // Program yeniden açılır: önceki çalışmanın belleği yoktur.
-export async function programiAc(o: VeriOrtami): Promise<Program> {
+// yazisiz: ana süreç, ekrandan yarım yazıyı isteyemiyor (F3-42).
+export async function programiAc(o: VeriOrtami, { yazisiz = false } = {}): Promise<Program> {
   sonKayitlariUnut()
   oturumdaYazilanlariUnut()
   const isleyiciler = new Map<string, (...a: unknown[]) => Promise<unknown>>()
-  const dinleyenler = { ozetler: new Set<() => void>(), durum: new Set<() => void>() }
+  const dinleyenler = { ozetler: new Set<() => void>(), durum: new Set<() => void>(), yazi: new Set<(i: YaziIstegi) => void>(), klasor: new Set<(yazilamiyor: boolean) => void>() }
   const kurulum = await kopruyuKur({ handle: (kanal, f) => void isleyiciler.set(kanal, f as never) }, Promise.resolve({ durum: 'hazır', agYolu: o.agYolu, soruldu: false }), o.yerelKok, {
     ozetlerDegisti: () => dinleyenler.ozetler.forEach((f) => f()),
-    durumDegisti: () => dinleyenler.durum.forEach((f) => f())
+    durumDegisti: () => dinleyenler.durum.forEach((f) => f()),
+    klasorDegisti: ({ ekranHazir, yazilamiyor }) => (ekranHazir ? dinleyenler.klasor.forEach((f) => f(yazilamiyor)) : yenidenYukle()),
+    ...(yazisiz ? {} : { yaziIstendi: (i: YaziIstegi) => dinleyenler.yazi.forEach((f) => f(i)) })
   }, { dosyaSec: async () => secilecekDosya(), aktarimDosyaSec: async (tur) => secilecekler[tur], ac: async () => '', tarayicidaAc: async (adres) => void tarayicidaAcilanlar.push(adres) })
   const dinle = (k: Set<() => void>) => (f: () => void): (() => void) => {
     k.add(f)
@@ -54,6 +57,15 @@ export async function programiAc(o: VeriOrtami): Promise<Program> {
     ...Object.fromEntries((Object.keys(KOPRU_KANALLARI) as KopruIslevi[]).map((ad) => [ad, cagir(ad)])),
     ozetlerDegisti: dinle(dinleyenler.ozetler),
     durumDegisti: dinle(dinleyenler.durum),
+    yaziIstendi: (f: (i: YaziIstegi) => void) => {
+      dinleyenler.yazi.add(f)
+      return () => void dinleyenler.yazi.delete(f)
+    },
+    klasorDegisti: (f: (yazilamiyor: boolean) => void) => {
+      dinleyenler.klasor.add(f)
+      return () => void dinleyenler.klasor.delete(f)
+    },
+    yenidenYukle: () => void setTimeout(yenidenYukle, 0),
     dosyaYolu: (dosya: File) => (dosya as File & { yol: string }).yol
   } as unknown as ArgeKopru
   ;(window as unknown as { arge: ArgeKopru }).arge = arge
@@ -85,6 +97,13 @@ export async function olunca(f: () => unknown, sure = 20_000): Promise<void> {
 export const yazildi = (): Promise<void> => olunca(() => expect(program.kurulum.otomatik!.bekleyenDegisiklikVar()).toBe(false))
 // Düzenli yenileme (15 sn'de bir)
 export const yenile = async (): Promise<void> => void (await act(async () => void (await program.kurulum.okuyucu!.yenile())))
+
+// F4-16: Ortak klasör değişince ekran baştan yüklenir.
+function yenidenYukle(): void {
+  if (document.querySelector('[role="grid"], main, nav') === null) return
+  cleanup()
+  render(<Uygulama />)
+}
 
 // ─── Projeler ekranı ───
 export const ekraniAc = async (): Promise<void> => {

@@ -76,6 +76,7 @@ export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAci
     }
   }
   useCtrlZ(duzenlemeAcik, geriAl)
+  const sorulan = cakismali.find((k) => satirlar.find((s) => s.kimlik === k)?.copte == null) // F3-42: çöpteki projede soru sorulmaz, geri yüklenince sorulur
 
   return {
     baslat,
@@ -96,9 +97,7 @@ export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAci
             {onaylanacak.onay?.metin}
           </OnayPenceresi>
         )}
-        {cakismali.length > 0 && (
-          <CakismaSorulari key={cakismali[0]} kimlik={cakismali[0]} projeAdi={adi(cakismali[0])} onBitti={() => setCakismali((c) => c.filter((k) => k !== cakismali[0]))} />
-        )}
+        {sorulan !== undefined && <CakismaSorulari key={sorulan} kimlik={sorulan} projeAdi={adi(sorulan)} onBitti={() => setCakismali((c) => c.filter((k) => k !== sorulan))} />}
       </>
     )
   }

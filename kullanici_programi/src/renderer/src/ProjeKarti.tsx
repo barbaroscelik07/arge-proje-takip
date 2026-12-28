@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { IlerlemeCubugu, IslemMenusu, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI, YerindeBaslik, zamanYaz } from '@arge/arayuz'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { IlerlemeCubugu, IslemMenusu, KapaliNedeni, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI, YerindeBaslik, zamanYaz } from '@arge/arayuz'
 import type { ProjeKartiVerisi } from '../../kopru'
 import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
@@ -8,11 +8,13 @@ import { EtkinMaddeSekmesi } from './EtkinMaddeSekmesi'
 import { GecmisSekmesi } from './GecmisSekmesi'
 import { gorevleriSirala, GorevlerSekmesi } from './GorevlerSekmesi'
 import { AlinmayanGorev, GosterilecekSatir, gosterilecekYer, yeriOrtala, type GosterilecekYer } from './gosterilecekYer'
+import { AKTARILIYOR, COPTE } from './kapaliNedeni'
 import { MilestoneSekmesi } from './MilestoneSekmesi'
 import { durumOku, metin, oncelikOku } from './projelerListesi'
 import { TedarikSekmesi } from './TedarikSekmesi'
 import { useCtrlZ } from './useCtrlZ'
 import { useProjeKarti } from './useProjeKarti'
+import { useSaltOkunurGecisi } from './yarimYazi'
 
 // F2-33: Proje kartı (A4): üst bölüm ve sekmeler. Değerler ana süreçte hazırlanır (projeKarti); ekran hesap yapmaz.
 // Kart açılınca projenin özeti denetlenir (F2-22) ve çakışma soruları sorulur (F2-25). Kart, düzenli yenilemede ve
@@ -87,7 +89,8 @@ export interface ProjeKartiOzellikleri {
 }
 
 export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemesi, aktariliyor = false, onProjeler, satirCopte, onCopeTasi, onGeriYukle }: ProjeKartiOzellikleri) {
-  const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum)
+  const kutu = useRef<HTMLDivElement>(null)
+  const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum, kutu)
   const [sekme, setSekme] = useState<string>(SEKMELER[0].kimlik)
   useEffect(() => void window.arge.projeAcildi(kimlik), [kimlik])
 
@@ -95,7 +98,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
   // F3-24: Çöp kutusundaki projenin kartı salt okunurdur. İlk gösterim yerel kopyadandır, eski olabilir; ağ okunana kadar
   // listedeki bilgi geçerlidir.
   const copte = (okunan?.ilk === true && satirCopte !== undefined ? satirCopte : okunan?.copte) ?? null
-  const duzenlemeAcik = programDuzenlemesi && !aktariliyor && copte === null
+  const duzenlemeAcik = useSaltOkunurGecisi(programDuzenlemesi && !aktariliyor && copte === null, kutu) // F3-42
   // F2-34: Kart açıkken başka bilgisayardan gelen kayıt kullanıcınınkiyle birleşmemişse (farklı alanlar sorusuz birleşir)
   // çakışmalar yeniden ele alınır; yoksa kullanıcının değeri proje yeniden açılana kadar ekranda görünmezdi. "Sonra karar
   // ver" denmiş soru çakışma sürdüğü için yeniden sorulmaz.
@@ -129,73 +132,76 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
   const ust = okunan?.ust ?? null
   const baslik = metin(ust?.urunAdi) || ad
   const durum = ust === null ? null : durumOku(ust.durum)
+  const programinNedeni = useContext(KapaliNedeni)
   return (
-    <>
-      <header style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <nav aria-label="Konum" style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>
-          <button type="button" onClick={onProjeler} style={{ padding: 0, border: 'none', background: 'transparent', font: 'inherit', color: RENKLER.baglanti, cursor: 'pointer' }}>
-            Projeler
-          </button>
-          {` / ${baslik}`}
-        </nav>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-          <h1 style={{ margin: 0, fontSize: YAZI_BOYUTU.sayfaBasligi, fontWeight: YAZI_KALINLIGI.kalin, overflowWrap: 'anywhere' }}>
-            {/* F2-58: Bilgiler › Genel Proje Bilgileri › Ürün adı ile aynı alandır. */}
-            <YerindeBaslik kalem zorunlu ad="Ürün adı" deger={baslik} onDegis={ust !== null && duzenlemeAcik ? (deger) => void degistir({ tur: 'deger', bolum: 'genel', alan: 'urun_adi', deger }) : undefined} />
-          </h1>
-          {durum !== null && <ProjeDurumuEtiketi durum={durum} />}
-          {ust !== null && <OncelikIsareti uzun oncelik={oncelikOku(ust.oncelik)} soluk={durum === 'İptal edildi'} />}
-          {okunan !== null && programDuzenlemesi && !aktariliyor && (
-            <span style={{ marginLeft: 'auto' }}>
-              {copte === null ? (
-                <IslemMenusu ad="Proje işlemleri" islemler={['copeTasi']} onSec={onCopeTasi} />
-              ) : (
-                <IslemMenusu ad="Proje işlemleri" islemler={['geriYukle']} onSec={onGeriYukle} />
-              )}
-            </span>
-          )}
-        </div>
-        {ust !== null && <p style={{ margin: 0, fontSize: YAZI_BOYUTU.tablo, color: RENKLER.yaziIkincil }}>{ozetSatiri(ust)}</p>}
-      </header>
-      {copte !== null && (
-        <UyariSeridi tur="bilgi" eylem={[...(programDuzenlemesi ? [{ ad: 'Geri yükle', onSec: onGeriYukle }] : []), { ad: 'Projelere dön', onSec: onProjeler }]}>
-          Bu proje çöp kutusuna taşındı ({zamanYaz(copte)})
-        </UyariSeridi>
-      )}
-      {kart === null && <p style={{ margin: 0, color: RENKLER.yaziIkincil }}>Proje okunuyor…</p>}
-      {kart !== null && 'hata' in kart && <UyariSeridi tur="uyari">Proje okunamadı.</UyariSeridi>}
-      {okunan?.okunamayanVar && <UyariSeridi tur="uyari">Projenin bazı bilgileri okunamadı.</UyariSeridi>}
-      {aktariliyor && <UyariSeridi tur="bilgi">Excel'den aktarılıyor…</UyariSeridi>}
-      {yazilmadi !== null && alinmayan === undefined && <UyariSeridi tur="uyari">Son değişiklik yazılamadı; değer eski halinde duruyor.</UyariSeridi>}
-      {okunan !== null && (
-        <>
-          <UstBolum ust={okunan.ust} />
-          <Sekmeler ad="Proje bölümleri" sekmeler={SEKMELER} secili={sekme} onSec={sekmeSec} />
-          <div role="tabpanel" aria-label={SEKMELER.find((s) => s.kimlik === sekme)!.ad}>
-            <GosterilecekSatir.Provider value={gosterilecek?.satir}>
-              {sekme === 'bilgiler' ? (
-                <BilgilerSekmesi proje={kimlik} dokumanlar={okunan.dokumanlar} onSekme={sekmeSec} bolumler={okunan.bolumler} gosterilecekBolum={gosterilecek?.bolum} degistir={duzenlemeAcik ? degistir : undefined} />
-              ) : sekme === 'etkin_madde' ? (
-                <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
-              ) : sekme === 'gorevler' ? (
-                <AlinmayanGorev.Provider value={alinmayan}>
-                  <GorevlerSekmesi proje={kimlik} veri={okunan.gorevler} dokumanlar={okunan.dokumanlar} degistir={duzenlemeAcik ? degistir : undefined} />
-                </AlinmayanGorev.Provider>
-              ) : sekme === 'milestone' ? (
-                <MilestoneSekmesi veri={okunan.milestone} />
-              ) : sekme === 'tedarik' ? (
-                <TedarikSekmesi veri={okunan.tedarik} degistir={duzenlemeAcik ? degistir : undefined} />
-              ) : sekme === 'dokumanlar' ? (
-                <DokumanlarSekmesi proje={kimlik} dokumanlar={okunan.dokumanlar} gorevler={gorevleriSirala(okunan.gorevler)} degistir={duzenlemeAcik ? degistir : undefined} />
-              ) : (
-                <GecmisSekmesi proje={kimlik} surum={surum} />
-              )}
-            </GosterilecekSatir.Provider>
+    <KapaliNedeni.Provider value={programinNedeni ?? (aktariliyor ? AKTARILIYOR : copte !== null ? COPTE : null)}>
+      <div ref={kutu} style={{ display: 'contents' }}>
+        <header style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <nav aria-label="Konum" style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>
+            <button type="button" onClick={onProjeler} style={{ padding: 0, border: 'none', background: 'transparent', font: 'inherit', color: RENKLER.baglanti, cursor: 'pointer' }}>
+              Projeler
+            </button>
+            {` / ${baslik}`}
+          </nav>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+            <h1 style={{ margin: 0, fontSize: YAZI_BOYUTU.sayfaBasligi, fontWeight: YAZI_KALINLIGI.kalin, overflowWrap: 'anywhere' }}>
+              {/* F2-58: Bilgiler › Genel Proje Bilgileri › Ürün adı ile aynı alandır. */}
+              <YerindeBaslik kalem zorunlu ad="Ürün adı" deger={baslik} onDegis={ust !== null && duzenlemeAcik ? (deger) => void degistir({ tur: 'deger', bolum: 'genel', alan: 'urun_adi', deger }) : undefined} />
+            </h1>
+            {durum !== null && <ProjeDurumuEtiketi durum={durum} />}
+            {ust !== null && <OncelikIsareti uzun oncelik={oncelikOku(ust.oncelik)} soluk={durum === 'İptal edildi'} />}
+            {okunan !== null && programDuzenlemesi && !aktariliyor && (
+              <span style={{ marginLeft: 'auto' }}>
+                {copte === null ? (
+                  <IslemMenusu ad="Proje işlemleri" islemler={['copeTasi']} onSec={onCopeTasi} />
+                ) : (
+                  <IslemMenusu ad="Proje işlemleri" islemler={['geriYukle']} onSec={onGeriYukle} />
+                )}
+              </span>
+            )}
           </div>
-        </>
-      )}
-      {/* Çöpteki projede soru sorulmaz (kart salt okunur); sorusuz birleşenler birleşir. */}
-      {okunan !== null && <CakismaSorulari key={`${soruNo}|${copte !== null}`} kimlik={kimlik} sorma={copte !== null} onBitti={yenidenOku} />}
-    </>
+          {ust !== null && <p style={{ margin: 0, fontSize: YAZI_BOYUTU.tablo, color: RENKLER.yaziIkincil }}>{ozetSatiri(ust)}</p>}
+        </header>
+        {copte !== null && (
+          <UyariSeridi tur="bilgi" eylem={[...(programDuzenlemesi ? [{ ad: 'Geri yükle', onSec: onGeriYukle }] : []), { ad: 'Projelere dön', onSec: onProjeler }]}>
+            Bu proje çöp kutusuna taşındı ({zamanYaz(copte)})
+          </UyariSeridi>
+        )}
+        {kart === null && <p style={{ margin: 0, color: RENKLER.yaziIkincil }}>Proje okunuyor…</p>}
+        {kart !== null && 'hata' in kart && <UyariSeridi tur="uyari">Proje okunamadı.</UyariSeridi>}
+        {okunan?.okunamayanVar && <UyariSeridi tur="uyari">Projenin bazı bilgileri okunamadı.</UyariSeridi>}
+        {aktariliyor && <UyariSeridi tur="bilgi">Excel'den aktarılıyor…</UyariSeridi>}
+        {yazilmadi !== null && alinmayan === undefined && <UyariSeridi tur="uyari">Son değişiklik yazılamadı; değer eski halinde duruyor.</UyariSeridi>}
+        {okunan !== null && (
+          <>
+            <UstBolum ust={okunan.ust} />
+            <Sekmeler ad="Proje bölümleri" sekmeler={SEKMELER} secili={sekme} onSec={sekmeSec} />
+            <div role="tabpanel" aria-label={SEKMELER.find((s) => s.kimlik === sekme)!.ad}>
+              <GosterilecekSatir.Provider value={gosterilecek?.satir}>
+                {sekme === 'bilgiler' ? (
+                  <BilgilerSekmesi proje={kimlik} dokumanlar={okunan.dokumanlar} onSekme={sekmeSec} bolumler={okunan.bolumler} gosterilecekBolum={gosterilecek?.bolum} degistir={duzenlemeAcik ? degistir : undefined} />
+                ) : sekme === 'etkin_madde' ? (
+                  <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
+                ) : sekme === 'gorevler' ? (
+                  <AlinmayanGorev.Provider value={alinmayan}>
+                    <GorevlerSekmesi proje={kimlik} veri={okunan.gorevler} dokumanlar={okunan.dokumanlar} degistir={duzenlemeAcik ? degistir : undefined} />
+                  </AlinmayanGorev.Provider>
+                ) : sekme === 'milestone' ? (
+                  <MilestoneSekmesi veri={okunan.milestone} />
+                ) : sekme === 'tedarik' ? (
+                  <TedarikSekmesi veri={okunan.tedarik} degistir={duzenlemeAcik ? degistir : undefined} />
+                ) : sekme === 'dokumanlar' ? (
+                  <DokumanlarSekmesi proje={kimlik} dokumanlar={okunan.dokumanlar} gorevler={gorevleriSirala(okunan.gorevler)} degistir={duzenlemeAcik ? degistir : undefined} />
+                ) : (
+                  <GecmisSekmesi proje={kimlik} surum={surum} />
+                )}
+              </GosterilecekSatir.Provider>
+            </div>
+          </>
+        )}
+        {/* Çöpteki projede soru sorulmaz (kart salt okunur); sorusuz birleşenler birleşir. */}
+        {okunan !== null && <CakismaSorulari key={`${soruNo}|${copte !== null}`} kimlik={kimlik} sorma={copte !== null} onBitti={yenidenOku} />}
+      </div>
+    </KapaliNedeni.Provider>
   )
 }

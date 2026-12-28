@@ -1,8 +1,8 @@
 import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
-import { OLAY_KANALLARI, SAYFA_KANALI } from '../kopru'
+import { OLAY_KANALLARI, SAYFA_KANALI, type YaziIstegi } from '../kopru'
 import { baglantiAyariniHazirla, kayitliAgYolu, YEREL_KOK } from './baglantiAyari'
-import { kapanisDenetimi, kapanistaKaydet, kopruyuKur, sayfaKapisi, type Kurulum } from './kurulum'
+import { kapanisDenetimi, kapanistaKaydet, kopruyuKur, sayfaKapisi, type KopruBildirimleri, type Kurulum } from './kurulum'
 import { menuyuKaldir } from './menu'
 import { OZET_YENILEME_ARALIGI_MS } from './ozetOkuyucu'
 import { pencereAyarlari } from './pencereAyarlari'
@@ -77,11 +77,13 @@ if (tekProgram) void app.whenReady().then(() => {
   // F4-16: Başka bir ortak klasöre geçilince ekran baştan yüklenir; eski sayfanın istekleri yanıtsız kalır.
   const kapi = sayfaKapisi()
   ipcMain.on(SAYFA_KANALI, (olay) => void (olay.returnValue = kapi.sayfa()))
-  const klasorDegisti = (): void => {
+  // F3-43: Ekran yanıt veriyorsa yüklemeyi kendisi yapar: açık pencere varsa kapanmasını bekler.
+  const klasorDegisti: KopruBildirimleri['klasorDegisti'] = ({ ekranHazir, yazilamiyor }) => {
     kapi.ilerlet()
-    BrowserWindow.getAllWindows().forEach((w) => w.webContents.reload())
+    BrowserWindow.getAllWindows().forEach((w) => (ekranHazir ? w.webContents.send(OLAY_KANALLARI.klasorDegisti, yazilamiyor) : w.webContents.reload()))
   }
-  const kurulum = kopruyuKur(kapi.ipc(ipcMain), baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti), klasorDegisti }, { dosyaSec, aktarimDosyaSec, ac: (yol) => shell.openPath(yol), tarayicidaAc: (adres) => shell.openExternal(adres) }, ayardakiYol)
+  const yaziIstendi = (istek: YaziIstegi): void => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(OLAY_KANALLARI.yaziIstendi, istek)) // F3-42
+  const kurulum = kopruyuKur(kapi.ipc(ipcMain), baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti), klasorDegisti, yaziIstendi }, { dosyaSec, aktarimDosyaSec, ac: (yol) => shell.openPath(yol), tarayicidaAc: (adres) => shell.openExternal(adres) }, ayardakiYol)
   // F2-24: Kapanırken bekleyen değişiklikler kaybolmaz (bekleyen\ klasörüne yazılır); sonra program kapanır. MIM-54:
   // pencere çarpıyla kapatılınca da kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir.
   let acik: Kurulum | null = null

@@ -74,6 +74,7 @@ function BolumTablosu({ b, t, adli, yap, setPencere, duzenlemeAcik }: BolumTablo
       yeni={yeni}
       yap={yap}
       duzenlemeAcik={duzenlemeAcik}
+      pencereAcik={dosyaHucresi !== null}
       silMetni={(s) => `"${satirAdi(t, s, dokumanlar)}" silinecek. Silinen bilgi geçmişte durur.`}
       bosYazi="Henüz satır yok."
       pano={{

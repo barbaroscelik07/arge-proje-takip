@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useState, type MutableRefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import { AramaKutusu, ArtiIkonu, BosHal, Dugme, DurumOzeti, DurumOzetKarti, FiltreDugmesi, UstAlan, type TabloSirasi } from '@arge/arayuz'
 import type { FiltreSecenekleri, HucreSonucu, ProgramDurumu } from '../../kopru'
 import { FiltreSatiri } from './FiltreSatiri'
 import { BOS_FILTRE, BOS_SECENEKLER, filtrele, filtreListeleri } from './projeFiltresi'
 import type { GeriAlinabilir } from './geriAlma'
 import type { CopKutusu } from './useCopKutusu'
-import { ProjelerTablosu } from './ProjelerTablosu'
+import { duzenlenenSatir, ProjelerTablosu } from './ProjelerTablosu'
 import { ProjeOzetPaneli } from './ProjeOzetPaneli'
 import { hucreDegisikligi, sutunAdlari, type ProjeDegisikligi } from './tabloAlanlari'
 import type { YapistirmaPlani } from './tabloPanosu'
 import { TopluDegistirme, useFareBekle } from './TopluDegistirme'
 import { useTabloIslemleri } from './useTabloIslemleri'
+import { useSaltOkunurGecisi, yaziAliniyor } from './yarimYazi'
 import { YeniProjePenceresi } from './YeniProjePenceresi'
 import { ara, durumKartlari, sirala, type ProjeSatiri } from './projelerListesi'
 
@@ -74,9 +75,12 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
 
   const { baslat, uyarilar, pencereler } = useTabloIslemleri(tumu, duzenlemeAcik && gorunur, yaz, gecmis, cop.geriAl)
 
+  const tablo = useRef<HTMLDivElement>(null)
+  const tabloAcik = useSaltOkunurGecisi(duzenlemeAcik, tablo) // F3-42
   const hucreDuzenlendi: NonNullable<Parameters<typeof ProjelerTablosu>[0]['onDuzenle']> = (kimlik, alan, deger) => {
-    const s = satirlar.find((x) => x.kimlik === kimlik)
-    const h = s === undefined ? null : hucreDegisikligi(s, alan, deger)
+    // F3-42: Ekran salt okunur olurken alınan yazı, kutu açılırken görülen değere göre verilir; bu arada başkasının yazdığı ezilmez.
+    const s = yaziAliniyor() ? duzenlenenSatir() : satirlar.find((x) => x.kimlik === kimlik)
+    const h = s == null ? null : hucreDegisikligi(s, alan, deger)
     if (h !== null) baslat({ degisiklikler: [{ kimlik, hucreler: [h] }] })
   }
 
@@ -127,19 +131,21 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
       {copAcik && listedekiler.length === 0 ? (
         <BosHal baslik="Çöp kutusunda proje yok." />
       ) : (
-        <ProjelerTablosu
-          key={String(copAcik)}
-          satirlar={gorunen}
-          siralama={etkinSiralama}
-          onSirala={setSiralama}
-          secili={secili}
-          onSec={setSecili}
-          secenekler={secenekler}
-          onDuzenle={duzenlemeAcik && !copAcik ? hucreDuzenlendi : undefined}
-          onYapistir={duzenlemeAcik && !copAcik ? yapistirildi : undefined}
-          copte={copAcik}
-          satirMenusu={duzenlemeAcik ? { islemler: [copAcik ? 'geriYukle' : 'copeTasi'], onSec: (kimlik) => (copAcik ? cop.geriYukle([kimlik]) : cop.tasi([kimlik])) } : undefined}
-        />
+        <div ref={tablo} style={{ display: 'contents' }}>
+          <ProjelerTablosu
+            key={String(copAcik)}
+            satirlar={gorunen}
+            siralama={etkinSiralama}
+            onSirala={setSiralama}
+            secili={secili}
+            onSec={setSecili}
+            secenekler={secenekler}
+            onDuzenle={tabloAcik && !copAcik ? hucreDuzenlendi : undefined}
+            onYapistir={duzenlemeAcik && !copAcik ? yapistirildi : undefined}
+            copte={copAcik}
+            satirMenusu={duzenlemeAcik ? { islemler: [copAcik ? 'geriYukle' : 'copeTasi'], onSec: (kimlik) => (copAcik ? cop.geriYukle([kimlik]) : cop.tasi([kimlik])) } : undefined}
+          />
+        </div>
       )}
       {secilen && <ProjeOzetPaneli satir={secilen} surum={satirlar} onAc={() => onKartAc(secilen.kimlik)} />}
       {gorunur && pencereler}

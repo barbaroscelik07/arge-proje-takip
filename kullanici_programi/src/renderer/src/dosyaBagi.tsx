@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { DosyaAlani, DosyaBaglantiPenceresi, type BagliDosya, type DosyaSecimSonucu } from '@arge/arayuz'
-import type { DokumanBagYeri, DosyaBagi, KartDokumani, KartIslemi, SecilenDosya } from '../../kopru'
+import { DosyaAlani, DosyaBaglantiPenceresi, type BagliDosya, type DosyaSaklama, type DosyaSecimSonucu } from '@arge/arayuz'
+import type { DokumanBagYeri, DokumanHazirlamaSonucu, DosyaBagi, KartDokumani, KartIslemi, SecilenDosya } from '../../kopru'
 import { BUYUK_DOSYA_NOTU, hazirlamaUyarisi, TUR_EKLENEMEZ, useBulunamayanlar, useDokumanAc } from './dokumanIslemleri'
 
 // F3-31: Bilgiler sekmesindeki dosya / bağlantı alanı ve sütunu (TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı
@@ -72,6 +72,9 @@ export function DosyaPenceresi({ baslik, deger, kapali, onBagla, onEkle, onKapat
   const [uyari, setUyari] = useState<string | null>(null)
   const suren = useRef(false)
   const kapandi = useRef(false)
+  const son = useRef({ kapali, onEkle })
+  son.current = { kapali, onEkle }
+  const hazir = useRef<{ dosya: SecilenDosya; saklama: DosyaSaklama; sonuc: Extract<DokumanHazirlamaSonucu, { durum: 'hazır' }> } | null>(null) // F3-43: hazırlandı, ama ekran salt okunur oldu
   useEffect(() => {
     kapandi.current = false
     return () => {
@@ -94,11 +97,16 @@ export function DosyaPenceresi({ baslik, deger, kapali, onBagla, onEkle, onKapat
     setUyari(null)
     setHazirlaniyor(true)
     suren.current = true
-    const s = await window.arge.dokumanHazirla({ kimlik: proje, kaynak: dosya!.yol, saklama: secim.saklama }).catch(() => ({ durum: 'kopyalanamadı', hata: 'BEKLENMEYEN' }) as const)
+    const onceki = hazir.current?.dosya === dosya && hazir.current?.saklama === secim.saklama ? hazir.current?.sonuc : undefined
+    const s = onceki ?? (await window.arge.dokumanHazirla({ kimlik: proje, kaynak: dosya!.yol, saklama: secim.saklama }).catch(() => ({ durum: 'kopyalanamadı', hata: 'BEKLENMEYEN' }) as const))
     suren.current = false
     if (kapandi.current) return
     if (s.durum === 'hazır') {
-      onEkle((bag) => ({ tur: 'dokumanEkle', dokuman: { ...s.dosya, gorev: null, aciklama: null }, bag }))
+      if (son.current.kapali) {
+        hazir.current = { dosya: dosya!, saklama: secim.saklama, sonuc: s }
+        return setHazirlaniyor(false)
+      }
+      son.current.onEkle((bag) => ({ tur: 'dokumanEkle', dokuman: { ...s.dosya, gorev: null, aciklama: null }, bag }))
       return onKapat()
     }
     setHazirlaniyor(false)
