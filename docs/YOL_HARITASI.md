@@ -233,8 +233,8 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 **Paket F3-P10** · KP · Kritik · Ret 0 · Ekran salt okunur olurken yarım kalan yazı: F3-42, F3-43 (F3-P8c birleşince başlar; tasarım: TASARIM.md "Ekran salt okunur olurken yarım kalan yazı", BT-074)
 
-- [~] **F3-42** · KP · PR — · Kutudaki yarım yazı (1, 2). — *Bitti:* Tablodaki her satırın testi var; ekranı salt okunur yapan hallerin (çöp kutusu, Excel aktarımı, ortak klasör değişimi, klasöre yazılamaması) hepsinde denendi. Bakım modu ve zorunlu güncelleme kapsamdan çıktı (Barbaros, 28.12.2026).
-- [~] **F3-43** · KP · PR — · Açık ekleme pencereleri (3). — *Bitti:* Testte pencere kapanmıyor, kaydetme düğmesi soluk ve nedeni yazıyor, yazılanlar duruyor; salt okunurluk kalkınca düğme açılıyor.
+- [d] **F3-42** · KP · PR #138 · Kutudaki yarım yazı (1, 2). — *Bitti:* Tablodaki her satırın testi var; ekranı salt okunur yapan hallerin (çöp kutusu, Excel aktarımı, ortak klasör değişimi, klasöre yazılamaması) hepsinde denendi. Bakım modu ve zorunlu güncelleme kapsamdan çıktı (Barbaros, 28.12.2026).
+- [d] **F3-43** · KP · PR #138 · Açık ekleme pencereleri (3). — *Bitti:* Testte pencere kapanmıyor, kaydetme düğmesi soluk ve nedeni yazıyor, yazılanlar duruyor; salt okunurluk kalkınca düğme açılıyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
