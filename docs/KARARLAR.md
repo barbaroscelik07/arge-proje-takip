@@ -2,6 +2,14 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 09:20 (Barbaros)
+
+- **"Kişileri düzenle" penceresi yapılmayacak.** Listede formülasyon ve analitik sorumlularının olması yeter; analistler ve ötekiler alanlara elle yazılır. 08:35 kararının kişi listesi kısmının yerine geçer. F5-36, F5-39, F5-40 iptal (Mimar, 09:21).
+
+## 28.12.2026 09:21 (Mimar, RAP-29)
+
+- F3-45 eklendi (KP, F3-P8c): `ozetler\` klasörü yoksa liste boş gelmez.
+
 ## 28.12.2026 08:55 (Barbaros)
 
 - **Faz 5 KODLA** verildi: F5-30 – F5-40; günlük yedek ve yedekten dönüş öne alınıp 0.3.0'a girer. 24.12.2026'daki "Faz 3 ve 4 bitmeden Faz 5'e geçilmez" kararı yalnızca F5-P1, F5-P2 ve F5-P4 için değişti.

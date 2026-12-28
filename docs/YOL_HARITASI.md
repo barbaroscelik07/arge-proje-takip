@@ -217,12 +217,13 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 - [x] **F3-31b** · ARY · PR #128 · Dosya / bağlantı alanında "Doküman listeden kaldırılmış" hali (K19). — *Bitti:* Bileşen testi var; menüde "Aç" yok.
 
-**Paket F3-P8c** · KP · Basit · Ret 0 · Ekranlar: F3-30, F3-31, F3-31a, F3-44 (F5-P2 ve F5-P4 birleşince başlar)
+**Paket F3-P8c** · KP · Basit · Ret 0 · Ekranlar: F3-30, F3-31, F3-31a, F3-44, F3-45 (F5-P2 ve F5-P4 birleşince başlar)
 
 - [ ] **F3-30** · KP · PR — · Bilgiler sekmesinde tablo ve sütun ekleme, düzenleme, sıralama, silme (K1–K9); satır işlemleri öteki tablolardaki gibi (K4). — *Bitti:* Testte kullanıcının tablosu ve hazır tabloya eklenen sütun kaydediliyor, kapatıp açınca duruyor.
 - [ ] **F3-31** · KP · PR — · Dosya / bağlantı alanı ve sütunu; Dokümanlar listesinde yeri; internet adresi varsayılan tarayıcıda açılır (K11–K15). — *Bitti:* Testte üç seçenek de çalışıyor; program adrese kendisi bağlanmıyor.
 - [ ] **F3-31a** · KP · PR — · WebDAV klasöründeki 50.000.000 bayttan büyük doküman tıklanınca tarayıcıda açılır; eklerken kısa bilgi yazar (TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 9; Barbaros denedi: 119 MB zip açılmıyor, küçük zip açılıyor). — *Bitti:* Testte sınırın altı ve üstü ile adresin hesaplanamadığı hal; gerçek ağ adresi repoda yok.
 - [ ] **F3-44** · KP · PR — · Ağ yokken yapılan değişiklik, program kapatılıp ağ yokken yeniden açılınca da ekranda görünür (KP-157; kayıt kaybolmuyor, yalnızca eski değer gösteriliyordu). — *Bitti:* Testte kart, liste ve genel sayılar bekleyen değeri gösteriyor; ağ gelince yazılıyor ve iki kez yazılmıyor; önceki klasörün bekleyen kaydı görünmüyor; aynı alan ağ yokken iki ayrı açılışta değiştirilince son değer çakışma sorusu çıkmadan yazılıyor (DEN-189).
+- [ ] **F3-45** · KP · PR — · Ortak klasörde `projeler\` dolu, ama `ozetler\` klasörü yoksa liste boş gelmez; özetler proje kayıtlarından yeniden üretilir (RAP-29). — *Bitti:* Testte klasör yokken, boşken ve bir projenin özeti eksikken bütün projeler listede; ağ okunamıyorsa "0 proje" yerine ağ uyarısı çıkıyor.
 
 **Paket F3-P10** · KP · Kritik · Ret 0 · Ekran salt okunur olurken yarım kalan yazı: F3-42, F3-43 (F3-P8c birleşince başlar; tasarım: TASARIM.md "Ekran salt okunur olurken yarım kalan yazı", BT-074)
 
@@ -324,8 +325,8 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Sıra (Denetleme ajanı için):** F4-P1 → F4-P3 → F4-P2 (RAP); birleşince sıradakini ver. F4-P2a, F3-P8c birleşince verilir; F3-P8c'yi birleştiren ajan F3-P10 (KP) ile birlikte verir. F4-P4 (ARY) paralel yürür, birleşince yeni paket verme. F4-P5 (KP), Faz 3'ün bütün KP paketleri ve F4-P1 – F4-P4 birleşince verilir. F4-P6 öne alındı, sırası Faz 3'te. Faz 3 ve Faz 4 paralel yürür. Sonra sürüm 0.3.0 ve şirkette deneme.
 
-## Faz 5 – Yedek, temizlik ve kişi listesi `[ ]`
-Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yedeği, eski kayıtların otomatik temizliği ve "Kişileri düzenle" eklenir.
+## Faz 5 – Yedek ve temizlik `[~]`
+Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yedeği ve eski kayıtların otomatik temizliği eklenir.
 
 **Karar (Barbaros, 28.12.2026 08:35 ve 08:43):** Kontrol Paneli yapılmayacak. F5-01 – F5-29 iptal (`docs/arsiv/faz5_kontrol_paneli_plani.md`). Tasarım: TASARIM.md "Günlük yedek, otomatik temizlik ve kişi listesi" (aşağıda Y).
 
@@ -382,15 +383,16 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
   | Temizlik sürerken yeni kayıt ya da eski dayanaklı dal geldi | Yeni kayıt ve dayanağı kalır |
   | Uzun süre kapalı bilgisayardaki değişikliğin dayanağı silinmiş | Değişiklik kaybolmaz; değer farklıysa sorulur |
 
-**Paket F5-P4** · ARY · Basit · Ret 0 · Ortak parçalar: F3-31c, F5-35, F5-36 (paralel yürür, F3-P8c'den önce biter; birleştiren Denetleme ajanı yeni paket vermez)
+**Paket F5-P4** · ARY · Basit · Ret 0 · Ortak parçalar: F3-31c, F5-35 (F5-36 iptal) (paralel yürür, F3-P8c'den önce biter; birleştiren Denetleme ajanı yeni paket vermez)
 
 - [d] **F3-31c** · ARY · PR #130 · Bağlı doküman listeden kaldırılmışken "Değiştir" ile açılan pencerenin düğmesinde "Değiştir" yazar (DEN-191, BT-077). — *Bitti:* Bileşen testi var.
 - [d] **F5-35** · ARY · PR #130 · Kişisel Ayarlar'ın "Yedek" bölümü (Y İkinci yedek yeri 1, 8). — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
-- [d] **F5-36** · ARY · PR #130 · "Kişileri düzenle" penceresi (Y Kişileri düzenle 1, 2). — *Bitti:* Bileşen testi var.
+- [-] **F5-36** · ARY · PR #130 · "Kişileri düzenle" penceresi (Y Kişileri düzenle 1, 2). — *Bitti:* Bileşen testi var. (İptal: Barbaros, 28.12.2026 09:20.)
 
-**Paket F5-P5** · KP · Kritik · Ret 0 · İkinci yedek yeri: F5-37, F5-38 (0.4.0; F5-P4 birleşince)
+**Paket F5-P5** · KP · Kritik · Ret 0 · İkinci yedek yeri: F5-37, F5-38, F5-41 (0.4.0; F5-P4 birleşince)
 
 - [ ] **F5-37** · KP · PR — · Yerin seçilmesi ve kaydı; günlük yedeğin ikinci kopyası (1, 2, 7). — *Bitti:* Ortak klasör, onun içi ve bilgisayar diski seçilemiyor; yer repoda yok; değiştirince eski yerdekilere dokunulmuyor.
+- [ ] **F5-41** · KP · PR — · Paket ayarlarında sürüm 0.4.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
 - [ ] **F5-38** · KP · PR — · Dokümanların yedeği: eklerken ve günde bir kez; durum ve uyarı (3–6, 8, 9). — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
@@ -402,12 +404,12 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
   | 50 MB'tan büyük doküman eklendi | Kaynak dosyadan kopyalanır, ağdan okunmaz |
   | O bilgisayarın ikinci yere yetkisi yok | Atlanır; başka bilgisayar tamamlar |
 
-**Paket F5-P6** · KP · Kritik · Ret 0 · Kişileri düzenle: F5-39, F5-40 (0.4.0; F5-P4 birleşince)
+**Paket F5-P6** · İptal (Barbaros, 28.12.2026 09:20): "Kişileri düzenle" gerekmiyor; F5-39, F5-40
 
-- [ ] **F5-39** · KP · PR — · Kişi listesinin kaydı ve kuralları (Y Kişileri düzenle 3, 4). — *Bitti:* Testte iki kişinin aynı anda eklediği adlar kaybolmuyor; ad değişince eski ad farklı yazılış oluyor; kayıt yoksa ilk ekleyen oluşturuyor.
-- [ ] **F5-40** · KP · PR — · Pencerenin üç listeden açılması; Ctrl+Z; paket ayarlarında sürüm 0.4.0. — *Bitti:* Testte üç yerden de açılıyor; projelerde yazılı adlar değişmiyor.
+- [-] **F5-39** · KP · PR — · Kişi listesinin kaydı ve kuralları (Y Kişileri düzenle 3, 4). — *Bitti:* Testte iki kişinin aynı anda eklediği adlar kaybolmuyor; ad değişince eski ad farklı yazılış oluyor; kayıt yoksa ilk ekleyen oluşturuyor. (İptal: Barbaros, 28.12.2026 09:20.)
+- [-] **F5-40** · KP · PR — · Kişileri düzenle penceresinin üç listeden açılması. (İptal: Barbaros, 28.12.2026 09:20.) Sürüm adımı F5-41 oldu.
 
-**Sıra (Denetleme ajanı için):** F3-P8b → **F5-P1 → F5-P2** → F3-P8c → F3-P10 → F4-P5 → sürüm 0.3.0 (F4-P5'i birleştiren ajan yayımlar; F4-P2a da birleşmiş olmalı) ve şirkette deneme. Sonra burada durulur: Mimar, yedeğin şirkette çalıştığını Barbaros'tan öğrenince F5-P3 → F5-P5 → F5-P6 → sürüm 0.4.0 sırasını başlatır. F5-P4 (ARY) paralel, şimdi verildi (MIM-127).
+**Sıra (Denetleme ajanı için):** F3-P8b → **F5-P1 → F5-P2** → F3-P8c → F3-P10 → F4-P5 → sürüm 0.3.0 (F4-P5'i birleştiren ajan yayımlar; F4-P2a da birleşmiş olmalı) ve şirkette deneme. Sonra burada durulur: Mimar, yedeğin şirkette çalıştığını Barbaros'tan öğrenince F5-P3 → F5-P5 → sürüm 0.4.0 sırasını başlatır. F5-P4 (ARY) paralel, şimdi verildi (MIM-127).
 
 **0.3.0 denemesinde ölçülecekler:** günlük yedeğin süresi ve boyutu; özet klasörünün az ve çok dosyayla listelenme süresi (Y Temizlik 9). **0.4.0 denemesinde:** 50 MB'tan büyük dosyanın ikinci yere yazılması; her kullanıcının ikinci klasöre yazabilmesi.
 
