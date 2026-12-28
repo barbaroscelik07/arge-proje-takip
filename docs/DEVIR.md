@@ -17,6 +17,14 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 Sıradaki KP paketi F5-P1 (Kritik, Ret 0; F5-30, F5-31; günlük yedek), DEN-193 ile KP'de. Dal: `adim/f5-30-gunluk-yedek`. Sonra F5-P2, F3-P8c, F3-P10, F4-P5. F4-P2a (RAP), F3-P8c birleşince verilir. Sürüm 0.2.0 yayımlandı (28.12.2026 08:27; Denetleme): Release `v0.2.0`, zip var, ağır taramalar Windows'ta geçti. Barbaros şirkette denedi, geri yükleme ve Excel aktarımı çalıştı; bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (F4-15).
 
+PR #130 (F5-P4, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, b71eb09; Denetleme, 28.12.2026 11:10). F3-31c, F5-35 `[x]`; F5-36 iptal. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-194 ile bildirildi. F3-P8c artık yalnızca F5-P2'yi bekliyor.
+
+Devir notu (PR #130; F3-31 ve F5-37, KP):
+- `DosyaBaglantiPenceresi`: Bağlı doküman listeden kaldırılmışsa `mevcut` verilmez, `degistir` verilir; düğmede "Değiştir" yazar.
+- `YedekBolumu`: Klasör penceresini program açar, yeri program dener ve kaydeder. Değiştirme onayını bölüm kendisi, klasör penceresinden önce sorar. `onSec` verilmezse (salt okunur) düğme görünmez.
+
+Doğrulanmayanlar (PR #130): Electron penceresinde ve gerçek Windows'ta görünüm; kullanıcı programının testleri bu değişiklikle Actions'ta çalışmadı.
+
 PR #129 (F3-P8b, KP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, cf46e2f; Denetleme, 28.12.2026 11:10). F3-28, F3-29 `[x]`. İlk denetimdeki iki bulgu (DEN-192) giderildi: yeni sütuna girilen değer, satırı başkası silince artık soruya çıkıyor; rastgele denemenin üreteci düzeltildi.
 
 Devir notu (PR #129; F3-P8c, KP; F4-04, RAP):
@@ -208,7 +216,6 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Denetleme; PR #124) "Süre Referansı" sayfası aktarımda hâlâ not üretiyor (RAP-19: 12). TASARIM.md "Atlananlar" not istemiyor, ama hiçbir adımda yazılı değil; adım gerekip gerekmediğine Mimar karar verir (DEN-183).
 - (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, ekran salt okunur olunca kayboluyor. Tasarımı yazıldı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı"); adımı F3-P10.
 
-- (Denetleme; PR #128) "Doküman listeden kaldırılmış" halinde "Değiştir" ile açılan pencerenin düğmesinde "Ekle" yazacak; TASARIM.md'de bu düğme "Değiştir"dir. F3-31'den önce karar gerekir (DEN-191).
 - (Denetleme; PR #127) Aynı alan ağ yokken iki ayrı açılışta değiştirilirse, ağ gelince kullanıcıya kendi iki değeri için çakışma sorusu çıkıyor. İki değer de korunuyor. Bu PR'dan önce de vardı; nedeni kartın bekleyen değeri göstermemesiyle ilgili görünüyor (doğrulanmadı). F3-44'te bakılması Mimar'a yazıldı (DEN-189).
 
 ## Eklenecek testler
