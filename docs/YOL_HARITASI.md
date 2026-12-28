@@ -410,6 +410,7 @@ Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken
 - Genel Tedarik ekranının görünümü henüz çizilmedi (BT-020). Bu ekranı kullanan adımdan önce Mimar Baş tasarımcıya haber verir; görünüm TASARIM.md'ye yazılmadan o adım verilmez.
 - Faz 2'de gösterilmeyen öğeler bu fazda eklenir: Kanban, Gantt ve Takvim sekmeleri, Görevler sekmesindeki "Gantt'ta göster".
 - Ana ve alt proje arşivi: alt projeler tek tek arşivlenebilir; aktif alt projesi olan ana proje arşivlenirken uyarı çıkar; arşivlenen proje taşınmaz.
+- Ana proje seçiminde çöpteki projeler görünmez; ana projesi çöpte olan alt projede adın yanında "(çöp kutusunda)" yazar (TASARIM.md "Projeyi çöp kutusuna taşıma" 6; DEN-185. Ana proje seçme ekranı bu fazda geldiği için F3-24'te yapılmadı).
 
 ## Faz 7 – Tamamlama `[ ]`
 Bu fazda bildirimler, durum kontrolü, kişiselleştirme ve son testler yapılır.
