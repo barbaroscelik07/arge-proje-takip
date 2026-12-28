@@ -308,11 +308,11 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P7** · ARY · Basit · Ret 0 · Ortak bileşenler: F4-20, F4-21, F4-22, F4-23, F4-24
 
-- [ ] **F4-20** · ARY · PR — · Açılır filtre düğmesi: çoklu seçim, sayılar, arama kutusu, "Temizle" (Tür ve filtre 6, 7). — *Bitti:* Bileşen testi var; klavyeyle kullanılıyor.
-- [ ] **F4-21** · ARY · PR — · Listede satırın altında açılan özet alanı (Özet 1–5). — *Bitti:* Bileşen testi var; tıklanan satır kaymıyor; kopyalama ve seçime girmiyor.
-- [ ] **F4-22** · ARY · PR — · Ad altındaki tür yazısı ve seçenek listesi, "Başka tür yazın" (Tür 1–4). — *Bitti:* Bileşen testi var; kalem simgesi yok; tıklamak özeti açmıyor.
-- [ ] **F4-23** · ARY · PR — · Boşken küçük düğmeye dönen metin kutusu; "API" etiketi. — *Bitti:* Bileşen testi var.
-- [ ] **F4-24** · ARY · PR — · Program simgesi dosyalarının logo klasörüne alınması. — *Bitti:* `.ico` 16–256 boyutlarını taşıyor.
+- [~] **F4-20** · ARY · PR — · Açılır filtre düğmesi: çoklu seçim, sayılar, arama kutusu, "Temizle" (Tür ve filtre 6, 7). — *Bitti:* Bileşen testi var; klavyeyle kullanılıyor.
+- [~] **F4-21** · ARY · PR — · Listede satırın altında açılan özet alanı (Özet 1–5). — *Bitti:* Bileşen testi var; tıklanan satır kaymıyor; kopyalama ve seçime girmiyor.
+- [~] **F4-22** · ARY · PR — · Ad altındaki tür yazısı ve seçenek listesi, "Başka tür yazın" (Tür 1–4). — *Bitti:* Bileşen testi var; kalem simgesi yok; tıklamak özeti açmıyor.
+- [~] **F4-23** · ARY · PR — · Boşken küçük düğmeye dönen metin kutusu; "API" etiketi. — *Bitti:* Bileşen testi var.
+- [~] **F4-24** · ARY · PR — · Program simgesi dosyalarının logo klasörüne alınması. — *Bitti:* `.ico` 16–256 boyutlarını taşıyor.
 
 **Paket F4-P8** · KP · Basit · Ret 0 · Projeler listesi ve simge: F4-25, F4-26, F4-27, F4-28 (F4-P7 birleşince)
 
