@@ -384,9 +384,9 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P4** · ARY · Basit · Ret 0 · Ortak parçalar: F3-31c, F5-35, F5-36 (paralel yürür, F3-P8c'den önce biter; birleştiren Denetleme ajanı yeni paket vermez)
 
-- [ ] **F3-31c** · ARY · PR — · Bağlı doküman listeden kaldırılmışken "Değiştir" ile açılan pencerenin düğmesinde "Değiştir" yazar (DEN-191, BT-077). — *Bitti:* Bileşen testi var.
-- [ ] **F5-35** · ARY · PR — · Kişisel Ayarlar'ın "Yedek" bölümü (Y İkinci yedek yeri 1, 8). — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
-- [ ] **F5-36** · ARY · PR — · "Kişileri düzenle" penceresi (Y Kişileri düzenle 1, 2). — *Bitti:* Bileşen testi var.
+- [~] **F3-31c** · ARY · PR — · Bağlı doküman listeden kaldırılmışken "Değiştir" ile açılan pencerenin düğmesinde "Değiştir" yazar (DEN-191, BT-077). — *Bitti:* Bileşen testi var.
+- [~] **F5-35** · ARY · PR — · Kişisel Ayarlar'ın "Yedek" bölümü (Y İkinci yedek yeri 1, 8). — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
+- [~] **F5-36** · ARY · PR — · "Kişileri düzenle" penceresi (Y Kişileri düzenle 1, 2). — *Bitti:* Bileşen testi var.
 
 **Paket F5-P5** · KP · Kritik · Ret 0 · İkinci yedek yeri: F5-37, F5-38 (0.4.0; F5-P4 birleşince)
 
