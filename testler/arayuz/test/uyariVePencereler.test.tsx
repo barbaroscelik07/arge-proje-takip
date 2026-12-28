@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CakismaPenceresi, OnayPenceresi, UyariSeridi } from '../../../ortak/arayuz'
 import { renkSiniflari } from './yardimci/renkSinifi'
@@ -67,6 +68,20 @@ describe('OnayPenceresi (F2-11)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Vazgeç' }))
     expect(esc().defaultPrevented).toBe(true)
     expect([onOnay.mock.calls.length, onVazgec.mock.calls.length]).toEqual([1, 2])
+  })
+
+  it('vazgeçme düğmesinin adı verilebiliyor (F3-52): odak onda; Enter ve Esc yine vazgeçiyor', async () => {
+    const [onOnay, onVazgec] = [vi.fn(), vi.fn()]
+    render(
+      <OnayPenceresi baslik="Program kapatılsın mı?" onayAdi="Kapat" vazgecAdi="Geri dön" onOnay={onOnay} onVazgec={onVazgec}>
+        Penceredeki bilgiler kaydedilmedi.
+      </OnayPenceresi>
+    )
+    expect(screen.getAllByRole('button').map((d) => d.textContent)).toEqual(['Geri dön', 'Kapat'])
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Geri dön' }))
+    await userEvent.keyboard('{Enter}')
+    esc()
+    expect([onOnay.mock.calls.length, onVazgec.mock.calls.length]).toEqual([0, 2])
   })
 })
 
