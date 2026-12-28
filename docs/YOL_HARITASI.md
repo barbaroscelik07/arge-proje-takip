@@ -328,7 +328,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 ## Faz 5 – Yedek ve temizlik `[~]`
 Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yedeği ve eski kayıtların otomatik temizliği eklenir.
 
-**Karar (Barbaros, 28.12.2026 08:35 ve 08:43):** Kontrol Paneli yapılmayacak. F5-01 – F5-29 iptal (`docs/arsiv/faz5_kontrol_paneli_plani.md`). Tasarım: TASARIM.md "Günlük yedek, otomatik temizlik ve kişi listesi" (aşağıda Y).
+**Karar (Barbaros, 28.12.2026 08:35 ve 08:43):** Kontrol Paneli yapılmayacak. F5-01 – F5-29 iptal (`docs/arsiv/faz5_kontrol_paneli_plani.md`). Tasarım: TASARIM.md "Günlük yedek ve otomatik temizlik" (aşağıda Y).
 
 **KODLA: Barbaros, 28.12.2026 08:55** (yedek 0.3.0'a girecek şekilde).
 
