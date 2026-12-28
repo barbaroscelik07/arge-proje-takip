@@ -245,6 +245,10 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
   | Geçersiz yazı | Kaydedilmez; metni şeritte durur, kullanıcı kapatınca gider |
   | Ortak klasör değişti | Yazı yeni klasöre yazılmaz; önceki klasörün bekleyen kaydı olur (F4-16) |
 
+**Paket F3-P11a** · ARY · Basit · Ret 0 · F3-52 (KP-171; F3-P11 ile paralel, F3-51 bunu bekliyor. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
+
+- [~] **F3-52** · ARY · PR — · `OnayPenceresi`'nde vazgeçme düğmesinin adı değişebilir, ör. "Geri dön" (TASARIM "Ekran salt okunur olurken yarım kalan yazı" 4). — *Bitti:* Bileşen testi var; ad verilmezse "Vazgeç" yazıyor.
+
 **Paket F3-P11** · KP · Kritik · Ret 0 · Kutuda yazarken gelen değişiklik ve kapanış: F3-50, F3-51 (KP-170; F3-P10'dan hemen sonra. 0.3.0'dan önce öteki bilgisayarlara kurulmaz)
 
 - [~] **F3-50** · KP · PR — · Başkasının değeri sorusuz ezilmez: değişiklik, kutu açılırken görülen değere göre verilir. Kart, Projeler listesi ve bütün düzenlenen kutular. — *Bitti:* Tablodaki satırların testi var; düzeltmeden önce testin kaldığı PR'da yazıyor; düzenlenen kutuların listesi PR'da.
