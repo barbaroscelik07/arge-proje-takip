@@ -60,7 +60,7 @@ Dikkat (Mimar bu fazı adımlara bölerken kullanır):
 
 Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel alanlarının yeri" (aşağıda Y). Kaynak dosyalar yalnızca okunur. Testler uydurma dosyalarla yapılır. F3-P1 – F3-P4, Faz 2'nin son paketleriyle paralel yürüyebilir; F3-P5 ve sonrası F2-P21 birleşince başlar. Sorumluluk: dosyadan aktarım modeline kadar Raporlama, modelin ortak klasöre yazılması ve ekranlar Kullanıcı programı, ortak bileşenler Arayüz ajanı.
 
-**Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P6a → F3-P7 → F3-P9 → **F4-P6** → sürüm 0.2.0 (F4-P6'yı birleştiren ajan yayımlar, aynı anda F3-P8b'yi verir) → F3-P8b → F3-P8c (F3-P8a da birleşmiş olmalı) → F3-P10. F3-P8a (ARY) paralel yürür, birleşince yeni paket verme.
+**Sıra (Denetleme ajanı için):** F3-P1 → F3-P2 → F3-P3 (RAP); birleşince sıradakini ver. F3-P4 (ARY) paralel yürür, birleşince yeni paket verme. F3-P5, hem F3-P3 hem F2-P21 birleşmişse verilir; ikincisini birleştiren ajan verir. Sonra F3-P6 (F3-P4 de birleşmiş olmalı) → F3-P6a → F3-P7 → F3-P9 → **F4-P6** → sürüm 0.2.0 (F4-P6'yı birleştiren ajan yayımlar, aynı anda F3-P8b'yi verir) → F3-P8b → **F5-P1 → F5-P2** (Faz 5'ten öne alındı; KODLA verildi) → F3-P8c (F3-P8a ve F5-P4 de birleşmiş olmalı) → F3-P10 → F4-P5. F3-P8a (ARY) paralel yürür, birleşince yeni paket verme.
 
 **Paket F3-P1** · RAP · Basit · Ret 0 · Birleşti (PR #103, 24.12.2026) · Dosyaların okunması: F3-01, F3-02, F3-03, F3-04
 
@@ -217,7 +217,7 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 - [x] **F3-31b** · ARY · PR #128 · Dosya / bağlantı alanında "Doküman listeden kaldırılmış" hali (K19). — *Bitti:* Bileşen testi var; menüde "Aç" yok.
 
-**Paket F3-P8c** · KP · Basit · Ret 0 · Ekranlar: F3-30, F3-31, F3-31a, F3-44
+**Paket F3-P8c** · KP · Basit · Ret 0 · Ekranlar: F3-30, F3-31, F3-31a, F3-44 (F5-P2 ve F5-P4 birleşince başlar)
 
 - [ ] **F3-30** · KP · PR — · Bilgiler sekmesinde tablo ve sütun ekleme, düzenleme, sıralama, silme (K1–K9); satır işlemleri öteki tablolardaki gibi (K4). — *Bitti:* Testte kullanıcının tablosu ve hazır tabloya eklenen sütun kaydediliyor, kapatıp açınca duruyor.
 - [ ] **F3-31** · KP · PR — · Dosya / bağlantı alanı ve sütunu; Dokümanlar listesinde yeri; internet adresi varsayılan tarayıcıda açılır (K11–K15). — *Bitti:* Testte üç seçenek de çalışıyor; program adrese kendisi bağlanmıyor.
@@ -238,7 +238,7 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
   | Geçersiz yazı | Kaydedilmez; metni şeritte durur, kullanıcı kapatınca gider |
   | Ortak klasör değişti | Yazı yeni klasöre yazılmaz; önceki klasörün bekleyen kaydı olur (F4-16) |
 
-**Sürüm ve deneme:** 0.2.0, F4-P6 birleşince yayımlanır (DEN); Excel aktarımı, çöp kutusu ve klasör kimliği onda gelir. Barbaros şirkette dener, sonra bütün bilgisayarlar 0.2.0'a geçer ve hazır klasör kopyalanır (F4-15). F3-P8b, F3-P8c ve F3-P10 0.3.0'da çıkar. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
+**Sürüm ve deneme:** 0.2.0, F4-P6 birleşince yayımlanır (DEN); Excel aktarımı, çöp kutusu ve klasör kimliği onda gelir. Barbaros şirkette denedi: çöp kutusundan geri yükleme ve Excel'den aktarma çalıştı (28.12.2026 08:55). Sonra bütün bilgisayarlar 0.2.0'a geçer ve hazır klasör kopyalanır (F4-15). F3-P8b, F3-P8c ve F3-P10 0.3.0'da çıkar. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
 
 ## Faz 4 – Raporlar `[~]`
 Bu fazda raporlar şu sırayla yapılır: Milestone (birebir), Proje Raporu ve Durum PDF'i.
@@ -288,12 +288,13 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 - [x] **F4-10** · ARY · PR #112 · Rapor kartı, "Rapor al" penceresi ve sonuç satırı (R Ortak 2, 3, 5). — *Bitti:* Bileşen testleri var.
 
-**Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14
+**Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14, F4-19
 
 - [ ] **F4-11** · KP · PR — · Raporlar menüsü ve ekranı; karttan ve seçim satırından "Rapor al". — *Bitti:* Testte üç yerden de doğru kapsamla açılıyor.
 - [ ] **F4-12** · KP · PR — · Kayıt yeri, dosya adı ve sonuç (R Ortak 3–5). — *Bitti:* Testte var olan dosyanın üzerine yazılmıyor; son klasör hatırlanıyor; biri alınamazsa ötekiler alınıyor.
 - [ ] **F4-13** · KP · PR — · Durum Raporu'nun PDF'e yazdırılması; yazı tipi gömülü. — *Bitti:* Windows testinde PDF oluşuyor, sayfa sayısı doğru.
 - [ ] **F4-14** · KP · PR — · Baştan sona test: uydurma projelerle üç rapor, ağ varken ve yokken; arşiv ve çöp kuralları. — *Bitti:* Üç dosya açılıyor, ağ yokken uyarı yazısı çıkıyor.
+- [ ] **F4-19** · KP · PR — · Paket ayarlarında sürüm 0.3.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
 
 **Paket F4-P6** · KP · Kritik · Ret 0 · Birleşti (PR #127, 28.12.2026) · Ortak klasör değişince yerel bilgiler karışmaz: F4-16, F4-17, F4-17a, F4-18 (KP-150; tasarım: TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler"; F3-P9'dan hemen sonra, 0.2.0'dan önce)
 
@@ -328,7 +329,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Karar (Barbaros, 28.12.2026 08:35 ve 08:43):** Kontrol Paneli yapılmayacak. F5-01 – F5-29 iptal (`docs/arsiv/faz5_kontrol_paneli_plani.md`). Tasarım: TASARIM.md "Günlük yedek, otomatik temizlik ve kişi listesi" (aşağıda Y).
 
-**KODLA bekliyor.** Barbaros KODLA demeden bu fazdan hiçbir paket verilmez.
+**KODLA: Barbaros, 28.12.2026 08:55** (yedek 0.3.0'a girecek şekilde).
 
 **Neden iki sürüm (Mimar):** Yedek, gerçek verinin yanında bir an önce olmalı; bu yüzden F5-P1 ve F5-P2 0.3.0'a girer. Temizlik dosya sildiği için yedeğin şirkette çalıştığı görülmeden açılmaz, 0.4.0'da çıkar. F5-33 temizlikten bir sürüm önce bütün bilgisayarlara dağıtılmış olmalıdır; yoksa eski sürümlü program silinen dosyada hata verebilir.
 
@@ -338,7 +339,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P1** · KP · Kritik · Ret 0 · Günlük yedek: F5-30, F5-31 (0.3.0)
 
-- [ ] **F5-30** · KP · PR — · Günlük yedeğin alınması, geri okunup doğrulanması (Y Günlük yedek 1–3). — *Bitti:* Tablodaki satırların testi var; zip'teki dosyalar ortak klasördekilerle aynı; alınma süresi 14 uydurma projeyle PR'a yazıldı.
+- [ ] **F5-30** · KP · PR — · Günlük yedeğin alınması, geri okunup doğrulanması (Y Günlük yedek 1–3). — *Bitti:* Tablodaki satırların testi var; zip'teki dosyalar ortak klasördekilerle aynı; alınma süresi 14 uydurma projeyle PR'a yazıldı. Program artık `hata_kayitlari\` klasörünü oluşturmaz; var olana dokunmaz (BT-079).
 - [ ] **F5-31** · KP · PR — · Eski yedeklerin silinmesi ve uyarı şeridi (4, 5). — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
@@ -349,7 +350,9 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
   | Bütün yedekler 30 günden eski | En yeni 5 geçerli yedek kalır |
   | Bilgisayarın saati ileri | En yeni 5 geçerli yedek yine kalır |
   | Klasör listesi tam okunamadı ya da bir kayıt okunamadı | Yedek "tamamlandı" sayılmaz |
-  | Ağa yazılamıyor, zip okunamıyor ya da boyut sınırı aşıldı | Yedek geçersiz; kullanıcı beklemez, 3 gün sonra uyarı çıkar |
+  | Ağa yazılamıyor ya da zip okunamıyor | Yedek geçersiz; kullanıcı beklemez, 3 gün sonra uyarı çıkar |
+  | Zip 40 MB'ı geçecek | Parçalara bölünür; "tamamlandı" kaydı bütün parçalar doğrulanınca yazılır |
+  | Parçalardan biri eksik ya da bozuk | Yedeğin tamamı geçersiz |
 
 **Paket F5-P2** · KP · Kritik · Ret 0 · Yedekten dönüş ve silinmiş dosya: F5-32, F5-33 (0.3.0)
 
@@ -379,8 +382,9 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
   | Temizlik sürerken yeni kayıt ya da eski dayanaklı dal geldi | Yeni kayıt ve dayanağı kalır |
   | Uzun süre kapalı bilgisayardaki değişikliğin dayanağı silinmiş | Değişiklik kaybolmaz; değer farklıysa sorulur |
 
-**Paket F5-P4** · ARY · Basit · Ret 0 · Ortak parçalar: F5-35, F5-36 (paralel yürür; birleştiren Denetleme ajanı yeni paket vermez)
+**Paket F5-P4** · ARY · Basit · Ret 0 · Ortak parçalar: F3-31c, F5-35, F5-36 (paralel yürür, F3-P8c'den önce biter; birleştiren Denetleme ajanı yeni paket vermez)
 
+- [ ] **F3-31c** · ARY · PR — · Bağlı doküman listeden kaldırılmışken "Değiştir" ile açılan pencerenin düğmesinde "Değiştir" yazar (DEN-191, BT-077). — *Bitti:* Bileşen testi var.
 - [ ] **F5-35** · ARY · PR — · Kişisel Ayarlar'ın "Yedek" bölümü (Y İkinci yedek yeri 1, 8). — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
 - [ ] **F5-36** · ARY · PR — · "Kişileri düzenle" penceresi (Y Kişileri düzenle 1, 2). — *Bitti:* Bileşen testi var.
 
@@ -403,7 +407,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 - [ ] **F5-39** · KP · PR — · Kişi listesinin kaydı ve kuralları (Y Kişileri düzenle 3, 4). — *Bitti:* Testte iki kişinin aynı anda eklediği adlar kaybolmuyor; ad değişince eski ad farklı yazılış oluyor; kayıt yoksa ilk ekleyen oluşturuyor.
 - [ ] **F5-40** · KP · PR — · Pencerenin üç listeden açılması; Ctrl+Z; paket ayarlarında sürüm 0.4.0. — *Bitti:* Testte üç yerden de açılıyor; projelerde yazılı adlar değişmiyor.
 
-**Sıra (Mimar; KODLA gelince Denetleme sırasına işlenir):** F3-P8b → **F5-P1 → F5-P2** → F3-P8c → F3-P10 → F4-P5 → sürüm 0.3.0 ve şirkette deneme → F5-P3 → F5-P5 → F5-P6 → sürüm 0.4.0. F5-P4 (ARY) paralel.
+**Sıra (Denetleme ajanı için):** F3-P8b → **F5-P1 → F5-P2** → F3-P8c → F3-P10 → F4-P5 → sürüm 0.3.0 (F4-P5'i birleştiren ajan yayımlar; F4-P2a da birleşmiş olmalı) ve şirkette deneme. Sonra burada durulur: Mimar, yedeğin şirkette çalıştığını Barbaros'tan öğrenince F5-P3 → F5-P5 → F5-P6 → sürüm 0.4.0 sırasını başlatır. F5-P4 (ARY) paralel, şimdi verildi (MIM-127).
 
 **0.3.0 denemesinde ölçülecekler:** günlük yedeğin süresi ve boyutu; özet klasörünün az ve çok dosyayla listelenme süresi (Y Temizlik 9). **0.4.0 denemesinde:** 50 MB'tan büyük dosyanın ikinci yere yazılması; her kullanıcının ikinci klasöre yazabilmesi.
 

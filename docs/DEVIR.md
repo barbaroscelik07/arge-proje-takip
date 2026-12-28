@@ -15,7 +15,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P8b (Kritik, Ret 0; F3-28, F3-29), DEN-188 ile KP'de. Dal: `adim/f3-28-kullanici-tablolari`. Sonra F3-P8c, F3-P10. F4-P2a (RAP), F3-P8c birleşince verilir. Sürüm 0.2.0 yayımlandı (28.12.2026 08:27; Denetleme): Release `v0.2.0`, zip var, ağır taramalar Windows'ta geçti. Barbaros şirkette deneyecek; bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (F4-15).
+Sıradaki KP paketi F3-P8b (Kritik, Ret 0; F3-28, F3-29), DEN-188 ile KP'de. Dal: `adim/f3-28-kullanici-tablolari`. Sonra F5-P1, F5-P2 (yedek; öne alındı), F3-P8c, F3-P10, F4-P5. F4-P2a (RAP), F3-P8c birleşince verilir. Sürüm 0.2.0 yayımlandı (28.12.2026 08:27; Denetleme): Release `v0.2.0`, zip var, ağır taramalar Windows'ta geçti. Barbaros şirkette denedi, geri yükleme ve Excel aktarımı çalıştı; bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (F4-15).
 
 PR #128 (F3-P8d, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, d2c48da; Denetleme, 28.12.2026 08:36). F3-31b `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-190 ile bildirildi. F3-31'in beklediği parça hazır.
 

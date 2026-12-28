@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 08:55 (Barbaros)
+
+- **Faz 5 KODLA** verildi: F5-30 – F5-40; günlük yedek ve yedekten dönüş öne alınıp 0.3.0'a girer. 24.12.2026'daki "Faz 3 ve 4 bitmeden Faz 5'e geçilmez" kararı yalnızca F5-P1, F5-P2 ve F5-P4 için değişti.
+- 0.2.0 şirkette denendi; çöp kutusundan geri yükleme ve Excel'den aktarma çalıştı.
+
 ## 28.12.2026 08:50 (Mimar, BT-077, BT-078)
 
 - Eski Faz 5 (F5-01 – F5-29) iptal; yeni Faz 5: F5-30 – F5-40 (6 paket). KODLA bekliyor.
