@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
+import { hataKodu } from './agIslemi'
+import { bolumuOku, SILINMIS_DENEMESI, type BolumOkumaSonucu } from './bolumOkuma'
 import { kayitAdiCoz, kayitIceriginiCoz, kayitMetni, type Kayit } from './kayitDosyasi'
 import { bolumAdlari } from './projeOkuma'
 
@@ -20,6 +21,10 @@ import { bolumAdlari } from './projeOkuma'
 //   dolayısıyla sırayla). Aynı anda çalışan iki okuma, birinin yarım yazdığı ya da sildiği bir yerel dosyayı görüp bir
 //   kaydı eksik gösteremez.
 // - Yerel kopya diske yazılamazsa (ör. disk dolu) bolumuYereldenOku hata vermez: bölüm doğrudan ağdan okunur.
+
+// F5-33: Listede görünen dosya okunurken yoksa temizlenmiştir (bolumOkuma.ts'teki kural): liste yenilenir, eşitleme yinelenir. Yinelenirken o
+// bölümün bilgisayarda bulunan dosyaları da ağda aranır: ağ listesi geç yenileniyorsa silinmiş eski kayıtlar bilgisayarda kalıp
+// zinciri kopuk göstermesin (yanlış çakışma sorusu çıkardı). Yok bulunanların yerel kopyası, ağa ulaşıldığı görülünce silinir.
 
 export interface EsitlemeSonucu {
   agdanOkunanlar: string[] // bu eşitlemede ağdan okunan dosyalar (yeni, eksik ya da yerelde bozuk olanlar)
@@ -85,50 +90,71 @@ async function yerelde<T>(is: () => Promise<T>): Promise<T> {
 // Ağ klasörünü yerel klasöre eşitler. Ağ klasörü listelenemezse hata fırlatılır (yerel kopyaya dokunulmaz). Yerel
 // diskte bir işlem başarısız olursa YerelKopyaHatasi fırlatılır. Aynı yerel klasörün eşitlemeleri sırayla çalışır.
 export function yerelKopyayiEsitle(agKlasoru: string, yerelKlasor: string, ayar: EsitlemeAyarlari = {}): Promise<EsitlemeSonucu> {
-  return sirayla(yerelKlasor, () => esitle(agKlasoru, yerelKlasor, ayar))
+  return sirayla(yerelKlasor, async () => (await esitle(agKlasoru, yerelKlasor, ayar)).sonuc)
 }
 
-// agKlasorununAdlari: ağ klasörünün listesi az önce alındıysa verilir; yeniden alınmaz.
-async function esitle(agKlasoru: string, yerelKlasor: string, ayar: EsitlemeAyarlari, agKlasorununAdlari?: readonly string[]): Promise<EsitlemeSonucu> {
-  const agAdlari = (agKlasorununAdlari ?? (await readdir(agKlasoru))).filter((ad) => kayitAdiMi(ad, ayar.bolum, ayar.secim))
-  await yerelde(() => mkdir(yerelKlasor, { recursive: true }))
-  const yerelAdlari = new Set((await yerelde(() => readdir(yerelKlasor))).filter((ad) => kayitAdiMi(ad, ayar.bolum, ayar.secim)))
+// agKlasorununAdlari: ağ klasörünün listesi az önce alındıysa verilir; yeniden alınmaz. adlar: ağ klasörünün son alınan listesi.
+async function esitle(agKlasoru: string, yerelKlasor: string, ayar: EsitlemeAyarlari, agKlasorununAdlari?: readonly string[]): Promise<{ sonuc: EsitlemeSonucu; adlar: readonly string[] }> {
+  let adlar = agKlasorununAdlari ?? (await readdir(agKlasoru))
   const sonuc: EsitlemeSonucu = { agdanOkunanlar: [], yereldeBozuklar: [], silinenler: [], agdanOkunamayanlar: [] }
-  const agKumesi = new Set(agAdlari)
-
-  for (const ad of [...yerelAdlari].sort()) {
-    if (agKumesi.has(ad)) {
-      ayar.yeniYazilanlar?.delete(ad)
-      continue
-    }
-    if (ayar.yeniYazilanlar?.has(ad)) continue
+  const supheli = new Set<string>() // silinmiş dosyası görülen bölümler: yereldekine bakılmadan ağdan okunur
+  await yerelde(() => mkdir(yerelKlasor, { recursive: true }))
+  const yereldenSil = async (ad: string): Promise<void> => {
     await yerelde(() => rm(join(yerelKlasor, ad), { force: true, recursive: true }))
     sonuc.silinenler.push(ad)
   }
+  for (let deneme = 1; ; deneme++) {
+    const agAdlari = adlar.filter((ad) => kayitAdiMi(ad, ayar.bolum, ayar.secim))
+    const yerelAdlari = new Set((await yerelde(() => readdir(yerelKlasor))).filter((ad) => kayitAdiMi(ad, ayar.bolum, ayar.secim)))
+    const agKumesi = new Set(agAdlari)
 
-  // F2-52: Dosyalar birbirinden bağımsızdır; ağdan birlikte okunur.
-  const okunacaklar: string[] = []
-  for (const ad of [...agAdlari].sort()) {
-    if (yerelAdlari.has(ad)) {
-      if (await yerelGecerliMi(join(yerelKlasor, ad), ad)) continue
-      sonuc.yereldeBozuklar.push(ad)
+    for (const ad of [...yerelAdlari].sort()) {
+      if (agKumesi.has(ad)) {
+        ayar.yeniYazilanlar?.delete(ad)
+        continue
+      }
+      if (ayar.yeniYazilanlar?.has(ad)) continue
+      await yereldenSil(ad)
     }
-    okunacaklar.push(ad)
-  }
-  const metinler = await Promise.all(okunacaklar.map((ad) => readFile(join(agKlasoru, ad), 'utf8').catch(() => null)))
-  for (const [i, ad] of okunacaklar.entries()) {
-    const yerelYol = join(yerelKlasor, ad)
-    const metin = metinler[i]
-    if (metin === null) {
-      sonuc.agdanOkunamayanlar.push(ad)
-      if (yerelAdlari.has(ad)) await yerelde(() => rm(yerelYol, { force: true, recursive: true })) // bozuk yerel kopya kalmasın
+
+    // F2-52: Dosyalar birbirinden bağımsızdır; ağdan birlikte okunur.
+    const okunacaklar: string[] = []
+    for (const ad of [...agAdlari].sort()) {
+      if (sonuc.agdanOkunanlar.includes(ad) && !supheli.has(kayitAdiCoz(ad)!.bolum)) continue
+      if (yerelAdlari.has(ad) && !supheli.has(kayitAdiCoz(ad)!.bolum)) {
+        if (await yerelGecerliMi(join(yerelKlasor, ad), ad)) continue
+        if (!sonuc.yereldeBozuklar.includes(ad)) sonuc.yereldeBozuklar.push(ad)
+      }
+      okunacaklar.push(ad)
+    }
+    const metinler = await Promise.all(okunacaklar.map((ad) => readFile(join(agKlasoru, ad), 'utf8').catch((e: unknown) => ({ hata: hataKodu(e) }))))
+    const okunamayanlar: { ad: string; hata: string }[] = []
+    for (const [i, ad] of okunacaklar.entries()) {
+      const yerelYol = join(yerelKlasor, ad)
+      const metin = metinler[i]
+      if (typeof metin !== 'string') {
+        okunamayanlar.push({ ad, ...metin })
+        continue
+      }
+      if (!sonuc.agdanOkunanlar.includes(ad)) sonuc.agdanOkunanlar.push(ad)
+      await yerelde(() => rm(yerelYol, { force: true, recursive: true })) // bozuk yerel kopya (ör. aynı adda klasör) yerine yazılır
+      await yerelde(() => writeFile(yerelYol, metin, 'utf8'))
+    }
+    if (okunamayanlar.length === 0) return { sonuc, adlar }
+    adlar = await readdir(agKlasoru) // ağ koptuysa hata: yerel kopyaya dokunulmaz
+    const silinmis = okunamayanlar.filter((o) => o.hata === 'ENOENT' || !adlar.includes(o.ad))
+    if (deneme < SILINMIS_DENEMESI && silinmis.length > 0) {
+      for (const o of silinmis) supheli.add(kayitAdiCoz(o.ad)!.bolum)
       continue
     }
-    sonuc.agdanOkunanlar.push(ad)
-    await yerelde(() => rm(yerelYol, { force: true, recursive: true })) // bozuk yerel kopya (ör. aynı adda klasör) yerine yazılır
-    await yerelde(() => writeFile(yerelYol, metin, 'utf8'))
+    for (const { ad, hata } of okunamayanlar) {
+      if (hata !== 'ENOENT') {
+        sonuc.agdanOkunamayanlar.push(ad)
+        await yerelde(() => rm(join(yerelKlasor, ad), { force: true, recursive: true })) // bozuk yerel kopya kalmasın
+      } else if (yerelAdlari.has(ad)) await yereldenSil(ad)
+    }
+    return { sonuc, adlar }
   }
-  return sonuc
 }
 
 // F1-20b: bolumuOku'nun bozuk saydığı yerel dosyalar yeniden okunur. Dosya okunamıyorsa (kodu olan hata) ya da bu kez
@@ -161,7 +187,7 @@ export interface YerelBolumOkumaSonucu extends BolumOkumaSonucu {
 export function bolumuYereldenOku(agKlasoru: string, yerelKlasor: string, bolum: string, yeniYazilanlar?: Set<string>): Promise<YerelBolumOkumaSonucu> {
   return sirayla(yerelKlasor, async () => {
     try {
-      return await esitlenmisBolum(agKlasoru, yerelKlasor, bolum, await esitle(agKlasoru, yerelKlasor, { bolum, yeniYazilanlar }))
+      return await esitlenmisBolum(agKlasoru, yerelKlasor, bolum, (await esitle(agKlasoru, yerelKlasor, { bolum, yeniYazilanlar })).sonuc)
     } catch (e) {
       if (!(e instanceof YerelKopyaHatasi)) throw e
       return { ...(await bolumuOku(agKlasoru, bolum)), esitleme: null, yerelKopyaHatasi: e.kod }
@@ -186,12 +212,11 @@ async function esitlenmisBolum(agKlasoru: string, yerelKlasor: string, bolum: st
 // okunamayan yeni dosya "bozuk" sanılmaz. yeniYazilanlar: bkz. bolumuYereldenOku.
 export function klasoruYereldenOku(agKlasoru: string, yerelKlasor: string, secim: (bolum: string) => boolean = () => true, yeniYazilanlar?: Set<string>): Promise<Map<string, YerelBolumOkumaSonucu>> {
   return sirayla(yerelKlasor, async () => {
-    const agAdlari = await readdir(agKlasoru)
-    const bolumler = bolumAdlari([...agAdlari, ...(yeniYazilanlar ?? [])]).filter(secim)
-    const hepsi = async (oku: (bolum: string) => Promise<YerelBolumOkumaSonucu>): Promise<Map<string, YerelBolumOkumaSonucu>> => new Map(await Promise.all(bolumler.map(async (b) => [b, await oku(b)] as const)))
+    let agAdlari: readonly string[] = await readdir(agKlasoru)
+    const hepsi = async (oku: (bolum: string) => Promise<YerelBolumOkumaSonucu>): Promise<Map<string, YerelBolumOkumaSonucu>> => new Map(await Promise.all(bolumAdlari([...agAdlari, ...(yeniYazilanlar ?? [])]).filter(secim).map(async (b) => [b, await oku(b)] as const)))
     try {
-      const esitleme = await esitle(agKlasoru, yerelKlasor, { secim, yeniYazilanlar }, agAdlari)
-      if (esitleme.agdanOkunamayanlar.length > 0) await readdir(agKlasoru)
+      const { sonuc: esitleme, adlar } = await esitle(agKlasoru, yerelKlasor, { secim, yeniYazilanlar }, agAdlari)
+      agAdlari = adlar
       return await hepsi((b) => esitlenmisBolum(agKlasoru, yerelKlasor, b, esitleme, agAdlari))
     } catch (e) {
       if (!(e instanceof YerelKopyaHatasi)) throw e
