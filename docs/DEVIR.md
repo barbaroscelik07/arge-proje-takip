@@ -16,7 +16,16 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43), DEN-199 ile KP'de. Dal: `adim/f3-42-yarim-kalan-yazi`. Sonrası yol haritası "Güncel sıra". RAP'ta F4-P2b (Basit, Ret 0; F4-35, F4-36, F4-37; DEN-200), dal `adim/f4-35-gorevler-tedarik-formulleri`. F5-P7 birleşti (PR #136); F3-43'ün beklediği parça hazır (DEN-201). Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43), DEN-199 ile KP'de. Dal: `adim/f3-42-yarim-kalan-yazi`. Sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. F5-P7 birleşti (PR #136); F3-43'ün beklediği parça hazır (DEN-201). Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #137 (F4-P2b, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 2f5b4fe; Denetleme, 28.12.2026 16:07). F4-35, F4-36, F4-37 `[x]`. Birleşmiş F4-34'teki bir hata da düzeltildi: emoji gibi karakterler dosyada bozulabiliyordu. Üç örnek Excel LibreOffice'te yeniden hesaplatıldı (861 formül): hata ve fark yok; süre, durum, öncül, yeni görev ve yeni sipariş denemeleri doğru. Yeni paket verilmedi.
+
+Devir notu (PR #137):
+- **F5-P8 (RAP):** Öncül numarasıyla, kategori adıyla yazılır (`program.ts` başında). Öncülü olmayan ve başlangıcı boş görevin başlangıç hücresinde boş sonuç veren bir formül durur; elle yazılmış sayılmamalı.
+- **F5-P8 (RAP):** Excel'de eklenen görev satırının kimliği yoktur, numarası doludur; görev adı boşsa satır yok sayılır.
+- **F4-P10 (RAP), isteğe bağlı iki küçük nokta:** Uygulanamaz ve bitişi geçmiş görevde "—" Excel'de kalın görünebilir (gecikme kuralı "Uygulanamaz"ı dışlamıyor; doğrulanmadı). Boş "Gerçekleşen" tarih hücrelerine tarih biçimi önceden verilebilir.
+
+Doğrulanmayanlar (PR #137): Dosya gerçek Excel'de açılmadı. Tedarik tablosunun altına yazınca kendiliğinden uzaması, açılır listeler, tarih uyarısı, takvim ve gecikme renkleri 0.3.0 denenirken bakılır.
 
 PR #136 (F5-P7, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 1f6f663; Denetleme, 28.12.2026 15:43). F3-47, F3-49, F5-42 `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-201 ile bildirildi.
 

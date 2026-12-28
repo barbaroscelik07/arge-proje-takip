@@ -1,8 +1,8 @@
 import type ExcelJS from 'exceljs'
 import { bilgiBolumleriniOku, dokumanlarSekmesi, etkinMaddeSekmesi, type BilgiBolumuGorunumu, type KartEtkinMadde, type KartMensei, type ProjeGorevleriVerisi } from '../../../veri/src/index.js'
-import { isoGun } from '../durum/veri.js'
+import { isoGun, PROJE_DURUM_SIRASI } from '../durum/veri.js'
 import { bilgiHucresi, gorunenYazi, gri, griBag, metinHucresi, sayiHucresi, tarihHucresi, type DuzenlenenHucre, type Hucre } from './deger.js'
-import { ayDegeri, BANT_SATIRI, bolumBasligi, BOS, degerYaz, etiket, metinDegeri, miktarDegeri, RENK, satirYuksekligi, sayfaAc, tabloBasligi, tarihDegeri, yazi, type Deger } from './gorunum.js'
+import { ayDegeri, BANT_SATIRI, bolumBasligi, BOS, degerYaz, denetimEkle, etiket, listeDenetimi, metinDegeri, miktarDegeri, RENK, satirYuksekligi, sayfaAc, tabloBasligi, tarihDegeri, tarihDenetimi, yazi, type Deger } from './gorunum.js'
 import type { HesapPlani } from './hesap.js'
 import type { ProjeRaporuVerisi } from './rapor.js'
 import { TEDARIK_KIMLIGI, TEDARIK_SUTUNU } from './tedarik.js'
@@ -72,6 +72,7 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
   const hucreYaz = (c: number, genislik: number, h: Hucre, ad: string): ExcelJS.Cell => {
     if (!('gri' in h)) p.program.ekle(KART_SAYFASI, satirKimligi, c, ad, h)
     const hucre = birlestir(c, genislik)
+    if (!('gri' in h) && h.tur === 'tarih') denetimEkle(ws, hucre.address, tarihDenetimi()) // E 5
     const internet = !('gri' in h) && h.tur === 'adres' && h.ilk !== null
     degerYaz(hucre, h.deger, { gri: 'gri' in h, ...(internet ? { renk: RENK.baglanti } : {}) })
     return hucre
@@ -141,7 +142,9 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
       }, `baslik:${onek}${ek}`)
       if (kimlikler.length === 0) {
         satir((s, i, c, g) => {
-          degerYaz(birlestir(c, g), i === 0 ? { value: 'Kayıt yok' } : BOS, { renk: RENK.soluk, gri: s.gri === true })
+          const hucre = birlestir(c, g)
+          if (s.yeni?.tur === 'tarih') denetimEkle(ws, hucre.address, tarihDenetimi())
+          degerYaz(hucre, i === 0 ? { value: 'Kayıt yok' } : BOS, { renk: RENK.soluk, gri: s.gri === true })
           return ''
         }, `bos:${onek}${ek}`)
         return
@@ -207,7 +210,10 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
     })
     const hucreler = alanlar('alan:genel', [...hazir, { ad: 'Genel ilerleme', hucre: gri(hesap.genel) }, { ad: 'Milestone ilerleme', hucre: gri(hesap.milestone) }, { ad: 'Geciken görev', hucre: gri(hesap.geciken) }])
     const durum = hazir.findIndex((a) => a.kimlik === 'durum')
-    if (durum >= 0) adresler.durum = tam(hucreler[durum]!)
+    if (durum >= 0) {
+      adresler.durum = tam(hucreler[durum]!)
+      denetimEkle(ws, hucreler[durum]!.address, listeDenetimi(PROJE_DURUM_SIRASI, true))
+    }
     const bilinen = new Set(['urun_adi', ...GENEL_ALANLAR.map(([, k]) => k)])
     for (const b of [genel, bolum('sorumlular')]) {
       if (b === undefined) continue

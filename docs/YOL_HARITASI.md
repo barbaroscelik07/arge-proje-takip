@@ -298,11 +298,11 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 - [x] **F4-10** · ARY · PR #112 · Rapor kartı, "Rapor al" penceresi ve sonuç satırı (R Ortak 2, 3, 5). — *Bitti:* Bileşen testleri var.
 
-**Paket F4-P2b** · RAP · Basit · Ret 0 · Görevler ve Tedarik sayfaları Excel'de çalışır: F4-35, F4-36, F4-37 (F4-P2a birleşince)
+**Paket F4-P2b** · RAP · Basit · Ret 0 · Birleşti (PR #137, 28.12.2026) · Görevler ve Tedarik sayfaları Excel'de çalışır: F4-35, F4-36, F4-37 (F4-P2a birleşince)
 
-- [d] **F4-35** · RAP · PR #137 · Görevler: "Öncül görev no" sütunu ve formüller (E2, E3); Tedarik sayıları. — *Bitti:* Testte her formülün dosyadaki sonucu programın hesabıyla aynı; süre, öncül ve tarih değiştirilip yeniden hesaplanınca da aynı.
-- [d] **F4-36** · RAP · PR #137 · Kendiliğinden yenilenen takvim, bugün çizgisi ve geciken tarihler (E4). — *Bitti:* Testte tarih değişince boyanan hücreler doğru.
-- [d] **F4-37** · RAP · PR #137 · Açılır listeler, tarih denetimi, "Excel'de eklenen görevler" ve uzayan Tedarik tablosu (E5, E6). — *Bitti:* Testte yeni satırın formülleri çalışıyor; yazdırma alanı değişmiyor; makro, koruma ve parola yok.
+- [x] **F4-35** · RAP · PR #137 · Görevler: "Öncül görev no" sütunu ve formüller (E2, E3); Tedarik sayıları. — *Bitti:* Testte her formülün dosyadaki sonucu programın hesabıyla aynı; süre, öncül ve tarih değiştirilip yeniden hesaplanınca da aynı.
+- [x] **F4-36** · RAP · PR #137 · Kendiliğinden yenilenen takvim, bugün çizgisi ve geciken tarihler (E4). — *Bitti:* Testte tarih değişince boyanan hücreler doğru.
+- [x] **F4-37** · RAP · PR #137 · Açılır listeler, tarih denetimi, "Excel'de eklenen görevler" ve uzayan Tedarik tablosu (E5, E6). — *Bitti:* Testte yeni satırın formülleri çalışıyor; yazdırma alanı değişmiyor; makro, koruma ve parola yok.
 
 **Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14, F4-19, F4-40
 

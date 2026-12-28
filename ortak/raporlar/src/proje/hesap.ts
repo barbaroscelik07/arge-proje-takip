@@ -12,6 +12,7 @@ import { TEDARIK_KIMLIGI, TEDARIK_SUTUNU } from './tedarik.js'
 
 export const HESAP_SAYFASI = 'Hesap'
 const h = (adres: string): string => `${HESAP_SAYFASI}!${adres}`
+export const ILERLEME_HUCRELERI = { genel: h('$B$4'), milestone: h('$B$9') } as const // yüzdeler; hesaplanamıyorsa boş
 
 // Yüzde programdaki gibi yuvarlanır (yarım yukarı); bütün işler bitmeden 100 olmaz. Bölme tam sayılarla yapılır.
 const yuzde = (tamam: string, toplam: string): string => `IF(${toplam}=0,"",IF(AND(${tamam}<${toplam},INT((200*${tamam}+${toplam})/(2*${toplam}))=100),99,INT((200*${tamam}+${toplam})/(2*${toplam}))))`
@@ -31,7 +32,8 @@ type Satir = Array<string | number | Deger | null>
 export function hesapPlani(p: ProjeRaporuVerisi): HesapPlani {
   const gorevVerisi = p.veriler['gorevler'] as Partial<ProjeGorevleriVerisi> | undefined
   const kartGorevleri = gorevlerSekmesi(gorevVerisi, null, p.bugun).gruplar.flatMap((g) => g.gorevler)
-  const { no, durum, bitis } = gorevAraligi(p)
+  const { no, ad, durum, bitis } = gorevAraligi(p)
+  const sayim = (d: string) => `COUNTIFS(${ad},"?*",${durum},"${d}")`
 
   // ---- ilerlemeler ve geciken görev (A, B sütunları)
   const gecikenler = p.kapanmis ? [] : kartGorevleri.filter((g) => g.gecikmeli)
@@ -45,11 +47,11 @@ export function hesapPlani(p: ProjeRaporuVerisi): HesapPlani {
   const sayilar = (durumAdresi: string): Array<[string, Deger]> => {
     const kapali = `OR(${durumAdresi}="${KAPANMIS[0]}",${durumAdresi}="${KAPANMIS[1]}")`
     return [
-      ['Tamamlanan görev', formul(`COUNTIF(${durum},"Tamamlandı")`, { value: p.genel.tamamlanan })],
-      ['Uygulanabilir görev', formul(`COUNT(${no})-COUNTIF(${durum},"Uygulanamaz")`, { value: p.genel.uygulanabilir })],
+      ['Tamamlanan görev', formul(sayim('Tamamlandı'), { value: p.genel.tamamlanan })],
+      ['Uygulanabilir görev', formul(`COUNTIF(${ad},"?*")-${sayim('Uygulanamaz')}`, { value: p.genel.uygulanabilir })],
       ['Genel ilerleme (%)', formul(yuzde('B2', 'B3'), { value: p.genel.yuzde })],
-      ['Geciken görev', formul(`IF(${kapali},0,COUNTIFS(${bitis},"<"&TODAY(),${durum},"<>Tamamlandı",${durum},"<>Uygulanamaz"))`, { value: gecikenler.length })],
-      ['En uzun gecikme (gün)', formul(`IF(B5=0,0,SUMPRODUCT(MAX((${durum}<>"Tamamlandı")*(${durum}<>"Uygulanamaz")*ISNUMBER(${bitis})*(TODAY()-${bitis}))))`, { value: enUzun })],
+      ['Geciken görev', formul(`IF(${kapali},0,COUNTIFS(${ad},"?*",${bitis},"<"&TODAY(),${durum},"<>Tamamlandı",${durum},"<>Uygulanamaz"))`, { value: gecikenler.length })],
+      ['En uzun gecikme (gün)', diziFormulu('B6', `MAX(0,IF(ISNUMBER(${bitis}),IF((${ad}<>"")*(${durum}<>"Tamamlandı")*(${durum}<>"Uygulanamaz"),TODAY()-${bitis},0),0))*(B5>0)`, enUzun)],
       ...(m === null ? [] : ([
         ['Tamamlanan Milestone adımı', formul(`SUM(I${ilkSatir}:I${sonAdim})`, { value: m.tamamlanan })],
         ['Uygulanabilir Milestone adımı', formul(`COUNT(D${ilkSatir}:D${sonAdim})-SUM(H${ilkSatir}:H${sonAdim})`, { value: m.uygulanabilir })],
@@ -65,9 +67,9 @@ export function hesapPlani(p: ProjeRaporuVerisi): HesapPlani {
     const r = ilkSatir + i
     return [
       adim, gorev,
-      formul(`COUNTIF(${no},L${r})`, { value: say(gorev) }),
-      formul(`COUNTIFS(${no},L${r},${durum},"Uygulanamaz")`, { value: say(gorev, 'Uygulanamaz') }),
-      formul(`COUNTIFS(${no},L${r},${durum},"Tamamlandı")`, { value: say(gorev, 'Tamamlandı') })
+      formul(`COUNTIFS(${ad},"?*",${no},L${r})`, { value: say(gorev) }),
+      formul(`COUNTIFS(${ad},"?*",${no},L${r},${durum},"Uygulanamaz")`, { value: say(gorev, 'Uygulanamaz') }),
+      formul(`COUNTIFS(${ad},"?*",${no},L${r},${durum},"Tamamlandı")`, { value: say(gorev, 'Tamamlandı') })
     ]
   })
   const topla = (adim: number, s: number) => bagSatirlari.reduce((t, b) => t + (b[0] === adim ? ((b[s] as Deger).value as ExcelJS.CellFormulaValue).result as number : 0), 0)
@@ -136,3 +138,5 @@ export function hesapPlani(p: ProjeRaporuVerisi): HesapPlani {
 }
 
 const tarih = (iso: string | null): Deger => (iso ? { value: new Date(`${iso}T00:00:00Z`), numFmt: 'dd.mm.yyyy' } : { value: '' })
+// Dizi formülü (Ctrl+Shift+Enter): IF, aralığın her hücresine ayrı bakar. Boş bitişi olan satır böylece hata vermez.
+const diziFormulu = (hucre: string, formula: string, result: number): Deger => ({ value: { formula, result, shareType: 'array', ref: hucre } as unknown as ExcelJS.CellFormulaValue })
