@@ -499,7 +499,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 **Paket F5-P8** · RAP · Basit · Ret 0 · Dosyanın okunması ve karşılaştırılması: F5-43, F5-44 (F4-P10 birleşince)
 
 - [ ] **F5-43** · RAP · PR — · Proje Raporu'nun tanınması ve okunması (E 9, 13, 16). — *Bitti:* Excel'de kaydedilmiş, adı değişmiş, sıralanmış ve satır eklenmiş dosyalar okunuyor; gizli bilgisi silinmiş dosya reddediliyor.
-- [ ] **F5-44** · RAP · PR — · Değişikliklerin bulunması (E 11, 12). Yazmaz, yalnızca değişiklik listesi üretir. — *Bitti:* F5-P9 tablosundaki satırların okuma kısmı test edildi.
+- [ ] **F5-44** · RAP · PR — · Değişikliklerin bulunması (E 11, 12, 20). Yazmaz, yalnızca değişiklik listesi üretir. — *Bitti:* F5-P9 tablosundaki satırların okuma kısmı test edildi.
 
 **Paket F5-P9** · KP · Kritik · Ret 0 · Projeye yazılması ve ekran: F5-45, F5-46 (F5-P5, F5-P7, F5-P8 birleşince)
 
@@ -515,7 +515,8 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
   | Excel'den satır silinmiş | Proje başına tek soru; "Kalsın" seçili; onaysız silinmez |
   | Gri hücreye elle yazılmış | Alınmaz, adıyla yazılır (Planlanan başlangıç dışında) |
   | Proje programda yok | Yeni proje açılır, bütün bilgiler gelir |
-  | Dosya başka bir ortak klasörden ve burada aynı numaralı başka proje var | O projeye yazılmaz; yeni proje açılır |
+  | Dosya başka bir ortak klasörden (numara burada olsun olmasın; E 20) | Var olan projeye hiçbir zaman yazılmaz; yalnızca "Yeni proje oluştur" ya da "Atla"; aynı adlı proje varsa "Atla" seçili gelir |
+  | Aynı projenin iki raporu birlikte seçildi | Excel'de en son kaydedilen seçili gelir |
   | Proje çöp kutusunda | Aktarılmaz, nedeni yazar |
   | Aynı dosya ikinci kez aktarılır | "Yeni bilgi yoktu"; satırlar iki kez eklenmez |
   | Aktarma yarıda kesilir | Proje bozulmaz; yeniden aktarınca tamamlanır |
