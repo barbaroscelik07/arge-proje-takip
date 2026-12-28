@@ -290,6 +290,13 @@ Görünüm: tasarım sayfasındaki "Bilgiler · kendi tablonuz ve sütununuz", "
 16. **Proje Raporu:** Kullanıcının tablosu kendi bölümünün sonunda, adı ve sütun başlıklarıyla yazılır; eklenen sütunlar hazır tabloların sağına gelir. Onay kutusu "Evet" ya da "—", dosya alanı dosya adı, internet adresi tıklanabilir bağlantı olur. Ağ yolu yazılmaz. Uzun metin hücrede kaydırılır.
 17. **Proje kopyalama:** Tablo ve sütunlar geçer; içerik, öteki Bilgiler alanlarıyla aynı kurala uyar, dosya bağları geçmez.
 18. Bütün projelerde görünecek tablo ve sütunlar Kontrol Paneli'nin şablon ekranında ele alınır (Faz 5 tasarımı).
+19. **Veri halleri (28.12.2026 08:15, KP-159):**
+    - İki kişi aynı anda sütun ekleyip 10 sınırını aşarsa ikisi de kalır; "+ Sütun ekle" sayı 10'un altına inene kadar soluktur. Proje Raporu bütün sütunları yazar.
+    - İki kişi aynı anda aynı adla tablo ya da sütun eklerse ikisi de kalır, kullanıcı yeniden adlandırır.
+    - "Yeni dosya" tek işlemdir: Ctrl+Z doküman kaydını ve bağı birlikte geri alır. "Değiştir" yalnızca bağı değiştirir, önceki doküman listede kalır.
+    - Alan, satır, sütun ya da tablo silinirse bağlı doküman listede kalır; adın altındaki gri yer yazısı kalkar.
+    - Satır çoğaltılınca bağ da kopyalanır ("Bu doküman 2 alanda kullanılıyor.").
+    - Biri dokümanı listeden kaldırırken öteki onu bir alana bağladıysa soru sorulmaz, doküman kaldırılmış olur. Alan boş görünmez: gri "Doküman listeden kaldırılmış" yazar, menüsünde "Değiştir" ve "Kaldır" vardır. Doküman Ctrl+Z ile gelirse bağ da görünür. Raporda "—".
 
 ### Dokümanlar ve Geçmiş sekmeleri (23.12.2026, Barbaros onaylı)
 
