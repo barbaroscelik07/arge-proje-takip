@@ -3,6 +3,7 @@ import { COP_BOLUMU, kayitAdiCoz, ozetAlanlari, ozetleriOku, type OzetKaynaklari
 import type { OzetSatiri } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { sonTanim } from './projeKartiVerisi'
+import { bekleyenOzetDegerleri, bekleyenZincirleri } from './bekleyenZinciri'
 import { kendiSonKaydi, yerelKopyaKlasoru, type VeriOrtami } from './veriIsleyicileri'
 
 // F2-61: Projeler listesi. Liste yerel özet kopyasından okunur; bu programda değişen alanların özete henüz yansımamış
@@ -26,6 +27,15 @@ export async function yerelOzetler(yerelKok: string): Promise<OkunanSatir[]> {
 function kapsiyor(kaynak: string | null | undefined, son: string): boolean {
   const [a, b] = [kaynak == null ? null : kayitAdiCoz(kaynak), kayitAdiCoz(son)]
   return a !== null && b !== null && (a.n > b.n || (a.n === b.n && kaynak! <= son))
+}
+
+// F3-44: Açılışta, bağlantı hazır olana kadar gösterilen liste: yerel özetler, önceki çalışmada bekletilmiş değişikliklerle.
+export async function acilisListesi(yerelKok: string): Promise<OzetSatiri[]> {
+  const zincirler = await bekleyenZincirleri(yerelKok).catch(() => [])
+  return (await yerelOzetler(yerelKok)).map(({ kaynaklar, ...s }) => {
+    const kendi = zincirler.filter((z) => z.kimlik === s.kimlik && !kapsiyor(kaynaklar?.[z.bolum], z.kayitlar.at(-1)!.ad))
+    return s.ozet === null ? s : { ...s, ozet: Object.assign({ ...(s.ozet as object) }, ...kendi.map(bekleyenOzetDegerleri)) }
+  })
 }
 
 export function canliListe(o: VeriOrtami, oto: OtomatikKayit, satirlar: readonly OkunanSatir[]): OzetSatiri[] {

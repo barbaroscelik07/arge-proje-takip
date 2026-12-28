@@ -53,6 +53,7 @@ import { gecmisiGetir } from './gecmisVerisi'
 import { kartiGeriAl } from './kartGeriAlma'
 import { canliListe, yerelOzetler } from './canliOzet'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
+import { bekleyenZincirleri } from './bekleyenZinciri'
 import { adresAc, dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
 import { OtomatikKayit } from './otomatikKayit'
 import { taniIle } from './taniKaydi'
@@ -161,6 +162,9 @@ async function kendiKayitlariyla(o: VeriOrtami, p: ArayuzProje): Promise<ArayuzP
     const son = await devamEdenKendiKaydi(o, p.kimlik, bolum, b.esas.ad)
     if (son !== undefined) b.esas = { ad: son.ad, veri: son.kayit.veri }
   }
+  // F3-44: Çöp kutusu bölümü ilk taşımayla oluşur; kaydı bekliyorsa ne ağda ne yerel kopyada vardır.
+  const cop = p.bolumler[COP_BOLUMU] === undefined ? await devamEdenKendiKaydi(o, p.kimlik, COP_BOLUMU, null) : undefined
+  if (cop !== undefined) p.bolumler[COP_BOLUMU] = { esas: { ad: cop.ad, veri: cop.kayit.veri }, cakismaVar: false, bozukDosyaVar: false, sema: cop.kayit.sema }
   return p
 }
 
@@ -211,6 +215,18 @@ function sonKayitEkle(o: VeriOrtami, kimlik: string, ad: string, kayit: Kayit): 
   sonKayitlar.set(k, [...(sonKayitlar.get(k) ?? []).filter((x) => x.ad !== ad), { ad, kayit }].slice(-SON_KAYIT_SAYISI))
   if (!soyAgaci.has(k)) soyAgaci.set(k, new Map())
   soyAgaci.get(k)!.set(ad, kayit.dayanak)
+}
+
+// F3-44: Önceki çalışmada bekletilmiş kayıtlar bu oturumda bekletilmiş gibi tanınır; kart, liste ve sonraki kayıtlar onları görür. Bir şey eklendiyse true.
+export async function bekleyenleriTani(o: VeriOrtami, oto: OtomatikKayit): Promise<boolean> {
+  const zincirler = await bekleyenZincirleri(o.yerelKok).catch(() => [])
+  for (const { kimlik, bolum, kayitlar } of zincirler) {
+    for (const { ad, kayit } of kayitlar) {
+      sonKayitEkle(o, kimlik, ad, kayit)
+      oto.canli.yazildi(kimlik, bolum, kayit.veri, kayit.degisenAlanlar)
+    }
+  }
+  return zincirler.length > 0
 }
 
 // Testte: programın yeniden açılmasının taklidi (bu oturumun kayıtları, yazma kilidi ve süren yazmalar unutulur).
