@@ -192,6 +192,9 @@ export interface DosyaBaglantiPenceresiOzellikleri {
   hazirlaniyor?: boolean
   // Ör. dosya kopyalanamadı ya da türü eklenemiyor. Yalnızca "Yeni dosya" seçiliyken görünür.
   uyari?: string | null
+  // Seçilen dosyanın saklamaya göre değişen gri notu (F3-47), ör. 50 MB'tan büyük dosya. Seçili saklamanın notu görünür;
+  // o saklamanın notu yoksa hiçbir şey görünmez.
+  not?: Partial<Record<DosyaSaklama, string>>
   kapali?: boolean
   onOnay: (secim: DosyaSecimSonucu) => void
   onVazgec: () => void
@@ -238,6 +241,7 @@ export function DosyaBaglantiPenceresi(o: DosyaBaglantiPenceresiOzellikleri) {
                 <div style={{ ...DIKEY, gap: 10 }}>
                   <DosyaSecimi adsiz dosyaAdi={dosya?.ad ?? null} onSec={o.onDosyaSec} />
                   <SaklamaSecimi secili={saklama} baglantiKapali={dosya?.agda === false} onSec={setSaklama} />
+                  {o.not?.[saklama] && <p style={{ margin: 0, fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>{o.not[saklama]}</p>}
                   {o.uyari && <UyariSeridi tur="uyari">{o.uyari}</UyariSeridi>}
                 </div>
               )
