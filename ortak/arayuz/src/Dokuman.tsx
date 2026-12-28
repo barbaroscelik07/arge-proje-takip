@@ -139,7 +139,7 @@ export const radyoStili = (secili: boolean, boy: number): CSSProperties => ({
 export interface SecenekKarti<K extends string> {
   kimlik: K
   ad: string
-  aciklama: string
+  aciklama?: string
   // O an seçilemez, ör. bilgisayardaki dosyada "Ağdaki dosyaya bağlantı".
   kapali?: boolean
   // Seçiliyken görünen ek, ör. yazı kutusu: yan yana kartlarda kartın içinde (F3-15), alt alta dizilende kartın altında
@@ -198,14 +198,16 @@ export function SecenekKartlari<K extends string>({ ad, secenekler, secili, yanY
                   disabled={s.kapali}
                   onChange={() => onSec(s.kimlik)}
                   aria-label={s.ad}
-                  aria-describedby={`${grup}-${s.kimlik}`}
+                  aria-describedby={s.aciklama ? `${grup}-${s.kimlik}` : undefined}
                   style={{ ...radyoStili(seciliMi, 18), margin: '1px 0 0' }}
                 />
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3, overflowWrap: 'anywhere' }}>
                   <span style={{ fontSize: YAZI_BOYUTU.govde, fontWeight: YAZI_KALINLIGI.yariKalin, color: s.kapali ? RENKLER.soluk : RENKLER.lacivert }}>{s.ad}</span>
-                  <span id={`${grup}-${s.kimlik}`} style={{ fontSize: YAZI_BOYUTU.etiket, lineHeight: 1.45, color: RENKLER.yaziIkincil }}>
-                    {s.aciklama}
-                  </span>
+                  {s.aciklama && (
+                    <span id={`${grup}-${s.kimlik}`} style={{ fontSize: YAZI_BOYUTU.etiket, lineHeight: 1.45, color: RENKLER.yaziIkincil }}>
+                      {s.aciklama}
+                    </span>
+                  )}
                 </span>
               </label>
               {yanYana && seciliMi && s.ek && <div style={{ padding: '0 13px 11px 39px' }}>{s.ek}</div>}
