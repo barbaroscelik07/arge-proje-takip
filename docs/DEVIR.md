@@ -16,7 +16,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43); sürüm 0.2.1 yayımlanınca verilir. Sonra "Güncel sıra" (yol haritası). F4-P2a (RAP) **verilmedi**: Baş tasarımcı (BT-086), Proje Raporu'nun yeni tasarımı adımlara yazılmadan verilmemesini istedi; Mimar'dan bekleniyor (DEN-198).
+Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43), DEN-199 ile KP'de. Dal: `adim/f3-42-yarim-kalan-yazi`. Sonrası yol haritası "Güncel sıra". F4-P2a RAP'ta (MIM-136), F5-P7 ARY'de (MIM-137). Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
 
 PR #133 (F3-P8c, KP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 76e25a0; Denetleme, 28.12.2026 14:46). F3-30, F3-31, F3-31a, F3-44, F3-45, F3-46 `[x]`.
 
@@ -264,7 +264,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 
 - (Denetleme; PR #131) Program ağ yokken açılırsa günlük yedek için bir sonraki bakış bir saat sonradır; ağ hemen gelse de beklenir. Veri kaybı yok, sonraki açılış ya da başka bilgisayar alır. Ağ gelince hemen bakılması istenirse adım gerekir (Mimar, faz sonunda).
 
-- (Denetleme; PR #133) "Dosya / bağlantı" penceresinde 50 MB notu gri yazı yerine sarı şeritte görünüyor ve seçilen saklamaya göre değişmiyor. Not yeri Arayüz ajanından istendi (KP-167); hazır olunca KP kullanır. Yol haritasında adımı yok (DEN-198).
+- (Denetleme; PR #133) "Dosya / bağlantı" penceresinde 50 MB notu gri yazı yerine sarı şeritte görünüyor ve seçilen saklamaya göre değişmiyor. Not yeri Arayüz ajanından istendi (KP-167); adımları F3-47 (ARY) ve F3-48 (KP).
 
 ## Eklenecek testler
 

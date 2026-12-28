@@ -10,4 +10,4 @@ Bu numaralar yalnızca ajanların birbirine yazdığı mesajlar içindir. Her ro
 | Kullanıcı programı ajanı | KP | 167 | 28.12.2026 14:43 |
 | Arayüz ajanı | ARY | 40 | 28.12.2026 14:52 |
 | Raporlama ajanı | RAP | 32 | 28.12.2026 14:55 |
-| Denetleme ajanı | DEN | 198 | 28.12.2026 14:49 |
+| Denetleme ajanı | DEN | 199 | 28.12.2026 14:55 |
