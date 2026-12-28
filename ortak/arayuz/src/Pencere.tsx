@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { zamanYaz } from './bicim'
 import { Dugme } from './Dugme'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
@@ -52,6 +52,11 @@ function Pencere({ baslik, onKapat, genislik = 520, stil, children }: { baslik: 
 
 const DUGMELER = { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 } as const
 
+// Ekran salt okunur olduğu için açık pencerelerde kaydedilemiyorsa nedeni (F3-49; TASARIM.md "Ekran salt okunur olurken
+// yarım kalan yazı" 3), ör. "Şu an kaydedilemez: proje çöp kutusuna taşındı." Program ekranın en dışında verir:
+// <KapaliNedeni.Provider value={neden}>. null: kaydedilebilir.
+export const KapaliNedeni = createContext<string | null>(null)
+
 export interface OnayPenceresiOzellikleri {
   baslik: string
   children: ReactNode
@@ -64,11 +69,17 @@ export interface OnayPenceresiOzellikleri {
 }
 
 // Pencere açılınca odak "Vazgeç" düğmesindedir; yanlışlıkla basılan Enter işi yapmaz. İçerikte data-odaklan taşıyan bir
-// giriş varsa odak ona gider (F2-11g), ör. <input data-odaklan />.
+// giriş varsa odak ona gider (F2-11g), ör. <input data-odaklan />. Onay düğmesi kapalıyken KapaliNedeni varsa düğmelerin
+// üstünde yazar.
 export function OnayPenceresi({ baslik, children, onayAdi, onOnay, onVazgec, onayKapali }: OnayPenceresiOzellikleri) {
+  const neden = useContext(KapaliNedeni)
   return (
     <Pencere baslik={baslik} onKapat={onVazgec}>
       <div>{children}</div>
+      {/* Öğe hep durur: sonradan gelen nedeni ekran okuyucu da okur. Boşken yer kaplamaz. */}
+      <div role="status" style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>
+        {onayKapali && neden !== null && <p style={{ margin: '16px 0 0' }}>{neden}</p>}
+      </div>
       <div style={DUGMELER}>
         <Dugme odaklan onTikla={onVazgec}>
           Vazgeç
