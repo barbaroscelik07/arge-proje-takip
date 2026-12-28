@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { listele, metinOku } from './agIslemi'
+import { hataKodu, listele, metinOku } from './agIslemi'
 import { kayitAdiCoz, kayitIceriginiCoz, type Kayit } from './kayitDosyasi'
 
 // F1-05: Bölüm okuma (TASARIM.md "Kilitsiz kayıt yöntemi" 3–4; DENETIM D2). Bölümün kayıt dosyaları listelenir,
@@ -31,20 +31,37 @@ function nSirasi(a: { ad: string; n: number }, b: { ad: string; n: number }): nu
 
 // klasorunAdlari: klasörün listesi az önce alındıysa verilir; yeniden alınmaz.
 // ekler (F2-61): programın klasöre yazdığı ama listede henüz görünmeyebilen kayıtlar; listede yoksa bellekten eklenir.
+// F5-33: Listede görünen dosya okunurken yoksa başka bir bilgisayar onu temizlemiştir (TASARIM.md "Otomatik temizlik" 6). Hata ya da
+// "bozuk dosya" sayılmaz: liste yenilenir ve bölüm baştan okunur (en çok SILINMIS_DENEMESI kez; önceden okunan bir kayıt da bu arada
+// silinmiş olabilir). Yeni liste de silinen dosyayı gösteriyorsa (ağ listesi geç yenileniyor) dosya yok sayılır. Yeni liste
+// alınamazsa hata fırlatılır: dosyalar silinmemiş, ağ kopmuştur. Ağ, olmayan dosya için başka bir kod da verebilir; bu yüzden
+// her okuma hatasında listeye yeniden bakılır.
+export const SILINMIS_DENEMESI = 3
+
 export async function bolumuOku<V = unknown>(klasor: string, bolum: string, klasorunAdlari?: readonly string[], ekler?: ReadonlyMap<string, Kayit>): Promise<BolumOkumaSonucu<V>> {
-  const adlar = (klasorunAdlari ?? (await listele(klasor))).filter((ad) => kayitAdiCoz(ad)?.bolum === bolum)
+  const bolumun = (liste: readonly string[]): string[] => liste.filter((ad) => kayitAdiCoz(ad)?.bolum === bolum)
+  let adlar = bolumun(klasorunAdlari ?? (await listele(klasor)))
+  let bakilan = adlar
+  let okunanlar: { ad: string; kayit: Kayit<V> | null }[] = []
+  for (let deneme = 1; ; deneme++) {
+    bakilan = adlar
+    const hepsi = await Promise.all(
+      adlar.map(async (ad) => {
+        try {
+          return { ad, kayit: kayitIceriginiCoz<V>(ad, await metinOku(join(klasor, ad))) }
+        } catch (e) {
+          return { ad, kayit: null, hata: hataKodu(e) } // okunamadı (ör. aynı adda klasör, ağ hatası, silinmiş dosya)
+        }
+      })
+    )
+    okunanlar = hepsi.filter((o) => o.hata !== 'ENOENT').map(({ ad, kayit }) => ({ ad, kayit }))
+    const okunamayanlar = hepsi.filter((o) => o.hata !== undefined)
+    if (okunamayanlar.length === 0) break
+    adlar = bolumun(await listele(klasor))
+    if (deneme === SILINMIS_DENEMESI || okunamayanlar.every((o) => o.hata !== 'ENOENT' && adlar.includes(o.ad))) break
+  }
 
-  const okunanlar = await Promise.all(
-    adlar.map(async (ad) => {
-      try {
-        return { ad, kayit: kayitIceriginiCoz<V>(ad, await metinOku(join(klasor, ad))) }
-      } catch {
-        return { ad, kayit: null } // okunamadı (ör. aynı adda klasör, ağ hatası)
-      }
-    })
-  )
-
-  for (const [ad, kayit] of ekler ?? []) if (kayit.bolum === bolum && !adlar.includes(ad)) okunanlar.push({ ad, kayit: kayit as Kayit<V> })
+  for (const [ad, kayit] of ekler ?? []) if (kayit.bolum === bolum && !bakilan.includes(ad)) okunanlar.push({ ad, kayit: kayit as Kayit<V> })
 
   const kayitlar = new Map<string, OkunanKayit<V>>()
   const bozuklar: string[] = []

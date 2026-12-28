@@ -24,10 +24,12 @@ export const webdav = {
   ayar: { ...VARSAYILAN },
   islemler: [] as { islem: Islem; yol: string; kod: string | null }[], // yol: köke göre, / ile
   gizliler: new Set<string>(),
+  hayaletler: new Map<string, string[]>(), // klasör → silinmiş ama listede hâlâ görünen dosyalar (F5-33)
   kur(kok: string, ayar: Partial<Ayarlar> = {}): void {
     this.ayar = { ...VARSAYILAN, ...ayar, kok: resolve(kok) }
     this.islemler = []
     this.gizliler.clear()
+    this.hayaletler.clear()
   },
   kapat(): void {
     this.ayar = { ...VARSAYILAN }
@@ -61,7 +63,11 @@ export function webdavTaklidi(asil: Fs): Fs {
         }
         const sonra = ayar.sonHata(islem, kayit.yol)
         if (sonra !== null) throw hataUret(sonra)
-        return islem === 'readdir' ? (s as (string | { name: string })[]).filter((x) => !webdav.gizliler.has(join(tam, typeof x === 'string' ? x : x.name))) : s
+        if (islem !== 'readdir') return s
+        const liste = (s as (string | { name: string })[]).filter((x) => !webdav.gizliler.has(join(tam, typeof x === 'string' ? x : x.name)))
+        const turlu = (kalan[0] as { withFileTypes?: boolean } | undefined)?.withFileTypes === true
+        const varolan = new Set(liste.map((x) => (typeof x === 'string' ? x : x.name)))
+        return [...liste, ...(webdav.hayaletler.get(tam) ?? []).filter((ad) => !varolan.has(ad)).map((ad) => (turlu ? { name: ad, isDirectory: () => false, isFile: () => true } : ad))]
       } catch (e) {
         let kod = (e as NodeJS.ErrnoException).code ?? 'EIO'
         if (kod === 'ENOENT') kod = ayar.yokKodu
