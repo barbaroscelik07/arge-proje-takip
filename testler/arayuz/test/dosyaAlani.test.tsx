@@ -182,6 +182,12 @@ describe('DosyaBaglantiPenceresi (F3-27)', () => {
     expect(onOnay.mock.calls).toEqual([[{ tur: 'internet', adres: 'https://ornek.test/a', ad: 'Kayıt' }]])
   })
 
+  it('kaldırılmış dokümanda "Değiştir" yazıyor, "Yeni dosya" seçili geliyor (F3-31c)', () => {
+    kur({ degistir: true })
+    expect(screen.getAllByRole('button').map((d) => d.textContent)).toEqual(['Dosya seç', 'Vazgeç', 'Değiştir'])
+    expect((screen.getByRole('radio', { name: 'Yeni dosya' }) as HTMLInputElement).checked).toBe(true)
+  })
+
   it('"Değiştir": var olan kayıt seçili geliyor', async () => {
     const { onOnay, kisi } = kur({ mevcut: { tur: 'dokuman', kimlik: 'd2' } })
     expect(screen.getByRole('option', { selected: true }).textContent).toBe('XLSXİmpürite.xlsx')

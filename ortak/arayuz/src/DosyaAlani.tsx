@@ -182,6 +182,8 @@ export interface DosyaBaglantiPenceresiOzellikleri {
   baslik: string
   // Alandaki kayıt. Verilirse seçili gelir ve düğmede "Değiştir" yazar.
   mevcut?: { tur: 'dokuman'; kimlik: string } | { tur: 'internet'; adres: string; ad: string }
+  // mevcut verilemezken de düğmede "Değiştir" yazsın (F3-31c): bağlı doküman listeden kaldırılmış.
+  degistir?: boolean
   // "Dosya seç" ile seçilen dosya; dosya penceresini program açar. agda değilse bağlantı kurulamaz.
   dosya: { ad: string; agda: boolean; eklenemez: boolean } | null
   onDosyaSec: () => void
@@ -217,7 +219,7 @@ export function DosyaBaglantiPenceresi(o: DosyaBaglantiPenceresiOzellikleri) {
     : secenek === 'dokuman' ? (secilen === undefined ? null : { tur: 'dokuman', kimlik: secilen.kimlik })
     : internetAdresiMi(adres) ? { tur: 'internet', adres: adres.trim(), ad: ad.trim() }
     : null
-  const onayAdi = hazirlaniyor && saklama === 'kopya' ? 'Kopyalanıyor…' : mevcut ? 'Değiştir' : 'Ekle'
+  const onayAdi = hazirlaniyor && saklama === 'kopya' ? 'Kopyalanıyor…' : mevcut || o.degistir ? 'Değiştir' : 'Ekle'
 
   return (
     <OnayPenceresi baslik={o.baslik} onayAdi={onayAdi} onayKapali={o.kapali || hazirlaniyor || sonuc === null} onOnay={() => sonuc !== null && o.onOnay(sonuc)} onVazgec={o.onVazgec}>
