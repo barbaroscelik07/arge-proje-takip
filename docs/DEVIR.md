@@ -15,7 +15,17 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F5-P1 (Kritik, Ret 0; F5-30, F5-31; günlük yedek), DEN-193 ile KP'de. Dal: `adim/f5-30-gunluk-yedek`. Sonra F5-P2, F3-P8c, F3-P10, F4-P5. F4-P2a (RAP), F3-P8c birleşince verilir. Sürüm 0.2.0 yayımlandı (28.12.2026 08:27; Denetleme): Release `v0.2.0`, zip var, ağır taramalar Windows'ta geçti. Barbaros şirkette denedi, geri yükleme ve Excel aktarımı çalıştı; bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (F4-15).
+Sıradaki KP paketi F5-P2 (Kritik, Ret 0; F5-32, F5-33; yedekten dönüş ve silinmiş dosya), DEN-195 ile KP'de. Dal: `adim/f5-32-yedekten-donus`. Sonra F3-P8c, F3-P10, F4-P5. F4-P2a (RAP), F3-P8c birleşince verilir. Sürüm 0.2.0 yayımlandı (28.12.2026 08:27; Denetleme): Release `v0.2.0`, zip var, ağır taramalar Windows'ta geçti. Barbaros şirkette denedi, geri yükleme ve Excel aktarımı çalıştı; bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (F4-15).
+
+PR #131 (F5-P1, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, cad2cb6; Denetleme, 28.12.2026 11:58). F5-30, F5-31 `[x]`.
+
+Devir notu (PR #131; F5-P2, KP; sonra F5-P3 ve F5-P5):
+- Yedek `yedekler\` altında `yedek_<gün>_<ek>_<no>.zip` parçaları ve en son yazılan "tamamlandı" kaydıdır (`yedek_<gün>_r1_<ek>.dat`). Geri dönüşte bütün parçalar aynı klasöre açılır.
+- Zip'te her bölümün yalnızca geçerli son kaydı vardır; birleştirilmemiş dal varsa dallar ve dayanakları da girer. Dokümanlar girmez.
+- Proje özeti, klasördeki kayıtlardan daha yeni bir kaydı gösteriyorsa liste eksik sayılır ve yedek o an alınmaz; özet yenilenince alınır. Tek proje geri konunca da böyle olur.
+- Dalları koruyan kural `dalKorumasi` işlevindedir; temizlik ve yedek aynı kuralı kullanır.
+
+Doğrulanmayanlar (PR #131): Şirket ağında yedeğin süresi ve zip'in yazılması; Windows'un geri okurken sunucudaki dosya yerine bilgisayardaki geçici kopyayı verip vermediği; büyük zip yazılırken kapanışın gecikip gecikmediği. 0.3.0 şirkette denenirken bakılır.
 
 PR #130 (F5-P4, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, b71eb09; Denetleme, 28.12.2026 11:10). F3-31c, F5-35 `[x]`; F5-36 iptal. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-194 ile bildirildi. F3-P8c artık yalnızca F5-P2'yi bekliyor.
 
@@ -217,6 +227,8 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, ekran salt okunur olunca kayboluyor. Tasarımı yazıldı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı"); adımı F3-P10.
 
 - (Denetleme; PR #127) Aynı alan ağ yokken iki ayrı açılışta değiştirilirse, ağ gelince kullanıcıya kendi iki değeri için çakışma sorusu çıkıyor. İki değer de korunuyor. Bu PR'dan önce de vardı; nedeni kartın bekleyen değeri göstermemesiyle ilgili görünüyor (doğrulanmadı). F3-44'te bakılması Mimar'a yazıldı (DEN-189).
+
+- (Denetleme; PR #131) Program ağ yokken açılırsa günlük yedek için bir sonraki bakış bir saat sonradır; ağ hemen gelse de beklenir. Veri kaybı yok, sonraki açılış ya da başka bilgisayar alır. Ağ gelince hemen bakılması istenirse adım gerekir (Mimar, faz sonunda).
 
 ## Eklenecek testler
 

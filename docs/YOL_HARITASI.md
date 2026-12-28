@@ -340,8 +340,8 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P1** · KP · Kritik · Ret 0 · Günlük yedek: F5-30, F5-31 (0.3.0)
 
-- [d] **F5-30** · KP · PR #131 · Günlük yedeğin alınması, geri okunup doğrulanması (Y Günlük yedek 1–3). — *Bitti:* Tablodaki satırların testi var; zip'teki dosyalar ortak klasördekilerle aynı; alınma süresi 14 uydurma projeyle PR'a yazıldı. Program artık `hata_kayitlari\` klasörünü oluşturmaz; var olana dokunmaz (BT-079).
-- [d] **F5-31** · KP · PR #131 · Eski yedeklerin silinmesi ve uyarı şeridi (4, 5). — *Bitti:* Tablodaki satırların testi var.
+- [x] **F5-30** · KP · PR #131 · Günlük yedeğin alınması, geri okunup doğrulanması (Y Günlük yedek 1–3). — *Bitti:* Tablodaki satırların testi var; zip'teki dosyalar ortak klasördekilerle aynı; alınma süresi 14 uydurma projeyle PR'a yazıldı. Program artık `hata_kayitlari\` klasörünü oluşturmaz; var olana dokunmaz (BT-079).
+- [x] **F5-31** · KP · PR #131 · Eski yedeklerin silinmesi ve uyarı şeridi (4, 5). — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
