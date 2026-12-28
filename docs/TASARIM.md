@@ -296,7 +296,7 @@ Görünüm: tasarım sayfasındaki "Bilgiler · kendi tablonuz ve sütununuz", "
     - "Yeni dosya" tek işlemdir: Ctrl+Z doküman kaydını ve bağı birlikte geri alır. "Değiştir" yalnızca bağı değiştirir, önceki doküman listede kalır.
     - Alan, satır, sütun ya da tablo silinirse bağlı doküman listede kalır; adın altındaki gri yer yazısı kalkar.
     - Satır çoğaltılınca bağ da kopyalanır ("Bu doküman 2 alanda kullanılıyor.").
-    - Biri dokümanı listeden kaldırırken öteki onu bir alana bağladıysa soru sorulmaz, doküman kaldırılmış olur. Alan boş görünmez: gri "Doküman listeden kaldırılmış" yazar, menüsünde "Değiştir" ve "Kaldır" vardır. Doküman Ctrl+Z ile gelirse bağ da görünür. Raporda "—".
+    - Biri dokümanı listeden kaldırırken öteki onu bir alana bağladıysa soru sorulmaz, doküman kaldırılmış olur. Alan boş görünmez: gri "Doküman listeden kaldırılmış" yazar, menüsünde "Değiştir" ve "Kaldır" vardır. "Değiştir" ile açılan pencerede hiçbir kayıt seçili gelmez, düğmesinde yine "Değiştir" yazar (DEN-191). Doküman Ctrl+Z ile gelirse bağ da görünür. Raporda "—".
 
 ### Dokümanlar ve Geçmiş sekmeleri (23.12.2026, Barbaros onaylı)
 
