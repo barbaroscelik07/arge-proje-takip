@@ -216,6 +216,15 @@ describe('program kapatılırken açık pencere (F3-51)', { timeout: 60_000 }, (
     expect([seritler(), (await agdaki()).metin.includes('Uydurma bölüm')]).toEqual([[], false])
   })
 
+  it('Soru açıkken yanıt beklenir: süre dolunca kendiliğinden kapanmaz', async () => {
+    await kartta()
+    await bolumEkle('Uydurma bölüm')
+    await carpiyaBas()
+    await bekle(2500)
+    expect([soru() !== undefined, cikildi]).toEqual([true, false])
+    await dugmeyeBas('Geri dön')
+  })
+
   it.each([
     ['hiçbir şey yazılmamış', null],
     ['yazılıp silinmiş', '']
@@ -300,8 +309,13 @@ describe('Windows oturumu kapanıyor (F3-51)', { timeout: 60_000 }, () => {
 
   it('Arama kutusundaki yazı ve değiştirilmemiş kutu bildirilmiyor', async () => {
     await kartta()
-    fireEvent.click(alan('Doz'))
+    fireEvent.change(await kutuAc('Doz', '5 mg'), { target: { value: '5 mg' } })
+    fireEvent.keyDown(document.activeElement!, { key: 'Enter' })
+    await bekle(100)
+    fireEvent.click(alan('Doz')) // açık, değiştirilmemiş
     await bekle(400)
+    program.kurulum.yarimYazilar!.oturumKapaniyor()
+    expect(existsSync(join(program.o.yerelKok, YARIM_YAZILAR_DOSYASI))).toBe(false)
     await listeyeDon()
     const arama = document.querySelector<HTMLInputElement>('input[type="search"]')!
     arama.focus()

@@ -1,4 +1,4 @@
-import { farkliAlanlar, kartIslemiUygula, ustuneBirlestir, ucYonluBirlestir, type MilestoneTanimi } from '@arge/veri'
+import { kartIslemiUygula, ucYonluBirlestir, type MilestoneTanimi } from '@arge/veri'
 import type { BilgiDosyalari, BilgiIstegi, BilgiSonucu } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { bagliVeriler, degisiklikleriVer, yapilanIslemler } from './projeKartiVerisi'
@@ -7,8 +7,7 @@ import { yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
 // F3-50: Kartta bir kutu ya da pencere açıkken kart yenilendiyse değişiklik, kullanıcının onu açarken gördüğü hale (taban) göre
 // verilir (TASARIM.md "Kayıt kuralları" 4: hiçbir veri sessizce ezilmez). İşlem tabana uygulanır, farkı kartın son haliyle birleştirilir:
 // - Başkasının değiştirdiği öteki alanlar kalır; değiştirilmemiş yazı ve başkasının yazdığıyla aynı olan yazı kayıt oluşturmaz.
-// - Aynı alanı başkası da değiştirdiyse yazı, tabanın kaydına dayanan bir dal olarak hemen yazılır ve çakışma sorulur. Alandaki
-//   değeri bu program yazdıysa (ör. listede; F2-61) soru çıkmaz, son yazılan kalır.
+// - Aynı alanı başkası da değiştirdiyse yazı, tabanın kaydına dayanan bir dal olarak hemen yazılır ve çakışma sorulur.
 // Dal, bekleyen değişiklikle birleşmemelidir: önce o kaydedilir (hucreDuzenleme.ts ve kartGeriAlma.ts'teki kural).
 export async function kutudanDegistir(o: VeriOrtami, oto: OtomatikKayit, istek: BilgiIstegi & { taban: BilgiDosyalari }, simdi = new Date(), tanim: MilestoneTanimi | null = null): Promise<BilgiSonucu> {
   const is = yazmaIsi(o, () => oto.projeIsi<BilgiSonucu>(istek.kimlik, () => ({ durum: 'yazılmadı', hata: 'AKTARILIYOR' }), () => degistir(oto, istek, simdi, tanim)))
@@ -25,9 +24,7 @@ async function degistir(oto: OtomatikKayit, istek: BilgiIstegi & { taban: BilgiD
     if (dosyalar[bolum] === undefined || taban[bolum] === undefined) return { durum: 'yazılmadı', hata: 'DOSYA_YOK' }
     const [eski, son] = [taban[bolum].veri, dosyalar[bolum].veri]
     const b = ucYonluBirlestir(eski, son, veri)
-    const alanlar = b.cakismalar.flatMap(({ alan, hucreler }) => (hucreler === undefined ? [alan] : farkliAlanlar(eski, son).filter((a) => a === alan || a.startsWith(`${alan}.`) || hucreler.includes(a))))
-    if (alanlar.length === 0) degisen[bolum] = b.birlesik
-    else if (oto.canli.bizimMi(kimlik, bolum, son, alanlar)) degisen[bolum] = ustuneBirlestir(eski, son, veri)
+    if (b.cakismalar.length === 0) degisen[bolum] = b.birlesik
     else dallar.push(bolum)
   }
   for (const bolum of dallar) {

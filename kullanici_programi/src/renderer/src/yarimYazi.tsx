@@ -88,11 +88,8 @@ export const degisiklikVerildi = (sonuc: Promise<VermeSonucu>): void => void ver
 // Döndüğünde kutular kapanmış ya da nedenini gösteriyordur; bitti: verilen değişiklikler sonuçlandı, şeritler ekranda.
 export async function yaziyiAl(alan: ParentNode | null): Promise<{ bitti: Promise<unknown> }> {
   const sonuclar: Promise<void>[] = []
-  const alinan = new Set<HTMLElement>()
   for (const kutu of acikKutular(alan)) {
     const ilk = ilkKutu(kutu)
-    if (alinan.has(ilk)) continue // aynı girişin öteki kutusu
-    alinan.add(ilk)
     const { alan: ad, metin, proje, hataVar } = kutuyuOku(kutu)
     const verilen: Promise<VermeSonucu>[] = (verilenler = [])
     try {

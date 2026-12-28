@@ -338,6 +338,22 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     expect([seritler(), program.kurulum.otomatik!.bekleyenDegisiklikVar(), (await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).kayitlar.size]).toEqual([[], false, once])
   })
 
+  it('Yazı değiştirilmemiş, alanı başkası değiştirmiş: onun değeri kalıyor, şerit çıkmıyor', async () => {
+    await kartta()
+    await alanaYaz('Doz', '5 mg')
+    await yazildi()
+    await yenilensin()
+    await kutuAc('Doz', '5 mg')
+    const b = baska()
+    await b.yaz(dozu('8 mg'))
+    await yenilensin()
+    await b.cop(true)
+    await yenilensin()
+    await saltOkunur()
+    await bekle(100)
+    expect([seritler(), await agdaki()]).toMatchObject([[], { doz: '8 mg' }])
+  })
+
   it.each(['çöp', 'aktarım', 'klasör'])('Geçersiz yazı (%s): kaydedilmiyor; metni şeritte duruyor, kopyalanıyor, "Tamam" ile kalkıyor', async (neden) => {
     const kopyalanan = vi.fn(async () => undefined)
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: kopyalanan } })
