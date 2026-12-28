@@ -24,7 +24,7 @@ export interface TabloSutunu<S> {
   genislik?: number | string
   // Hücrede görünen içerik. "secili": satır seçili (etiket ve çubuk zeminleri için).
   // "etkin": klavyeyle üzerinde durulan satır; yalnızca o satırdaki düğmeler Tab sırasına girsin diye (F4-22).
-  hucre: (satir: S, secili: boolean, etkin: boolean) => ReactNode
+  hucre: (satir: S, secili: boolean, etkin?: boolean) => ReactNode
   // Düzenleme kutusu, ör. (s, g) => <MetinGirisi {...g} deger={s.ad} />. Verilmezse sütun salt okunurdur.
   duzenle?: (satir: S, giris: HucreGirisi) => ReactNode
   siralanir?: boolean
