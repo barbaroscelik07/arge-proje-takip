@@ -30,6 +30,7 @@ const kopru: ArgeKopru = {
   dokumanVazgec: () => cagir(K.dokumanVazgec),
   dokumanDurumlari: (kimlik, dokumanlar) => cagir(K.dokumanDurumlari, kimlik, dokumanlar),
   dokumanAc: (kimlik, dokuman) => cagir(K.dokumanAc, kimlik, dokuman),
+  adresAc: (adres) => cagir(K.adresAc, adres),
   filtreSecenekleri: () => cagir(K.filtreSecenekleri),
   ozetlerDegisti: (dinleyici) => dinle(OLAY_KANALLARI.ozetlerDegisti, dinleyici),
   programDurumu: () => cagir(K.programDurumu),

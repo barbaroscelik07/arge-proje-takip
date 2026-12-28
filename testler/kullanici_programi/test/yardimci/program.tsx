@@ -20,6 +20,7 @@ export interface Program {
 }
 export const secilecekDosya = (): string => join(tmp, 'Not.pdf') // "Dosya seç" bunu verir
 export const secilecekler: Record<'dosya' | 'klasor', string[]> = { dosya: [], klasor: [] } // F3-19: "Dosya seç" ve "Klasör seç" bunları verir
+export const tarayicidaAcilanlar: string[] = [] // F3-31
 let tmp = ''
 export const geciciKlasor = (): string => tmp
 export let program: Program
@@ -42,7 +43,7 @@ export async function programiAc(o: VeriOrtami): Promise<Program> {
   const kurulum = await kopruyuKur({ handle: (kanal, f) => void isleyiciler.set(kanal, f as never) }, Promise.resolve({ durum: 'hazır', agYolu: o.agYolu, soruldu: false }), o.yerelKok, {
     ozetlerDegisti: () => dinleyenler.ozetler.forEach((f) => f()),
     durumDegisti: () => dinleyenler.durum.forEach((f) => f())
-  }, { dosyaSec: async () => secilecekDosya(), aktarimDosyaSec: async (tur) => secilecekler[tur], ac: async () => '' })
+  }, { dosyaSec: async () => secilecekDosya(), aktarimDosyaSec: async (tur) => secilecekler[tur], ac: async () => '', tarayicidaAc: async (adres) => void tarayicidaAcilanlar.push(adres) })
   const dinle = (k: Set<() => void>) => (f: () => void): (() => void) => {
     k.add(f)
     return () => void k.delete(f)

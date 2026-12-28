@@ -1,5 +1,6 @@
-import { sayiOku, sayiYaz, tarihOku, tarihYaz } from '@arge/arayuz'
-import type { KartTabloSatiri, KartTablosuGorunumu } from '../../kopru'
+import { internetAdresiMi, sayiOku, sayiYaz, tarihOku, tarihYaz } from '@arge/arayuz'
+import type { KartDokumani, KartTabloSatiri, KartTablosuGorunumu } from '../../kopru'
+import { bagYazisi } from './dosyaBagi'
 import { metin } from './projelerListesi'
 import type { PanoSecimi } from './useHucrePanosu'
 import type { YazilmayanHucre } from './YazilmayanHucreler'
@@ -8,8 +9,8 @@ import type { YazilmayanHucre } from './YazilmayanHucreler'
 // 4 ve 20). Pano biçimi tabloPanosu.ts'tedir.
 export type BilgiSutunu = KartTablosuGorunumu['sutunlar'][number]
 
-// Hücrenin yazısı; boş hücre boş metindir.
-export function hucreYazisi(s: BilgiSutunu, deger: unknown): string {
+// Hücrenin yazısı; boş hücre boş metindir. dokumanlar: bağlı dosyanın adı için.
+export function hucreYazisi(s: BilgiSutunu, deger: unknown, dokumanlar: readonly KartDokumani[] = []): string {
   switch (s.tur) {
     case 'tarih':
       return tarihYaz(metin(deger) || null)
@@ -23,10 +24,15 @@ export function hucreYazisi(s: BilgiSutunu, deger: unknown): string {
       return Array.isArray(deger) ? deger.join(', ') : ''
     case 'onay_kutusu':
       return deger === true ? 'Evet' : 'Hayır'
+    case 'dosya':
+      return bagYazisi(deger, dokumanlar)
     default:
       return metin(deger)
   }
 }
+
+// Kopyalanan yazı: internet adresinde görünen ad değil adresin kendisi, geri yapıştırılabilsin.
+export const panoYazisi = (s: BilgiSutunu, deger: unknown, dokumanlar: readonly KartDokumani[]): string => (s.tur === 'dosya' && deger != null && 'adres' in (deger as object) ? (deger as { adres: string }).adres : hucreYazisi(s, deger, dokumanlar))
 
 const kucuk = (m: string): string => m.trim().toLocaleLowerCase('tr-TR')
 
@@ -74,6 +80,8 @@ export function hucreOku(s: BilgiSutunu, yazi: string): unknown {
       return secilenler(m, s.secenekler ?? [])
     case 'onay_kutusu':
       return kucuk(m) === 'evet' ? true : kucuk(m) === 'hayır' ? false : undefined
+    case 'dosya':
+      return internetAdresiMi(m) ? { adres: m, ad: '' } : undefined
     default:
       return undefined
   }
@@ -85,7 +93,7 @@ export interface BilgiYapistirmasi {
 }
 
 // Seçimin sol üst hücresinden başlar; panoda tek değer varsa seçili bütün hücrelere yazılır (Projeler tablosundaki kurallar).
-export function bilgiYapistir(pano: readonly (readonly string[])[], secim: PanoSecimi, t: Pick<KartTablosuGorunumu, 'ad' | 'sutunlar'>, satirlar: readonly KartTabloSatiri[]): BilgiYapistirmasi {
+export function bilgiYapistir(pano: readonly (readonly string[])[], secim: PanoSecimi, t: Pick<KartTablosuGorunumu, 'ad' | 'sutunlar'>, satirlar: readonly KartTabloSatiri[], dokumanlar: readonly KartDokumani[]): BilgiYapistirmasi {
   const sonuc: BilgiYapistirmasi = { hucreler: [], yazilmayan: [] }
   const tekDeger = pano.length === 1 && pano[0].length === 1
   const satirNolari = tekDeger ? secim.satirlar : pano.map((_, i) => secim.satirlar[0] + i)
@@ -101,7 +109,7 @@ export function bilgiYapistir(pano: readonly (readonly string[])[], secim: PanoS
         return
       }
       const eski = satir[sutun.kimlik] ?? null
-      if (yazi.trim() === hucreYazisi(sutun, eski)) return
+      if (yazi.trim() === panoYazisi(sutun, eski, dokumanlar)) return
       const deger = hucreOku(sutun, yazi)
       if (deger === null && (eski === null || eski === false)) return // zaten boş
       if (deger === undefined) yazilmaz('uygun değer değil')

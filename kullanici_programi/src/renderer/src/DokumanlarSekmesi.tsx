@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react'
-import { BosHal, DokumanAdi, Dugme, ListeGirisi, MetinGirisi, OnayPenceresi, RENKLER, SekmeSatiri, Tablo, TabloKarti, UyariSeridi, zamanYaz, type SatirIslemi, type TabloSutunu } from '@arge/arayuz'
+import { BosHal, DokumanAdi, Dugme, ListeGirisi, MetinGirisi, OnayPenceresi, RENKLER, SekmeSatiri, Tablo, TabloKarti, UyariSeridi, zamanYaz, YAZI_BOYUTU, type SatirIslemi, type TabloSutunu } from '@arge/arayuz'
 import type { KartDokumani, KartGorevi } from '../../kopru'
 import { DokumanEklePenceresi } from './DokumanEklePenceresi'
 import { hazirlamaUyarisi, PROJE_GENELI, TUR_EKLENEMEZ, useBulunamayanlar, useDokumanAc } from './dokumanIslemleri'
@@ -27,7 +27,12 @@ export function DokumanlarSekmesi({ proje, dokumanlar, gorevler, degistir }: Dok
   const gosterilecek = useContext(GosterilecekSatir)
   const gorevAdlari = new Map(gorevler.map((g) => [g.kimlik, `${g.no} · ${g.ad}`]))
   const sutunlar: TabloSutunu<KartDokumani>[] = [
-    { kimlik: 'ad', baslik: 'Doküman', genislik: '30%', satirBasligi: true, hucre: (d) => <DokumanAdi ad={d.ad} onAc={() => ac(d)} bulunamadi={bulunamadi(d)} /> },
+    { kimlik: 'ad', baslik: 'Doküman', genislik: '30%', satirBasligi: true, hucre: (d) => (
+        <>
+          <DokumanAdi ad={d.ad} onAc={() => ac(d)} bulunamadi={bulunamadi(d)} />
+          {d.yerler.length > 0 && <div style={{ ...GRI, marginTop: 2, fontSize: YAZI_BOYUTU.etiket, overflowWrap: 'anywhere' }}>Bilgiler › {[...new Set(d.yerler)].join(', ')}</div>}
+        </>
+      ) },
     {
       kimlik: 'gorev',
       baslik: 'Görev',
@@ -105,7 +110,7 @@ export function DokumanlarSekmesi({ proje, dokumanlar, gorevler, degistir }: Dok
           }}
           onVazgec={() => setKaldirilacak(null)}
         >
-          "{kaldirilan.ad}" yalnızca listeden çıkar. {kaldirilan.saklama === 'kopya' ? 'Dosyanın kopyası proje klasöründe kalır.' : 'Ağdaki asıl dosyaya dokunulmaz.'}
+          {kaldirilan.yerler.length > 0 && `Bu doküman ${kaldirilan.yerler.length} alanda kullanılıyor. `}"{kaldirilan.ad}" yalnızca listeden çıkar. {kaldirilan.saklama === 'kopya' ? 'Dosyanın kopyası proje klasöründe kalır.' : 'Ağdaki asıl dosyaya dokunulmaz.'}
         </OnayPenceresi>
       )}
     </div>

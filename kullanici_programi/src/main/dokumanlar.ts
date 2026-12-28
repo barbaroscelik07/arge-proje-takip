@@ -1,6 +1,6 @@
 import { mkdir, open, realpath, rm, stat, type FileHandle } from 'node:fs/promises'
 import { join, win32 } from 'node:path'
-import { agAdresiMi, bakimDenetimi, calistirilabilirMi, dosyaAdiGecerli, numaraliAd, projeNumarasi } from '@arge/veri'
+import { agAdresiMi, bakimDenetimi, calistirilabilirMi, dosyaAdiGecerli, internetAdresiGecerli, numaraliAd, projeNumarasi } from '@arge/veri'
 import type { DokumanAcSonucu, DokumanDosyasi, DokumanDurumu, DokumanHazirlamaIstegi, DokumanHazirlamaSonucu, SecilenDosya } from '../kopru'
 import { kapanisBasladi, yazmaIsi, type VeriOrtami } from './veriIsleyicileri'
 
@@ -171,4 +171,14 @@ export async function dokumanAc(o: VeriOrtami, kimlik: string, d: DokumanDosyasi
   const s = await dokumanDurumu(o, kimlik, d)
   if (s !== 'var') return { durum: s === 'bulunamadı' ? 'bulunamadı' : 'ağ yok' }
   return (await ac(yol)) === '' ? { durum: 'açıldı' } : { durum: 'açılamadı' }
+}
+
+// F3-31: İnternet adresini kullanıcının varsayılan tarayıcısında açar. Program adrese bağlanmaz, okumaz, denetlemez; yalnızca
+// http:// ve https:// adresleri verilir. ac: Electron'un shell.openExternal'ı.
+export async function adresAc(adres: string, ac: (adres: string) => Promise<unknown>): Promise<boolean> {
+  if (typeof adres !== 'string' || !internetAdresiGecerli(adres)) return false
+  return ac(new URL(adres.trim()).href).then(
+    () => true,
+    () => false
+  )
 }

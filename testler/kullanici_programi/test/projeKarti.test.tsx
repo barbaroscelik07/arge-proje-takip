@@ -375,10 +375,10 @@ describe('alan işlemleri (F2-35a)', () => {
     await bas('Ekle')
   }
 
-  it('Bitti: sekiz türden alan ekleniyor, "Bu projeye özel" etiketiyle bölümün sonunda görünüyor ve kendi türünün kutusuyla düzenleniyor', async () => {
+  it('Bitti: her türden alan ekleniyor, "Bu projeye özel" etiketiyle bölümün sonunda görünüyor ve kendi türünün kutusuyla düzenleniyor', async () => {
     await kartiAc()
     alanPenceresi()
-    expect([...(screen.getByRole('combobox', { name: 'Alan türü' }) as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['Kısa metin', 'Uzun metin', 'Sayı', 'Sayı + birim', 'Tarih', 'Açılır liste', 'Çoklu seçim', 'Onay kutusu'])
+    expect([...(screen.getByRole('combobox', { name: 'Alan türü' }) as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(['Kısa metin', 'Uzun metin', 'Sayı', 'Sayı + birim', 'Tarih', 'Açılır liste', 'Çoklu seçim', 'Onay kutusu', 'Dosya / bağlantı'])
     await bas('Vazgeç')
     const b = within(bolum(FORMUL))
     const deger = (ad: string): HTMLElement => b.getByRole('button', { name: new RegExp(`^${ad} `) })

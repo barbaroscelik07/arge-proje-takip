@@ -53,7 +53,7 @@ import { gecmisiGetir } from './gecmisVerisi'
 import { kartiGeriAl } from './kartGeriAlma'
 import { canliListe, yerelOzetler } from './canliOzet'
 import { cakismalariGetir, cakismaYanitla } from './cakismalar'
-import { dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
+import { adresAc, dokumanAc, dokumanDurumlari, dokumanHazirla, dokumanVazgec, secilenDosya } from './dokumanlar'
 import { OtomatikKayit } from './otomatikKayit'
 import { taniIle } from './taniKaydi'
 import { yazilanKayitEkle } from './yazilanKayitlar'
@@ -744,6 +744,7 @@ export interface SistemIslevleri {
   dosyaSec: () => Promise<string | null>
   aktarimDosyaSec?: (tur: 'dosya' | 'klasor') => Promise<string[]> // F3-19
   ac: (yol: string) => Promise<string> // hata metni, yoksa ''
+  tarayicidaAc: (adres: string) => Promise<unknown> // varsayılan tarayıcı; açılamazsa hata fırlatır
 }
 
 export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici, otomatik?: OtomatikKayit, sistem?: SistemIslevleri, aktarimIsi?: AktarimIsi): Partial<Record<KopruIslevi, Isleyici>> {
@@ -776,7 +777,8 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
             const yol = await sistem.dosyaSec()
             return yol === null ? null : secilenDosya(yol)
           },
-          dokumanAc: (kimlik: string, d: DokumanDosyasi) => dokumanAc(o, kimlik, d, sistem.ac)
+          dokumanAc: (kimlik: string, d: DokumanDosyasi) => dokumanAc(o, kimlik, d, sistem.ac),
+          adresAc: (adres: string) => adresAc(adres, sistem.tarayicidaAc)
         }),
     dokumanHazirla: (istek: DokumanHazirlamaIstegi) => dokumanHazirla(o, istek),
     dokumanVazgec: async () => dokumanVazgec(o),
@@ -842,6 +844,7 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     dokumanVazgec: async () => undefined,
     dokumanDurumlari: async () => ({}),
     dokumanAc: async (): Promise<DokumanAcSonucu> => ({ durum: 'ağ yok' }),
+    adresAc: async () => false,
     filtreSecenekleri: async () => varsayilanFiltreSecenekleri(),
     hucreleriDegistir: async (istek: HucreIstegi): Promise<HucreSonucu> => hicbiriYazilmadi(istek.hucreler, 'BAGLANTI_YOK'),
     copKutusu: async (istek: CopIstegi): Promise<CopSonucu> => ({ yapilan: [], yazilmayan: istek.kimlikler.map((kimlik) => ({ kimlik, hata: 'BAGLANTI_YOK' })) }),

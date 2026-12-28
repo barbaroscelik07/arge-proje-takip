@@ -2,12 +2,13 @@ import { useId, useState } from 'react'
 import { GIRIS_STILI, OnayPenceresi, SutunEklePenceresi, TabloEklePenceresi } from '@arge/arayuz'
 import type { EklenenAlanTuru, KartBilgiBolumu, KartIslemi } from '../../kopru'
 import { AdPenceresi, ETIKET_STILI } from './AdPenceresi'
+import { DosyaPenceresi } from './dosyaBagi'
 
 // F2-35: Bilgiler sekmesinin pencereleri: ad sorma ve silme onayı (TASARIM.md "Proje kartında ekleme, silme ve menüler").
 export type AcikPencere =
   | { tur: 'bolumEkle' }
   | { tur: 'bolumAdi' | 'bolumSil' | 'alanEkle' | 'tabloEkle'; bolum: string }
-  | { tur: 'alanAdi' | 'alanSil' | 'alanSecenekleri'; bolum: string; alan: string }
+  | { tur: 'alanAdi' | 'alanSil' | 'alanSecenekleri' | 'alanDosyasi'; bolum: string; alan: string }
   | { tur: 'tabloAdi' | 'tabloSil' | 'sutunEkle'; bolum: string; tablo: string } // F3-30
   | { tur: 'sutunAdi' | 'sutunSil' | 'sutunSecenekleri'; bolum: string; tablo: string; sutun: string }
 
@@ -20,7 +21,8 @@ export const ALAN_TURLERI: readonly { tur: EklenenAlanTuru; ad: string; liste?: 
   { tur: 'tarih', ad: 'Tarih' },
   { tur: 'liste', ad: 'Açılır liste', liste: 'Seçenekler' },
   { tur: 'coklu_secim', ad: 'Çoklu seçim', liste: 'Seçenekler' },
-  { tur: 'onay_kutusu', ad: 'Onay kutusu' }
+  { tur: 'onay_kutusu', ad: 'Onay kutusu' },
+  { tur: 'dosya', ad: 'Dosya / bağlantı' } // F3-31
 ]
 const SUTUN = { display: 'flex', flexDirection: 'column', gap: 4 } as const
 
@@ -132,9 +134,13 @@ export function BilgiPencereleri({ pencere: p, bolumler, kapali, onYap, onKapat 
   if (p.tur === 'tabloEkle') return <TabloEklePenceresi turler={ALAN_TURLERI} kapali={kapali} onOnay={(t) => yap({ tur: 'tabloEkle', bolum: b.kimlik, ...t })} onVazgec={onKapat} />
   if ('tablo' in p) return <TabloPencereleri p={p} b={b} kapali={kapali} yap={yap} onKapat={onKapat} />
   if (p.tur === 'alanEkle') return <AlanEklePenceresi kapali={kapali} onOnay={(a) => yap({ tur: 'alanEkle', bolum: b.kimlik, ...a })} onVazgec={onKapat} />
-  if (p.tur === 'alanAdi' || p.tur === 'alanSil' || p.tur === 'alanSecenekleri') {
+  if (p.tur === 'alanAdi' || p.tur === 'alanSil' || p.tur === 'alanSecenekleri' || p.tur === 'alanDosyasi') {
     const a = b.alanlar.find((x) => x.kimlik === p.alan)
     if (a === undefined) return null
+    if (p.tur === 'alanDosyasi') {
+      const yer = { tur: 'deger', bolum: b.kimlik, alan: a.kimlik } as const
+      return <DosyaPenceresi baslik={a.ad} deger={a.deger} kapali={kapali} onBagla={(deger) => void onYap({ ...yer, deger })} onEkle={(islem) => void onYap(islem(yer))} onKapat={onKapat} />
+    }
     if (p.tur === 'alanSecenekleri') {
       return (
         <SecenekPenceresi

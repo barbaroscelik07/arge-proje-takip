@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { OnayPenceresi, RENKLER, SATIR_ISLEMLERI, Tablo, YAZI_BOYUTU, type SatirIslemi, type TabloSutunu } from '@arge/arayuz'
-import type { KartIslemi, TabloYeri } from '../../kopru'
+import type { DokumanBagYeri, KartIslemi, TabloYeri } from '../../kopru'
 import { GosterilecekSatir } from './gosterilecekYer'
 import { useHucrePanosu, type PanoSecimi } from './useHucrePanosu'
 
@@ -25,11 +25,13 @@ export function useYeniSatir(): YeniSatir {
   return { kimlik, ac: () => setKimlik(rastgeleKimlik()), kapat: () => setKimlik(null) }
 }
 
+// F3-30: Düzenleme kutusu olmayan hücrenin (onay kutusu, dosya) değerini verir. bagla (F3-31): değer yerine, hücreye bağlanan işlem.
+export type HucreyiDegistir = (satir: string, sutun: string, deger: unknown, bagla?: (bag: DokumanBagYeri) => KartIslemi) => void
+
 export interface KartTablosuOzellikleri<S extends { kimlik: string }> {
   ad: string
   yer: TabloYeri
-  // degis (F3-30): düzenleme kutusu olmayan hücrenin (ör. onay kutusu) değeri; salt okunur tabloda verilmez.
-  sutunlar: readonly TabloSutunu<S>[] | ((degis?: (satir: string, sutun: string, deger: unknown) => void) => readonly TabloSutunu<S>[])
+  sutunlar: readonly TabloSutunu<S>[] | ((degis?: HucreyiDegistir) => readonly TabloSutunu<S>[]) // salt okunur tabloda degis verilmez
   satirlar: readonly S[]
   bosSatir: (kimlik: string) => S // yeni satırın ekrandaki boş hali
   yeni: YeniSatir
@@ -46,7 +48,8 @@ export interface KartTablosuOzellikleri<S extends { kimlik: string }> {
     kopyala: (secim: PanoSecimi, satirlar: readonly S[]) => string
     yapistir: (metin: string, secim: PanoSecimi, satirlar: readonly S[]) => Extract<KartIslemi, { tur: 'satirYapistir' }>['hucreler']
   }
-  children?: ReactNode // tablonun hücresinden açılan pencere: açıkken boş satır yerinde kalır
+  // Tablonun hücresinden açılan pencere: tablonun içinde durduğu için açıkken boş satır yerinde kalır. satirlar: ekrandaki satırlar.
+  children?: (degis: HucreyiDegistir | undefined, satirlar: readonly S[]) => ReactNode
 }
 
 export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikleri<S>) {
@@ -77,19 +80,20 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
   const bosuBirak = (): void => {
     if (bosKimlik !== null && yazildi.current !== bosKimlik) yeni.kapat()
   }
-  const duzenlendi = (satir: string, sutun: string, ham: unknown): void => {
+  const duzenlendi: HucreyiDegistir = (satir, sutun, ham, bagla) => {
     const deger = ham === '' ? null : ham
     const ilk = satir === bosKimlik && yazildi.current !== satir
-    if (ilk && deger === null) return
+    if (ilk && deger === null && bagla === undefined) return
+    const olagan = (tur: 'satirEkle' | 'satirDeger'): KartIslemi => (bagla !== undefined && yer.tur === 'bilgi' ? bagla({ tur, yer, satir, sutun }) : { tur, yer, satir, sutun, deger })
     const ozel = o.ozelIslem?.(satir, sutun, deger)
     if (!ilk) {
       if (ozel !== undefined) return void ozel()
-      void yap({ tur: 'satirDeger', yer, satir, sutun, deger })
+      void yap(olagan('satirDeger'))
       return
     }
     yazildi.current = satir
     if (o.ilkHucredenSonra !== undefined && sutun === tumSutunlar[0].kimlik) setBekleyen(satir)
-    ilkDegerYaziliyor(ozel === undefined ? yap({ tur: 'satirEkle', yer, satir, sutun, deger }) : Promise.resolve(ozel()))
+    ilkDegerYaziliyor(ozel === undefined ? yap(olagan('satirEkle')) : Promise.resolve(ozel()))
   }
   const ilkDegerYaziliyor = (yazma: Promise<string | undefined | void>): void =>
     void yazma.then((k) => {
@@ -163,7 +167,7 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
           {o.silMetni(silinen)}
         </OnayPenceresi>
       )}
-      {o.children}
+      {o.children?.(duzenlemeAcik ? duzenlendi : undefined, gorunen)}
     </div>
   )
 }

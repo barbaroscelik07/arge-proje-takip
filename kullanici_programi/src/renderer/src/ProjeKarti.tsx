@@ -174,7 +174,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
           <div role="tabpanel" aria-label={SEKMELER.find((s) => s.kimlik === sekme)!.ad}>
             <GosterilecekSatir.Provider value={gosterilecek?.satir}>
               {sekme === 'bilgiler' ? (
-                <BilgilerSekmesi onSekme={sekmeSec} bolumler={okunan.bolumler} gosterilecekBolum={gosterilecek?.bolum} degistir={duzenlemeAcik ? degistir : undefined} />
+                <BilgilerSekmesi proje={kimlik} dokumanlar={okunan.dokumanlar} onSekme={sekmeSec} bolumler={okunan.bolumler} gosterilecekBolum={gosterilecek?.bolum} degistir={duzenlemeAcik ? degistir : undefined} />
               ) : sekme === 'etkin_madde' ? (
                 <EtkinMaddeSekmesi veri={okunan.etkinMadde} degistir={duzenlemeAcik ? degistir : undefined} />
               ) : sekme === 'gorevler' ? (

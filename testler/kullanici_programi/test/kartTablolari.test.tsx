@@ -6,7 +6,7 @@ import { BilgilerSekmesi } from '../../../kullanici_programi/src/renderer/src/Bi
 import { bas, bekle, degisiklik, dosyalar, menuden, Sahne, sahne, satirlar, yaz, yazilar } from './yardimci/kartSahnesi'
 
 // F2-36: Bilgiler sekmesindeki tablolar ve açıklama kutuları.
-const goster = (ilk: BilgiDosyalari, acik = true) => render(<Sahne ilk={ilk} acik={acik}>{(g, degistir) => <BilgilerSekmesi bolumler={g.bolumler} degistir={degistir} onSekme={() => undefined} />}</Sahne>)
+const goster = (ilk: BilgiDosyalari, acik = true) => render(<Sahne ilk={ilk} acik={acik}>{(g, degistir) => <BilgilerSekmesi proje="P-0001" dokumanlar={g.dokumanlar} bolumler={g.bolumler} degistir={degistir} onSekme={() => undefined} />}</Sahne>)
 const satirEkle = (bolum: string): HTMLElement => within(screen.getByRole('region', { name: bolum })).getByRole('button', { name: '+ Satır ekle' })
 const ekle = (bolum: string): Promise<void> => bas(satirEkle(bolum))
 const satirMenusu = (satir: HTMLElement, islem: string): Promise<void> => menuden(satir, /satır: işlemler/, islem)
