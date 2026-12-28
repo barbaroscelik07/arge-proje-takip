@@ -17,6 +17,18 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 Sıradaki KP paketi F3-P8c (Basit, Ret 0; F3-30, F3-31, F3-31a, F3-44, F3-45; ekranlar), DEN-196 ile KP'de. Dal: `adim/f3-30-kullanici-tablolari`. Sonra F3-P10, F4-P5. F4-P2a (RAP), F3-P8c birleşince verilir. Sürüm 0.2.0 yayımlandı (28.12.2026 08:27; Denetleme): Release `v0.2.0`, zip var, ağır taramalar Windows'ta geçti. Barbaros şirkette denedi, geri yükleme ve Excel aktarımı çalıştı; bütün bilgisayarlar 0.2.0'a geçmeden ortak klasör değiştirilmez (F4-15).
 
+PR #134 (F4-P7, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 75d7c59; Denetleme, 28.12.2026 14:14). F4-20 – F4-24 `[x]`. Yeni paket verilmedi (Güncel sıra 4); Kullanıcı programı ajanına DEN-197 ile bildirildi. F4-P8 artık yalnızca kendi sırasını (F3-P8c, sürüm 0.2.1, F3-P10) bekliyor.
+
+Devir notu (PR #134; F4-P8 ve F4-P9, KP):
+- **F4-27:** `ProjelerTablosu.tsx` › `seciliHucreler` satırları `tbody tr` ile sayıyor; açık özet satırı sıraları kaydırır ve yanlış projenin değeri kopyalanır ya da yanlış projeye yapıştırılır. `tbody tr:not([data-ayrinti])` olmalı.
+- **F4-27:** Özetin açık olması `Tablo`da tutulur; ekran gizlenip gösterilince korunur, `Tablo` yeniden kurulursa (ör. `key` değişince) kapanır.
+- **F4-25:** Tür hücresi `hucre: (s, _, etkin) => … <TurSecimi sekmeDisi={!etkin} />`. `onDegis` verilmezse tür yalnızca yazıdır (çöpteki, salt okunur). Boşaltma `''` olarak gelir.
+- **F4-26:** Sayıları, "Türü yok" gibi satırları ve seçimin saklanmasını program yapar. `onTemizle` yalnızca seçim varken verilir. Çöp düğmesi: `<Dugme ikon={<CopIkonu />} tur={acik ? 'ana' : undefined}>`; "Çöp kutusu · 2 proje" ve "Projelere dön" satırı için `SekmeSatiri` yeter.
+- **F4-P9:** `MetinEkleme`ye yalnızca boş alanlar verilir. `onEkle` söz döndürürse metin kayıt bitene kadar yerinde görünür. Sonradan boşaltılan kutu düğmeye döner; "Önceki açıklamalar" o sırada görünmez, kutu yeniden dolunca görünür.
+- **F4-28:** Simge dosyaları `ortak/arayuz/logo/` klasöründe (`arge_simge.ico`, `arge_simge.svg`, `arge_simge_kucuk.svg`, `arge_simge_256.png`).
+
+Doğrulanmayanlar (PR #134): Gerçek Electron penceresinde görünüm; simgenin EXE'de ve görev çubuğunda görünüşü (F4-28); kullanıcı programının testleri bu değişiklikle Actions'ta çalışmadı.
+
 PR #132 (F5-P2, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, a72ed39; Denetleme, 28.12.2026 12:45). F5-32, F5-33 `[x]`. `docs/YEDEKTEN_DONUS.md` hazır; açıklığına Barbaros okuyunca karar verir. Bütün klasör geri konunca eski yedeklerin eski klasörde kaldığını söyleyen cümleyi Denetleme ajanı ekledi.
 
 Devir notu (PR #132; F5-P3 ve F5-P5, KP):
@@ -240,6 +252,8 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Denetleme; PR #127) Aynı alan ağ yokken iki ayrı açılışta değiştirilirse, ağ gelince kullanıcıya kendi iki değeri için çakışma sorusu çıkıyor. İki değer de korunuyor. Bu PR'dan önce de vardı; nedeni kartın bekleyen değeri göstermemesiyle ilgili görünüyor (doğrulanmadı). F3-44'te bakılması Mimar'a yazıldı (DEN-189).
 
 - (Denetleme; PR #131) Program ağ yokken açılırsa günlük yedek için bir sonraki bakış bir saat sonradır; ağ hemen gelse de beklenir. Veri kaybı yok, sonraki açılış ya da başka bilgisayar alır. Ağ gelince hemen bakılması istenirse adım gerekir (Mimar, faz sonunda).
+
+- (Arayüz ajanı; PR #134) Kullanıcı programının `tekKaynak.test.tsx` testlerinden biri ("Yazma bitmeden arkadan ağ yenilemesi geliyor") işlemci yükü altında ara sıra kalıyor; `main`de de kalıyor. Yalnızca testin zamanlaması mı, listede gerçek bir geri dönme mi, doğrulanmadı. Kullanıcı programı ajanında (ARY-39).
 
 ## Eklenecek testler
 

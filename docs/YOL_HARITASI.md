@@ -306,13 +306,13 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Barbaros'un gerçek projelerle ilk istekleri (28.12.2026 12:41 ve 12:54; çizimler onaylı, 13:25; BT-083, BT-085).** Tasarım: TASARIM.md "Projeler listesinde tür ve filtre", "Proje özetinin satırın altında açılması", "Proje Durumu ve Açıklamalar", "Etkin madde kartı: API etiketi ve iki uzun alan", "'Excel'den aktarılan notlar'ın yerlerine taşınması", "Program simgesi".
 
-**Paket F4-P7** · ARY · Basit · Ret 0 · Ortak bileşenler: F4-20, F4-21, F4-22, F4-23, F4-24
+**Paket F4-P7** · ARY · Basit · Ret 0 · Birleşti (PR #134, 28.12.2026) · Ortak bileşenler: F4-20, F4-21, F4-22, F4-23, F4-24
 
-- [d] **F4-20** · ARY · PR #134 · Açılır filtre düğmesi: çoklu seçim, sayılar, arama kutusu, "Temizle" (Tür ve filtre 6, 7). — *Bitti:* Bileşen testi var; klavyeyle kullanılıyor.
-- [d] **F4-21** · ARY · PR #134 · Listede satırın altında açılan özet alanı (Özet 1–5). — *Bitti:* Bileşen testi var; tıklanan satır kaymıyor; kopyalama ve seçime girmiyor.
-- [d] **F4-22** · ARY · PR #134 · Ad altındaki tür yazısı ve seçenek listesi, "Başka tür yazın" (Tür 1–4). — *Bitti:* Bileşen testi var; kalem simgesi yok; tıklamak özeti açmıyor.
-- [d] **F4-23** · ARY · PR #134 · Boşken küçük düğmeye dönen metin kutusu; "API" etiketi. — *Bitti:* Bileşen testi var.
-- [d] **F4-24** · ARY · PR #134 · Program simgesi dosyalarının logo klasörüne alınması. — *Bitti:* `.ico` 16–256 boyutlarını taşıyor.
+- [x] **F4-20** · ARY · PR #134 · Açılır filtre düğmesi: çoklu seçim, sayılar, arama kutusu, "Temizle" (Tür ve filtre 6, 7). — *Bitti:* Bileşen testi var; klavyeyle kullanılıyor.
+- [x] **F4-21** · ARY · PR #134 · Listede satırın altında açılan özet alanı (Özet 1–5). — *Bitti:* Bileşen testi var; tıklanan satır kaymıyor; kopyalama ve seçime girmiyor.
+- [x] **F4-22** · ARY · PR #134 · Ad altındaki tür yazısı ve seçenek listesi, "Başka tür yazın" (Tür 1–4). — *Bitti:* Bileşen testi var; kalem simgesi yok; tıklamak özeti açmıyor.
+- [x] **F4-23** · ARY · PR #134 · Boşken küçük düğmeye dönen metin kutusu; "API" etiketi. — *Bitti:* Bileşen testi var.
+- [x] **F4-24** · ARY · PR #134 · Program simgesi dosyalarının logo klasörüne alınması. — *Bitti:* `.ico` 16–256 boyutlarını taşıyor.
 
 **Paket F4-P8** · KP · Basit · Ret 0 · Projeler listesi ve simge: F4-25, F4-26, F4-27, F4-28 (F4-P7 birleşince)
 
