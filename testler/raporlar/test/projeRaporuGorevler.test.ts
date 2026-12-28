@@ -36,6 +36,22 @@ const grupSatirlari = (ws: ExcelJS.Worksheet) => satirlar(ws).filter((r) => Stri
 const degerler = (ws: ExcelJS.Worksheet, no: number): unknown[] => Array.from({ length: 12 }, (_, i) => dosyadaki(ws.getCell(satirNo(ws, no), i + 1)))
 const dolgu = (x: ExcelJS.Cell | Partial<ExcelJS.Style> | null): string | undefined => { const f = x?.fill as ExcelJS.FillPattern | undefined; return (f?.bgColor?.argb ?? f?.fgColor?.argb)?.slice(2) }
 
+// Çubuklar koşullu biçimle: G gerçekleşen, P planlanan, . boş.
+const cubuk = (h: Hesap, ws: ExcelJS.Worksheet, r: number): string =>
+  Array.from({ length: ws.columnCount - ILK_AY + 1 }, (_, i) => ({ '0E7490': 'G', BFE7EE: 'P' })[dolgu(h.kosullu('Görevler', r, ILK_AY + i)) ?? ''] ?? '.').join('')
+// Aynı çubuğun programdaki değerlerden beklenen hali (TASARIM.md "Proje Raporu" 2).
+function beklenenCubuk(gorev: KartGorevi, ws: ExcelJS.Worksheet): string {
+  const yarim = (t: string) => t.slice(0, 7) + (Number(t.slice(8)) > 15 ? 'b' : 'a')
+  const kapsar = ([a, b]: readonly [string | null, string | null], sutun: string) => (a ?? b) !== null && yarim((a ?? b)!) <= sutun && yarim((b ?? a)!) >= sutun
+  const [gb, ge] = [gorev.gerceklesenBaslangic, gorev.gerceklesenBitis]
+  const suruyor = gorev.durum !== 'Tamamlandı' && gb !== null && ge === null
+  return Array.from({ length: ws.columnCount - ILK_AY + 1 }, (_, i) => {
+    const sutun = yarim((ws.getCell(AYAR, ILK_AY + i).value as Date).toISOString().slice(0, 10))
+    if (gorev.durum === 'Uygulanamaz') return '.'
+    if (suruyor ? gb! <= BUGUN && kapsar([gb, BUGUN], sutun) : kapsar([gb, ge], sutun)) return 'G'
+    return kapsar([gorev.planlananBaslangic.tarih, gorev.planlananBitis.tarih], sutun) ? 'P' : '.'
+  }).join('')
+}
 const kartGorevleri = (v: Veri) => gorevlerSekmesi(v['gorevler'], null, BUGUN).gruplar.flatMap((x) => x.gorevler)
 
 // Excel'deki değerler programın hesabıyla aynı mı: başlangıç, süre, bitiş, sapma, grup sayıları ve çubuklar.
@@ -43,6 +59,7 @@ function programlaKarsilastir(h: Hesap, ws: ExcelJS.Worksheet, v: Veri): void {
   for (const x of kartGorevleri(v)) {
     const r = satirNo(ws, x.no)
     expect([x.no, ...[F, G, H, K].map((c) => h.deger('Görevler', ws.getCell(r, c).address))]).toEqual([x.no, seri(x.planlananBaslangic.tarih), x.sure ?? '', seri(x.planlananBitis.tarih), x.sapma ?? '—'])
+    expect([x.no, cubuk(h, ws, r)]).toEqual([x.no, beklenenCubuk(x, ws)])
   }
   const { gruplar } = projeIlerlemesi(v['gorevler'])
   expect(grupSatirlari(ws).map((r) => h.deger('Görevler', ws.getCell(r, E).address))).toEqual(gruplar.map((x) => `${x.tamamlanan} / ${x.uygulanabilir} tamamlandı${x.uygulanamaz > 0 ? ` · ${x.uygulanamaz} uygulanamaz` : ''}`))
@@ -130,3 +147,84 @@ describe('F4-05, F4-35 Görevler sayfası ve formülleri', () => {
   })
 })
 
+describe('F4-36 takvim ve koşullu biçimler', () => {
+  it('ay başına iki sütun; en erken aydan son tarihin 6 ay sonrasına kadar; yıl başlıkları ve sütunların ilk günleri', async () => {
+    const { ws, h } = await ac(uydurProje({ gorevler: {
+      1: g('Tamamlandı', '2026-10-01', 31, '2026-10-16', '2026-11-10'), 11: g('Devam ediyor', '2026-11-20', 80, '2026-12-01'), 24: g('Başlamadı', '2027-02-16', 5), 4: { durum: 'Başlamadı', planlanan_bitis: '2026-12-15' }, 13: g('Uygulanamaz', '2026-01-01', 5)
+    } }))
+    const aylar = ['Eki', 'Kas', 'Ara', 'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu']
+    expect(ws.columnCount).toBe(KIMLIK + aylar.length * 2)
+    expect(aylar.map((_, i) => ws.getCell(AY, ILK_AY + i * 2).value)).toEqual(aylar)
+    expect([ws.getCell(YIL, ILK_AY).value, ws.getCell(YIL, ILK_AY + 5).value, ws.getCell(YIL, ILK_AY + 6).value]).toEqual([2026, 2026, 2027])
+    expect([ws.getCell(AYAR, ILK_AY).value, ws.getCell(AYAR, ILK_AY + 7).value, ws.getRow(AYAR).hidden]).toEqual([gun('2026-10-01'), gun('2027-01-16'), true])
+    const ilk10 = (no: number) => cubuk(h, ws, satirNo(ws, no)).slice(0, 10)
+    expect([1, 11, 24, 4, 13].map(ilk10)).toEqual(['PGG.......', '...PGGPPP.', '.........P', '....P.....', '..........'])
+  })
+
+  it('bugünün çizgisi ve ay başlığı; açıldığı güne göre değişir; süren görevin çubuğu bugüne kadar uzar', async () => {
+    const { ws, h } = await ac(uydurProje({ gorevler: { 11: g('Devam ediyor', '2026-11-20', 80, '2026-12-01') } }))
+    const r = satirNo(ws, 11)
+    const cizgili = () => Array.from({ length: ws.columnCount - ILK_AY + 1 }, (_, i) => i).filter((i) => h.kosullu('Görevler', r, ILK_AY + i)?.border?.left !== undefined)
+    const ayBasligi = () => Array.from({ length: (ws.columnCount - ILK_AY + 1) / 2 }, (_, i) => i).filter((i) => dolgu(h.kosullu('Görevler', AY, ILK_AY + i * 2)) === '22B8CF')
+    expect([cizgili(), ayBasligi(), cubuk(h, ws, r).slice(0, 8)]).toEqual([[3], [1], '.PGGPPP.'])
+    vi.setSystemTime(new Date(2027, 1, 3, 9, 0))
+    try {
+      const yarin = new Hesap(await yenidenAc(ws.workbook))
+      const cubugu = cubuk(yarin, ws, r).slice(0, 8)
+      expect(cubugu).toBe('.PGGGGG.')
+    } finally {
+      vi.setSystemTime(SIMDI)
+    }
+  })
+
+  it('tarih değişince boyanan hücreler değişir', async () => {
+    const v = uydurProje({ gorevler: { 1: g('Başlamadı', '2026-12-01', 10) } }) as Veri
+    const { ws, h } = await ac(v)
+    const r = satirNo(ws, 1)
+    expect(cubuk(h, ws, r)).toMatch(/^P\.+$/)
+    h.yaz('Görevler', ws.getCell(r, G).address, 60)
+    expect(cubuk(h, ws, r)).toMatch(/^PPPP\.+$/)
+    h.yaz('Görevler', ws.getCell(r, I).address, gun('2026-12-20'))
+    h.yaz('Görevler', ws.getCell(r, C).address, 'Devam ediyor')
+    expect(cubuk(h, ws, r)).toMatch(/^PGPP\.+$/)
+    h.yaz('Görevler', ws.getCell(r, C).address, 'Uygulanamaz')
+    expect(cubuk(h, ws, r)).toMatch(/^\.+$/)
+  })
+
+  it('hiç tarihi olmayan projede takvim proje başlangıcının ayından, o yoksa rapor ayından 12 ay; yanlış yazılmış uzak yıl aralığı uzatmaz', async () => {
+    const ilkAy = (ws: ExcelJS.Worksheet) => [ws.columnCount - KIMLIK, ws.getCell(YIL, ILK_AY).value, ws.getCell(AY, ILK_AY).value]
+    expect(ilkAy((await ac(bosProje())).ws)).toEqual([24, 2026, 'Ara'])
+    const v = bosProje()
+    v['genel'].bilgiBolumleri.genel.alanlar.baslangic_tarihi.deger = '2026-03-10'
+    expect(ilkAy((await ac(v)).ws)).toEqual([24, 2026, 'Mar'])
+    expect(ilkAy(await rapor({ gorevler: { 1: g('Başlamadı', '2026-12-01', 10), 2: { planlanan_bitis: '2206-01-01' } } }))).toEqual([14, 2026, 'Ara'])
+  })
+
+  it('geciken planlanan bitiş kırmızı; bugün biten, tamamlanan ve kapanmış projedeki değil; tarih ileri alınınca kalkar', async () => {
+    const gorevler = { 21: g('Başlamadı', '2026-12-01', 14), 1: g('Tamamlandı', '2026-11-01', 5, '2026-11-01', '2026-11-05'), 24: g('Başlamadı', BUGUN, 1) }
+    const renk = async (durum: string, no: number, sure?: number) => {
+      const { ws, h } = await ac(uydurProje({ durum, gorevler }))
+      if (sure !== undefined) h.yaz('Görevler', ws.getCell(satirNo(ws, no), G).address, sure)
+      return h.kosullu('Görevler', satirNo(ws, no), H)?.font?.color?.argb
+    }
+    expect([await renk('Devam ediyor', 21), await renk('Devam ediyor', 1), await renk('Devam ediyor', 24), await renk('Tamamlandı', 21), await renk('İptal edildi', 21), await renk('Devam ediyor', 21, 90)]).toEqual(['FFB42318', undefined, undefined, undefined, undefined, undefined])
+  })
+
+  it('uygulanamaz görev gri; tarihleri hücrede durur, "—" görünür; durum değişince geri gelir', async () => {
+    const { ws, h } = await ac(uydurProje({ gorevler: { 22: g('Uygulanamaz', '2026-01-01', 10), 3: g('Tamamlandı', '2026-02-01', 10) } }))
+    const r = satirNo(ws, 22)
+    expect(degerler(ws, 22).slice(5, 10)).toEqual([seri('2026-01-01'), 10, seri('2026-01-10'), '', ''])
+    const bicim = (c: number) => { const b = h.kosullu('Görevler', r, c); return [b?.font?.color?.argb, (b?.numFmt as unknown as { formatCode?: string } | undefined)?.formatCode] }
+    expect([B, L].map(bicim)).toEqual([['FF5B6576', undefined], ['FF5B6576', undefined]])
+    for (const c of [F, G, H, I, J]) expect(bicim(c)).toEqual(['FF5B6576', '"—";"—";"—"'])
+    h.yaz('Görevler', ws.getCell(r, C).address, 'Başlamadı')
+    expect([B, F, G].map(bicim)).toEqual([[undefined, undefined], [undefined, undefined], [undefined, undefined]])
+    expect(degerler(ws, 3).slice(8, 11)).toEqual(['', '', '—']) // tarihsiz tamamlanmış
+  })
+})
+
+async function yenidenAc(kitap: ExcelJS.Workbook): Promise<ExcelJS.Workbook> {
+  const yeni = new ExcelJS.Workbook()
+  await yeni.xlsx.load(await kitap.xlsx.writeBuffer())
+  return yeni
+}

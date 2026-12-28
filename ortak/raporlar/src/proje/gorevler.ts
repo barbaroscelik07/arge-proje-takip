@@ -102,6 +102,7 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, k
     for (const gorev of g.gorevler) satirYaz(r++, gorev, gorev.no)
   })
 
+  kosulluBicimler(ws, son, sonSutun)
 }
 
 // ---------------------------------------------------------------- satırlar
@@ -184,3 +185,52 @@ function takvimCizgileri(ws: ExcelJS.Worksheet, r: number, sutunSayisi: number):
   for (let i = 0; i < sutunSayisi; i++) ws.getCell(r, ILK_AY + i).border = { top: beyaz, bottom: beyaz, ...(i % 2 === 0 ? { left: { style: 'thin', color: { argb: `FF${AY_CIZGISI}` } } } : {}) }
 }
 
+// ---------------------------------------------------------------- koşullu biçimler (E 4)
+
+// Kurallar ilk satıra ve ilk takvim sütununa göre yazılır; Excel öteki hücrelere kaydırır. Üstteki kural önceliklidir.
+// Bir hücrede tek kural geçerli olacak biçimde yazılır: Excel çakışan kuralları birleştirir ama LibreOffice yalnızca ilkini
+// uygular.
+function kosulluBicimler(ws: ExcelJS.Worksheet, son: number, sonSutun: number): void {
+  const r = ILK_SATIR
+  const [ilkSutun, sonHarf] = [ws.getColumn(ILK_AY).letter, ws.getColumn(sonSutun).letter]
+  const gun = `${ilkSutun}$${AYAR_SATIRI}` // yarım ayın ilk günü
+  const sonGun = `IF(DAY(${gun})=1,${gun}+14,EOMONTH(${gun},0))`
+  const [durum, pb, pbit, gb, gbit] = [`$C${r}`, `$F${r}`, `$H${r}`, `$I${r}`, `$J${r}`]
+  let oncelik = 1
+  const kural = (formul: string, style: Partial<ExcelJS.Style>): ExcelJS.ConditionalFormattingRule => ({ type: 'expression', priority: oncelik++, formulae: [formul], style })
+  const zemin = (renk: string): Partial<ExcelJS.Style> => ({ fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: `FF${renk}` } } as ExcelJS.Fill })
+
+  // Bugün çizgisi. Süren görevde gerçekleşen çubuk bugüne kadardır; gerçekleşen, planlananın üstündedir.
+  const bugun = `$B${r}<>"",TODAY()>=${gun},TODAY()<=${sonGun}`
+  const gerceklesen = `${durum}<>"Uygulanamaz",COUNT(${gb},${gbit})>0,IF(ISNUMBER(${gb}),${gb},${gbit})<=${sonGun},IF(ISNUMBER(${gbit}),${gbit},IF(${durum}="Tamamlandı",${gb},TODAY()))>=${gun},OR(ISNUMBER(${gbit}),${durum}="Tamamlandı",${gb}<=TODAY())`
+  const planlanan = `${durum}<>"Uygulanamaz",COUNT(${pb},${pbit})>0,IF(ISNUMBER(${pb}),${pb},${pbit})<=${sonGun},IF(ISNUMBER(${pbit}),${pbit},${pb})>=${gun}`
+  const cizgi: Partial<ExcelJS.Style> = { border: { left: { style: 'thin', color: { argb: `FF${RENK.grafit}` } } } }
+  ws.addConditionalFormatting({
+    ref: `${ilkSutun}${r}:${sonHarf}${son}`,
+    rules: [
+      kural(`AND(${bugun},${gerceklesen})`, { ...zemin(RENKLER.gerceklesen), ...cizgi }),
+      kural(`AND(${gerceklesen})`, zemin(RENKLER.gerceklesen)),
+      kural(`AND(${bugun},${planlanan})`, { ...zemin(RENKLER.planlanan), ...cizgi }),
+      kural(`AND(${planlanan})`, zemin(RENKLER.planlanan)),
+      kural(`AND(${bugun})`, cizgi)
+    ]
+  })
+  ws.addConditionalFormatting({
+    ref: `${ilkSutun}${AY_SATIRI}:${sonHarf}${AY_SATIRI}`,
+    rules: [kural(`AND(YEAR(${gun})=YEAR(TODAY()),MONTH(${gun})=MONTH(TODAY()))`, { ...zemin(RENK.camgobegi), font: { color: { argb: `FF${RENK.grafit}` } } })]
+  })
+  // E 21: Uygulanamaz görev gri; tarihleri hücrede durur, "—" görünür; durum değişince geri gelir.
+  const uygulanamaz = `${durum}="Uygulanamaz"`
+  const soluk = { font: { color: { argb: `FF${RENK.soluk}` } } }
+  const tarihsiz = { ...soluk, numFmt: '"—";"—";"—"' } as Partial<ExcelJS.Style>
+  ws.addConditionalFormatting({ ref: `A${r}:E${son} K${r}:L${son}`, rules: [kural(uygulanamaz, soluk)] })
+  ws.addConditionalFormatting({ ref: `F${r}:G${son} I${r}:J${son}`, rules: [kural(uygulanamaz, tarihsiz)] })
+  // Geciken planlanan bitiş kırmızı; kapanmış projede değil.
+  ws.addConditionalFormatting({
+    ref: `H${r}:H${son}`,
+    rules: [
+      kural(uygulanamaz, tarihsiz),
+      kural(`AND($B${r}<>"",ISNUMBER(${pbit}),${pbit}<TODAY(),${durum}<>"Tamamlandı",${KAPALI}=0)`, { font: { bold: true, color: { argb: `FF${RENK.geciken}` } } })
+    ]
+  })
+}
