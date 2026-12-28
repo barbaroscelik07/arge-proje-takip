@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 14:50 (Barbaros)
+
+- Program haftada bir, değişen projelerin Proje Raporu Excel'ini yedek klasörüne kendiliğinden koyar; arkada, teker teker, tek bilgisayar. Ayrıntı: TASARIM.md "Haftalık Excel kopyası".
+
 ## 28.12.2026 14:47 (Mimar, BT-086, DEN-198)
 
 - Proje Raporu'nun Excel'de çalışan hali 0.3.0'da (F4-P2a yenilendi, F4-P2b eklendi); geri aktarma 0.4.0'da (F5-P7 – F5-P9, F5-42 – F5-46). Gizli kimlikler ilk sürümden dosyada olur.

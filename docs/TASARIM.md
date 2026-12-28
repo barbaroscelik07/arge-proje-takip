@@ -844,6 +844,18 @@ Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.20
     - **Seçerken** düğmede "Deneniyor…". Olmazsa eski yer kalır ve nedeni yazar: "Bu klasöre yazılamıyor.", "Ortak klasörün kendisi ya da içi seçilemez.", "Bilgisayarın kendi diski seçilemez, ağdaki bir klasörü seçin."
     - **Değiştirme onayı** (ilk seçimde sorulmaz): "Yedek yeri değiştirilsin mi?" · "Bundan sonraki yedekler yeni yere alınır. Eski yerdeki dosyalara dokunulmaz." · "Değiştir".
 
+### Haftalık Excel kopyası (28.12.2026 14:50, Barbaros onaylı)
+
+Amaç: Program açılmazsa Barbaros'un elinde Excel'de çalışan güncel Proje Raporu bulunsun.
+
+1. **Ne:** Projelerin Proje Raporu Excel'i (Excel'de çalışan ve geri aktarılabilen dosya). Arşivdekiler dahil, çöp kutusundakiler hariç. Milestone ve Durum Raporu kopyalanmaz.
+2. **Ne zaman:** Son tamamlanmış kopyadan 7 gün geçtiyse, günlük yedeği alan bilgisayar yedekten sonra yapar. Yarıda kalırsa kalan projeler sonraki açılışta sürer.
+3. **Yalnızca değişenler:** Son kopyasından beri kaydı değişmeyen projenin dosyası yeniden üretilmez.
+4. **Yavaşlatmaz:** Projeler teker teker ve aralıklarla, ekrandan ayrı bir işlemde hazırlanır. Kullanıcı rapor alıyor ya da Excel aktarıyorsa bekler. Kapanışı geciktirmez. 0.3.0 ya da özelliğin geldiği sürümün denemesinde 14 projeyle toplam süre ve ekranın takılıp takılmadığı ölçülür.
+5. **Yer:** Ortak klasörde `yedekler\excel\`, dosya adı `Proje Raporu - <proje adı> - <proje no> - YYYY-AA-GG.xlsx`. İkinci yedek yeri seçiliyse oraya da kopyalanır (`excel\`). İkinci yere ulaşılamaması ilk kopyayı bozmaz.
+6. **Saklama:** Proje başına en yeni 4 dosya. En yeni dosya hiçbir zaman silinmez. Program yalnızca kendi yazdığı ve **o günden beri değişmemiş** (boyutu ve tarihi aynı) dosyayı siler; birinin içinde çalıştığı dosyaya dokunmaz.
+7. **Görünen:** Kişisel Ayarlar › Yedek bölümünde "Son Excel kopyası: 28.12.2026"; hiç alınmadıysa "Henüz alınmadı". Ayrı uyarı şeridi yoktur.
+
 ### Otomatik temizlik (kritik)
 
 Gerekçe: Her kayıt yeni dosyadır. Şirket ağında 100 dosyanın listesi 0,2–0,5 sn sürdü; program özet klasörünü ve açık projeyi kısa aralıklarla listeler. Dosyalar birikirse yavaşlar (ne kadar yavaşlayacağı ölçülmedi).
