@@ -8,13 +8,17 @@ const PROGRAM = `
   import { createRoot } from 'react-dom/client'
   import { AnaSayfaIkonu, Dugme, IndirIkonu, KenarMenu, ProgramCercevesi, UstAlan, uzunTarihYaz } from '../../../ortak/arayuz/src/index'
   import { GenelBakisOrnegi } from './yardimci/genelBakisOrnegi'
+  import { DokumanlarOrnegi, GorevlerOrnegi, TedarikOrnegi } from './yardimci/genelListeOrnegi'
   window.kayit = []
   const bildir = (...o) => window.kayit.push(o)
   const EKRANLAR = {
     genel: () => <>
       <UstAlan baslik="Genel Bakış" aciklama={uzunTarihYaz('2026-12-28')}><Dugme buyuk ikon={<IndirIkonu />} onTikla={() => {}}>PDF al</Dugme></UstAlan>
       <GenelBakisOrnegi bildir={bildir} />
-    </>
+    </>,
+    gorevler: () => <GorevlerOrnegi bildir={bildir} />,
+    tedarik: () => <TedarikOrnegi bildir={bildir} />,
+    dokumanlar: () => <DokumanlarOrnegi bildir={bildir} />
   }
   const Ekran = EKRANLAR[window.ekran]
   createRoot(document.getElementById('kok')).render(
@@ -58,5 +62,31 @@ describe.skipIf(!tarayiciVar)('genel ekranlar gerçek tarayıcıda (F6-P1)', () 
     expect(await tasma(s)).toBe(0)
     const satirlar = await s.getByRole('region', { name: 'Son açıklamalar' }).getByRole('listitem').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height))
     expect(satirlar[0] - satirlar[1]).toBeLessThan(25) // uzun metin yalnızca bir satır daha uzun
+  })
+  it.each(['gorevler', 'tedarik', 'dokumanlar'])('%s: 1440 px\'te bütün sütunlar sığıyor, tarih ve etiketler tek satırda', async (ekran) => {
+    const s = await ac(ekran)
+    expect(await s.locator('table').evaluate((t) => t.parentElement!.scrollWidth - t.parentElement!.clientWidth)).toBe(0)
+    expect(await tasma(s)).toBe(0)
+    const boylar = await s.locator('tbody tr').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height))
+    expect(Math.max(...boylar)).toBeLessThan(85)
+  })
+
+  it('Görevler: sayfaya sığmayan listede kaydırılmış halde tıklama ve düzenleme sayfayı oynatmıyor (H28)', async () => {
+    const s = await ac('gorevler')
+    await s.evaluate(() => window.scrollTo(0, 1800))
+    const kayma = () => s.evaluate(() => window.scrollY)
+    const once = await kayma()
+    expect(once).toBe(1800)
+    const satir = s.getByRole('row').nth(40)
+    await satir.getByRole('button').first().click()
+    const hedef = satir.getByRole('gridcell').nth(2) // Durum
+    await hedef.dblclick()
+    const liste = (await s.getByRole('listbox').boundingBox())!
+    expect([liste.y >= 0, liste.y + liste.height <= 900]).toEqual([true, true])
+    await s.getByRole('option', { name: 'Uygulanamaz' }).click()
+    expect([await hedef.textContent(), await kayma()]).toEqual(['Uygulanamaz', once])
+    const kayit = (await s.evaluate(() => (window as unknown as { kayit: string[][] }).kayit)).map((k) => k[0])
+    expect(kayit).toEqual(['gorev', 'duzenle'])
+    expect(await s.locator('tr[aria-selected="true"]').count()).toBe(0)
   })
 })
