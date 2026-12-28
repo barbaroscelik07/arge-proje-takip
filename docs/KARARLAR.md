@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 08:32 (Mimar, DEN-189)
+
+- F3-44'e çakışma koşulu eklendi.
+- Hazır klasör kişi listesini kendi içinde getirir; Barbaros ayrıca kayıt kopyalamaz.
+
 ## 28.12.2026 06:59 (Mimar, KP-157)
 
 - F3-44 eklendi (KP, F3-P8c, 0.3.0): ağ yokken yapılan değişiklik yeniden açılışta da görünür.
