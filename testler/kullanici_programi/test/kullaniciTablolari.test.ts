@@ -186,6 +186,54 @@ describe('kullanıcının tablosu, sütunu ve dosya alanı (iki bilgisayar)', { 
     expect(await cakismalariGetir(A.o, KIMLIK)).toEqual([])
   })
 
+  // DEN-192
+  it.each([
+    ['kullanıcının tablosu', 'tutuldu', B_, true],
+    ['kullanıcının tablosu', 'silindi', B_, false],
+    ['hazır tablo', 'tutuldu', 'patent', true],
+    ['hazır tablo', 'silindi', 'patent', false]
+  ])('Bitti: A yeni sütunda bir satıra değer girdi, B o satırı sildi (%s): soruda yeni sütunun değeri var; satır %s', async (_ad, _secim, bolum, tut) => {
+    const { k: kendi } = await stabilite()
+    const k = bolum === B_ ? kendi : 'patentler'
+    const yer = { tur: 'bilgi', bolum, tablo: k } as const
+    if (bolum !== B_) A.yap({ tur: 'satirEkle', yer, satir: S[0], sutun: 'patent_no', deger: 'XX 0001' })
+    await A.bitene()
+    await B.oku()
+    const ek = A.yap({ tur: 'sutunEkle', bolum, tablo: k, yeni: { ad: 'Yeni sütun', tur: 'metin' } })
+    A.yap({ tur: 'satirDeger', yer, satir: S[0], sutun: ek, deger: 'yeni değer' })
+    B.yap({ tur: 'satirSil', yer, satir: S[0] })
+    await Promise.all([A.bitene(), B.bitene()])
+    const [soru, ...fazla] = await cakismalariGetir(B.o, KIMLIK)
+    expect([fazla, soru.alanlar.map((a) => a.alan.split('.').slice(-2))]).toEqual([[], [['satirlar', S[0]]]])
+    const { alan, gorunen, sizinTaraf } = soru.alanlar[0]
+    const giren = gorunen.esas === '(silindi)' ? 'dal' : 'esas'
+    const silen = giren === 'esas' ? 'dal' : 'esas'
+    expect([gorunen[giren], gorunen[silen], sizinTaraf]).toEqual([expect.stringContaining('Yeni sütun: yeni değer'), '(silindi)', silen])
+    expect(await cakismaYanitla(B.o, { kimlik: KIMLIK, bolum: soru.bolum, esas: soru.esas, dal: soru.dal, secimler: { [alan]: tut ? giren : silen } })).toMatchObject({ durum: 'birleştirildi' })
+    for (const x of [A, B]) {
+      await x.oku()
+      expect(x.hal(k, bolum)[0].at(-1)).toBe('Yeni sütun')
+      expect(x.tablo(k, bolum)!.satirlar.find((r) => r.kimlik === S[0])?.[ek]).toBe(tut ? 'yeni değer' : undefined)
+    }
+    const gecmis = gecmisSatirlari(await gecmisiOku(join(ag, 'projeler', KIMLIK), 2026)).filter((g) => g.tur === 'çakışma çözüldü')
+    expect(gecmis.map((g) => [g.onceki.includes('yeni değer'), g.yeni.includes('yeni değer')])).toEqual([[!tut, tut]])
+    expect(await cakismalariGetir(A.o, KIMLIK)).toEqual([])
+  })
+
+  it('Sütun silme geri alınırken başkası, o sütunda değeri olan satırı silmişse değer sessizce kaybolmuyor: soru çıkıyor', async () => {
+    const { k, sonuc, yer } = await stabilite()
+    A.yap({ tur: 'sutunSil', bolum: B_, tablo: k, sutun: sonuc })
+    await A.bitene()
+    await B.oku()
+    B.yap({ tur: 'satirSil', yer, satir: S[1] })
+    await B.bitene()
+    await A.oku()
+    expect(await A.geriAl()).toMatchObject({ durum: 'alındı', cakisma: true })
+    await A.bitene()
+    const [soru] = await cakismalariGetir(A.o, KIMLIK)
+    expect(soru.alanlar.map((a) => [a.gorunen.esas, a.gorunen.dal].sort())).toEqual([['(silindi)', 'Ay: 12\nSonuç: Sonuç 2']])
+  })
+
   it('Sütun sorusunda "sizin" yalnızca sütuna değer giren bilgisayardadır; aynı tabloda başka hücreyi değiştirmek yetmiyor', async () => {
     const { k, ay, sonuc, yer } = await stabilite()
     B.yap({ tur: 'satirDeger', yer, satir: S[0], sutun: ay, deger: 9 })

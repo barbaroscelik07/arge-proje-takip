@@ -212,12 +212,12 @@ function sutunlarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unknown, z
     const satirlari = (veri: unknown): Kayitlar => altNesne(yoldaki(veri, s.tablo), 'satirlar') ?? {}
     const sutunVar = (veri: unknown): boolean => altNesne(altNesne(yoldaki(veri, s.tablo), 'sutunlar'), s.sutun) !== undefined
     const [tutan, silen] = sutunVar(esas) ? [esas, dal] : [dal, esas]
-    const ortakta = ortaklar.some(sutunVar)
     const hucre = (veri: unknown, k: string): unknown => (altNesne(satirlari(veri), k) ?? {})[s.sutun] ?? null
     // Tutan tarafın sildiği satır, sütunda değişiklik sayılmaz.
     const satirVar = (k: string): boolean => Object.hasOwn(satirlari(tutan), k)
-    // Sütunu silen satırı da sildiyse ve öteki o hücreyi değiştirdiyse satır için de sorulur.
-    const satirda = (k: string): boolean => ortakta && satirVar(k) && !Object.hasOwn(satirlari(silen), k) && ortaklar.some((o) => Object.hasOwn(satirlari(o), k) && !isDeepStrictEqual(hucre(o, k), hucre(tutan, k)))
+    // Sütun öteki tarafta yokken (silinmiş ya da henüz eklenmemiş) o taraf satırı sildiyse ve bu taraf hücreyi değiştirdiyse hücre
+    // satırda da kalır: satır değişmiş sayılır ve satır için sorulur (yeni sütuna girilen değer de; DEN-192).
+    const satirda = (k: string): boolean => satirVar(k) && !Object.hasOwn(satirlari(silen), k) && ortaklar.some((o) => Object.hasOwn(satirlari(o), k) && !isDeepStrictEqual(hucre(o, k), hucre(tutan, k)))
     const topla = (veri: unknown): unknown => sutunuTopla(veri, s, satirVar, satirda)
     ;[ortaklar, esas, dal] = [ortaklar.map(topla), topla(esas), topla(dal)]
   }

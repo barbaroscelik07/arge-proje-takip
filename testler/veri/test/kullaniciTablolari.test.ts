@@ -170,7 +170,8 @@ describe('kullanıcının tablosu ve sütunu: işlemler (F3-28)', () => {
   })
 })
 
-const birlestir = (o: D, a: D, b: D) => ucYonluBirlestir(o[B], a[B], b[B])
+const birlestirB = (bolum: string, o: D, a: D, b: D) => ucYonluBirlestir(o[bolum], a[bolum], b[bolum])
+const birlestir = (o: D, a: D, b: D) => birlestirB(B, o, a, b)
 
 describe('kullanıcının tablosu ve sütunu: iki kişi (F3-28)', () => {
   const x = stabilite()
@@ -207,11 +208,11 @@ describe('kullanıcının tablosu ve sütunu: iki kişi (F3-28)', () => {
   })
 
   // Kayıtlarla: soru ve seçim
-  const kayitlar = (o: D, a: D, b: D): { s: BolumOkumaSonucu; e: string; y: string } => {
-    const [t, e, y] = [`${B}_r1_00000000.dat`, `${B}_r2_aaaaaaaa.dat`, `${B}_r2_bbbbbbbb.dat`]
-    const kayit = (n: number, dayanak: string[], veri: unknown): Kayit => ({ sema: VERI_SEMA_SURUMU, bolum: B, n, dayanak, tarih: TARIH.toISOString(), veri, degisenAlanlar: [] })
-    const m = new Map([[t, kayit(1, [], o[B])], [e, kayit(2, [t], a[B])], [y, kayit(2, [t], b[B])]].map(([ad, r]) => [ad as string, { ad: ad as string, kayit: r as Kayit }]))
-    return { s: { bolum: B, kayitlar: m, esas: m.get(e) } as unknown as BolumOkumaSonucu, e, y }
+  const kayitlar = (o: D, a: D, b: D, bolum = B): { s: BolumOkumaSonucu; e: string; y: string } => {
+    const [t, e, y] = [`${bolum}_r1_00000000.dat`, `${bolum}_r2_aaaaaaaa.dat`, `${bolum}_r2_bbbbbbbb.dat`]
+    const kayit = (n: number, dayanak: string[], veri: unknown): Kayit => ({ sema: VERI_SEMA_SURUMU, bolum, n, dayanak, tarih: TARIH.toISOString(), veri, degisenAlanlar: [] })
+    const m = new Map([[t, kayit(1, [], o[bolum])], [e, kayit(2, [t], a[bolum])], [y, kayit(2, [t], b[bolum])]].map(([ad, r]) => [ad as string, { ad: ad as string, kayit: r as Kayit }]))
+    return { s: { bolum, kayitlar: m, esas: m.get(e) } as unknown as BolumOkumaSonucu, e, y }
   }
 
   it('Bitti: biri sütunu sildi, öteki değer girdi: sütun için soru; tutulursa bütün değerleriyle dönüyor, silinirse geçmişte kalıyor', () => {
@@ -318,9 +319,50 @@ describe('kullanıcının tablosu ve sütunu: iki kişi (F3-28)', () => {
     expect(hucreler({ ...d, [B]: ustuneBirlestir(d[B], silen[B], giren[B]) })).toEqual(hucreler(giren))
   })
 
-  it('Rastgele 400 deneme: hiçbir değer sessizce kaybolmuyor; olmayan sütunun hücresi ve geçici bilgi kalmıyor; iki yönde aynı alanlar soruluyor', () => {
-    let t = 12345
-    const r = (n: number): number => (t = (t * 1103515245 + 12345) & 0x7fffffff) % n
+  // DEN-192: kullanıcının tablosu ve hazır tablo
+  it.each([
+    ['kullanıcının tablosu', B, k],
+    ['hazır tablo', 'patent', 'patentler']
+  ])('Bitti: biri yeni sütunda bir satıra değer girdi, öteki o satırı sildi (%s): satır için soru, değeriyle; tutulursa değer yerinde', (_ad, bolum, t) => {
+    const yeri = { tur: 'bilgi', bolum, tablo: t } as const
+    const ilkSutun = tablo(d, bolum, t)!.sutunlar.find((q) => q.tur === 'metin')!.kimlik
+    const taban = yap(d, { tur: 'satirEkle', yer: yeri, satir: S3, sutun: ilkSutun, deger: 'eski' }).d
+    const s = yap(taban, { tur: 'sutunEkle', bolum, tablo: t, yeni: { ad: 'Yeni sütun', tur: 'metin' } })
+    const giren = yap(s.d, { tur: 'satirDeger', yer: yeri, satir: S3, sutun: s.eklenen, deger: 'yeni değer' }).d
+    const silen = yap(taban, { tur: 'satirSil', yer: yeri, satir: S3 }).d
+    const satirYolu = `bilgiBolumleri.${bolum}.tablolar.${t}.satirlar.${S3}`
+    for (const girenEsas of [true, false]) {
+      const [a, b] = girenEsas ? [giren, silen] : [silen, giren]
+      const { s: okunan, e, y } = kayitlar(taban, a, b, bolum)
+      const soru = birlestirmeyiHazirla(okunan, e, y, null)
+      if (soru.durum !== 'soru gerekiyor') throw new Error(soru.durum)
+      expect(soru.cakismalar.map((c) => c.alan)).toEqual([satirYolu])
+      const g = gorunenAlan(bolum, soru.cakismalar[0].yol, { [bolum]: a[bolum] }, b[bolum])
+      const yazilar = [g.yazi(soru.cakismalar[0].esasDeger), g.yazi(soru.cakismalar[0].dalDeger)]
+      expect(girenEsas ? yazilar : [...yazilar].reverse()).toEqual([expect.stringContaining('Yeni sütun: yeni değer'), '(silindi)'])
+      for (const secim of ['esas', 'dal'] as const) {
+        const h = birlestirmeyiHazirla(okunan, e, y, { [satirYolu]: secim })
+        if (h.durum !== 'hazır') throw new Error(h.durum)
+        const son = tablo({ ...d, [bolum]: h.kayit.veri }, bolum, t)!
+        const tutuldu = (secim === 'esas') === girenEsas
+        expect(son.sutunlar.at(-1)!.ad).toBe('Yeni sütun') // sütun iki halde de kalır
+        expect(son.satirlar.find((q) => q.kimlik === S3)).toEqual(tutuldu ? { kimlik: S3, [ilkSutun]: 'eski', [s.eklenen]: 'yeni değer' } : undefined)
+        if (!tutuldu) expect(JSON.stringify(h.secilmeyenler)).toContain('yeni değer')
+      }
+    }
+    // Yeni sütunda o satıra değer girilmediyse soru yok
+    expect(birlestirB(bolum, taban, s.d, silen).cakismalar).toEqual([])
+  })
+
+  it.each([1, 2, 3, 4, 5])('Rastgele 400 deneme (tohum %d): hiçbir değer sessizce kaybolmuyor (soruda ve seçimden sonra); olmayan sütunun hücresi ve geçici bilgi kalmıyor; iki yönde aynı alanlar soruluyor', (tohum) => {
+    // mulberry32: düşük bitleri de iyi dağılan üreteç (basit çarpımlı üreteçte "% n" birbirine benzeyen denemeler üretiyordu)
+    let t = tohum
+    const r = (n: number): number => {
+      t = (t + 0x6d2b79f5) | 0
+      let q = Math.imul(t ^ (t >>> 15), 1 | t)
+      q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q
+      return ((q ^ (q >>> 14)) >>> 0) % n
+    }
     const sec = <T>(l: readonly T[]): T => l[r(l.length)]
     let no = 0
     const rastgele = (ilk: D): D => {
@@ -358,7 +400,13 @@ describe('kullanıcının tablosu ve sütunu: iki kişi (F3-28)', () => {
       const yeniler = [...degerler(a[B]), ...degerler(b[B])].filter((q) => !eski.includes(q))
       const kalan = [...degerler(ab.birlesik), ...degerler(ab.cakismalar)]
       expect(yeniler.filter((q) => !kalan.includes(q))).toEqual([])
-      for (const c of [ab.birlesik, ba.birlesik]) {
+      // Rastgele yanıtla: girilen değer ya yerinde ya da seçilmeyen değerdedir (geçmişe yazılır)
+      const { s: okunan, e, y } = kayitlar(taban, a, b)
+      const h = birlestirmeyiHazirla(okunan, e, y, Object.fromEntries(ab.cakismalar.map((c) => [c.alan, sec(['esas', 'dal'] as const)])))
+      if (h.durum !== 'hazır') throw new Error(h.durum)
+      const yanittan = [...degerler(h.kayit.veri), ...degerler(h.secilmeyenler)]
+      expect(yeniler.filter((q) => !yanittan.includes(q))).toEqual([])
+      for (const c of [ab.birlesik, ba.birlesik, h.kayit.veri]) {
         const g = bilgiBolumleriniOku({ [B]: c }).find((q) => q.kimlik === B)!.tablolar.find((q) => q.kimlik === k)!
         const var_ = g.sutunlar.map((q) => q.kimlik)
         for (const { kimlik: _, ...h } of g.satirlar) expect(Object.keys(h).filter((q) => !var_.includes(q))).toEqual([])
