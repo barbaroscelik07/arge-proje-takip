@@ -136,7 +136,7 @@ export interface GenelOzet {
   projeler: ProjeDurumu[] // önceliğe, sonra ada göre; önceliği belirlenmemiş olanlar sonda
 }
 
-const PROJE_DURUM_SIRASI = ['Devam ediyor', 'Tamamlandı', 'Başlamadı', 'Beklemede', 'Yarım kaldı', 'İptal edildi']
+export const PROJE_DURUM_SIRASI = ['Devam ediyor', 'Tamamlandı', 'Başlamadı', 'Beklemede', 'Yarım kaldı', 'İptal edildi']
 
 export function genelOzet(durumlar: readonly ProjeDurumu[]): GenelOzet {
   const projeler = [...durumlar].sort((a, b) => sirala(a.oncelik, b.oncelik) || a.ad.localeCompare(b.ad, 'tr-TR'))

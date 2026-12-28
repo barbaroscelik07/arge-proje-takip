@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs'
 import { satirSayisi } from '../durum/duzen.js'
+import { basiniAl } from './genisKarakter.js'
 
 // F4-03: Proje Raporu sayfalarının ortak görünümü (TASARIM.md "Proje Raporu (Excel)" → Görünüm, Yazdırma). Üç sayfa da
 // buradaki işlevlerle kurulur: grafit bant, bölüm / tablo başlığı ve etiket biçimi, değer hücreleri, yazdırma ayarları.
@@ -36,10 +37,13 @@ export interface Deger { value: ExcelJS.CellValue; numFmt?: string }
 export const YOK: Deger = { value: '—' }
 export const BOS: Deger = { value: null } // düzenlenen hücrede boş bilgi "—" değil boştur (E 8)
 // Formül, o andaki sonucuyla yazılır: önizlemede boş görünmez (E 1). Boş sonuç boş metindir.
-export const formul = (formula: string, sonuc: Deger): Deger => ({ ...sonuc, value: { formula, result: sonuc.value ?? '' } as ExcelJS.CellFormulaValue })
+// Formül hücresi "metin" biçiminde olamaz: Excel'de açılıp onaylanınca formül yazıya dönerdi.
+export function formul(formula: string, { value, numFmt }: Deger): Deger {
+  return { value: { formula, result: value ?? '' } as ExcelJS.CellFormulaValue, ...(numFmt === undefined || numFmt === '@' ? {} : { numFmt }) }
+}
 
 const HUCRE_SINIRI = 32_767 // Excel hücresine sığan en çok karakter; aşılırsa Excel dosyayı bozuk sayar
-export const metinDegeri = (m: string | null | undefined): Deger => (m == null || m.trim() === '' ? BOS : { value: m.length > HUCRE_SINIRI ? `${m.slice(0, HUCRE_SINIRI - 1)}…` : m })
+export const metinDegeri = (m: string | null | undefined): Deger => (m == null || m.trim() === '' ? BOS : { value: m.length > HUCRE_SINIRI ? `${basiniAl(m, HUCRE_SINIRI - 1)}…` : m })
 export const sayiDegeri = (s: number | null): Deger => (s === null ? BOS : { value: s })
 // "YYYY-AA-GG" → gerçek tarih. Excel'in tarihleri 1900'de başlar; daha eskisi yazı olarak kalır.
 export function tarihDegeri(iso: string | null): Deger {
@@ -84,6 +88,19 @@ export const etiket = (h: ExcelJS.Cell, ad: ExcelJS.CellValue): void => baslik(h
 export function satirYuksekligi(hucreler: ReadonlyArray<readonly [metin: string, genislikPx: number]>, enAz = 18): number {
   return Math.min(409, Math.max(enAz, 5 + 13 * Math.max(1, ...hucreler.map(([m, px]) => satirSayisi(m, px - 16, 11.5)))))
 }
+
+// ---------------------------------------------------------------- açılır liste ve tarih denetimi (E 5)
+
+// zorunlu değilse listede olmayan değer de yazılabilir (programdaki gibi, ör. sipariş durumu).
+export const listeDenetimi = (secenekler: readonly string[], zorunlu: boolean): ExcelJS.DataValidation => ({
+  type: 'list', allowBlank: true, formulae: [`"${secenekler.join(',')}"`], showErrorMessage: zorunlu, errorStyle: 'stop', errorTitle: 'Durum', error: 'Listedeki durumlardan birini seçin.'
+})
+export const tarihDenetimi = (): ExcelJS.DataValidation => ({
+  type: 'date', operator: 'between', allowBlank: true, formulae: [new Date(Date.UTC(1990, 0, 1)), new Date(Date.UTC(2199, 11, 31))], showErrorMessage: true, errorStyle: 'stop', errorTitle: 'Tarih', error: 'Bir tarih yazın (ör. 15.03.2027).'
+})
+
+// Aralığa tek kayıt olarak yazılır (exceljs'in türlerinde yoktur).
+export const denetimEkle = (ws: ExcelJS.Worksheet, aralik: string, d: ExcelJS.DataValidation): void => (ws as unknown as { dataValidations: { add: (a: string, d: ExcelJS.DataValidation) => void } }).dataValidations.add(aralik, d)
 
 // ---------------------------------------------------------------- sayfa
 
