@@ -528,7 +528,11 @@ Sorun: Yeni sürüm ayrı klasöre açılınca program ortak klasörü yeniden s
 3. Kimlik kaydının bulunması tek başına doğru klasör demek değildir: yanlış seçimden kalan boş klasörde de kimlik olabilir. Bu yüzden önce projelere, sonra kimliğe bakılır.
 4. **Kayıtlı yolda hiç proje yoksa** aynı arama açılışta da yapılır; yalnızca yakında proje bulunursa sorulur. Böylece önceden yanlış kaydedilmiş yol da düzelir.
 5. Yanlış seçimden kalan boş klasörler program tarafından silinmez.
-6. **Klasörü değiştirme yeri:** Barbaros'un onayı bekleniyor (Kişisel Ayarlar'da "Ortak klasör" satırı ve "Değiştir" düğmesi). Onaya kadar adıma yazılmaz.
+6. **Klasörü değiştirme (Barbaros onayladı, 28.12.2026 15:31):** Kişisel Ayarlar'da "Ortak klasör" bölümü: kullanılan yol, altında gri "Yalnızca bu bilgisayar için geçerlidir." ve "Değiştir" düğmesi. Ortak klasöre ulaşılamazken de çalışır.
+   - Yeni klasör 2. maddedeki denetimden geçer. "Vazgeç" denirse ya da klasör okunamazsa eski klasör kalır.
+   - Geçmeden önce onay: "Program bundan sonra bu klasörü kullanacak:" yol ve proje sayısı. Düğmeler "Değiştir" ve "Vazgeç". Gönderilmemiş değişiklik varsa altında "Eski klasöre yazılamamış 3 değişiklik bu bilgisayarda saklanır." yazar; sonrası "Ortak klasörün kimliği ve yerel bilgiler" 5. maddedeki gibidir.
+   - Onaylanınca yol iki yere de yazılır, program yeni klasörün projeleriyle yeniden açılır. Aynı klasör seçilirse bir şey değişmez.
+   - Klasörün içindekiler taşınmaz ve kopyalanmaz; program yalnızca gösterilen yere bağlanır.
 
 ### Ekran salt okunur olurken yarım kalan yazı (28.12.2026 04:49, MIM-124)
 

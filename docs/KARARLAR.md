@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 15:31 (Barbaros)
+
+- Kişisel Ayarlar'a "Ortak klasör" bölümü ve "Değiştir" düğmesi eklenir. Ayrıntı: TASARIM.md "Ortak klasörün hatırlanması ve seçimin denetlenmesi" 6.
+
 ## 28.12.2026 15:30 (Mimar, BT-093)
 
 - F4-P12 eklendi (F4-38, F4-39; 0.3.0): program ortak klasörü hatırlar, yanlış seçimi yakalar.
