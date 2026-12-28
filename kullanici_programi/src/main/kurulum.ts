@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { bakimDurumu, bellektekileriKlasoreYaz, bosBekleyenDosyalariniSil, kimlikYeniYazildi, klasorKimligiBekle, klasorKimligiYaz, klasorKimlikleri, yeniKlasorKimligi } from '@arge/veri'
-import type { AyrilanKayit, KopruIslevi } from '../kopru'
+import type { AyrilanKayit, KopruIslevi, YaziIstegi } from '../kopru'
 import { AktarimIsi } from './aktarimIsi'
 import { GunlukYedek } from './gunlukYedek'
 import { ayrilanKayitlar, ayrilanlariGizle } from './ayrilanKayitlar'
@@ -11,6 +11,7 @@ import { OzetOkuyucu } from './ozetOkuyucu'
 import { OtomatikKayit } from './otomatikKayit'
 import { ProgramDurumuIzleyici } from './programDurumu'
 import { baglantisizIsleyiciler, bekleyenleriTani, izlenenKayit, kanallariKaydet, kapanisBasladi, kapanisiBaslat, kapanistaSurenleriDevral, surenIsleriBekle, veriIsleyicileri, type IpcKaydi, type Isleyici, type SistemIslevleri, type VeriOrtami } from './veriIsleyicileri'
+import { YarimYaziIstegi } from './yarimYaziIstegi'
 import { ayniKlasor, etiketOku, GECICI_KLASOR, klasoruEtkinlestir, yoldanEtkinlestir, yoluVar, type Etiket } from './yerelBilgi'
 
 // F2-22: Köprü işlevleri program açılırken hemen kaydedilir; bağlantı ayarının hazırlanması (ağ klasörünün denetimi)
@@ -167,6 +168,7 @@ export interface KopruBildirimleri {
   ozetlerDegisti: () => void
   durumDegisti?: () => void
   klasorDegisti?: () => void // F4-16: program çalışırken başka bir ortak klasöre geçti
+  yaziIstendi?: (istek: YaziIstegi) => void // F3-42
 }
 
 // F4-16: Yerel bilgiler ortak klasöre göre ayrılır (yerelBilgi.ts; TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler").
@@ -180,6 +182,7 @@ export interface KopruBildirimleri {
 export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yerelKok: string, bildir: KopruBildirimleri, sistem?: SistemIslevleri, ayardakiYol: Promise<string | null> = baglanti.then((b) => ('agYolu' in b ? b.agYolu : null))): Promise<Kurulum> {
   type Parcalar = Pick<Kurulum, 'okuyucu' | 'izleyici' | 'otomatik' | 'ortam' | 'aktarim' | 'kapanisSorusu' | 'yedek'> & { isleyiciler: Partial<Record<KopruIslevi, Isleyici>> }
   let isleyiciler: Parcalar['isleyiciler'] = {}
+  const yarimYazi = new YarimYaziIstegi(bildir.yaziIstendi) // F3-42
   let basladi = false
   const k: Kurulum = {
     okuyucu: null,
@@ -233,7 +236,8 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
           izleyici.aktarimDegisti(d)
           if (!aktarim.suruyor) kapanisSorusu.yanitla(false)
         },
-        ozetEklendi: (ozet) => okuyucu.ozetEklendi(ozet)
+        ozetEklendi: (ozet) => okuyucu.ozetEklendi(ozet),
+        yaziyiAl: (kimlik) => yarimYazi.al(kimlik)
       })
       const kapanisSorusu = new KapanisSorusu(aktarim, (s) => izleyici.kapanisSoruluyor(s))
       return {
@@ -311,7 +315,10 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     const gec = async (b: { kimlikler: string[]; yazildi?: number } | null): Promise<void> => {
       const eski = { ...k }
       const eskiEtiket = etiket
-      if (eski.ortam && eskiEtiket !== null) await kapat(eski, yerelKok) // önceki klasörün değişiklikleri kendi yerine yazılır
+      if (eski.ortam && eskiEtiket !== null) {
+        await yarimYazi.al()
+        await kapat(eski, yerelKok) // önceki klasörün değişiklikleri kendi yerine yazılır
+      }
       etiket = null
       if (b !== null) {
         // Yerel diske yazılamadı ya da eski bilgilerin klasörü bulunamadıysa sonraki denetimde yeniden denenir.
@@ -350,6 +357,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
   }
   kanallariKaydet(ipc, {
     baglantiDurumu: async () => (await baglanti).durum,
+    yaziVerildi: async (no: number) => yarimYazi.verildi(no),
     ozetler: () => (k.okuyucu === null ? ilkListe() : isleyiciler.ozetler!()), // bağlantı hazır olunca programda değişen değerlerle (F2-61)
     ...Object.fromEntries(BAGLANTIYI_BEKLEYENLER.map((ad) => [ad, bekleyen(ad)]))
   })

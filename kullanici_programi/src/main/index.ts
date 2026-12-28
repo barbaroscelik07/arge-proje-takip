@@ -1,6 +1,6 @@
 import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
-import { OLAY_KANALLARI, SAYFA_KANALI } from '../kopru'
+import { OLAY_KANALLARI, SAYFA_KANALI, type YaziIstegi } from '../kopru'
 import { baglantiAyariniHazirla, kayitliAgYolu, YEREL_KOK } from './baglantiAyari'
 import { kapanisDenetimi, kapanistaKaydet, kopruyuKur, sayfaKapisi, type Kurulum } from './kurulum'
 import { menuyuKaldir } from './menu'
@@ -81,7 +81,8 @@ if (tekProgram) void app.whenReady().then(() => {
     kapi.ilerlet()
     BrowserWindow.getAllWindows().forEach((w) => w.webContents.reload())
   }
-  const kurulum = kopruyuKur(kapi.ipc(ipcMain), baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti), klasorDegisti }, { dosyaSec, aktarimDosyaSec, ac: (yol) => shell.openPath(yol), tarayicidaAc: (adres) => shell.openExternal(adres) }, ayardakiYol)
+  const yaziIstendi = (istek: YaziIstegi): void => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(OLAY_KANALLARI.yaziIstendi, istek)) // F3-42
+  const kurulum = kopruyuKur(kapi.ipc(ipcMain), baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti), klasorDegisti, yaziIstendi }, { dosyaSec, aktarimDosyaSec, ac: (yol) => shell.openPath(yol), tarayicidaAc: (adres) => shell.openExternal(adres) }, ayardakiYol)
   // F2-24: Kapanırken bekleyen değişiklikler kaybolmaz (bekleyen\ klasörüne yazılır); sonra program kapanır. MIM-54:
   // pencere çarpıyla kapatılınca da kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir.
   let acik: Kurulum | null = null

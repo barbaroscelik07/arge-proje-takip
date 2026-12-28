@@ -13,6 +13,7 @@ import { durumOku, metin, oncelikOku } from './projelerListesi'
 import { TedarikSekmesi } from './TedarikSekmesi'
 import { useCtrlZ } from './useCtrlZ'
 import { useProjeKarti } from './useProjeKarti'
+import { useSaltOkunurGecisi } from './yarimYazi'
 
 // F2-33: Proje kartı (A4): üst bölüm ve sekmeler. Değerler ana süreçte hazırlanır (projeKarti); ekran hesap yapmaz.
 // Kart açılınca projenin özeti denetlenir (F2-22) ve çakışma soruları sorulur (F2-25). Kart, düzenli yenilemede ve
@@ -87,7 +88,8 @@ export interface ProjeKartiOzellikleri {
 }
 
 export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemesi, aktariliyor = false, onProjeler, satirCopte, onCopeTasi, onGeriYukle }: ProjeKartiOzellikleri) {
-  const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum)
+  const kutu = useRef<HTMLDivElement>(null)
+  const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum, kutu)
   const [sekme, setSekme] = useState<string>(SEKMELER[0].kimlik)
   useEffect(() => void window.arge.projeAcildi(kimlik), [kimlik])
 
@@ -95,7 +97,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
   // F3-24: Çöp kutusundaki projenin kartı salt okunurdur. İlk gösterim yerel kopyadandır, eski olabilir; ağ okunana kadar
   // listedeki bilgi geçerlidir.
   const copte = (okunan?.ilk === true && satirCopte !== undefined ? satirCopte : okunan?.copte) ?? null
-  const duzenlemeAcik = programDuzenlemesi && !aktariliyor && copte === null
+  const duzenlemeAcik = useSaltOkunurGecisi(programDuzenlemesi && !aktariliyor && copte === null, kutu) // F3-42
   // F2-34: Kart açıkken başka bilgisayardan gelen kayıt kullanıcınınkiyle birleşmemişse (farklı alanlar sorusuz birleşir)
   // çakışmalar yeniden ele alınır; yoksa kullanıcının değeri proje yeniden açılana kadar ekranda görünmezdi. "Sonra karar
   // ver" denmiş soru çakışma sürdüğü için yeniden sorulmaz.
@@ -130,7 +132,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
   const baslik = metin(ust?.urunAdi) || ad
   const durum = ust === null ? null : durumOku(ust.durum)
   return (
-    <>
+    <div ref={kutu} style={{ display: 'contents' }}>
       <header style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <nav aria-label="Konum" style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>
           <button type="button" onClick={onProjeler} style={{ padding: 0, border: 'none', background: 'transparent', font: 'inherit', color: RENKLER.baglanti, cursor: 'pointer' }}>
@@ -196,6 +198,6 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
       )}
       {/* Çöpteki projede soru sorulmaz (kart salt okunur); sorusuz birleşenler birleşir. */}
       {okunan !== null && <CakismaSorulari key={`${soruNo}|${copte !== null}`} kimlik={kimlik} sorma={copte !== null} onBitti={yenidenOku} />}
-    </>
+    </div>
   )
 }

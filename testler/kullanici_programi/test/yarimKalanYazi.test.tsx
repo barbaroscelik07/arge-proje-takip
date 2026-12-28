@@ -1,0 +1,375 @@
+// @vitest-environment jsdom
+import { fireEvent } from '@testing-library/react'
+import { mkdirSync, renameSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
+import { bekleyenleriListele, bilgiAlaniDegeri, bolumuOku, klasorKimlikleri, tabloAlaniDegeri, VARSAYILAN_SABLON_V1 } from '@arge/veri'
+import { onizlemeHazirla } from '../../../ortak/raporlar/src/aktarim/onizleme'
+import { aktarimTabani } from '../../../kullanici_programi/src/main/aktarimYazma'
+import { copKutusuIsleyici } from '../../../kullanici_programi/src/main/copKutusu'
+import { hucreDuzenleyici } from '../../../kullanici_programi/src/main/hucreDuzenleme'
+import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
+import { bilgiDegistir, projeKartiniGetir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
+import { izlenenKayit, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import type { KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
+import { aktarim, gorev } from '../../veri/test/yardimci/aktarim'
+import { webdav } from '../../veri/test/yardimci/webdav'
+import { alan, alanaYaz, baskaBilgisayar, baslik, bekle, dugmeyeBas, ekraniAc, geciciKlasor, hucre, kartiAc, olunca, P, program, programiAc, programiKaldir, programKur, sekme, soruPenceresi, yazildi, yenile } from './yardimci/program'
+
+// F3-42: Ekran salt okunur olurken kutuda yarım kalan yazı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı" 1 ve 2;
+// YOL_HARITASI.md F3-P10 tablosu). Çalışan programın tamamı denenir. Veriler uydurmadır.
+const kutuAc = async (ad: string, yazi: string): Promise<HTMLInputElement> => {
+  fireEvent.click(alan(ad))
+  const kutu = document.activeElement as HTMLInputElement
+  fireEvent.change(kutu, { target: { value: yazi } })
+  await bekle()
+  return kutu
+}
+const hucreAc = async (sutun: string, yazi: string): Promise<void> => {
+  fireEvent.doubleClick(hucre(sutun))
+  fireEvent.change(hucre(sutun).querySelector('input')!, { target: { value: yazi } })
+  await bekle()
+}
+const seritler = (): string[] => [...document.querySelectorAll('[role="note"], [role="alert"]')].map((s) => s.textContent!).filter((m) => /Yazmakta olduğunuz|alanına yazdığınız/.test(m))
+const KAYDEDILDI = (ad: string): string => `Yazmakta olduğunuz "${ad}" alanı kaydedildi.Tamam`
+const KAYDEDILMEDI = (ad: string, yazi: string): string => `"${ad}" alanına yazdığınız "${yazi}" kaydedilmedi.KopyalaTamam`
+const saltOkunur = (): Promise<void> => olunca(() => expect(alan('Doz')).toBeUndefined())
+const agdaki = async (ag = program.o.agYolu): Promise<{ doz: unknown; form: unknown; tarih: unknown; durum: unknown }> => {
+  const v = (await bolumuOku(join(ag, 'projeler', P), 'genel')).esas!.kayit.veri as Parameters<typeof tabloAlaniDegeri>[0]
+  return { doz: bilgiAlaniDegeri(v, 'genel', 'doz'), form: bilgiAlaniDegeri(v, 'genel', 'farmasotik_form'), tarih: bilgiAlaniDegeri(v, 'genel', 'baslangic_tarihi'), durum: tabloAlaniDegeri(v, 'durum') }
+}
+const copte = async (): Promise<unknown> => ((await projeKartiniGetir(baskaBilgisayar(), P)) as ProjeKartiVerisi).copte
+
+// Başka bir bilgisayar
+function baska(): { cop: (copte: boolean) => Promise<void>; yaz: (islem: KartIslemi) => Promise<void>; hucre: (h: { alan: 'durum'; gorulen: string | null; yeni: string }) => Promise<void> } {
+  const o: VeriOrtami = baskaBilgisayar()
+  const oto = new OtomatikKayit(izlenenKayit(o))
+  return {
+    cop: async (c) => void expect(await copKutusuIsleyici(o, oto)({ kimlikler: [P], copte: c })).toEqual({ yapilan: [P], yazilmayan: [] }),
+    yaz: async (islem) => {
+      const { dosyalar } = (await projeKartiniGetir(o, P, oto)) as ProjeKartiVerisi
+      expect(bilgiDegistir(oto, { kimlik: P, dosyalar, islem }).durum).toBe('alındı')
+      await oto.hemenKaydet(P, 'genel')
+    },
+    hucre: async (h) => {
+      await hucreDuzenleyici(o, oto)({ kimlik: P, hucreler: [h] })
+      await oto.hemenKaydet(P, 'genel')
+    }
+  }
+}
+const dozu = (deger: string): KartIslemi => ({ tur: 'deger', bolum: 'genel', alan: 'doz', deger })
+const denetle = (): Promise<unknown> => program.kurulum.izleyici.denetle()
+// Düzenli denetim ve yenileme
+const yenilensin = async (): Promise<void> => {
+  await denetle()
+  await yenile()
+  await bekle(50)
+}
+async function kartta(): Promise<void> {
+  await ekraniAc()
+  await kartiAc()
+  await olunca(() => expect(alan('Doz')).toBeDefined())
+  await bekle(100) // ağdan okundu
+}
+
+// Var olan projeye Excel'den aktarım; dosyada yalnızca bir görev var.
+async function aktar(): Promise<void> {
+  const proje = aktarim((p) => {
+    p.genel.urunAdi = 'Deneme Ürün'
+    p.gorevler = [gorev({ no: 1, ad: 'Uydurma görev', durum: 'Devam ediyor' })]
+  })
+  const { ortam, otomatik, aktarim: is } = program.kurulum
+  const taban = await aktarimTabani(ortam!, otomatik!, P, proje)
+  if ('hata' in taban) throw new Error(taban.hata)
+  expect(is!.baslat([{ kimlik: 's', ad: 'Deneme Ürün', proje: onizlemeHazirla(proje, {}, taban.hedef.mevcut).proje, taban, sablon: VARSAYILAN_SABLON_V1, gelen: { gorev: 1, tedarik: 0 } }])).toBe(true)
+}
+const aktarildi = (): Promise<void> => olunca(() => expect(program.kurulum.izleyici.durum().aktarim!.satirlar[0].durum).toBe('aktarildi'))
+
+// Saat ilerler: ortak klasörün kimliğinin listede görünmesi beklenen süre geçti.
+const saat = Date.now.bind(Date)
+const sonra = (): void => void vi.spyOn(Date, 'now').mockImplementation(() => saat() + 120_000)
+
+// Aynı yol başka bir ortak klasörü gösterir (aynı numaralı projesi vardır); eskisi "eski" adıyla kalır.
+async function klasoruDegistir(): Promise<string> {
+  const ag = program.o.agYolu
+  const yeni = join(geciciKlasor(), 'yeni_ag')
+  mkdirSync(yeni)
+  await yeniProje({ agYolu: yeni, yerelKok: join(geciciKlasor(), 'k2') }, 'Öteki Ürün')
+  const eski = join(geciciKlasor(), 'eski_ag')
+  renameSync(ag, eski)
+  renameSync(yeni, ag)
+  sonra()
+  return eski
+}
+const bekleyenler = async (klasor: string): Promise<unknown[]> => (await bekleyenleriListele(klasor)).bekleyenler.filter((b) => b.kayit.bolum === 'genel').map((b) => bilgiAlaniDegeri(b.kayit.veri as never, 'genel', 'doz'))
+
+beforeEach(async () => {
+  HTMLElement.prototype.scrollIntoView = vi.fn()
+  await programKur()
+  webdav.kur(program.o.agYolu)
+})
+afterEach(async () => {
+  while (seritler().length > 0) await dugmeyeBas('Tamam')
+  vi.restoreAllMocks()
+  await programiKaldir()
+  delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
+})
+
+describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_000 }, () => {
+  it('Geçerli yazı, proje çöpe taşındı (kart): kaydediliyor, şeritte yazıyor; proje çöpte kalıyor', async () => {
+    await kartta()
+    await kutuAc('Doz', '5 mg')
+    await baska().cop(true)
+    await yenilensin()
+    await saltOkunur()
+    expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    await yazildi()
+    expect([(await agdaki()).doz, typeof (await copte())]).toEqual(['5 mg', 'string'])
+    expect(document.querySelector('[role="tabpanel"]')!.textContent).toContain('5 mg')
+    await dugmeyeBas('Tamam')
+    expect(seritler()).toEqual([])
+  })
+
+  it.each([
+    ['Ürün adı (başlık)', 'Ürün adı', 'Yeni Ad', () => fireEvent.click(baslik().querySelector('button')!)],
+    ['uzun açıklama', 'Formülasyon', 'İki satır\nyazı', () => fireEvent.click(document.querySelector('button[aria-label="Formülasyon: —"]')!)]
+  ])('%s kutusundaki yazı da kaydediliyor', async (_, ad, yazi, ac) => {
+    await kartta()
+    ac()
+    fireEvent.change(document.activeElement!, { target: { value: yazi } })
+    await baska().cop(true)
+    await yenilensin()
+    await saltOkunur()
+    expect(seritler()).toEqual([KAYDEDILDI(ad)])
+    await yazildi()
+    const v = (await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).esas!.kayit.veri
+    expect(JSON.stringify(v)).toContain(JSON.stringify(yazi))
+  })
+
+  it('Geçerli yazı, proje çöpe taşındı (liste hücresi): satır kalkmadan alınıyor', async () => {
+    await ekraniAc()
+    await hucreAc('Formülasyon', 'Uydurma Kişi')
+    await baska().cop(true)
+    await yenilensin()
+    await olunca(() => expect(document.querySelectorAll('tbody [role="rowheader"]')).toHaveLength(0))
+    expect(seritler()).toEqual([KAYDEDILDI('Formülasyon')])
+    await yazildi()
+    const v = (await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).esas!.kayit.veri
+    expect([tabloAlaniDegeri(v as never, 'formulasyon_sorumlusu'), typeof (await copte())]).toEqual(['Uydurma Kişi', 'string'])
+  })
+
+  it('Tablo hücresindeki yarım yazı da alınıyor (yeni satır)', async () => {
+    await kartta()
+    await sekme('Tedarik')
+    await dugmeyeBas('+ Kategori ekle')
+    fireEvent.change(document.querySelector('dialog input')!, { target: { value: 'Uydurma kategori' } })
+    await dugmeyeBas('Ekle')
+    await bekle(100)
+    await dugmeyeBas('+ Sipariş ekle')
+    await olunca(() => expect(document.activeElement!.matches('td input, th input')).toBe(true))
+    fireEvent.change(document.activeElement!, { target: { value: 'Uydurma kategori' } })
+    const sutun = document.activeElement!.getAttribute('aria-label')!
+    await baska().cop(true)
+    await yenilensin()
+    await olunca(() => expect(document.activeElement!.matches('input')).toBe(false))
+    expect(seritler()).toEqual([KAYDEDILDI(sutun)])
+    await yazildi()
+    const veri = (await bolumuOku(join(program.o.agYolu, 'projeler', P), 'tedarik')).esas!.kayit.veri as { satirlar: Record<string, unknown>; kategoriSirasi: string[] }
+    expect(Object.values(veri.satirlar)).toEqual([expect.objectContaining({ kategori: veri.kategoriSirasi[0] })])
+  })
+
+  it("Geçerli yazı, projeye Excel'den aktarım başladı: aktarımdan önce kaydediliyor, ikisi de projede", async () => {
+    await kartta()
+    await kutuAc('Doz', '5 mg')
+    await aktar()
+    await aktarildi()
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILDI('Doz')]))
+    await yazildi()
+    expect([(await agdaki()).doz, JSON.stringify((await bolumuOku(join(program.o.agYolu, 'projeler', P), 'gorevler')).esas!.kayit.veri).includes('Devam ediyor')]).toEqual(['5 mg', true])
+    await olunca(() => expect(alan('Doz').textContent).toBe('5 mg')) // aktarım bitti, kart yeniden düzenlenir
+  })
+
+  it("Yazı aktarım başladıktan sonra girildiyse (ekrandan istenemedi) kaybolmuyor: metni şeritte", async () => {
+    await programiKaldirAc()
+    await kartta()
+    await kutuAc('Doz', '5 mg')
+    webdav.kur(program.o.agYolu, { yazmaMs: 300 })
+    await aktar()
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILMEDI('Doz', '5 mg')]))
+    await aktarildi()
+    webdav.kur(program.o.agYolu)
+    expect((await agdaki()).doz).toBeNull()
+  })
+
+  it('Geçerli yazı, ortak klasör değişti: yeni klasöre yazılmıyor, önceki klasörün bekleyen kaydı oluyor', async () => {
+    await kartta()
+    await denetle()
+    await kutuAc('Doz', '5 mg')
+    const eski = await klasoruDegistir()
+    await yenilensin()
+    await olunca(() => expect(document.querySelector('[role="rowheader"]')?.textContent ?? '').toContain('Öteki Ürün')) // ekran baştan yüklendi
+    expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    const kenar = join(program.o.yerelKok, 'onceki_klasorler', (await klasorKimlikleri(eski))[0].replace(/\.dat$/, ''), 'bekleyen')
+    expect([(await agdaki()).doz, (await agdaki(eski)).doz, await bekleyenler(kenar)]).toEqual([null, null, ['5 mg']])
+  })
+
+  it.each([true, false])('Geçerli yazı (liste hücresi), ortak klasör değişti (proje bu bilgisayarda okunmuş: %s): bekleyen kayıt oluyor; olamıyorsa metni şeritte', async (okunmus) => {
+    await ekraniAc()
+    if (okunmus) await program.arge.projeKarti(P)
+    await denetle()
+    await hucreAc('Formülasyon', 'Uydurma Kişi')
+    const eski = await klasoruDegistir()
+    await yenilensin()
+    await olunca(() => expect(document.querySelector('[role="rowheader"]')?.textContent ?? '').toContain('Öteki Ürün'))
+    expect(seritler()).toEqual([okunmus ? KAYDEDILDI('Formülasyon') : KAYDEDILMEDI('Formülasyon', 'Uydurma Kişi')])
+    const kenar = join(program.o.yerelKok, 'onceki_klasorler', (await klasorKimlikleri(eski))[0].replace(/\.dat$/, ''), 'bekleyen')
+    const b = (await bekleyenleriListele(kenar)).bekleyenler.filter((x) => x.kayit.bolum === 'genel')
+    expect(b.map((x) => tabloAlaniDegeri(x.kayit.veri as never, 'formulasyon_sorumlusu'))).toEqual(okunmus ? ['Uydurma Kişi'] : [])
+    expect(JSON.stringify((await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).esas!.kayit.veri)).not.toContain('Uydurma Kişi')
+  })
+
+  it('Geçerli yazı, ortak klasöre yazılamaz oldu: bekleyen kayıt oluyor; yazılabilince yazılıyor', async () => {
+    await kartta()
+    await denetle()
+    const kimlikler = await klasorKimlikleri(program.o.agYolu)
+    await kutuAc('Doz', '5 mg')
+    sonra()
+    const saklanan = kimlikler.map((ad) => [join(program.o.agYolu, 'sistem', ad), join(geciciKlasor(), ad)])
+    saklanan.forEach(([a, b]) => renameSync(a, b))
+    webdav.kur(program.o.agYolu, { hata: (i) => (i === 'writeFile' || i === 'mkdir' ? 'EACCES' : null) })
+    await denetle()
+    await olunca(() => expect(document.body.textContent).toContain('Program salt okunur; yazılabilince kendiliğinden düzelir.'))
+    expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    expect([(await agdaki()).doz, await bekleyenler(join(program.o.yerelKok, 'bekleyen'))]).toEqual([null, ['5 mg']])
+    webdav.kur(program.o.agYolu)
+    saklanan.forEach(([a, b]) => renameSync(b, a))
+    await olunca(async () => {
+      await denetle()
+      expect((await agdaki()).doz).toBe('5 mg')
+    })
+  })
+
+  it.each([
+    ['iki değişiklik birlikte görülüyor', false],
+    ['değişiklik kutu açıkken, taşıma sonra görülüyor', true]
+  ])('Geçerli yazı, aynı alanı başkası da değiştirdi (%s): ikisi de kaybolmuyor; geri yüklenince soruluyor', async (_, arada) => {
+    await kartta()
+    await kutuAc('Doz', '5 mg')
+    const b = baska()
+    await b.yaz(dozu('8 mg'))
+    if (arada) await yenilensin()
+    await b.cop(true)
+    await yenilensin()
+    await saltOkunur()
+    expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    await yazildi()
+    await yenilensin()
+    expect(soruPenceresi()).toBeNull() // çöpteki projede soru sorulmaz
+    await baska().cop(false)
+    await yenilensin()
+    await olunca(() => expect(soruPenceresi()).not.toBeNull())
+    expect([soruPenceresi()!.textContent!.includes('5 mg'), soruPenceresi()!.textContent!.includes('8 mg')]).toEqual([true, true])
+    await dugmeyeBas('Sonra karar ver')
+  })
+
+  it.each([
+    ['iki değişiklik birlikte görülüyor', false],
+    ['değişiklik kutu açıkken, taşıma sonra görülüyor', true]
+  ])('Liste hücresinde aynı alanı başkası da değiştirdi (%s): ikisi de kaybolmuyor; geri yüklenince soruluyor', async (_, arada) => {
+    await ekraniAc()
+    await hucreAc('Durum', 'Beklemede')
+    const b = baska()
+    await b.hucre({ alan: 'durum', gorulen: null, yeni: 'Devam ediyor' })
+    if (arada) await yenilensin()
+    await b.cop(true)
+    await yenilensin()
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILDI('Durum')]))
+    await yazildi()
+    await yenilensin()
+    expect(soruPenceresi()).toBeNull()
+    await baska().cop(false)
+    await yenilensin()
+    await olunca(() => expect(soruPenceresi()).not.toBeNull())
+    expect([soruPenceresi()!.textContent!.includes('Beklemede'), soruPenceresi()!.textContent!.includes('Devam ediyor')]).toEqual([true, true])
+    await dugmeyeBas('Sonra karar ver')
+  })
+
+  it('Başkası kartta başka bir alanı değiştirdi: iki değer de projede, soru yok', async () => {
+    await kartta()
+    await kutuAc('Doz', '5 mg')
+    const b = baska()
+    await b.yaz({ tur: 'deger', bolum: 'genel', alan: 'farmasotik_form', deger: 'Tablet' })
+    await yenilensin()
+    await b.cop(true)
+    await yenilensin()
+    await saltOkunur()
+    await yazildi()
+    await baska().cop(false)
+    await olunca(async () => {
+      await yenilensin()
+      expect([alan('Doz')?.textContent, alan('Farmasötik form')?.textContent]).toEqual(['5 mg', 'Tablet'])
+    })
+    expect(soruPenceresi()).toBeNull()
+    expect((await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).kayitlar.size).toBe(4) // ilk, iki değişiklik, tek birleşik kayıt
+    expect(await agdaki()).toMatchObject({ doz: '5 mg', form: 'Tablet' })
+  })
+
+  it('Yazı eski değerle aynı: kayıt oluşmuyor, şerit çıkmıyor', async () => {
+    await kartta()
+    await alanaYaz('Doz', '5 mg')
+    await yazildi()
+    await yenilensin()
+    await kutuAc('Doz', '5 mg')
+    await baska().cop(true)
+    const once = (await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).kayitlar.size
+    await yenilensin()
+    await saltOkunur()
+    await bekle(100)
+    expect([seritler(), program.kurulum.otomatik!.bekleyenDegisiklikVar(), (await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).kayitlar.size]).toEqual([[], false, once])
+  })
+
+  it.each(['çöp', 'aktarım', 'klasör'])('Geçersiz yazı (%s): kaydedilmiyor; metni şeritte duruyor, kopyalanıyor, "Tamam" ile kalkıyor', async (neden) => {
+    const kopyalanan = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: kopyalanan } })
+    await kartta()
+    await denetle()
+    await kutuAc('Proje başlangıç tarihi', '12.1')
+    if (neden === 'çöp') {
+      await baska().cop(true)
+      await yenilensin()
+    } else if (neden === 'aktarım') {
+      await aktar()
+      await aktarildi()
+    } else {
+      await klasoruDegistir()
+      await denetle()
+    }
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILMEDI('Proje başlangıç tarihi', '12.1')]))
+    await bekle(300)
+    await yenilensin()
+    expect(seritler()).toHaveLength(1)
+    expect((await agdaki()).tarih).toBeNull()
+    await dugmeyeBas('Kopyala')
+    expect(kopyalanan).toHaveBeenCalledWith('12.1')
+    await dugmeyeBas('Tamam')
+    expect(seritler()).toEqual([])
+  })
+
+  it('Kutudan çıkılmış, geçersiz yazısı açık duran kutu da şeride alınıyor', async () => {
+    await kartta()
+    const kutu = await kutuAc('Proje başlangıç tarihi', '12.1')
+    fireEvent.blur(kutu)
+    kutu.blur()
+    await baska().cop(true)
+    await yenilensin()
+    await saltOkunur()
+    expect(seritler()).toEqual([KAYDEDILMEDI('Proje başlangıç tarihi', '12.1')])
+  })
+})
+
+// Program, yarım yazıyı ekrandan isteyemeyen bir ana süreçle yeniden açılır.
+async function programiKaldirAc(): Promise<void> {
+  const { o } = program
+  await programiAc(o, { yazisiz: true })
+}

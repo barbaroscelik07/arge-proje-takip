@@ -1,11 +1,11 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
-import { KOPRU_KANALLARI as K, OLAY_KANALLARI, SAYFA_KANALI, type ArgeKopru } from '../kopru'
+import { KOPRU_KANALLARI as K, OLAY_KANALLARI, SAYFA_KANALI, type ArgeKopru, type YaziIstegi } from '../kopru'
 
 // F2-02: Arayüze açılan köprü. F2-04: bağlantı durumu. F2-21: veri işlevleri. F2-22: özetler ve değişiklik bildirimi. F2-23: program durumu (uyarılar). F2-24: otomatik kayıt. F2-25: çakışma sorusu. Preload korumalı alanda (sandbox) çalışır;
 // arayüze yalnızca bu işlevler açılır, Node.js ya da ipcRenderer açılmaz. Her işlev ana süreçteki karşılığını çağırır.
 // Ana süreçten gelen bildirimi dinler; olay nesnesi arayüze geçirilmez. Dönen işlev dinlemeyi bırakır.
-function dinle(kanal: string, dinleyici: () => void): () => void {
-  const f = (): void => dinleyici()
+function dinle<T = void>(kanal: string, dinleyici: (veri: T) => void): () => void {
+  const f = (_olay: unknown, veri: T): void => dinleyici(veri)
   ipcRenderer.on(kanal, f)
   return () => ipcRenderer.removeListener(kanal, f)
 }
@@ -54,6 +54,8 @@ const kopru: ArgeKopru = {
   kapanisYanitla: (kapat) => cagir(K.kapanisYanitla, kapat),
   ayrilanKayitlar: () => cagir(K.ayrilanKayitlar),
   ayrilanlariGizle: () => cagir(K.ayrilanlariGizle),
+  yaziIstendi: (dinleyici) => dinle<YaziIstegi>(OLAY_KANALLARI.yaziIstendi, dinleyici),
+  yaziVerildi: (no) => cagir(K.yaziVerildi, no),
   dosyaYolu: (dosya) => webUtils.getPathForFile(dosya)
 }
 contextBridge.exposeInMainWorld('arge', kopru)

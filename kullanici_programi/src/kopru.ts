@@ -51,7 +51,8 @@ export const KOPRU_KANALLARI = {
   aktarimBitir: 'arge:aktarim-bitir', // F3-21
   kapanisYanitla: 'arge:kapanis-yanitla', // F3-21
   ayrilanKayitlar: 'arge:ayrilan-kayitlar', // F4-17
-  ayrilanlariGizle: 'arge:ayrilanlari-gizle' // F4-17
+  ayrilanlariGizle: 'arge:ayrilanlari-gizle', // F4-17
+  yaziVerildi: 'arge:yazi-verildi' // F3-42
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
@@ -60,8 +61,16 @@ export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 export const SAYFA_KANALI = 'arge:sayfa'
 export const OLAY_KANALLARI = {
   ozetlerDegisti: 'arge:ozetler-degisti',
-  durumDegisti: 'arge:durum-degisti' // F2-23
+  durumDegisti: 'arge:durum-degisti', // F2-23
+  yaziIstendi: 'arge:yazi-istendi' // F3-42
 } as const
+
+// F3-42: Ana süreç, ekranı salt okunur yapmadan önce kutuda yarım kalan yazıyı ister (yarimYaziIstegi.ts). Ekran yazıyı olağan
+// yoldan verir, sonra yaziVerildi ile bildirir. proje: yalnızca bu projenin kartındaki yazı; null: açık olan her kutu.
+export interface YaziIstegi {
+  no: number
+  proje: string | null
+}
 
 // F2-23: Uyarıların kaynağı olan durumlar (ana süreçte izlenir; uyarı metinleri arayüzde: renderer/src/uyariKurallari.ts).
 export interface ProgramDurumu {
@@ -407,5 +416,7 @@ export interface ArgeKopru {
   kapanisYanitla: (kapat: boolean) => Promise<void> // F3-21
   ayrilanKayitlar: () => Promise<AyrilanKayit[]> // F4-17
   ayrilanlariGizle: () => Promise<void> // F4-17: şu an listede olanlar bir daha gösterilmez; kayıtlar silinmez
+  yaziIstendi: (dinleyici: (istek: YaziIstegi) => void) => () => void // F3-42
+  yaziVerildi: (no: number) => Promise<void> // F3-42
   dosyaYolu: (dosya: File) => string // F3-19: sürüklenen dosyanın ya da klasörün yolu (ana sürece gitmez)
 }

@@ -39,6 +39,7 @@ interface Satir extends AktarilacakProje {
 export interface AktarimBildirimleri {
   degisti?: (d: AktarimIlerlemesi | null) => void
   ozetEklendi?: (ozet: YeniOzet) => Promise<void> // yeni proje listede hemen görünsün
+  yaziyiAl?: (kimlik: string) => Promise<void> // F3-42: projenin kartında yarım kalan yazı, kart salt okunur olmadan önce alınır
 }
 
 function ayrintiYazisi({ gelen }: AktarilacakProje, s: Extract<Sonuc, { proje: string }>): string {
@@ -150,6 +151,7 @@ export class AktarimIsi {
     if ((await agKlasoruneUlasilamiyor(this.o.agYolu)) !== null) return { neden: 'baglanti' }
     try {
       if (s.taban !== null) {
+        await this.bildirim.yaziyiAl?.(s.taban.kimlik)
         const r = await aktarimiEkle(this.o, this.oto, s.taban, s.proje, s.deneme)
         if (r.durum === 'aktarıldı') return { proje: s.taban.kimlik, bilgiVar: r.bolumler.length > 0, cakisma: r.cakisma }
         if (r.hata === 'COPTE') return { neden: 'copte' }

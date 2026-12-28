@@ -59,7 +59,20 @@ function Duzenlenmez({ onVazgec }: HucreGirisi) {
 const duzenle =
   (kutu: (s: ProjeSatiri, g: HucreGirisi) => ReactNode) =>
   (s: ProjeSatiri, g: HucreGirisi): ReactNode =>
-    s.ozetVar ? kutu(s, g) : <Duzenlenmez {...g} />
+    s.ozetVar ? <AcikHucre satir={s}>{kutu(s, g)}</AcikHucre> : <Duzenlenmez {...g} />
+
+// F3-42: Düzenlenen hücrenin projesi, kutu açılırken görülen haliyle.
+let duzenlenen: ProjeSatiri | null = null
+export const duzenlenenSatir = (): ProjeSatiri | null => duzenlenen
+function AcikHucre({ satir, children }: { satir: ProjeSatiri; children: ReactNode }) {
+  useEffect(() => {
+    duzenlenen = satir
+    return () => {
+      if (duzenlenen === satir) duzenlenen = null
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return children
+}
 
 // F2-32a: Sütun genişlikleri. Çubuklar gizliyken açılan yer Proje, Formülasyon ve Analitik sütunlarınındır.
 type Genislikler = Record<'proje' | 'genel' | 'pm' | TabloAlani, string>

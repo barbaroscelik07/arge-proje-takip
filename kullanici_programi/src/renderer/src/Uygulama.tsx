@@ -7,10 +7,13 @@ import { KapanisSorusu } from './KapanisSorusu'
 import { Menu } from './Menu'
 import { ProjeKarti } from './ProjeKarti'
 import { ProjelerEkrani } from './ProjelerEkrani'
+import { projeSatiri } from './projelerListesi'
+import { duzenlenenSatir } from './ProjelerTablosu'
 import { Uyarilar } from './Uyarilar'
 import { duzenlemeAcik, listeBilinmiyor, uyarilar } from './uyariKurallari'
 import { useCopKutusu } from './useCopKutusu'
 import { useTabloSatirlari } from './useTabloSatirlari'
+import { useYaziIstegi, YarimYaziSeritleri, yaziyiAl } from './yarimYazi'
 
 // F2-26: Programın çerçevesi: solda kenar menü (logo, imza, kayıt ve ağ durumu), sağda uyarılar ve Projeler ekranı.
 // F2-33: Açılan projenin kartı Projeler ekranının yerinde görünür; ekran arkada gizli kalır, geri dönünce arama, filtre,
@@ -22,6 +25,7 @@ import { useTabloSatirlari } from './useTabloSatirlari'
 export function Uygulama() {
   const [durum, setDurum] = useState<ProgramDurumu | null>(null)
   const [ozetler, setOzetler] = useState<OzetSatiri[]>([])
+  const liste = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const oku = (): void => void window.arge.programDurumu().then(setDurum)
     oku()
@@ -31,7 +35,13 @@ export function Uygulama() {
     let son = 0 // art arda okumalarda geç gelen eski yanıt kullanılmaz (F2-61)
     const oku = (): void => {
       const bu = ++son
-      void window.arge.ozetler().then((o) => bu === son && setOzetler(o))
+      void window.arge.ozetler().then((o) => {
+        const goster = (): false | void => bu === son && setOzetler(o)
+        // F3-42: Düzenlenen hücrenin projesi çöpe taşındıysa satır kalkmadan önce yazı alınır.
+        const acik = duzenlenenSatir()
+        if (acik === null || o.some((s) => s.kimlik === acik.kimlik && projeSatiri(s).copte === null)) return goster()
+        return yaziyiAl(liste.current).then(goster)
+      })
     }
     oku()
     return window.arge.ozetlerDegisti(oku)
@@ -39,6 +49,7 @@ export function Uygulama() {
   const { satirlar, yaz, gecmis } = useTabloSatirlari(ozetler, durum)
   const cop = useCopKutusu(satirlar, duzenlemeAcik(durum), gecmis) // F3-24
   const [acikProje, setAcikProje] = useState<string | null>(null)
+  useYaziIstegi(acikProje)
   const listeninYeri = useRef(0)
   const kartAc = (kimlik: string): void => {
     listeninYeri.current = document.documentElement.scrollTop
@@ -63,7 +74,8 @@ export function Uygulama() {
     <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} onProjeler={() => (aktarimAcik ? aktarimdanCik.current() : kartKapat())} />}>
       <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
       <AyrilanKayitlar sayi={durum?.ayrilanSayisi ?? 0} />
-      <div style={{ display: listeGorunur ? 'contents' : 'none' }}>
+      <YarimYaziSeritleri />
+      <div ref={liste} style={{ display: listeGorunur ? 'contents' : 'none' }}>
         <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} cop={cop} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} listeBilinmiyor={listeBilinmiyor(durum)} />
       </div>
       {acikProje !== null && (
@@ -76,7 +88,7 @@ export function Uygulama() {
           aktariliyor={aktariliyor}
           onProjeler={kartKapat}
           satirCopte={acikSatir?.copte}
-          onCopeTasi={() => cop.tasi([acikProje], kartKapat)}
+          onCopeTasi={() => cop.tasi([acikProje], () => void yaziyiAl(document).then(kartKapat))}
           onGeriYukle={() => cop.geriYukle([acikProje])}
         />
       )}
