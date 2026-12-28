@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 14:55 (Mimar, RAP-32)
+
+- İlerleme yüzdesinde tam yarımların yuvarlanması ve rapora verilecek kimlikler F4-P5'in adımlarına eklendi (F4-12, F4-14).
+
 ## 28.12.2026 14:53 (Mimar, BT-088)
 
 - Haftalık Excel kopyası F5-P10 oldu (F5-47, F5-48); 0.4.0'da çıkar, 0.3.0'ı geciktirmez.
