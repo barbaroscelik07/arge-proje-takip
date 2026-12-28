@@ -252,7 +252,7 @@ Amaç: Program açılınca "bugün neye bakmalıyım?" sorusunu yanıtlamak. Ken
 3. **Ağda ne olur:** Klasör taşınmaz, hiçbir dosya silinmez. Projeye normal kayıt kurallarıyla ayrı bir bölüm kaydı yazılır: çöpte ya da değil ve tarih, saat (kişi yazılmaz, MIM-97). Aynı bilgi özet kaydına da yazılır, böylece liste proje klasörünü açmadan ayıklanır. İkisi uyuşmazsa proje klasöründeki kayıt geçerlidir.
 4. **Toplu taşıma:** Projeler sırayla yazılır. Yazılamayan proje listede kalır ve uyarı şeridinde adıyla yazılır; ötekiler etkilenmez.
 5. **Geri getirme:** İşlemden sonra "3 proje çöp kutusuna taşındı · Geri al" görünür; Ctrl+Z de çalışır. Projeler listesindeki "Çöp kutusu" filtresi bu projeleri salt okunur gösterir (tarih ve saatiyle); "Geri yükle" tek ya da toplu çalışır, onay istemez.
-6. **Çöpteki proje** listelerde, sayılarda, genel ekranlarda, raporlarda, ana proje seçiminde ve Excel aktarımının "Programda var" denetiminde yer almaz. Alt projeleri taşınmaz; onlarda ana proje adının yanında "(çöp kutusunda)" yazar.
+6. **Çöpteki proje** listelerde, sayılarda, genel ekranlarda, raporlarda, ana proje seçiminde ve Excel aktarımının "Programda var" denetiminde yer almaz. Dozu olan ana proje çöpe taşınamaz ("Ana ve alt proje" 8).
 7. **Başka bilgisayarda açıksa:** Sonraki yenilemede kart salt okunur olur ve üstünde "Bu proje çöp kutusuna taşındı (24.12.2026 16:10)", "Geri yükle" ve "Projelere dön" görünür. O ana kadar girilen, henüz ağa yazılmamış değişiklikler yine yazılır; proje çöpte kalır.
 8. **Aynı anda taşıma ve geri yükleme:** Soru sorulmaz, geri yükleme geçerli olur. Birlikte iki kez taşıma tek işlem sayılır.
 9. **Geçmiş:** İki işlem de projenin Geçmiş sekmesine yazılır.
@@ -577,9 +577,37 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Dokümanlar (A4)", "Doküman
 - Milestone ilerlemesi = tamamlanan Milestone / uygulanabilir Milestone.
 - Proje durumu ile ilerleme yüzdesi birbirinden bağımsızdır.
 
-### Ana ve alt proje (Önerim)
+### Ana ve alt proje: aynı ürünün dozları (28.12.2026 17:04, Barbaros onaylı; çizimler "Projeler · ana ve alt proje", "Doz ekle ve ortak bilgiler"; Faz 6, kritik)
 
-Ortak bilgiler (etkin madde, menşei, lot/PSD, DMF/CEP, patent, referans ürün) ana projede tutulur. Alt projeler bu bilgileri salt okunur gösterir; düzenleme ana projeden yapılır. Her alt projenin kendi formülasyonu, görevleri, durumu, önceliği ve ilerlemesi vardır.
+Barbaros farklı dozları ayrı ayrı takip ediyor. Ekranda alt proje için "doz" yazar.
+
+1. **Bilgilerin yeri:**
+
+   | Ana projede (bütün dozlarda ortak) | Her dozda ayrı |
+   | --- | --- |
+   | Etkin madde, menşei, etkin madde siparişi ve lotları, PSD; DMF / CEP; Patent; GRLS ve alternatif kaynaklar; Referans ürün tablosu | Durum, Öncelik, Tür, Doz, Farmasötik form, tarihler, sorumlular; Formülasyon ve üretim; görevler; Milestone; öteki siparişler; dokümanlar; Proje durumu ve açıklamalar; kullanıcının eklediği alan ve tablolar |
+
+2. **Ana projenin** kendi görevi, durumu, önceliği ve sorumlusu yoktur. Kartında yalnızca ortak bilgiler ve dozların listesi bulunur. Genel ilerlemesi dozların ortalamasıdır (İptal edildi ve "—" olanlar girmez).
+3. **Doz kartında** ortak bölümler salt okunur görünür; üstünde "Bu bilgiler bütün dozlarda ortaktır." ve "Ana projede düzenle" (ana projenin aynı bölümünü açar). Ana projede değişen bilgi bütün dozlarda hemen görünür.
+4. **Doz ekleme:** Projenin "⋯" menüsünde "Doz ekle". Pencere: Ana projenin adı; "Yeni doz" ya da "Programdaki bir proje"; doz adı ya da aranabilir proje listesi. Proje daha önce ana projeye bağlıysa ad sorulmaz, yeni doz aynı ana projeye eklenir.
+   - Yeni ana projeye ilk projenin ortak bilgileri kopyalanır. Dozun kendi eski kaydı silinmez, yalnızca gösterilmez.
+   - **Programdaki proje bağlanırken** ortak bilgiler karşılaştırılır: tablolarda satırlar birleştirilir (aynı üretici, aynı lot, aynı patent tek satır olur); aynı alanda iki farklı değer varsa pencerede sorulur, ana projedeki değer seçili gelir. Seçilmeyen değer dozun eski kaydında kalır. Sorular bitmeden hiçbir şey yazılmaz.
+5. **Ayırma:** Dozun "⋯" menüsünde "Ana projeden ayır": doz bağımsız proje olur, ortak bilgilerin o andaki hali kendisine kopyalanır. Onay sorulur. Son iki dozdan biri ayrılırsa ana proje kalır; hiç dozu kalmayan ana proje çöp kutusuna taşınır. Ekleme ve ayırma Ctrl+Z ile geri alınır.
+6. **Liste (Tablo):** Ana proje tek satır, ok ile açılır (açık / kapalı hali bu bilgisayarda hatırlanır); altında "Ana proje · 3 doz", Durum sütununda dozların sayısı ("2 devam ediyor, 1 başlamadı"). Dozlar girintilidir. Sayılara (Toplam proje, "28 proje", Genel Bakış) yalnızca dozlar girer, ana proje girmez. Sıralamada ana proje, sıralanan sütunda en önde gelen dozunun yerinde durur. Süzgeç ve aramada uyan doz ana projesiyle birlikte açık görünür.
+7. **Öteki ekranlar:** Kartlar, Genel Bakış, Görevler, Takvim ve Tedarik'te dozlar ayrı projeler gibidir. Etkin madde siparişi genel Tedarik'te bir kez, ana projenin adıyla görünür. Zaman Çizelgesi'nde ana proje dozların üstünde açılır satırdır.
+8. **Çöp kutusu:** Dozu olan ana proje çöpe taşınamaz: "Önce dozlarını taşıyın ya da ayırın." ("Çöpteki ana projenin yanında (çöp kutusunda) yazar" kuralının yerine geçer.) Son dozu da çöpe taşınan ana proje onunla birlikte taşınır, doz geri yüklenince geri gelir.
+9. **Raporlar:** Ana proje seçilince bütün dozları seçilmiş olur. Proje Raporu her doz için ayrı dosyadır, ortak bilgiler de yazılır. Milestone Raporu'nda dozlar aynı dosyada ayrı sayfadır. Proje Raporu geri aktarılırken ortak bir bilgi değişmişse önizlemede "Bütün dozlarda değişir" yazar ve ana projeye yazılır; Excel'den aktarma da aynıdır.
+10. **Bilgiler sekmesindeki "Ana proje" alanı** elle yazılmaz; bağlı ana projenin adını gösterir ve ona götürür. Bağlı değilse "—" ve "Doz ekle" bağlantısı.
+
+### Arşiv ekranı (28.12.2026 17:04, Barbaros onaylı; çizim "Arşiv"; Faz 6)
+
+1. **Amaç:** Biten ama saklanan projeler. Çöp kutusu yanlış açılanlar içindir.
+2. **Arşivleme:** Projeler'de satırın ve kartın "⋯" menüsünde "Arşivle", seçim satırında "Arşivle". Durumu Devam ediyor ya da Başlamadı ise onay: "Bu proje henüz bitmedi. Yine de arşivlensin mi?"; öteki durumlarda sorulmaz. Şerit: ""Rupatadin 10 mg Tablet" arşivlendi." (Geri al). Dosyalar yerinde kalır, projede yalnızca arşiv işareti ve tarihi değişir.
+3. **Liste:** Proje (altında tür), Durum, Genel ilerleme, Milestone, Formülasyon, Analitik, Hedef bitiş, Arşivlenme tarihi (en yeni üstte), "⋯" (Arşivden çıkar, Rapor al). Süzgeç: Tür, Durum, Formülasyon, Analitik ve arama. Seçim satırında "Arşivden çıkar" ve "Rapor al". Bu listede düzenleme yoktur.
+4. **Arşivdeki projenin kartı** açılır, bütün sekmeleri salt okunurdur; üstte "Bu proje arşivde." ve "Arşivden çıkar".
+5. Projeler, Genel Bakış, Görevler, Takvim, Dokümanlar ve Tedarik ekranlarında görünmez, sayılara girmez; günlük yedeğe ve haftalık Excel kopyasına girer.
+6. **Dozlar** tek tek arşivlenebilir. Ana projede "Arşivle" denirse "3 dozun hepsi arşivlensin mi?" sorulur. Bütün dozları arşivde olan ana proje de Arşiv'de görünür.
+7. Boşken "Arşivde proje yok."
 
 ### Tedarik
 
@@ -1232,7 +1260,7 @@ Eski projenin karar kaydı (K04–K73) incelendi. Bizim tasarımla örtüşmeyen
 - **Hata yalıtımı:** Tek bir projenin bozuk dosyası diğer projelerin açılmasını ve çalışmasını engellemez. Bozuk verinin üzerine otomatik yazılmaz.
 - **Yedek güvenliği:** Son geçerli yedek otomatik olarak hiçbir zaman silinmez. Yedek konumu ağ klasöründen farklı bir yer olarak seçilebilir; aynı depodaki yedek, deponun tamamen kaybına karşı koruma sağlamaz.
 - **Toplu işlem onayı:** Birden fazla projenin durumu ya da önceliği toplu değiştirilirken önce onay istenir.
-- **Ana ve alt proje arşivi:** Alt projeler tek tek arşivlenebilir. Aktif alt projesi olan bir ana proje arşivlenirken uyarı çıkar.
+- **Ana ve alt proje arşivi:** "Arşiv ekranı" 6.
 - **Hata kayıtları:** Ortak klasöre hata kaydı yazılmaz; `hata_kayitlari\` klasörü tasarımdan çıkarıldı (28.12.2026, MIM-126). Var olan boş klasöre dokunulmaz.
 - **Projeler arası bilgi kopyalama (isteğe bağlı, Faz 7):** Seçilen alanlar (örneğin API, patent, DMF, referans ürün) bir projeden diğerine önizleme ve onayla kopyalanabilir. Dolu alanlar onaysız ezilmez.
 

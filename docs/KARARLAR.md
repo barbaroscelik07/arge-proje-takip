@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 17:04 (Barbaros)
+
+- Arşiv ekranı onaylandı. Ayrıntı: TASARIM.md "Arşiv ekranı".
+- Farklı dozlar ayrı ayrı takip ediliyor; ana ve alt proje yapılacak. Ortak bilgiler ana projede, görev ve tarihler dozda. Programdaki iki proje sonradan birleştirilebilir (Baş tasarımcının eklemesi). Ayrıntı: TASARIM.md "Ana ve alt proje".
+
 ## 28.12.2026 17:04 (Mimar, BT-097)
 
 - F5-P11 eklendi (F5-49, F5-50; 0.4.0): kaldırılan dokümanın kopyası 30 gün sonra silinir. 0.4.0'dan önce kaldırılmış, tarihi bilinmeyen doküman hiç silinmez.
