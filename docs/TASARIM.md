@@ -445,6 +445,14 @@ Sorun: Bilgisayardaki yerel kopya ve bekleyen kayıtlar yalnızca proje numaras�
    - **Kimlik yokken yazılamıyorsa** (bakım açık ya da yazma hatası) program salt okunur çalışır, bekleyenler bekler; yazılabilince kimlik yazılır.
    - **Kimlik okunmadan yapılan değişiklikler** yerel kopyası açılan klasörün sayılır. Kimlik başka çıkarsa yeni klasöre gönderilmez, şeritte görünür ve ekran yeni klasörün projelerine geçer.
 
+### Ekran salt okunur olurken yarım kalan yazı (28.12.2026 04:49, MIM-124)
+
+Proje çöpe taşınınca, bakım ya da zorunlu güncelleme açılınca, ortak klasör değişince veya projeye Excel'den aktarım başlayınca kullanıcı bir kutuya yazıyor olabilir. Yazdığı hiçbir şey sessizce kaybolmaz.
+
+1. **Geçerli yazı** kutudan çıkılmış gibi girilmiş sayılır ve öteki bekleyen değişikliklerle aynı kurala uyar (bakımda bakım bitince yazılır; başkası aynı alanı değiştirdiyse çakışma sorulur). Üst şeritte yazar: "Yazmakta olduğunuz "Açıklama" alanı kaydedildi." Bakımda: "… bakım bitince kaydedilecek." Yazı değişmemişse hiçbir şey olmaz.
+2. **Geçersiz yazı** (yarım tarih gibi) kaydedilmez, şeritte metniyle görünür: ""Planlanan bitiş" alanına yazdığınız "12.1" kaydedilmedi." Düğmeler: "Kopyala" ve "Tamam". Kullanıcı kapatana kadar durur.
+3. **Açık pencere** (Sipariş ekle, Alan ekle, Tablo ekle gibi) kendiliğinden kapanmaz ve kaydedilmez. Kaydetme düğmesi soluk olur, nedeni pencerede yazar; yazılanlar seçilip kopyalanabilir. Salt okunurluk kalkınca düğme yeniden açılır.
+
 ### Excel aktarımı
 
 - Timeline.xlsx ve durum.xlsx tek tek ya da çift olarak aktarılır. Aktarımdan önce önizleme gösterilir; çelişkiler kullanıcıya sorulur, mükerrer kayıt ve eksik bilgi bildirilir. Orijinal dosyalara dokunulmaz.

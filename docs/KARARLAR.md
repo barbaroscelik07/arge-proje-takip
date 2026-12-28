@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 04:49 (Baş tasarımcı, MIM-124)
+
+- Ekran salt okunur olurken kutuda yarım kalan yazı kaybolmaz: geçerliyse kaydedilir ve şeritte yazar, geçersizse metniyle gösterilir. Açık pencere kapanmaz. Ayrıntı: TASARIM.md "Ekran salt okunur olurken yarım kalan yazı".
+
 ## 28.12.2026 00:13 (Baş tasarımcı, KP-153)
 
 - Eski sürümden geçişte yerel bilgilerin hangi ortak klasöre ait olduğu bağlantı yolundan değil, proje kayıtlarının adlarından anlaşılır. Ayrıntı: TASARIM.md "Ortak klasörün kimliği ve yerel bilgiler" 4 ve 6.
