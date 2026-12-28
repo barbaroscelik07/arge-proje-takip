@@ -18,6 +18,12 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 Sıradaki KP paketi F3-P11 (Kritik, Ret 0; F3-50, F3-51), DEN-202 ile KP'de. Dal: `adim/f3-50-kutuda-gelen-degisiklik`. Sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
 
+PR #139 (F3-P11a, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 6164f31; Denetleme, 28.12.2026 17:04). F3-52 `[x]`. Yeni paket verilmedi (paket kuralı); F3-51'in beklediği düğme adı hazır, Kullanıcı programı ajanına DEN-203 ile bildirildi.
+
+Devir notu (PR #139; F3-51, KP): `<OnayPenceresi vazgecAdi="Geri dön" onayAdi="Kapat" …>`. Ad verilmezse "Vazgeç" yazar; odak, Enter ve Esc değişmedi.
+
+Doğrulanmayanlar (PR #139): Gerçek pencerede görünüm. Kullanıcı programının testleri bu değişiklikle Actions'ta çalışmadı (F3-P11'in PR'ında çalışacak).
+
 PR #138 (F3-P10, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 8020a24; Denetleme, 28.12.2026 16:32). F3-42, F3-43 `[x]`. Ekran salt okunur olurken kutudaki yazı kaydediliyor ya da metniyle şeritte kalıyor; açık pencere kapanmıyor.
 
 Devir notu (PR #138):
