@@ -24,6 +24,7 @@ export const UYARI_METINLERI = {
 export function uyarilar(d: ProgramDurumu): Uyari[] {
   const liste: Uyari[] = []
   if (d.baglanti !== 'hazır') liste.push({ kimlik: 'baglanti', metin: BAGLANTI_UYARILARI[d.baglanti] })
+  else if (d.listeOkunamadi) liste.push({ kimlik: 'baglanti', metin: BAGLANTI_UYARILARI['ulaşılamıyor'] }) // F3-45
   if (d.baglanti === 'hazır' && d.bakim === 'bilinmiyor' && d.kimlikYok !== true) liste.push({ kimlik: 'sistem-yazilamiyor', metin: UYARI_METINLERI['sistem-yazilamiyor'] })
   if (d.yerelDiskHatasi !== null) liste.push({ kimlik: 'yerel-disk', metin: UYARI_METINLERI['yerel-disk'] })
   if (d.bakim === 'açık') liste.push({ kimlik: 'bakim-modu', metin: UYARI_METINLERI['bakim-modu'] })
@@ -34,6 +35,9 @@ export function uyarilar(d: ProgramDurumu): Uyari[] {
   if (d.yedekUyarisi && d.baglanti === 'hazır') liste.push({ kimlik: 'yedek', metin: `${d.yedekUyarisi.gun} gündür yedek alınamadı.${d.yedekUyarisi.son === null ? '' : ` Son yedek: ${tarihYaz(d.yedekUyarisi.son)}.`}` })
   return liste
 }
+
+// F3-45: Ortak klasör okunamadığı için projelerin sayısı bilinmiyor mu (listede hiç proje yokken "Toplam proje 0" yazılmaz).
+export const listeBilinmiyor = (d: ProgramDurumu | null): boolean => d?.baglanti === 'ulaşılamıyor' || d?.listeOkunamadi === true
 
 // Bakım modunda düzenleme kapalıdır (ekranlar alanları salt okunur gösterir; kayıt da veri katmanında engellenir).
 // F2-24 (MIM-53): Program kapanırken de düzenleme kapalıdır ("Kaydediliyor…"; yeni değişiklik alınmaz).

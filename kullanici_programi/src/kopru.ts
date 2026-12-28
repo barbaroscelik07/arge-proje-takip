@@ -73,6 +73,7 @@ export interface ProgramDurumu {
   bekleyenProjeler: string[] // F2-24: ağa yazılamayıp bekleyen kaydı olan projeler ("kaydedilmeyi bekliyor")
   kaydediliyor: boolean // F2-24 (MIM-53): program kapanıyor; ekran düzenlemeye kapalı, "Kaydediliyor…"
   sonYenileme: string | null // F2-26: özetlerin ağdan son başarılı yenilenmesi (ISO 8601); henüz yenilenmediyse null
+  listeOkunamadi?: true // F3-45: ortak klasöre ulaşılıyor ama proje özetleri okunamıyor
   aktarilanProjeler?: string[] // F3-18: Excel'den aktarım yazılırken salt okunur olan projeler
   aktarim?: AktarimIlerlemesi | null // F3-21: süren ya da sonucu henüz kapatılmamış aktarım
   ayrilanSayisi?: number // F4-17: önceki ortak klasöre yazılamamış, bu bilgisayarda saklanan değişiklikler (ayrilanKayitlar)

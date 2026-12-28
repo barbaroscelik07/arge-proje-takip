@@ -215,6 +215,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
       const okuyucu: OzetOkuyucu = new OzetOkuyucu(ortam, {
         degisti: bildir.ozetlerDegisti,
         yenilendi: () => izleyici.ozetlerYenilendi(),
+        okunamadi: () => izleyici.ozetlerOkunamadi(),
         once: async () => Date.now() - sonDogrulama < 5_000 || denetle()
       })
       const izleyici: ProgramDurumuIzleyici = new ProgramDurumuIzleyici(

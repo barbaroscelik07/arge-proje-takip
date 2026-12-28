@@ -151,7 +151,12 @@ export class ProgramDurumuIzleyici {
 
   // F2-26: Özetler ağdan yenilendi (kenar menüdeki "N sn önce yenilendi").
   ozetlerYenilendi(): void {
-    this.guncelle({ sonYenileme: (this.o?.simdi?.() ?? new Date()).toISOString() })
+    this.guncelle({ sonYenileme: (this.o?.simdi?.() ?? new Date()).toISOString(), listeOkunamadi: undefined })
+  }
+
+  // F3-45: ortak klasör yerinde ama özetler okunamıyor
+  ozetlerOkunamadi(): void {
+    this.guncelle({ listeOkunamadi: true })
   }
 
   // F2-24 (MIM-53): Program kapanmaya başladı: ekran düzenlemeye kapanır, "Kaydediliyor…" gösterilir.

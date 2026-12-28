@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,7 +6,7 @@ import { BAKIM_BOLUMU, bolumuOku, kayitYaz, klasorYapisiniKur, MILESTONE_BOLUMU,
 import { readFileSync } from 'node:fs'
 import type { BaglantiDurumu } from '../../../kullanici_programi/src/main/baglantiAyari'
 import { kapanistaKaydet, kopruyuKur } from '../../../kullanici_programi/src/main/kurulum'
-import { OZET_YENILEME_ARALIGI_MS, OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
+import { OZET_URETME_ARALIGI_MS, OZET_YENILEME_ARALIGI_MS, OzetOkuyucu } from '../../../kullanici_programi/src/main/ozetOkuyucu'
 import { ProgramDurumuIzleyici } from '../../../kullanici_programi/src/main/programDurumu'
 import { projeAyrintisiniGetir } from '../../../kullanici_programi/src/main/projelerEkraniVerisi'
 import { kaydet, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
@@ -39,6 +39,7 @@ describe('özetlerin okunması (F2-22)', () => {
     v.bilgiBolumleri.genel.alanlar.urun_adi.deger = ad
     expect((await kaydet(ortam, { kimlik, bolum: 'genel', dayanak: s.esas!.ad, veri: v })).durum).toBe('yazıldı')
   }
+  const ozetDosyalari = (): string[] => readdirSync(join(ortam.agYolu, 'ozetler')).sort()
   const urunAdlari = (liste: { kimlik: string; ozet: unknown }[]) => liste.map((s) => [s.kimlik, (s.ozet as { urun_adi: unknown }).urun_adi])
 
   it('Bitti: açılışta liste ağ beklenmeden geliyor (yerel kopyadan)', async () => {
@@ -141,6 +142,67 @@ describe('özetlerin okunması (F2-22)', () => {
     expect(readdirSync(bos)).toEqual([])
     await new OzetOkuyucu({ ...ortam, agYolu: join(tmp, 'olmayan'), yerelKok: join(tmp, 'y2') }, { yenilendi }).yenile()
     expect(yenilendi).toHaveBeenCalledTimes(1)
+  })
+
+  // F3-45 (RAP-29). Her satırda bilgisayar yenidir: listede daha önce hiçbir şey yoktu.
+  it.each([
+    ['klasör yok', () => rmSync(join(ortam.agYolu, 'ozetler'), { recursive: true })],
+    ['klasör boş', () => ozetDosyalari().forEach((ad) => rmSync(join(ortam.agYolu, 'ozetler', ad)))],
+    ['bir projenin özeti eksik', () => ozetDosyalari().filter((ad) => ad.startsWith('P-0002')).forEach((ad) => rmSync(join(ortam.agYolu, 'ozetler', ad)))]
+  ])('Bitti (F3-45): özetler eksik (%s): açılışta proje kayıtlarından üretiliyor, bütün projeler listede; ikinci açılışta yeniden yazılmıyor', async (_ad, sil) => {
+    await urunAdi('P-0002', 'Ürün B')
+    sil()
+    const yeni = { ...ortam, yerelKok: join(tmp, 'yeni') }
+    const okuyucu = new OzetOkuyucu(yeni)
+    await okuyucu.yenile()
+    await okuyucu.acilisDenetimi()
+    const beklenen = [['P-0001', null], ['P-0002', 'Ürün B'], ['P-0003', null]]
+    expect(urunAdlari(await okuyucu.yereldenListe())).toEqual(beklenen)
+    const once = ozetDosyalari()
+    const baska = new OzetOkuyucu({ ...ortam, yerelKok: join(tmp, 'baska') })
+    expect(urunAdlari(await baska.yenile())).toEqual(beklenen)
+    await baska.acilisDenetimi()
+    expect(ozetDosyalari()).toEqual(once)
+  })
+
+  it.each([['klasör silindi', true], ['klasörün içi boşaldı', false]])('F3-45: program açıkken %s: özetler yeniden üretiliyor; kısa sürede yinelenmiyor', async (_ad, klasorle) => {
+    const okuyucu = new OzetOkuyucu(ortam)
+    await okuyucu.yenile()
+    await okuyucu.acilisDenetimi()
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() })
+    const bosalt = (): void => (klasorle ? rmSync(join(ortam.agYolu, 'ozetler'), { recursive: true }) : ozetDosyalari().forEach((ad) => rmSync(join(ortam.agYolu, 'ozetler', ad))))
+    const kimlikler = (): string[] => (existsSync(join(ortam.agYolu, 'ozetler')) ? [...new Set(ozetDosyalari().map((ad) => ad.slice(0, 6)))] : [])
+    bosalt()
+    await okuyucu.yenile()
+    await new Promise((r) => setTimeout(r, 200))
+    expect(kimlikler()).toEqual([])
+    vi.setSystemTime(Date.now() + OZET_URETME_ARALIGI_MS)
+    await okuyucu.yenile()
+    await vi.waitFor(() => expect(kimlikler()).toEqual(['P-0001', 'P-0002', 'P-0003']), 5000)
+    await vi.waitFor(async () => expect(await okuyucu.yenile()).toHaveLength(3), 5000)
+  })
+
+  it('F3-45: bakım açıkken klasör açılmıyor; projesiz ortak klasörde de açılmıyor', async () => {
+    rmSync(join(ortam.agYolu, 'ozetler'), { recursive: true })
+    await kayitYaz(join(ortam.agYolu, 'sistem'), { sema: VERI_SEMA_SURUMU, bolum: BAKIM_BOLUMU, n: 1, dayanak: [], tarih: '2026-12-28T09:00:00.000Z', veri: { acik: true }, degisenAlanlar: [] })
+    await new OzetOkuyucu(ortam).acilisDenetimi()
+    expect(existsSync(join(ortam.agYolu, 'ozetler'))).toBe(false)
+    const bos = join(tmp, 'projesiz')
+    mkdirSync(join(bos, 'projeler'), { recursive: true })
+    await new OzetOkuyucu({ agYolu: bos, yerelKok: join(tmp, 'y3') }).acilisDenetimi()
+    expect(readdirSync(bos)).toEqual(['projeler'])
+  })
+
+  it('F3-45: ortak klasör yerinde ama özetler okunamıyorsa bildiriliyor; klasör yokken bildirilmiyor', async () => {
+    const [yenilendi, okunamadi] = [vi.fn(), vi.fn()]
+    const okuyucu = new OzetOkuyucu(ortam, { yenilendi, okunamadi })
+    renameSync(join(ortam.agYolu, 'ozetler'), join(ortam.agYolu, 'x'))
+    writeFileSync(join(ortam.agYolu, 'ozetler'), '') // listelenemez
+    await okuyucu.yenile()
+    expect([yenilendi.mock.calls.length, okunamadi.mock.calls.length]).toEqual([0, 1])
+    rmSync(join(ortam.agYolu, 'ozetler'))
+    await okuyucu.yenile()
+    expect([yenilendi.mock.calls.length, okunamadi.mock.calls.length]).toEqual([1, 1])
   })
 
   it('F2-26: başarılı yenileme bildiriliyor (menüdeki "N sn önce yenilendi"); ağa ulaşılamazsa bildirilmiyor', async () => {

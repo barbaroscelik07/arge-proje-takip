@@ -8,7 +8,7 @@ import { Menu } from './Menu'
 import { ProjeKarti } from './ProjeKarti'
 import { ProjelerEkrani } from './ProjelerEkrani'
 import { Uyarilar } from './Uyarilar'
-import { duzenlemeAcik, uyarilar } from './uyariKurallari'
+import { duzenlemeAcik, listeBilinmiyor, uyarilar } from './uyariKurallari'
 import { useCopKutusu } from './useCopKutusu'
 import { useTabloSatirlari } from './useTabloSatirlari'
 
@@ -64,7 +64,7 @@ export function Uygulama() {
       <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
       <AyrilanKayitlar sayi={durum?.ayrilanSayisi ?? 0} />
       <div style={{ display: listeGorunur ? 'contents' : 'none' }}>
-        <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} cop={cop} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} />
+        <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} cop={cop} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} listeBilinmiyor={listeBilinmiyor(durum)} />
       </div>
       {acikProje !== null && (
         <ProjeKarti
