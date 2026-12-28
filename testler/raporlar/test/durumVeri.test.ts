@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { genelOzet, projeDurumu } from '../../../ortak/raporlar/src/index.js'
-import { VARSAYILAN_MILESTONE_TANIMI, VARSAYILAN_SABLON_V1 } from '../../../ortak/veri/src/index.js'
+import { etkinMaddeSekmesi, tedarikSekmesi, VARSAYILAN_MILESTONE_TANIMI, VARSAYILAN_SABLON_V1 } from '../../../ortak/veri/src/index.js'
 import { uydurProje, type UydurProje } from './yardimci/uydurProje.js'
 
 const BUGUN = '2026-12-24'
@@ -62,12 +62,23 @@ describe('F4-07 proje listeleri (R Durum 5)', () => {
     expect(p.gecikenler.map((g) => g.no)).toEqual([5])
   })
 
-  it('bekleyen siparişler: yalnızca Sipariş edilecek ve Sipariş edildi; tahmini gelişe göre; etkin madde dahil', () => {
+  it('bekleyen siparişler: tahmini gelişe göre; etkin madde dahil; temin edilen ve iptal edilen girmez', () => {
     const p = proje({
       tedarik: [{ malzeme: 'Kolon K', durum: 'Sipariş edilecek' }, { malzeme: 'Gelen', durum: 'Temin edildi' }, { malzeme: 'İptal', durum: 'İptal' }, { malzeme: 'Reaktif R', durum: 'Sipariş edildi', tahmini_gelis: '2027-01-10', kategori: 'reaktif' }],
       etkin: { ad: 'Örnek Etken A', durum: 'Sipariş edildi', tahmini_gelis: '2027-01-02' }
     })
     expect(p.bekleyenler.map((s) => [s.ad, s.kategori])).toEqual([['Örnek Etken A', 'Etkin madde'], ['Reaktif R', 'Reaktif'], ['Kolon K', 'Kolon']])
+  })
+
+  it('F4-04a: elle yazılmış durum da bekler; durumu boş ya da malzemesi gelmiş satır beklemez; sayı programdakiyle aynı', () => {
+    const veriler = uydurProje({
+      tedarik: [{ malzeme: 'Elle', durum: 'Tedarikçide stok yok' }, { malzeme: 'Boş', durum: '' }, { malzeme: 'Gelmiş', durum: 'Gümrükte' }, { malzeme: 'Kolon', durum: 'Sipariş edildi' }],
+      etkin: { ad: 'Örnek Etken A', durum: 'Teklif bekleniyor' }
+    }) as Record<string, any>
+    veriler['tedarik'].satirlar.s2.gelis_tarihi = '2026-12-01'
+    const p = projeDurumu(veriler, VARSAYILAN_MILESTONE_TANIMI, BUGUN)
+    expect(p.bekleyenler.map((s) => [s.ad, s.durum])).toEqual([['Örnek Etken A', 'Teklif bekleniyor'], ['Elle', 'Tedarikçide stok yok'], ['Kolon', 'Sipariş edildi']])
+    expect(p.bekleyenler).toHaveLength(etkinMaddeSekmesi(veriler).ozet.bekleyen + tedarikSekmesi(veriler).ozet.bekleyen)
   })
 })
 

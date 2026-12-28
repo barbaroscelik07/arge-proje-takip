@@ -1,5 +1,5 @@
 import type ExcelJS from 'exceljs'
-import { gorevlerSekmesi, gunFarki, gorevTarihHesaplari, type KartGorevi, type ProjeGorevleriVerisi } from '../../../veri/src/index.js'
+import { gorevlerSekmesi, type KartGorevi } from '../../../veri/src/index.js'
 import { gunYazisi } from '../durum/veri.js'
 import { BANT_SATIRI, degerYaz, dolgu, etiket, metinDegeri, RENK, satirYuksekligi, sayfaAc, sayiDegeri, tabloBasligi, tarihDegeri, yazi, YOK, type Deger } from './gorunum.js'
 import type { ProjeRaporuVerisi } from './rapor.js'
@@ -16,17 +16,8 @@ const SABLON_GOREV_SAYISI = 32 // bu kadar görev tek sayfaya sığdırılır
 const RENKLER = { planlanan: 'BFE7EE', gerceklesen: '0E7490' } as const
 const AY_CIZGISI = 'E3E8EF'
 
-// Sapma = gerçekleşen süre − planlanan süre (TASARIM.md "Proje Raporu" 2; Timeline dosyasındaki gibi). Programın Görevler
-// ekranındaki sapma bitiş tarihlerinin farkıdır; geç başlayıp zamanında süren görevde ikisi ayrıdır.
-const planlananSure = (g: KartGorevi): number | null => {
-  if (g.sure !== null) return g.sure
-  const fark = g.planlananBaslangic.tarih !== null && g.planlananBitis.tarih !== null ? gunFarki(g.planlananBaslangic.tarih, g.planlananBitis.tarih) : null
-  return fark === null || fark < 0 ? null : fark + 1
-}
-
 export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi): void {
   const { gruplar } = gorevlerSekmesi(p.veriler['gorevler'], null, p.bugun)
-  const hesaplar = gorevTarihHesaplari({ gorevler: ((p.veriler['gorevler'] as Partial<ProjeGorevleriVerisi> | undefined)?.gorevler ?? {}) as ProjeGorevleriVerisi['gorevler'] })
   const gorevler = gruplar.flatMap((g) => g.gorevler)
   const t = takvim(gorevler, p.bugun)
   const [ozetSatiri, yilSatiri, aySatiri] = [BANT_SATIRI + 1, BANT_SATIRI + 2, BANT_SATIRI + 3]
@@ -55,7 +46,7 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi): 
       etiket(ws.getCell(r, ILK_AY), null)
     }
     ws.getRow(r++).height = 18
-    for (const gorev of g.gorevler) gorevSatiri(ws, r++, gorev, hesaplar[gorev.kimlik]?.gerceklesenSure ?? null, t, p.kapanmis)
+    for (const gorev of g.gorevler) gorevSatiri(ws, r++, gorev, t, p.kapanmis)
   }
 }
 
@@ -94,14 +85,14 @@ function basliklar(ws: ExcelJS.Worksheet, yilSatiri: number, aySatiri: number, t
   })
 }
 
-function gorevSatiri(ws: ExcelJS.Worksheet, r: number, g: KartGorevi, gerceklesenSure: number | null, t: Takvim, projeKapanmis: boolean): void {
+function gorevSatiri(ws: ExcelJS.Worksheet, r: number, g: KartGorevi, t: Takvim, projeKapanmis: boolean): void {
   const uygulanamaz = g.durum === 'Uygulanamaz'
   const bitti = g.durum === 'Tamamlandı'
-  const sure = planlananSure(g)
-  const sapma: Deger = bitti && gerceklesenSure !== null && sure !== null ? { value: gerceklesenSure - sure, numFmt: '+0;"−"0;0' } : YOK
+  // F4-04a: Süre ve sapma programdaki ortak hesaptan gelir (gorevTarihHesaplari; F3-20c, F3-20d).
+  const sapma: Deger = g.sapma === null ? YOK : { value: g.sapma, numFmt: '+0;"−"0;0' }
   const tarihler: Deger[] = uygulanamaz
     ? [YOK, YOK, YOK, YOK, YOK]
-    : [tarihDegeri(g.planlananBaslangic.tarih), sayiDegeri(sure), tarihDegeri(g.planlananBitis.tarih), tarihDegeri(g.gerceklesenBaslangic), bitti && g.gerceklesenBitis === null ? { value: 'Tarih girilmedi' } : tarihDegeri(g.gerceklesenBitis)]
+    : [tarihDegeri(g.planlananBaslangic.tarih), sayiDegeri(g.sure), tarihDegeri(g.planlananBitis.tarih), tarihDegeri(g.gerceklesenBaslangic), bitti && g.gerceklesenBitis === null ? { value: 'Tarih girilmedi' } : tarihDegeri(g.gerceklesenBitis)]
   const degerler: Deger[] = [sayiDegeri(g.no), metinDegeri(g.ad), metinDegeri(g.durum), metinDegeri(g.sorumlu), ...tarihler, sapma]
   degerler.forEach((d, i) => {
     const geciken = i === 6 && g.gecikmeli && !projeKapanmis
