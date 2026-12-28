@@ -244,3 +244,20 @@ export function IndirIkonu() {
     </Cizim>
   )
 }
+
+// Takvimin "Önceki ay" ve "Sonraki ay" düğmeleri.
+export function SolOkIkonu() {
+  return (
+    <Cizim kalinlik={2} boy={16}>
+      <path d="M15 6l-6 6 6 6" />
+    </Cizim>
+  )
+}
+
+export function SagOkIkonu() {
+  return (
+    <Cizim kalinlik={2} boy={16}>
+      <path d="M9 6l6 6-6 6" />
+    </Cizim>
+  )
+}

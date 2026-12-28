@@ -9,6 +9,7 @@ const PROGRAM = `
   import { AnaSayfaIkonu, Dugme, IndirIkonu, KenarMenu, ProgramCercevesi, UstAlan, uzunTarihYaz } from '../../../ortak/arayuz/src/index'
   import { GenelBakisOrnegi } from './yardimci/genelBakisOrnegi'
   import { DokumanlarOrnegi, GorevlerOrnegi, TedarikOrnegi } from './yardimci/genelListeOrnegi'
+  import { TakvimOrnegi } from './yardimci/takvimOrnegi'
   window.kayit = []
   const bildir = (...o) => window.kayit.push(o)
   const EKRANLAR = {
@@ -18,7 +19,8 @@ const PROGRAM = `
     </>,
     gorevler: () => <GorevlerOrnegi bildir={bildir} />,
     tedarik: () => <TedarikOrnegi bildir={bildir} />,
-    dokumanlar: () => <DokumanlarOrnegi bildir={bildir} />
+    dokumanlar: () => <DokumanlarOrnegi bildir={bildir} />,
+    takvim: () => <TakvimOrnegi bildir={bildir} />
   }
   const Ekran = EKRANLAR[window.ekran]
   createRoot(document.getElementById('kok')).render(
@@ -88,5 +90,15 @@ describe.skipIf(!tarayiciVar)('genel ekranlar gerçek tarayıcıda (F6-P1)', () 
     const kayit = (await s.evaluate(() => (window as unknown as { kayit: string[][] }).kayit)).map((k) => k[0])
     expect(kayit).toEqual(['gorev', 'duzenle'])
     expect(await s.locator('tr[aria-selected="true"]').count()).toBe(0)
+  })
+  it('Takvim: hafta sonu sütunları dar, uzun ad taşmıyor; dar pencerede sayfa değil takvim kayıyor', async () => {
+    const s = await ac('takvim')
+    const genislikler = await s.getByRole('columnheader').evaluateAll((b) => b.map((e) => Math.round(e.getBoundingClientRect().width)))
+    expect(Math.max(...genislikler.slice(0, 5)) - Math.min(...genislikler.slice(0, 5))).toBeLessThanOrEqual(1)
+    expect(genislikler[5] / genislikler[0]).toBeCloseTo(0.62, 1)
+    expect(await s.getByRole('cell').evaluateAll((h) => h.filter((e) => e.scrollWidth > e.clientWidth).length)).toBe(0)
+    expect(await tasma(s)).toBe(0)
+    const dar = await ac('takvim', 820)
+    expect([await tasma(dar), await dar.locator('table').evaluate((t) => t.parentElement!.scrollWidth > t.parentElement!.clientWidth)]).toEqual([0, true])
   })
 })
