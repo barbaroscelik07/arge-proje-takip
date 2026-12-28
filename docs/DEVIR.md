@@ -6,6 +6,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Durum
 
+- **Mimar için hatırlatma (Barbaros istedi, 28.12.2026 14:52):** 29.12.2026'da ilk yazdığında ona sor: 0.2.1 kuruldu mu, yeni ortak klasördeki `yedekler` klasöründe zip oluşmuş mu? Yanıt gelince bu satır silinir.
 - Faz 0, Faz 1 ve Faz 2 (kullanıcı programının çekirdeği; son sürüm 0.1.3) tamamlandı. Hedef kontrolleri `docs/arsiv/` klasöründe. Faz 3 (Excel aktarımı) ve Faz 4 (raporlar) paralel sürüyor.
 - Veri katmanı `ortak/veri/` klasöründe: kilitsiz kayıt (`.dat`, revizyon dosyaları, dayanak zinciri, birleştirme), geçmiş, şema, özetler, yerel kopya, bekleyen kayıtlar, bakım modu, şablon v1 ve Milestone tanımı (TASARIM.md "Kilitsiz kayıt yöntemi", "Faz 1 öncesi kararlar").
 - Tasarım: TASARIM.md ve KARARLAR.md. Arayüz tasarımları: https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB (seçilen A4).
