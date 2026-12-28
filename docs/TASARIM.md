@@ -176,6 +176,26 @@ Amaç: Program açılınca "bugün neye bakmalıyım?" sorusunu yanıtlamak. Ken
 9. **Okuma:** Kapalı satırlar yalnızca özetten çizilir; projenin ilk ve son planlanan / gerçekleşen tarihleri özette yoksa eklenir. Görevler, proje açılınca okunur.
 10. **Karttan gelince** ("Zaman çizelgesinde göster") yalnızca o proje açık ve bütün grupları görünür gelir; üstte "Bütün projeleri göster" bulunur.
 
+### Genel Tedarik ve Takvim ekranları (28.12.2026 16:47, Barbaros onaylı; çizimler "Tedarik · bütün projeler", "Takvim"; Faz 6)
+
+**Tedarik**
+1. **Görünümler:** Bekleyen (ilk hal), Gelen, Tümü; yanlarında sayı. Bekleyen: durumu Temin edildi ya da İptal olmayan ve geliş tarihi boş satırlar. Gelen: geliş tarihi dolu ya da durumu Temin edildi. İptal yalnızca Tümü'ndedir. Durumu Tamamlandı ya da İptal edildi olan projenin siparişleri yalnızca Gelen ve Tümü'nde görünür; çöpteki ve arşivlenmiş projeler hiç görünmez.
+2. **Süzgeç:** Proje, Kategori, Durum ve arama (malzeme, proje, lot). Sağda "9 sipariş · 1 tanesinin günü geçti".
+3. **Sütunlar:** Malzeme / madde (altında kategori), Proje, Durum, Sipariş miktarı, Sipariş tarihi, Tahmini geliş, Geliş tarihi, Gelen miktar, Lot, SKT, Açıklama. Bekleyen'de sıra Tahmini geliş'e göredir, tarihsizler sonda; günü geçen Tahmini geliş kırmızıdır. Başlığa basınca sıralama değişir.
+4. **Düzenleme** projenin Tedarik sekmesindeki kurallarla aynıdır (Proje sütunu dışında bütün hücreler; durumun kendiliğinden değişmesi, Ctrl+Z, çakışma). Geliş tarihi yazılıp Gelen'e geçmesi gereken satır, görünüm değişene ya da ekrandan çıkılana kadar yerinde kalır.
+5. **Etkin madde siparişleri** burada salt okunurdur; **kilit işareti konmaz, satır ötekilerle aynı görünür** (Barbaros). Hücresine tıklanınca küçük pencere: "Bu sipariş projenin Etkin Madde sekmesinde düzenlenir." ve "Etkin Madde sekmesini aç".
+6. **"Sipariş ekle"** önce projeyi sorar (aranabilir liste), sonra o projenin sipariş penceresi açılır. Kategori "Etkin madde" seçilirse Etkin Madde sekmesine götürür.
+7. Projenin adına tıklayınca proje kartının Tedarik sekmesi açılır. Boşken "Bekleyen sipariş yok."
+
+**Takvim**
+8. **Ay görünümü,** pazartesiden başlar; Cumartesi ve Pazar dar. Geri, Bugün, ileri. Bugün grafit dairede. Öteki ayın günleri soluk ve boştur.
+9. **Üç tür tarih,** üstteki onay kutularıyla açılıp kapanır (bu bilgisayarda hatırlanır): Görev bitişi (planlanan), Sipariş gelişi (tahmini), Hedef bitiş (proje). Türler renk ve biçimle ayrılır (kare, halka, baklava). Yanında Proje süzgeci.
+10. **Satır:** Ad, altında proje. Tamamlanan görev, gelen sipariş ve tamamlanan projenin hedefi gri ve işaretlidir; tamamlanan iş planlanan gününde durur. Geciken satırda kırmızı "20 gün gecikti". Uygulanamaz görev ve iptal edilen sipariş görünmez. Durumu İptal edildi olan proje görünmez.
+11. Bir günde en çok 4 satır; fazlası "+3 daha", basınca o günün tamamı küçük pencerede açılır. Geciken üstte, bitmiş altta.
+12. Satıra tıklayınca projede o görev, sipariş ya da Bilgiler sekmesi açılır. Takvimde sürükleme ve düzenleme yoktur.
+
+**Okuma (iki ekran):** Bütün projelerin görev ve tedarik kayıtları gerekir. Önce bilgisayardaki yerel kopyadan gösterilir, değişen projeler arkada sırayla yenilenir; ekran beklemez. Yalnızca ekran açıkken çalışır.
+
 ### Projeler tablosunda düzenleme (22.12.2026, MIM-60)
 
 1. **Sütunlar:** Proje (altında Tür; "Projeler listesinde tür ve filtre"), Durum, Öncelik, Genel ilerleme, Milestone ilerleme, Formülasyon, Analitik, Hedef bitiş. A4 çizimindeki tek "Sorumlular" sütununun yerine iki ayrı sütun gelir. Proje, Genel ilerleme ve Milestone ilerleme salt okunurdur; diğerleri tabloda düzenlenir. Formülasyon ve Analitik hücreleri kişi listesinden öneren, Tür hücresi dört seçeneği gösteren, serbest yazılabilen açılır listedir.
@@ -299,7 +319,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Bilgiler / Etkin Madde / Ted
 - Durum listeden seçilir: Sipariş edilecek, Sipariş edildi, Temin edildi, İptal. Kullanıcı listede olmayan bir durumu serbest yazabilir. Hücre, serbest yazılabilen bir açılır listedir (21.12.2026, MIM-31). Tedarik A4 ekranında satırın altında açılan düğmeli panel yalnızca seçenekleri göstermek için çizilmiştir; programda bu panel yapılmaz.
 - Sipariş tarihi girilince durum kendiliğinden "Sipariş edildi", geliş tarihi girilince "Temin edildi" olur. Kullanıcı durumu elle değiştirebilir; elle seçilen ya da yazılan durum kendiliğinden ezilmez.
 
-**Genel Tedarik ekranı:** Bütün projelerin siparişlerini tek listede gösterir. Etkin madde siparişleri bu listede salt okunur görünür ve Etkin Madde sekmesinde düzenlenir. Ekranın görünümü Barbaros'a ayrıca gösterilecek.
+**Genel Tedarik ekranı:** Bütün projelerin siparişlerini tek listede gösterir. Etkin madde siparişleri bu listede salt okunur görünür ve Etkin Madde sekmesinde düzenlenir. Görünümü: "Genel Tedarik ve Takvim ekranları".
 
 ### Proje kartında ekleme, silme ve menüler (23.12.2026, MIM-64)
 

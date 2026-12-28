@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 16:47 (Barbaros)
+
+- Genel Tedarik ve Takvim ekranları onaylandı. Etkin madde siparişleri genel Tedarik'te salt okunur kalır, kilit işareti konmaz. Ayrıntı: TASARIM.md "Genel Tedarik ve Takvim ekranları".
+
 ## 28.12.2026 16:42 (Barbaros)
 
 - Projeler'in kart ve zaman çizelgesi görünümleri onaylandı. Adları "Kartlar" ve "Zaman Çizelgesi"dir; ekranda "Kanban" ve "Gantt" yazmaz.
