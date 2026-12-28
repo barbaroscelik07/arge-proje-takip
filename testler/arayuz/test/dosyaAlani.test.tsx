@@ -56,6 +56,22 @@ describe('DosyaAlani (F3-27)', () => {
     expect([o.onAc, o.onSec, o.onKaldir].map((f) => f.mock.calls.length)).toEqual([1, 1, 1])
   })
 
+  it('listeden kaldırılmış doküman: yazı tıklanmıyor, menüde yalnızca Değiştir ve Kaldır (F3-31b)', async () => {
+    const o = kur({ tur: 'kaldirilmis' })
+    expect(document.body.textContent).toBe('Doküman listeden kaldırılmış')
+    expect(screen.getAllByRole('button').map((d) => d.getAttribute('aria-label'))).toEqual(['Belge: dosya işlemleri'])
+    await userEvent.click(screen.getByText('Doküman listeden kaldırılmış'))
+    for (const ad of ['Değiştir', 'Kaldır']) {
+      await userEvent.click(dugme('Belge: dosya işlemleri'))
+      expect(screen.getAllByRole('menuitem').map((s) => s.textContent)).toEqual(['Değiştir', 'Kaldır'])
+      await userEvent.click(screen.getByRole('menuitem', { name: ad }))
+    }
+    expect([o.onAc, o.onSec, o.onKaldir].map((f) => f.mock.calls.length)).toEqual([0, 1, 1])
+    cleanup()
+    kur({ tur: 'kaldirilmis' }, true) // salt okunur
+    expect([document.body.textContent, screen.queryByRole('button')]).toEqual(['Doküman listeden kaldırılmış', null])
+  })
+
   it('proje kartındaki alan: adı, "Bu projeye özel" ve iki ayrı menü; salt okunur boş alanda "—"', () => {
     const alan = (deger: BagliDosya | null, onSec?: () => void) => <Alan tur="dosya" ozel ad="Üretim talimatı" deger={deger} onAc={() => {}} onSec={onSec} onIslem={onSec && (() => {})} />
     const { container, rerender } = render(alan(DOSYA, () => {}))
