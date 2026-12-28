@@ -357,8 +357,8 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P2** · KP · Kritik · Ret 0 · Yedekten dönüş ve silinmiş dosya: F5-32, F5-33 (0.3.0)
 
-- [ ] **F5-32** · KP · PR — · Yedekten elle dönüşün uydurma verili klasörde denenmesi ve `docs/YEDEKTEN_DONUS.md` (Y Günlük yedek 6). — *Bitti:* Tablodaki satırlar denendi; adımları Barbaros'un tek başına uygulayabileceği kadar kısa ve açık.
-- [ ] **F5-33** · KP · PR — · Listede görünüp okunurken silinmiş dosya (Y Temizlik 6). — *Bitti:* Bütün okuma yolları PR'da listelendi, her birinin testi var: hata çıkmıyor, liste yenileniyor, son geçerli kayıt gösteriliyor.
+- [~] **F5-32** · KP · PR — · Yedekten elle dönüşün uydurma verili klasörde denenmesi ve `docs/YEDEKTEN_DONUS.md` (Y Günlük yedek 6). — *Bitti:* Tablodaki satırlar denendi; adımları Barbaros'un tek başına uygulayabileceği kadar kısa ve açık.
+- [~] **F5-33** · KP · PR — · Listede görünüp okunurken silinmiş dosya (Y Temizlik 6). — *Bitti:* Bütün okuma yolları PR'da listelendi, her birinin testi var: hata çıkmıyor, liste yenileniyor, son geçerli kayıt gösteriliyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
