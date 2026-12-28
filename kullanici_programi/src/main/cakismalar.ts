@@ -16,6 +16,8 @@ import {
   PROJE_BOLUMLERI,
   projeNumarasi,
   semaDenetimi,
+  sutunHucreleriyle,
+  sutunKaydiMi,
   type AyniAlanCakismasi,
   type BolumOkumaSonucu,
   type Kayit,
@@ -49,10 +51,11 @@ import { yazilanKayitlar } from './yazilanKayitlar'
 
 // Alanın "uc" tarafındaki değerini yazan kayıt (ortak dayanaklar ve ataları "ortak" kümesinde).
 function degeriYazan(s: BolumOkumaSonucu, uc: string, ortak: Set<string>, yol: string[]): string {
-  const deger = degerAl(s.kayitlar.get(uc)!.kayit.veri, yol)
+  const al = (kayit: string): unknown => (sutunKaydiMi(yol) ? sutunHucreleriyle : degerAl)(s.kayitlar.get(kayit)!.kayit.veri, yol) // F3-28: sütun hücreleriyle
+  const deger = al(uc)
   let ad = uc
   for (;;) {
-    const ust = s.kayitlar.get(ad)!.kayit.dayanak.find((d) => s.kayitlar.has(d) && !ortak.has(d) && isDeepStrictEqual(degerAl(s.kayitlar.get(d)!.kayit.veri, yol), deger))
+    const ust = s.kayitlar.get(ad)!.kayit.dayanak.find((d) => s.kayitlar.has(d) && !ortak.has(d) && isDeepStrictEqual(al(d), deger))
     if (ust === undefined) return ad
     ad = ust
   }

@@ -1,7 +1,7 @@
 import { adiAktar, bagSatirlari, type BelgeDurumu } from './baglar'
-import { bilgiBolumleriniOku, BILGI_DOSYALARI, type BilgiDosyasiVerisi, type BilgiSutunTuru } from './bilgiBolumleri'
-import { bilgiIslemiUygula, doluMu, kartBolumleri, tasi, yeniKimlik, type BilgiIslemi, type KartBolumu, type TasimaYonu } from './bilgiDuzenleme'
-import { DOKUMAN_ISLEMLERI, dokumanIslemi, dokumanlarSekmesi, type DokumanIslemi, type KartDokumani } from './dokumanlar'
+import { bilgiBolumleriniOku, BILGI_DOSYALARI, type BilgiDosyasiVerisi, type HazirSutunTuru } from './bilgiBolumleri'
+import { bilgiIslemiUygula, doluMu, dosyaBagiMi, eklenenSutunDegeri, kartBolumleri, tasi, yeniKimlik, type BilgiIslemi, type KartBolumu, type TasimaYonu } from './bilgiDuzenleme'
+import { DOKUMAN_ISLEMLERI, dokumanBaglariniKaldir, dokumanIslemi, dokumanlarSekmesi, dokumanVar, type DokumanIslemi, type KartDokumani } from './dokumanlar'
 import { GOREV_ISLEMLERI, gorevIslemi, gorevlerSekmesi, milestoneSekmesi, type GorevIslemi, type GorevlerSekmesi, type MilestoneSekmesi } from './gorevIslemleri'
 import type { MilestoneTanimi } from './milestoneTanimi'
 import { DURUM_KUTULARI, durumAciklamasiniDegistir, type DurumKutusu } from './durumAciklamasi'
@@ -74,8 +74,8 @@ const sayiMi = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 const miktarMi = (v: unknown): boolean => typeof v === 'object' && v !== null && sayiMi((v as Miktar).sayi) && metinMi((v as Miktar).birim)
 const metinYaDaBos = (v: unknown): boolean => v === null || metinMi(v)
 
-// Hücreye yazılabilecek değer mi. Boş değer null'dur.
-export function hucreDegeriGecerli(tur: BilgiSutunTuru | SiparisSutunTuru, deger: unknown): boolean {
+// Hazır sütunun hücresine yazılabilecek değer mi. Boş değer null'dur.
+export function hucreDegeriGecerli(tur: HazirSutunTuru | SiparisSutunTuru, deger: unknown): boolean {
   if (tur === 'tedarikten') return false
   if (deger === null) return true
   switch (tur) {
@@ -181,7 +181,12 @@ function tabloyuAc(dosyalar: Dosyalar, yer: TabloYeri): AcikTablo | null {
     bos: () => ({}),
     yaz: (satir, sutun, deger) => {
       const s = gorunum.sutunlar.find((x) => x.kimlik === sutun)
-      return s !== undefined && hucreDegeriGecerli(s.tur, deger) ? { ...satir, [sutun]: kirp(deger) } : null
+      if (s === undefined) return null
+      if (!s.sablondan) {
+        const yeni = eklenenSutunDegeri(s, satir[sutun] ?? null, deger) // F3-28
+        return yeni === undefined ? null : { ...satir, [sutun]: yeni }
+      }
+      return hucreDegeriGecerli(s.tur as HazirSutunTuru, deger) ? { ...satir, [sutun]: kirp(deger) } : null
     }
   }
 }
@@ -285,7 +290,7 @@ export interface UrunSiparisi {
 
 export type KartTabloSatiri = Satir & { kimlik: string; siparisler?: UrunSiparisi[]; bagli?: number }
 export type KartTablosuGorunumu = Omit<KartBolumu['tablolar'][number], 'sutunlar' | 'satirlar'> & {
-  sutunlar: (KartBolumu['tablolar'][number]['sutunlar'][number] & { secenekler?: readonly string[]; etiketli?: boolean })[]
+  sutunlar: (Omit<KartBolumu['tablolar'][number]['sutunlar'][number], 'secenekler'> & { secenekler?: readonly string[]; etiketli?: boolean })[]
   satirlar: KartTabloSatiri[] // bagli: satıra bağlı sipariş ya da menşei kartı sayısı (silme onayı için)
 }
 export type KartBilgiBolumu = Omit<KartBolumu, 'tablolar'> & { tablolar: KartTablosuGorunumu[] }
@@ -329,15 +334,28 @@ export const kartGorunumu = (dosyalar: Dosyalar, tanim: MilestoneTanimi | null, 
   tedarik: tedarikSekmesi(dosyalar),
   gorevler: gorevlerSekmesi(dosyalar.gorevler, tanim, bugun),
   milestone: milestoneSekmesi(dosyalar.gorevler, tanim, bugun),
-  dokumanlar: dokumanlarSekmesi(dosyalar.dokumanlar, dosyalar.gorevler)
+  dokumanlar: dokumanlarSekmesi(dosyalar)
 })
 
 // ---- İşlemler ----
 
-const BILGI_ISLEMLERI: readonly string[] = ['deger', 'bolumEkle', 'bolumAdi', 'bolumTasi', 'bolumSil', 'alanEkle', 'alanAdi', 'alanSecenekleri', 'alanTasi', 'alanSil'] satisfies BilgiIslemi['tur'][]
+const BILGI_ISLEMLERI: readonly string[] = ['deger', 'bolumEkle', 'bolumAdi', 'bolumTasi', 'bolumSil', 'alanEkle', 'alanAdi', 'alanSecenekleri', 'alanTasi', 'alanSil', 'tabloEkle', 'tabloAdi', 'tabloTasi', 'tabloSil', 'sutunEkle', 'sutunAdi', 'sutunSecenekleri', 'sutunTasi', 'sutunSil'] satisfies BilgiIslemi['tur'][]
+
+// F3-29: Dokümanın eklenmesi ve bağlanması, ya da kaldırılması ve bağlarının boşalması tek işlemdir.
+function dokumanVeBaglari(dosyalar: Dosyalar, islem: DokumanIslemi, simdi: Date): KartIslemiSonucu {
+  const s = dokumanIslemi(dosyalar, islem, simdi, yeniKimlik)
+  if ('hata' in s) return s
+  if (islem.tur === 'dokumanKaldir') return { degisen: { ...s.degisen, ...dokumanBaglariniKaldir(dosyalar, islem.dokuman) } }
+  if (islem.tur !== 'dokumanEkle' || islem.bag === undefined) return s
+  if (!['deger', 'satirEkle', 'satirDeger'].includes(islem.bag.tur)) return { hata: 'BILINMEYEN_ISLEM' }
+  const b = kartIslemiUygula({ ...dosyalar, ...s.degisen }, { ...islem.bag, deger: { dokuman: s.eklenen! } }, simdi)
+  return 'hata' in b ? b : { degisen: { ...s.degisen, ...b.degisen }, eklenen: s.eklenen }
+}
 
 // dosyalar: kartın dosyaları (KART_DOSYALARI) → verisi. simdi: açıklamanın tarihi.
 export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: Date): KartIslemiSonucu {
+  // Yalnızca listede olan doküman bağlanır.
+  if (islem !== undefined && 'deger' in islem && dosyaBagiMi(islem.deger) && 'dokuman' in islem.deger && !dokumanVar(dosyalar.dokumanlar, islem.deger.dokuman)) return { hata: 'DOKUMAN_YOK' }
   switch (islem?.tur) {
     case 'satirEkle':
     case 'satirDeger':
@@ -357,7 +375,7 @@ export function kartIslemiUygula(dosyalar: Dosyalar, islem: KartIslemi, simdi: D
       }
     }
     default: {
-      if (DOKUMAN_ISLEMLERI.includes(islem?.tur)) return dokumanIslemi(dosyalar, islem as DokumanIslemi, simdi, yeniKimlik)
+      if (DOKUMAN_ISLEMLERI.includes(islem?.tur)) return dokumanVeBaglari(dosyalar, islem as DokumanIslemi, simdi)
       if (GOREV_ISLEMLERI.includes(islem?.tur)) return gorevIslemi(dosyalar, islem as GorevIslemi)
       if (SIPARIS_ISLEMLERI.includes(islem?.tur)) return siparisIslemi(dosyalar, islem as SiparisIslemi)
       if (!BILGI_ISLEMLERI.includes(islem?.tur)) return { hata: 'BILINMEYEN_ISLEM' }

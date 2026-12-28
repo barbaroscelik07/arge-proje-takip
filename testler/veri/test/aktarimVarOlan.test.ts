@@ -211,7 +211,7 @@ describe('var olan projeye aktarım (F3-18)', () => {
   it('Projeden silinmiş şablon görevi yeni görev olarak ekleniyor; silinen numarayı almıyor', () => {
     const once = islemler(bosProje(), { tur: 'gorevSil', gorev: '1' })
     const { veriler } = ekle(once, doluAktarim())
-    expect(Object.values(veriler.gorevler.gorevler as Record<string, { no: number; ad: string }>).filter((g) => g.no > 32).map((g) => [g.no, g.ad])).toEqual([[33, 'Etkin madde patent incelemesi'], [34, 'Şablonda olmayan iş']])
+    expect(Object.values(veriler.gorevler.gorevler as Record<string, { no: number; ad: string }>).filter((g) => g.no > 32).sort((a, b) => a.no - b.no).map((g) => [g.no, g.ad])).toEqual([[33, 'Etkin madde patent incelemesi'], [34, 'Şablonda olmayan iş']])
   })
 })
 

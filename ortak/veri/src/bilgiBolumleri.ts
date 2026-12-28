@@ -10,16 +10,24 @@
 // F2-12a); aciklama (Proje Durumu kutuları: güncel metin, tarih ve önceki haller, F2-13).
 // F2-35a: Kullanıcının eklediği alanların türleri (TASARIM.md "Proje kartında ekleme, silme ve menüler" 1): metin (kısa
 // metin), uzun_metin, sayi, sayi_birim ({ sayi, birim }), tarih, liste (secenekler'den biri), coklu_secim (secenekler'den
-// birkaçı) ve onay_kutusu (true/false).
-export const EKLENEN_ALAN_TURLERI = ['metin', 'uzun_metin', 'sayi', 'sayi_birim', 'tarih', 'liste', 'coklu_secim', 'onay_kutusu'] as const
+// birkaçı) ve onay_kutusu (true/false). F3-29: dosya (DosyaBagi).
+export const EKLENEN_ALAN_TURLERI = ['metin', 'uzun_metin', 'sayi', 'sayi_birim', 'tarih', 'liste', 'coklu_secim', 'onay_kutusu', 'dosya'] as const
 export type EklenenAlanTuru = (typeof EKLENEN_ALAN_TURLERI)[number]
+// F3-29: Dosya / bağlantı alanının ve hücresinin değeri: Dokümanlar listesindeki kaydın kimliği ya da internet adresi (ad boşsa
+// adresin kendisi görünür). Doküman listeden kaldırılınca bağları da boşalır; bu sırada başka bir bilgisayarda bağlanmışsa bağ
+// kalır ve "Doküman listeden kaldırılmış" görünür (TASARIM.md aynı bölüm 19).
+export type DosyaBagi = { dokuman: string } | { adres: string; ad: string }
 export type BilgiAlanTuru = EklenenAlanTuru | 'kisi' | 'proje' | 'proje_durumu' | 'oncelik' | 'proje_turu' | 'aciklama'
 
 // F2-12a: "Proje türü" listesinin seçenekleri (TASARIM.md "Bilgiler sekmesi" → Proje türü; BT-031).
 export const PROJE_TURLERI = ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'] as const
 // Sütun türleri: metin; tarih; var_yok_belge (DMF ve CEP: Var/Yok ve belge/versiyon no); tedarikten (Tedarik
 // sekmesinden okunarak gösterilir, girilmez: referans ürünün sipariş durumu).
-export type BilgiSutunTuru = 'metin' | 'tarih' | 'var_yok_belge' | 'tedarikten'
+// F3-28: Kullanıcının eklediği sütunlarda alan türleri kullanılır (TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya /
+// bağlantı alanı" 5).
+export type HazirSutunTuru = 'metin' | 'tarih' | 'var_yok_belge' | 'tedarikten'
+export type BilgiSutunTuru = EklenenAlanTuru | HazirSutunTuru
+
 
 export const BILGI_DOSYALARI = ['genel', 'referans', 'patent', 'dmf_cep', 'grls', 'formulasyon'] as const
 export type BilgiDosyasi = (typeof BILGI_DOSYALARI)[number]
@@ -169,6 +177,8 @@ export interface ProjeBilgiSutunu {
   ad: string
   tur: BilgiSutunTuru
   sablondan: boolean
+  secenekler?: string[] // F3-28: yalnızca kullanıcının sütununda; alanlardaki gibi
+  birimler?: string[]
 }
 
 export interface ProjeBilgiTablosu {
@@ -248,6 +258,9 @@ export interface BilgiBolumuGorunumu {
 
 const nesneMi = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
+// F3-28: Kullanıcının sütunları hazır sütunların sağında (K7), tabloları bölümün hazır tablolarının altındadır.
+const hazirlarOnce = <T extends { sablondan: boolean }>(liste: T[]): T[] => [...liste.filter((x) => x.sablondan !== false), ...liste.filter((x) => x.sablondan === false)]
+
 const PROJE_TURU_ALANI = { ad: 'Proje türü', tur: 'proje_turu', sablondan: true, deger: null } as const
 const onceliktenSonra = <T>(liste: T[], oncelikMi: (x: T) => boolean, yeni: T): T[] => {
   const yer = liste.findIndex(oncelikMi) + 1 || liste.length
@@ -294,15 +307,15 @@ export function bilgiBolumleriniOku(dosyaVerileri: Partial<Record<string, unknow
         sira: 0,
         sablondan: bolum.sablondan === true,
         alanlar: projeTuruyle(kimlik, sirali(bolum.alanSirasi, nesneMi(bolum.alanlar) ? bolum.alanlar : {}).map(([k, a]) => ({ kimlik: k, ...a }))),
-        tablolar: sirali(bolum.tabloSirasi, nesneMi(bolum.tablolar) ? bolum.tablolar : {}).map(([k, t]) => ({
+        tablolar: hazirlarOnce(sirali(bolum.tabloSirasi, nesneMi(bolum.tablolar) ? bolum.tablolar : {}).map(([k, t]) => ({
           kimlik: k,
           ad: t.ad,
           sablondan: t.sablondan,
           sutunSirasi: t.sutunSirasi,
           satirSirasi: t.satirSirasi,
-          sutunlar: sirali(t.sutunSirasi, nesneMi(t.sutunlar) ? t.sutunlar : {}).map(([sk, s]) => ({ kimlik: sk, ...s })),
+          sutunlar: hazirlarOnce(sirali(t.sutunSirasi, nesneMi(t.sutunlar) ? t.sutunlar : {}).map(([sk, s]) => ({ kimlik: sk, ...s }))),
           satirlar: sirali(t.satirSirasi, nesneMi(t.satirlar) ? t.satirlar : {}).map(([rk, r]) => ({ kimlik: rk, ...r }))
-        }))
+        })))
       })
     }
   }

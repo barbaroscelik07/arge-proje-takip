@@ -18,7 +18,7 @@ describe('doküman listesi (F2-42)', () => {
   it('eklenen doküman listede, en yeni üstte; görev ve açıklama değişiyor; bağlantı yalnızca bağlantıda değişiyor', () => {
     const a = yap(bosDokumanlar(), kopya('Rapor.docx', '17'), 20)
     const b = yap(a.veri, bag('Plan.xlsx', '\\\\sunucu\\arge\\Plan.xlsx'), 21)
-    expect(dokumanlarSekmesi(b.veri, gorevler).map((d) => [d.ad, d.saklama, d.gorev, d.aciklama, d.eklenmeTarihi.slice(0, 10)])).toEqual([
+    expect(dokumanlarSekmesi({ dokumanlar: b.veri, gorevler }).map((d) => [d.ad, d.saklama, d.gorev, d.aciklama, d.eklenmeTarihi.slice(0, 10)])).toEqual([
       ['Plan.xlsx', 'bağlantı', null, 'Not', '2026-12-21'],
       ['Rapor.docx', 'kopya', '17', null, '2026-12-20']
     ])
@@ -35,8 +35,8 @@ describe('doküman listesi (F2-42)', () => {
     const { veri } = yap(bosDokumanlar(), kopya('Rapor.docx', '17'))
     const s = kartIslemiUygula({ gorevler }, { tur: 'gorevSil', gorev: '17' }, new Date())
     if ('hata' in s) throw new Error(s.hata)
-    expect(dokumanlarSekmesi(veri, s.degisen.gorevler)[0].gorev).toBeNull()
-    expect(dokumanlarSekmesi(veri, gorevler)[0].gorev).toBe('17')
+    expect(dokumanlarSekmesi({ dokumanlar: veri, gorevler: s.degisen.gorevler })[0].gorev).toBeNull()
+    expect(dokumanlarSekmesi({ dokumanlar: veri, gorevler })[0].gorev).toBe('17')
   })
 
   it('Bitti: çalıştırılabilir dosyalar kopya da bağlantı da olamıyor; klasör dışına çıkan ad ve bilgisayardaki yol kabul edilmiyor', () => {
@@ -62,7 +62,7 @@ describe('doküman listesi (F2-42)', () => {
       const kayitlar = new Map([[t, { ad: t, kayit: kayit(1, [], temel) }], [e, { ad: e, kayit: kayit(2, [t], esas) }], [d, { ad: d, kayit: kayit(2, [t], dal) }]])
       const h = birlestirmeyiHazirla({ bolum: 'dokumanlar', esas: kayitlar.get(e)!, kayitlar, bozukDosyaVar: false } as unknown as BolumOkumaSonucu, e, d, null)
       if (h.durum !== 'hazır') throw new Error(h.durum)
-      return dokumanlarSekmesi(h.kayit.veri, gorevler).map((x) => `${x.ad} ${x.gorev ?? '-'}`).sort()
+      return dokumanlarSekmesi({ dokumanlar: h.kayit.veri, gorevler }).map((x) => `${x.ad} ${x.gorev ?? '-'}`).sort()
     }
     const bos = bosDokumanlar()
     expect(birlestir(bos, yap(bos, kopya('A.docx')).veri, yap(bos, kopya('B.docx')).veri)).toEqual(['A.docx -', 'B.docx -'])

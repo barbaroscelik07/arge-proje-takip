@@ -56,6 +56,7 @@ export interface AyniAlanCakismasi {
   ortakBilinmiyor?: true // ortak değer bilinmiyor (F1-09a)
   tur?: 'sira' // F2-16a: iki taraf aynı kayıtları farklı sıraya dizdi; esasDeger ve dalDeger iki sıradır
   soru?: string // F2-16a: kullanıcıya gösterilecek metin (SIRA_SORUSU)
+  hucreler?: string[] // F3-28: alan bir tablo sütunuysa hücrelerinin yolları; iki değer sütunu hücreleriyle taşır (SUTUN_HUCRELERI)
 }
 
 // F2-16a: Sıra listeleri ve kayıt nesneleri. Değer null ise liste bir nesneyle eşleşmez; kayıtlar başka dosyalardadır
@@ -85,11 +86,14 @@ export const SIRA_SORUSU = 'Satır sırası iki yerde değiştirildi'
 // - "Önceki açıklamalar" (gecmis) tek alan sayılmaz: iki tarafın listeleri birleşir (aciklamaGecmisiBirlestir). Seçimden
 //   sonra seçilmeyen açıklama da kutunun geçmişine eklenir (secileniYaz); hiçbir açıklama kaybolmaz.
 // F3-23: Çöp kutusu bilgisi ({copte, tarih}) de bileşiktir; iki taraf farklıysa soru yoktur (copBirlesimi).
+// F3-29: Dosya / bağlantı alanının değeri de bileşiktir: { dokuman } ya da { adres, ad }.
 export const BILESIK_DEGERLER: readonly (readonly string[])[] = [
   ['birim', 'sayi'],
   ['elle', 'metin'],
   ['metin', 'tarih'],
-  ['copte', 'tarih']
+  ['copte', 'tarih'],
+  ['dokuman'],
+  ['ad', 'adres']
 ]
 
 export function bilesikDeger(x: unknown): boolean {
@@ -119,6 +123,75 @@ export interface UcYonluSonuc {
   birlesik: unknown // çakışma yoksa birleşik veri; varsa çakışan alanlarda esasın değeri durur
   cakismalar: AyniAlanCakismasi[]
 }
+// bitir (F3-28): çakışan alanlara seçilenler yazıldıktan sonra uygulanır; sütun hücreleri satırlarına döner.
+type BitecekSonuc = UcYonluSonuc & { bitir: (secilmis: unknown) => unknown }
+
+// F3-28: Sütun, hücreleriyle birlikte tek kayıttır (K9, K10; TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı
+// alanı"). Hücreler satırlarda durduğu için birleştirme, sütunu bir taraf sildiyse ya da yalnızca bir tarafta varsa onları geçici olarak
+// sütunun kaydına toplar (SUTUN_HUCRELERI: satır → değer). Böylece kayıt silme–değiştirme kuralı sütuna da uygulanır: biri sütunu silerken
+// öteki hücresine değer girdiyse sorulur; sütun tutulursa bütün hücreleriyle geri gelir, silinirse hücresi satırlarda kalmaz.
+export const SUTUN_HUCRELERI = 'hucreler'
+interface ToplananSutun {
+  tablo: string[] // tablonun yolu
+  sutun: string
+}
+type Kayitlar = Record<string, unknown>
+const altNesne = (x: unknown, k: string): Kayitlar | undefined => (duzNesne(x) && Object.hasOwn(x, k) && duzNesne(x[k]) ? (x[k] as Kayitlar) : undefined)
+const yoldaki = (veri: unknown, yol: readonly string[]): unknown => yol.reduce<unknown>((x, k) => (duzNesne(x) && Object.hasOwn(x, k) ? x[k] : undefined), veri)
+
+// Yalnızca bir tarafta bulunan sütunlar (iki tarafta da duran tablolarda).
+function tekTaraftakiSutunlar(esas: unknown, dal: unknown, yol: string[] = []): ToplananSutun[] {
+  if (!duzNesne(esas) || !duzNesne(dal) || esas === dal) return []
+  const [e, d] = [altNesne(esas, 'sutunlar'), altNesne(dal, 'sutunlar')]
+  if (e !== undefined && d !== undefined) return [...new Set([...Object.keys(e), ...Object.keys(d)])].filter((s) => Object.hasOwn(e, s) !== Object.hasOwn(d, s)).map((sutun) => ({ tablo: yol, sutun }))
+  return Object.keys(esas).flatMap((k) => (Object.hasOwn(dal, k) ? tekTaraftakiSutunlar(esas[k], dal[k], [...yol, k]) : []))
+}
+
+// Verinin, sütunun hücreleri kaydına toplanmış hali. satirda: hücresi satırında da kalan satırlar.
+function sutunuTopla(veri: unknown, { tablo, sutun }: ToplananSutun, satirVar: (satir: string) => boolean, satirda: (satir: string) => boolean): unknown {
+  const t = yoldaki(veri, tablo)
+  const satirlar = altNesne(t, 'satirlar') ?? {}
+  if (!duzNesne(t)) return veri
+  const hucreler: Kayitlar = {}
+  const yeniSatirlar = Object.fromEntries(
+    Object.entries(satirlar).map(([k, s]) => {
+      if (!duzNesne(s) || !Object.hasOwn(s, sutun)) return [k, s]
+      if (satirVar(k) && s[sutun] !== null) hucreler[k] = s[sutun]
+      if (satirda(k)) return [k, s]
+      const { [sutun]: _, ...kalan } = s
+      return [k, kalan]
+    })
+  )
+  const kayit = altNesne(t.sutunlar, sutun)
+  const sutunlar = kayit === undefined ? t.sutunlar : { ...(t.sutunlar as Kayitlar), [sutun]: { ...kayit, [SUTUN_HUCRELERI]: hucreler } }
+  return alanaYaz(veri, tablo, { ...t, sutunlar, ...(Object.hasOwn(t, 'satirlar') ? { satirlar: yeniSatirlar } : {}) })
+}
+
+// Toplanan hücreler satırlarına döner; sütun yoksa satırlarda da kalmaz.
+function sutunuDagit(veri: unknown, { tablo, sutun }: ToplananSutun): unknown {
+  const t = yoldaki(veri, tablo)
+  if (!duzNesne(t)) return veri
+  const kayit = altNesne(t.sutunlar, sutun)
+  const hucreler = altNesne(kayit, SUTUN_HUCRELERI) ?? {}
+  const satirlar = Object.fromEntries(
+    Object.entries(altNesne(t, 'satirlar') ?? {}).map(([k, s]) => {
+      if (!duzNesne(s)) return [k, s]
+      if (kayit !== undefined) return [k, Object.hasOwn(hucreler, k) && !Object.hasOwn(s, sutun) ? { ...s, [sutun]: hucreler[k] } : s]
+      const { [sutun]: _, ...kalan } = s
+      return [k, kalan]
+    })
+  )
+  const { [SUTUN_HUCRELERI]: _, ...sade } = kayit ?? {}
+  const sutunlar = kayit === undefined ? t.sutunlar : { ...(t.sutunlar as Kayitlar), [sutun]: sade }
+  return alanaYaz(veri, tablo, { ...t, sutunlar, ...(Object.hasOwn(t, 'satirlar') ? { satirlar } : {}) })
+}
+
+// Yol bir tablo sütununu mu gösteriyor; sütunun hücreleriyle birlikte kaydı (değeri kimin yazdığı ve geçmiş için).
+export const sutunKaydiMi = (yol: readonly string[]): boolean => yol.at(-2) === 'sutunlar' && yol.at(-4) === 'tablolar'
+export function sutunHucreleriyle(veri: unknown, yol: readonly string[]): unknown {
+  const s = { tablo: yol.slice(0, -2), sutun: yol.at(-1)! }
+  return yoldaki(sutunuTopla(veri, s, () => true, () => false), yol)
+}
 
 // Üç yönlü birleştirme; ortak dayanak tek ve biliniyor (dosya işlemi yok).
 export function ucYonluBirlestir(ortak: unknown, esas: unknown, dal: unknown): UcYonluSonuc {
@@ -128,6 +201,38 @@ export function ucYonluBirlestir(ortak: unknown, esas: unknown, dal: unknown): U
 // F1-09a: Ortak dayanak adaylarıyla birleştirme. "ortaklar" en yakın ortak dayanakların verileridir; boş liste ortak
 // dayanak yok demektir. Her alan için adaylar aynı değeri taşıyorsa ortak değer odur, değilse bilinmez.
 export function adaylarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unknown, zaman?: EklemeZamani): UcYonluSonuc {
+  const { birlesik, cakismalar, bitir } = sutunlarlaBirlestir(ortaklar, esas, dal, zaman)
+  return { birlesik: bitir(birlesik), cakismalar }
+}
+
+function sutunlarlaBirlestir(ortaklar: unknown[], esas: unknown, dal: unknown, zaman?: EklemeZamani): BitecekSonuc {
+  const sutunlar = tekTaraftakiSutunlar(esas, dal)
+  if (sutunlar.length === 0) return { ...kayitlariBirlestir(ortaklar, esas, dal, zaman), bitir: (veri) => veri }
+  for (const s of sutunlar) {
+    const satirlari = (veri: unknown): Kayitlar => altNesne(yoldaki(veri, s.tablo), 'satirlar') ?? {}
+    const sutunVar = (veri: unknown): boolean => altNesne(altNesne(yoldaki(veri, s.tablo), 'sutunlar'), s.sutun) !== undefined
+    const [tutan, silen] = sutunVar(esas) ? [esas, dal] : [dal, esas]
+    const hucre = (veri: unknown, k: string): unknown => (altNesne(satirlari(veri), k) ?? {})[s.sutun] ?? null
+    // Tutan tarafın sildiği satır, sütunda değişiklik sayılmaz.
+    const satirVar = (k: string): boolean => Object.hasOwn(satirlari(tutan), k)
+    // Sütun öteki tarafta yokken (silinmiş ya da henüz eklenmemiş) o taraf satırı sildiyse ve bu taraf hücreyi değiştirdiyse hücre
+    // satırda da kalır: satır değişmiş sayılır ve satır için sorulur (yeni sütuna girilen değer de; DEN-192).
+    const satirda = (k: string): boolean => satirVar(k) && !Object.hasOwn(satirlari(silen), k) && ortaklar.some((o) => Object.hasOwn(satirlari(o), k) && !isDeepStrictEqual(hucre(o, k), hucre(tutan, k)))
+    const topla = (veri: unknown): unknown => sutunuTopla(veri, s, satirVar, satirda)
+    ;[ortaklar, esas, dal] = [ortaklar.map(topla), topla(esas), topla(dal)]
+  }
+  const { birlesik, cakismalar } = kayitlariBirlestir(ortaklar, esas, dal, zaman)
+  for (const c of cakismalar) {
+    const s = sutunlar.find((x) => [...x.tablo, 'sutunlar', x.sutun].join('.') === c.alan)
+    if (s === undefined) continue
+    const satirlar = new Set([c.ortakDeger, c.esasDeger, c.dalDeger].flatMap((d) => Object.keys(altNesne(d, SUTUN_HUCRELERI) ?? {})))
+    c.hucreler = [...satirlar].sort().map((k) => [...s.tablo, 'satirlar', k, s.sutun].join('.'))
+  }
+  const bitir = (veri: unknown): unknown => sutunlar.reduce(sutunuDagit, veri)
+  return { birlesik, cakismalar, bitir }
+}
+
+function kayitlariBirlestir(ortaklar: unknown[], esas: unknown, dal: unknown, zaman?: EklemeZamani): UcYonluSonuc {
   const cakismalar: AyniAlanCakismasi[] = []
   const disari = (x: Deger): unknown => (x === YOK ? undefined : x)
 
@@ -384,8 +489,9 @@ function secileniYaz(veri: unknown, yol: string[], secilen: unknown, secilmeyen:
 // alınır (aynı kullanıcının son değişikliği). Liste kuralları (F2-16a) aynen geçerlidir; sonunda sıra listeleri
 // kayıtlarla eşitlenir. Başka bir bilgisayarın kaydı için kullanılmaz (orada çakışma ve soru kuralları geçerlidir).
 export function ustuneBirlestir(ortak: unknown, esas: unknown, yeni: unknown): unknown {
-  let { birlesik, cakismalar } = adaylarlaBirlestir([ortak], esas, yeni)
+  let { birlesik, cakismalar, bitir } = sutunlarlaBirlestir([ortak], esas, yeni)
   for (const c of cakismalar) birlesik = secileniYaz(birlesik, c.yol, c.dalDeger, c.esasDeger)
+  birlesik = bitir(birlesik)
   const [ortakta, esasta] = [gorevNumaralari(ortak), gorevNumaralari(esas)]
   // F2-16d: eski ekrandan eklenen görev, bu arada kaydedilmiş görevden sonra eklenmiş sayılır
   birlesik = gorevNumaralariniAyir(birlesik, { ortaktaVar: (k) => ortakta?.has(k) === true, zaman: (k) => (esasta?.has(k) === true ? '0' : '1'), ilkNo: () => undefined })
@@ -439,7 +545,7 @@ export function birlestirmeyiHazirla(sonuc: BolumOkumaSonucu, esasAd: string, da
   const esas = sonuc.kayitlar.get(esasAd)!.kayit
   const dal = sonuc.kayitlar.get(dalAd)!.kayit
   const ortaklar = adaylar.map((a) => sonuc.kayitlar.get(a)!.kayit.veri)
-  let { birlesik, cakismalar } = adaylarlaBirlestir(ortaklar, esas.veri, dal.veri, eklemeZamaniBul(sonuc, { esas: esasAd, dal: dalAd }))
+  let { birlesik, cakismalar, bitir } = sutunlarlaBirlestir(ortaklar, esas.veri, dal.veri, eklemeZamaniBul(sonuc, { esas: esasAd, dal: dalAd }))
   const secilmeyenler: SecilmeyenDeger[] = []
 
   if (cakismalar.length > 0) {
@@ -461,6 +567,7 @@ export function birlestirmeyiHazirla(sonuc: BolumOkumaSonucu, esasAd: string, da
     }
   }
 
+  birlesik = bitir(birlesik) // F3-28: seçimden sonra (tutulan sütun hücreleriyle döner)
   birlesik = gorevNumaralariniAyir(birlesik, gorevEklemeBilgisi(sonuc, ortaklar, [esasAd, dalAd])) // F2-16d: seçimden sonra (tutulan görev de numarasını alır)
   birlesik = siraListeleriniDuzelt(birlesik) // F2-16a: seçimden sonra listeler kayıtlarla eşitlenir
   const enYuksekN = Math.max(...[...sonuc.kayitlar.values()].map((o) => o.kayit.n))

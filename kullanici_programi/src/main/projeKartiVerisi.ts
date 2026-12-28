@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { BAGLI_DOSYALAR, COP_BOLUMU, copTarihi, KART_DOSYALARI, kartGorunumu, kartIslemiUygula, kartUstBolumu, type MilestoneTanimi } from '@arge/veri'
+import { BAGLI_DOSYALAR, COP_BOLUMU, copTarihi, KART_DOSYALARI, kartGorunumu, kartIslemiUygula, kartUstBolumu, type DokumanlarVerisi, type MilestoneTanimi } from '@arge/veri'
 import type { ArayuzProje, ArayuzProjeKarti, BilgiDosyalari, BilgiIstegi, BilgiSonucu, KartIslemi } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { projeVerileri, projeVerileriniHizliOku, yerelGun, type ProjeVerileri } from './projelerEkraniVerisi'
@@ -59,11 +59,14 @@ export const bagliVeriler = (bolum: string, veriler: Record<string, unknown>): R
 export function degisiklikleriVer(oto: OtomatikKayit, { kimlik, dosyalar }: Pick<BilgiIstegi, 'kimlik' | 'dosyalar'>, degisen: Record<string, unknown>, simdi: Date, tanim: MilestoneTanimi | null, surenIsten = false): BilgiSonucu {
   const yeni = { ...dosyalar }
   const son: Record<string, unknown> = { ...verileri(dosyalar), ...degisen }
+  // F3-29: işlemle listeden çıkan doküman, geçmişte boşalan alanda da adıyla yazılır
+  const dokumanlari = (veri: unknown) => (veri as Partial<DokumanlarVerisi> | undefined)?.dokumanlar
+  const adlar = { ...son, dokumanlar: { dokumanlar: { ...dokumanlari(dosyalar.dokumanlar?.veri), ...dokumanlari(son.dokumanlar) } } }
   for (const [bolum, veri] of Object.entries(degisen)) {
     const once = dosyalar[bolum]
     if (once === undefined) return { durum: 'yazılmadı', hata: 'DOSYA_YOK' }
     if (isDeepStrictEqual(once.veri, veri)) continue
-    const r = oto.degisiklik({ kimlik, bolum, dayanak: once.dayanak, onceki: oto.canli.yoldakilersiz(kimlik, bolum, once.veri), veri, bagli: bagliVeriler(bolum, son) }, surenIsten)
+    const r = oto.degisiklik({ kimlik, bolum, dayanak: once.dayanak, onceki: oto.canli.yoldakilersiz(kimlik, bolum, once.veri), veri, bagli: bagliVeriler(bolum, adlar) }, surenIsten)
     if (r.durum !== 'alındı') return { durum: 'yazılmadı', hata: r.hata }
     yeni[bolum] = { dayanak: once.dayanak, veri }
   }

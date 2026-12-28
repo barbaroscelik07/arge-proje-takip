@@ -1,4 +1,6 @@
 import { win32 } from 'node:path'
+import { bilgiBolumleriniOku, type BilgiDosyasiVerisi } from './bilgiBolumleri'
+import { dosyaBagiMi } from './bilgiDuzenleme'
 import type { ProjeGorevleriVerisi } from './yeniProje'
 
 // F2-42: Doküman listesi (TASARIM.md "Dokümanlar ve Geçmiş sekmeleri"). Projenin ayrı bir bölümünde, kalıcı kimlikle
@@ -44,15 +46,57 @@ export function numaraliAd(ad: string, no: number): string {
 const dosyaGecerli = (d: { ad: unknown; saklama: unknown; yol: unknown }): boolean =>
   dosyaAdiGecerli(d.ad) && !calistirilabilirMi(d.ad) && (d.saklama === 'kopya' ? d.yol === d.ad : d.saklama === 'bağlantı' && agAdresiMi(d.yol) && !calistirilabilirMi(d.yol))
 
+// F3-29: Eklenen dokümanın bağlanacağı dosya / bağlantı alanı ya da hücresi. satirEkle: tablonun yeni satırı.
+export type DokumanBagYeri = { tur: 'deger'; bolum: string; alan: string } | { tur: 'satirEkle' | 'satirDeger'; yer: { tur: 'bilgi'; bolum: string; tablo: string }; satir: string; sutun: string }
 export type DokumanIslemi =
-  | { tur: 'dokumanEkle'; dokuman: Pick<Dokuman, 'ad' | 'saklama' | 'yol' | 'gorev' | 'aciklama'> } // dosya hazırlandıktan sonra (kopyalandı ya da adresi bulundu)
+  // bag verilirse doküman kaydı ve bağ tek işlemdir (bir Ctrl+Z ikisini birlikte geri alır).
+  | { tur: 'dokumanEkle'; dokuman: Pick<Dokuman, 'ad' | 'saklama' | 'yol' | 'gorev' | 'aciklama'>; bag?: DokumanBagYeri } // dosya hazırlandıktan sonra (kopyalandı ya da adresi bulundu)
   | { tur: 'dokumanAlani'; dokuman: string; alan: 'gorev' | 'aciklama'; deger: string | null }
   | { tur: 'dokumanBaglantisi'; dokuman: string; ad: string; yol: string } // yalnızca bağlantıda
-  | { tur: 'dokumanKaldir'; dokuman: string } // yalnızca kayıt çıkar; dosyaya dokunulmaz
+  | { tur: 'dokumanKaldir'; dokuman: string } // yalnızca kayıt ve ona bağlı alanlar; dosyaya dokunulmaz
 export const DOKUMAN_ISLEMLERI: readonly string[] = ['dokumanEkle', 'dokumanAlani', 'dokumanBaglantisi', 'dokumanKaldir'] satisfies DokumanIslemi['tur'][]
 
 const nesne = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
 const dokumanlariAl = (veri: unknown): Record<string, Dokuman> => nesne(nesne(veri).dokumanlar) as Record<string, Dokuman>
+
+export const dokumanVar = (dokumanlarVerisi: unknown, kimlik: string): boolean => Object.hasOwn(dokumanlariAl(dokumanlarVerisi), kimlik)
+
+// ---- Dosya / bağlantı alanları (F3-29) ----
+
+// Alandaki değerin gösterimi. kaldirilmis: doküman artık listede değil. Boş alanda ve tanınmayan değerde null.
+export type BagliDosyaBilgisi = { tur: 'dosya'; kimlik: string; ad: string } | { tur: 'kaldirilmis' } | { tur: 'internet'; adres: string; ad: string }
+export const KALDIRILMIS_DOKUMAN = 'Doküman listeden kaldırılmış'
+export function bagliDosya(deger: unknown, dokumanlarVerisi: unknown): BagliDosyaBilgisi | null {
+  if (!dosyaBagiMi(deger)) return null
+  if ('adres' in deger) return { tur: 'internet', adres: deger.adres, ad: deger.ad }
+  return dokumanVar(dokumanlarVerisi, deger.dokuman) ? { tur: 'dosya', kimlik: deger.dokuman, ad: dokumanlariAl(dokumanlarVerisi)[deger.dokuman].ad } : { tur: 'kaldirilmis' }
+}
+
+// Bilgiler'de dokümana bağlı alanlar ve hücreler; bosalt: değeri kaldırır (verilen verinin üstünde).
+interface DokumanBagi {
+  dokuman: string
+  yer: string // alanın ya da tablonun adı
+  dosya: string
+  bosalt: (veri: BilgiDosyasiVerisi) => void
+}
+function dokumanBaglari(dosyalar: Record<string, unknown>): DokumanBagi[] {
+  const bagli = (deger: unknown): string[] => (dosyaBagiMi(deger) && 'dokuman' in deger ? [deger.dokuman] : [])
+  return bilgiBolumleriniOku(dosyalar).flatMap(({ kimlik: b, dosya, alanlar, tablolar }) => [
+    ...alanlar.filter((a) => a.tur === 'dosya').flatMap((a) => bagli(a.deger).map((dokuman): DokumanBagi => ({ dokuman, yer: a.ad, dosya, bosalt: (v) => (v.bilgiBolumleri[b].alanlar[a.kimlik].deger = null) }))),
+    ...tablolar.flatMap((t) =>
+      t.sutunlar
+        .filter((s) => s.tur === 'dosya')
+        .flatMap((s) => t.satirlar.flatMap((r) => bagli(r[s.kimlik]).map((dokuman): DokumanBagi => ({ dokuman, yer: t.ad, dosya, bosalt: (v) => (v.bilgiBolumleri[b].tablolar[t.kimlik].satirlar[r.kimlik][s.kimlik] = null) }))))
+    )
+  ])
+}
+
+// Listeden kaldırılan dokümana bağlı alanlar boşalır: değişen dosyalar.
+export function dokumanBaglariniKaldir(dosyalar: Record<string, unknown>, dokuman: string): Record<string, BilgiDosyasiVerisi> {
+  const degisen: Record<string, BilgiDosyasiVerisi> = {}
+  for (const x of dokumanBaglari(dosyalar)) if (x.dokuman === dokuman) x.bosalt((degisen[x.dosya] ??= structuredClone(dosyalar[x.dosya]) as BilgiDosyasiVerisi))
+  return degisen
+}
 
 export function dokumanIslemi(dosyalar: Record<string, unknown>, islem: DokumanIslemi, simdi: Date, yeniKimlik: (var_: readonly string[]) => string): { degisen: Record<string, unknown>; eklenen?: string } | { hata: string } {
   if (dosyalar.dokumanlar === undefined) return { hata: 'DOSYA_YOK' }
@@ -82,14 +126,15 @@ export function dokumanIslemi(dosyalar: Record<string, unknown>, islem: DokumanI
   return sonuc()
 }
 
-// Ekrandaki doküman. gorev: yalnızca görevi projede varsa; görev silindiyse null ("Proje geneli"). Kayıttaki bağ durur,
+// Ekrandaki doküman. yerler (F3-29): Bilgiler'de bağlı olduğu her alan ve hücre için alanın ya da tablonun adı. gorev: yalnızca görevi projede varsa; görev silindiyse null ("Proje geneli"). Kayıttaki bağ durur,
 // görev geri gelirse yeniden görünür.
-export type KartDokumani = { kimlik: string } & Omit<Dokuman, 'eklenme_tarihi'> & { eklenmeTarihi: string }
+export type KartDokumani = { kimlik: string } & Omit<Dokuman, 'eklenme_tarihi'> & { eklenmeTarihi: string; yerler: string[] }
 
 // En yeni eklenen üstte.
-export function dokumanlarSekmesi(veri: unknown, gorevVerisi: unknown): KartDokumani[] {
-  const gorevler = nesne((nesne(gorevVerisi) as Partial<ProjeGorevleriVerisi>).gorevler)
-  return Object.entries(dokumanlariAl(veri))
+export function dokumanlarSekmesi(dosyalar: Record<string, unknown>): KartDokumani[] {
+  const baglar = dokumanBaglari(dosyalar)
+  const gorevler = nesne((nesne(dosyalar.gorevler) as Partial<ProjeGorevleriVerisi>).gorevler)
+  return Object.entries(dokumanlariAl(dosyalar.dokumanlar))
     .filter(([, d]) => typeof d?.ad === 'string' && typeof d.yol === 'string')
     .map(([kimlik, { ad, saklama, yol, gorev, eklenme_tarihi, aciklama }]) => ({
       kimlik,
@@ -98,7 +143,8 @@ export function dokumanlarSekmesi(veri: unknown, gorevVerisi: unknown): KartDoku
       yol,
       gorev: typeof gorev === 'string' && Object.hasOwn(gorevler, gorev) ? gorev : null,
       eklenmeTarihi: eklenme_tarihi,
-      aciklama: aciklama ?? null
+      aciklama: aciklama ?? null,
+      yerler: baglar.filter((b) => b.dokuman === kimlik).map((b) => b.yer)
     }))
     .sort((a, b) => (a.eklenmeTarihi < b.eklenmeTarihi ? 1 : a.eklenmeTarihi > b.eklenmeTarihi ? -1 : a.kimlik < b.kimlik ? -1 : 1))
 }
