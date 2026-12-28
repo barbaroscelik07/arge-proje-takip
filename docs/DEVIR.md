@@ -225,6 +225,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 ## Açık noktalar
 
 - (Baş tasarımcı, 28.12.2026 08:37) Kontrol Paneli kapsamdan çıktı; yerine TASARIM.md "Günlük yedek ve otomatik temizlik" (BT-077). Bekleyen tasarım: genel Tedarik ekranı ve öteki Faz 6 ekranları (Faz 6 öncesi).
+- (Baş tasarımcı, 28.12.2026 12:58) Barbaros'un onayını bekleyen çizimler (tasarım sayfası, en alt satır): özet satırın altında, dört açıklama kutusu, API etiketi, program simgesi (BT-083) ve MIM-133: tür proje adının altında, ayrı Tür sütunu kalkıyor, "İyileştirme" seçeneği, filtre için iki seçenek (A: türler her zaman görünen düğmeler; B: tek satırda açılır menüler), "Çöp kutusu (2)" düğmesi. MIM-133'ün metni onaydan sonra yazılacak.
 
 - (Mimar, 25.12.2026 09:48) Barbaros 0.1.3'ü şirkette denedi: "bir sorun gözükmüyor". Tek tek hangi maddelere baktığını yazmadı.
 - Büyük dosya (25.12.2026): programdan ortak klasöre yazma çalışıyor (119 MB), ağdan açma çalışmıyor; küçük zip açılıyor. Adım: F3-31a. Yedek için: F5-09.
