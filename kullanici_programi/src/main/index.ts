@@ -2,7 +2,7 @@ import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { OLAY_KANALLARI, SAYFA_KANALI, type YaziIstegi } from '../kopru'
 import { baglantiAyariniHazirla, kayitliAgYolu, YEREL_KOK } from './baglantiAyari'
-import { kapanisDenetimi, kapanistaKaydet, kopruyuKur, sayfaKapisi, type KopruBildirimleri, type Kurulum } from './kurulum'
+import { kapanisDenetimi, kapanistaKaydet, kapanistanOnce, kopruyuKur, oturumKapaniyor, sayfaKapisi, type KopruBildirimleri, type Kurulum } from './kurulum'
 import { menuyuKaldir } from './menu'
 import { OZET_YENILEME_ARALIGI_MS } from './ozetOkuyucu'
 import { pencereAyarlari } from './pencereAyarlari'
@@ -43,11 +43,12 @@ async function aktarimDosyaSec(tur: 'dosya' | 'klasor'): Promise<string[]> {
 }
 
 // F2-24 (MIM-54): Kapanma istekleri (pencerenin çarpısı ve programın kapatılması) kapanış kaydından geçer.
-let kapanmaIstegi: (olay: { preventDefault: () => void }) => void = () => undefined
+let kapanmaIstegi: (olay: { preventDefault: () => void }, oturum?: boolean) => void = () => undefined
 
 function pencereAc(): BrowserWindow {
   const pencere = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js')))
   pencere.on('close', (olay) => kapanmaIstegi(olay)) // pencere kayıt bitene kadar açık kalır ("Kaydediliyor…")
+  pencere.on('session-end', () => kapanmaIstegi({ preventDefault: () => undefined }, true)) // F3-51: Windows oturumu kapanıyor
   pencere.once('ready-to-show', () => pencere.show())
   if (process.env.ELECTRON_RENDERER_URL) void pencere.loadURL(process.env.ELECTRON_RENDERER_URL)
   else void pencere.loadFile(join(__dirname, '../renderer/index.html'))
@@ -88,9 +89,9 @@ if (tekProgram) void app.whenReady().then(() => {
   // pencere çarpıyla kapatılınca da kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir.
   let acik: Kurulum | null = null
   kapanmaIstegi = kapanisDenetimi(
-    () => kapanistaKaydet(kurulum, YEREL_KOK),
+    (oturum) => (oturum ? kapanistaKaydet(kurulum, YEREL_KOK, 0, undefined, 0) : kapanistaKaydet(kurulum, YEREL_KOK)), // F3-51: oturum kapanırken ağ beklenmez, hepsi bu bilgisayara yazılır
     () => app.quit(),
-    () => acik?.kapanisSorusu?.sor() ?? null // F3-21: Excel'den aktarım sürüyorsa önce sorulur
+    (oturum) => (acik === null ? null : oturum ? oturumKapaniyor(acik) : kapanistanOnce(acik)) // F3-21, F3-51
   )
   app.on('before-quit', (olay) => kapanmaIstegi(olay))
   void kurulum.then((k) => {

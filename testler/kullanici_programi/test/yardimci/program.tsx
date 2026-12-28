@@ -35,8 +35,8 @@ export async function programKur(urunler: readonly string[] = ['Deneme Ürün'])
 }
 
 // Program yeniden açılır: önceki çalışmanın belleği yoktur.
-// yazisiz: ana süreç, ekrandan yarım yazıyı isteyemiyor (F3-42).
-export async function programiAc(o: VeriOrtami, { yazisiz = false } = {}): Promise<Program> {
+// yazisiz: ana süreç, ekrandan yarım yazıyı isteyemiyor (F3-42). donuk: istiyor, ekran yanıt vermiyor (F3-51).
+export async function programiAc(o: VeriOrtami, { yazisiz = false, donuk = false } = {}): Promise<Program> {
   sonKayitlariUnut()
   oturumdaYazilanlariUnut()
   const isleyiciler = new Map<string, (...a: unknown[]) => Promise<unknown>>()
@@ -45,7 +45,7 @@ export async function programiAc(o: VeriOrtami, { yazisiz = false } = {}): Promi
     ozetlerDegisti: () => dinleyenler.ozetler.forEach((f) => f()),
     durumDegisti: () => dinleyenler.durum.forEach((f) => f()),
     klasorDegisti: ({ ekranHazir, yazilamiyor }) => (ekranHazir ? dinleyenler.klasor.forEach((f) => f(yazilamiyor)) : yenidenYukle()),
-    ...(yazisiz ? {} : { yaziIstendi: (i: YaziIstegi) => dinleyenler.yazi.forEach((f) => f(i)) })
+    ...(yazisiz ? {} : { yaziIstendi: (i: YaziIstegi) => donuk || dinleyenler.yazi.forEach((f) => f(i)) })
   }, { dosyaSec: async () => secilecekDosya(), aktarimDosyaSec: async (tur) => secilecekler[tur], ac: async () => '', tarayicidaAc: async (adres) => void tarayicidaAcilanlar.push(adres) })
   const dinle = (k: Set<() => void>) => (f: () => void): (() => void) => {
     k.add(f)

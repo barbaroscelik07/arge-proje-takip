@@ -135,7 +135,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
   const programinNedeni = useContext(KapaliNedeni)
   return (
     <KapaliNedeni.Provider value={programinNedeni ?? (aktariliyor ? AKTARILIYOR : copte !== null ? COPTE : null)}>
-      <div ref={kutu} style={{ display: 'contents' }}>
+      <div ref={kutu} data-proje={baslik} style={{ display: 'contents' }}>
         <header style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <nav aria-label="Konum" style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>
             <button type="button" onClick={onProjeler} style={{ padding: 0, border: 'none', background: 'transparent', font: 'inherit', color: RENKLER.baglanti, cursor: 'pointer' }}>
