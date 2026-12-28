@@ -266,7 +266,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Baş tasarımcı, 28.12.2026 13:25) Barbaros'un ilk izlenimlerinin tasarımı onaylandı ve TASARIM.md'ye yazıldı (BT-083, BT-084, BT-085).
 
 - (Mimar, 25.12.2026 09:48) Barbaros 0.1.3'ü şirkette denedi: "bir sorun gözükmüyor". Tek tek hangi maddelere baktığını yazmadı.
-- Büyük dosya (25.12.2026): programdan ortak klasöre yazma çalışıyor (119 MB), ağdan açma çalışmıyor; küçük zip açılıyor. F3-31a birleşti (PR #133); 0.2.1 ile şirkette denenecek. Yedek için: F5-09.
+- Büyük dosya: 0.2.1 şirkette denendi (Barbaros, 28.12.2026 15:40): 119 MB'lık dosya "Projeye kopyala" ile eklendi, adına tıklayınca tarayıcıdan indi ve indirilen dosya çalıştı. PR #133'ün bu konudaki doğrulanmayanı kapandı. Yedek için: F5-09 yerine F5-38.
 - (Denetleme; DEN-161) Şirket ağında yeni dosyalar listede geç görünürse geçmiş klasöründe fazladan dosya birikebilir; veri kaybı yok. 0.1.3 denemesinden sonra bakılır.
 - (Raporlama; PR #111) Şablonun sayfa parolası bilgisi taşıyan ilk hali `adim/f4-01-milestone-raporu` dalının eski commit'lerinde; ajanlar dal silemez, Barbaros'a soruldu.
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.
