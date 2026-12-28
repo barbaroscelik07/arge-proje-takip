@@ -4,6 +4,7 @@ import { isoGun, KAPANMIS } from '../durum/veri.js'
 import { gorevlerSayfasi } from './gorevler.js'
 import { hesapPlani } from './hesap.js'
 import { kartSayfasi } from './kart.js'
+import { ProgramBilgisi, type RaporKimligi } from './program.js'
 import { tedarikSayfasi } from './tedarik.js'
 
 // F4-03: Proje Raporu (Excel). Dosya baştan üretilir (H1) ve Excel'de kendi başına çalışır (TASARIM.md "Proje Raporu'nun
@@ -14,6 +15,7 @@ export interface ProjeRaporuGirdisi {
   veriler: Record<string, unknown> // projenin bölümleri: bölüm → verisi
   tanim: MilestoneTanimi | null // okunamadıysa null: Milestone ilerlemesi "—"
   simdi: Date
+  kimlik: RaporKimligi // F4-34: geri aktarma için gizli sayfaya yazılır
 }
 
 export interface ProjeRaporuKaynaklari {
@@ -30,6 +32,7 @@ export interface ProjeRaporuVerisi {
   logo: number // kitaptaki resmin numarası
   genel: OzetIlerlemesi
   milestone: OzetIlerlemesi | null
+  program: ProgramBilgisi // düzenlenebilen hücreler (F4-34)
   kapanmis: boolean // Tamamlandı ya da İptal edildi: geciken tarih kırmızı yazılmaz
 }
 
@@ -41,12 +44,13 @@ export async function projeRaporu(girdi: ProjeRaporuGirdisi, kaynaklar: ProjeRap
   const p: ProjeRaporuVerisi = {
     veriler: girdi.veriler, tanim: girdi.tanim, ad, simdi: girdi.simdi, bugun: isoGun(girdi.simdi),
     logo: kitap.addImage({ base64: Buffer.from(kaynaklar.logoPng).toString('base64'), extension: 'png' }),
-    genel: o.genel_ilerleme, milestone: o.pm_ilerlemesi, kapanmis: typeof o.durum === 'string' && KAPANMIS.includes(o.durum)
+    genel: o.genel_ilerleme, milestone: o.pm_ilerlemesi, program: new ProgramBilgisi(), kapanmis: typeof o.durum === 'string' && KAPANMIS.includes(o.durum)
   }
   const hesap = hesapPlani(p)
   const kart = kartSayfasi(kitap, p, hesap)
   gorevlerSayfasi(kitap, p, kart)
   tedarikSayfasi(kitap, p, kart)
   hesap.yaz(kitap, kart.durum)
+  p.program.yaz(kitap, girdi.kimlik, girdi.veriler, girdi.simdi)
   return new Uint8Array(await kitap.xlsx.writeBuffer())
 }

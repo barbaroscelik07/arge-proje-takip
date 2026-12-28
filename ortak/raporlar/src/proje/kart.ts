@@ -1,7 +1,7 @@
 import type ExcelJS from 'exceljs'
 import { bilgiBolumleriniOku, dokumanlarSekmesi, etkinMaddeSekmesi, type BilgiBolumuGorunumu, type KartEtkinMadde, type KartMensei, type ProjeGorevleriVerisi } from '../../../veri/src/index.js'
 import { isoGun } from '../durum/veri.js'
-import { bilgiHucresi, gorunenYazi, gri, griBag, metinHucresi, sayiHucresi, tarihHucresi, type Hucre } from './deger.js'
+import { bilgiHucresi, gorunenYazi, gri, griBag, metinHucresi, sayiHucresi, tarihHucresi, type DuzenlenenHucre, type Hucre } from './deger.js'
 import { ayDegeri, BANT_SATIRI, bolumBasligi, BOS, degerYaz, etiket, metinDegeri, miktarDegeri, RENK, satirYuksekligi, sayfaAc, tabloBasligi, tarihDegeri, yazi, type Deger } from './gorunum.js'
 import type { HesapPlani } from './hesap.js'
 import type { ProjeRaporuVerisi } from './rapor.js'
@@ -23,7 +23,7 @@ type Bolum = BilgiBolumuGorunumu
 type Tablo = Bolum['tablolar'][number]
 interface Alan { ad: string; hucre: Hucre; genis?: boolean; ek?: Hucre } // genis: tek başına bir satır; ek: açıklamanın tarihi
 interface LotSatiri { m: KartMensei; s: KartMensei['satirlar'][number] | null; ilk: number }
-interface Sutun { ad: string; enAz: number; agirlik: number; gri?: true; hucre: (satir: number) => Hucre } // gri: Excel'de doldurulmaz
+interface Sutun { ad: string; enAz: number; agirlik: number; gri?: true; yeni?: DuzenlenenHucre; hucre: (satir: number) => Hucre } // gri: Excel'de doldurulmaz; yeni: Excel'de eklenen satırdaki hücresi (yerinde "*")
 
 // Sütun türü → [en az genişlik, fazla yerin paylaşımındaki ağırlığı]
 const GENISLIK: Readonly<Record<string, readonly [number, number]>> = {
@@ -58,15 +58,19 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
   const tam = (h: ExcelJS.Cell): string => `'${KART_SAYFASI}'!$${h.address.replace(/\d+$/, '')}$${h.row}`
   const adresler: KartAdresleri = { urunAdi: tam(adHucresi), durum: '""', apiAdi: new Map(), ureticiler: new Map(), referanslar: new Map() }
   let r = BANT_SATIRI + 1
+  ws.getCell(1, KART_KIMLIK_SUTUNU).value = 'bant'
+  p.program.ekle(KART_SAYFASI, 'bant', Number(adHucresi.col), 'Ürün adı', metinHucresi(p.ad, 'genel/bilgiBolumleri/genel/alanlar/urun_adi/deger'))
 
   // ---------------------------------------------------------------- yazıcılar
 
-  const kimlik = (k: string): void => { ws.getCell(r, KART_KIMLIK_SUTUNU).value = k }
+  let satirKimligi = ''
+  const kimlik = (k: string): void => { ws.getCell(r, KART_KIMLIK_SUTUNU).value = satirKimligi = k }
   const birlestir = (c: number, genislik: number): ExcelJS.Cell => {
     ws.mergeCells(r, c, r, c + genislik - 1)
     return ws.getCell(r, c)
   }
-  const hucreYaz = (c: number, genislik: number, h: Hucre): ExcelJS.Cell => {
+  const hucreYaz = (c: number, genislik: number, h: Hucre, ad: string): ExcelJS.Cell => {
+    if (!('gri' in h)) p.program.ekle(KART_SAYFASI, satirKimligi, c, ad, h)
     const hucre = birlestir(c, genislik)
     const internet = !('gri' in h) && h.tur === 'adres' && h.ilk !== null
     degerYaz(hucre, h.deger, { gri: 'gri' in h, ...(internet ? { renk: RENK.baglanti } : {}) })
@@ -101,8 +105,8 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
         const sonAlan = i === satir.length - 1
         const genislik = (sonAlan ? IZGARA - c + 1 - ETIKET : ALAN_GENISLIKLERI[i]!) - (a.ek ? 6 : 0)
         yukseklik.push([a.ad, ETIKET * BIRIM], [gorunenYazi(a.hucre.deger), genislik * BIRIM])
-        const h = hucreYaz(c + ETIKET, genislik, a.hucre)
-        if (a.ek) hucreYaz(c + ETIKET + genislik, 6, a.ek)
+        const h = hucreYaz(c + ETIKET, genislik, a.hucre, a.ad)
+        if (a.ek) hucreYaz(c + ETIKET + genislik, 6, a.ek, `${a.ad} tarihi`)
         c += ETIKET + genislik
         return h
       })
@@ -130,7 +134,11 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
         })
         ws.getRow(r++).height = satirYuksekligi(yukseklik)
       }
-      satir((s, _, c, g) => { tabloBasligi(birlestir(c, g), s.ad); return `${s.ad}  ` }, `baslik:${onek}${ek}`)
+      satir((s, _, c, g) => {
+        tabloBasligi(birlestir(c, g), s.ad)
+        if (s.yeni) p.program.ekle(KART_SAYFASI, satirKimligi, c, s.ad, s.yeni)
+        return `${s.ad}  `
+      }, `baslik:${onek}${ek}`)
       if (kimlikler.length === 0) {
         satir((s, i, c, g) => {
           degerYaz(birlestir(c, g), i === 0 ? { value: 'Kayıt yok' } : BOS, { renk: RENK.soluk, gri: s.gri === true })
@@ -142,7 +150,7 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
       kimlikler.forEach((k, satirNo) => {
         satir((s, i, c, g) => {
           const h = n > 0 && i === 0 ? griBag(ilkler[satirNo]!.address, sutunlar[0]!.hucre(satirNo).deger) : s.hucre(satirNo)
-          const hucre = hucreYaz(c, g, h)
+          const hucre = hucreYaz(c, g, h, s.ad)
           if (i === 0) buIlkler.push(hucre)
           return gorunenYazi(h.deger)
         }, `${k}${ek}`)
@@ -165,12 +173,13 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
 
   const tabloYaz = (b: Bolum, t: Tablo): void => {
     if (!t.sablondan || b.tablolar.length > 1 || b.alanlar.length > 0) altBaslik(t.ad)
-    const yer = (satir: number, sutun: string) => `${b.dosya}/bilgiBolumleri/${b.kimlik}/tablolar/${t.kimlik}/satirlar/${t.satirlar[satir]!.kimlik}/${sutun}`
+    const yer = (satir: number | null, sutun: string) => `${b.dosya}/bilgiBolumleri/${b.kimlik}/tablolar/${t.kimlik}/satirlar/${satir === null ? '*' : t.satirlar[satir]!.kimlik}/${sutun}`
     const sutunlar = t.sutunlar.flatMap((s): Sutun[] => {
       if (s.tur === 'var_yok_belge') return belgeSutunlari(s, t, yer)
       const [enAz, agirlik] = GENISLIK[s.tur] ?? GENISLIK['metin']!
       if (s.tur === 'tedarikten') return [{ ad: s.ad, enAz, agirlik, gri: true, hucre: (i) => gri(hesap.siparisDurumu(t.satirlar[i]!.kimlik)) }]
-      return [{ ad: s.ad, enAz, agirlik, hucre: (i) => bilgiHucresi(s.tur, t.satirlar[i]![s.kimlik], yer(i, s.kimlik), dokumanlar) }]
+      const yeni = bilgiHucresi(s.tur, null, yer(null, s.kimlik), dokumanlar)
+      return [{ ad: s.ad, enAz, agirlik, ...('gri' in yeni ? {} : { yeni }), hucre: (i) => bilgiHucresi(s.tur, t.satirlar[i]![s.kimlik], yer(i, s.kimlik), dokumanlar) }]
     })
     const ilkler = tablo(`${b.kimlik}/${t.kimlik}`, sutunlar, t.satirlar.map((s) => `bilgi:${b.kimlik}/${t.kimlik}/${s.kimlik}`))
     const bagli = b.kimlik === 'dmf_cep' && t.kimlik === 'ureticiler' ? adresler.ureticiler : b.kimlik === 'referans' && t.kimlik === 'referans_urunler' ? adresler.referanslar : null
@@ -300,9 +309,10 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
 }
 
 // DMF: Var / Yok, belge no ve versiyon; CEP'te versiyon yoktur. "Yok" iken saklı belge bilgisi programdaki gibi görünmez.
-function belgeSutunlari(s: Tablo['sutunlar'][number], t: Tablo, yer: (satir: number, sutun: string) => string): Sutun[] {
+function belgeSutunlari(s: Tablo['sutunlar'][number], t: Tablo, yer: (satir: number | null, sutun: string) => string): Sutun[] {
   const parca = (ad: string, k: 'durum' | 'belge_no' | 'versiyon', enAz: number, agirlik: number): Sutun => ({
     ad, enAz, agirlik,
+    yeni: metinHucresi(null, `${yer(null, s.kimlik)}/${k}`),
     hucre: (i) => {
       const b = (t.satirlar[i]![s.kimlik] ?? {}) as Partial<Record<string, unknown>>
       return metinHucresi(k === 'durum' || b['durum'] === 'Var' ? b[k] : null, `${yer(i, s.kimlik)}/${k}`)

@@ -3,7 +3,7 @@ import { beforeAll, describe, it, expect } from 'vitest'
 import { projeRaporu } from '../../../ortak/raporlar/src/index.js'
 import { gorevEkle, VARSAYILAN_MILESTONE_TANIMI, type ProjeGorevleriVerisi, type ProjeGorevi } from '../../../ortak/veri/src/index.js'
 import { dosyadaki } from './yardimci/hesapla.js'
-import { KAYNAKLAR } from './yardimci/kaynaklar.js'
+import { KAYNAKLAR, KIMLIKLER } from './yardimci/kaynaklar.js'
 import { uydurProje, type UydurProje } from './yardimci/uydurProje.js'
 
 const SIMDI = new Date(2026, 11, 24, 15, 5)
@@ -11,7 +11,7 @@ async function rapor(p: UydurProje, degistir: (v: Record<string, any>) => void =
   const veriler = uydurProje(p)
   degistir(veriler)
   const kitap = new ExcelJS.Workbook()
-  await kitap.xlsx.load((await projeRaporu({ veriler, tanim: VARSAYILAN_MILESTONE_TANIMI, simdi: SIMDI }, KAYNAKLAR)).buffer as ArrayBuffer)
+  await kitap.xlsx.load((await projeRaporu({ veriler, tanim: VARSAYILAN_MILESTONE_TANIMI, simdi: SIMDI, kimlik: KIMLIKLER }, KAYNAKLAR)).buffer as ArrayBuffer)
   return kitap
 }
 
@@ -44,7 +44,7 @@ describe('F4-03 ortak görünüm', () => {
   })
 
   it('sayfa ayarları: yatay A4, bir sayfa genişliği, kılavuz çizgisi yok, başlık dondurulmuş ve yinelenir, "Sayfa 1 / 3"', () => {
-    expect(kitap.worksheets.map((w) => w.name)).toEqual(['Proje Kartı', 'Görevler', 'Tedarik', 'Hesap'])
+    expect(kitap.worksheets.map((w) => w.name)).toEqual(['Proje Kartı', 'Görevler', 'Tedarik', 'Hesap', 'Program'])
     for (const [ws, baslik] of [[kitap.getWorksheet('Görevler')!, '5:6'], [kitap.getWorksheet('Tedarik')!, '5:5']] as const) {
       expect(ws.pageSetup).toMatchObject({ paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, printTitlesRow: baslik })
       expect(ws.views[0]).toMatchObject({ state: 'frozen', ySplit: Number(baslik.split(':')[1]), showGridLines: false })

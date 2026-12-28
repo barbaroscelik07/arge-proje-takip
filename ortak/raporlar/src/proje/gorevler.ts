@@ -1,8 +1,8 @@
 import type ExcelJS from 'exceljs'
 import { gorevlerSekmesi, type KartGorevi } from '../../../veri/src/index.js'
 import { gunYazisi } from '../durum/veri.js'
-import { griBag } from './deger.js'
-import { BANT_SATIRI, degerYaz, dolgu, etiket, metinDegeri, RENK, satirYuksekligi, sayfaAc, sayiDegeri, tabloBasligi, tarihDegeri, yazi, YOK, type Deger } from './gorunum.js'
+import { griBag, metinHucresi, sayiHucresi, tarihHucresi, type DuzenlenenHucre } from './deger.js'
+import { BANT_SATIRI, degerYaz, dolgu, etiket, RENK, satirYuksekligi, sayfaAc, sayiDegeri, tabloBasligi, yazi, YOK, type Deger } from './gorunum.js'
 import type { KartAdresleri } from './kart.js'
 import type { ProjeRaporuVerisi } from './rapor.js'
 import { AYLAR, takvim, type Takvim } from './takvim.js'
@@ -44,6 +44,9 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, k
   Object.assign(ws.getCell(ozetSatiri, 1), { value: { richText: ozetYazisi(p, t) }, alignment: { vertical: 'middle', horizontal: 'left', indent: 1 } })
   basliklar(ws, yilSatiri, aySatiri, t)
 
+  // F4-34: satır kimlikleri ve düzenlenebilen hücreler.
+  ws.getCell(yilSatiri, KIMLIK_SUTUNU).value = 'baslik:gorevler'
+  gorevHucreleri(null).forEach((h, i) => { if (h) p.program.ekle('Görevler', 'baslik:gorevler', i + 1, SUTUNLAR[i]![0], h) })
   let r = ILK_SATIR
   for (const g of gruplar) {
     ws.mergeCells(r, 1, r, SUTUNLAR.length)
@@ -59,7 +62,7 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, k
     }
     ws.getCell(r, KIMLIK_SUTUNU).value = `grup:${g.kimlik}`
     ws.getRow(r++).height = 18
-    for (const gorev of g.gorevler) gorevSatiri(ws, r++, gorev, t, p.kapanmis)
+    for (const gorev of g.gorevler) gorevSatiri(ws, r++, gorev, t, p)
   }
   // E 21: Uygulanamaz görevin tarihleri hücrede durur, "—" görünür; durum değişince geri gelir.
   if (r > ILK_SATIR) {
@@ -105,14 +108,16 @@ function basliklar(ws: ExcelJS.Worksheet, yilSatiri: number, aySatiri: number, t
   })
 }
 
-function gorevSatiri(ws: ExcelJS.Worksheet, r: number, g: KartGorevi, t: Takvim, projeKapanmis: boolean): void {
+function gorevSatiri(ws: ExcelJS.Worksheet, r: number, g: KartGorevi, t: Takvim, p: ProjeRaporuVerisi): void {
   const uygulanamaz = g.durum === 'Uygulanamaz'
   // F4-04a: Süre ve sapma programdaki ortak hesaptan gelir (gorevTarihHesaplari; F3-20c, F3-20d).
   const sapma: Deger = g.sapma === null ? YOK : { value: g.sapma, numFmt: '+0;"−"0;0' }
-  const tarihler: Deger[] = [tarihDegeri(g.planlananBaslangic.tarih), sayiDegeri(g.sure), tarihDegeri(g.planlananBitis.tarih), tarihDegeri(g.gerceklesenBaslangic), tarihDegeri(g.gerceklesenBitis)]
-  const degerler: Deger[] = [sayiDegeri(g.no), metinDegeri(g.ad), metinDegeri(g.durum), metinDegeri(g.sorumlu), ...tarihler, sapma]
+  const hucreler = gorevHucreleri(g)
+  const degerler: Deger[] = hucreler.map((h, i) => h?.deger ?? (i === 0 ? sayiDegeri(g.no) : sapma))
+  const hesaplandi: Readonly<Record<number, boolean>> = { 4: g.planlananBaslangic.hesaplandi, 6: g.planlananBitis.hesaplandi }
+  hucreler.forEach((h, i) => { if (h) p.program.ekle('Görevler', `gorev:${g.kimlik}`, i + 1, SUTUNLAR[i]![0], h, hesaplandi[i]) })
   degerler.forEach((d, i) => {
-    const geciken = i === 6 && g.gecikmeli && !projeKapanmis
+    const geciken = i === 6 && g.gecikmeli && !p.kapanmis
     degerYaz(ws.getCell(r, i + 1), d, { orta: i !== 1, ...(uygulanamaz ? { renk: RENK.soluk } : geciken ? { renk: RENK.geciken, kalin: true } : {}) })
   })
   ws.getCell(r, KIMLIK_SUTUNU).value = `gorev:${g.kimlik}`
@@ -126,4 +131,14 @@ function gorevSatiri(ws: ExcelJS.Worksheet, r: number, g: KartGorevi, t: Takvim,
     const sol: Partial<ExcelJS.Border> | undefined = i === t.bugun ? { style: 'medium', color: { argb: `FF${RENK.grafit}` } } : i % 2 === 0 ? { style: 'thin', color: { argb: `FF${AY_CIZGISI}` } } : undefined
     h.border = { top: beyaz, bottom: beyaz, ...(sol ? { left: sol } : {}) }
   })
+}
+
+// Satırın düzenlenebilen hücreleri, sütun sırasıyla (görev no ve sapma düzenlenmez). g null: Excel'de eklenen satır.
+function gorevHucreleri(g: KartGorevi | null): Array<DuzenlenenHucre | null> {
+  const yer = (alan: string) => `gorevler/gorevler/${g?.kimlik ?? '*'}/${alan}`
+  return [
+    null, metinHucresi(g?.ad, yer('ad')), metinHucresi(g?.durum, yer('durum')), metinHucresi(g?.sorumlu, yer('sorumlu')),
+    tarihHucresi(g?.planlananBaslangic.tarih, yer('planlanan_baslangic')), sayiHucresi(g?.sure, yer('sure')), tarihHucresi(g?.planlananBitis.tarih, yer('planlanan_bitis')),
+    tarihHucresi(g?.gerceklesenBaslangic, yer('gerceklesen_baslangic')), tarihHucresi(g?.gerceklesenBitis, yer('gerceklesen_bitis')), null
+  ]
 }

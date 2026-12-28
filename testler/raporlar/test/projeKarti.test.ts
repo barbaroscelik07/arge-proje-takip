@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, it, expect, vi } from 'vitest'
 import { projeRaporu } from '../../../ortak/raporlar/src/index.js'
 import { gorevlerSekmesi, projeIlerlemesi, VARSAYILAN_MILESTONE_TANIMI, type MilestoneTanimi } from '../../../ortak/veri/src/index.js'
 import { dosyadaki, formulu, Hesap } from './yardimci/hesapla.js'
-import { KAYNAKLAR } from './yardimci/kaynaklar.js'
+import { KAYNAKLAR, KIMLIKLER } from './yardimci/kaynaklar.js'
 import { bosProje, ekliProje, ORNEKLER, uygulanamazliProje } from './yardimci/ornekProjeler.js'
 
 const SIMDI = new Date(2026, 11, 28, 15, 5)
@@ -12,7 +12,7 @@ afterAll(() => { vi.useRealTimers() })
 
 async function rapor(veriler: Record<string, unknown>, tanim: MilestoneTanimi | null = VARSAYILAN_MILESTONE_TANIMI): Promise<ExcelJS.Workbook> {
   const kitap = new ExcelJS.Workbook()
-  await kitap.xlsx.load((await projeRaporu({ veriler, tanim, simdi: SIMDI }, KAYNAKLAR)).buffer as ArrayBuffer)
+  await kitap.xlsx.load((await projeRaporu({ veriler, tanim, simdi: SIMDI, kimlik: KIMLIKLER }, KAYNAKLAR)).buffer as ArrayBuffer)
   return kitap
 }
 const kart = async (veriler: Record<string, unknown>) => (await rapor(veriler)).getWorksheet('Proje Kartı')!
