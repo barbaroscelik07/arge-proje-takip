@@ -67,7 +67,7 @@ function BolumTablosu({ b, t, adli, yap, setPencere, duzenlemeAcik }: BolumTablo
     <KartTablosu<KartTabloSatiri>
       ad={t.ad}
       yer={{ tur: 'bilgi', ...yer }}
-      enAzGenislik={Math.max(adli || !t.sablondan ? 520 : 640, t.sutunlar.length * 120)}
+      enAzGenislik={Math.max(adli || !t.sablondan ? 520 : 640, t.sutunlar.length * 110)}
       sutunlar={(degis) => bilgiSutunlari(t, { degis, menu: sutunMenusu, dosyaSec: degis && ((satir, sutun) => setDosyaHucresi({ satir, sutun })) })}
       satirlar={t.satirlar}
       bosSatir={(kimlik) => ({ kimlik })}
