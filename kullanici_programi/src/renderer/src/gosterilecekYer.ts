@@ -33,12 +33,14 @@ export function gosterilecekYer(islem: KartIslemi, g: KartGorunumu): Gosterilece
     case 'satirDeger':
     case 'satirCogalt':
     case 'satirSil':
-    case 'satirTasi': {
+    case 'satirTasi':
+    case 'satirYapistir': {
       const { yer } = islem
-      if (yer.tur === 'tedarik') return tedarik(islem.satir)
-      if (yer.tur === 'bilgi') return satirli(bilgi(yer.bolum), g.bolumler.find((b) => b.kimlik === yer.bolum)?.tablolar.find((t) => t.kimlik === yer.tablo)?.satirlar, islem.satir)
+      const kimlik = islem.tur === 'satirYapistir' ? islem.hucreler[0].satir : islem.satir
+      if (yer.tur === 'tedarik') return tedarik(kimlik)
+      if (yer.tur === 'bilgi') return satirli(bilgi(yer.bolum, yer.tablo), g.bolumler.find((b) => b.kimlik === yer.bolum)?.tablolar.find((t) => t.kimlik === yer.tablo)?.satirlar, kimlik)
       const mensei = g.etkinMadde.etkinMaddeler.find((x) => x.kimlik === yer.etkinMadde)?.menseiler.find((x) => x.kimlik === yer.mensei)
-      return satirli({ sekme: 'etkin_madde', ogeler: [yer.mensei, yer.etkinMadde] }, mensei?.satirlar, islem.satir)
+      return satirli({ sekme: 'etkin_madde', ogeler: [yer.mensei, yer.etkinMadde] }, mensei?.satirlar, kimlik)
     }
     case 'aciklama':
       return bilgi('durum', islem.alan)

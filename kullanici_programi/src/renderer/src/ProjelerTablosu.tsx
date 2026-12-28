@@ -22,6 +22,7 @@ import { bugunTarihi, gecikti, type IlerlemeDegeri, type ProjeSatiri } from './p
 import { DURUM_SECENEKLERI, DUZENLENEN_SUTUNLAR, duzenlenenMi, ONCELIK_SECENEKLERI, oncelikDegeri, oncelikYazisi } from './tabloAlanlari'
 import { hucreMetni, panoOku, panoYaz, yapistirmaPlani, type YapistirmaPlani } from './tabloPanosu'
 import { useCubuklarSigar } from './useCubuklarSigar'
+import { useHucrePanosu } from './useHucrePanosu'
 
 // F2-26: Proje tablosu (A4; sütunlar TASARIM.md "Projeler tablosunda düzenleme"). Proje satırı çoğaltılmaz ve
 // sürüklenmez (BT-021). F2-29: Proje ve iki ilerleme salt okunurdur, diğer sütunlar hücre içinde düzenlenir.
@@ -160,13 +161,6 @@ export interface ProjelerTablosuOzellikleri {
   satirMenusu?: SatirMenusu // F3-24
 }
 
-// Tabloda o an seçili görünen hücrelerin satır ve sütun numaraları. Seçimi Tablo bileşeni tutar; sıralama ve filtre
-// değişince seçilen aralık da değişebildiği için ekranda görünen seçim okunur.
-function seciliHucreler(kutu: HTMLElement): { satirlar: number[]; sutunlar: number[] } {
-  const secim = [...kutu.querySelectorAll<HTMLTableRowElement>('tbody tr')].map((tr) => [...tr.cells].flatMap((h, c) => (h.getAttribute('aria-selected') === 'true' ? [c] : [])))
-  return { satirlar: secim.flatMap((c, r) => (c.length > 0 ? [r] : [])), sutunlar: secim.find((c) => c.length > 0) ?? [] }
-}
-
 export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, secenekler, onDuzenle, onYapistir, copte = false, satirMenusu }: ProjelerTablosuOzellikleri) {
   const kutu = useRef<HTMLDivElement>(null)
   const asil = sutunlar(bugunTarihi(), secenekler, useCubuklarSigar(kutu, satirlar))
@@ -175,32 +169,11 @@ export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, s
     if (!duzenlenenMi(sutun)) return
     onDuzenle?.(kimlik, sutun, sutun === 'oncelik' ? oncelikDegeri(deger as string) : ((deger as string | null) || null))
   }
-  // Kopyalama ve yapıştırma olayı, odak bir hücredeyken hücreye değil sayfaya gelir; bu yüzden belgede dinlenir ve yalnızca
-  // odak tablonun bir hücresindeyse işlenir. Hücre düzenleniyorsa olay düzenleme kutusunundur.
-  const panoda = useRef<(olay: ClipboardEvent) => void>(() => undefined)
-  panoda.current = (olay) => {
-    const odak = document.activeElement
-    if (kutu.current === null || olay.clipboardData === null || !kutu.current.contains(odak) || !odak?.matches('td, th')) return
-    const secim = seciliHucreler(kutu.current)
-    if (secim.satirlar.length === 0) return
-    if (olay.type === 'copy') {
-      olay.clipboardData.setData('text/plain', panoYaz(secim.satirlar.map((r) => secim.sutunlar.map((c) => hucreMetni(satirlar[r], liste[c].kimlik)))))
-    } else {
-      const metin = olay.clipboardData.getData('text/plain')
-      if (metin === '') return
-      onYapistir?.(yapistirmaPlani(panoOku(metin), secim, satirlar, liste, secenekler))
-    }
-    olay.preventDefault()
-  }
-  useEffect(() => {
-    const dinle = (olay: ClipboardEvent): void => panoda.current(olay)
-    document.addEventListener('copy', dinle)
-    document.addEventListener('paste', dinle)
-    return () => {
-      document.removeEventListener('copy', dinle)
-      document.removeEventListener('paste', dinle)
-    }
-  }, [])
+  useHucrePanosu(
+    kutu,
+    (secim) => panoYaz(secim.satirlar.map((r) => secim.sutunlar.map((c) => hucreMetni(satirlar[r], liste[c].kimlik)))),
+    (metin, secim) => onYapistir?.(yapistirmaPlani(panoOku(metin), secim, satirlar, liste, secenekler))
+  )
   return (
     <div ref={kutu} style={{ background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14, overflow: 'hidden', flexShrink: 0 }}>
       <Tablo

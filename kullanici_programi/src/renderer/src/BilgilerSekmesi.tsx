@@ -1,20 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { BolumBasligi, Dugme, EkleDugmesi, RENKLER, TasinabilirListe, YAZI_BOYUTU, YAZI_KALINLIGI, type Islem } from '@arge/arayuz'
+import { BolumBasligi, Dugme, OzelTablo, RENKLER, SatirSutunEkle, TasinabilirListe, YAZI_BOYUTU, YAZI_KALINLIGI, type Islem, type SutunIslemi, type SutunMenusu } from '@arge/arayuz'
 import type { KartIslemi, KartTabloSatiri, FiltreSecenekleri, KartBilgiBolumu } from '../../kopru'
 import { AciklamaKutusu } from './AciklamaKutusu'
 import { BilgiAlani } from './BilgiAlani'
 import { BilgiPencereleri, secenekDuzenlemeAdi, type AcikPencere } from './BilgiPencereleri'
+import { bilgiYapistir, hucreYazisi, type BilgiSutunu } from './bilgiPanosu'
 import { bilgiSutunlari, satirAdi } from './bilgiSutunlari'
 import { alanYeri, ortala, YER_OZELLIGI } from './gosterilecekYer'
 import { BOS_SECENEKLER } from './projeFiltresi'
 import { KAYNAK_SEKMELERI, KaynakTablosu } from './KaynakTablosu'
-import { KartTablosu, useYeniSatir, type KartIslemiYap, type YeniSatir } from './KartTablosu'
+import { KartTablosu, useYeniSatir, type KartIslemiYap } from './KartTablosu'
+import { panoOku, panoYaz } from './tabloPanosu'
+import { YazilmayanHucreler, type YazilmayanHucre } from './YazilmayanHucreler'
 
 // F2-34: Proje kartının Bilgiler sekmesi (A4): solda bölüm listesi, sağda bölüm kartları. Listeden seçilen bölüm ekranın
 // ortasına kaydırılır (en alttakiler sayfa sonuna kadar; ekrandan uzun bölüm baştan) ve listede vurgulanır. F2-36: tablolar
 // (KartTablosu) ve açıklama kutuları (AciklamaKutusu) düzenlenir.
 // F2-35: "+ Bölüm ekle" ve bölüm başlığındaki "⋯". F2-35a: bölümün "+" düğmesi ve alan adının "⋯" menüsü. Pencereler
-// BilgiPencereleri.tsx'tedir. Tablolu bölümde "+" sona boş satır açar.
+// BilgiPencereleri.tsx'tedir.
+// F3-30: "+" menüsünde "Alan ekle" ve "Tablo ekle" vardır; satır ve sütun tablonun altındaki düğmelerle eklenir. Kullanıcının tablosu ve
+// sütunu kendi "⋯" menüsünden düzenlenir (TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı").
 // F2-41b: bölümler soldaki listeden, alanlar adlarının solundaki tutamaçtan sürüklenerek de taşınır.
 type Bolum = KartBilgiBolumu
 const KUTU = { background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14 } as const
@@ -28,23 +33,39 @@ const BOLUM_NOTLARI: Readonly<Record<string, string>> = {
 }
 
 interface BolumTablosuOzellikleri {
-  bolum: string
+  b: Bolum
   t: Bolum['tablolar'][number]
   adli: boolean
-  yeni: YeniSatir
   yap: KartIslemiYap
+  setPencere: (p: AcikPencere) => void
   duzenlemeAcik: boolean
 }
 
-// adli: tablonun adı üstünde yazar ve tablo çerçeve içindedir (A4: Formülasyon ve Üretim › Birim formül). Bölümde alan ya
+// adli: hazır tablonun adı üstünde yazar ve tablo çerçeve içindedir (A4: Formülasyon ve Üretim › Birim formül). Bölümde alan ya
 // da başka tablo yoksa tabloyu bölümün adı anlatır, ayrıca ad yazılmaz.
-function BolumTablosu({ bolum, t, adli, yeni, yap, duzenlemeAcik }: BolumTablosuOzellikleri) {
+function BolumTablosu({ b, t, adli, yap, setPencere, duzenlemeAcik }: BolumTablosuOzellikleri) {
+  const yeni = useYeniSatir()
+  const [yazilmayan, setYazilmayan] = useState<YazilmayanHucre[]>([])
+  const yer = { bolum: b.kimlik, tablo: t.kimlik }
+  const eklenenler = t.sutunlar.filter((s) => !s.sablondan)
+  const sutunMenusu = (s: BilgiSutunu): SutunMenusu | undefined => {
+    if (s.sablondan || !duzenlemeAcik) return undefined
+    const secenekIslemi = secenekDuzenlemeAdi(s)
+    return {
+      onSec: (islem: SutunIslemi) => {
+        if (islem === 'solaTasi' || islem === 'sagaTasi') void yap({ tur: 'sutunTasi', ...yer, sutun: s.kimlik, yon: islem === 'solaTasi' ? 'yukari' : 'asagi' })
+        else setPencere({ tur: islem === 'sil' ? 'sutunSil' : 'sutunAdi', ...yer, sutun: s.kimlik })
+      },
+      kapali: [...(s === eklenenler[0] ? ['solaTasi' as const] : []), ...(s === eklenenler.at(-1) ? ['sagaTasi' as const] : []), ...(t.sutunlar.length === 1 ? ['sil' as const] : [])],
+      ekIslem: secenekIslemi === undefined ? undefined : { ad: secenekIslemi, onSec: () => setPencere({ tur: 'sutunSecenekleri', ...yer, sutun: s.kimlik }) }
+    }
+  }
   const tablo = (
     <KartTablosu<KartTabloSatiri>
       ad={t.ad}
-      yer={{ tur: 'bilgi', bolum, tablo: t.kimlik }}
-      enAzGenislik={adli ? 520 : 640}
-      sutunlar={bilgiSutunlari(t)}
+      yer={{ tur: 'bilgi', ...yer }}
+      enAzGenislik={Math.max(adli || !t.sablondan ? 520 : 640, t.sutunlar.length * 120)}
+      sutunlar={(degis) => bilgiSutunlari(t, { degis, menu: sutunMenusu })}
       satirlar={t.satirlar}
       bosSatir={(kimlik) => ({ kimlik })}
       yeni={yeni}
@@ -52,14 +73,56 @@ function BolumTablosu({ bolum, t, adli, yeni, yap, duzenlemeAcik }: BolumTablosu
       duzenlemeAcik={duzenlemeAcik}
       silMetni={(s) => `"${satirAdi(t, s)}" silinecek. Silinen bilgi geçmişte durur.`}
       bosYazi="Henüz satır yok."
+      pano={{
+        kopyala: (secim, satirlar) => panoYaz(secim.satirlar.map((r) => secim.sutunlar.map((c) => hucreYazisi(t.sutunlar[c], satirlar[r][t.sutunlar[c].kimlik])))),
+        yapistir: (metin, secim, satirlar) => {
+          const plan = bilgiYapistir(panoOku(metin), secim, t, satirlar)
+          setYazilmayan(plan.yazilmayan)
+          return plan.hucreler
+        }
+      }}
     />
   )
-  if (!adli) return tablo
+  const uyari = yazilmayan.length > 0 && <YazilmayanHucreler liste={yazilmayan} onKapat={() => setYazilmayan([])} />
+  const ekleme = duzenlemeAcik && <SatirSutunEkle onSatir={yeni.ac} onSutun={() => setPencere({ tur: 'sutunEkle', ...yer })} sutunSayisi={t.sutunlar.length} />
+  if (!t.sablondan) {
+    const kendi = b.tablolar.filter((x) => !x.sablondan)
+    return (
+      <div {...{ [YER_OZELLIGI]: alanYeri(b.kimlik, t.kimlik) }}>
+        {uyari && <div style={{ padding: '16px 20px 0' }}>{uyari}</div>}
+        <OzelTablo
+          ad={t.ad}
+          onIslem={
+            duzenlemeAcik
+              ? (islem) => {
+                  if (islem === 'yukariTasi' || islem === 'asagiTasi') void yap({ tur: 'tabloTasi', ...yer, yon: YON[islem] })
+                  else setPencere({ tur: islem === 'sil' ? 'tabloSil' : 'tabloAdi', ...yer })
+                }
+              : undefined
+          }
+          kapaliIslemler={kapaliIslemler(t === kendi[0], t === kendi.at(-1), [])}
+          alt={ekleme}
+        >
+          {tablo}
+        </OzelTablo>
+      </div>
+    )
+  }
+  if (!adli) {
+    return (
+      <div {...{ [YER_OZELLIGI]: alanYeri(b.kimlik, t.kimlik) }}>
+        {uyari && <div style={{ padding: '16px 20px' }}>{uyari}</div>}
+        {tablo}
+        {ekleme && <div style={{ padding: '12px 20px 16px' }}>{ekleme}</div>}
+      </div>
+    )
+  }
   return (
-    <div style={{ padding: '0 20px 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div {...{ [YER_OZELLIGI]: alanYeri(b.kimlik, t.kimlik) }} style={{ padding: '0 20px 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <h3 style={{ margin: 0, fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.orta, color: RENKLER.yaziIkincil }}>{t.ad}</h3>
+      {uyari}
       <div style={{ border: `1px solid ${RENKLER.cizgi}`, borderRadius: 10, overflow: 'clip' }}>{tablo}</div>
-      {duzenlemeAcik && <EkleDugmesi ad="Satır ekle" onTikla={yeni.ac} />}
+      {ekleme}
     </div>
   )
 }
@@ -81,8 +144,6 @@ interface BolumKartiOzellikleri {
 }
 
 function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeAcik, onSekme }: BolumKartiOzellikleri) {
-  const yeni = useYeniSatir()
-  const tablolu = b.tablolar.length > 0 && b.alanlar.length === 0
   const kaynakli = b.kimlik in KAYNAK_SEKMELERI // başka sekmede girilir: burada eklenmez
   const bolumIslemi = (islem: Islem): void => {
     if (islem === 'yukariTasi' || islem === 'asagiTasi') void yap({ tur: 'bolumTasi', bolum: b.kimlik, yon: YON[islem] })
@@ -102,8 +163,7 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
       <BolumBasligi
         ad={b.ad}
         kimlik={`bolum-${b.kimlik}`}
-        eklenen={tablolu ? 'satır' : 'alan'}
-        onEkle={duzenlemeAcik && !kaynakli ? () => (tablolu ? yeni.ac() : setPencere({ tur: 'alanEkle', bolum: b.kimlik })) : undefined}
+        onEkleSec={duzenlemeAcik && !kaynakli ? (ne) => setPencere({ tur: ne, bolum: b.kimlik }) : undefined}
         onIslem={duzenlemeAcik ? bolumIslemi : undefined}
         kapaliIslemler={kapaliIslemler(ilk, son, b.korunan ? ['sil'] : [])}
       />
@@ -146,10 +206,10 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
         </TasinabilirListe>
       )}
       {b.tablolar.map((t) =>
-        kaynakli ? (
+        kaynakli && t.sablondan ? (
           <KaynakTablosu key={t.kimlik} bolum={b.kimlik} t={t} yap={yap} duzenlemeAcik={duzenlemeAcik} onSekme={onSekme} />
         ) : (
-          <BolumTablosu key={t.kimlik} bolum={b.kimlik} t={t} adli={b.alanlar.length > 0 || b.tablolar.length > 1} yeni={yeni} yap={yap} duzenlemeAcik={duzenlemeAcik} />
+          <BolumTablosu key={t.kimlik} b={b} t={t} adli={b.alanlar.length > 0 || b.tablolar.length > 1} yap={yap} setPencere={setPencere} duzenlemeAcik={duzenlemeAcik} />
         )
       )}
       {b.kimlik in BOLUM_NOTLARI && <p style={{ ...NOT, fontSize: YAZI_BOYUTU.etiket, padding: '10px 20px 14px' }}>{BOLUM_NOTLARI[b.kimlik]}</p>}

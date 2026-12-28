@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { OnayPenceresi, RENKLER, SATIR_ISLEMLERI, Tablo, YAZI_BOYUTU, type SatirIslemi, type TabloSutunu } from '@arge/arayuz'
 import type { KartIslemi, TabloYeri } from '../../kopru'
 import { GosterilecekSatir } from './gosterilecekYer'
+import { useHucrePanosu, type PanoSecimi } from './useHucrePanosu'
 
 // F2-36: Proje kartındaki düzenlenebilen tablolar (Bilgiler, Etkin Madde lotları, Tedarik; TASARIM.md "Proje kartında
 // ekleme, silme ve menüler" 8 ve 9). Yeni satır sona boş gelir ve ilk hücresi düzenlemeye açılır; ilk değer girilince
@@ -27,7 +28,8 @@ export function useYeniSatir(): YeniSatir {
 export interface KartTablosuOzellikleri<S extends { kimlik: string }> {
   ad: string
   yer: TabloYeri
-  sutunlar: readonly TabloSutunu<S>[]
+  // degis (F3-30): düzenleme kutusu olmayan hücrenin (ör. onay kutusu) değeri; salt okunur tabloda verilmez.
+  sutunlar: readonly TabloSutunu<S>[] | ((degis?: (satir: string, sutun: string, deger: unknown) => void) => readonly TabloSutunu<S>[])
   satirlar: readonly S[]
   bosSatir: (kimlik: string) => S // yeni satırın ekrandaki boş hali
   yeni: YeniSatir
@@ -39,6 +41,12 @@ export interface KartTablosuOzellikleri<S extends { kimlik: string }> {
   ozelIslem?: (satir: string, sutun: string, deger: unknown) => (() => void | Promise<string | undefined>) | undefined
   ilkHucredenSonra?: string // F2-56: yeni satırın ilk hücresi doldurulunca düzenlemeye açılacak sütun
   bosYazi: string // satır yokken
+  // F3-30: Seçili hücrelerin kopyalanması ve yapıştırılması. satirlar: ekrandaki satırlar (boş satır dahil). yapistir: yazılacak hücreler.
+  pano?: {
+    kopyala: (secim: PanoSecimi, satirlar: readonly S[]) => string
+    yapistir: (metin: string, secim: PanoSecimi, satirlar: readonly S[]) => Extract<KartIslemi, { tur: 'satirYapistir' }>['hucreler']
+  }
+  children?: ReactNode // tablonun hücresinden açılan pencere: açıkken boş satır yerinde kalır
 }
 
 export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikleri<S>) {
@@ -65,7 +73,6 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
     setBekleyen(null)
   }, [bekleyenGeldi])
   useEffect(() => setAcilan(null), [acilan])
-  const sutunlar = acilan === null ? o.sutunlar : o.sutunlar.map((s) => (s.kimlik === o.ilkHucredenSonra ? s : { ...s, duzenle: undefined }))
 
   const bosuBirak = (): void => {
     if (bosKimlik !== null && yazildi.current !== bosKimlik) yeni.kapat()
@@ -81,14 +88,29 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
       return
     }
     yazildi.current = satir
-    if (o.ilkHucredenSonra !== undefined && sutun === o.sutunlar[0].kimlik) setBekleyen(satir)
-    const yazma = ozel === undefined ? yap({ tur: 'satirEkle', yer, satir, sutun, deger }) : Promise.resolve(ozel())
+    if (o.ilkHucredenSonra !== undefined && sutun === tumSutunlar[0].kimlik) setBekleyen(satir)
+    ilkDegerYaziliyor(ozel === undefined ? yap({ tur: 'satirEkle', yer, satir, sutun, deger }) : Promise.resolve(ozel()))
+  }
+  const ilkDegerYaziliyor = (yazma: Promise<string | undefined | void>): void =>
     void yazma.then((k) => {
       if (k !== undefined) return
       yeni.kapat() // yazılamadı: uyarı kartta görünür
       setBekleyen(null)
     })
+  const tumSutunlar = typeof o.sutunlar === 'function' ? o.sutunlar(duzenlemeAcik ? duzenlendi : undefined) : o.sutunlar
+  const sutunlar = acilan === null ? tumSutunlar : tumSutunlar.map((s) => (s.kimlik === o.ilkHucredenSonra ? s : { ...s, duzenle: undefined }))
+  const yapistir = (metin: string, secim: PanoSecimi): void => {
+    const tumu = o.pano!.yapistir(metin, secim, gorunen)
+    const bosMu = bosKimlik !== null && yazildi.current !== bosKimlik
+    const bosaYaziliyor = bosMu && tumu.some((h) => h.satir === bosKimlik && h.deger !== null && h.deger !== false)
+    const hucreler = bosMu && !bosaYaziliyor ? tumu.filter((h) => h.satir !== bosKimlik) : tumu
+    if (hucreler.length === 0) return
+    const yazma = yap({ tur: 'satirYapistir', yer, hucreler, ...(bosaYaziliyor ? { yeni: bosKimlik } : {}) })
+    if (!bosaYaziliyor) return
+    yazildi.current = bosKimlik
+    ilkDegerYaziliyor(yazma)
   }
+  useHucrePanosu(kutu, o.pano && ((secim) => o.pano!.kopyala(secim, gorunen)), duzenlemeAcik ? yapistir : undefined)
   const menude = (satir: string, islem: SatirIslemi): void => {
     if (islem === 'sil') setSilinecek(satir)
     else if (islem === 'cogalt') void yap({ tur: 'satirCogalt', yer, satir })
@@ -141,6 +163,7 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
           {o.silMetni(silinen)}
         </OnayPenceresi>
       )}
+      {o.children}
     </div>
   )
 }

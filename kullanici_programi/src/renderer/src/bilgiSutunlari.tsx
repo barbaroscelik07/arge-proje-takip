@@ -1,10 +1,28 @@
-import { ayYaz, ListeGirisi, MetinGirisi, RENKLER, SiparisDurumuEtiketi, TarihGirisi, tarihYaz, YAZI_BOYUTU, YAZI_KALINLIGI, type TabloSutunu, type VarYokBelge } from '@arge/arayuz'
+import {
+  ayYaz,
+  CokluSecimGirisi,
+  ListeGirisi,
+  MetinGirisi,
+  RENKLER,
+  SayiBirimGirisi,
+  SayiGirisi,
+  SiparisDurumuEtiketi,
+  TarihGirisi,
+  tarihYaz,
+  UzunMetinGirisi,
+  YAZI_BOYUTU,
+  YAZI_KALINLIGI,
+  type SutunMenusu,
+  type TabloSutunu,
+  type VarYokBelge
+} from '@arge/arayuz'
 import type { KartTabloSatiri, KartTablosuGorunumu } from '../../kopru'
+import { hucreYazisi, type BilgiSutunu as Sutun } from './bilgiPanosu'
 import { DegerEtiketi } from './DegerEtiketi'
 import { metin } from './projelerListesi'
 
-// F2-36: Bilgiler sekmesindeki tabloların sütunları: veri katmanındaki sütun türü → hücre ve düzenleme kutusu.
-type Sutun = KartTablosuGorunumu['sutunlar'][number]
+// F2-36: Bilgiler sekmesindeki tabloların sütunları: veri katmanındaki sütun türü → hücre ve düzenleme kutusu. F3-30: kullanıcının
+// sütunlarında alan türleri kullanılır.
 const IKINCIL = { fontSize: YAZI_BOYUTU.etiket, color: RENKLER.yaziIkincil } as const
 const BOS = <span style={{ color: RENKLER.yaziIkincil }}>—</span>
 
@@ -49,8 +67,53 @@ function Belge({ deger }: { deger: unknown }) {
   )
 }
 
-function sutun(s: Sutun, ilk: boolean): TabloSutunu<KartTabloSatiri> {
-  const ortak = { kimlik: s.kimlik, baslik: s.ad }
+// Düzenleme kutusu olmayan hücrenin (onay kutusu) değerini verir; salt okunur tabloda yoktur.
+export type HucreDegis = (satir: string, sutun: string, deger: unknown) => void
+
+export interface SutunAyarlari {
+  degis?: HucreDegis
+  menu?: (s: Sutun) => SutunMenusu | undefined
+}
+
+// Kullanıcının sütunu; türü alan türlerinden biridir. Metin, tarih ve liste aşağıdaki hazır sütunlarla ortaktır.
+function eklenenSutun(s: Sutun, ortak: Pick<TabloSutunu<KartTabloSatiri>, 'kimlik' | 'baslik' | 'menu'>, degis?: HucreDegis): TabloSutunu<KartTabloSatiri> | null {
+  const { kimlik } = s
+  const hucre = (satir: KartTabloSatiri) => hucreYazisi(s, satir[kimlik]) || BOS
+  switch (s.tur) {
+    case 'uzun_metin':
+      return { ...ortak, hucre: (satir) => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{hucre(satir)}</span>, duzenle: (satir, g) => <UzunMetinGirisi {...g} deger={typeof satir[kimlik] === 'string' ? (satir[kimlik] as string) : ''} /> }
+    case 'sayi':
+      return { ...ortak, hucre, duzenle: (satir, g) => <SayiGirisi {...g} deger={typeof satir[kimlik] === 'number' ? (satir[kimlik] as number) : null} /> }
+    case 'sayi_birim':
+      return {
+        ...ortak,
+        hucre,
+        duzenle: (satir, g) => <SayiBirimGirisi {...g} deger={(satir[kimlik] ?? { sayi: null, birim: '' }) as { sayi: number | null; birim: string }} birimler={s.birimler ?? []} onBitir={(d) => g.onBitir(d.sayi === null ? null : { sayi: d.sayi, birim: d.birim })} />
+      }
+    case 'liste':
+      return { ...ortak, hucre, duzenle: (satir, g) => <ListeGirisi {...g} deger={metin(satir[kimlik])} secenekler={s.secenekler ?? []} /> }
+    case 'coklu_secim':
+      return { ...ortak, hucre, duzenle: (satir, g) => <CokluSecimGirisi {...g} deger={Array.isArray(satir[kimlik]) ? (satir[kimlik] as string[]) : []} secenekler={s.secenekler ?? []} onBitir={(d) => g.onBitir(d.length === 0 ? null : [...d])} /> }
+    case 'onay_kutusu':
+      return {
+        ...ortak,
+        hucre: (satir) =>
+          degis === undefined ? (
+            hucre(satir)
+          ) : (
+            <input type="checkbox" aria-label={s.ad} checked={satir[kimlik] === true} onChange={(e) => degis(satir.kimlik, kimlik, e.target.checked)} style={{ width: 18, height: 18, margin: 0, verticalAlign: 'middle', accentColor: RENKLER.grafit, cursor: 'pointer' }} />
+          )
+      }
+    default:
+      return null
+  }
+}
+
+function sutun(s: Sutun, ilk: boolean, ayar: SutunAyarlari): TabloSutunu<KartTabloSatiri> {
+  const menu = ayar.menu?.(s)
+  const ortak = { kimlik: s.kimlik, baslik: s.ad, ...(menu && { menu }) }
+  const eklenen = s.sablondan ? null : eklenenSutun(s, ortak, ayar.degis)
+  if (eklenen !== null) return eklenen
   const yazi = (satir: KartTabloSatiri): string => metin(satir[s.kimlik])
   switch (s.tur) {
     case 'tedarikten': // yalnızca görünür (F2-65)
@@ -70,9 +133,9 @@ function sutun(s: Sutun, ilk: boolean): TabloSutunu<KartTabloSatiri> {
   }
 }
 
-export const bilgiSutunlari = (t: KartTablosuGorunumu): TabloSutunu<KartTabloSatiri>[] => t.sutunlar.map((s, i) => sutun(s, i === 0))
+export const bilgiSutunlari = (t: KartTablosuGorunumu, ayar: SutunAyarlari = {}): TabloSutunu<KartTabloSatiri>[] => t.sutunlar.map((s, i) => sutun(s, i === 0, ayar))
 
 // Silme onayında satırın adı: ilk dolu yazı hücresi.
 export function satirAdi(t: KartTablosuGorunumu, satir: KartTabloSatiri): string {
-  return t.sutunlar.map((s) => metin(satir[s.kimlik])).find((m) => m !== '') ?? 'Bu satır'
+  return t.sutunlar.map((s) => (s.tur === 'onay_kutusu' ? '' : hucreYazisi(s, satir[s.kimlik]))).find((m) => m !== '') ?? 'Bu satır'
 }
