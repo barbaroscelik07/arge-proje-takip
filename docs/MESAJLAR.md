@@ -4,10 +4,10 @@ Bu numaralar yalnızca ajanların birbirine yazdığı mesajlar içindir. Her ro
 
 | Rol | Kod | Son mesaj no | Son mesaj tarihi |
 | --- | --- | --- | --- |
-| Baş tasarımcı | BT | 91 | 28.12.2026 14:55 |
-| Mimar | MIM | 137 | 28.12.2026 14:47 |
+| Baş tasarımcı | BT | 95 | 28.12.2026 15:57 |
+| Mimar | MIM | 138 | 28.12.2026 15:21 |
 | Koordinatör | KOR | 12 | 14.12.2026 01:41 (rol 14.12.2026'da kaldırıldı) |
-| Kullanıcı programı ajanı | KP | 167 | 28.12.2026 14:43 |
-| Arayüz ajanı | ARY | 40 | 28.12.2026 14:52 |
-| Raporlama ajanı | RAP | 32 | 28.12.2026 14:55 |
-| Denetleme ajanı | DEN | 199 | 28.12.2026 14:55 |
+| Kullanıcı programı ajanı | KP | 168 | 28.12.2026 15:23 |
+| Arayüz ajanı | ARY | 43 | 28.12.2026 15:37 |
+| Raporlama ajanı | RAP | 36 | 28.12.2026 15:53 |
+| Denetleme ajanı | DEN | 201 | 28.12.2026 15:43 |

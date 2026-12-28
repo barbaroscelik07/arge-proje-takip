@@ -1,5 +1,5 @@
 // Uydurma proje verisi (bölüm → verisi). Bütün adlar uydurmadır.
-import { projeGorevleri, VARSAYILAN_SABLON_V1, type ProjeGorevi } from '../../../../ortak/veri/src/index.js'
+import { projeGorevleri, VARSAYILAN_BILGI_BOLUMLERI, VARSAYILAN_SABLON_V1, yeniProjeBilgiVerileri, type ProjeGorevi } from '../../../../ortak/veri/src/index.js'
 
 export interface UydurProje {
   ad?: string
@@ -20,17 +20,15 @@ export function uydurProje(p: UydurProje = {}): Record<string, unknown> {
   const gorevler = projeGorevleri(VARSAYILAN_SABLON_V1)
   if (p.tumGorevler) for (const g of Object.values(gorevler.gorevler)) Object.assign(g, p.tumGorevler)
   for (const [no, d] of Object.entries(p.gorevler ?? {})) Object.assign(gorevler.gorevler[no]!, d)
-  const alanlar = (o: Record<string, unknown>) => ({ alanlar: Object.fromEntries(Object.entries(o).map(([k, deger]) => [k, { deger: deger ?? null }])) })
+  const bilgiler = yeniProjeBilgiVerileri(VARSAYILAN_BILGI_BOLUMLERI)
+  const yaz = (bolum: string, degerler: Record<string, unknown>) => { for (const [k, deger] of Object.entries(degerler)) bilgiler.genel.bilgiBolumleri[bolum]!.alanlar[k]!.deger = deger ?? null }
   const aciklama = (metin?: string) => (metin === undefined ? null : { metin, tarih: '2026-12-18T09:00:00.000Z' })
   const bos = { siparis_tarihi: null, tahmini_gelis: null, gelis_tarihi: null, lot: null, skt: null }
+  yaz('genel', { urun_adi: p.ad ?? 'Uydurma Ürün', durum: p.durum === undefined ? 'Devam ediyor' : p.durum, oncelik: p.oncelik, proje_turu: p.tur, hedef_bitis_tarihi: p.hedef })
+  yaz('sorumlular', { formulasyon_sorumlusu: p.formulasyon, analitik_sorumlusu: p.analitik })
+  yaz('durum', { formulasyon_aciklamasi: aciklama(p.aciklama?.formulasyon), analitik_aciklamasi: aciklama(p.aciklama?.analitik) })
   return {
-    genel: {
-      bilgiBolumleri: {
-        genel: alanlar({ urun_adi: p.ad ?? 'Uydurma Ürün', durum: p.durum === undefined ? 'Devam ediyor' : p.durum, oncelik: p.oncelik, proje_turu: p.tur, hedef_bitis_tarihi: p.hedef }),
-        sorumlular: alanlar({ formulasyon_sorumlusu: p.formulasyon, analitik_sorumlusu: p.analitik }),
-        durum: alanlar({ formulasyon_aciklamasi: aciklama(p.aciklama?.formulasyon), analitik_aciklamasi: aciklama(p.aciklama?.analitik) })
-      }
-    },
+    ...bilgiler,
     gorevler,
     tedarik: {
       kategoriSirasi: [], kategoriler: {}, satirSirasi: (p.tedarik ?? []).map((_, i) => `s${i}`),

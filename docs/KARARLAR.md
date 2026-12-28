@@ -2,6 +2,32 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 15:54 (Barbaros)
+
+- Ara sürüm 0.2.2 yapılmaz; Projeler listesi istekleri 0.3.0'da çıkar. 15:50'deki Mimar kararının yerine geçer.
+
+## 28.12.2026 15:50 (Mimar)
+
+- Barbaros'un Projeler listesiyle ilgili istekleri (F4-P8) 0.3.0 beklenmeden **0.2.2** ile yayımlanır (F4-41).
+
+## 28.12.2026 15:31 (Barbaros)
+
+- Kişisel Ayarlar'a "Ortak klasör" bölümü ve "Değiştir" düğmesi eklenir. Ayrıntı: TASARIM.md "Ortak klasörün hatırlanması ve seçimin denetlenmesi" 6.
+
+## 28.12.2026 15:30 (Mimar, BT-093)
+
+- F4-P12 eklendi (F4-38, F4-39; 0.3.0): program ortak klasörü hatırlar, yanlış seçimi yakalar.
+- Barbaros 0.2.1'de doğru klasöre bağlı, 14 projesini görüyor (15:30; önceki sürümün ayar dosyası kopyalandı).
+
+## 28.12.2026 15:29 (Denetleme; PR #135 birleşti)
+
+- Raporların testlerinde formülleri yeniden hesaplamak için HyperFormula 2.7.1 kullanılır (`testler/raporlar` geliştirme bağımlılığı, GPL-3.0). Yalnızca testtedir, programın içine girmez.
+
+## 28.12.2026 15:27: Ortak klasörün hatırlanması (Baş tasarımcı, MIM-138)
+
+- Program ortak klasörün yolunu bilgisayarda da saklar; yeni sürüm kurulunca yeniden sormaz.
+- Seçilen klasörde proje yoksa yakınındaki klasörlere bakılır; karar verilmeden hiçbir yere bir şey yazılmaz. Ayrıntı: TASARIM.md "Ortak klasörün hatırlanması ve seçimin denetlenmesi".
+
 ## 28.12.2026 14:55 (Mimar, RAP-32)
 
 - İlerleme yüzdesinde tam yarımların yuvarlanması ve rapora verilecek kimlikler F4-P5'in adımlarına eklendi (F4-12, F4-14).

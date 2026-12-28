@@ -8,3 +8,6 @@ export const KAYNAKLAR: DurumRaporuKaynaklari & ProjeRaporuKaynaklari = {
   logoSvg: readFileSync(`${ARAYUZ}logo/arge_logo.svg`, 'utf8'),
   yaziTipleri: Object.fromEntries(readdirSync(`${ARAYUZ}yazi_tipi`).filter((a) => a.endsWith('.woff2')).map((a) => [a, readFileSync(`${ARAYUZ}yazi_tipi/${a}`)]))
 }
+
+// Proje Raporu'nun gizli sayfasına yazılan uydurma kimlikler.
+export const KIMLIKLER = { proje: 'P-0042', klasorler: ['klasor_kimligi_r1_0a1b2c3d.dat'] }

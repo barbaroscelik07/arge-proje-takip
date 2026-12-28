@@ -182,6 +182,20 @@ describe('DosyaBaglantiPenceresi (F3-27)', () => {
     expect(onOnay.mock.calls).toEqual([[{ tur: 'internet', adres: 'https://ornek.test/a', ad: 'Kayıt' }]])
   })
 
+  it('gri not seçili saklamaya göre değişiyor; dosya bağlanamıyorsa kopyanınki, başka seçenekte hiçbiri (F3-47)', async () => {
+    const { yenile } = kur({ dosya: AG, not: { kopya: 'Kopya notu', bağlantı: 'Bağlantı notu' } })
+    const notlar = () => screen.queryAllByText(/notu$/).map((n) => n.textContent)
+    expect(notlar()).toEqual(['Kopya notu'])
+    await sec('Ağdaki dosyaya bağlantı')
+    expect(notlar()).toEqual(['Bağlantı notu'])
+    yenile({ dosya: AG, not: { kopya: 'Kopya notu' } })
+    expect(notlar()).toEqual([])
+    yenile({ dosya: { ...AG, agda: false }, not: { kopya: 'Kopya notu', bağlantı: 'Bağlantı notu' } })
+    expect([notlar(), screen.queryByRole('alert')]).toEqual([['Kopya notu'], null])
+    await sec('İnternet adresi')
+    expect(notlar()).toEqual([])
+  })
+
   it('kaldırılmış dokümanda "Değiştir" yazıyor, "Yeni dosya" seçili geliyor (F3-31c)', () => {
     kur({ degistir: true })
     expect(screen.getAllByRole('button').map((d) => d.textContent)).toEqual(['Dosya seç', 'Vazgeç', 'Değiştir'])

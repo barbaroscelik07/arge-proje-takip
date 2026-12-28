@@ -6,7 +6,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Durum
 
-- **Mimar için hatırlatma (Barbaros istedi, 28.12.2026 14:52):** 29.12.2026'da ilk yazdığında ona sor: 0.2.1 kuruldu mu, yeni ortak klasördeki `yedekler` klasöründe zip oluşmuş mu? Yanıt gelince bu satır silinir.
+- Günlük yedek (0.2.1) şirkette çalıştı: `yedekler` klasöründe ilk zip oluştu (Barbaros, 28.12.2026 15:47). F5-P3 (temizlik) verilmeden önce Barbaros'a her gün yeni zip oluşup oluşmadığı sorulur (MIM).
 - Faz 0, Faz 1 ve Faz 2 (kullanıcı programının çekirdeği; son sürüm 0.1.3) tamamlandı. Hedef kontrolleri `docs/arsiv/` klasöründe. Faz 3 (Excel aktarımı) ve Faz 4 (raporlar) paralel sürüyor.
 - Veri katmanı `ortak/veri/` klasöründe: kilitsiz kayıt (`.dat`, revizyon dosyaları, dayanak zinciri, birleştirme), geçmiş, şema, özetler, yerel kopya, bekleyen kayıtlar, bakım modu, şablon v1 ve Milestone tanımı (TASARIM.md "Kilitsiz kayıt yöntemi", "Faz 1 öncesi kararlar").
 - Tasarım: TASARIM.md ve KARARLAR.md. Arayüz tasarımları: https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB (seçilen A4).
@@ -16,7 +16,31 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43), DEN-199 ile KP'de. Dal: `adim/f3-42-yarim-kalan-yazi`. Sonrası yol haritası "Güncel sıra". F4-P2a RAP'ta (MIM-136), F5-P7 ARY'de (MIM-137). Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi F3-P10 (Kritik, Ret 0; F3-42, F3-43), DEN-199 ile KP'de. Dal: `adim/f3-42-yarim-kalan-yazi`. Sonrası yol haritası "Güncel sıra". RAP'ta F4-P2b (Basit, Ret 0; F4-35, F4-36, F4-37; DEN-200), dal `adim/f4-35-gorevler-tedarik-formulleri`. F5-P7 birleşti (PR #136); F3-43'ün beklediği parça hazır (DEN-201). Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #136 (F5-P7, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 1f6f663; Denetleme, 28.12.2026 15:43). F3-47, F3-49, F5-42 `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-201 ile bildirildi.
+
+Devir notu (PR #136; F3-43, F3-48 ve F5-P9, KP):
+- **F3-43:** `<KapaliNedeni.Provider value={neden}>` ekranın en dışında verilir. Zorunlu girişi boş olduğu için kapalı düğmede de neden verilmişse yazar; bu yüzden neden yalnızca ekran salt okunurken verilir, ötekinde `null`. Yazının öğesi pencere açıkken hep durur (`role="status"`, yokken boş).
+- **F3-48:** `<DosyaBaglantiPenceresi not={{ kopya: …, bağlantı: … }}>`; not çıkmayacak saklama verilmez. Not `uyari`dan ayrıdır.
+- **F5-P9:** `RaporTablosu`: aynı projenin raporlarından biri seçilince ötekileri "Atla" yapmak programın işidir; çöp kutusundaki projede `islemler` boş verilir.
+- **F5-P9:** `DegisecekBilgiler`e yalnızca değişikliği olan bölümler verilir, sorulan hücreler verilmez. Değerler ekranda göründüğü biçimde, boş değer `''` verilir. Hiç değişiklik yoksa kart görünmez.
+- **F5-P9:** "N projeyi aktar" sayısından değişikliği olmayan projeyi çıkarmak programın işidir. Üçüncü kutu `DosyaBirakmaKutusu`, hesaplanan hücre uyarısı `UyariListesi`, "Yeni bilgi yoktu." `BosHal` ile yapılır.
+
+Doğrulanmayanlar (PR #136): Gerçek Electron penceresinde görünüm; kullanıcı programının testleri bu değişiklikle Actions'ta çalışmadı (F3-P10'un PR'ında çalışacak).
+
+PR #135 (F4-P2a, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 59ccb55; Denetleme, 28.12.2026 15:29). F4-04, F4-34, F4-04a, F4-04b `[x]`. Üç örnek Excel LibreOffice'te açılıp yeniden hesaplatıldı (481 formül): hata ve fark yok.
+
+Devir notu (PR #135):
+- **F4-P5 (KP):** `projeRaporu` girdisine `kimlik: { proje, klasorler }` verilir (`klasorler`: `klasorKimlikleri` sonucu). `veriler` içinde `dokumanlar` bölümü de verilmeli; yoksa doküman alanları "Doküman listeden kaldırılmış" görünür.
+- **F4-P2b (RAP):** "Açıklama" sütunu, Görevler ve Tedarik formülleri ve gri zeminleri bu pakette değildi. Sütun eklenince `gorevAraligi` ve `TEDARIK_SUTUNU` güncellenir.
+- **F4-P2b (RAP):** Planlanan bitiş formül olunca boş sonuç (`""`) Hesap sayfasındaki "En uzun gecikme" formülünde hataya yol açabilir; boş bitişli görevle denenmeli.
+- **F4-P2b (RAP):** Bölünen tablonun ikinci parçasındaki yinelenen ilk sütun formül olduğu hâlde "metin" biçiminde (örnek 3, Proje Kartı A57, A58); metin biçimi kaldırılmalı.
+- **F4-P10 (RAP):** `durum` bölümüne eklenen her "aciklama" alanı ve etkin madde kartındaki "uzun_metin" alanı kendiliğinden yazılır.
+- **F5-P8 (RAP):** Gizli "Program" sayfasının düzeni `ortak/raporlar/src/proje/program.ts` başında yazılı. "Kayıt yok" satırının kimliği `bos:` ile başlar; bu yazı veri sayılmaz.
+- 23 / 40 gibi tam yarım yüzdelerde rapor %58, program %57 gösterir; F4-14'te düzelir.
+
+Doğrulanmayanlar (PR #135): Dosya gerçek Excel'de açılmadı, kaydedilip geri okunmadı. 0.3.0 denenirken bakılır.
 
 PR #133 (F3-P8c, KP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 76e25a0; Denetleme, 28.12.2026 14:46). F3-30, F3-31, F3-31a, F3-44, F3-45, F3-46 `[x]`.
 
@@ -253,13 +277,12 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - (Baş tasarımcı, 28.12.2026 13:25) Barbaros'un ilk izlenimlerinin tasarımı onaylandı ve TASARIM.md'ye yazıldı (BT-083, BT-084, BT-085).
 
 - (Mimar, 25.12.2026 09:48) Barbaros 0.1.3'ü şirkette denedi: "bir sorun gözükmüyor". Tek tek hangi maddelere baktığını yazmadı.
-- Büyük dosya (25.12.2026): programdan ortak klasöre yazma çalışıyor (119 MB), ağdan açma çalışmıyor; küçük zip açılıyor. F3-31a birleşti (PR #133); 0.2.1 ile şirkette denenecek. Yedek için: F5-09.
+- Büyük dosya: 0.2.1 şirkette denendi (Barbaros, 28.12.2026 15:40): 119 MB'lık dosya "Projeye kopyala" ile eklendi, adına tıklayınca tarayıcıdan indi ve indirilen dosya çalıştı. PR #133'ün bu konudaki doğrulanmayanı kapandı. Yedek için: F5-09 yerine F5-38.
 - (Denetleme; DEN-161) Şirket ağında yeni dosyalar listede geç görünürse geçmiş klasöründe fazladan dosya birikebilir; veri kaybı yok. 0.1.3 denemesinden sonra bakılır.
 - (Raporlama; PR #111) Şablonun sayfa parolası bilgisi taşıyan ilk hali `adim/f4-01-milestone-raporu` dalının eski commit'lerinde; ajanlar dal silemez, Barbaros'a soruldu.
 - GitHub Actions kotası 1 Ocak'ta yenilenir. Repo herkese açıkken testler ücretsizdir; repo gizlenirse Mimar kotayı izler.
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
-- (Denetleme; PR #124) "Süre Referansı" sayfası aktarımda hâlâ not üretiyor (RAP-19: 12). TASARIM.md "Atlananlar" not istemiyor, ama hiçbir adımda yazılı değil; adım gerekip gerekmediğine Mimar karar verir (DEN-183).
 - (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, ekran salt okunur olunca kayboluyor. Tasarımı yazıldı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı"); adımı F3-P10.
 
 - (Denetleme; PR #131) Program ağ yokken açılırsa günlük yedek için bir sonraki bakış bir saat sonradır; ağ hemen gelse de beklenir. Veri kaybı yok, sonraki açılış ya da başka bilgisayar alır. Ağ gelince hemen bakılması istenirse adım gerekir (Mimar, faz sonunda).

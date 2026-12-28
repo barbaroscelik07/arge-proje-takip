@@ -159,7 +159,9 @@ export function EslestirmeTablosu({ satirlar, eslesmemis, onAd, onDosya, onIslem
 const AKTARILMAMA_NEDENLERI = {
   duzen: 'Timeline ya da durum düzeninde değil, aktarılmaz.',
   // Bozuk, parolalı ya da eski .xls (F3-16c)
-  acilamadi: "Dosya açılamadı, aktarılmaz. Parolası varsa kaldırın, eski biçimdeyse Excel'de .xlsx olarak kaydedin."
+  acilamadi: "Dosya açılamadı, aktarılmaz. Parolası varsa kaldırın, eski biçimdeyse Excel'de .xlsx olarak kaydedin.",
+  // Proje Raporu'nun gizli bilgileri silinmiş ya da dosya bozulmuş (F5-42)
+  programBilgisiYok: 'Bu dosyada program bilgisi yok, aktarılamıyor.'
 } as const
 
 export interface TaninmayanDosya {

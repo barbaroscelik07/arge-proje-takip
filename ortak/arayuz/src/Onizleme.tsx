@@ -5,6 +5,7 @@ import { DURUM_GORUNUSLERI } from './DurumEtiketi'
 import { AcKapaIkonu } from './ikonlar'
 import { KUCUK_DUGME } from './IslemMenusu'
 import { OneriliKutu } from './OneriliKutu'
+import { AdListesi } from './SecimSatiri'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
 // "Excel'den aktar" › Önizleme ekranının parçaları (F3-15). Soruları, uyarıları ve bilgileri program verir.
@@ -20,6 +21,8 @@ export interface AktarilacakProje {
   bakildi: boolean
   // Programdaki proje okunamadı (F3-16d): soru etiketinin yerinde "Okunamadı" yazar.
   okunamadi?: boolean
+  // Proje Raporu'nda değişen bir şey yok (F5-42): "Soru yok" yerine "Değişiklik yok" yazar.
+  degisiklikYok?: boolean
 }
 
 export interface AktarilacakProjelerOzellikleri {
@@ -64,7 +67,7 @@ export function AktarilacakProjeler({ projeler, secili, onSec }: AktarilacakProj
                 {p.okunamadi || p.soruSayisi > 0 ? (
                   <span style={{ ...DURUM_GORUNUSLERI[p.okunamadi ? 'basarisiz' : p.bakildi ? 'bekliyor' : 'beklemede'], flex: 'none', padding: '2px 8px', borderRadius: 999, fontSize: 11.5, fontWeight: YAZI_KALINLIGI.yariKalin, whiteSpace: 'nowrap' }}>{p.okunamadi ? 'Okunamadı' : `${p.soruSayisi} soru`}</span>
                 ) : (
-                  <span style={{ flex: 'none', fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.normal, color: RENKLER.yaziIkincil, whiteSpace: 'nowrap' }}>Soru yok</span>
+                  <span style={{ flex: 'none', fontSize: YAZI_BOYUTU.kucuk, fontWeight: YAZI_KALINLIGI.normal, color: RENKLER.yaziIkincil, whiteSpace: 'nowrap' }}>{p.degisiklikYok ? 'Değişiklik yok' : 'Soru yok'}</span>
                 )}
               </button>
             </li>
@@ -94,7 +97,7 @@ export function OnizlemeKarti({ ad, sayi, not, children }: { ad: string; sayi?: 
 export interface SoruSecenegi {
   kimlik: string
   ad: string
-  aciklama: string
+  aciklama?: string
   // Seçilince kartın içinde yazı kutusu açılır; öneriler altında listelenir, serbest de yazılır.
   yazi?: { ad: string; oneriler: readonly string[] }
 }
@@ -102,7 +105,9 @@ export interface SoruSecenegi {
 export interface AktarimSorusu {
   kimlik: string
   baslik: string // ör. "Görev 5 · Hammadde analizleri"
-  aciklama: string // ör. "Bitiş tarihi dolu (27.04.2026) ama tamamlanma %90."
+  aciklama?: string // ör. "Bitiş tarihi dolu (27.04.2026) ama tamamlanma %90."
+  // Sorunun ilgili olduğu satırlar (F5-42), ör. Excel'de olmayanlar: en çok 10 ad, sonra "ve 3 satır daha".
+  satirAdlari?: readonly string[]
   secenekler: readonly SoruSecenegi[]
   // Önerilen seçenek; adının yanında "(önerilen)" yazar. Yazı kutusu boş bırakılırsa bu seçenek geçerli olur.
   onerilen: string
@@ -128,7 +133,12 @@ export function SoruListesi({ sorular, onYanit }: SoruListesiOzellikleri) {
       {sorular.map((soru) => (
         <div key={soru.kimlik} style={{ padding: '16px 20px', borderTop: `1px solid ${RENKLER.satirCizgisi}`, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <span style={{ fontSize: YAZI_BOYUTU.govde, fontWeight: YAZI_KALINLIGI.yariKalin }}>{soru.baslik}</span>
-          <span style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.menuSecili }}>{soru.aciklama}</span>
+          {soru.aciklama && <span style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.menuSecili }}>{soru.aciklama}</span>}
+          {soru.satirAdlari && soru.satirAdlari.length > 0 && (
+            <div style={{ margin: '-8px 0', fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.menuSecili }}>
+              <AdListesi adlar={soru.satirAdlari} nesne="satır" />
+            </div>
+          )}
           <SecenekKartlari
             yanYana
             ad={soru.baslik}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { join } from 'node:path'
-import { xlsxOku, okuTimeline, okuDurum, onizlemeHazirla, aktarimProjesiKur, bosAktarimProjesi, type Sayfa } from '../../../ortak/raporlar/src/index.js'
+import { xlsxOku, okuTimeline, okuDurum, onizlemeHazirla, aktarimProjesiKur, bosAktarimProjesi, Sayfa } from '../../../ortak/raporlar/src/index.js'
 import { VARSAYILAN_SABLON_V1 } from '../../../ortak/veri/src/index.js'
 import { timelineYaz, durumYaz, geciciKlasor } from './yardimci/uydur.js'
 import { doluHucreler, isaretle, isaretVarMi, type DoluHucre } from './yardimci/isaret.js'
@@ -78,5 +78,16 @@ describe('F3-12 hiçbir bilgi sessizce kaybolmaz', () => {
     expect(kur(o.timeline, o.durum).notlar.map((n) => n.baslik).sort()).toEqual([
       'DMF · Üretici A · 7. sütun', 'DMF · Üretici belirtilmemiş · Durum / Açıklama', 'Durum dosyasının başlığı', 'Etken Sipariş Durumu', 'Patent Bilgileri', 'Tedarik · WS standart B · Açıklama', 'Etkin madde · Üretici A · Lot LOT-UYDURMA-1 · SKT', 'Ürün Adı'
     ].sort())
+  })
+
+  it('F4-04b: "Süre Referansı" sayfası nerede olursa olsun not üretmez; öteki sayfaların notları değişmez', async () => {
+    const f = await dosyalar(true)
+    const notlar = (timeline: Sayfa[]) => kur(timeline, f.durum).notlar.map((n) => `${n.baslik} = ${n.metin}`)
+    const referans = (ad: string) => new Sayfa(ad, 2, 2, [[], [null, 'Uydurma adım', 'Önerilen süre'], [null, 'Uydurma adım A', 12]], [[], [], []], new Set())
+    const once = notlar(f.timeline)
+    expect(once.length).toBeGreaterThan(0)
+    expect(notlar([...f.timeline, referans('Süre Referansı')])).toEqual(once)
+    expect(notlar([referans('SÜRE  REFERANSI '), ...f.timeline])).toEqual(once)
+    expect(notlar([...f.timeline, referans('Başka sayfa')]).length).toBeGreaterThan(once.length)
   })
 })
