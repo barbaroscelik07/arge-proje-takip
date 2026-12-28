@@ -340,8 +340,9 @@ export function miktarlariTopla(miktarlar: (Miktar | null | undefined)[]): Mikta
 }
 
 // Menşei kartının toplam gelen miktarı: satırların gelen miktarlarından hesaplanır, saklanmaz.
-export function menseiToplamGelen(mensei: Pick<Mensei, 'satirlar'>): Miktar[] {
-  return miktarlariTopla(Object.values(nesne(mensei.satirlar)).map((s) => (s as LotSatiri)?.miktar?.gelen))
+// Birimler satırların sırasıyla yazılır.
+export function menseiToplamGelen(mensei: Pick<Mensei, 'satirlar'> & Partial<Pick<Mensei, 'satirSirasi'>>): Miktar[] {
+  return miktarlariTopla(sirala(mensei.satirSirasi, nesne(mensei.satirlar) as Record<string, LotSatiri>).map(([, s]) => s?.miktar?.gelen))
 }
 
 export interface MenseiGorunumu extends Mensei {

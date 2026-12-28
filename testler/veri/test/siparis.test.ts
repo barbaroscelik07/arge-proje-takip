@@ -13,6 +13,7 @@ import {
   LOT_SUTUNLARI,
   lotSatiriEkle,
   menseiEkle,
+  bosLotSatiri,
   menseiToplamGelen,
   miktarlariTopla,
   TEDARIK_SUTUNLARI,
@@ -113,6 +114,9 @@ describe('etkin madde ve tedarik veri yapıları (F2-15)', () => {
       { sayi: 500, birim: 'g' }
     ])
     expect(menseiToplamGelen({ satirlar: {} })).toEqual([])
+    // Birimler satır sırasıyla: yalnızca rakamdan oluşan kimlik öne geçmez
+    const lot = (sayi: number, birim: string) => ({ ...bosLotSatiri(), miktar: { siparis: null, gelen: { sayi, birim } } })
+    expect(menseiToplamGelen({ satirSirasi: ['aaaaaaa1', '12345678'], satirlar: { aaaaaaa1: lot(3, 'kg'), 12345678: lot(2, 'g') } })).toEqual([{ sayi: 3, birim: 'kg' }, { sayi: 2, birim: 'g' }])
   })
 
   it('Hatalı girişler: bilinmeyen sütun ya da alan, olmayan etkin madde, menşei ya da kategori; aynı adlı kategori', () => {
