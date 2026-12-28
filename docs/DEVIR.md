@@ -15,7 +15,17 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F4-P6 (Kritik, Ret 0; F4-16, F4-17, F4-17a, F4-18), DEN-186 ile KP'de. Dal: `adim/f4-16-klasor-kimligi`. Birleştiren Denetleme ajanı 0.2.0'ı yayımlar ve aynı anda F3-P8b'yi verir. F4-P2a (RAP), F3-P8c birleşince verilir.
+Sıradaki KP paketi F3-P8b (Kritik, Ret 0; F3-28, F3-29), DEN-188 ile KP'de. Dal: `adim/f3-28-kullanici-tablolari`. Sonra F3-P8c, F3-P10. F4-P2a (RAP), F3-P8c birleşince verilir. Sürüm 0.2.0 istendi (28.12.2026; Denetleme).
+
+PR #127 (F4-P6, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, f238ad9; Denetleme, 28.12.2026 08:18). F4-16, F4-17, F4-17a, F4-18 `[x]`.
+
+Devir notu (PR #127):
+- Ortak klasörün kimliği `sistem\` altındaki `klasor_kimligi` kaydının adıdır. Bilgisayardaki bilgilerin hangi klasörün olduğu `C:\ARGE_Takip\klasor_kimligi.json` dosyasındadır; öteki klasörlerin bilgileri `onceki_klasorler\` altında durur.
+- Ağa her yazmadan önce, bakım durumuyla birlikte kimliğe de bakılır. Yeni yazma yolları da bakım denetiminden geçmelidir (F3-P8b, F3-P8c, F3-P10, Faz 5).
+- Ortak klasör program açıkken değişirse ekran baştan yüklenir; köprüdeki her istek sayfanın numarasını taşır.
+- F4-15: Hazır klasör kendi kimliğiyle ya da kimliksiz verilebilir; kimlik yoksa ilk bağlanan program yazar.
+
+Doğrulanmayanlar (PR #127): Windows'ta klasör taşıma (virüs programı dosyayı açık tutarsa sonraki denetimde yeniden denenir); şirket ağında kimlik denetiminin süresi. 0.1.3'ten sonraki ilk açılış ağ yokken yapılırsa liste, ağ gelene kadar boştur (tasarım böyle).
 
 PR #126 (F4-P6a, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 02aecd3; Denetleme, 28.12.2026 07:09). F4-17b `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-187 ile bildirildi. F4-17'nin beklediği parça hazır.
 
@@ -181,6 +191,8 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
 - (Denetleme; PR #124) "Süre Referansı" sayfası aktarımda hâlâ not üretiyor (RAP-19: 12). TASARIM.md "Atlananlar" not istemiyor, ama hiçbir adımda yazılı değil; adım gerekip gerekmediğine Mimar karar verir (DEN-183).
 - (Denetleme; PR #125) Kartta Enter'a basılmamış yazı, ekran salt okunur olunca kayboluyor. Tasarımı yazıldı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı"); adımı F3-P10.
+
+- (Denetleme; PR #127) Aynı alan ağ yokken iki ayrı açılışta değiştirilirse, ağ gelince kullanıcıya kendi iki değeri için çakışma sorusu çıkıyor. İki değer de korunuyor. Bu PR'dan önce de vardı; nedeni kartın bekleyen değeri göstermemesiyle ilgili görünüyor (doğrulanmadı). F3-44'te bakılması Mimar'a yazıldı (DEN-189).
 
 ## Eklenecek testler
 
