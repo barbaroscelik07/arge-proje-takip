@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 16:42 (Barbaros)
+
+- Projeler'in kart ve zaman çizelgesi görünümleri onaylandı. Adları "Kartlar" ve "Zaman Çizelgesi"dir; ekranda "Kanban" ve "Gantt" yazmaz.
+- Projeler'de Takvim sekmesi olmaz; takvim yalnızca sol menüdedir. Ayrıntı: TASARIM.md "Projeler: Kartlar ve Zaman Çizelgesi".
+
 ## 28.12.2026 16:30 (Barbaros)
 
 - Genel Bakış ekranı "önce yapılacak işler" düzenindedir (seçenek A). Sorumlu süzgeci yoktur. Ekranın PDF çıktısı alınabilir. Faz 6'da yapılır. Ayrıntı: TASARIM.md "Genel Bakış ekranı".

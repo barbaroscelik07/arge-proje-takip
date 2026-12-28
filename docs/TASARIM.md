@@ -158,6 +158,24 @@ Amaç: Program açılınca "bugün neye bakmalıyım?" sorusunu yanıtlamak. Ken
 10. A4 dikey; üst bant ve alt bilgi Durum Raporu ile aynıdır. Bölümler ekrandaki sıradadır, ama listeler **kısaltılmaz**: bütün geciken ve yaklaşan görevler, öncelikli projeler ve bekleyen siparişler yazılır; son açıklamalar en çok 10. Sorumlu ve proje ayrı sütundur. Bölüm başlığı ve ilk iki satır aynı sayfada kalır, sonraki sayfada tablo başlığı yinelenir.
 11. Durum Raporu'nun yerine geçmez: Durum Raporu bütün projelerin tablosunu ve proje sayfalarını, bu çıktı yapılacak işleri verir.
 
+### Projeler: Kartlar ve Zaman Çizelgesi (28.12.2026 16:42, Barbaros onaylı; çizimler "Projeler · Kartlar", "Projeler · Zaman Çizelgesi"; Faz 6)
+
+**Adlar:** Ekranda "Kanban" ve "Gantt" yazmaz; **Kartlar** ve **Zaman Çizelgesi** yazar. Projeler'de Takvim sekmesi yoktur, takvim yalnızca sol menüdedir. Görevler sekmesindeki düğme "Zaman çizelgesinde göster" olur. Sekmeler: Tablo, Kartlar, Zaman Çizelgesi; son açılan sekme bu bilgisayarda hatırlanır. Süzgeç satırı ve arama üç görünümde ortaktır. Durum kartları yalnızca Tablo'da görünür.
+
+**Kartlar**
+1. **Sütunlar** sağ üstten seçilir: Durum (ilk hal) ya da Öncelik. Durum'da Başlamadı, Devam ediyor, Beklemede, Tamamlandı geniş; Yarım kaldı ve İptal edildi dar durur, tıklayınca açılır. Öncelik'te 1–5 ve Belirlenmedi; boş sütun dar durur. Durumu girilmemiş proje varsa en solda "Durum girilmemiş" sütunu çıkar.
+2. **Kart:** Ürün adı, öncelik rozeti, Genel ve Milestone çubukları, sıradaki görev ile planlanan bitişi, varsa kırmızı "2 geciken görev". Tamamlandı ve İptal edildi projede sıradaki görev ve gecikme yazmaz. Sütunda sıra önceliğe, sonra ada göredir; elle sıralanmaz.
+3. **Sürükleme:** Kart başka sütuna bırakılınca durum ya da öncelik değişir (tek proje, onay sorulmaz); Ctrl+Z geri alır. Dar sütunun üzerinde beklenince sütun açılır. Klavyeyle: kartın "⋯" menüsünden "Durumu değiştir" ya da "Önceliği değiştir". Çöpteki ve salt okunur projenin kartı sürüklenmez.
+4. **Tıklama:** Karta bir kez tıklayınca proje kartı açılır. Sarı yalnızca sütun başlığındaki noktadadır; kartların içinde sarı yoktur.
+
+**Zaman Çizelgesi**
+5. **Satırlar:** Proje → 9 görev grubu → görev; ok ile açılıp kapanır. Sağda projede genel ilerleme, grupta tamamlanan / uygulanabilir, görevde sorumlu yazar. Uygulanamaz görev gösterilmez; görevi kalmayan grup gösterilmez.
+6. **Çubuklar:** Planlanan #BFE7EE, gerçekleşen #0E7490 (süren görevde bugüne kadar). Proje ve grup çubuğu, altındaki görevlerin en erken başlangıcından en geç bitişine kadardır. Hedef bitiş grafit baklava, bugün grafit dikey çizgi. Geciken görevin yanında kırmızı "20 gün gecikti". Tarihi olmayan satırda "Tarih girilmemiş".
+7. **Aralık:** 6, 12 (ilk hal) ya da 24 ay; geri, Bugün, ileri. Açılışta bugün, aralığın ilk dörtte biri dolayındadır. 24 ayda ay adı yerine üç ayda bir yazılır.
+8. **Çubuk sürüklenmez, bu ekranda tarih değiştirilmez:** bir görevin kayması öncül bağıyla ötekileri de kaydırır. Çubuğa tıklayınca küçük pencere açılır (Durum, Sorumlu, Planlanan, Gerçekleşen, "Görevi aç"); "Görevi aç" kartın Görevler sekmesinde o görevi gösterir.
+9. **Okuma:** Kapalı satırlar yalnızca özetten çizilir; projenin ilk ve son planlanan / gerçekleşen tarihleri özette yoksa eklenir. Görevler, proje açılınca okunur.
+10. **Karttan gelince** ("Zaman çizelgesinde göster") yalnızca o proje açık ve bütün grupları görünür gelir; üstte "Bütün projeleri göster" bulunur.
+
 ### Projeler tablosunda düzenleme (22.12.2026, MIM-60)
 
 1. **Sütunlar:** Proje (altında Tür; "Projeler listesinde tür ve filtre"), Durum, Öncelik, Genel ilerleme, Milestone ilerleme, Formülasyon, Analitik, Hedef bitiş. A4 çizimindeki tek "Sorumlular" sütununun yerine iki ayrı sütun gelir. Proje, Genel ilerleme ve Milestone ilerleme salt okunurdur; diğerleri tabloda düzenlenir. Formülasyon ve Analitik hücreleri kişi listesinden öneren, Tür hücresi dört seçeneği gösteren, serbest yazılabilen açılır listedir.
@@ -237,7 +255,7 @@ Durum etiketlerinde kırmızı kullanılmaz. Kırmızı yalnızca geciken tarih 
 | Ekran | Gösterdiği |
 | --- | --- |
 | Genel Bakış | Durumlara göre proje sayıları, öncelik grupları, genel ve Milestone ilerleme yüzdeleri, sorumlular, son açıklamalar, görev ve tedarik durumu |
-| Projeler | Tablo (Excel gibi hücre içi düzenleme), Kanban (duruma ya da önceliğe göre), Gantt ve Takvim görünümleri |
+| Projeler | Tablo (Excel gibi hücre içi düzenleme), Kartlar (duruma ya da önceliğe göre) ve Zaman Çizelgesi görünümleri |
 | Proje kartı | Sekmeler: Bilgiler, Etkin Madde, Görevler, Milestone, Tedarik, Dokümanlar, Geçmiş |
 | Tedarik | Bütün projelerin malzeme ve sipariş satırları tek listede |
 | Arşiv | Arşivlenmiş projeler; rapor alınabilir, proje yeniden aktif edilebilir |
