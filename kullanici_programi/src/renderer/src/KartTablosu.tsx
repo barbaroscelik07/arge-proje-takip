@@ -50,6 +50,7 @@ export interface KartTablosuOzellikleri<S extends { kimlik: string }> {
   }
   // Tablonun hücresinden açılan pencere: tablonun içinde durduğu için açıkken boş satır yerinde kalır. satirlar: ekrandaki satırlar.
   children?: (degis: HucreyiDegistir | undefined, satirlar: readonly S[]) => ReactNode
+  pencereAcik?: boolean // F3-43: o pencere açık; ekran salt okunur olsa da boş satır pencere kapanana kadar kalır
 }
 
 export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikleri<S>) {
@@ -59,11 +60,12 @@ export function KartTablosu<S extends { kimlik: string }>(o: KartTablosuOzellikl
   const kutu = useRef<HTMLDivElement>(null)
   const yazildi = useRef<string | null>(null) // ilk değeri gönderilmiş yeni satır
   const kaydiGeldi = yeni.kimlik !== null && satirlar.some((s) => s.kimlik === yeni.kimlik)
-  const bosKimlik = duzenlemeAcik && !kaydiGeldi ? yeni.kimlik : null
+  const bosKalir = duzenlemeAcik || o.pencereAcik === true
+  const bosKimlik = bosKalir && !kaydiGeldi ? yeni.kimlik : null
   const gorunen = bosKimlik === null ? satirlar : [...satirlar, o.bosSatir(bosKimlik)]
   useEffect(() => {
-    if (kaydiGeldi || !duzenlemeAcik) yeni.kapat()
-  }, [kaydiGeldi, duzenlemeAcik])
+    if (kaydiGeldi || !bosKalir) yeni.kapat()
+  }, [kaydiGeldi, bosKalir])
 
   // F2-56: Yeni satırın kaydı gelince (malzeme kutusu kategoriye göre değişir) sıradaki hücre açılır. Tablo, düzenlenecek
   // satırın düzenlenebilen ilk hücresini açar; bu yüzden o an yalnızca açılacak sütun düzenlenir verilir.

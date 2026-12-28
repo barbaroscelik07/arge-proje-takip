@@ -79,7 +79,7 @@ describe('köprü (F2-21)', () => {
   })
 
   it('Bitti: arayüzde Node.js erişimi kapalı; arayüze yalnızca köprü işlevleri açılıyor', () => {
-    expect(Object.keys(arge).sort()).toEqual([...Object.keys(KOPRU_KANALLARI), ...Object.keys(OLAY_KANALLARI), 'dosyaYolu'].sort())
+    expect(Object.keys(arge).sort()).toEqual([...Object.keys(KOPRU_KANALLARI), ...Object.keys(OLAY_KANALLARI), 'dosyaYolu', 'yenidenYukle'].sort())
     expect(Object.values(arge).every((f) => typeof f === 'function')).toBe(true)
     // Preload yalnızca electron'un köprü parçalarını ve köprü tanımını kullanıyor; köprü tanımı veri katmanından yalnızca tür alıyor
     const preload = readFileSync(join(programKlasoru, 'src/preload/index.ts'), 'utf8')

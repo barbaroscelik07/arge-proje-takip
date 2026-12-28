@@ -55,6 +55,8 @@ const kopru: ArgeKopru = {
   ayrilanKayitlar: () => cagir(K.ayrilanKayitlar),
   ayrilanlariGizle: () => cagir(K.ayrilanlariGizle),
   yaziIstendi: (dinleyici) => dinle<YaziIstegi>(OLAY_KANALLARI.yaziIstendi, dinleyici),
+  klasorDegisti: (dinleyici) => dinle<boolean>(OLAY_KANALLARI.klasorDegisti, dinleyici),
+  yenidenYukle: () => window.location.reload(),
   yaziVerildi: (no) => cagir(K.yaziVerildi, no),
   dosyaYolu: (dosya) => webUtils.getPathForFile(dosya)
 }

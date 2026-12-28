@@ -167,7 +167,9 @@ export function sayfaKapisi(): { sayfa: () => number; ilerlet: () => void; ipc: 
 export interface KopruBildirimleri {
   ozetlerDegisti: () => void
   durumDegisti?: () => void
-  klasorDegisti?: () => void // F4-16: program çalışırken başka bir ortak klasöre geçti
+  // F4-16: Program çalışırken başka bir ortak klasöre geçti; ekran baştan yüklenir. ekranHazir (F3-43): ekran az önce yanıt verdi, yüklemeyi
+  // kendisi yapar (açık penceredeki yazı kaybolmasın). yazilamiyor: ortak klasöre yazılamıyor.
+  klasorDegisti?: (d: { ekranHazir: boolean; yazilamiyor: boolean }) => void
   yaziIstendi?: (istek: YaziIstegi) => void // F3-42
 }
 
@@ -315,8 +317,9 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     const gec = async (b: { kimlikler: string[]; yazildi?: number } | null): Promise<void> => {
       const eski = { ...k }
       const eskiEtiket = etiket
+      let ekranHazir = false
       if (eski.ortam && eskiEtiket !== null) {
-        await yarimYazi.al()
+        ekranHazir = await yarimYazi.al()
         await kapat(eski, yerelKok) // önceki klasörün değişiklikleri kendi yerine yazılır
       }
       etiket = null
@@ -332,7 +335,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
       await ortamiAc(ortamli('hazır'))
       void ayrilanlariSay()
       if (basladi) k.baslat?.()
-      if (eskiEtiket !== null) bildir.klasorDegisti?.()
+      if (eskiEtiket !== null) bildir.klasorDegisti?.({ ekranHazir, yazilamiyor: etiket === null })
       bildir.ozetlerDegisti()
       bildir.durumDegisti?.()
     }

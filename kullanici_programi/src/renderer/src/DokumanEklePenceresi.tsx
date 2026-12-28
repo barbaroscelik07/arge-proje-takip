@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { DosyaSecimi, OnayPenceresi, RENKLER, SecenekKartlari, UyariSeridi, YAZI_BOYUTU } from '@arge/arayuz'
-import type { KartDokumani, KartGorevi, SecilenDosya } from '../../kopru'
+import type { DokumanHazirlamaSonucu, KartDokumani, KartGorevi, SecilenDosya } from '../../kopru'
 import { ETIKET_STILI, PENCERE_KUTUSU } from './AdPenceresi'
 import { BUYUK_DOSYA_NOTU, hazirlamaUyarisi, PROJE_GENELI, TUR_EKLENEMEZ } from './dokumanIslemleri'
 import type { KartIslemiYap } from './KartTablosu'
@@ -27,6 +27,9 @@ export function DokumanEklePenceresi({ proje, gorevler, gorev: ilkGorev, yap, on
   const [hazirlaniyor, setHazirlaniyor] = useState(false)
   const [uyari, setUyari] = useState<string | null>(null)
   const vazgecildi = useRef(false)
+  const sonYap = useRef(yap)
+  sonYap.current = yap
+  const hazir = useRef<{ dosya: SecilenDosya; saklama: Saklama; sonuc: Extract<DokumanHazirlamaSonucu, { durum: 'hazır' }> } | null>(null) // F3-43: hazırlandı, ama ekran salt okunur oldu
   const kimlik = useId()
 
   const dosyaSec = async (): Promise<void> => {
@@ -39,12 +42,17 @@ export function DokumanEklePenceresi({ proje, gorevler, gorev: ilkGorev, yap, on
   const ekle = async (): Promise<void> => {
     setUyari(null)
     setHazirlaniyor(true)
-    const s = await window.arge.dokumanHazirla({ kimlik: proje, kaynak: dosya!.yol, saklama }).catch(() => ({ durum: 'kopyalanamadı', hata: 'BEKLENMEYEN' }) as const)
+    const onceki = hazir.current?.dosya === dosya && hazir.current?.saklama === saklama ? hazir.current?.sonuc : undefined
+    const s = onceki ?? (await window.arge.dokumanHazirla({ kimlik: proje, kaynak: dosya!.yol, saklama }).catch(() => ({ durum: 'kopyalanamadı', hata: 'BEKLENMEYEN' }) as const))
     if (vazgecildi.current) return
     if (s.durum === 'hazır') {
+      if (sonYap.current === undefined) {
+        hazir.current = { dosya: dosya!, saklama, sonuc: s }
+        return setHazirlaniyor(false)
+      }
       onKapat()
       // Pencere açıkken görev başka bilgisayarda silindiyse doküman "Proje geneli" olur.
-      void yap?.({ tur: 'dokumanEkle', dokuman: { ...s.dosya, gorev: gorevler.some((g) => g.kimlik === gorev) ? gorev : null, aciklama: aciklama.trim() || null } })
+      void sonYap.current({ tur: 'dokumanEkle', dokuman: { ...s.dosya, gorev: gorevler.some((g) => g.kimlik === gorev) ? gorev : null, aciklama: aciklama.trim() || null } })
       return
     }
     setHazirlaniyor(false)

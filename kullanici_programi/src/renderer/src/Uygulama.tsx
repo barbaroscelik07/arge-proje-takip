@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ProgramCercevesi } from '@arge/arayuz'
+import { KapaliNedeni, ProgramCercevesi } from '@arge/arayuz'
 import type { OzetSatiri, ProgramDurumu } from '../../kopru'
 import { AktarimEkrani } from './AktarimEkrani'
 import { AyrilanKayitlar } from './AyrilanKayitlar'
+import { programNedeni, useKlasorDegisimi } from './kapaliNedeni'
 import { KapanisSorusu } from './KapanisSorusu'
 import { Menu } from './Menu'
 import { ProjeKarti } from './ProjeKarti'
@@ -47,7 +48,9 @@ export function Uygulama() {
     return window.arge.ozetlerDegisti(oku)
   }, [])
   const { satirlar, yaz, gecmis } = useTabloSatirlari(ozetler, durum)
-  const cop = useCopKutusu(satirlar, duzenlemeAcik(durum), gecmis) // F3-24
+  const klasorDegisti = useKlasorDegisimi() // F3-43
+  const duzenleme = duzenlemeAcik(durum) && klasorDegisti === null
+  const cop = useCopKutusu(satirlar, duzenleme, gecmis) // F3-24
   const [acikProje, setAcikProje] = useState<string | null>(null)
   useYaziIstegi(acikProje)
   const listeninYeri = useRef(0)
@@ -71,41 +74,43 @@ export function Uygulama() {
   const aktariliyor = acikProje !== null && durum?.aktarilanProjeler?.includes(acikProje) === true
 
   return (
-    <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} onProjeler={() => (aktarimAcik ? aktarimdanCik.current() : kartKapat())} />}>
-      <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
-      <AyrilanKayitlar sayi={durum?.ayrilanSayisi ?? 0} />
-      <YarimYaziSeritleri />
-      <div ref={liste} style={{ display: listeGorunur ? 'contents' : 'none' }}>
-        <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} cop={cop} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} listeBilinmiyor={listeBilinmiyor(durum)} />
-      </div>
-      {acikProje !== null && (
-        <ProjeKarti
-          key={acikProje}
-          kimlik={acikProje}
-          ad={acikSatir?.ad ?? acikProje}
-          surum={`${surum}${aktariliyor ? ' aktarılıyor' : ''}${acikSatir?.copte ?? ''}`} // çöp kutusu bilgisi değişince de yeniden okunur
-          duzenlemeAcik={duzenlemeAcik(durum)}
-          aktariliyor={aktariliyor}
-          onProjeler={kartKapat}
-          satirCopte={acikSatir?.copte}
-          onCopeTasi={() => cop.tasi([acikProje], () => void yaziyiAl(document).then(kartKapat))}
-          onGeriYukle={() => cop.geriYukle([acikProje])}
-        />
-      )}
-      {aktarimAcik && (
-        <AktarimEkrani
-          duzenlemeAcik={duzenlemeAcik(durum)}
-          cikis={aktarimdanCik}
-          onKapat={() => setAktarimAcik(false)}
-          aktarim={durum?.aktarim ?? null}
-          onProjeAc={(kimlik) => {
-            setAktarimAcik(false)
-            setAcikProje(kimlik)
-          }}
-        />
-      )}
-      {cop.pencere}
-      <KapanisSorusu durum={durum} />
-    </ProgramCercevesi>
+    <KapaliNedeni.Provider value={klasorDegisti ?? programNedeni(durum)}>
+      <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} onProjeler={() => (aktarimAcik ? aktarimdanCik.current() : kartKapat())} />}>
+        <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
+        <AyrilanKayitlar sayi={durum?.ayrilanSayisi ?? 0} />
+        <YarimYaziSeritleri />
+        <div ref={liste} style={{ display: listeGorunur ? 'contents' : 'none' }}>
+          <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenleme} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} cop={cop} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} listeBilinmiyor={listeBilinmiyor(durum)} />
+        </div>
+        {acikProje !== null && (
+          <ProjeKarti
+            key={acikProje}
+            kimlik={acikProje}
+            ad={acikSatir?.ad ?? acikProje}
+            surum={`${surum}${aktariliyor ? ' aktarılıyor' : ''}${acikSatir?.copte ?? ''}`} // çöp kutusu bilgisi değişince de yeniden okunur
+            duzenlemeAcik={duzenleme}
+            aktariliyor={aktariliyor}
+            onProjeler={kartKapat}
+            satirCopte={acikSatir?.copte}
+            onCopeTasi={() => cop.tasi([acikProje], () => void yaziyiAl(document).then(kartKapat))}
+            onGeriYukle={() => cop.geriYukle([acikProje])}
+          />
+        )}
+        {aktarimAcik && (
+          <AktarimEkrani
+            duzenlemeAcik={duzenleme}
+            cikis={aktarimdanCik}
+            onKapat={() => setAktarimAcik(false)}
+            aktarim={durum?.aktarim ?? null}
+            onProjeAc={(kimlik) => {
+              setAktarimAcik(false)
+              setAcikProje(kimlik)
+            }}
+          />
+        )}
+        {cop.pencere}
+        <KapanisSorusu durum={durum} />
+      </ProgramCercevesi>
+    </KapaliNedeni.Provider>
   )
 }

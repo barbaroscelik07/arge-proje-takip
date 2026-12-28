@@ -7,7 +7,7 @@ export const YAZI_BEKLEME_MS = 2_000
 
 export class YarimYaziIstegi {
   private sonNo = 0
-  private readonly bekleyen = new Map<number, () => void>()
+  private readonly bekleyen = new Map<number, (yanit: boolean) => void>()
 
   // iste verilmezse ekran yoktur (ör. test): beklenmez.
   constructor(
@@ -15,20 +15,22 @@ export class YarimYaziIstegi {
     private readonly sure = YAZI_BEKLEME_MS
   ) {}
 
-  async al(proje: string | null = null): Promise<void> {
-    if (this.iste === undefined) return
+  // true: ekran yanıt verdi.
+  async al(proje: string | null = null): Promise<boolean> {
+    if (this.iste === undefined) return false
     const no = ++this.sonNo
     let z: ReturnType<typeof setTimeout> | undefined
-    await new Promise<void>((r) => {
+    const yanit = await new Promise<boolean>((r) => {
       this.bekleyen.set(no, r)
-      z = setTimeout(r, this.sure)
+      z = setTimeout(() => r(false), this.sure)
       this.iste!({ no, proje })
     })
     clearTimeout(z)
     this.bekleyen.delete(no)
+    return yanit
   }
 
   verildi(no: number): void {
-    this.bekleyen.get(no)?.()
+    this.bekleyen.get(no)?.(true)
   }
 }

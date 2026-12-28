@@ -62,7 +62,8 @@ export const SAYFA_KANALI = 'arge:sayfa'
 export const OLAY_KANALLARI = {
   ozetlerDegisti: 'arge:ozetler-degisti',
   durumDegisti: 'arge:durum-degisti', // F2-23
-  yaziIstendi: 'arge:yazi-istendi' // F3-42
+  yaziIstendi: 'arge:yazi-istendi', // F3-42
+  klasorDegisti: 'arge:klasor-degisti' // F3-43
 } as const
 
 // F3-42: Ana süreç, ekranı salt okunur yapmadan önce kutuda yarım kalan yazıyı ister (yarimYaziIstegi.ts). Ekran yazıyı olağan
@@ -418,5 +419,9 @@ export interface ArgeKopru {
   ayrilanlariGizle: () => Promise<void> // F4-17: şu an listede olanlar bir daha gösterilmez; kayıtlar silinmez
   yaziIstendi: (dinleyici: (istek: YaziIstegi) => void) => () => void // F3-42
   yaziVerildi: (no: number) => Promise<void> // F3-42
+  // F3-43: Program başka bir ortak klasöre geçti (yazilamiyor: ortak klasöre yazılamıyor). Bu ekranın istekleri artık yanıtlanmaz;
+  // ekran, açık pencere kapanınca kendini baştan yükler.
+  klasorDegisti: (dinleyici: (yazilamiyor: boolean) => void) => () => void
+  yenidenYukle: () => void // F3-43: ekranı baştan yükler (ana sürece gitmez)
   dosyaYolu: (dosya: File) => string // F3-19: sürüklenen dosyanın ya da klasörün yolu (ana sürece gitmez)
 }

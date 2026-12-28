@@ -12,6 +12,7 @@ import { hucreDuzenleyici } from '../../../kullanici_programi/src/main/hucreDuze
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { bilgiDegistir, projeKartiniGetir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
 import { izlenenKayit, yeniProje, type VeriOrtami } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { COPTE } from '../../../kullanici_programi/src/renderer/src/kapaliNedeni'
 import type { KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { aktarim, gorev } from '../../veri/test/yardimci/aktarim'
 import { webdav } from '../../veri/test/yardimci/webdav'
@@ -124,6 +125,8 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await yenilensin()
     await saltOkunur()
     expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    await bekle(300) // sıradaki yenileme beklenmeden de salt okunur kalıyor
+    expect([alan('Doz'), document.body.textContent!.includes('Bu proje çöp kutusuna taşındı')]).toEqual([undefined, true])
     await yazildi()
     expect([(await agdaki()).doz, typeof (await copte())]).toEqual(['5 mg', 'string'])
     expect(document.querySelector('[role="tabpanel"]')!.textContent).toContain('5 mg')
@@ -365,6 +368,60 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await yenilensin()
     await saltOkunur()
     expect(seritler()).toEqual([KAYDEDILMEDI('Proje başlangıç tarihi', '12.1')])
+  })
+})
+
+// Açık "Bölüm ekle" penceresi
+const pencere = (): HTMLElement => document.querySelector('dialog')!
+const kaydetDugmesi = (): HTMLButtonElement => [...pencere().querySelectorAll('button')].find((b) => b.textContent === 'Ekle')!
+const neden = (): string => pencere().querySelector('[role="status"]')!.textContent!
+async function bolumEkleAc(): Promise<void> {
+  await kartta()
+  await dugmeyeBas('+ Bölüm ekle')
+  fireEvent.change(pencere().querySelector('input')!, { target: { value: 'Uydurma bölüm' } })
+}
+
+describe('açık pencere varken ekran salt okunur oluyor (F3-43)', { timeout: 60_000 }, () => {
+  it('Proje çöpe taşındı: pencere kapanmıyor, nedeni yazıyor; geri yüklenince düğme açılıyor ve kaydediliyor', async () => {
+    await bolumEkleAc()
+    await baska().cop(true)
+    await yenilensin()
+    await olunca(() => expect(kaydetDugmesi().disabled).toBe(true))
+    expect([neden(), pencere().querySelector('input')!.value]).toEqual([COPTE, 'Uydurma bölüm'])
+    await baska().cop(false)
+    await yenilensin()
+    await olunca(() => expect([kaydetDugmesi().disabled, neden(), pencere().querySelector('input')!.value]).toEqual([false, '', 'Uydurma bölüm']))
+    await dugmeyeBas('Ekle')
+    await yazildi()
+    expect(JSON.stringify((await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).esas!.kayit.veri)).toContain('Uydurma bölüm')
+  })
+
+  it('Ortak klasör değişti: ekran, pencere kapanana kadar baştan yüklenmiyor; yazı yeni klasöre yazılamıyor', async () => {
+    await bolumEkleAc()
+    await denetle()
+    await klasoruDegistir()
+    await yenilensin()
+    await bekle(300)
+    expect([kaydetDugmesi().disabled, neden(), pencere().querySelector('input')!.value]).toEqual([true, expect.stringContaining('program başka bir ortak klasöre geçti'), 'Uydurma bölüm'])
+    await dugmeyeBas('Vazgeç')
+    await olunca(() => expect(document.querySelector('[role="rowheader"]')?.textContent ?? '').toContain('Öteki Ürün'))
+    expect(document.querySelector('dialog')).toBeNull()
+  })
+
+  it('Ortak klasöre yazılamaz oldu: "Yeni proje" penceresi kapanmıyor, nedeni yazıyor', async () => {
+    await ekraniAc()
+    await denetle()
+    await dugmeyeBas('Yeni Proje')
+    fireEvent.change(pencere().querySelector('input')!, { target: { value: 'Uydurma ürün' } })
+    const kimlikler = await klasorKimlikleri(program.o.agYolu)
+    sonra()
+    kimlikler.forEach((ad) => renameSync(join(program.o.agYolu, 'sistem', ad), join(geciciKlasor(), ad)))
+    webdav.kur(program.o.agYolu, { hata: (i) => (i === 'writeFile' || i === 'mkdir' ? 'EACCES' : null) })
+    await yenilensin()
+    await olunca(() => expect(neden()).toBe('Şu an kaydedilemez: ortak klasöre yazılamıyor.'))
+    expect(pencere().querySelector('input')!.value).toBe('Uydurma ürün')
+    webdav.kur(program.o.agYolu)
+    await dugmeyeBas('Vazgeç')
   })
 })
 

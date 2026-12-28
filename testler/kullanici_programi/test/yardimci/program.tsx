@@ -40,11 +40,11 @@ export async function programiAc(o: VeriOrtami, { yazisiz = false } = {}): Promi
   sonKayitlariUnut()
   oturumdaYazilanlariUnut()
   const isleyiciler = new Map<string, (...a: unknown[]) => Promise<unknown>>()
-  const dinleyenler = { ozetler: new Set<() => void>(), durum: new Set<() => void>(), yazi: new Set<(i: YaziIstegi) => void>() }
+  const dinleyenler = { ozetler: new Set<() => void>(), durum: new Set<() => void>(), yazi: new Set<(i: YaziIstegi) => void>(), klasor: new Set<(yazilamiyor: boolean) => void>() }
   const kurulum = await kopruyuKur({ handle: (kanal, f) => void isleyiciler.set(kanal, f as never) }, Promise.resolve({ durum: 'hazır', agYolu: o.agYolu, soruldu: false }), o.yerelKok, {
     ozetlerDegisti: () => dinleyenler.ozetler.forEach((f) => f()),
     durumDegisti: () => dinleyenler.durum.forEach((f) => f()),
-    klasorDegisti: () => yenidenYukle(),
+    klasorDegisti: ({ ekranHazir, yazilamiyor }) => (ekranHazir ? dinleyenler.klasor.forEach((f) => f(yazilamiyor)) : yenidenYukle()),
     ...(yazisiz ? {} : { yaziIstendi: (i: YaziIstegi) => dinleyenler.yazi.forEach((f) => f(i)) })
   }, { dosyaSec: async () => secilecekDosya(), aktarimDosyaSec: async (tur) => secilecekler[tur], ac: async () => '', tarayicidaAc: async (adres) => void tarayicidaAcilanlar.push(adres) })
   const dinle = (k: Set<() => void>) => (f: () => void): (() => void) => {
@@ -61,6 +61,11 @@ export async function programiAc(o: VeriOrtami, { yazisiz = false } = {}): Promi
       dinleyenler.yazi.add(f)
       return () => void dinleyenler.yazi.delete(f)
     },
+    klasorDegisti: (f: (yazilamiyor: boolean) => void) => {
+      dinleyenler.klasor.add(f)
+      return () => void dinleyenler.klasor.delete(f)
+    },
+    yenidenYukle: () => void setTimeout(yenidenYukle, 0),
     dosyaYolu: (dosya: File) => (dosya as File & { yol: string }).yol
   } as unknown as ArgeKopru
   ;(window as unknown as { arge: ArgeKopru }).arge = arge
