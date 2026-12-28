@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 13:25 (Barbaros)
+
+- Projeler listesinin filtresi seçenek B: tek satırda açılır menüler (Tür, Durum, Öncelik, Formülasyon, Analitik) ve ayrı "Çöp kutusu" düğmesi. Tür, proje adının altında yazar; ayrı Tür sütunu kalkar; "İyileştirme" eklendi.
+- 28.12.2026 12:57 kararlarındaki çizimler onaylandı: özet satırın altında, dört açıklama kutusu, "API" etiketi, notların yerleri, program simgesi.
+
 ## 28.12.2026 12:57 (Baş tasarımcı; Barbaros'un 12:41 istekleri, çizimler onayında)
 
 - Proje özeti tıklanan satırın altında açılır; "EM" yerine "API"; açıklama kutuları dörde çıkar (Etkin madde siparişi, Patent); etkin madde kartına Açıklama ve Farmakope ve analitik metot alanları; program simgesi logodaki kapsül.

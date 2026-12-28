@@ -133,14 +133,31 @@ Açık sorular:
 
 ### Projeler tablosunda düzenleme (22.12.2026, MIM-60)
 
-1. **Sütunlar:** Proje, Durum, Öncelik, Tür, Genel ilerleme, Milestone ilerleme, Formülasyon, Analitik, Hedef bitiş. A4 çizimindeki tek "Sorumlular" sütununun yerine iki ayrı sütun gelir. Proje, Genel ilerleme ve Milestone ilerleme salt okunurdur; diğerleri tabloda düzenlenir. Formülasyon ve Analitik hücreleri kişi listesinden öneren, Tür hücresi dört seçeneği gösteren, serbest yazılabilen açılır listedir.
+1. **Sütunlar:** Proje (altında Tür; "Projeler listesinde tür ve filtre"), Durum, Öncelik, Genel ilerleme, Milestone ilerleme, Formülasyon, Analitik, Hedef bitiş. A4 çizimindeki tek "Sorumlular" sütununun yerine iki ayrı sütun gelir. Proje, Genel ilerleme ve Milestone ilerleme salt okunurdur; diğerleri tabloda düzenlenir. Formülasyon ve Analitik hücreleri kişi listesinden öneren, Tür hücresi dört seçeneği gösteren, serbest yazılabilen açılır listedir.
 2. **Toplu değiştirme:** En az iki proje seçilince tablonun üstünde "N proje seçili" yazısı, Durum ve Öncelik alanlarıyla bir satır açılır. Değer seçilince onay penceresi çıkar. Seçim tek projeye inince Durum ve Öncelik alanları gizlenir, yalnızca "Çöp kutusuna taşı" kalır (24.12.2026, MIM-96); seçim boşalınca satır kapanır.
 3. **Yapıştırma:** Birden fazla projenin durumunu ya da önceliğini değiştirecek yapıştırma aynı onayı ister; onaylanmazsa hiçbir hücre yazılmaz. Yalnızca başka sütunlar yapıştırılıyorsa onay istenmez. Uygun olmayan değerler yazılmaz ve tablonun üstündeki uyarı şeridinde listelenir (proje, sütun, değer).
 4. **Onaydaki sayı:** Onay penceresinde yalnızca değeri gerçekten değişecek projeler sayılır.
 5. **Geri alma:** Toplu değişiklik ve yapıştırma tek işlemdir; bir Ctrl+Z hepsini geri alır. Birden fazla projenin durumu ya da önceliği geri dönecekse onay istenir. Alanı bu arada başkası değiştirmişse çakışma penceresi açılır; başkasının değeri sessizce ezilmez.
 6. **Dar pencere (23.12.2026, MIM-62):** Genel ilerleme ve Milestone ilerleme çubukları en az 40 px genişlikte çizilebiliyorsa görünür. İkisinden biri sığmıyorsa bütün satırlarda iki çubuk birlikte gizlenir, yalnızca yüzde ve sayı kalır; açılan yer Proje, Formülasyon ve Analitik sütunlarına verilir. Kenar menünün davranışı değişmez.
 
-### Proje özetinin satırın altında açılması (28.12.2026 12:57, MIM-131; çizim "Projeler · özet satırın altında")
+### Projeler listesinde tür ve filtre (28.12.2026 13:25, Barbaros onaylı; MIM-133; çizim "Filtre · seçenek B")
+
+**Tür**
+1. Proje adının altında farmasötik form yerine **tür** yazar; ayrı "Tür" sütunu kalkar. Farmasötik form kartta ve özetteki "Doz / form" satırında kalır.
+2. Tür yazısına tıklayınca liste açılır: Jenerik, Lansman, Yeni Ürün, İyileştirme, Pasif, projelerde kullanılan öteki türler ve altta "Başka tür yazın" kutusu. Kalem simgesi yoktur; fare üstündeyken yazının zemini hafifçe değişir. Klavyeyle de ulaşılır.
+3. Tür boşsa soluk "Tür seçin" yazar. Listede seçili türe yeniden basmak türü boşaltır.
+4. Tür yazısına tıklamak özeti açmaz ve kapatmaz. Çöpteki ve salt okunur projede tıklanmaz.
+5. Tür artık sütun olmadığı için kopyala–yapıştır alanına girmez.
+
+**Filtre**
+6. "Filtrele" düğmesi ve açılan filtre satırı kalkar. Tablonun hemen üstünde her zaman tek satır durur: **Tür, Durum, Öncelik, Formülasyon, Analitik** açılır düğmeleri, "Temizle", sağda "14 proje" ve "Çöp kutusu (2)". Dar pencerede satır alta kayar.
+7. **Menüler:** Onay kutulu, birden çok seçilebilir; her seçimde liste hemen süzülür, menü dışına tıklanınca ya da Esc ile kapanır. Bir menüdeki seçimlerden biri yeter, menüler arasında hepsi aranır; arama kutusuyla birlikte çalışır.
+   - Satırlarda sayı yazar; sayı, öteki menülerdeki seçimlere göredir. Sayısı 0 olan soluk durur. Bilgisi boş projeler için "Türü yok", "Belirlenmemiş" gibi satır vardır. 10'dan çok seçenekte menünün üstünde arama kutusu çıkar.
+   - Seçim yapılan düğme camgöbeği çerçevelidir: "Tür: Jenerik"; birden çoksa "Tür: 2 seçili". "Temizle" yalnızca bir seçim varken görünür ve hepsini kaldırır.
+   - Seçimler bu bilgisayarda saklanır (kişisel tercih kuralı). Uyan proje yoksa "Bu seçime uyan proje yok." ve "Temizle".
+8. **Çöp kutusu düğmesi** her zaman görünür; boşken sayısız "Çöp kutusu". Basınca liste çöptekileri gösterir, düğme dolu görünür ve tablonun üstünde "Çöp kutusu · 2 proje" ile "Projelere dön" yazar. Seçilen proje için "Geri yükle" seçim satırında ve "⋯" menüsündedir.
+
+### Proje özetinin satırın altında açılması (28.12.2026, Barbaros onaylı; MIM-131; çizim "Projeler · özet satırın altında")
 
 1. **Açma:** Satırın düzenlenmeyen bir yerine (Proje, Genel ilerleme, Milestone ilerleme) bir kez tıklayınca özet o satırın hemen altında açılır. Ürün adına çift tıklayınca proje kartı açılır. Düzenlenen hücreye (Durum, Tarih gibi) ve seçim kutusuna tıklamak özeti açmaz, kapatmaz.
 2. **İçerik** eskisiyle aynıdır (Genel bilgiler, Milestone fazları, Sıradaki adımlar). Sağ üstte dolgulu "Proje kartını aç" düğmesi ve kapatma oku; solda ince camgöbeği çizgi.
@@ -161,7 +178,7 @@ Açık sorular:
 9. **Geçmiş:** İki işlem de projenin Geçmiş sekmesine yazılır.
 10. Kalıcı silme yoktur; proje çöp kutusunda durur (28.12.2026).
 11. **Ekran ayrıntıları (25.12.2026 09:48, KP-149):**
-    - **Filtre:** "Filtrele" satırında "Temizle"nin yanında "Çöp kutusu" onay kutusu. İşaretliyken yalnızca çöpteki projeler görünür, öteki filtreler ve arama onlarda çalışır; üstteki sayı kartları değişmez. Sonda "Çöpe taşındı" sütunu gelir ("24.12.2026 16:10"), en yeni üsttedir. Boşsa "Çöp kutusunda proje yok."
+    - **Görünüm:** "Çöp kutusu" düğmesiyle açılır ("Projeler listesinde tür ve filtre" 8). Yalnızca çöpteki projeler görünür, filtreler ve arama onlarda çalışır; üstteki sayı kartları değişmez. Sonda "Çöpe taşındı" sütunu gelir ("24.12.2026 16:10"), en yeni üsttedir. Boşsa "Çöp kutusunda proje yok."
     - **"⋯" menüsü:** Projeler satırının sonunda ve kartta ürün adının sağında; içinde yalnızca "Çöp kutusuna taşı", çöpteki projede yalnızca "Geri yükle". Karttan taşınınca Projeler listesine dönülür.
     - **"Geri al" şeridi** kapatılana, "Geri al"a basılana ya da yeni taşıma yapılana kadar durur. Ctrl+Z listede yapılan son işlemi geri alır.
     - **Çöpteki projenin kartı** nereden açılırsa açılsın 7. maddedeki şeridi gösterir, bütün sekmeleri salt okunurdur.
@@ -215,7 +232,7 @@ Görünüm: tasarım sayfasındaki "Proje kartı · Bilgiler / Etkin Madde / Ted
 - Bir değere tıklanınca yerinde düzenlenir. Yalnızca ürün adı zorunludur.
 - Her bölümün başlığında "+" (alan ya da satır ekle) ve "⋯" (Yeniden adlandır, Yukarı taşı, Aşağı taşı, Sil) düğmeleri vardır. Sıra sürükleyerek de değiştirilebilir; "Yukarı/Aşağı taşı" klavyeyle kullanım içindir (21.12.2026, MIM-33). Kullanıcının eklediği alanlarda "Bu projeye özel" etiketi görünür. "+ Bölüm ekle" ile yeni bölüm açılır.
 - Bu sekmedeki bölümler: Genel Proje Bilgileri; Proje Sorumluları; Referans Ürün Bilgileri; Patent Bilgileri; DMF / CEP Bilgileri; GRLS ve Alternatif Kaynaklar; Formülasyon ve Üretim; Proje Durumu ve Açıklamalar. Etkin madde ve API menşei/lot bilgileri Etkin Madde sekmesinde, malzeme siparişleri Tedarik sekmesinde, dosyalar Dokümanlar sekmesindedir.
-- **Proje türü (22.12.2026, Barbaros):** Genel Proje Bilgileri bölümünde bir alan. Serbest yazılabilen açılır liste: Pasif, Lansman, Jenerik, Yeni Ürün ya da kullanıcının yazdığı başka bir tür. Projeler tablosunda Öncelik sütunundan hemen sonra "Tür" sütunu olarak, renksiz düz yazıyla görünür; filtre satırında "Tür" seçeneği vardır (çoklu seçim, listedeki ve projelerde yazılmış türler). Proje özetine eklenir. Excel aktarımında boş gelir. Raporlarda yeri Faz 4 öncesi rapor tasarımında belirlenir.
+- **Proje türü (Barbaros, 22.12.2026; değişti 28.12.2026):** Genel Proje Bilgileri bölümünde bir alan. Serbest yazılabilen açılır liste: Jenerik, Lansman, Yeni Ürün, İyileştirme, Pasif ya da kullanıcının yazdığı başka bir tür. Yalnızca Projeler listesinden değiştirilir. Listedeki yeri ve filtresi "Projeler listesinde tür ve filtre" bölümündedir.
 - **Proje Sorumluları:** Formülasyon sorumlusu, Analitik sorumlusu, Analist. "Proje sorumlusu" alanı yoktur.
 - **Referans Ürün:** Bu bölüm yalnızca görünür; ürün ve sipariş bilgileri Tedarik sekmesinde girilir. Ayrıntı: "Başka sekmede girilen bilgiler" (24.12.2026, MIM-90). Tedarik'te kategori "Referans ürün" seçilince bu bölümdeki ürünlerden biri seçilir (bağ); listede yoksa aynı yerden "+ Yeni referans ürün" ile bu bölüme eklenir (22.12.2026, MIM-37).
 - **GRLS ve Alternatif Kaynaklar:** Henüz çalışılmayan alternatif API üreticileri. Sütunlar: API üreticisi, Menşei, İlgili ürün, Kaynak (ör. GRLS, üretici teklifi, literatür), Durum / açıklama.
