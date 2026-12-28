@@ -790,6 +790,16 @@ Amaç: Program çalışmazsa ya da bırakılırsa Barbaros işine Proje Raporu'y
     - **Önizleme, sorular:** Başlık yer ("Görev 5 · Hammadde analizleri · Süre"), açıklama "Rapor alındıktan sonra programda da değişmiş.", seçenekler "Excel'deki: 12" (seçili) ve "Programdaki: 10". Sorulan hücre alttaki tabloda yinelenmez. Silinen satırlar projede tek soru, en çok 10 ad, "Kalsın" seçili.
     - **"Değişecek bilgiler (12)":** Bölümler açık gelir ("Görevler · 5 değişiklik"), bütün satırlar görünür. Sütunlar Yer (satırın adı, altında gri sütun adı) · Programdaki (gri) · Excel'deki. Boş değer "—". Yeni satır tek satırda, gri "Yeni satır" etiketiyle, bilgileri alt alta. Yeşil, kırmızı, üstü çizili yazı kullanılmaz.
     - Hesaplanan hücreye yazılanlar "Uyarılar" kartında yerleriyle. Değişiklik yoksa "Yeni bilgi yoktu.", solda "Değişiklik yok"; proje "N projeyi aktar" sayısına girmez. Yeni açılacak projede "Aktarılacak bilgiler" kartı kullanılır.
+21. **Dosyanın içi, ayrıntılar (28.12.2026 14:55, RAP-31):**
+    - **Her bilgi tek yerde düzenlenir, öteki yerde gri formüldür.** Sipariş ve lot bilgisi Tedarik'te; Kart'taki lot tablosunda yalnızca ülke, D10, D50, D90 ve kalite değerlendirmesi düzenlenir. Formül satırı gizli kimliğiyle bulur, sıralama bozmaz. API adı etkin madde bölümünde, üretici adı DMF / CEP'te, referans ürün adı Referans ürün'de düzenlenir. Yeni etkin madde siparişi Tedarik'in altına yazılır (Kategori "Etkin madde", Malzeme API adı, Açıklama üretici); Kart'ta geri aktarıldıktan sonra görünür.
+    - **Görevler'e "Açıklama" sütunu** eklenir: Sapma'dan sonra, takvimden önce.
+    - **Yalnızca planlanan bitişi olan görevde** (başlangıç ya da süre yok) bitiş beyaz hücrede tarihtir. Excel'de başlangıç ve süre girilirse aktarırken süreden hesaplanan bitiş geçerlidir.
+    - **Uygulanamaz görevin** tarihleri hücrede durur, koşullu biçimle "—" görünür; durum değişince geri gelir.
+    - **Dokümanlar:** Kart'ın sonunda gri tablo (ad, görev, açıklama, eklenme tarihi). Ağ adresi yazılmaz. Dosya / bağlantı alanında doküman adı gri, internet adresi düzenlenir.
+    - **İlerleme kutuları** örnekteki gibi kalır: "%73 · 22 / 30 görev", "%81 · 13 / 16", "1 (en uzun 14 gün)". Bunlar hesaplanan yazıdır, geri aktarılmaz; "her alan ayrı hücrede" kuralı düzenlenen bilgiler içindir.
+    - **Programdaki bütün sütunlar yazılır** (Patent no, GRLS İlgili ürün, DMF belge no ve versiyonu, CEP belge no, Ülke). Sayfa genişliğine sığmayan tablo yazı küçültülerek değil, sütunları iki tabloya bölünerek sığdırılır.
+    - **Kart tablosuna yeni satır:** Excel'de araya satır eklenir; "Kayıt yok" satırının üzerine yazılabilir. Yeni etkin madde, alan, sütun ve tablo Excel'de eklenmez.
+    - Gizli sayfada görünen hücrelerin ilk değerleriyle birlikte projenin alan yapısı (tür, seçenek, kategori) da bulunur.
 
 ### Milestone Raporu (Excel)
 
