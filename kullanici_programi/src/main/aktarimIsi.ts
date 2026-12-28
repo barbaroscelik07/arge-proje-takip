@@ -24,6 +24,7 @@ const NEDENLER = {
   baglanti: 'Ortak klasöre ulaşılamıyor.',
   bakim: 'Bakım çalışması var.',
   okunamadi: 'Programdaki proje okunamadı.',
+  copte: 'Proje çöp kutusunda.',
   yazilamadi: 'Yazılamadı.'
 } as const
 type Sonuc = { proje: string; bilgiVar: boolean; cakisma: boolean } | { neden: keyof typeof NEDENLER }
@@ -151,6 +152,7 @@ export class AktarimIsi {
       if (s.taban !== null) {
         const r = await aktarimiEkle(this.o, this.oto, s.taban, s.proje, s.deneme)
         if (r.durum === 'aktarıldı') return { proje: s.taban.kimlik, bilgiVar: r.bolumler.length > 0, cakisma: r.cakisma }
+        if (r.hata === 'COPTE') return { neden: 'copte' }
         if (r.hata === 'OKUNAMADI') return await this.neden('okunamadi')
       } else {
         const r = await aktarilanYeniProje(this.o, s.proje, s.deneme, this.bildirim.ozetEklendi, s.sablon)

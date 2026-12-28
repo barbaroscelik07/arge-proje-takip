@@ -22,7 +22,7 @@ beforeEach(async () => {
 afterEach(cleanup)
 const gorevAc = async (): Promise<HTMLElement> => {
   await sekmeAc('Görevler')
-  await bas(screen.getAllByRole('button', { expanded: false })[0])
+  await bas(within(screen.getByRole('tabpanel')).getAllByRole('button', { expanded: false })[0])
   const satir = satirlar(/^1 · /).find((s) => yazilar(s)[0] === '1')!
   if (screen.queryByRole('group', { name: 'Dokümanlar' }) === null) await bas(within(satir).getByRole('rowheader'))
   return satir

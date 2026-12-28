@@ -14,9 +14,9 @@ import { baglantisizIsleyiciler, izlenenKayit, kanallariKaydet, kapanisiBaslat, 
 
 // Bağlantı hazır olunca çalışan işlevler.
 // F2-63: Bunlardan biri bağlantıyı beklerken program kapatılırsa kaydedilecek bir şey vardır; kapanış bağlantıyı bekler.
-const YAZANLAR: KopruIslevi[] = ['yeniProje', 'bilgiDegistir', 'kartiGeriAl', 'degisiklik', 'hucreleriDegistir', 'cakismaYanitla', 'dokumanHazirla']
+const YAZANLAR: KopruIslevi[] = ['yeniProje', 'bilgiDegistir', 'kartiGeriAl', 'degisiklik', 'hucreleriDegistir', 'cakismaYanitla', 'dokumanHazirla', 'copKutusu']
 const yazmaBekliyorMu = new WeakMap<Promise<Kurulum>, () => boolean>()
-const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla', 'aktarimAc', 'aktarimDosyaSec', 'aktarimDosyaEkle', 'aktarimDegistir', 'aktarimOnizle', 'aktarimCevapla', 'aktarimKapat', 'aktarimBaslat', 'aktarimDurdur', 'aktarimYenidenDene', 'aktarimBitir', 'kapanisYanitla']
+const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla', 'aktarimAc', 'aktarimDosyaSec', 'aktarimDosyaEkle', 'aktarimDegistir', 'aktarimOnizle', 'aktarimCevapla', 'aktarimKapat', 'aktarimBaslat', 'aktarimDurdur', 'aktarimYenidenDene', 'aktarimBitir', 'kapanisYanitla', 'copKutusu']
 
 export interface Kurulum {
   okuyucu: OzetOkuyucu | null // ağ yolu varsa özet okuyucusu (başlatılmamış)

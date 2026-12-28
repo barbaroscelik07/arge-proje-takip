@@ -2,7 +2,7 @@ import { useState, type ReactNode, type MutableRefObject } from 'react'
 import { OnayPenceresi } from '@arge/arayuz'
 import type { HucreSonucu } from '../../kopru'
 import { CakismaSorulari } from './CakismaSorulari'
-import { geriAlmaDegisiklikleri, hucreleriCikar, type GeriAlinabilir } from './geriAlma'
+import { copIslemiMi, geriAlmaDegisiklikleri, hucreleriCikar, type CopIslemi, type GeriAlinabilir, type HucreIslemi } from './geriAlma'
 import type { ProjeSatiri } from './projelerListesi'
 import { sutunAdlari, type ProjeDegisikligi } from './tabloAlanlari'
 import { useCtrlZ } from './useCtrlZ'
@@ -15,7 +15,7 @@ export interface Islem {
   degisiklikler: ProjeDegisikligi[] // yalnızca değeri gerçekten değişen hücreler (hucreDegisikligi)
   yazilmayan?: YazilmayanHucre[] // baştan yazılamayacağı belli olan değerler
   onay?: { baslik: string; metin: string; herZaman?: true } // penceredeki yazılar; herZaman: tek proje değişse de sorulur
-  geriAlinan?: GeriAlinabilir // F2-32: bu işlem, geçmişteki bu işlemi geri alıyor
+  geriAlinan?: HucreIslemi // F2-32: bu işlem, geçmişteki bu işlemi geri alıyor
 }
 
 export const onayGerekir = (degisiklikler: readonly ProjeDegisikligi[]): boolean =>
@@ -27,7 +27,7 @@ export interface TabloIslemleri {
   pencereler: ReactNode
 }
 
-export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAcik: boolean, yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu>, gecmis: MutableRefObject<GeriAlinabilir[]>): TabloIslemleri {
+export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAcik: boolean, yaz: (d: ProjeDegisikligi) => Promise<HucreSonucu>, gecmis: MutableRefObject<GeriAlinabilir[]>, copuGeriAl: (i: CopIslemi) => boolean): TabloIslemleri {
   const [yazilmayan, setYazilmayan] = useState<YazilmayanHucre[]>([])
   const [cakismali, setCakismali] = useState<string[]>([]) // çakışma sorusu sorulacak projeler, sırayla
   const [onaylanacak, setOnaylanacak] = useState<Islem | null>(null)
@@ -43,7 +43,7 @@ export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAci
     if (!i.geriAlinan) {
       const eski = kayit
       for (const { d, s } of sonuclar) kayit = hucreleriCikar(kayit, d.kimlik, [...s.cakisma, ...s.yazilmayan.map((h) => h.alan)])
-      gecmis.current = gecmis.current.map((g) => (g === eski ? kayit : g)).filter((g) => g.length > 0)
+      gecmis.current = gecmis.current.map((g) => (g === eski ? kayit : g)).filter((g) => copIslemiMi(g) || g.length > 0)
     }
     const yazilamadi = sonuclar.flatMap(({ d, s }) => yazilmayanlar(adi(d.kimlik), d, s))
     if (yazilamadi.length > 0) setYazilmayan((y) => [...y, ...yazilamadi])
@@ -57,10 +57,16 @@ export function useTabloIslemleri(satirlar: readonly ProjeSatiri[], duzenlemeAci
     else void uygula(i)
   }
 
-  // Son işlemi geri alır; o işlemin bütün hücreleri zaten eski değerindeyse bir önceki işleme geçer.
+  // Son işlemi geri alır; o işlemin bütün hücreleri zaten eski değerindeyse (ya da projeleri eski yerindeyse) bir önceki
+  // işleme geçer.
   const geriAl = (): void => {
     while (gecmis.current.length > 0) {
       const geriAlinan = gecmis.current.at(-1)!
+      if (copIslemiMi(geriAlinan)) {
+        if (copuGeriAl(geriAlinan)) return
+        gecmis.current = gecmis.current.slice(0, -1)
+        continue
+      }
       const degisiklikler = geriAlmaDegisiklikleri(geriAlinan, satirlar)
       if (degisiklikler.length > 0) {
         const metin = `${degisiklikler.length} projede eski değerine dönecek sütunlar: ${sutunAdlari(degisiklikler)}.`

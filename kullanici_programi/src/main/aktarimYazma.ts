@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { aktarilanProjeyiOlustur, aktarimHedefi, aktarimiUygula, bakimDurumu, KART_DOSYALARI, ucYonluBirlestir, type AktarimHedefi, type ProjeOlusturmaDenemesi, type Sablon, type YeniOzet } from '@arge/veri'
+import { aktarilanProjeyiOlustur, aktarimHedefi, aktarimiUygula, bakimDurumu, COP_BOLUMU, copTarihi, KART_DOSYALARI, ucYonluBirlestir, type AktarimHedefi, type ProjeOlusturmaDenemesi, type Sablon, type YeniOzet } from '@arge/veri'
 import type { ArayuzYeniProjeSonucu, DegisiklikIstegi } from '../kopru'
 import type { OtomatikKayit } from './otomatikKayit'
 import { bagliVeriler } from './projeKartiVerisi'
@@ -82,6 +82,7 @@ async function yaz(o: VeriOrtami, oto: OtomatikKayit, taban: AktarimTabani, proj
   const { kimlik } = taban
   const guncel = await projeVerileri(o, kimlik, oto)
   if ('hata' in guncel) return { durum: 'yazılmadı', hata: 'OKUNAMADI' }
+  if (copTarihi(guncel.veriler[COP_BOLUMU]) !== null) return { durum: 'yazılmadı', hata: 'COPTE' } // F3-24: önizlemeden sonra çöpe taşındı
   if (deneme.ekleme === undefined) {
     const tarih = o.simdi?.() ?? new Date()
     const veriler = aktarimiUygula(taban.hedef, proje, tarih)

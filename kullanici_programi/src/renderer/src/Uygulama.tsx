@@ -8,6 +8,7 @@ import { ProjeKarti } from './ProjeKarti'
 import { ProjelerEkrani } from './ProjelerEkrani'
 import { Uyarilar } from './Uyarilar'
 import { duzenlemeAcik, uyarilar } from './uyariKurallari'
+import { useCopKutusu } from './useCopKutusu'
 import { useTabloSatirlari } from './useTabloSatirlari'
 
 // F2-26: Programın çerçevesi: solda kenar menü (logo, imza, kayıt ve ağ durumu), sağda uyarılar ve Projeler ekranı.
@@ -35,6 +36,7 @@ export function Uygulama() {
     return window.arge.ozetlerDegisti(oku)
   }, [])
   const { satirlar, yaz, gecmis } = useTabloSatirlari(ozetler, durum)
+  const cop = useCopKutusu(satirlar, duzenlemeAcik(durum), gecmis) // F3-24
   const [acikProje, setAcikProje] = useState<string | null>(null)
   const listeninYeri = useRef(0)
   const kartAc = (kimlik: string): void => {
@@ -53,15 +55,29 @@ export function Uygulama() {
     document.documentElement.scrollTop = listeGorunur ? listeninYeri.current : 0
   }, [listeGorunur])
   const surum = durum?.sonYenileme // değişince (ağ yenilenince) açık kart yeniden okunur
+  const acikSatir = satirlar.find((s) => s.kimlik === acikProje)
   const aktariliyor = acikProje !== null && durum?.aktarilanProjeler?.includes(acikProje) === true
 
   return (
     <ProgramCercevesi menu={<Menu durum={durum} satirlar={satirlar} onProjeler={() => (aktarimAcik ? aktarimdanCik.current() : kartKapat())} />}>
       <Uyarilar liste={durum === null ? [] : uyarilar(durum)} />
       <div style={{ display: listeGorunur ? 'contents' : 'none' }}>
-        <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} />
+        <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenlemeAcik(durum)} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} cop={cop} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} />
       </div>
-      {acikProje !== null && <ProjeKarti key={acikProje} kimlik={acikProje} ad={satirlar.find((s) => s.kimlik === acikProje)?.ad ?? acikProje} surum={`${surum}${aktariliyor ? ' aktarılıyor' : ''}`} duzenlemeAcik={duzenlemeAcik(durum)} aktariliyor={aktariliyor} onProjeler={kartKapat} />}
+      {acikProje !== null && (
+        <ProjeKarti
+          key={acikProje}
+          kimlik={acikProje}
+          ad={acikSatir?.ad ?? acikProje}
+          surum={`${surum}${aktariliyor ? ' aktarılıyor' : ''}${acikSatir?.copte ?? ''}`} // çöp kutusu bilgisi değişince de yeniden okunur
+          duzenlemeAcik={duzenlemeAcik(durum)}
+          aktariliyor={aktariliyor}
+          onProjeler={kartKapat}
+          satirCopte={acikSatir?.copte}
+          onCopeTasi={() => cop.tasi([acikProje], kartKapat)}
+          onGeriYukle={() => cop.geriYukle([acikProje])}
+        />
+      )}
       {aktarimAcik && (
         <AktarimEkrani
           duzenlemeAcik={duzenlemeAcik(durum)}
@@ -74,6 +90,7 @@ export function Uygulama() {
           }}
         />
       )}
+      {cop.pencere}
       <KapanisSorusu durum={durum} />
     </ProgramCercevesi>
   )

@@ -10,12 +10,13 @@ export interface YazilmayanHucre {
   sebep?: string
 }
 
-const SEBEPLER: Record<string, string> = {
+export const SEBEPLER: Record<string, string> = {
   DEGISTI: 'bu arada başkası değiştirdi',
   OKUNAMADI: 'proje okunamadı',
   ALAN_YOK: 'projede bu alan yok',
   KAPANIS: 'program kapanıyor',
-  AKTARILIYOR: "proje Excel'den aktarılıyor"
+  AKTARILIYOR: "proje Excel'den aktarılıyor",
+  BAKIM: 'bakım çalışması var'
 }
 
 export function yazilmayanlar(proje: string, d: ProjeDegisikligi, sonuc: HucreSonucu): YazilmayanHucre[] {

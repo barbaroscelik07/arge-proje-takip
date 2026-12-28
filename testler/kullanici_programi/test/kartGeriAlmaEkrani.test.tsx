@@ -49,7 +49,7 @@ describe('proje kartında geri alma: ekran (F2-41c)', () => {
   it('Bitti: silinen görev geri gelince grubu açılıyor, satır eski yerinde, ekrana getiriliyor ve seçiliyor', async () => {
     await kartiGoster()
     await sekmeAc('Görevler')
-    const [grup] = screen.getAllByRole('button', { expanded: false })
+    const [grup] = within(screen.getByRole('tabpanel')).getAllByRole('button', { expanded: false })
     await bas(grup)
     const once = satirlar(/^1 · /).map(yazilar)
     await menuden(satirlar(/^1 · /)[1], /satır: işlemler/, 'Sil')
@@ -64,7 +64,7 @@ describe('proje kartında geri alma: ekran (F2-41c)', () => {
     // Sekmeler gezilip dönülünce aynı satır yeniden gösterilmiyor
     await sekmeAc('Tedarik')
     await sekmeAc('Görevler')
-    await bas(screen.getAllByRole('button', { expanded: false })[0])
+    await bas(within(screen.getByRole('tabpanel')).getAllByRole('button', { expanded: false })[0])
     expect(kaydirilan).toHaveLength(1)
   })
 

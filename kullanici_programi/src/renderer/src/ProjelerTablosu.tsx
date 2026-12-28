@@ -11,7 +11,9 @@ import {
   tarihYaz,
   YAZI_BOYUTU,
   YAZI_KALINLIGI,
+  zamanYaz,
   type HucreGirisi,
+  type SatirMenusu,
   type TabloSirasi,
   type TabloSutunu
 } from '@arge/arayuz'
@@ -62,6 +64,11 @@ const duzenle =
 type Genislikler = Record<'proje' | 'genel' | 'pm' | TabloAlani, string>
 const CUBUKLU: Genislikler = { proje: '17.5%', durum: '12%', oncelik: '11%', proje_turu: '8%', genel: '11%', pm: '11%', formulasyon_sorumlusu: '10%', analitik_sorumlusu: '10%', hedef_bitis_tarihi: '9.5%' }
 const CUBUKSUZ: Genislikler = { proje: '20%', durum: '12.5%', oncelik: '11.5%', proje_turu: '8.5%', genel: '7%', pm: '7%', formulasyon_sorumlusu: '12%', analitik_sorumlusu: '12%', hedef_bitis_tarihi: '9.5%' }
+
+// F3-24: Çöp kutusu açıkken sonda "Çöpe taşındı" sütunu vardır; ötekiler ona yer açacak kadar daralır.
+const COP_GENISLIGI = 12
+const daralt = (g: string): string => `${((Number.parseFloat(g) * (100 - COP_GENISLIGI)) / 100).toFixed(2)}%`
+const COP_SUTUNU: TabloSutunu<ProjeSatiri> = { kimlik: 'copte', baslik: 'Çöpe taşındı', genislik: `${COP_GENISLIGI}%`, siralanir: true, hucre: (s) => (s.copte === null ? YOK : zamanYaz(s.copte)) }
 
 function sutunlar(bugun: string, secenekler: FiltreSecenekleri, cubuklu: boolean): TabloSutunu<ProjeSatiri>[] {
   const yazi = (s: ProjeSatiri, m: string): ReactNode => (m === '' ? YOK : <span style={{ color: soluk(s) ? RENKLER.yaziIkincil : undefined }}>{m}</span>)
@@ -149,6 +156,8 @@ export interface ProjelerTablosuOzellikleri {
   secenekler: FiltreSecenekleri // düzenleme kutularının önerileri: türler ve kişi listesi (F2-14)
   onDuzenle?: (kimlik: string, alan: TabloAlani, deger: TabloDegeri) => void // verilmezse tablo salt okunurdur
   onYapistir?: (plan: YapistirmaPlani) => void // F2-30; verilmezse yapıştırılamaz
+  copte?: boolean // F3-24: çöp kutusundaki projeler gösteriliyor
+  satirMenusu?: SatirMenusu // F3-24
 }
 
 // Tabloda o an seçili görünen hücrelerin satır ve sütun numaraları. Seçimi Tablo bileşeni tutar; sıralama ve filtre
@@ -158,9 +167,10 @@ function seciliHucreler(kutu: HTMLElement): { satirlar: number[]; sutunlar: numb
   return { satirlar: secim.flatMap((c, r) => (c.length > 0 ? [r] : [])), sutunlar: secim.find((c) => c.length > 0) ?? [] }
 }
 
-export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, secenekler, onDuzenle, onYapistir }: ProjelerTablosuOzellikleri) {
+export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, secenekler, onDuzenle, onYapistir, copte = false, satirMenusu }: ProjelerTablosuOzellikleri) {
   const kutu = useRef<HTMLDivElement>(null)
-  const liste = sutunlar(bugunTarihi(), secenekler, useCubuklarSigar(kutu, satirlar))
+  const asil = sutunlar(bugunTarihi(), secenekler, useCubuklarSigar(kutu, satirlar))
+  const liste = copte ? [...asil.map((s) => ({ ...s, genislik: daralt(String(s.genislik)) })), COP_SUTUNU] : asil
   const duzenlendi = (kimlik: string, sutun: string, deger: unknown): void => {
     if (!duzenlenenMi(sutun)) return
     onDuzenle?.(kimlik, sutun, sutun === 'oncelik' ? oncelikDegeri(deger as string) : ((deger as string | null) || null))
@@ -203,6 +213,7 @@ export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, s
         seciliSatirlar={secili}
         onSatirSec={onSec}
         onDuzenle={onDuzenle && duzenlendi}
+        satirMenusu={satirMenusu}
         enAzGenislik={940}
       />
     </div>

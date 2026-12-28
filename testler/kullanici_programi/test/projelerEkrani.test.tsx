@@ -29,6 +29,7 @@ function ozet(i: number, ek: Partial<ProjeOzeti> = {}): OzetSatiri {
       analitik_sorumlusu: `Kişi A${i % 4}`,
       analist: `Kişi N${i % 2}`,
       hedef_bitis_tarihi: `2099-01-${String(i).padStart(2, '0')}`,
+      copte: null,
       ...ek
     } satisfies ProjeOzeti
   }
@@ -115,7 +116,8 @@ describe('Projeler ekranı (F2-26)', () => {
         `${pm.tamamlanan}/${pm.uygulanabilir}`,
         o.formulasyon_sorumlusu,
         o.analitik_sorumlusu,
-        `${String(i + 1).padStart(2, '0')}.01.2099`
+        `${String(i + 1).padStart(2, '0')}.01.2099`,
+        '' // satır menüsü (F3-24)
       ])
     })
   })
@@ -125,7 +127,7 @@ describe('Projeler ekranı (F2-26)', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projeler')
     expect(screen.getByText('Ar-Ge projelerinin güncel durumu')).toBeTruthy()
     expect(within(screen.getByRole('navigation')).getAllByRole('button').map((d) => d.textContent)).toEqual(['Projeler'])
-    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş'])
+    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş', ''])
     expect(screen.queryByRole('tab')).toBeNull()
     expect(screen.queryByRole('button', { name: /Satırı|Rapor/ })).toBeNull()
     expect(screen.getByRole('button', { name: "Excel'den aktar" })).toBeTruthy() // F3-19
@@ -173,7 +175,7 @@ describe('Projeler ekranı (F2-26)', () => {
   it('Geçerli özeti olmayan proje numarasıyla, öteki hücreler "—"; yalnızca Toplam\'da sayılıyor', async () => {
     ozetler = [{ kimlik: 'P-0007', ozet: null, cakismaVar: false, bozukDosyaVar: true }]
     await ac()
-    expect([...satirlar()[0].children].map((h) => h.textContent)).toEqual(['P-0007', '—', '—', '—', '—', '—', '—', '—', '—'])
+    expect([...satirlar()[0].children].map((h) => h.textContent)).toEqual(['P-0007', '—', '—', '—', '—', '—', '—', '—', '—', ''])
     expect(Object.values(kartlar())).toEqual([1, 0, 0, 0, 0, 0])
   })
 
@@ -464,7 +466,7 @@ describe('dar pencerede ilerleme çubukları (F2-32a)', () => {
   })
 
   it('Çubuklar gizliyken açılan yer Proje, Formülasyon ve Analitik sütunlarında; toplam genişlik iki halde de %100', async () => {
-    const genislikler = (): Record<string, number> => Object.fromEntries(within(tablo()).getAllByRole('columnheader').map((h) => [h.textContent, parseFloat(h.style.width)]))
+    const genislikler = (): Record<string, number> => Object.fromEntries(within(tablo()).getAllByRole('columnheader').filter((h) => h.style.width.endsWith('%')).map((h) => [h.textContent, parseFloat(h.style.width)]))
     const toplam = (g: Record<string, number>): number => Object.values(g).reduce((a, b) => a + b, 0)
     cubuk = () => 50
     await ac()
