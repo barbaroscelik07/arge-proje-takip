@@ -135,6 +135,16 @@ describe('F4-04 Proje Kartı sayfası', () => {
     for (const s of kitap.worksheets) expect((s as unknown as { sheetProtection: unknown }).sheetProtection ?? null).toBeNull()
   })
 
+  it('F4-37: proje durumunda açılır liste, bütün tarih hücrelerinde denetim; boş tablonun satırında da', async () => {
+    const ws = await kart(ekliProje())
+    expect(alan(ws, 'Durum').dataValidation).toMatchObject({ type: 'list', showErrorMessage: true, formulae: ['"Devam ediyor,Tamamlandı,Başlamadı,Beklemede,Yarım kaldı,İptal edildi"'] })
+    const denetimli = (h: ExcelJS.Cell) => h.dataValidation?.type === 'date'
+    expect(['Başlangıç', 'Hedef bitiş', 'Proje kodu'].map((e) => denetimli(alan(ws, e)))).toEqual([true, true, false])
+    expect(hucreler(ws, bul(ws, 'bilgi:patent/patentler/a1')).map(denetimli)).toEqual([false, false, true, true, false, false])
+    expect(hucreler(ws, bul(ws, 'bos:kb/bt')).map(denetimli)).toEqual([false, true])
+    expect(hucreler(ws, bul(ws, 'lot:e1/m1/l1')).some(denetimli)).toBe(false) // gri geliş tarihi
+  })
+
   it('kısa yazı hücresi metin biçiminde: "10-12" tarihe dönmez', async () => {
     const kitap = await rapor(uygulanamazliProje())
     expect(alan(kitap.getWorksheet('Proje Kartı')!, 'Proje kodu').numFmt).toBe('@')
