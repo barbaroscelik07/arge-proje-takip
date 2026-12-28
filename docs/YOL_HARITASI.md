@@ -309,9 +309,9 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [~] **F4-17a** · KP · PR — · Excel aktarımında geldiği belli ama tarihi yazmayan sipariş projeye "Temin edildi" yazılır (`ortak/veri` siparişin durumunu yalnızca tarihlerden hesaplıyor; BT-070, RAP-27). — *Bitti:* Testte önizleme ile projeye yazılan durum aynı; sonradan girilen tarih durumu bozmuyor; var olan satırda kullanıcının elle yazdığı durum sorusuz değişmiyor; önizlemedeki durum sorusunda "Dosyadaki" seçilince o durum projeye yazılıyor (DEN-183).
 - [~] **F4-18** · KP · PR — · Paket ayarlarında sürüm 0.2.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
 
-**Paket F4-P6a** · ARY · Basit · Ret 0 · F4-17b (KP-155; F4-17 bunu bekliyor, öncelikli. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
+**Paket F4-P6a** · ARY · Basit · Ret 0 · Birleşti (PR #126, 28.12.2026) · F4-17b (KP-155; F4-17 bunu bekliyor, öncelikli. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
 
-- [d] **F4-17b** · ARY · PR #126 · Bilgi penceresi (geniş, içeriği kayan) ve `BasitTablo`nun dışa açılması. — *Bitti:* Bileşen testi var; uzun listede başlık ve düğmeler yerinde kalıyor.
+- [x] **F4-17b** · ARY · PR #126 · Bilgi penceresi (geniş, içeriği kayan) ve `BasitTablo`nun dışa açılması. — *Bitti:* Bileşen testi var; uzun listede başlık ve düğmeler yerinde kalıyor.
 
 **İlk yükleme** (Barbaros'un kararları, 25.12.2026 09:10 ve 10:15; RAP-21) · RAP · F4-15. Hazırlık şimdi başlar, kopyalama 0.2.0 ile yapılır.
 

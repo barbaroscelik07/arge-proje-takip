@@ -17,6 +17,12 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 Sıradaki KP paketi F4-P6 (Kritik, Ret 0; F4-16, F4-17, F4-17a, F4-18), DEN-186 ile KP'de. Dal: `adim/f4-16-klasor-kimligi`. Birleştiren Denetleme ajanı 0.2.0'ı yayımlar ve aynı anda F3-P8b'yi verir. F4-P2a (RAP), F3-P8c birleşince verilir.
 
+PR #126 (F4-P6a, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 02aecd3; Denetleme, 28.12.2026 07:09). F4-17b `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-187 ile bildirildi. F4-17'nin beklediği parça hazır.
+
+Devir notu (PR #126; F4-17, KP): `BilgiPenceresi` `genis` ile açılır. "Kopyala" → "Kopyalandı" için eylemin `ad` değeri değiştirilir; odak düğmede kalır. `BasitTablo` ortak bileşenlerden alınır; boş hücreyi "—" gösterir, bu yüzden "(boş)" ve "(silindi)" yazılarını program verir.
+
+Doğrulanmayanlar (PR #126): Electron penceresinde ve gerçek Windows'ta görünüm; kullanıcı programının testleri bu değişiklikle Actions'ta çalışmadı (F4-P6'nın PR'ında çalışacak).
+
 PR #125 (F3-P9, KP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 59a6884; Denetleme, 28.12.2026 05:00). F3-23, F3-24 `[x]`. İlk denetimdeki iki bulgu (DEN-184) giderildi: Ctrl+Z süren taşımayı da geri alıyor, geri alınan taşımanın "taşındı" şeridi kalmıyor.
 
 Devir notu (PR #125; F4-P5, KP; F5-P5, YP):
