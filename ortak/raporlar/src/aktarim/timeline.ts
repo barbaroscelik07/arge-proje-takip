@@ -173,9 +173,13 @@ function surecinGerisi(sayfa: Sayfa): { hedefBitis: HamDeger; yeriOlmayan: YeriO
   return { hedefBitis, yeriOlmayan }
 }
 
+// F4-04b: "Süre Referansı" sayfası (süre önerileri) proje bilgisi değildir; atlanır, not üretmez.
+const atlananSayfaMi = (s: Sayfa): boolean => s.ad.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR') === 'süre referansı'
+
 // Timeline dosyasının iki sayfasını bulur: görev tablosu "Süreç Adı" başlığını taşıyan sayfadır,
 // öteki sayfa ürün bilgisidir. Sayfa adına bakılmaz.
-export function okuTimeline(sayfalar: Sayfa[]): HamTimeline {
+export function okuTimeline(butunSayfalar: Sayfa[]): HamTimeline {
+  const sayfalar = butunSayfalar.filter((s) => !atlananSayfaMi(s))
   const surecSayfasi = sayfalar.find((s) => String(s.deger(4, 2) ?? '').trim() === 'Süreç Adı')
   const urunSayfasi = sayfalar.find((s) => s !== surecSayfasi)
   if (!surecSayfasi || !urunSayfasi) throw new Error('Timeline düzeni tanınmadı')
