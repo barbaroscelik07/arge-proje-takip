@@ -570,16 +570,114 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **0.3.0 denemesinde ölçülecekler:** günlük yedeğin süresi ve boyutu; özet klasörünün az ve çok dosyayla listelenme süresi (Y Temizlik 9). **0.4.0 denemesinde:** 50 MB'tan büyük dosyanın ikinci yere yazılması; her kullanıcının ikinci klasöre yazabilmesi.
 
-## Faz 6 – Görünümler `[ ]`
-Bu fazda genel bakış, Kanban, Gantt, takvim, tedarik ekranı ile ana ve alt proje yapılır.
+## Faz 6 – Genel ekranlar, arşiv, ana ve alt proje `[ ]`
+Bu fazda Genel Bakış, bütün projelerin Görevler, Tedarik, Takvim ve Dokümanlar ekranları, Kartlar, Zaman Çizelgesi, Arşiv ile ana ve alt proje (dozlar) yapılır.
 
-Dikkat (TASARIM.md "Ek kararlar", 14.12.2026; Mimar bu fazı adımlara bölerken kullanır):
+**Kapı açıldı (BT-097, BT-098):** Bütün ekranların tasarımı Barbaros'ça onaylandı (28.12.2026). Tasarım TASARIM.md'deki aynı adlı bölümlerdedir. **KODLA bekliyor.**
 
-- Görevler, Takvim, Dokümanlar ve Raporlar: bütün projeleri kapsayan ayrı menü modülleri. Kaynaklar, Patent ve DMF/CEP ayrı modül değildir, proje kartındadır.
-- **Kapı (28.12.2026, BT-097):** Genel Bakış ve PDF çıktısı, Kartlar, Zaman Çizelgesi, Genel Tedarik, Takvim, Genel Görevler ve Dokümanlar ekranlarının tasarımı Barbaros'ça onaylandı (TASARIM.md). Kalan: Arşiv, ana ve alt proje. Bunlar yazılınca Mimar fazı adımlara böler ve KODLA ister.
-- Faz 2'de gösterilmeyen öğeler bu fazda eklenir: Kartlar ve Zaman Çizelgesi (ekranda "Kanban" ve "Gantt" yazmaz; Projeler'de Takvim sekmesi yoktur, Takvim ayrı ekrandır), Görevler sekmesinden zaman çizelgesine geçiş.
-- Ana ve alt proje arşivi: alt projeler tek tek arşivlenebilir; aktif alt projesi olan ana proje arşivlenirken uyarı çıkar; arşivlenen proje taşınmaz.
-- Ana proje seçiminde çöpteki projeler görünmez; ana projesi çöpte olan alt projede adın yanında "(çöp kutusunda)" yazar (TASARIM.md "Projeyi çöp kutusuna taşıma" 6; DEN-185. Ana proje seçme ekranı bu fazda geldiği için F3-24'te yapılmadı).
+Genel kurallar: Ekranda "Kanban", "Gantt" yazmaz; Projeler'de Takvim sekmesi yoktur. Kaynaklar, Patent ve DMF/CEP ayrı ekran değildir, proje kartındadır. Yeni liste ekranları sayfaya sığmayan sayıda satırla ve kaydırılmış halde de denenir (HATALAR H28). Eşzamanlılık denemelerinde "kutu açık, henüz girilmemiş" hali de vardır (H29).
+
+### Faz 6 adımları (Mimar, 28.12.2026 17:06)
+
+**Paket F6-P1** · ARY · Basit · Ret 0 · Genel ekranların ortak parçaları: F6-01, F6-02, F6-03
+
+- [ ] **F6-01** · ARY · PR — · Genel Bakış'ın bölümleri ve kenar menünün yeni satırları (Genel Bakış 1–3, 6, 8). — *Bitti:* Bileşen testi var; sarı etiket ile kırmızı tarih yan yana gelmiyor.
+- [ ] **F6-02** · ARY · PR — · Görevler, Tedarik ve Dokümanlar'ın ortak düzeni: sayılı görünüm düğmeleri, süzgeç satırı, sıralanan tablo. — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
+- [ ] **F6-03** · ARY · PR — · Takvim'in ay görünümü (Takvim 8–11). — *Bitti:* Testte ay geçişi, artık yıl, 4'ten çok satır ve türlerin ayrımı doğru.
+
+**Paket F6-P2** · ARY · Basit · Ret 0 · Kartlar, Zaman Çizelgesi ve doz parçaları: F6-04, F6-05, F6-06
+
+- [ ] **F6-04** · ARY · PR — · Kartlar: sütunlar, kart, sürükleme ve klavye yolu (1–4). — *Bitti:* Bileşen testi var; kartın içinde sarı yok.
+- [ ] **F6-05** · ARY · PR — · Zaman Çizelgesi: açılır satırlar, çubuklar, aralık, küçük pencere (5–8). — *Bitti:* Bileşen testi var; çubuk sürüklenmiyor.
+- [ ] **F6-06** · ARY · PR — · Listede açılır ana proje satırı, "Doz ekle" penceresi, "ortak bilgi" şeridi (Ana ve alt proje 3, 4, 6). — *Bitti:* Bileşen testi var.
+
+**Paket F6-P3** · KP · Kritik · Ret 0 · Özet kaydının genişlemesi: F6-07 (F6-P4 – F6-P8 ve F6-P10 bunu bekler)
+
+- [ ] **F6-07** · KP · PR — · Genel Bakış, Kartlar, Zaman Çizelgesi, Arşiv ve dozlar için gereken bütün bilgiler özete tek seferde eklenir (sürüm bir kez artar). — *Bitti:* Tablodaki satırların testi var; özetin boyutu ve 14 projede listeleme süresi önce / sonra PR'da.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Klasörde eski biçimde özet var | Proje kayıtlarından yeniden üretilir; ekran beklemez |
+  | Aynı anda eski ve yeni sürüm program çalışıyor | Birbirinin özetini durmadan yeniden yazmazlar; proje kaydı etkilenmez |
+  | Projenin yazılmamış (bekleyen) değişikliği var | Ekranda görünür, sayılara girer |
+  | Bir projenin kaydı bozuk | Öteki projeler gösterilir |
+
+**Paket F6-P4** · KP · Basit · Ret 0 · Genel Bakış: F6-08, F6-09, F6-10
+
+- [ ] **F6-08** · KP · PR — · Kenar menünün satırları; Genel Bakış açılış ekranı olur; durum kartları ve bölümler (1–4, 6, 7). — *Bitti:* Testte her bölümün içeriği, sırası ve sayılmayan projeler doğru; Durum Raporu ile aynı gecikme sayısı.
+- [ ] **F6-09** · KP · PR — · Tıklama ve bağlantılar (2, 5). — *Bitti:* Testte her bağlantı doğru sekme ve satırı açıyor.
+- [ ] **F6-10** · KP · PR — · "PDF al" (9); içerik F6-P5'ten. — *Bitti:* Windows testinde PDF oluşuyor; var olan dosyanın üzerine yazılmıyor.
+
+**Paket F6-P5** · RAP · Basit · Ret 0 · Genel Bakış PDF'inin içeriği: F6-11 (F6-P3 birleşince; F6-P4'ten önce biter)
+
+- [ ] **F6-11** · RAP · PR — · Genel Bakış PDF'i (10, 11). — *Bitti:* Örnek PDF PR'da; listeler kısaltılmıyor, sayfa geçişinde başlık yineleniyor.
+
+**Paket F6-P6** · KP · Basit · Ret 0 · Bütün projelerin Görevler ve Tedarik ekranları: F6-12, F6-13, F6-14
+
+- [ ] **F6-12** · KP · PR — · Bütün projelerin kayıtlarının yerel kopyadan okunması ve arkada yenilenmesi (Tedarik ve Takvim "Okuma"). — *Bitti:* 14 ve 50 uydurma projeyle açılış süresi PR'da; ekran takılmıyor; ekran kapalıyken çalışmıyor.
+- [ ] **F6-13** · KP · PR — · Görevler ekranı (1–5). — *Bitti:* Testte buradaki değişiklik kartta, karttaki burada hemen görünüyor; öncül kayması, Ctrl+Z ve çakışma projedekiyle aynı.
+- [ ] **F6-14** · KP · PR — · Tedarik ekranı (1–7). — *Bitti:* Testte etkin madde satırı salt okunur ve pencere çıkıyor; durum kuralı projedekiyle aynı.
+
+**Paket F6-P7** · KP · Basit · Ret 0 · Takvim ve Dokümanlar ekranları: F6-15, F6-16
+
+- [ ] **F6-15** · KP · PR — · Takvim (8–12). — *Bitti:* Testte üç tür tarih, geciken ve bitmiş satırlar doğru.
+- [ ] **F6-16** · KP · PR — · Dokümanlar ekranı (6–9). — *Bitti:* Testte dosya kontrolü yalnızca görünen satırlarda ve ekranı bekletmeden yapılıyor.
+
+**Paket F6-P8** · KP · Basit · Ret 0 · Kartlar ve Zaman Çizelgesi: F6-17, F6-18, F6-19
+
+- [ ] **F6-17** · KP · PR — · Kartlar (1–4). — *Bitti:* Testte sürükleme yalnızca bırakılan projeyi değiştiriyor, Ctrl+Z geri alıyor, çakışma soruluyor.
+- [ ] **F6-18** · KP · PR — · Zaman Çizelgesi ve Görevler sekmesinden geçiş (5–10). — *Bitti:* Testte kapalı satırlar özetten, açılan proje kayıtlarından çiziliyor.
+- [ ] **F6-19** · KP · PR — · Paket ayarlarında sürüm 0.5.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
+
+**Paket F6-P9** · KP · Kritik · Ret 0 · Arşiv: F6-20, F6-21
+
+- [ ] **F6-20** · KP · PR — · Arşiv işareti ve tarihi; arşivleme, çıkarma, geri alma (2, 5). — *Bitti:* Tablodaki satırların testi var.
+- [ ] **F6-21** · KP · PR — · Arşiv ekranı ve salt okunur kart (3, 4, 7). — *Bitti:* Testte arşivdeki proje öteki ekran ve sayılarda yok; yedekte ve haftalık Excel kopyasında var.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Başkası projeyi düzenlerken arşivlendi | Yarım yazı kuralı işler (F3-42); hiçbir değişiklik kaybolmaz |
+  | Aynı anda arşivlendi ve çöpe taşındı | Çöpte görünür; geri yüklenince arşivde olur |
+  | Eski sürüm program arşivdeki projeyi açtı | Arşiv işareti kaybolmaz |
+
+**Paket F6-P10** · KP · Kritik · Ret 0 · Ana ve alt proje, veri: F6-22, F6-23 (kayıtların yeri değişir)
+
+- [ ] **F6-22** · KP · PR — · Ana proje kaydı ve "Yeni doz" (1, 2, 4). — *Bitti:* Tablodaki satırların testi var.
+- [ ] **F6-23** · KP · PR — · Ortak bilgilerin doz kartında gösterilmesi ve ana projede düzenlenmesi (3, 10). — *Bitti:* Testte ana projedeki değişiklik bütün dozlarda hemen görünüyor; doz kartından yazılamıyor.
+
+**Paket F6-P11** · KP · Kritik · Ret 0 · Ana ve alt proje, bağlama ve ayırma: F6-24, F6-25
+
+- [ ] **F6-24** · KP · PR — · Programdaki projenin bağlanması ve ortak bilgilerin birleştirilmesi (4). — *Bitti:* Tablodaki satırların testi var.
+- [ ] **F6-25** · KP · PR — · Ayırma, Ctrl+Z ve çöp kutusu kuralları (5, 8). — *Bitti:* Tablodaki satırların testi var.
+
+  F6-P10 ve F6-P11'in ortak tablosu:
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | İşlem yarıda kesildi (program ya da ağ gitti) | Proje ya eski ya yeni halindedir; hiçbir bilgi kaybolmaz; yeniden açılınca tamamlanır ya da geri döner |
+  | İki kişi aynı projeye aynı anda doz ekledi | Tek ana proje kalır, iki doz da durur |
+  | Biri dozu bağlarken öteki ortak bilgiyi değiştirdi | Değişiklik kaybolmaz; değer farklıysa sorulur |
+  | Aynı alanda farklı değer var | Sorulur; seçilmeyen değer dozun eski kaydında kalır; sorular bitmeden hiçbir şey yazılmaz |
+  | Ağ yokken doz eklendi | Ağ gelince yazılır, iki kez oluşmaz |
+  | Ayırma | Doz, ortak bilgilerin o anki haliyle bağımsız olur; öteki dozlar değişmez |
+  | Ekleme ya da ayırma Ctrl+Z ile geri alındı | Önceki hal eksiksiz döner; arada başkasının yazdığı ezilmez |
+  | Eski sürüm program klasöre bağlı | Dozlu projeye yazamaz ya da bilgi bozmaz; kullanıcıya bildirilir |
+  | Yedekten dönüş, otomatik temizlik, haftalık kopya | Ana proje ve dozların bağı korunur |
+
+**Paket F6-P12** · KP · Basit · Ret 0 · Dozların ekranlarda görünmesi: F6-26, F6-27, F6-28
+
+- [ ] **F6-26** · KP · PR — · Tablo, sayılar, sıralama ve süzgeç (6). — *Bitti:* Testte sayılara yalnızca dozlar giriyor.
+- [ ] **F6-27** · KP · PR — · Öteki ekranlar ve Arşiv'de dozlar (7; Arşiv 6). — *Bitti:* Testte etkin madde siparişi genel Tedarik'te bir kez görünüyor.
+- [ ] **F6-28** · KP · PR — · Rapor alırken ana projenin seçilmesi; paket ayarlarında sürüm 0.6.0. — *Bitti:* Testte ana proje seçilince bütün dozları seçiliyor; derleme yeşil; zip'te ağ yolu yok.
+
+**Paket F6-P13** · RAP · Basit · Ret 0 · Dozlar raporlarda ve Excel aktarımında: F6-29, F6-30 (F6-P10 birleşince)
+
+- [ ] **F6-29** · RAP · PR — · Proje Raporu'nda ortak bilgiler; Milestone Raporu'nda dozların ayrı sayfaları (9). — *Bitti:* Örnek dosyalar PR'da (DENETIM.md H10); Milestone sayfalarında şekiller duruyor.
+- [ ] **F6-30** · RAP · PR — · Geri aktarma ve Excel aktarımında ortak bilgi (9). — *Bitti:* Testte ortak bilgi yalnızca ana projeye gidiyor, "Bütün dozlarda değişir" bilgisi üretiliyor.
+
+**Sıra (Mimar; KODLA ve 0.4.0 sonrası başlar, ARY paketleri KODLA gelince hemen verilebilir):** F6-P1 ve F6-P2 (ARY) paralel. F6-P3 → F6-P5 (RAP) → F6-P4 → F6-P6 → F6-P7 → F6-P8 → *sürüm 0.5.0* → F6-P9 → F6-P10 → F6-P11 → F6-P12 (F6-P13 paralel) → *sürüm 0.6.0*.
+
+**Bilgi:** Barbaros'un 14 projesinde aynı ürünün ayrı doz projesi görünmüyor; iki projede iki doz tek kayıtta (28.12.2026 ekran görüntüsü). "Programdaki bir proje" yine de yapılır (BT-098, 5).
 
 ## Faz 7 – Tamamlama `[ ]`
 Bu fazda bildirimler, durum kontrolü, kişiselleştirme ve son testler yapılır.

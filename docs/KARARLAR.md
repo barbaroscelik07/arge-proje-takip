@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 28.12.2026 17:06 (Mimar, BT-098)
+
+- Faz 6 adımlara bölündü: F6-01 – F6-30, 13 paket. KODLA bekliyor. Genel ekranlar 0.5.0'da, arşiv ile ana ve alt proje 0.6.0'da.
+- DEN-185'in "(çöp kutusunda)" notu kalktı: dozu olan ana proje çöpe taşınamaz.
+
 ## 28.12.2026 17:04 (Barbaros)
 
 - Arşiv ekranı onaylandı. Ayrıntı: TASARIM.md "Arşiv ekranı".

@@ -83,7 +83,7 @@ Bazı fazlar, tasarımı henüz yapılmamış işlere dayanır. Bu fazların ba�
 
 1. **Faz 2'den önce:** Barbaros'a "Proje kartının Bilgiler ve Etkin Madde sekmeleri tasarlanmalı" diye hatırlatır ve Baş tasarımcıyı başlatmasını istersin.
 2. **Faz 4'ten önce:** Barbaros'a "Üç raporun (Proje, Milestone, Durum) içeriği ve görünümü belirlenmeli" diye hatırlatır ve Baş tasarımcıyı başlatmasını istersin.
-3. **Faz 6'dan önce:** Barbaros'a "Genel Tedarik ekranı ve öteki Faz 6 ekranları tasarlanmalı" diye hatırlatır ve Baş tasarımcıyı başlatmasını istersin. (Faz 5'in Kontrol Paneli kapısı kalktı, 28.12.2026.)
+3. Faz 6'nın kapısı açıldı (BT-098, 28.12.2026).
 
 Hatırlatma, faz sonu hedef kontrolü raporunun Barbaros'a giden özetinin sonunda ve "Sizden beklenen" satırında yer alır. Baş tasarımcıya da aynı yanıtta bir mesaj yazarsın. Kapıdaki tasarım bitip `TASARIM.md` dosyasına yazılmadan o fazı adımlara bölmezsin ve KODLA istemezsin. Yeni bir tasarım eksiği fark edersen ilgili fazın başına yeni bir kapı satırı ekler, KARARLAR.md dosyasına yazarsın.
 
