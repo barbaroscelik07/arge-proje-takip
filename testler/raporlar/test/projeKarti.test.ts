@@ -176,7 +176,7 @@ describe('F4-04 formüller', () => {
     const gorevler = Object.values(v['gorevler'].gorevler as Record<string, { durum?: string }>)
     const kitap = await rapor(v)
     const [ws, g] = [kitap.getWorksheet('Proje Kartı')!, kitap.getWorksheet('Görevler')!]
-    const satirNo = Array.from({ length: g.rowCount }, (_, i) => i + 1).filter((r) => r > 6 && typeof g.getCell(r, 1).value === 'number')
+    const satirNo = Array.from({ length: g.rowCount }, (_, i) => i + 1).filter((r) => r > 7 && typeof g.getCell(r, 1).value === 'number' && g.getCell(r, 2).value !== null)
     const h = new Hesap(kitap)
     satirNo.forEach((r, i) => {
       h.yaz('Görevler', `C${r}`, 'Tamamlandı')

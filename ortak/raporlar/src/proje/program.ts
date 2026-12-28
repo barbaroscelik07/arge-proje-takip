@@ -12,6 +12,7 @@ import { yazi } from './gorunum.js'
 //   1–5. satır: A = ad, B… = değer. "Alan yapısı", bölüm adı → bölümün verisi JSON'udur; uzunsa C, D… ile sürer.
 //   7. satır: tablo başlığı. 8. satırdan sonra hücre başına bir satır: sayfa, satır kimliği, sütun no, başlığı (ya da
 //   etiketi), türü, programdaki yeri, "evet" (değeri program hesaplıyor), ilk değer (JSON; uzunsa I, J… ile sürer).
+//   Öncül görev kimliğiyle değil numarasıyla, tedarik kategorisi adıyla yazılır (hücrede görünen de budur).
 //   Yerinde "*" olan "baslik:" satırları sütunun hangi bilgi olduğunu söyler: kimliksiz (Excel'de eklenen) satırlar için.
 
 export const PROGRAM_SAYFASI = 'Program'

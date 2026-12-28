@@ -36,7 +36,10 @@ export interface Deger { value: ExcelJS.CellValue; numFmt?: string }
 export const YOK: Deger = { value: '—' }
 export const BOS: Deger = { value: null } // düzenlenen hücrede boş bilgi "—" değil boştur (E 8)
 // Formül, o andaki sonucuyla yazılır: önizlemede boş görünmez (E 1). Boş sonuç boş metindir.
-export const formul = (formula: string, sonuc: Deger): Deger => ({ ...sonuc, value: { formula, result: sonuc.value ?? '' } as ExcelJS.CellFormulaValue })
+// Formül hücresi "metin" biçiminde olamaz: Excel'de açılıp onaylanınca formül yazıya dönerdi.
+export function formul(formula: string, { value, numFmt }: Deger): Deger {
+  return { value: { formula, result: value ?? '' } as ExcelJS.CellFormulaValue, ...(numFmt === undefined || numFmt === '@' ? {} : { numFmt }) }
+}
 
 const HUCRE_SINIRI = 32_767 // Excel hücresine sığan en çok karakter; aşılırsa Excel dosyayı bozuk sayar
 export const metinDegeri = (m: string | null | undefined): Deger => (m == null || m.trim() === '' ? BOS : { value: m.length > HUCRE_SINIRI ? `${m.slice(0, HUCRE_SINIRI - 1)}…` : m })

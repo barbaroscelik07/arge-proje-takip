@@ -26,7 +26,7 @@ function oku(kitap: ExcelJS.Workbook): Bilgi {
   }
   return { bicim: ws.getCell('B1').value, klasorler: JSON.parse(String(ws.getCell('B2').value)), proje: ws.getCell('B3').value, zaman: ws.getCell('B4').value, yapi: JSON.parse(birlesik(5, 2)), kayitlar }
 }
-const KIMLIK_SUTUNU: Record<string, number> = { 'Proje Kartı': 51, 'Görevler': 11, 'Tedarik': 12 }
+const KIMLIK_SUTUNU: Record<string, number> = { 'Proje Kartı': 51, 'Görevler': 13, 'Tedarik': 12 }
 const kimlikler = (ws: ExcelJS.Worksheet): Map<string, number> => {
   const m = new Map<string, number>()
   for (let r = 1; r <= ws.rowCount; r++) {
@@ -64,17 +64,19 @@ describe('F4-34 gizli sayfa ve kimlikler', () => {
       const ws = kitap.getWorksheet(sayfa)!
       const satirlar = kimlikler(ws)
       for (const [kimlik, r] of satirlar) {
-        if (/^(baslik|bos|grup|bant)/.test(kimlik)) continue
+        if (/^(baslik|bos|grup|bant|eklenen)/.test(kimlik)) continue
         for (let c = 1; c < KIMLIK_SUTUNU[sayfa]!; c++) {
           const h = ws.getCell(r, c)
           if (sayfa === 'Proje Kartı' && !(h.isMerged && h.master === h)) continue
           const beyaz = dolgu(h) === undefined
-          if (!beyaz || (sayfa === 'Görevler' && (c === 1 || c === 10))) {
-            expect(harita.has(`${sayfa}|${kimlik}|${c}`), `${sayfa} ${h.address} gri`).toBe(false)
+          if (!beyaz) {
+            // Öncülden gelen gri başlangıcın ilk değeri de yazılır: elle tarih yazılırsa alınır (E 13).
+            const k = harita.get(`${sayfa}|${kimlik}|${c}`)
+            expect(k === undefined || (k.hesap && k.baslik === 'Planlanan başlangıç'), `${sayfa} ${h.address} gri`).toBe(true)
             continue
           }
           duzenlenen++
-          expect(formulu(h)).toBeUndefined()
+          if (formulu(h) !== undefined) expect([dosyadaki(h), c]).toEqual(['', 6]) // boş başlangıç: öncül yazılınca hesaplanır
           const k = harita.get(`${sayfa}|${kimlik}|${c}`)
           expect(k, `${sayfa} ${h.address} ilk değeri yok`).toBeDefined()
           const beklenen = k!.ilk === null ? '' : k!.tur === 'tarih' ? seri(k!.ilk) : k!.tur === 'ay' ? seri(`${k!.ilk}-01`) : k!.tur === 'miktar' ? k!.ilk.sayi : k!.tur === 'coklu' ? k!.ilk.join('; ') : k!.tur === 'evet' ? (k!.ilk ? 'Evet' : '') : k!.tur === 'adres' ? k!.ilk.ad || k!.ilk.adres : k!.ilk
@@ -97,13 +99,14 @@ describe('F4-34 gizli sayfa ve kimlikler', () => {
       gorulen.add(k.tur)
       if (k.yol.endsWith('/tarih')) expect(String(v ?? '').slice(0, 10)).toBe(k.ilk ?? '')
       else if (k.yol.endsWith('/durum') && k.sayfa === 'Görevler') expect(v ?? 'Başlamadı').toBe(k.ilk)
+      else if (k.yol.endsWith('/oncul')) expect(v == null ? null : veriler['gorevler'].gorevler[String(v)].no).toBe(k.ilk) // numarasıyla yazılır
       else if (k.yol.endsWith('/sure')) expect(k.ilk === null || k.ilk === v).toBe(true)
       else if (k.ilk === null && k.yol.endsWith('/belge_no')) expect(yolDegeri(veriler, k.yol.replace(/belge_no$/, 'durum'))).not.toBe('Var') // "Yok" iken saklı kalan
       else expect([k.yol, v ?? (k.tur === 'evet' ? false : null)]).toEqual([k.yol, k.ilk])
     }
     expect([...gorulen].sort()).toEqual(['adres', 'ay', 'coklu', 'evet', 'metin', 'miktar', 'sayi', 'tarih'])
     // Öncülden hesaplanan başlangıç işaretlidir.
-    expect(kayitlar.filter((k) => k.satir === 'gorev:5' && k.hesap).map((k) => k.baslik)).toEqual(['Planlanan başlangıç', 'Planlanan bitiş'])
+    expect(kayitlar.filter((k) => k.satir === 'gorev:5' && k.hesap).map((k) => k.baslik)).toEqual(['Planlanan başlangıç'])
   })
 
   it('Excel\'de eklenen satır için: her tablonun başlığında sütunun hangi bilgi olduğu yazar, boş tabloda da', async () => {
@@ -113,7 +116,7 @@ describe('F4-34 gizli sayfa ve kimlikler', () => {
     expect(sutunlar('baslik:referans/referans_urunler').map(([ad]) => ad)).toEqual(['Referans ürün', 'Doz / form', 'Açıklama']) // sipariş durumu Tedarik'te
     expect(sutunlar('baslik:dmf_cep/ureticiler')).toContainEqual(['DMF versiyon', 'dmf/versiyon'])
     expect(sutunlar('baslik:tedarik')).toHaveLength(11)
-    expect(sutunlar('baslik:gorevler').map(([ad]) => ad)).toEqual(['Görev', 'Durum', 'Sorumlu', 'Planlanan başlangıç', 'Süre (gün)', 'Planlanan bitiş', 'Gerçekleşen başlangıç', 'Gerçekleşen bitiş'])
+    expect(sutunlar('baslik:gorevler').map(([ad]) => ad)).toEqual(['Görev', 'Durum', 'Sorumlu', 'Öncül görev no', 'Planlanan başlangıç', 'Süre (gün)', 'Gerçekleşen başlangıç', 'Gerçekleşen bitiş', 'Açıklama'])
   })
 
   it('alan yapısı: bütün bölümler, alan türleri, seçenekler ve kategoriler; önceki açıklamalar, dokümanlar ve ağ yolu yok', async () => {
