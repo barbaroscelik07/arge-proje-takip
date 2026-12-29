@@ -18,8 +18,8 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 (Denetleme ajanı için; bütün fazların tek sırası. Mimar, 29.12.2026 13:40.)
 
-1. **Kullanıcı programı ajanı:** F4-P5 birleşti, sürüm 0.3.0 yayımlandı (29.12.2026) → **F4-P13** (F4-P14 ve F4-P15'ten sonuncusunu birleştiren ajan verir).
-2. **Raporlama ajanı:** **F4-P14** (PR #151 RET aldı, düzeltme DEN-219 ile verildi; 0.3.0 yayımlandı, onay alınca birleştirilebilir). F4-P11'i yalnızca Mimar verir.
+1. **Kullanıcı programı ajanı:** F4-P5 birleşti, sürüm 0.3.0 yayımlandı (29.12.2026) → **F4-P13** (F4-P14 birleşti; F4-P15'i birleştiren Denetleme ajanı verir).
+2. **Raporlama ajanı:** F4-P14 birleşti (PR #151, 29.12.2026). F4-P11'i yalnızca Mimar verir.
 3. **Arayüz ajanı:** **F4-P15** (DEN-218 ile verildi).
 4. **0.3.0'dan sonra F4-P14, F4-P15 ve F4-P13 dışında durulur.** F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
@@ -170,9 +170,9 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 - [x] **F4-31** · RAP · PR #149 · Proje Raporu ve Durum Raporu'nda dört açıklama kutusu; Proje Raporu'nda etkin maddenin iki uzun alanı. — *Bitti:* Testte dolu olanlar yazılıyor, boşlar yer kaplamıyor.
 
-**Paket F4-P14** · RAP · Basit · Ret 1 · Aktarılan notların yerinin belirlenmesi: F4-32 (0.4.0; F4-P10'dan sonra kodlanır, 0.3.0 yayımlanmadan birleştirilmez: tek başına çıkarsa önizlemede yazan yer ile yazılan yer tutmaz)
+**Paket F4-P14** · RAP · Basit · Ret 1 · Birleşti (PR #151, 29.12.2026) · Aktarılan notların yerinin belirlenmesi: F4-32 (0.4.0; F4-P10'dan sonra kodlanır, 0.3.0 yayımlanmadan birleştirilmez: tek başına çıkarsa önizlemede yazan yer ile yazılan yer tutmaz)
 
-- [d] **F4-32** · RAP · PR #151 · Excel aktarımı notları yeni yerlerine yazar (Taşıma tablosu; 6–9); yazan yarısı F4-43. — *Bitti:* Tablodaki her türün testi var; yeri belirlenemeyen satır notlarda kalıyor.
+- [x] **F4-32** · RAP · PR #151 · Excel aktarımı notları yeni yerlerine yazar (Taşıma tablosu; 6–9); yazan yarısı F4-43. — *Bitti:* Tablodaki her türün testi var; yeri belirlenemeyen satır notlarda kalıyor.
 
 **Paket F4-P15** · ARY · Basit · Ret 0 · Rapor sonucunda ek yazı: F4-44 (BT-107; 0.4.0)
 
