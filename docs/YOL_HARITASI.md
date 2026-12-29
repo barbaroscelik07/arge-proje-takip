@@ -364,8 +364,8 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P8** · RAP · Basit · Ret 0 · Dosyanın okunması ve karşılaştırılması: F5-43, F5-44 (F4-P10 birleşince)
 
-- [ ] **F5-43** · RAP · PR — · Proje Raporu'nun tanınması ve okunması (E 9, 13, 16). — *Bitti:* Excel'de kaydedilmiş, adı değişmiş, sıralanmış ve satır eklenmiş dosyalar okunuyor; gizli bilgisi silinmiş dosya reddediliyor.
-- [ ] **F5-44** · RAP · PR — · Değişikliklerin bulunması (E 11, 12, 20). Yazmaz, yalnızca değişiklik listesi üretir. — *Bitti:* F5-P9 tablosundaki satırların okuma kısmı test edildi.
+- [~] **F5-43** · RAP · PR — · Proje Raporu'nun tanınması ve okunması (E 9, 13, 16). — *Bitti:* Excel'de kaydedilmiş, adı değişmiş, sıralanmış ve satır eklenmiş dosyalar okunuyor; gizli bilgisi silinmiş dosya reddediliyor.
+- [~] **F5-44** · RAP · PR — · Değişikliklerin bulunması (E 11, 12, 20). Yazmaz, yalnızca değişiklik listesi üretir. — *Bitti:* F5-P9 tablosundaki satırların okuma kısmı test edildi.
 
 **Paket F5-P9** · KP · Kritik · Ret 0 · Projeye yazılması ve ekran: F5-45, F5-46 (F5-P5, F5-P7, F5-P8 birleşince)
 
