@@ -236,7 +236,7 @@ function kosulluBicimler(ws: ExcelJS.Worksheet, son: number, sonSutun: number): 
     ref: `H${r}:H${son}`,
     rules: [
       kural(uygulanamaz, tarihsiz),
-      kural(`AND($B${r}<>"",ISNUMBER(${pbit}),${pbit}<TODAY(),${durum}<>"Tamamlandı",${KAPALI}=0)`, { font: { bold: true, color: { argb: `FF${RENK.geciken}` } } })
+      kural(`AND($B${r}<>"",ISNUMBER(${pbit}),${pbit}<TODAY(),${durum}<>"Tamamlandı",${durum}<>"Uygulanamaz",${KAPALI}=0)`, { font: { bold: true, color: { argb: `FF${RENK.geciken}` } } })
     ]
   })
 }

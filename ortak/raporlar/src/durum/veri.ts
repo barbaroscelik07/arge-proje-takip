@@ -1,6 +1,6 @@
 import {
-  durumAciklamasiOku, etkinMaddeSekmesi, fazIlerlemeleri, gorevDurumu, gorevTarihHesaplari, gunFarki, milestoneHesabi, ozetAlanlari, siparisBekliyor, siradakiAdimlar, tedarikSekmesi,
-  type DurumAciklamasi, type FazIlerlemesi, type MilestoneTanimi, type OzetIlerlemesi, type ProjeGorevi
+  durumAciklamasiOku, DURUM_KUTULARI, DURUM_KUTUSU_ADLARI, etkinMaddeSekmesi, fazIlerlemeleri, gorevDurumu, gorevTarihHesaplari, gunFarki, milestoneHesabi, ozetAlanlari, siparisBekliyor, siradakiAdimlar, tedarikSekmesi,
+  type DurumAciklamasi, type DurumKutusu, type FazIlerlemesi, type MilestoneTanimi, type OzetIlerlemesi, type ProjeGorevi
 } from '../../../veri/src/index.js'
 
 // F4-07: Durum Raporu'nun verisi ve hazır özet cümleleri (TASARIM.md "Durum Raporu (PDF)"). İlerleme, Milestone ve tarih
@@ -46,7 +46,7 @@ export interface ProjeDurumu {
   gecikenler: RaporGorevi[] // en uzun gecikmeden başlar
   siradakiler: RaporGorevi[] // devam eden ve sıradaki görevler; gecikenler yinelenmez
   bekleyenler: RaporSiparisi[]
-  aciklamalar: { formulasyon: DurumAciklamasi | null; analitik: DurumAciklamasi | null }
+  aciklamalar: Array<{ ad: string } & DurumAciklamasi> // yalnızca dolu kutular, programdaki sırayla
   ozet: string
 }
 
@@ -99,7 +99,10 @@ export function projeDurumu(veriler: Record<string, unknown>, tanim: MilestoneTa
     gecikenler,
     siradakiler,
     bekleyenler: bekleyenSiparisler(veriler),
-    aciklamalar: { formulasyon: durumAciklamasiOku(veriler['genel'], 'formulasyon').guncel, analitik: durumAciklamasiOku(veriler['genel'], 'analitik').guncel }
+    aciklamalar: (Object.keys(DURUM_KUTULARI) as DurumKutusu[]).flatMap((k) => {
+      const a = durumAciklamasiOku(veriler['genel'], k).guncel
+      return a === null || a.metin.trim() === '' ? [] : [{ ad: DURUM_KUTUSU_ADLARI[k], metin: a.metin.trim(), tarih: a.tarih }]
+    })
   }
   return { ...p, ozet: projeCumlesi(p) }
 }

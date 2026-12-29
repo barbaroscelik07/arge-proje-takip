@@ -24,8 +24,9 @@ export function metinHucresi(v: unknown, yol: string): DuzenlenenHucre {
   const m = metinMi(v) ? v : v === null || v === undefined || typeof v === 'string' ? null : degerYazisi(v)
   return { deger: m === null ? { ...BOS, numFmt: '@' } : yaziDegeri(m), tur: 'metin', yol, ilk: m }
 }
-export const tarihHucresi = (v: unknown, yol: string): DuzenlenenHucre => ({ deger: tarihDegeri(metinMi(v) ? v : null), tur: 'tarih', yol, ilk: metinMi(v) ? v : null })
-export const ayHucresi = (v: string | null, yol: string): DuzenlenenHucre => ({ deger: ayDegeri(v), tur: 'ay', yol, ilk: metinMi(v) ? v : null })
+// Boş tarih hücresi de tarih biçimindedir: Excel'de yazılan tarih programdaki gibi görünür.
+export const tarihHucresi = (v: unknown, yol: string): DuzenlenenHucre => ({ deger: metinMi(v) ? tarihDegeri(v) : { ...BOS, numFmt: 'dd.mm.yyyy' }, tur: 'tarih', yol, ilk: metinMi(v) ? v : null })
+export const ayHucresi = (v: string | null, yol: string): DuzenlenenHucre => ({ deger: metinMi(v) ? ayDegeri(v) : { ...BOS, numFmt: 'mm.yyyy' }, tur: 'ay', yol, ilk: metinMi(v) ? v : null })
 export const sayiHucresi = (v: unknown, yol: string): DuzenlenenHucre => {
   const s = typeof v === 'number' && Number.isFinite(v) ? v : null
   return { deger: sayiDegeri(s), tur: 'sayi', yol, ilk: s }

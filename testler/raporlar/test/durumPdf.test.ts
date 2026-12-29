@@ -74,6 +74,34 @@ describe('F4-09 proje sayfası ve alt bilgi', () => {
     }
   })
 
+  it('F4-31: "Son açıklamalar" yalnızca dolu kutuları yazar, programdaki sırayla; hepsi boşsa "Yok"', async () => {
+    const son = async (aciklama: UydurProje['aciklama']) => {
+      const { sayfalar, tasan } = await bas([{ ad: 'Uydurma Kutu', aciklama }], {}, `kutu${Object.keys(aciklama ?? {}).length}`)
+      expect([sayfalar.length, tasan]).toEqual([1, []])
+      return sayfalar[0]!.metin.replace(/\s+/g, ' ').split('Son açıklamalar ')[1]!.split(/ (?:ARGE Proje Takip|1 · Hazırlık)/)[0] // faz şeridinin yazısı PDF'te sonda
+    }
+    const dort = { patent: 'Yazı dört', etkinMaddeSiparisi: 'Yazı üç', analitik: 'Yazı iki', formulasyon: 'Yazı bir' }
+    const hepsi = await son(dort)
+    const yer = ['Formülasyon · 18.12.2026', 'Analitik · 18.12.2026', 'Etkin madde siparişi · 18.12.2026', 'Patent · 18.12.2026'].map((m) => hepsi!.indexOf(m))
+    expect(yer.every((x, i) => x >= 0 && (i === 0 || x > yer[i - 1]!))).toBe(true)
+    for (const m of Object.values(dort)) expect(hepsi).toContain(m)
+    expect(await son({ patent: 'Yazı dört', analitik: '', formulasyon: ' ' })).toBe('Patent · 18.12.2026 Yazı dört')
+    expect(await son({ formulasyon: '' })).toBe('Yok')
+  })
+
+  it('F4-31: dört kutu da uzunken en dolu proje tek sayfaya sığar; kısa kutunun payı uzun olana geçer', async () => {
+    const dolu = { formulasyon: uzun(20), analitik: uzun(12), etkinMaddeSiparisi: uzun(15), patent: uzun(10) }
+    const { sayfalar, tasan } = await bas([{ ...DOLU, aciklama: dolu }, { ...DOLU, aciklama: { ...dolu, patent: '' } }], {}, 'dort-kutu')
+    expect([sayfalar.length, tasan]).toEqual([3, []])
+    for (const b of ['Formülasyon', 'Analitik', 'Etkin madde siparişi', 'Patent']) expect(sayfalar[1]!.metin).toContain(`${b} · 18.12.2026`)
+    expect(sayfalar[1]!.metin.match(/…/g)!.length).toBeGreaterThanOrEqual(4)
+    // Alt sıradaki yazı iki satır: üst sıra kalan yerin hepsini alır.
+    const { html } = await bas([{ ...ORNEK, aciklama: { formulasyon: uzun(60), analitik: 'Kısa', patent: 'Kısa' } }])
+    const [ust, , alt] = [...html.matchAll(/-webkit-line-clamp:(\d+)">/g)].map((m) => Number(m[1]))
+    expect(alt).toBe(1)
+    expect(ust).toBeGreaterThan(8)
+  })
+
   it('en dolu proje de tek sayfaya sığar; fazlası "ve N … daha", uzun açıklama "…"', async () => {
     const { sayfalar, tasan, html } = await bas([DOLU, { ...DOLU, ad: 'Uydurma Gama' }, {}], {}, 'dolu')
     expect(tasan).toEqual([])

@@ -124,13 +124,15 @@ const SIPARIS: ReadonlyArray<Sutun<RaporSiparisi>> = [
   { ad: 'Tahmini geliş', genislik: 16, deger: (s) => tarihYa(s.tahminiGelis) }
 ]
 
-// Sıkılık: 0 çizimdeki gibi; 1 dar satır; 2 dar satır ve tek satırlık hücre (uzun ad "…" ile kısalır). Son açıklamalara
-// yer kalacak en gevşek hal seçilir.
-const SATIR = [26, 22, 22] as const
+// Sıkılık: 0 çizimdeki gibi; 1 dar satır; 2 dar satır ve tek satırlık hücre (uzun ad "…" ile kısalır); 3 ayrıca dar bölüm
+// arası, yalnızca iki sıra açıklamaya birer satır bile kalmayınca. Son açıklamalara yer kalacak en gevşek hal seçilir.
+type Sikilik = 0 | 1 | 2 | 3
+const SATIR = [26, 22, 22, 22] as const
 const EK_SATIR = 15 // ikinci yazı satırı
-const ARALIK = [18, 13, 12] as const
+const ARALIK = [18, 13, 12, 8] as const
 const EN_AZ_ACIKLAMA = 6
 const ACIKLAMA_SATIRI = 18
+const ACIKLAMA_ARALIGI = 10 // iki açıklama sırasının arası
 const SAYFA_YUKSEKLIGI = 1066 // A4 − alt boşluk (14 mm), yuvarlama payıyla
 
 function projeSayfasi(p: ProjeDurumu, an: string, logo: string): string {
@@ -146,25 +148,31 @@ function projeSayfasi(p: ProjeDurumu, an: string, logo: string): string {
     { satirlar: gorevSatirlari(siradaki), fazla: false },
     { satirlar: siparis.map((s) => satir([[s.ad, 44], [s.kategori, 18]])), fazla: p.bekleyenler.length > ILK }
   ]
-  const aciklamaSatiri = Math.max(1, ...[p.aciklamalar.formulasyon, p.aciklamalar.analitik].map((a) => (a ? satirSayisi(a.metin, (GENISLIK - 20) / 2, 12) : 1)))
-  const sigan = (sikilik: 0 | 1 | 2): number => {
-    const tablolar = bolumler.reduce((t, b) => t + 26 + (b.satirlar.length === 0 ? 18 : 26 + b.satirlar.reduce((x, n) => x + SATIR[sikilik] + (sikilik === 2 ? 0 : (n - 1) * EK_SATIR), 0) + (b.fazla ? 20 : 0)), 0)
+  // Dolu kutular ikişer yan yana; tek kalan kutu bütün genişliği kullanır. ihtiyac: sıradaki en uzun açıklamanın satır sayısı.
+  const siralar = p.aciklamalar.flatMap((_, i, l) => (i % 2 === 0 ? [l.slice(i, i + 2)] : []))
+  const ihtiyac = siralar.map((l) => Math.max(...l.map((a) => satirSayisi(a.metin, l.length === 1 ? GENISLIK : (GENISLIK - 20) / 2, 12))))
+  const yeterli = ihtiyac.reduce((t, n) => t + Math.min(EN_AZ_ACIKLAMA, n), 0)
+  // Açıklamaların yazısına kalan satır sayısı (bütün sıralar birlikte).
+  const sigan = (sikilik: Sikilik): number => {
+    const tablolar = bolumler.reduce((t, b) => t + 26 + (b.satirlar.length === 0 ? 18 : 26 + b.satirlar.reduce((x, n) => x + SATIR[sikilik] + (sikilik >= 2 ? 0 : (n - 1) * EK_SATIR), 0) + (b.fazla ? 20 : 0)), 0)
     const ust = 36 + Math.max(53, 17 + 27 * Math.min(2, satirSayisi(p.ad, 540, 21))) + 20 // başlık bandı (logo 53) ve iç boşluk
     const kunyeYuksekligi = 16 + 18 * Math.min(2, Math.max(satirSayisi(p.formulasyon ?? '—', kunyeGenisligi, 12.5), satirSayisi(p.analitik ?? '—', kunyeGenisligi, 12.5), satirSayisi(p.tur ?? '—', kunyeGenisligi, 12.5)))
     const kutu = 24 + 21 * satirSayisi(p.ozet, GENISLIK - 28, 13)
     const sabit = ust + kunyeYuksekligi + kutu + 34 + 26 + 50 + ARALIK[sikilik] * 7
-    return Math.floor((SAYFA_YUKSEKLIGI - sabit - tablolar - 26 - ACIKLAMA_SATIRI) / ACIKLAMA_SATIRI)
+    const basliklar = Math.max(1, siralar.length) * (ACIKLAMA_SATIRI + ACIKLAMA_ARALIGI) - ACIKLAMA_ARALIGI
+    return Math.floor((SAYFA_YUKSEKLIGI - sabit - tablolar - 26 - basliklar) / ACIKLAMA_SATIRI)
   }
-  const sikilik = ([0, 1, 2] as const).find((s) => sigan(s) >= Math.min(EN_AZ_ACIKLAMA, aciklamaSatiri)) ?? 2
-  const kalanSatir = Math.max(1, sigan(sikilik))
+  const sikilik: Sikilik = ([0, 1, 2] as const).find((s) => sigan(s) >= yeterli) ?? (sigan(2) >= siralar.length ? 2 : 3)
+  const paylar = paylastir(ihtiyac, sigan(sikilik))
 
   const oran = (ad: string, i: OzetIlerlemesi | null, birim: string) => `<div><p><b>${ad}</b><span>${i === null || i.yuzde === null ? '—' : `%${i.yuzde} · ${i.tamamlanan} / ${i.uygulanabilir} ${birim}`}</span></p>${cubuk(i?.yuzde ?? null)}</div>`
   const bolum = (baslik: string, sayi: number | null, icerik: string, fazla = '') => `<div><h2>${baslik}${sayi === null ? '' : ` (${sayi})`}</h2>${icerik === '' ? YOK : icerik}${fazla === '' ? '' : `<p class="fazla">${fazla}</p>`}</div>`
   const fazla = (n: number, ad: string) => (n > ILK ? `ve ${n - ILK} ${ad} daha` : '')
-  const aciklama = (ad: string, a: ProjeDurumu['aciklamalar']['analitik']) =>
-    `<div><p><b>${ad}</b>${a === null ? '' : ` <span>· ${gunYazisi(isoGun(new Date(a.tarih)))}</span>`}</p>${a === null || a.metin.trim() === '' ? YOK : `<p class="metin" style="-webkit-line-clamp:${kalanSatir}">${kacir(a.metin.trim())}</p>`}</div>`
+  const aciklama = (a: ProjeDurumu['aciklamalar'][number], satir: number) =>
+    `<div><p><b>${a.ad}</b> <span>· ${gunYazisi(isoGun(new Date(a.tarih)))}</span></p><p class="metin" style="-webkit-line-clamp:${satir}">${kacir(a.metin)}</p></div>`
+  const aciklamalar = siralar.map((l, i) => `<div class="${l.length === 1 ? 'tek' : 'iki'}">${l.map((a) => aciklama(a, paylar[i]!)).join('')}</div>`).join('')
 
-  return `<section class="proje s${sikilik}">${bant(p.ad, `Durum Raporu · ${an}`, logo)}<div class="ic">
+  return `<section class="proje s${Math.min(2, sikilik)}${sikilik === 3 ? ' s3' : ''}">${bant(p.ad, `Durum Raporu · ${an}`, logo)}<div class="ic">
 <div class="kunye">${kunye.map(([ad, d]) => `<div><span>${ad}</span><b>${d}</b></div>`).join('')}</div>
 <p class="kutu">${kacir(p.ozet)}</p>
 <div class="iki oranlar">${oran('Genel ilerleme', p.genel, 'görev')}${oran('Milestone ilerleme', p.milestone, 'adım')}</div>
@@ -172,8 +180,19 @@ ${bolum('Milestone fazları', null, p.fazlar.length === 0 ? '' : `<div class="fa
 ${bolum('Geciken görevler', p.gecikenler.length, geciken.length === 0 ? '' : tablo(geciken, GECIKEN), fazla(p.gecikenler.length, 'görev'))}
 ${bolum('Devam eden ve sıradaki görevler', null, siradaki.length === 0 ? '' : tablo(siradaki, SIRADAKI))}
 ${bolum('Bekleyen siparişler', p.bekleyenler.length, siparis.length === 0 ? '' : tablo(siparis, SIPARIS), fazla(p.bekleyenler.length, 'sipariş'))}
-<div class="aciklamalar"><h2>Son açıklamalar</h2><div class="iki">${aciklama('Formülasyon', p.aciklamalar.formulasyon)}${aciklama('Analitik', p.aciklamalar.analitik)}</div></div>
+<div class="aciklamalar"><h2>Son açıklamalar</h2>${aciklamalar === '' ? YOK : aciklamalar}</div>
 </div></section>`
+}
+
+// Kalan satırları açıklama sıralarına paylaştırır: her sıra en az bir satır alır, hiçbiri ihtiyacından çoğunu almaz.
+function paylastir(ihtiyac: readonly number[], satir: number): number[] {
+  const paylar = ihtiyac.map(() => 1)
+  for (let kalan = satir - paylar.length; kalan > 0; kalan--) {
+    const acik = paylar.flatMap((n, i) => (n < ihtiyac[i]! ? [i] : []))
+    if (acik.length === 0) break
+    paylar[acik.reduce((a, b) => (paylar[b]! < paylar[a]! ? b : a))]!++
+  }
+  return paylar
 }
 
 // Fazın rengi ve yazısı programdaki Milestone şeridi gibidir: hepsi tamam grafit, bir kısmı camgöbeği, hiçbiri gri.
@@ -244,10 +263,11 @@ td{font-size:11px;line-height:15px;padding:5px 6px;border-bottom:1px solid #E2E7
 .bitti{background:#1F2933;color:#FFFFFF}.suren{background:#22B8CF}.bos{background:#E2E7EF}
 .proje td>div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .fazla{font-size:11px;line-height:16px;padding-top:4px;color:#5B6576}
-.s1 .ic{gap:${ARALIK[1]}px}.s2 .ic{gap:${ARALIK[2]}px}
+.s1 .ic{gap:${ARALIK[1]}px}.s2 .ic{gap:${ARALIK[2]}px}.s3 .ic{gap:${ARALIK[3]}px}
 .s1 td,.s2 td{padding-top:3px;padding-bottom:3px}
 .s2 td>div{-webkit-line-clamp:1}
-.aciklamalar .iki{gap:20px;font-size:12px;line-height:18px}
+.aciklamalar .iki,.aciklamalar .tek{gap:20px;font-size:12px;line-height:18px}
+.aciklamalar>div+div{margin-top:${ACIKLAMA_ARALIGI}px}
 .aciklamalar span{color:#5B6576}
 .metin{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
 `
