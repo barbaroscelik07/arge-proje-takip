@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 13:40 (Mimar; Faz 3 kapandı)
+
+- Faz 3 tamamlandı; yol haritası, devir notları ve hedef kontrolü `docs/arsiv/` klasöründe.
+- "Güncel sıra" YOL_HARITASI.md dosyasının başına taşındı.
+- PR #144'teki zamanlama bulgusu ihmal sınırı içinde (D14); adım açılmadı.
+
 ## 29.12.2026 10:20 (Denetleme; PR #143 birleşti)
 
 - Yeni geliştirme araçları: `playwright-core` (kullanıcı programı testleri) ve `resedit` (EXE simgesinin denetimi). İkisi de programın içine girmez.

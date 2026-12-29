@@ -1,0 +1,11 @@
+# Faz 3 — Hedef kontrolü
+
+Mimar, 29.12.2026 13:40. Baş tasarımcıya MIM-142 ile gönderildi, Barbaros'a özet olarak verildi. Kaynak: `docs/arsiv/faz3_yol_haritasi.md`, Denetleme raporları (PR #103 – #144), `docs/KARARLAR.md`, `docs/HATALAR.md`.
+
+1. **Faz işini yaptı mı?** Evet. Tek dosya, çift dosya ve toplu Excel aktarımı, projeyi çöp kutusuna taşıma ve geri yükleme, kullanıcının kendi tablosu ve sütunu, dosya ve bağlantı alanı çalışıyor. Barbaros şirkette Excel'den aktarmayı, çöp kutusundan geri yüklemeyi ve 119 MB'lık dosyayı denedi; 14 gerçek proje programda.
+   Şirkette denenmeyenler: toplu aktarım ekranı (14 proje hazır klasörle geldi, F4-15) ve son üç Kullanıcı programı paketi (F3-P10, F3-P11, F3-P12; 0.3.0 ile gelecek). İki kişinin gerçek ağda aynı anda çalışması denenmedi.
+2. **Tasarımda olmayan bir şey eklendi mi?** Hayır. Faza sonradan giren işler (çöp kutusu, yarım kalan yazı, kutuda gelen değişiklik) önce tasarlandı, sonra yapıldı.
+3. **Değişmez kararlardan biri zorlandı mı?** 2. karar (hiçbir veri sessizce ezilmez) zorlandı: kutuya yazarken başkasının aynı alana yazdığı değer sorusuz eziliyordu (H29, Faz 2'den beri) ve yavaş bilgisayarda çakışma sorusu çıkmayabiliyordu (F3-54). İkisi de düzeltildi; gerçek kayıp görülmedi. Düzeltmeler 0.3.0'da olduğu için program o sürümden önce öteki bilgisayarlara kurulmaz.
+   Zamanlama bulgusu (PR #144, DEVIR.md): iki nadir durumun aynı 2 saniyede birleşmesini gerektiriyor; D14 ihmal sınırı içinde, adım açılmadı.
+4. **Süre sapması:** Plan 22 adımdı, faz 67 adımla bitti (2 adım iptal). 24.12.2026 15:59'da başladı, 29.12.2026 13:01'de bitti; 25.12 10:32 ile 27.12 akşamı arasında çalışılmadı. Kendi 24 paketinin 14'ü ilk denetimde geçti, 10'u bir kez geri döndü, iki kez dönen olmadı. Başlıca nedenler: gerçek Excel dosyalarının uydurma örneklerden farklı çıkması (H25), denemelerden gelen istekler, eşzamanlı yazma hataları. Kullanıcı programı ajanı üç fazın paketlerini sırayla yaptığı için faz ayrıca bekledi.
+5. **Sonraki faz hedefe hizmet ediyor mu?** Evet. Faz 4'ün kalanı ortak klasörün hatırlanması, yeni açıklama kutuları ve üç raporun alınmasıdır; 0.3.0 ile program Excel takibinin yerini alabilir. Risk: 0.3.0'ın kalan üç Kullanıcı programı paketi arka arkaya yürüyor.
