@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 23:25 (Mimar, KP-186)
+
+- F4-47 (ARY, F4-P16) eklendi: arada bir kalan arayüz testinin nedeni bulunur (H26). Programın davranışı değişmez.
+
 ## 29.12.2026 23:03 (Mimar, BT-110)
 
 - F5-P9'a iki ekran eki ve "aynı dosya iki kez aktarılır" denemesi yazıldı (F5-46, tablo).

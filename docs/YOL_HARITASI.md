@@ -20,7 +20,7 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 1. **Kullanıcı programı ajanı:** F4-P5 birleşti, sürüm 0.3.0 yayımlandı (29.12.2026) → **F4-P13** (DEN-221 ile verildi).
 2. **Raporlama ajanı:** F4-P14 birleşti (PR #151, 29.12.2026) → **F5-P8** (MIM-146 ile verildi; birleştiren ajan yeni paket vermez). F4-P11'i yalnızca Mimar verir.
-3. **Arayüz ajanı:** F4-P15 birleşti (PR #152, 29.12.2026); bekleyen paketi yok.
+3. **Arayüz ajanı:** **F4-P16** (MIM-149 ile verildi; birleştiren ajan yeni paket vermez).
 4. **0.3.0'dan sonra F4-P14, F4-P15, F4-P13 ve F5-P8 dışında durulur.** F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
 
@@ -193,6 +193,10 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
   | Yeri bulunamıyor (kart ya da DMF / CEP bölümü silinmiş) | Not, notlara yazılır; kaybolmaz |
   | Önizlemeden sonra başkası hedefi değiştirdi | Genel birleştirme kuralı; hiçbir yazı sessizce ezilmez |
   | Aktarım yarıda kaldı, yeniden denendi | Yazı iki kez eklenmez |
+
+**Paket F4-P16** · ARY · Basit · Ret 0 · Arada bir kalan arayüz testi: F4-47 (KP-186; H26)
+
+- [ ] **F4-47** · ARY · PR — · `genelEkranlarTarayici.test.ts` › "Genel Bakış: 1440 px'te altı kart tek satırda…" testinin Windows'ta 5 saniyelik süreyi aşmasının nedeni bulunur ve giderilir; süre yalnızca neden tarayıcının ilk açılışıysa uzatılır ya da açılış `beforeAll`'a alınır. — *Bitti:* Neden PR'da kanıtıyla yazılı; Windows'ta ve yük altında yinelemelerde kalmıyor.
 
 **Paket F4-P11** · RAP · Kritik · Ret 0 · Gerçek projelerdeki notların taşınması: F4-33 (0.3.0 Barbaros'ta kurulunca; paketi Mimar verir; PR yok, sonuç Barbaros'a sohbette)
 
