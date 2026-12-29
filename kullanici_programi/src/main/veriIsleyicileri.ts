@@ -63,9 +63,10 @@ import { yazilanKayitEkle } from './yazilanKayitlar'
 import { AktarimIsi } from './aktarimIsi'
 import type { AktarimOturumu } from './aktarimOturumu'
 import { copKutusuIsleyici } from './copKutusu'
+import type { RaporSistemi } from './raporIsi'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
-import { hicbiriYazilmadi, KOPRU_KANALLARI, type AktarimCevabi, type AktarimDegisikligi, type AktarimDurumu, type AktarimKutusu, type AktarimOnizlemeSonucu, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type CopIstegi, type CopSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type DokumanAcSonucu, type DokumanDosyasi, type DokumanHazirlamaIstegi, type DokumanHazirlamaSonucu, type GeriAlmaSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KopruIslevi } from '../kopru'
+import { hicbiriYazilmadi, KOPRU_KANALLARI, type AktarimCevabi, type AktarimDegisikligi, type AktarimDurumu, type AktarimKutusu, type AktarimOnizlemeSonucu, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type CopIstegi, type CopSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type DokumanAcSonucu, type DokumanDosyasi, type DokumanHazirlamaIstegi, type DokumanHazirlamaSonucu, type GeriAlmaSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KlasorDegistirmeSonucu, type KopruIslevi } from '../kopru'
 
 // F2-21: Köprünün ana süreçteki karşılıkları. Veri katmanının okuma, kayıt, yeni proje ve özet işlevleri burada, ana
 // süreçte çalışır; arayüz yalnızca sonuçları alır. Arayüzden gelen proje kimliği ve bölüm adı denetlenir (yol
@@ -774,6 +775,9 @@ export interface SistemIslevleri {
   aktarimDosyaSec?: (tur: 'dosya' | 'klasor') => Promise<string[]> // F3-19
   ac: (yol: string) => Promise<string> // hata metni, yoksa ''
   tarayicidaAc: (adres: string) => Promise<unknown> // varsayılan tarayıcı; açılamazsa hata fırlatır
+  rapor?: Omit<RaporSistemi, 'ac'> // F4-12
+  // F4-40: kullanılan yol ve değiştirilmesi
+  ortakKlasor?: { yol: () => Promise<string | null>; degistir: (bekleyenSayisi: () => Promise<number>) => Promise<KlasorDegistirmeSonucu> }
 }
 
 export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici, otomatik?: OtomatikKayit, sistem?: SistemIslevleri, aktarimIsi?: AktarimIsi): Partial<Record<KopruIslevi, Isleyici>> {
@@ -865,6 +869,7 @@ export function baglantisizIsleyiciler(): Partial<Record<KopruIslevi, Isleyici>>
     projeOku: async (kimlik: string): Promise<ArayuzProje> => ({ kimlik, bolumler: {}, okunamayanBolumler: [], yereldenOkundu: false, hata: 'BAGLANTI_YOK' }),
     projeAyrintisi: async () => ({ hata: 'BAGLANTI_YOK' }),
     projeKarti: async () => ({ hata: 'BAGLANTI_YOK' }),
+    raporAl: async () => false,
     bilgiDegistir: async (): Promise<BilgiSonucu> => ({ durum: 'yazılmadı', hata: 'BAGLANTI_YOK' }),
     kartiGeriAl: async (): Promise<GeriAlmaSonucu> => ({ durum: 'yazılmadı', hata: 'BAGLANTI_YOK' }),
     gecmis: async () => ({ hata: 'BAGLANTI_YOK' }),

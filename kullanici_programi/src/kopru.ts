@@ -60,7 +60,15 @@ export const KOPRU_KANALLARI = {
   tercihler: 'arge:tercihler', // F4-26
   tercihYaz: 'arge:tercih-yaz', // F4-26
   klasorSorusu: 'arge:klasor-sorusu', // F4-39
-  klasorYanitla: 'arge:klasor-yanitla' // F4-39
+  klasorYanitla: 'arge:klasor-yanitla', // F4-39
+  raporKlasoru: 'arge:rapor-klasoru', // F4-12
+  raporKlasoruSec: 'arge:rapor-klasoru-sec', // F4-12
+  raporAl: 'arge:rapor-al', // F4-12
+  raporDurumu: 'arge:rapor-durumu', // F4-12
+  raporAc: 'arge:rapor-ac', // F4-12
+  raporKapat: 'arge:rapor-kapat', // F4-12
+  ortakKlasor: 'arge:ortak-klasor', // F4-40
+  klasorDegistir: 'arge:klasor-degistir' // F4-40
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
@@ -72,7 +80,8 @@ export const OLAY_KANALLARI = {
   durumDegisti: 'arge:durum-degisti', // F2-23
   yaziIstendi: 'arge:yazi-istendi', // F3-42
   klasorDegisti: 'arge:klasor-degisti', // F3-43
-  klasorSorusuDegisti: 'arge:klasor-sorusu-degisti' // F4-39
+  klasorSorusuDegisti: 'arge:klasor-sorusu-degisti', // F4-39
+  raporDegisti: 'arge:rapor-degisti' // F4-12
 } as const
 
 // F4-39: Ortak klasör seçilirken ya da açılışta sorulan soru (main/klasorSecimi.ts). yol: sorulan klasör. acilista: kayıtlı klasörde proje
@@ -80,7 +89,9 @@ export const OLAY_KANALLARI = {
 export type KlasorSorusu =
   | { no: number; tur: 'bakiliyor' | 'bos' | 'okunamadi'; yol: string }
   | { no: number; tur: 'yakinda'; yol: string; adaylar: { yol: string; projeSayisi: number }[]; acilista?: true }
-export type KlasorYaniti = { tur: 'kullan'; yol: string } | { tur: 'baska' | 'bos' | 'kal' | 'yeniden' | 'kapat' }
+  | { no: number; tur: 'degistir'; yol: string; projeSayisi: number; bekleyen: number } // F4-40: onay; bekleyen: eski klasöre yazılamamış değişiklik
+export type KlasorYaniti = { tur: 'kullan'; yol: string } | { tur: 'baska' | 'bos' | 'kal' | 'yeniden' | 'degistir' | 'kapat' }
+export type KlasorDegistirmeSonucu = 'değişti' | 'değişmedi' | 'yazılamadı' // F4-40; değişti: program yeniden açılıyor
 
 // F3-42: Ana süreç, ekranı salt okunur yapmadan önce kutuda yarım kalan yazıyı ister (yarimYaziIstegi.ts). Ekran yazıyı olağan
 // yoldan verir, sonra yaziVerildi ile bildirir. proje: yalnızca bu projenin kartındaki yazı; null: açık olan her kutu.
@@ -204,7 +215,20 @@ export type DokumanAcSonucu = { durum: 'açıldı' | 'açılamadı' | 'açılama
 export type ProjeFiltresi = Record<string, readonly string[]>
 export interface Tercihler {
   projeFiltresi?: ProjeFiltresi
+  raporKlasoru?: string // F4-12: raporun en son kaydedildiği klasör
 }
+
+// F4-11, F4-12: Rapor alma (main/raporIsi.ts).
+export type RaporTuru = 'proje' | 'milestone' | 'durum'
+export interface RaporIstegi {
+  rapor: RaporTuru
+  kapsam: 'secili' | 'butun'
+  projeler: string[] // kapsam "butun" ise boştur: projeleri program bulur
+  icerik: 'sayfalar' | 'ozet' | null // yalnızca Durum Raporu'nda
+}
+export type RaporDurumu =
+  | { durum: 'hazirlaniyor'; sira: number; toplam: number }
+  | { durum: 'bitti'; hazir: number; dosyaAdi?: string; alinamayanlar: { ad: string; neden: string }[] } // dosyaAdi: yalnızca tek dosya hazırsa
 
 // F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
 // türleri ve adları ekran özetlerden ekler.
@@ -464,6 +488,15 @@ export interface ArgeKopru {
   klasorSorusu: () => Promise<KlasorSorusu | null> // F4-39
   klasorYanitla: (no: number, yanit: KlasorYaniti) => Promise<void> // F4-39
   klasorSorusuDegisti: (dinleyici: () => void) => () => void // F4-39
+  ortakKlasor: () => Promise<string | null> // F4-40: kullanılan yol; bilinmiyorsa null
+  klasorDegistir: () => Promise<KlasorDegistirmeSonucu> // F4-40: seçme, denetim, onay
+  raporKlasoru: () => Promise<string> // F4-12: pencere açılınca: raporun kaydedileceği klasör, görünecek haliyle
+  raporKlasoruSec: () => Promise<string> // F4-12: klasör seçme penceresi; vazgeçilirse aynı klasör
+  raporAl: (istek: RaporIstegi) => Promise<boolean> // F4-12: false: rapor zaten hazırlanıyor ya da alınacak proje yok
+  raporDurumu: () => Promise<RaporDurumu | null> // F4-12: null: gösterilecek sonuç yok
+  raporAc: (ne: 'dosya' | 'klasor') => Promise<void> // F4-12
+  raporKapat: () => Promise<void> // F4-12: sonuç satırı kapatıldı
+  raporDegisti: (dinleyici: () => void) => () => void // F4-12
   // F3-43: Program başka bir ortak klasöre geçti (yazilamiyor: ortak klasöre yazılamıyor). Bu ekranın istekleri artık yanıtlanmaz;
   // ekran, açık pencere kapanınca kendini baştan yükler.
   klasorDegisti: (dinleyici: (yazilamiyor: boolean) => void) => () => void
