@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 08:44 (Mimar, ARY-48)
+
+- Bir kez kalan "Geçersiz yazı (aktarım)" testi F3-53 olarak F4-P12'de incelenir; 0.3.0'dan önce biter.
+- Kullanıcı programı işi yeni sohbete geçti (F4-P8'den başlayarak).
+
 ## 28.12.2026 17:11 (Barbaros)
 
 - **Faz 6 KODLA** verildi (F6-01 – F6-30). Şimdilik yalnızca Arayüz ajanı başlar (F6-P1, F6-P2); öteki ajanların sırası değişmez.
