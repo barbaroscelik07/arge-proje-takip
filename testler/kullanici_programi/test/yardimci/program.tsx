@@ -67,6 +67,7 @@ export async function programiAc(o: VeriOrtami, { yazisiz = false, donuk = false
   let sayfa = kapi.sayfa()
   const yukle = (): void => {
     sayfa = kapi.sayfa()
+    yoldaki.clear()
     yenidenYukle()
   }
   const kurulum = await kopruyuKur(kapi.ipc({ handle: (kanal, f) => void isleyiciler.set(kanal, f as never) }), Promise.resolve(agYok ? { durum: 'ulaşılamıyor' as const, agYolu: o.agYolu, soruldu: false, hata: 'ENOENT' } : { durum: 'hazır' as const, agYolu: o.agYolu, soruldu: false }), o.yerelKok, {
@@ -103,7 +104,12 @@ export async function programiAc(o: VeriOrtami, { yazisiz = false, donuk = false
     return () => void k.delete(f)
   }
   // Electron gibi: argümanlar ve sonuçlar kopyalanır, yanıt hemen gelmez.
-  const cagir = (ad: KopruIslevi) => async (...a: unknown[]) => structuredClone(await isleyiciler.get(KOPRU_KANALLARI[ad])!(null, sayfa, ...structuredClone(a)))
+  yoldaki.clear()
+  const cagir = (ad: KopruIslevi) => async (...a: unknown[]) => {
+    const istek = isleyiciler.get(KOPRU_KANALLARI[ad])!(null, sayfa, ...structuredClone(a))
+    yoldaki.set(istek, ad)
+    return structuredClone(await istek.finally(() => yoldaki.delete(istek)))
+  }
   const arge = {
     ...Object.fromEntries((Object.keys(KOPRU_KANALLARI) as KopruIslevi[]).map((ad) => [ad, cagir(ad)])),
     ozetlerDegisti: dinle(dinleyenler.ozetler),
@@ -167,7 +173,16 @@ export async function olunca(f: () => unknown, sure = 20_000): Promise<void> {
     await bekle(20)
   }
 }
-export const yazildi = (): Promise<void> => olunca(() => expect(program.kurulum.otomatik!.bekleyenDegisiklikVar()).toBe(false))
+// Yavaş makinede değişiklik, ekrandan çıkmış ama ana süreçte henüz alınmamış olabilir; o da beklenir.
+const YAZANLAR: readonly KopruIslevi[] = ['bilgiDegistir', 'hucreleriDegistir', 'kartiGeriAl', 'copKutusu']
+const yoldaki = new Map<Promise<unknown>, KopruIslevi>() // yanıtı beklenen istekler
+export const yazildi = (): Promise<void> => olunca(() => expect([[...yoldaki.values()].filter((ad) => YAZANLAR.includes(ad)), program.kurulum.otomatik!.bekleyenDegisiklikVar()]).toEqual([[], false]))
+// Ekran oturana kadar: ana sürecin yanıtları gelip çizilmiş. Sabit süre beklemek yavaş makinede yetmez.
+export async function otursun(): Promise<void> {
+  await bekle(50)
+  await olunca(() => expect([...yoldaki.values()]).toEqual([]), 5_000)
+  await bekle()
+}
 // Düzenli yenileme (15 sn'de bir)
 export const yenile = async (): Promise<void> => void (await act(async () => void (await program.kurulum.okuyucu!.yenile())))
 

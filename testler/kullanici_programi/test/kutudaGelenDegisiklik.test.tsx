@@ -13,7 +13,7 @@ import { izlenenKayit } from '../../../kullanici_programi/src/main/veriIsleyicil
 import { CIFT_TIKLAMA_MS } from '../../../kullanici_programi/src/renderer/src/TopluDegistirme'
 import type { KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { webdav } from '../../veri/test/yardimci/webdav'
-import { alan, baskaBilgisayar, baslik, bosKutuyuAc, bekle, dugmeyeBas, ekraniAc, hucre, kartiAc, kullaniciCikti, listeYazisi, olunca, P, program, programiAc, programiKaldir, programKur, satir, sekme, soruPenceresi, tabloSatirlari, yazildi, yenile } from './yardimci/program'
+import { alan, baskaBilgisayar, baslik, bosKutuyuAc, bekle, dugmeyeBas, ekraniAc, hucre, kartiAc, kullaniciCikti, listeYazisi, olunca, P, program, programiAc, programiKaldir, programKur, satir, sekme, soruPenceresi, tabloSatirlari, yazildi, yenile, otursun } from './yardimci/program'
 
 // F3-50: Kutu ya da pencere açıkken başkasının değişikliği geldi (TASARIM.md "Kayıt kuralları" 4; YOL_HARITASI.md F3-P11 tablosu).
 // Çalışan programın tamamı denenir. Veriler uydurmadır.
@@ -25,7 +25,7 @@ const yaz = async (yazi: string): Promise<HTMLElement> => {
 }
 const enter = async (kutu: HTMLElement): Promise<void> => {
   fireEvent.keyDown(kutu, { key: 'Enter' })
-  await bekle(50)
+  await otursun()
 }
 const kutuAc = async (ad: string, yazi: string): Promise<HTMLElement> => {
   fireEvent.click(alan(ad))
@@ -42,7 +42,7 @@ const denetle = (): Promise<unknown> => program.kurulum.izleyici.denetle()
 const yenilensin = async (): Promise<void> => {
   await denetle()
   await yenile()
-  await bekle(50)
+  await otursun()
 }
 async function kartta(): Promise<void> {
   await ekraniAc()
@@ -119,7 +119,7 @@ describe('kutuda yazarken aynı alana gelen değişiklik (F3-50)', { timeout: 60
     await baskasi(deger('doz', '8 mg'))
     await yenilensin()
     await cik(kutu)
-    await bekle(50)
+    await otursun()
     await soruluyor('5 mg', '8 mg')
   })
 
@@ -219,7 +219,7 @@ describe('düzenlenen öteki kutular ve pencereler (F3-50)', { timeout: 60_000 }
     await baskasi({ tur: 'aciklama', alan: 'formulasyon_aciklamasi', metin: 'Yazı B' })
     await yenilensin()
     await kullaniciCikti(kutu)
-    await bekle(50)
+    await otursun()
     await soruluyor('Yazı A', 'Yazı B')
   })
 
@@ -337,7 +337,7 @@ describe('başkasının değişikliği görülmeden kapanan kutu (F3-54)', { tim
   const sorudaki = (): string[] => ['5 mg', '8 mg', '9 mg'].filter((d) => soruPenceresi()!.textContent!.includes(d))
   const sec = async (d: string): Promise<void> => {
     fireEvent.click([...soruPenceresi()!.querySelectorAll('button')].find((b) => b.textContent!.includes(d))!)
-    await bekle(50)
+    await otursun()
   }
 
   it('İki kişi aynı kutuyu değiştirdi: soru, kart açıkken yenileme beklenmeden çıkıyor', async () => {
@@ -352,7 +352,7 @@ describe('başkasının değişikliği görülmeden kapanan kutu (F3-54)', { tim
     await baskasi(deger('doz', '8 mg'))
     webdav.kur(program.o.agYolu, { okumaMs: 150 })
     const suren = denetle()
-    await bekle(50)
+    await otursun()
     await enter(kutu)
     await act(async () => void (await suren))
     await soruluyor('5 mg', '8 mg')
@@ -592,7 +592,10 @@ describe('kutudan verilen çakışan değer ve kritik durumlar (F3-50)', { timeo
     await yazildi()
     await yenilensin()
     await olunca(async () => expect(await degerler()).toEqual(['5 mg', '8 mg', '9 mg']))
-    await yenilensin()
-    await soruluyor('5 mg', '9 mg')
+    // Soru, 9 mg görünmeden önce sorulmuş olabilir (yavaş makine); kart yenilenince açık soru da yenilenir.
+    await olunca(async () => {
+      await yenilensin()
+      await soruluyor('5 mg', '9 mg')
+    })
   })
 })

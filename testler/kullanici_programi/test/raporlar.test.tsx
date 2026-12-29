@@ -15,7 +15,7 @@ import type { ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { izlenenKayit } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { raporAdi } from '../../../kullanici_programi/src/raporAdi'
 import { webdav } from '../../veri/test/yardimci/webdav'
-import { alan, alanaYaz, baskaBilgisayar, bekle, belgeler, dugmeyeBas, ekraniAc, geciciKlasor, hucre, kartiAc, listeyeDon, olunca, program, programiAc, programiKaldir, programKur, rapor, satir, yenile } from './yardimci/program'
+import { alan, alanaYaz, baskaBilgisayar, bekle, belgeler, dugmeyeBas, ekraniAc, geciciKlasor, hucre, kartiAc, listeyeDon, olunca, otursun, program, programiAc, programiKaldir, programKur, rapor, satir, yenile } from './yardimci/program'
 
 // F4-11, F4-12, F4-14: Rapor alma, çalışan programın tamamıyla (TASARIM.md "Raporlar › Ortak kurallar"). PDF'in basılması
 // raporPdf.test.ts'tedir; burada dosyada belgenin HTML'i vardır. Veriler uydurmadır.
@@ -28,7 +28,7 @@ const menu = async (ad: string): Promise<void> => {
 }
 const menudenSec = async (ad: string): Promise<void> => {
   fireEvent.click(screen.getAllByRole('menuitem').find((m) => m.textContent!.startsWith(ad))!)
-  await bekle(20)
+  await otursun()
 }
 const raporAlMenusu = async (ad: string, ust: HTMLElement = document.body): Promise<void> => {
   fireEvent.click(within(ust).getAllByRole('button', { name: 'Rapor al' }).at(0)!)
@@ -175,20 +175,24 @@ describe('kayıt yeri, dosya adı ve sonuç (F4-12)', { timeout: 90_000 }, () =>
     const yeri = (): string => pencere()!.querySelector('[aria-label="Kayıt yeri"]')!.textContent!
     expect(yeri()).toMatch(/^Kayıt yeriBelgelerDeğiştir/)
     await dugmeyeBas('Değiştir') // vazgeçildi
+    await otursun()
     expect(yeri()).toMatch(/^Kayıt yeriBelgelerDeğiştir/)
     rapor.klasor = join(belgeler(), 'Raporlar')
     mkdirSync(rapor.klasor)
     await dugmeyeBas('Değiştir')
+    await otursun()
     expect(yeri()).toMatch(/^Kayıt yeriBelgeler › RaporlarDeğiştir/)
     await dugmeyeBas('Vazgeç') // rapor alınmadı: son kullanılan değişmez
     await raporAlMenusu('Milestone Raporu')
     expect(yeri()).toMatch(/^Kayıt yeriBelgelerDeğiştir/)
     await dugmeyeBas('Değiştir')
+    await otursun()
     await raporuAl()
     await bitti(`Rapor hazır. Milestone Raporu - Ürün A - ${GUN}.xlsxDosyayı açKlasörü aç`)
     expect(dosyalar(rapor.klasor)).toEqual([`Milestone Raporu - Ürün A - ${GUN}.xlsx`])
     await dugmeyeBas('Dosyayı aç')
     await dugmeyeBas('Klasörü aç')
+    await otursun()
     expect(rapor.acilanlar).toEqual([join(rapor.klasor, `Milestone Raporu - Ürün A - ${GUN}.xlsx`), rapor.klasor])
     await kapanistaKaydet(Promise.resolve(program.kurulum), program.o.yerelKok, 3000)
     cleanup()
@@ -299,6 +303,7 @@ describe('kayıt yeri, dosya adı ve sonuç (F4-12)', { timeout: 90_000 }, () =>
     mkdirSync(rapor.klasor)
     await raporEkranindan('Milestone Raporu', ['Ürün A'])
     await dugmeyeBas('Değiştir')
+    await otursun()
     rmSync(rapor.klasor, { recursive: true })
     await raporuAl()
     await bitti('Rapor alınamadı. Ürün A: Klasör bulunamadı.')
@@ -324,10 +329,11 @@ describe('kayıt yeri, dosya adı ve sonuç (F4-12)', { timeout: 90_000 }, () =>
     fireEvent.click(within(pencere()!).getByText(/^Bütün projeler/))
     await raporuAl()
     await olunca(() => expect(sonuc()).toMatch(/^Raporlar hazırlanıyor… [1-3] \/ 3$/))
+    const ikinci = program.arge.raporAl({ rapor: 'proje', kapsam: 'butun', projeler: [], icerik: null })
     expect(screen.getByRole('button', { name: 'Rapor al' }).hasAttribute('disabled')).toBe(true)
     await menu('Raporlar')
     expect(screen.getAllByRole('button', { name: 'Rapor al' }).every((b) => b.hasAttribute('disabled'))).toBe(true)
-    expect(await program.arge.raporAl({ rapor: 'proje', kapsam: 'butun', projeler: [], icerik: null })).toBe(false)
+    expect(await ikinci).toBe(false)
     await bitti('3 rapor hazır.Klasörü aç')
     expect(yazilari(await kitap(`Proje Raporu - Ürün A - ${GUN}.xlsx`))).toContain('7 mg')
   })
