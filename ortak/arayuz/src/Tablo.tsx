@@ -90,6 +90,8 @@ export interface TabloOzellikleri<S> {
   // Ötekilerle aynı görünen ama burada düzenlenmeyen satırlar (F6-02), ör. genel Tedarik'te etkin madde siparişi. Böyle bir
   // satırın düzenlenebilen sütunundaki hücresine tıklanınca (ya da orada Enter, F2, yazma) onDene çağrılır.
   saltOkunurSatir?: { mu: (satir: S) => boolean; onDene: (satir: string) => void }
+  // Zemini açık camgöbeği olan satır (F6-06), ör. dozları görünen ana proje. Seçili satırın zemini önce gelir.
+  vurguluSatir?: (satir: S) => boolean
   // Proje kartındaki daha alçak satırlar.
   sik?: boolean
   // Çok sütunlu genel listeler (F6-02, Görevler ve Tedarik): hücre aralıkları dar, iki satırlı başlıklar alta hizalı.
@@ -467,7 +469,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
               textAlign: 'left',
               verticalAlign: 'middle',
               padding: o.sik ? '11px 16px' : '12px 16px',
-              background: ayrintiAcik && !ozetAcik ? RENKLER.ayrintiZemini : secili ? RENKLER.seciliZemin : RENKLER.beyaz,
+              background: ayrintiAcik && !ozetAcik ? RENKLER.ayrintiZemini : secili ? RENKLER.seciliZemin : o.vurguluSatir?.(satir) ? RENKLER.ayrintiZemini : RENKLER.beyaz,
               borderBottom: ozetAcik ? `1px solid ${RENKLER.satirCizgisi}` : sonSatir || ayrintiAcik ? 'none' : `1px solid ${RENKLER.satirCizgisi}`,
               // Sürüklenen satırın bırakılacağı yer camgöbeği çizgiyle gösterilir.
               boxShadow: hedefMi ? `inset 0 ${birakma.alta ? -2 : 2}px 0 ${RENKLER.camgobegi}` : undefined

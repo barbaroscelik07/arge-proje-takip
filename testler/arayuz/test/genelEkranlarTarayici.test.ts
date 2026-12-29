@@ -3,13 +3,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { betikDerle } from './yardimci/betikDerle'
 import { tarayiciAc, tarayiciVar } from './yardimci/tarayici'
 
-// Faz 6'nın genel ekranları gerçek tarayıcıda: yerleşim ve kaydırma jsdom'da ölçülemez.
+// Faz 6'nın ekranları gerçek tarayıcıda: yerleşim ve kaydırma jsdom'da ölçülemez.
 const PROGRAM = `
   import { createRoot } from 'react-dom/client'
   import { AnaSayfaIkonu, Dugme, IndirIkonu, KenarMenu, ProgramCercevesi, UstAlan, uzunTarihYaz } from '../../../ortak/arayuz/src/index'
   import { GenelBakisOrnegi } from './yardimci/genelBakisOrnegi'
   import { DokumanlarOrnegi, GorevlerOrnegi, TedarikOrnegi } from './yardimci/genelListeOrnegi'
   import { TakvimOrnegi } from './yardimci/takvimOrnegi'
+  import { ProjeKartlariOrnegi } from './yardimci/projeKartlariOrnegi'
+  import { ZamanCizelgesiOrnegi } from './yardimci/zamanCizelgesiOrnegi'
+  import { DozEkleOrnegi, DozListesiOrnegi, FARKLAR } from './yardimci/dozOrnegi'
   window.kayit = []
   const bildir = (...o) => window.kayit.push(o)
   const EKRANLAR = {
@@ -20,13 +23,19 @@ const PROGRAM = `
     gorevler: () => <GorevlerOrnegi bildir={bildir} />,
     tedarik: () => <TedarikOrnegi bildir={bildir} />,
     dokumanlar: () => <DokumanlarOrnegi bildir={bildir} />,
-    takvim: () => <TakvimOrnegi bildir={bildir} />
+    takvim: () => <TakvimOrnegi bildir={bildir} />,
+    kartlar: () => <ProjeKartlariOrnegi bildir={bildir} />,
+    cizelge: () => <ZamanCizelgesiOrnegi bildir={bildir} karttan />,
+    cizelge24: () => <ZamanCizelgesiOrnegi bildir={bildir} ilkAralik={24} />,
+    cizelgeOcak: () => <ZamanCizelgesiOrnegi bildir={bildir} bugun="2027-01-06" />,
+    dozListesi: () => <DozListesiOrnegi bildir={bildir} />,
+    dozEkle: () => <DozEkleOrnegi bildir={bildir} anaProje="Ürün B Film Tablet" farklar={FARKLAR} />
   }
   const Ekran = EKRANLAR[window.ekran]
   createRoot(document.getElementById('kok')).render(
     <ProgramCercevesi menu={<KenarMenu secili="genel" onSec={() => {}} girisler={[{ kimlik: 'genel', ad: 'Genel Bakış', ikon: <AnaSayfaIkonu /> }]} />}><Ekran /></ProgramCercevesi>)`
 
-describe.skipIf(!tarayiciVar)('genel ekranlar gerçek tarayıcıda (F6-P1)', () => {
+describe.skipIf(!tarayiciVar)('Faz 6 ekranları gerçek tarayıcıda (F6-P1, F6-P2)', () => {
   let tarayici: Browser
   let betik: string
   beforeAll(async () => {
@@ -100,5 +109,84 @@ describe.skipIf(!tarayiciVar)('genel ekranlar gerçek tarayıcıda (F6-P1)', () 
     expect(await tasma(s)).toBe(0)
     const dar = await ac('takvim', 820)
     expect([await tasma(dar), await dar.locator('table').evaluate((t) => t.parentElement!.scrollWidth > t.parentElement!.clientWidth)]).toEqual([0, true])
+  })
+  it('Kartlar: gerçek sürükleme durumu değiştiriyor, tıklama sayılmıyor; "⋯" kartın üzerine gelince görünüyor', async () => {
+    const s = await ac('kartlar')
+    expect(await tasma(s)).toBe(0)
+    const kart = s.getByRole('article', { name: 'Ürün A 10 mg' })
+    const gorunurluk = () => kart.getByRole('button', { name: /işlemleri/ }).evaluate((d) => getComputedStyle(d.closest('span')!).opacity)
+    expect(await gorunurluk()).toBe('0')
+    await kart.hover()
+    expect(await gorunurluk()).toBe('1')
+    await kart.dragTo(s.getByRole('region', { name: 'Beklemede' }))
+    expect(await s.evaluate(() => (window as unknown as { kayit: string[][] }).kayit)).toEqual([['durum', 'a', 'Beklemede']])
+    expect(await s.getByRole('region', { name: 'Beklemede' }).getByRole('article').count()).toBe(2)
+  })
+
+  it('Kartlar: dar sütun sürüklerken beklenince açılıyor; dar pencerede sütunlar kendi içinde kayıyor', async () => {
+    const s = await ac('kartlar')
+    const [k, d] = [(await s.getByRole('article', { name: 'Ürün A 10 mg' }).boundingBox())!, (await s.getByRole('button', { name: /^Yarım kaldı/ }).boundingBox())!]
+    await s.mouse.move(k.x + 60, k.y + 60)
+    await s.mouse.down()
+    await s.mouse.move(d.x + 10, d.y + 200, { steps: 5 })
+    await s.mouse.move(d.x + 12, d.y + 205)
+    await s.getByRole('region', { name: 'Yarım kaldı' }).waitFor()
+    const acilan = (await s.getByRole('region', { name: 'Yarım kaldı' }).boundingBox())!
+    await s.mouse.move(acilan.x + 60, acilan.y + 200, { steps: 3 })
+    await s.mouse.up()
+    expect(await s.getByRole('region', { name: 'Yarım kaldı' }).getByRole('article', { name: 'Ürün A 10 mg' }).count()).toBe(1)
+    const darPencere = await ac('kartlar', 900)
+    expect(await tasma(darPencere)).toBe(0)
+  })
+  it.each(['cizelge', 'cizelge24', 'cizelgeOcak'])('%s: üst satırdaki yazılar birbirine binmiyor, sayfa yana kaymıyor', async (ekran) => {
+    const s = await ac(ekran)
+    expect(await tasma(s)).toBe(0)
+    const yazilar = await s.getByRole('columnheader', { name: 'Takvim' }).locator('span').evaluateAll((l) =>
+      l.map((e) => {
+        const r = document.createRange()
+        r.selectNodeContents(e)
+        const k = r.getBoundingClientRect()
+        return { metin: e.textContent!, sol: k.left, sag: k.right, ust: k.top, alt: k.bottom }
+      })
+    )
+    const binen = yazilar.flatMap((a, i) => yazilar.slice(i + 1).filter((b) => a.sol < b.sag && b.sol < a.sag && a.ust < b.alt - 3 && b.ust < a.alt - 3).map((b) => `${a.metin} / ${b.metin}`))
+    expect(binen).toEqual([])
+  })
+
+  it('Zaman Çizelgesi: çubuk sürüklenmiyor; küçük pencere çubuğun yanında, ekranın içinde', async () => {
+    const s = await ac('cizelge')
+    const cubuk = s.getByRole('button', { name: /^5 · .*ayrıntı/ })
+    const once = (await cubuk.boundingBox())!
+    await s.mouse.move(once.x + 10, once.y + 19)
+    await s.mouse.down()
+    await s.mouse.move(once.x + 200, once.y + 19, { steps: 5 })
+    await s.mouse.up()
+    expect(await cubuk.boundingBox()).toEqual(once)
+    await s.keyboard.press('Escape')
+    await cubuk.click()
+    const p = (await s.getByRole('dialog').boundingBox())!
+    expect([p.x >= 0, p.x + p.width <= 1440, p.y + p.height <= 900, p.y >= once.y + once.height || p.y + p.height <= once.y]).toEqual([true, true, true, true])
+    expect(await s.getByRole('dialog').evaluate((e) => e.scrollHeight - e.clientHeight)).toBe(0)
+  })
+  it('Doz ekle: proje listesi pencerenin önünde açılıyor; uzun değer üç satırda kesiliyor, "Tamamını göster" açıyor', async () => {
+    const s = await ac('dozEkle')
+    await s.getByRole('radio', { name: 'Programdaki bir proje' }).check()
+    await s.getByRole('button', { name: /^Proje:/ }).click()
+    await s.keyboard.type('20')
+    await s.getByRole('option', { name: 'Ürün B 20 mg' }).click()
+    await s.getByRole('button', { name: 'Dozu ekle' }).click()
+    await s.getByRole('dialog', { name: 'Farklı bilgiler' }).waitFor()
+    expect(await s.evaluate(() => document.activeElement?.textContent)).toBe('Geri')
+    const goster = s.getByRole('button', { name: /^Tamamını göster/ })
+    await goster.first().waitFor() // yazı ölçüldükten sonra çıkar
+    expect(await goster.count()).toBe(1)
+    const yazi = s.getByRole('radiogroup', { name: 'Patent · Not' }).locator('label').nth(1)
+    const kesik = await yazi.evaluate((e) => e.parentElement!.clientHeight)
+    expect(kesik).toBeLessThan(70)
+    await goster.click()
+    expect(await yazi.evaluate((e) => e.parentElement!.clientHeight)).toBeGreaterThan(kesik)
+    expect(await goster.count()).toBe(0)
+    const p = (await s.getByRole('dialog').boundingBox())!
+    expect(p.y + p.height).toBeLessThanOrEqual(900)
   })
 })

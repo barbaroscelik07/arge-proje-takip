@@ -3,7 +3,7 @@ import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
 export type OzetNoktasi = 'baslamadi' | 'suruyor' | 'beklemede' | 'tamamlandi' | 'pasif'
 
-const NOKTALAR: Readonly<Record<OzetNoktasi, CSSProperties>> = {
+export const NOKTALAR: Readonly<Record<OzetNoktasi, CSSProperties>> = {
   baslamadi: { border: `2px solid ${RENKLER.soluk}` }, // içi boş (KARARLAR.md, BT-023)
   suruyor: { background: RENKLER.suruyorNokta },
   beklemede: { background: RENKLER.sariNokta }, // yanındaki sayı laciverttir (G3)
