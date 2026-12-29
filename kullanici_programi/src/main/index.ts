@@ -71,8 +71,8 @@ if (tekProgram) void app.whenReady().then(() => {
   // hazırlanması (ağ klasörünün denetimi) beklenmez. Yerel özet listesi hemen gelir; ozetler\ klasörü düzenli
   // yenilenir; açılış denetimi arkada ve sırayla.
   const pencere = pencereAc()
-  const ayardakiYol = kayitliAgYolu(programKlasoru()) // F4-16: açılıştaki liste ağ denetimini beklemez
-  const baglanti = baglantiAyariniHazirla(programKlasoru(), () => yoluSor(pencere))
+  const ayardakiYol = kayitliAgYolu(programKlasoru(), YEREL_KOK) // F4-16: açılıştaki liste ağ denetimini beklemez
+  const baglanti = baglantiAyariniHazirla(programKlasoru(), YEREL_KOK, () => yoluSor(pencere))
   // F2-23: Uyarıların kaynağı olan durumlar izlenir (açılışta ve düzenli); değişince arayüze bildirilir.
   const bildir = (kanal: string) => () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(kanal))
   // F4-16: Başka bir ortak klasöre geçilince ekran baştan yüklenir; eski sayfanın istekleri yanıtsız kalır.

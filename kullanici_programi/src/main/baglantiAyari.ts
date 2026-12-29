@@ -1,5 +1,7 @@
-import { readFile, stat, writeFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { join, win32 } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
+import { jsonYaz } from './yerelBilgi'
 
 // F2-04: Bağlantı ayarı (TASARIM.md "Ek kararlar" → Ağ yolunun dağıtılması; BT-021). Ortak ağ klasörünün yolu, program
 // klasöründeki bağlantı ayarı dosyasından okunur. Kontrol Paneli gelene kadarki deneme sürümlerinde dosya yoksa program
@@ -35,37 +37,55 @@ export async function agKlasoruneUlasilamiyor(agYolu: string): Promise<string | 
   }
 }
 
-// F4-16: Ağa bakmadan, ayar dosyasındaki yol. Dosya yoksa ya da okunamadıysa null.
-export async function kayitliAgYolu(programKlasoru: string): Promise<string | null> {
+// Dosyadaki ayar; dosya yoksa null, okunamıyorsa ya da biçimi geçersizse hata.
+async function ayarOku(klasor: string): Promise<BaglantiAyari | null> {
   try {
-    const v = JSON.parse(await readFile(join(programKlasoru, BAGLANTI_DOSYASI), 'utf8')) as Partial<BaglantiAyari> | null
-    return typeof v?.agYolu === 'string' && v.agYolu.trim() !== '' ? v.agYolu : null
-  } catch {
-    return null
+    const v = JSON.parse(await readFile(join(klasor, BAGLANTI_DOSYASI), 'utf8')) as Partial<BaglantiAyari> | null
+    if (typeof v?.agYolu === 'string' && v.agYolu.trim() !== '') return { agYolu: v.agYolu }
+  } catch (e) {
+    if (hataKodu(e) === 'ENOENT') return null
+    if (!(e instanceof SyntaxError)) throw e
   }
+  throw Object.assign(new Error('Bağlantı ayarı geçersiz'), { code: 'GECERSIZ_AYAR' })
 }
 
-// Bağlantı ayarını okur; dosya yoksa yolu bir kez sorar (yoluSor) ve dosyaya yazar. Sonra yola ulaşılabildiğine bakar.
-export async function baglantiAyariniHazirla(programKlasoru: string, yoluSor: () => Promise<string | null>): Promise<BaglantiDurumu> {
-  const dosya = join(programKlasoru, BAGLANTI_DOSYASI)
-  let agYolu: string
-  let soruldu = false
+// F4-38: Program klasöründeki ayar, yoksa bu bilgisayarda hatırlanan. Yerel klasördeki dosya okunamıyorsa yok sayılır.
+const ayarBul = async (programKlasoru: string, yerelKok: string): Promise<BaglantiAyari | null> => (await ayarOku(programKlasoru)) ?? (await ayarOku(yerelKok).catch(() => null))
+
+// F4-16: Ağa bakmadan, ayardaki yol. Yoksa ya da okunamadıysa null.
+export const kayitliAgYolu = (programKlasoru: string, yerelKok: string): Promise<string | null> => ayarBul(programKlasoru, yerelKok).then((a) => a?.agYolu ?? null, () => null)
+
+// Klasörde aynı ayar zaten yazılıysa dokunulmaz.
+async function ayarYaz(klasor: string, ayar: BaglantiAyari): Promise<void> {
+  if (isDeepStrictEqual(await ayarOku(klasor).catch(() => null), ayar)) return
+  await jsonYaz(klasor, BAGLANTI_DOSYASI, ayar)
+}
+
+// Bağlantı ayarını okur; ayar yoksa yolu bir kez sorar (yoluSor) ve saklar. Sonra yola ulaşılabildiğine bakar.
+// F4-38: Ulaşılan yol bilgisayardaki yerel klasörde de saklanır; yeni sürüm ayrı bir klasöre açılınca oradan alınır ve program
+// klasörüne de yazılır. Hatırlanan yolun bir yere yazılamaması programı durdurmaz; sorulan yol program klasörüne yazılmalıdır.
+export async function baglantiAyariniHazirla(programKlasoru: string, yerelKok: string, yoluSor: () => Promise<string | null>): Promise<BaglantiDurumu> {
+  let ayar: BaglantiAyari | null
   try {
-    const v = JSON.parse(await readFile(dosya, 'utf8')) as Partial<BaglantiAyari> | null
-    if (typeof v?.agYolu !== 'string' || v.agYolu.trim() === '') return { durum: 'ayar okunamadı', hata: 'GECERSIZ_AYAR' }
-    agYolu = v.agYolu
+    ayar = await ayarBul(programKlasoru, yerelKok)
   } catch (e) {
-    if (hataKodu(e) !== 'ENOENT') return { durum: 'ayar okunamadı', hata: e instanceof SyntaxError ? 'GECERSIZ_AYAR' : hataKodu(e) }
+    return { durum: 'ayar okunamadı', hata: hataKodu(e) }
+  }
+  const soruldu = ayar === null
+  if (ayar === null) {
     const girilen = (await yoluSor())?.trim()
     if (!girilen) return { durum: 'yol girilmedi' }
-    agYolu = girilen
-    soruldu = true
+    ayar = { agYolu: girilen }
     try {
-      await writeFile(dosya, JSON.stringify({ agYolu } satisfies BaglantiAyari, null, 2), { encoding: 'utf8', flag: 'wx' })
-    } catch (e2) {
-      return { durum: 'ayar yazılamadı', hata: hataKodu(e2) }
+      await stat(programKlasoru) // jsonYaz olmayan klasörü açar
+      await ayarYaz(programKlasoru, ayar)
+    } catch (e) {
+      return { durum: 'ayar yazılamadı', hata: hataKodu(e) }
     }
-  }
+  } else await ayarYaz(programKlasoru, ayar).catch(() => undefined)
+  const { agYolu } = ayar
   const hata = await agKlasoruneUlasilamiyor(agYolu)
-  return hata === null ? { durum: 'hazır', agYolu, soruldu } : { durum: 'ulaşılamıyor', agYolu, soruldu, hata }
+  if (hata !== null) return { durum: 'ulaşılamıyor', agYolu, soruldu, hata }
+  await ayarYaz(yerelKok, ayar).catch(() => undefined)
+  return { durum: 'hazır', agYolu, soruldu }
 }
