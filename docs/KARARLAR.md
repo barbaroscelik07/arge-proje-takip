@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 22:12 (Mimar, BT-108)
+
+- İki etkin maddeli ad notlarda kalır; F4-46 (RAP) olarak F5-P8 paketine eklendi, ayrı PR açılmaz.
+
 ## 29.12.2026 22:07 (Mimar; DEN-220, ARY-51)
 
 - F5-P8 (RAP) şimdi başlar: yalnızca dosya okur, hiçbir şey yazmaz ve silmez. Temizlik (F5-P3) ve sonrası yine yedeğin şirkette çalıştığı görülünce başlar.
