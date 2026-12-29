@@ -75,7 +75,7 @@ const dinle = (f: () => void): (() => void) => {
   return () => void dinleyenler.delete(f)
 }
 export const duzenlenenSatir = (): ProjeSatiri | null => duzenlenen
-export const useDuzenlenenSatir = (): ProjeSatiri | null => useSyncExternalStore(dinle, duzenlenenSatir)
+export const useDuzenlenenSatir = (): ProjeSatiri | null => useSyncExternalStore(dinle, duzenlenenSatir, duzenlenenSatir)
 function AcikHucre({ satir, children }: { satir: ProjeSatiri; children: ReactNode }) {
   useEffect(() => {
     duzenleniyor(satir)

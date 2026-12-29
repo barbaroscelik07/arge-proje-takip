@@ -151,9 +151,9 @@ describe('köprü (F2-21)', () => {
     expect(a.siradakiAdimlar).toHaveLength(3)
     expect(a.siradakiAdimlar![0]).toEqual({ ...h.siradakiAdim, gecikmeli: true })
     expect(await arge.projeAyrintisi('../sistem')).toEqual({ hata: 'GECERSIZ_PROJE' })
-    expect(await arge.filtreSecenekleri()).toEqual({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: [], roller: { formulasyon_sorumlusu: [], analitik_sorumlusu: [], analist: [] } }) // liste kaydı yok (F2-55)
+    expect(await arge.filtreSecenekleri()).toEqual({ turler: ['Jenerik', 'Lansman', 'Yeni Ürün', 'İyileştirme', 'Pasif'], kisiler: [], roller: { formulasyon_sorumlusu: [], analitik_sorumlusu: [], analist: [] } }) // liste kaydı yok (F2-55)
     await kisiListesiYaz(ortam.agYolu)
-    expect(await arge.filtreSecenekleri()).toEqual({ turler: ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'], kisiler: ['Işıl Deneme', 'Ege Deneme', 'İnci Örnek', 'Kaya Analist'], roller: { formulasyon_sorumlusu: ['Işıl Deneme', 'Ege Deneme'], analitik_sorumlusu: ['İnci Örnek'], analist: ['Kaya Analist'] } }) // F2-51: her kişi yalnızca kendi rolünde
+    expect(await arge.filtreSecenekleri()).toEqual({ turler: ['Jenerik', 'Lansman', 'Yeni Ürün', 'İyileştirme', 'Pasif'], kisiler: ['Işıl Deneme', 'Ege Deneme', 'İnci Örnek', 'Kaya Analist'], roller: { formulasyon_sorumlusu: ['Işıl Deneme', 'Ege Deneme'], analitik_sorumlusu: ['İnci Örnek'], analist: ['Kaya Analist'] } }) // F2-51: her kişi yalnızca kendi rolünde
     renameSync(ortam.agYolu, `${ortam.agYolu}_x`) // ağ koptu
     expect(await arge.projeAyrintisi(kimlik)).toMatchObject({ etkinMaddeler: [], fazlar: null, siradakiAdimlar: null })
     expect((await arge.filtreSecenekleri()).kisiler).toEqual([])
