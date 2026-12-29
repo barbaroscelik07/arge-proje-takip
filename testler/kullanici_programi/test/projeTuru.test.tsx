@@ -45,7 +45,7 @@ const kutudanYaz = async (yazi: string): Promise<void> => {
   await bekle(10)
 }
 const agdaki = async (kimlik = 'P-0001'): Promise<unknown> => tabloAlaniDegeri((await bolumuOku(join(program.o.agYolu, 'projeler', kimlik), 'genel')).esas!.kayit.veri as never, 'proje_turu')
-const agdaOlunca = (deger: string | null): Promise<void> => olunca(async () => expect(await agdaki()).toBe(deger), 8000)
+const agdaOlunca = (deger: string | null, kimlik?: string): Promise<void> => olunca(async () => expect(await agdaki(kimlik)).toBe(deger), 8000)
 const kayitSayisi = async (): Promise<number> => (await bolumuOku(join(program.o.agYolu, 'projeler', 'P-0001'), 'genel')).kayitlar.size
 async function baskasiYazdi(yeni: string, gorulen: string | null, kimlik = 'P-0001'): Promise<void> {
   const o = baskaBilgisayar()
@@ -64,13 +64,12 @@ describe('ürün adının altındaki tür (F4-25)', { timeout: 60_000 }, () => {
     expect(secenekler()).toEqual(['Jenerik', 'Lansman', 'Yeni Ürün', 'İyileştirme', 'Pasif'])
     await sec('İyileştirme')
     expect(tur().textContent).toBe('İyileştirme')
-    await yazildi()
-    expect(await agdaki()).toBe('İyileştirme')
+    await agdaOlunca('İyileştirme') // liste değişikliği, ağdaki hali okunduktan sonra kayda verir
 
     await menuAc('Beta')
     await kutudanYaz(' Ortak geliştirme ')
-    await yazildi()
-    expect([tur('Beta').textContent, await agdaki('P-0002')]).toEqual(['Ortak geliştirme', 'Ortak geliştirme'])
+    await agdaOlunca('Ortak geliştirme', 'P-0002')
+    expect(tur('Beta').textContent).toBe('Ortak geliştirme')
     await menuAc() // projelerde kullanılan tür öteki projede de önerilir
     expect(secenekler()).toEqual(['Jenerik', 'Lansman', 'Yeni Ürün', 'İyileştirme', 'Pasif', 'Ortak geliştirme'])
 

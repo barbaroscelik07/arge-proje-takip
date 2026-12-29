@@ -294,6 +294,25 @@ describe('Bilgiler sekmesi (F2-34)', () => {
     await oku(false, 3)
     await oku(true, 4)
     expect(cakismalar).toHaveBeenCalledTimes(3)
+    // F3-54: soru gelmemişti; bu program yeni bir kayıt yazınca bir kez daha isteniyor
+    projeKarti.mockImplementation(async () => ({ ...kartVerisi(), cakismaVar: true }))
+    durum = { ...durum, yazilanSayisi: { 'P-0002': 1 } }
+    await act(async () => durumDegisti())
+    await bekle()
+    expect(cakismalar).toHaveBeenCalledTimes(3)
+    for (let i = 0; i < 2; i++) {
+      durum = { ...durum, yazilanSayisi: { 'P-0001': 1 } }
+      await act(async () => durumDegisti())
+      await bekle()
+      expect(cakismalar).toHaveBeenCalledTimes(4)
+    }
+  })
+
+  it('F3-54: kart açılırken soru gelmedi, okunan kartta çakışma var: bir kez daha isteniyor, sürekli istenmiyor', async () => {
+    projeKarti.mockImplementation(async () => ({ ...kartVerisi(), cakismaVar: true }))
+    await kartiAc()
+    for (let i = 0; i < 5; i++) await bekle()
+    expect(cakismalar).toHaveBeenCalledTimes(2)
   })
 
   it('F3-20c: başlangıçtan önceki bitiş alınmıyor; yazısı alanın altında, üstte ayrıca uyarı yok; geçerli tarihte kalkıyor', async () => {

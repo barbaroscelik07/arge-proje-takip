@@ -69,7 +69,8 @@ export function Uygulama() {
   useLayoutEffect(() => {
     document.documentElement.scrollTop = listeGorunur ? listeninYeri.current : 0
   }, [listeGorunur])
-  const surum = durum?.sonYenileme // değişince (ağ yenilenince) açık kart yeniden okunur
+  const yazilan = (acikProje !== null && durum?.yazilanSayisi?.[acikProje]) || 0
+  const surum = `${durum?.sonYenileme}|${yazilan}` // ağ yenilenince ve açık projenin kaydı yazılınca (F3-54) kart yeniden okunur
   const acikSatir = satirlar.find((s) => s.kimlik === acikProje)
   const aktariliyor = acikProje !== null && durum?.aktarilanProjeler?.includes(acikProje) === true
 
@@ -87,6 +88,7 @@ export function Uygulama() {
             key={acikProje}
             kimlik={acikProje}
             ad={acikSatir?.ad ?? acikProje}
+            yazilan={yazilan}
             surum={`${surum}${aktariliyor ? ' aktarılıyor' : ''}${acikSatir?.copte ?? ''}`} // çöp kutusu bilgisi değişince de yeniden okunur
             duzenlemeAcik={duzenleme}
             aktariliyor={aktariliyor}
