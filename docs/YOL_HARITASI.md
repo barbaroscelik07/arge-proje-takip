@@ -249,10 +249,10 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 - [x] **F3-52** · ARY · PR #139 · `OnayPenceresi`'nde vazgeçme düğmesinin adı değişebilir, ör. "Geri dön" (TASARIM "Ekran salt okunur olurken yarım kalan yazı" 4). — *Bitti:* Bileşen testi var; ad verilmezse "Vazgeç" yazıyor.
 
-**Paket F3-P11** · KP · Kritik · Ret 0 · Kutuda yazarken gelen değişiklik ve kapanış: F3-50, F3-51 (KP-170; F3-P10'dan hemen sonra. 0.3.0'dan önce öteki bilgisayarlara kurulmaz)
+**Paket F3-P11** · KP · Kritik · Ret 1 · Kutuda yazarken gelen değişiklik ve kapanış: F3-50, F3-51 (KP-170; F3-P10'dan hemen sonra. 0.3.0'dan önce öteki bilgisayarlara kurulmaz)
 
-- [~] **F3-50** · KP · PR — · Başkasının değeri sorusuz ezilmez: değişiklik, kutu açılırken görülen değere göre verilir. Kart, Projeler listesi ve bütün düzenlenen kutular. — *Bitti:* Tablodaki satırların testi var; düzeltmeden önce testin kaldığı PR'da yazıyor; düzenlenen kutuların listesi PR'da.
-- [~] **F3-51** · KP · PR — · Program kapatılırken kutudaki yarım yazı kaybolmaz (geçersiz yazı için Baş tasarımcının yanıtı: MIM-139). — *Bitti:* Tablodaki satırların testi var; kapanış süresi uzamıyor.
+- [~] **F3-50** · KP · PR #141 · Başkasının değeri sorusuz ezilmez: değişiklik, kutu açılırken görülen değere göre verilir. Kart, Projeler listesi ve bütün düzenlenen kutular. — *Bitti:* Tablodaki satırların testi var; düzeltmeden önce testin kaldığı PR'da yazıyor; düzenlenen kutuların listesi PR'da.
+- [d] **F3-51** · KP · PR #141 · Program kapatılırken kutudaki yarım yazı kaybolmaz (geçersiz yazı için Baş tasarımcının yanıtı: MIM-139). — *Bitti:* Tablodaki satırların testi var; kapanış süresi uzamıyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -581,9 +581,9 @@ Genel kurallar: Ekranda "Kanban", "Gantt" yazmaz; Projeler'de Takvim sekmesi yok
 
 **Paket F6-P1** · ARY · Basit · Ret 0 · Genel ekranların ortak parçaları: F6-01, F6-02, F6-03
 
-- [d] **F6-01** · ARY · PR #140 · Genel Bakış'ın bölümleri ve kenar menünün yeni satırları (Genel Bakış 1–3, 6, 8). — *Bitti:* Bileşen testi var; sarı etiket ile kırmızı tarih yan yana gelmiyor.
-- [d] **F6-02** · ARY · PR #140 · Görevler, Tedarik ve Dokümanlar'ın ortak düzeni: sayılı görünüm düğmeleri, süzgeç satırı, sıralanan tablo. — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
-- [d] **F6-03** · ARY · PR #140 · Takvim'in ay görünümü (Takvim 8–11). — *Bitti:* Testte ay geçişi, artık yıl, 4'ten çok satır ve türlerin ayrımı doğru.
+- [x] **F6-01** · ARY · PR #140 · Genel Bakış'ın bölümleri ve kenar menünün yeni satırları (Genel Bakış 1–3, 6, 8). — *Bitti:* Bileşen testi var; sarı etiket ile kırmızı tarih yan yana gelmiyor.
+- [x] **F6-02** · ARY · PR #140 · Görevler, Tedarik ve Dokümanlar'ın ortak düzeni: sayılı görünüm düğmeleri, süzgeç satırı, sıralanan tablo. — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
+- [x] **F6-03** · ARY · PR #140 · Takvim'in ay görünümü (Takvim 8–11). — *Bitti:* Testte ay geçişi, artık yıl, 4'ten çok satır ve türlerin ayrımı doğru.
 
 **Paket F6-P2** · ARY · Basit · Ret 0 · Kartlar, Zaman Çizelgesi ve doz parçaları: F6-04, F6-05, F6-06
 

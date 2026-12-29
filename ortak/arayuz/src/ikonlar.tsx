@@ -171,3 +171,93 @@ export function CopIkonu() {
     </Cizim>
   )
 }
+
+// Kenar menünün Faz 4 ve Faz 6 satırları (F6-01; çizim "Genel Bakış"). Genel Bakış'ın ikonu AnaSayfaIkonu'dur.
+export function GorevlerIkonu() {
+  return (
+    <Cizim>
+      <path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6h8M12 12h8M12 18h8" />
+    </Cizim>
+  )
+}
+
+export function TakvimIkonu() {
+  return (
+    <Cizim>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </Cizim>
+  )
+}
+
+export function DokumanlarIkonu() {
+  return (
+    <Cizim>
+      <path d="M6 3h8l4 4v14H6z" />
+      <path d="M14 3v4h4M9 12h6M9 16h6" />
+    </Cizim>
+  )
+}
+
+export function RaporlarIkonu() {
+  return (
+    <Cizim>
+      <path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3" />
+    </Cizim>
+  )
+}
+
+export function TedarikIkonu() {
+  return (
+    <Cizim>
+      <path d="M3 7l9-4 9 4-9 4-9-4z" />
+      <path d="M3 7v10l9 4 9-4V7" />
+    </Cizim>
+  )
+}
+
+export function ArsivIkonu() {
+  return (
+    <Cizim>
+      <rect x="3" y="4" width="18" height="5" rx="1" />
+      <path d="M5 9v10h14V9M10 13h4" />
+    </Cizim>
+  )
+}
+
+export function AyarlarIkonu() {
+  return (
+    <Cizim>
+      <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" />
+      <circle cx="16" cy="6" r="2" />
+      <circle cx="10" cy="12" r="2" />
+      <circle cx="18" cy="18" r="2" />
+    </Cizim>
+  )
+}
+
+// "PDF al" düğmesi.
+export function IndirIkonu() {
+  return (
+    <Cizim boy={16}>
+      <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
+    </Cizim>
+  )
+}
+
+// Takvimin "Önceki ay" ve "Sonraki ay" düğmeleri.
+export function SolOkIkonu() {
+  return (
+    <Cizim kalinlik={2} boy={16}>
+      <path d="M15 6l-6 6 6 6" />
+    </Cizim>
+  )
+}
+
+export function SagOkIkonu() {
+  return (
+    <Cizim kalinlik={2} boy={16}>
+      <path d="M9 6l6 6-6 6" />
+    </Cizim>
+  )
+}

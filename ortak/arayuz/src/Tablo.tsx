@@ -87,8 +87,13 @@ export interface TabloOzellikleri<S> {
   // Satırın hemen altında açılan özet (F4-21, Projeler listesi). Açılması ve kapanması "ayrinti" gibidir; ikisi birlikte
   // verilmez. Satırı listeden kalkınca (filtre, arama, çöp kutusu) kapanır.
   ozet?: TabloOzeti<S>
+  // Ötekilerle aynı görünen ama burada düzenlenmeyen satırlar (F6-02), ör. genel Tedarik'te etkin madde siparişi. Böyle bir
+  // satırın düzenlenebilen sütunundaki hücresine tıklanınca (ya da orada Enter, F2, yazma) onDene çağrılır.
+  saltOkunurSatir?: { mu: (satir: S) => boolean; onDene: (satir: string) => void }
   // Proje kartındaki daha alçak satırlar.
   sik?: boolean
+  // Çok sütunlu genel listeler (F6-02, Görevler ve Tedarik): hücre aralıkları dar, iki satırlı başlıklar alta hizalı.
+  yogun?: boolean
   enAzGenislik?: number
 }
 
@@ -243,8 +248,13 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
   }
 
   const duzenlenir = (sutun: string) => o.onDuzenle !== undefined && sutunlar.find((s) => s.kimlik === sutun)?.duzenle !== undefined
+  const saltOkunur = (satir: string) => {
+    const s = satirlar[kimlikler.indexOf(satir)]
+    return s !== undefined && (o.saltOkunurSatir?.mu(s) ?? false)
+  }
   const duzenlemeyiAc = (y: Yer, ilkMetin?: string) => {
     if (!duzenlenir(y.sutun)) return
+    if (saltOkunur(y.satir)) return o.saltOkunurSatir?.onDene(y.satir)
     bitti.current = false
     setDuzenlenen({ ...y, ilkMetin })
   }
@@ -338,8 +348,9 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
 
   const tiklandi = (olay: MouseEvent, { satir, sutun }: Yer) => {
     // Çift tıklamanın ikincisi, seçim tıklamaları ve hücredeki düğme ya da bağlantılar ayrıntıyı açıp kapatmaz.
-    if (!acilir || olay.detail > 1 || olay.ctrlKey || olay.metaKey || olay.shiftKey) return
-    if (hucreOgesinde(olay) || duzenlenir(sutun)) return // düzenlenebilen hücreye tıklamak yalnızca seçer (F2-11q)
+    if (olay.detail > 1 || olay.ctrlKey || olay.metaKey || olay.shiftKey || hucreOgesinde(olay)) return
+    if (duzenlenir(sutun) && saltOkunur(satir)) return o.saltOkunurSatir?.onDene(satir)
+    if (!acilir || duzenlenir(sutun)) return // düzenlenebilen hücreye tıklamak yalnızca seçer (F2-11q)
     ilkTiklanan.current = { satir, sutun }
     satiriTut(satir)
     ayrintiyiAcKapat(satir)
@@ -357,6 +368,9 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
   const tasi = (satir: string, yeniSira: number) => {
     if (yeniSira >= 0 && yeniSira < kimlikler.length && yeniSira !== kimlikler.indexOf(satir)) onTasi?.(satir, yeniSira)
   }
+
+  // Yoğun tabloda ilk ve son hücre kenardan biraz uzaktır.
+  const yogunBosluk = (dikey: number, c: number) => `${dikey}px ${c === sutunlar.length - 1 && !satirMenusu ? 14 : 7}px ${dikey}px ${c === 0 && !onTasi ? 18 : 7}px`
 
   const baslikStili: CSSProperties = {
     fontSize: YAZI_BOYUTU.kucuk,
@@ -379,7 +393,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
         <thead>
           <tr>
             {onTasi && <th aria-label="Sıra" style={{ ...baslikStili, width: DAR_HUCRE, padding: 0 }} />}
-            {sutunlar.map((s) => {
+            {sutunlar.map((s, c) => {
               const yon = o.siralama?.sutun === s.kimlik ? o.siralama.yon : null
               const baslik =
                 s.siralanir && o.onSirala ? (
@@ -394,6 +408,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                       border: 'none',
                       background: 'transparent',
                       font: 'inherit',
+                      textAlign: 'left',
                       color: yon === null ? 'inherit' : RENKLER.lacivert,
                       cursor: 'pointer'
                     }}
@@ -410,7 +425,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                   scope="col"
                   aria-label={s.menu && s.baslik} // menü düğmesinin adı başlığa karışmasın
                   aria-sort={yon === null ? undefined : yon === 'artan' ? 'ascending' : 'descending'}
-                  style={{ ...baslikStili, width: s.genislik }}
+                  style={{ ...baslikStili, width: s.genislik, ...(o.yogun ? { padding: yogunBosluk(9, c), verticalAlign: 'bottom', lineHeight: 1.3 } : {}) }}
                 >
                   {s.menu ? (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4, margin: '-6px -6px -6px 0' }}>
@@ -444,8 +459,9 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
             const sutunSayisi = sutunlar.length + (onTasi ? 1 : 0) + (satirMenusu ? 1 : 0)
             const etkinSatir = etkin?.satir === kimlik
             const hedefMi = birakma?.satir === kimlik
+            const satirSaltOkunur = o.saltOkunurSatir?.mu(satir) ?? false
             const hucreStili: CSSProperties = {
-              fontSize: YAZI_BOYUTU.tablo,
+              fontSize: o.yogun ? YAZI_BOYUTU.yardimci : YAZI_BOYUTU.tablo,
               fontWeight: YAZI_KALINLIGI.normal,
               color: RENKLER.lacivert,
               textAlign: 'left',
@@ -505,7 +521,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                       </button>
                     </td>
                   )}
-                  {sutunlar.map((s) => {
+                  {sutunlar.map((s, c) => {
                     const y: Yer = { satir: kimlik, sutun: s.kimlik }
                     const etkinMi = etkinSatir && etkin?.sutun === s.kimlik
                     const aralikta = secilen !== null && secilen.satirlar.includes(kimlik) && secilen.sutunlar.includes(s.kimlik)
@@ -517,7 +533,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                         scope={s.satirBasligi ? 'row' : undefined}
                         role={s.satirBasligi ? 'rowheader' : 'gridcell'}
                         aria-selected={aralikta}
-                        aria-readonly={!duzenlenir(s.kimlik)}
+                        aria-readonly={!duzenlenir(s.kimlik) || satirSaltOkunur}
                         tabIndex={etkinMi ? 0 : -1}
                         data-etkin={etkinMi}
                         data-duzenlenen={duzenleniyor}
@@ -532,10 +548,11 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                           if (!gecerli && olay.target === olay.currentTarget) sec(y)
                         }}
                         onClick={duzenleniyor ? undefined : (olay) => tiklandi(olay, y)}
-                        onDoubleClick={duzenleniyor ? undefined : () => duzenlemeyiAc(y)}
+                        onDoubleClick={duzenleniyor || satirSaltOkunur ? undefined : () => duzenlemeyiAc(y)}
                         onKeyDown={(olay) => tus(olay, y)}
                         style={{
                           ...hucreStili,
+                          ...(o.yogun ? { padding: yogunBosluk(10, c) } : {}),
                           ...(duzenleniyor ? { padding: '4px 6px' } : { cursor: acilir && !duzenlenir(s.kimlik) ? 'pointer' : 'default', userSelect: 'none' }),
                           ...(aralikta && cokluSecim ? { background: RENKLER.vurguZemini } : {}),
                           outline: 'none',
