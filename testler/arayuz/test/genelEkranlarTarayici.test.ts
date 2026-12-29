@@ -10,6 +10,7 @@ const PROGRAM = `
   import { GenelBakisOrnegi } from './yardimci/genelBakisOrnegi'
   import { DokumanlarOrnegi, GorevlerOrnegi, TedarikOrnegi } from './yardimci/genelListeOrnegi'
   import { TakvimOrnegi } from './yardimci/takvimOrnegi'
+  import { ProjeKartlariOrnegi } from './yardimci/projeKartlariOrnegi'
   window.kayit = []
   const bildir = (...o) => window.kayit.push(o)
   const EKRANLAR = {
@@ -20,7 +21,8 @@ const PROGRAM = `
     gorevler: () => <GorevlerOrnegi bildir={bildir} />,
     tedarik: () => <TedarikOrnegi bildir={bildir} />,
     dokumanlar: () => <DokumanlarOrnegi bildir={bildir} />,
-    takvim: () => <TakvimOrnegi bildir={bildir} />
+    takvim: () => <TakvimOrnegi bildir={bildir} />,
+    kartlar: () => <ProjeKartlariOrnegi bildir={bildir} />
   }
   const Ekran = EKRANLAR[window.ekran]
   createRoot(document.getElementById('kok')).render(
@@ -100,5 +102,33 @@ describe.skipIf(!tarayiciVar)('genel ekranlar gerçek tarayıcıda (F6-P1)', () 
     expect(await tasma(s)).toBe(0)
     const dar = await ac('takvim', 820)
     expect([await tasma(dar), await dar.locator('table').evaluate((t) => t.parentElement!.scrollWidth > t.parentElement!.clientWidth)]).toEqual([0, true])
+  })
+  it('Kartlar: gerçek sürükleme durumu değiştiriyor, tıklama sayılmıyor; "⋯" kartın üzerine gelince görünüyor', async () => {
+    const s = await ac('kartlar')
+    expect(await tasma(s)).toBe(0)
+    const kart = s.getByRole('article', { name: 'Ürün A 10 mg' })
+    const gorunurluk = () => kart.getByRole('button', { name: /işlemleri/ }).evaluate((d) => getComputedStyle(d.closest('span')!).opacity)
+    expect(await gorunurluk()).toBe('0')
+    await kart.hover()
+    expect(await gorunurluk()).toBe('1')
+    await kart.dragTo(s.getByRole('region', { name: 'Beklemede' }))
+    expect(await s.evaluate(() => (window as unknown as { kayit: string[][] }).kayit)).toEqual([['durum', 'a', 'Beklemede']])
+    expect(await s.getByRole('region', { name: 'Beklemede' }).getByRole('article').count()).toBe(2)
+  })
+
+  it('Kartlar: dar sütun sürüklerken beklenince açılıyor; dar pencerede sütunlar kendi içinde kayıyor', async () => {
+    const s = await ac('kartlar')
+    const [k, d] = [(await s.getByRole('article', { name: 'Ürün A 10 mg' }).boundingBox())!, (await s.getByRole('button', { name: /^Yarım kaldı/ }).boundingBox())!]
+    await s.mouse.move(k.x + 60, k.y + 60)
+    await s.mouse.down()
+    await s.mouse.move(d.x + 10, d.y + 200, { steps: 5 })
+    await s.mouse.move(d.x + 12, d.y + 205)
+    await s.getByRole('region', { name: 'Yarım kaldı' }).waitFor()
+    const acilan = (await s.getByRole('region', { name: 'Yarım kaldı' }).boundingBox())!
+    await s.mouse.move(acilan.x + 60, acilan.y + 200, { steps: 3 })
+    await s.mouse.up()
+    expect(await s.getByRole('region', { name: 'Yarım kaldı' }).getByRole('article', { name: 'Ürün A 10 mg' }).count()).toBe(1)
+    const darPencere = await ac('kartlar', 900)
+    expect(await tasma(darPencere)).toBe(0)
   })
 })

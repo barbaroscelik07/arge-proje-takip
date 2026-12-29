@@ -26,7 +26,10 @@ const ISLEM_ADLARI = {
   sagaTasi: 'Sağa taşı',
   // Dosya / bağlantı alanının menüsü (F3-27); "Aç" yukarıdadır.
   degistir: 'Değiştir',
-  kaldir: 'Kaldır'
+  kaldir: 'Kaldır',
+  // Projeler · Kartlar'daki kartın menüsü (F6-04).
+  durumuDegistir: 'Durumu değiştir',
+  onceligiDegistir: 'Önceliği değiştir'
 } as const
 
 export type MenuIslemi = keyof typeof ISLEM_ADLARI
@@ -38,8 +41,10 @@ export type EklemeIslemi = 'alanEkle' | 'tabloEkle'
 export type SutunIslemi = 'yenidenAdlandir' | 'solaTasi' | 'sagaTasi' | 'sil'
 // Dosya / bağlantı alanının menüsündeki işlemler.
 export type DosyaIslemi = 'ac' | 'degistir' | 'kaldir'
+// Kartlar'daki kartın menüsündeki işlemler; seçilince kartın içinde değer listesi açılır.
+export type KartIslemi = 'durumuDegistir' | 'onceligiDegistir'
 // Tablo satırının menüsündeki işlemler.
-export type SatirIslemi = Exclude<MenuIslemi, EklemeIslemi | SutunIslemi | DosyaIslemi> | 'sil' | 'ac'
+export type SatirIslemi = Exclude<MenuIslemi, EklemeIslemi | SutunIslemi | DosyaIslemi | KartIslemi> | 'sil' | 'ac'
 
 const ISLEMLER: readonly Islem[] = ['yenidenAdlandir', 'yukariTasi', 'asagiTasi', 'sil']
 export const SATIR_ISLEMLERI: readonly SatirIslemi[] = ['cogalt', 'yukariTasi', 'asagiTasi', 'sil']
