@@ -11,6 +11,7 @@ const PROGRAM = `
   import { DokumanlarOrnegi, GorevlerOrnegi, TedarikOrnegi } from './yardimci/genelListeOrnegi'
   import { TakvimOrnegi } from './yardimci/takvimOrnegi'
   import { ProjeKartlariOrnegi } from './yardimci/projeKartlariOrnegi'
+  import { ZamanCizelgesiOrnegi } from './yardimci/zamanCizelgesiOrnegi'
   window.kayit = []
   const bildir = (...o) => window.kayit.push(o)
   const EKRANLAR = {
@@ -22,7 +23,10 @@ const PROGRAM = `
     tedarik: () => <TedarikOrnegi bildir={bildir} />,
     dokumanlar: () => <DokumanlarOrnegi bildir={bildir} />,
     takvim: () => <TakvimOrnegi bildir={bildir} />,
-    kartlar: () => <ProjeKartlariOrnegi bildir={bildir} />
+    kartlar: () => <ProjeKartlariOrnegi bildir={bildir} />,
+    cizelge: () => <ZamanCizelgesiOrnegi bildir={bildir} karttan />,
+    cizelge24: () => <ZamanCizelgesiOrnegi bildir={bildir} ilkAralik={24} />,
+    cizelgeOcak: () => <ZamanCizelgesiOrnegi bildir={bildir} bugun="2027-01-06" />
   }
   const Ekran = EKRANLAR[window.ekran]
   createRoot(document.getElementById('kok')).render(
@@ -130,5 +134,35 @@ describe.skipIf(!tarayiciVar)('genel ekranlar gerçek tarayıcıda (F6-P1)', () 
     expect(await s.getByRole('region', { name: 'Yarım kaldı' }).getByRole('article', { name: 'Ürün A 10 mg' }).count()).toBe(1)
     const darPencere = await ac('kartlar', 900)
     expect(await tasma(darPencere)).toBe(0)
+  })
+  it.each(['cizelge', 'cizelge24', 'cizelgeOcak'])('%s: üst satırdaki yazılar birbirine binmiyor, sayfa yana kaymıyor', async (ekran) => {
+    const s = await ac(ekran)
+    expect(await tasma(s)).toBe(0)
+    const yazilar = await s.getByRole('columnheader', { name: 'Takvim' }).locator('span').evaluateAll((l) =>
+      l.map((e) => {
+        const r = document.createRange()
+        r.selectNodeContents(e)
+        const k = r.getBoundingClientRect()
+        return { metin: e.textContent!, sol: k.left, sag: k.right, ust: k.top, alt: k.bottom }
+      })
+    )
+    const binen = yazilar.flatMap((a, i) => yazilar.slice(i + 1).filter((b) => a.sol < b.sag && b.sol < a.sag && a.ust < b.alt - 3 && b.ust < a.alt - 3).map((b) => `${a.metin} / ${b.metin}`))
+    expect(binen).toEqual([])
+  })
+
+  it('Zaman Çizelgesi: çubuk sürüklenmiyor; küçük pencere çubuğun yanında, ekranın içinde', async () => {
+    const s = await ac('cizelge')
+    const cubuk = s.getByRole('button', { name: /^5 · .*ayrıntı/ })
+    const once = (await cubuk.boundingBox())!
+    await s.mouse.move(once.x + 10, once.y + 19)
+    await s.mouse.down()
+    await s.mouse.move(once.x + 200, once.y + 19, { steps: 5 })
+    await s.mouse.up()
+    expect(await cubuk.boundingBox()).toEqual(once)
+    await s.keyboard.press('Escape')
+    await cubuk.click()
+    const p = (await s.getByRole('dialog').boundingBox())!
+    expect([p.x >= 0, p.x + p.width <= 1440, p.y + p.height <= 900, p.y >= once.y + once.height || p.y + p.height <= once.y]).toEqual([true, true, true, true])
+    expect(await s.getByRole('dialog').evaluate((e) => e.scrollHeight - e.clientHeight)).toBe(0)
   })
 })

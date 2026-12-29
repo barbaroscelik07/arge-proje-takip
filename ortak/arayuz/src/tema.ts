@@ -59,7 +59,10 @@ export const RENKLER = {
   // İlerleme çubuğu
   cubukZemin: '#E7EBF2',
   cubukSeciliZemin: '#DDE3ED',
-  cubukGenel: '#334155'
+  cubukGenel: '#334155',
+
+  // Zaman Çizelgesi (F6-05); gerçekleşen çubuk "baglanti" rengindedir.
+  planlanan: '#BFE7EE'
 } as const
 
 export const YAZI_TIPI = "'IBM Plex Sans', system-ui, sans-serif"

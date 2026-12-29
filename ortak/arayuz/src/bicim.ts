@@ -65,6 +65,9 @@ export function ayAdiYaz(ay: string): string {
   return p && AYLAR[Number(p[2]) - 1] ? `${AYLAR[Number(p[2]) - 1]} ${p[1]}` : ay
 }
 
+// "2026-12" → "Ara"
+export const kisaAyYaz = (ay: string): string => ayAdiYaz(ay).slice(0, 3)
+
 // "2026-12-28" → "28 Aralık 2026 Pazartesi"
 export function uzunTarihYaz(tarih: string): string {
   const t = new Date(`${tarih}T00:00:00Z`)
