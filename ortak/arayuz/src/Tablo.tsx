@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSPropert
 import { AsagiOkIkonu, TutamacIkonu, YukariOkIkonu } from './ikonlar'
 import { IslemMenusu, KUCUK_DUGME, type EkIslem, type SatirIslemi, type SutunIslemi } from './IslemMenusu'
 import { kaydirmaAlani } from './kaydirma'
+import type { RaporTuru } from './raporlar'
 import { SatirOzeti } from './SatirOzeti'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 
@@ -60,6 +61,8 @@ export interface SatirMenusu {
   onSec: (satir: string, islem: SatirIslemi) => void
   // O satırda yapılamayan işlemler; soluk görünür. İlk satırda "Yukarı taşı", son satırda "Aşağı taşı" zaten soluktur.
   kapali?: (satir: string) => readonly SatirIslemi[]
+  // "raporAl" işlemi varsa: o satır için seçilen rapor (F4-11a).
+  onRapor?: (satir: string, rapor: RaporTuru) => void
 }
 
 export interface TabloOzellikleri<S> {
@@ -594,6 +597,7 @@ export function Tablo<S>(o: TabloOzellikleri<S>) {
                           ...(satirMenusu.kapali?.(kimlik) ?? [])
                         ]}
                         onSec={(islem) => satirMenusu.onSec(kimlik, islem)}
+                        onRapor={(rapor) => satirMenusu.onRapor?.(kimlik, rapor)}
                       />
                     </td>
                   )}

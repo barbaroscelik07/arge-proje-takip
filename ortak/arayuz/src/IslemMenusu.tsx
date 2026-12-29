@@ -1,8 +1,9 @@
-import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { useAcilirYer } from './acilirYer'
+import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
+import { MENU_GENISLIGI, useAcilirYer } from './acilirYer'
 import { ACILIR_STILI, SECENEK_STILI } from './girisler'
-import { UcNoktaIkonu } from './ikonlar'
-import { RENKLER } from './tema'
+import { AcKapaIkonu, UcNoktaIkonu } from './ikonlar'
+import { RAPORLAR, type RaporTuru } from './raporlar'
+import { RENKLER, YAZI_BOYUTU } from './tema'
 
 const ISLEM_ADLARI = {
   yenidenAdlandir: 'Yeniden adlandır',
@@ -21,6 +22,8 @@ const ISLEM_ADLARI = {
   anaProjedenAyir: 'Ana projeden ayır',
   // Çöpteki projenin menüsünde yalnızca bu bulunur (F3-24a).
   geriYukle: 'Geri yükle',
+  // Seçilince aynı menüde üç rapor görünür (F4-11a); seçilen rapor "onRapor" ile bildirilir.
+  raporAl: 'Rapor al',
   // Bölümün "+" menüsü (F3-25).
   alanEkle: 'Alan ekle',
   tabloEkle: 'Tablo ekle',
@@ -106,33 +109,129 @@ export interface IslemMenusuOzellikleri<I extends MenuIslemi> {
   acikVurgusu?: boolean
   // "Sil"in üstünde ince çizgi (sütun menüsü, F3-26).
   silAyrac?: boolean
+  // "raporAl" işlemi varsa verilir: seçilen rapor.
+  onRapor?: (rapor: RaporTuru) => void
 }
 
-// "⋯" menüsü (BT-024). Bölüm başlığında, alanda ve tablo satırında kullanılabilir. Klavye: Enter, Boşluk ya da aşağı ok
-// açar; oklar, Home ve End gezer; Esc kapatıp düğmeye döner.
+interface Secenek {
+  ad: string
+  sag?: string // sağda gri yazı
+  kapaliMi?: boolean
+  ayrac?: boolean
+  // Verilirse seçenek menüyü kapatmaz, yerine bu satırları gösterir.
+  altlar?: readonly Secenek[]
+  sec?: () => void
+}
+
+const raporSecenekleri = (onRapor?: (rapor: RaporTuru) => void): Secenek[] =>
+  (Object.keys(RAPORLAR) as RaporTuru[]).map((r) => ({ ad: RAPORLAR[r].ad, sag: RAPORLAR[r].bicim, sec: () => onRapor?.(r) }))
+
+// "⋯" menüsü (BT-024). Bölüm başlığında, alanda ve tablo satırında kullanılabilir.
 export function IslemMenusu<I extends MenuIslemi = Islem>(o: IslemMenusuOzellikleri<I>) {
-  const { ad, onSec, kapali = [], kucuk = false, sekmeDisi = false, hiza = 'sag' } = o
+  const { onSec, kapali = [], kucuk = false } = o
   const islemler = o.islemler ?? (ISLEMLER as readonly MenuIslemi[] as readonly I[])
-  const secenekler = islemler.map((islem) => ({ ad: ISLEM_ADLARI[islem] as string, kapaliMi: kapali.includes(islem), ayrac: o.silAyrac === true && islem === 'sil', sec: () => onSec(islem) }))
-  if (o.ekIslem) secenekler.splice((islemler as readonly MenuIslemi[]).indexOf('yenidenAdlandir') + 1, 0, { ad: o.ekIslem.ad, kapaliMi: false, ayrac: false, sec: o.ekIslem.onSec })
+  const secenekler = islemler.map((islem): Secenek => ({
+    ad: ISLEM_ADLARI[islem],
+    kapaliMi: kapali.includes(islem),
+    ayrac: o.silAyrac === true && islem === 'sil',
+    ...(islem === 'raporAl' ? { altlar: raporSecenekleri(o.onRapor) } : { sec: () => onSec(islem) })
+  }))
+  if (o.ekIslem) secenekler.splice((islemler as readonly MenuIslemi[]).indexOf('yenidenAdlandir') + 1, 0, { ad: o.ekIslem.ad, sec: o.ekIslem.onSec })
+  return (
+    <AcilirMenu ad={o.ad} secenekler={secenekler} hiza={o.hiza ?? 'sag'}>
+      {(ozellikler, acik) => (
+        <button
+          {...ozellikler}
+          type="button"
+          tabIndex={o.sekmeDisi ? -1 : 0}
+          aria-label={o.ad}
+          style={{ ...(kucuk ? KUCUK_DUGME : IKON_DUGMESI), ...(o.acikVurgusu && acik ? { border: `1px solid ${RENKLER.camgobegi}`, background: RENKLER.vurguZemini } : {}) }}
+        >
+          {o.ikon ?? <UcNoktaIkonu />}
+        </button>
+      )}
+    </AcilirMenu>
+  )
+}
+
+export interface RaporAlMenusuOzellikleri {
+  onRapor: (rapor: RaporTuru) => void
+  // Rapor hazırlanırken düğme soluktur.
+  hazirlaniyor?: boolean
+  hiza?: 'sol' | 'sag'
+}
+
+// Proje kartındaki ve seçim satırındaki "Rapor al" düğmesi; basılınca üç rapor (F4-11a, BT-103).
+export function RaporAlMenusu({ onRapor, hazirlaniyor = false, hiza = 'sag' }: RaporAlMenusuOzellikleri) {
+  return (
+    <AcilirMenu ad="Rapor al" secenekler={raporSecenekleri(onRapor)} hiza={hiza}>
+      {(ozellikler) => (
+        <button
+          {...ozellikler}
+          type="button"
+          disabled={hazirlaniyor}
+          style={{ ...IKON_DUGMESI, width: 'auto', gap: 8, padding: '0 12px 0 14px', font: 'inherit', fontSize: YAZI_BOYUTU.yardimci, whiteSpace: 'nowrap', ...(hazirlaniyor ? { color: RENKLER.soluk, cursor: 'default' } : {}) }}
+        >
+          Rapor al
+          <AcKapaIkonu acik />
+        </button>
+      )}
+    </AcilirMenu>
+  )
+}
+
+interface DugmeBaglantisi {
+  ref: RefObject<HTMLButtonElement>
+  'aria-haspopup': 'menu'
+  'aria-expanded': boolean
+  onClick: () => void
+}
+
+// Sağda biçim yazan satırlar tek satıra sığsın.
+const RAPOR_MENUSU_GENISLIGI = 210
+
+interface AcilirMenuOzellikleri {
+  ad: string
+  secenekler: readonly Secenek[]
+  hiza: 'sol' | 'sag'
+  children: (ozellikler: DugmeBaglantisi, acik: boolean) => ReactNode // menünün düğmesi
+}
+
+// Düğme ve altında açılan menü. Klavye: Enter, Boşluk ya da aşağı ok açar; oklar, Home ve End gezer; Esc kapatıp düğmeye
+// döner. Alt satırlarda Esc ve sol ok önceki satırlara döner.
+function AcilirMenu({ ad, secenekler, hiza, children }: AcilirMenuOzellikleri) {
   const [sira, setSira] = useState<number | null>(null) // üzerinde durulan seçenek; null: menü kapalı
+  const [ust, setUst] = useState<number | null>(null) // alt satırları gösterilen seçenek
   const kap = useRef<HTMLDivElement>(null)
   const dugme = useRef<HTMLButtonElement>(null)
   const acik = sira !== null
-  const yer = useAcilirYer(dugme, acik, hiza)
+  const gorunen = (ust === null ? undefined : secenekler[ust]?.altlar) ?? secenekler
+  const yer = useAcilirYer(dugme, acik, hiza, gorunen.some((s) => s.sag) ? RAPOR_MENUSU_GENISLIGI : MENU_GENISLIGI)
 
   useLayoutEffect(() => {
     if (sira !== null) kap.current?.querySelectorAll<HTMLElement>('[role="menuitem"]')[sira]?.focus()
-  }, [sira])
+  }, [sira, ust])
 
-  const kapat = () => {
+  const kapan = () => {
     setSira(null)
+    setUst(null)
+  }
+  const kapat = () => {
+    kapan()
     dugme.current?.focus()
+  }
+  const altaGec = (i: number) => {
+    setUst(i)
+    setSira(0)
+  }
+  const geri = () => {
+    setSira(ust)
+    setUst(null)
   }
   const tus = (e: KeyboardEvent) => {
     if (e.key === 'Tab' || (e.key === 'Escape' && !acik)) return
     e.stopPropagation() // menü bir tablo hücresindeyse tuşlar tabloda gezinmesin
-    const son = secenekler.length - 1
+    const son = gorunen.length - 1
     const yeni =
       e.key === 'ArrowDown' ? (sira === null || sira === son ? 0 : sira + 1)
       : e.key === 'ArrowUp' ? (sira === null || sira === 0 ? son : sira - 1)
@@ -142,9 +241,15 @@ export function IslemMenusu<I extends MenuIslemi = Islem>(o: IslemMenusuOzellikl
     if (yeni !== null) {
       e.preventDefault()
       setSira(yeni)
+    } else if (ust !== null && (e.key === 'Escape' || e.key === 'ArrowLeft')) {
+      e.preventDefault()
+      geri()
     } else if (e.key === 'Escape') {
       e.preventDefault()
       kapat()
+    } else if (e.key === 'ArrowRight' && sira !== null && gorunen[sira].altlar && !gorunen[sira].kapaliMi) {
+      e.preventDefault()
+      altaGec(sira)
     }
   }
 
@@ -155,25 +260,14 @@ export function IslemMenusu<I extends MenuIslemi = Islem>(o: IslemMenusuOzellikl
       onMouseDown={(e) => e.stopPropagation()}
       onBlur={(e) => {
         // Dışarı tıklamak ya da Tab ile çıkmak kapatır.
-        if (acik && !e.currentTarget.contains(e.relatedTarget)) setSira(null)
+        if (acik && !e.currentTarget.contains(e.relatedTarget)) kapan()
       }}
       style={{ display: 'inline-flex' }}
     >
-      <button
-        ref={dugme}
-        type="button"
-        tabIndex={sekmeDisi ? -1 : 0}
-        aria-label={ad}
-        aria-haspopup="menu"
-        aria-expanded={acik}
-        onClick={() => (acik ? kapat() : setSira(0))}
-        style={{ ...(kucuk ? KUCUK_DUGME : IKON_DUGMESI), ...(o.acikVurgusu && acik ? { border: `1px solid ${RENKLER.camgobegi}`, background: RENKLER.vurguZemini } : {}) }}
-      >
-        {o.ikon ?? <UcNoktaIkonu />}
-      </button>
+      {children({ ref: dugme, 'aria-haspopup': 'menu', 'aria-expanded': acik, onClick: () => (acik ? kapat() : setSira(0)) }, acik)}
       {acik && (
-        <div role="menu" aria-label={ad} style={{ ...ACILIR_STILI, ...yer }}>
-          {secenekler.map(({ ad: secenekAdi, kapaliMi, ayrac, sec }, i) => (
+        <div role="menu" aria-label={(ust === null ? undefined : secenekler[ust]?.ad) ?? ad} style={{ ...ACILIR_STILI, ...yer }}>
+          {gorunen.map(({ ad: secenekAdi, sag, kapaliMi = false, ayrac, altlar, sec }, i) => (
             <Fragment key={secenekAdi}>
               {ayrac && <div role="separator" style={{ height: 1, margin: '5px 6px', background: RENKLER.cizgi }} />}
               <button
@@ -181,16 +275,21 @@ export function IslemMenusu<I extends MenuIslemi = Islem>(o: IslemMenusuOzellikl
                 role="menuitem"
                 tabIndex={-1}
                 aria-disabled={kapaliMi}
+                aria-haspopup={altlar && 'menu'}
                 // Üzerine gelme değil hareket: klavyeyle açılan menünün altında duran fare seçimi değiştirmesin.
                 onMouseMove={() => setSira(i)}
                 onClick={() => {
                   if (kapaliMi) return
+                  if (altlar) return altaGec(i)
                   kapat()
-                  sec()
+                  sec?.()
                 }}
                 style={{
                   ...SECENEK_STILI,
-                  display: 'block',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 28,
                   width: '100%',
                   border: 'none',
                   outline: 'none',
@@ -202,6 +301,8 @@ export function IslemMenusu<I extends MenuIslemi = Islem>(o: IslemMenusuOzellikl
                 }}
               >
                 {secenekAdi}
+                {sag && <span style={{ fontSize: YAZI_BOYUTU.kucuk, color: RENKLER.yaziIkincil }}>{sag}</span>}
+                {altlar && <AcKapaIkonu acik={false} />}
               </button>
             </Fragment>
           ))}

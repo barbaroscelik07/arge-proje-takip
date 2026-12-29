@@ -7,20 +7,13 @@ import { CarpiIkonu } from './ikonlar'
 import { IKON_DUGMESI } from './IslemMenusu'
 import { OnayPenceresi } from './Pencere'
 import { DIKEY, ETIKET, KUTU } from './pencereParcalari'
+import { RAPORLAR, type RaporTuru } from './raporlar'
 import { AdListesi } from './SecimSatiri'
 import { RENKLER, YAZI_BOYUTU, YAZI_KALINLIGI } from './tema'
 import { UyariSeridi } from './UyariSeridi'
 
 // Rapor ekranlarının ortak parçaları (F4-10; TASARIM.md "Raporlar › Ortak kurallar" 2, 3, 5, 7 ve 11). Dosyayı, adını,
 // klasörü ve projeleri program verir.
-
-export type RaporTuru = 'proje' | 'milestone' | 'durum'
-
-export const RAPORLAR: Readonly<Record<RaporTuru, { ad: string; bicim: 'Excel' | 'PDF'; aciklama: string }>> = {
-  proje: { ad: 'Proje Raporu', bicim: 'Excel', aciklama: 'Projenin bütün bilgileri, görevleri ve siparişleri; üç sayfa.' },
-  milestone: { ad: 'Milestone Raporu', bicim: 'Excel', aciklama: '5 faz ve 16 adım, şirketin MILESTONE şablonunda.' },
-  durum: { ad: 'Durum Raporu', bicim: 'PDF', aciklama: 'Projelerin genel özeti ve her proje için bir sayfa.' }
-}
 
 const KART = { background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14, color: RENKLER.lacivert } as const
 
