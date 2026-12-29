@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 29.12.2026 14:25 · Denetleme
+**Son güncelleme:** 29.12.2026 15:46 · Denetleme
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`, `faz3_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -16,7 +16,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi **F4-P9** (Kritik, Ret 0; F4-29, F4-30: yeni bilgi alanları), DEN-209 ile verildi. Dal: `adim/f4-29-yeni-bilgi-alanlari`. Ondan sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+PR #146 (**F4-P9**, KP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 29.12.2026 15:46). Hatalı adım F4-29: kullanıcının "Patent" ya da "Etkin madde siparişi" adlı kendi alanı varken yeni kutuya yazmaya başlayınca pencere boşalıyor (gerçek Chrome'da denendi). F4-30 uygun. Düzeltme aynı dalda, DEN-210 ile KP'de: `adim/f4-29-yeni-bilgi-alanlari`. Paket birleşmeden F4-P5 ve F4-P10 verilmez. Ondan sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
 
 PR #145 (F4-P12, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 3e10786; Denetleme, 29.12.2026 14:25). F4-38, F4-39 `[x]`. Ortak klasörün yolu bilgisayarda da hatırlanıyor; seçilen klasörde proje yoksa yakınına bakılıp soruluyor, karar verilene kadar hiçbir yere yazılmıyor. Önceden yanlış kaydedilmiş yol açılışta yakalanıyor.
 
