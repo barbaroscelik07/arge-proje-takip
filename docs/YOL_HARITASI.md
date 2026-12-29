@@ -364,8 +364,8 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P12** · KP · Kritik · Ret 0 · Ortak klasörün hatırlanması ve seçimin denetlenmesi: F4-38, F4-39 (0.3.0; MIM-138, BT-093; TASARIM.md aynı adlı bölüm)
 
-- [ ] **F4-38** · KP · PR — · Bağlanılan yol bilgisayardaki yerel klasörde de saklanır (1); `docs/YEDEKTEN_DONUS.md` 50. satırdaki "`baglanti.json` dosyasını silin" adımı buna göre düzeltilir. — *Bitti:* Testte yeni sürüm boş klasöre açılınca soru çıkmıyor; hatırlanan yola ulaşılamıyorsa yeniden sorulmuyor.
-- [ ] **F4-39** · KP · PR — · Seçilen klasörün denetlenmesi (2–5; 6. madde F4-40'ta). — *Bitti:* Tasarımdaki tablonun her satırının testi var; karar verilene kadar seçilen klasöre ve ayara hiçbir şey yazılmadığı gösterildi; bir üst, iki üst ve bir alt klasör denendi; önceden yanlış kaydedilmiş yol açılışta yakalanıyor.
+- [~] **F4-38** · KP · PR — · Bağlanılan yol bilgisayardaki yerel klasörde de saklanır (1); `docs/YEDEKTEN_DONUS.md` 50. satırdaki "`baglanti.json` dosyasını silin" adımı buna göre düzeltilir. — *Bitti:* Testte yeni sürüm boş klasöre açılınca soru çıkmıyor; hatırlanan yola ulaşılamıyorsa yeniden sorulmuyor.
+- [~] **F4-39** · KP · PR — · Seçilen klasörün denetlenmesi (2–5; 6. madde F4-40'ta). — *Bitti:* Tasarımdaki tablonun her satırının testi var; karar verilene kadar seçilen klasöre ve ayara hiçbir şey yazılmadığı gösterildi; bir üst, iki üst ve bir alt klasör denendi; önceden yanlış kaydedilmiş yol açılışta yakalanıyor.
 
 **Paket F4-P9** · KP · Kritik · Ret 0 · Yeni bilgi alanları: F4-29, F4-30
 
