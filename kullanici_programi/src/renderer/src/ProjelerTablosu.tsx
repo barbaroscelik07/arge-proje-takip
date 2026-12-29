@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useSyncExternalStore, type FocusEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useReducer, useRef, useSyncExternalStore, type FocusEvent, type ReactNode } from 'react'
 import {
   IlerlemeCubugu,
   ListeGirisi,
@@ -21,6 +21,7 @@ import {
 import type { FiltreSecenekleri, TabloAlani, TabloDegeri } from '../../kopru'
 import { bugunTarihi, gecikti, type IlerlemeDegeri, type ProjeSatiri } from './projelerListesi'
 import { DURUM_SECENEKLERI, DUZENLENEN_SUTUNLAR, duzenlenenMi, ONCELIK_SECENEKLERI, oncelikDegeri, oncelikYazisi } from './tabloAlanlari'
+import { ProjeOzetIcerigi } from './ProjeOzetIcerigi'
 import { hucreMetni, panoOku, panoYaz, yapistirmaPlani, type YapistirmaPlani } from './tabloPanosu'
 import { useCubuklarSigar } from './useCubuklarSigar'
 import { useHucrePanosu } from './useHucrePanosu'
@@ -216,9 +217,13 @@ export interface ProjelerTablosuOzellikleri {
   onYapistir?: (plan: YapistirmaPlani) => void // F2-30; verilmezse yapıştırılamaz
   copte?: boolean // F3-24: çöp kutusundaki projeler gösteriliyor
   satirMenusu?: SatirMenusu // F3-24
+  onKartAc: (kimlik: string) => void // F4-27: özetteki "Proje kartını aç" ya da ürün adına çift tıklama
+  ozetSurumu: unknown // değişince açık özetin içeriği yenilenir
+  acilacakOzet?: string // F2-28: yeni oluşan proje; satırı gelince özeti açılır ve onOzetAcildi çağrılır
+  onOzetAcildi?: () => void
 }
 
-export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, turler, secenekler, onDuzenle, onYapistir, copte = false, satirMenusu }: ProjelerTablosuOzellikleri) {
+export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, turler, secenekler, onDuzenle, onYapistir, copte = false, satirMenusu, onKartAc, ozetSurumu, acilacakOzet, onOzetAcildi }: ProjelerTablosuOzellikleri) {
   const kutu = useRef<HTMLDivElement>(null)
   const asil = sutunlar(bugunTarihi(), secenekler, useCubuklarSigar(kutu, satirlar), turler, onDuzenle && ((kimlik, tur) => onDuzenle(kimlik, 'proje_turu', tur || null)))
   const liste = copte ? [...asil.map((s) => ({ ...s, genislik: daralt(String(s.genislik)) })), COP_SUTUNU] : asil
@@ -231,6 +236,13 @@ export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, t
     (secim) => panoYaz(secim.satirlar.map((r) => secim.sutunlar.map((c) => hucreMetni(satirlar[r], liste[c].kimlik)))),
     (metin, secim) => onYapistir?.(yapistirmaPlani(panoOku(metin), secim, satirlar, liste, secenekler))
   )
+  // Özeti yalnızca tablo açar: satırın düzenlenmeyen hücresine tıklanmış gibi yapılır.
+  const acilacakSira = satirlar.findIndex((s) => s.kimlik === acilacakOzet)
+  useLayoutEffect(() => {
+    if (acilacakSira < 0) return
+    kutu.current?.querySelectorAll<HTMLElement>('tbody [role="rowheader"]')[acilacakSira]?.click()
+    onOzetAcildi?.()
+  }, [acilacakOzet, acilacakSira >= 0]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div ref={kutu} style={{ background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14, overflow: 'hidden', flexShrink: 0 }}>
       <Tablo
@@ -244,6 +256,7 @@ export function ProjelerTablosu({ satirlar, siralama, onSirala, secili, onSec, t
         onSatirSec={onSec}
         onDuzenle={onDuzenle && duzenlendi}
         satirMenusu={satirMenusu}
+        ozet={{ ad: (s) => s.ad, acAdi: 'Proje kartını aç', onAc: onKartAc, icerik: (s) => <ProjeOzetIcerigi kimlik={s.kimlik} surum={ozetSurumu} /> }}
         enAzGenislik={940}
       />
     </div>

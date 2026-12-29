@@ -48,8 +48,7 @@ describe('ürün adı kartın üst bandından (F2-58)', () => {
   const kartiAc = async (): Promise<void> => {
     render(<Uygulama />)
     const satir = await screen.findByRole('rowheader', { name: /Deneme Ürün/ })
-    fireEvent.mouseDown(satir)
-    fireEvent.mouseUp(document.body)
+    fireEvent.click(satir)
     await bekle()
     fireEvent.click(screen.getByRole('button', { name: /Proje kartını aç/ }))
     await vi.waitFor(() => expect(document.querySelector('[role="tablist"]')).not.toBeNull())

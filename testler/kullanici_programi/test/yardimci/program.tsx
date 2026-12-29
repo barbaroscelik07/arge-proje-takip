@@ -156,9 +156,10 @@ export async function listedeYaz(sutun: string, deger: string, i = 0): Promise<v
 // ─── Proje kartı ───
 export async function kartiAc(i = 0): Promise<void> {
   const s = satir(i).querySelector('[role="rowheader"]')!
-  if (satir(i).getAttribute('aria-selected') !== 'true') {
+  if (satir(i).getAttribute('aria-expanded') !== 'true') {
     fireEvent.mouseDown(s)
-    fireEvent.mouseUp(document.body)
+    fireEvent.mouseUp(s)
+    fireEvent.click(s)
   }
   await bekle()
   fireEvent.click(screen.getByRole('button', { name: /Proje kartını aç/ }))

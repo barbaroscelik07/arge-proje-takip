@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Dugme, IlerlemeCubugu, ProjeDurumuEtiketi, RENKLER, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
+import { IlerlemeCubugu, RENKLER, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
 import type { ArayuzProjeAyrintisi } from '../../kopru'
-import { metin, oncelikOku, type ProjeSatiri } from './projelerListesi'
+import { metin, oncelikOku } from './projelerListesi'
 
-// F2-27: Seçilen projenin özeti, tablonun altında (A4): Genel bilgiler, Milestone fazları, Sıradaki adımlar. Bloklar
-// ana süreçte hazırlanır (projeAyrintisi); liste yenilenince (surum değişince) yeniden alınır.
+// F2-27, F4-27: Satırın altında açılan özetin içeriği: Genel bilgiler, Milestone fazları, Sıradaki adımlar. Bloklar ana
+// süreçte hazırlanır (projeAyrintisi); liste yenilenince (surum değişince) yeniden alınır. Başlığı ve düğmeleri ortak
+// tablonundur.
 
 const tarih = (v: unknown): string => tarihYaz(metin(v) || null) || '—'
 const YARDIMCI = { fontSize: YAZI_BOYUTU.etiket, color: RENKLER.yaziIkincil } as const
@@ -76,12 +77,11 @@ function Bloklar({ a }: { a: Exclude<ArayuzProjeAyrintisi, { hata: string }> }) 
   )
 }
 
-export function ProjeOzetPaneli({ satir, surum, onAc }: { satir: ProjeSatiri; surum: unknown; onAc: () => void }) {
-  const [alinan, setAlinan] = useState<{ kimlik: string; ayrinti: ArayuzProjeAyrintisi } | null>(null)
-  const { kimlik } = satir
+export function ProjeOzetIcerigi({ kimlik, surum }: { kimlik: string; surum: unknown }) {
+  const [ayrinti, setAyrinti] = useState<ArayuzProjeAyrintisi | null>(null)
   useEffect(() => {
-    let guncel = true // başka proje seçildiyse ya da daha yeni bir istek varsa geç gelen yanıt kullanılmaz
-    const goster = (ayrinti: ArayuzProjeAyrintisi | null): void => void (guncel && ayrinti !== null && setAlinan({ kimlik, ayrinti }))
+    let guncel = true // özet kapandıysa ya da daha yeni bir istek varsa geç gelen yanıt kullanılmaz
+    const goster = (a: ArayuzProjeAyrintisi | null): void => void (guncel && a !== null && setAyrinti(a))
     void (async () => {
       goster(await window.arge.projeAyrintisi(kimlik, true).catch(() => null)) // F2-61: ağ beklenmeden
       goster(await window.arge.projeAyrintisi(kimlik).catch(() => ({ hata: 'OKUNAMADI' })))
@@ -90,25 +90,6 @@ export function ProjeOzetPaneli({ satir, surum, onAc }: { satir: ProjeSatiri; su
       guncel = false
     }
   }, [kimlik, surum])
-  const ayrinti = alinan?.kimlik === kimlik ? alinan.ayrinti : null
-  const yuzde = (i: ProjeSatiri['genel']): string => (typeof i?.yuzde === 'number' ? `%${i.yuzde}` : '—')
-
-  return (
-    <section
-      aria-label="Seçilen proje"
-      style={{ background: RENKLER.beyaz, border: `1px solid ${RENKLER.cizgi}`, borderRadius: 14, padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 20 }}
-    >
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <h2 style={{ margin: 0, fontSize: YAZI_BOYUTU.altBaslik, fontWeight: YAZI_KALINLIGI.kalin }}>{satir.ad}</h2>
-        {satir.durum !== null && <ProjeDurumuEtiketi durum={satir.durum} />}
-        <span style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>
-          Genel {yuzde(satir.genel)} · Milestone {yuzde(satir.pm)}
-        </span>
-        <div style={{ marginLeft: 'auto' }}>
-          <Dugme onTikla={onAc}>Proje kartını aç →</Dugme>
-        </div>
-      </div>
-      {ayrinti !== null && ('hata' in ayrinti ? <UyariSeridi tur="uyari">Projenin bilgileri okunamadı.</UyariSeridi> : <Bloklar a={ayrinti} />)}
-    </section>
-  )
+  if (ayrinti === null) return null
+  return 'hata' in ayrinti ? <UyariSeridi tur="uyari">Projenin bilgileri okunamadı.</UyariSeridi> : <Bloklar a={ayrinti} />
 }

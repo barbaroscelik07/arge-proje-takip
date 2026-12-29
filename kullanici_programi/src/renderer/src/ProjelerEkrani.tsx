@@ -6,7 +6,6 @@ import { BOS_FILTRE, BOS_SECENEKLER, filtrele, filtreMenuleri, secimVar, turList
 import type { GeriAlinabilir } from './geriAlma'
 import type { CopKutusu } from './useCopKutusu'
 import { duzenlenenSatir, ProjelerTablosu, useDuzenlenenSatir } from './ProjelerTablosu'
-import { ProjeOzetPaneli } from './ProjeOzetPaneli'
 import { hucreDegisikligi, sutunAdlari, type ProjeDegisikligi } from './tabloAlanlari'
 import type { YapistirmaPlani } from './tabloPanosu'
 import { TopluDegistirme, useFareBekle } from './TopluDegistirme'
@@ -17,7 +16,7 @@ import { YeniProjePenceresi } from './YeniProjePenceresi'
 import { ara, durumKartlari, sirala, type ProjeSatiri } from './projelerListesi'
 
 // F2-26: Projeler ekranı (A4; BT-030). Kartlar bütün projeleri sayar; arama ve filtre (F4-26) yalnızca tabloyu süzer.
-// F2-27: Tek proje seçiliyken özeti tablonun altında açılır.
+// F4-27: Tıklanan projenin özeti satırının hemen altında açılır; açık olduğunu ortak tablo tutar (karttan dönünce de açıktır).
 // F2-28: Yeni proje oluşunca tabloda seçilir ve özeti açılır; arama ve filtre onu gizlemesin diye temizlenir. Bakımda ve
 // kapanışta (duzenlemeAcik false) yeni proje açılamaz.
 // F2-29: Tabloda düzenlenen hücre otomatik kaydedilir. Alanı bu arada başkası değiştirdiyse çakışma penceresi açılır;
@@ -49,6 +48,7 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
   const [secenekler, setSecenekler] = useState<FiltreSecenekleri>(BOS_SECENEKLER)
   const [yeniProjeAcik, setYeniProjeAcik] = useState(false)
   const [copAcik, setCopAcik] = useState(false)
+  const [yeniProje, setYeniProje] = useState<string>()
   const satirlar = useMemo(() => tumu.filter((s) => s.copte === null), [tumu])
   const listedekiler = useMemo(() => (copAcik ? tumu.filter((s) => s.copte !== null) : satirlar), [tumu, satirlar, copAcik])
   const etkinSiralama = siralama ?? (copAcik ? COP_SIRASI : null)
@@ -60,7 +60,6 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
   }, [listedekiler, bulunan, filtre, duzenlenen, etkinSiralama])
   const menuler = useMemo(() => filtreMenuleri(listedekiler, bulunan, filtre, secenekler), [listedekiler, bulunan, filtre, secenekler])
   const turler = useMemo(() => turListesi(satirlar, secenekler), [satirlar, secenekler])
-  const secilen = secili.length === 1 ? gorunen.find((s) => s.kimlik === secili[0]) : undefined
   const secilenler = gorunen.filter((s) => secili.includes(s.kimlik)) // arama ve filtrenin gizlediği proje toplu değiştirilmez
   const topluAcik = useFareBekle(duzenlemeAcik && secilenler.length > 0)
   const alanlarla = useFareBekle(duzenlemeAcik && !copAcik && secilenler.length > 1) // satırın yüksekliği de fareyi bekler
@@ -102,6 +101,7 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
     setFiltre(BOS_FILTRE)
     copuAc(false)
     setSecili([kimlik])
+    setYeniProje(kimlik)
   }
 
   return (
@@ -153,11 +153,14 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
             onDuzenle={tabloAcik && !copAcik ? hucreDuzenlendi : undefined}
             onYapistir={duzenlemeAcik && !copAcik ? yapistirildi : undefined}
             copte={copAcik}
+            onKartAc={onKartAc}
+            ozetSurumu={tumu}
+            acilacakOzet={yeniProje}
+            onOzetAcildi={() => setYeniProje(undefined)}
             satirMenusu={duzenlemeAcik ? { islemler: [copAcik ? 'geriYukle' : 'copeTasi'], onSec: (kimlik) => (copAcik ? cop.geriYukle([kimlik]) : cop.tasi([kimlik])) } : undefined}
           />
         </div>
       )}
-      {secilen && <ProjeOzetPaneli satir={secilen} surum={satirlar} onAc={() => onKartAc(secilen.kimlik)} />}
       {gorunur && pencereler}
       {yeniProjeAcik && baglanti !== null && <YeniProjePenceresi duzenlemeAcik={duzenlemeAcik} onOlustu={olusturuldu} onVazgec={() => setYeniProjeAcik(false)} />}
     </>

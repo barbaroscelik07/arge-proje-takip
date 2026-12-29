@@ -23,7 +23,7 @@ afterEach(async () => {
 })
 
 const adlar = (): string[] => [...document.querySelectorAll('[aria-label="Projeler"] tbody [role="rowheader"]')].map((x) => x.querySelector('span')!.textContent!)
-const satirlar = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[aria-label="Projeler"] tbody tr')]
+const satirlar = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[aria-label="Projeler"] tbody tr:not([data-ayrinti])')]
 const toplam = (): string => [...document.querySelectorAll('*')].find((x) => x.children.length === 2 && x.textContent!.startsWith('Toplam proje') || (x.children.length === 2 && x.textContent!.endsWith('Toplam proje')))!.textContent!.replace('Toplam proje', '')
 // Satırlar Ctrl ile seçilir; seçim satırı çift tıklama süresi geçince açılır.
 async function sec(...ad: string[]): Promise<void> {

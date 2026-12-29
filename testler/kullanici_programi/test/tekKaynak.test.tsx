@@ -46,7 +46,7 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
     expect(listeden('Durum').textContent).toBe('Devam ediyor')
   })
 
-  it('Kartta ürün adı değişiyor, yazma bitmeden listeye dönülüyor: liste ve seçilen projenin özeti yeni adı gösteriyor', async () => {
+  it('Kartta ürün adı değişiyor, yazma bitmeden listeye dönülüyor: liste ve açık özet yeni adı gösteriyor', async () => {
     yavas(2500)
     await ekraniAc()
     await kartiAc()
@@ -56,8 +56,8 @@ describe('değişiklik bütün ekranlarda anında (F2-61)', { timeout: 60_000 },
     await olunca(() => expect(listeYazisi('Proje')).toContain('Yeni Ad'), 300)
     await bekle(200) // yerel diskten okuma
     expect(yazmaSuruyor()).toBe(true)
-    const panel = document.querySelector('section[aria-label="Seçilen proje"]')!
-    expect([panel.querySelector('h2')!.textContent, panel.textContent]).toEqual(['Yeni Ad', expect.stringContaining('Tablet')])
+    const ozet = document.querySelector('[role="region"][aria-label$="özeti"]')!
+    expect([ozet.getAttribute('aria-label'), ozet.textContent]).toEqual(['Yeni Ad özeti', expect.stringContaining('Tablet')])
     // Program kapanmadan ağdaki özet de yeni adla: öteki bilgisayarlar da görür
     await yazildi()
     expect((await agda()).ozet.urun_adi).toBe('Yeni Ad')
