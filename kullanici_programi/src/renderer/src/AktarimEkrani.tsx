@@ -19,7 +19,7 @@ const ACIKLAMALAR = {
 
 export interface AktarimEkraniOzellikleri {
   duzenlemeAcik: boolean
-  cikis: MutableRefObject<() => void> // menüden Projeler'e basılınca çağrılır: gerekiyorsa sorar, sonra kapatır
+  cikis: MutableRefObject<(sonra: () => void) => void> // menüden başka ekrana geçilince çağrılır: gerekiyorsa sorar, sonra kapatır
   onKapat: () => void
   aktarim: AktarimIlerlemesi | null // süren ya da sonucu kapatılmamış aktarım
   onProjeAc: (kimlik: string) => void
@@ -33,7 +33,7 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, aktarim, onProjeA
   const [projeler, setProjeler] = useState<AktarimOnizlemeProjesi[] | null>(null) // null: Dosyalar aşaması
   const [hazirlanan, setHazirlanan] = useState(0) // kaçıncı önizleme; yeniden hazırlanınca ekrandaki yanıtlar sıfırlanır
   const [secili, setSecili] = useState('')
-  const [cikisSoruluyor, setCikisSoruluyor] = useState(false)
+  const [cikisSorusu, setCikisSorusu] = useState<{ sonra: () => void } | null>(null)
   const [baslatiliyor, setBaslatiliyor] = useState(false)
 
   const durumAl = useCallback((istek: Promise<AktarimDurumu>): Promise<void> => {
@@ -63,7 +63,11 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, aktarim, onProjeA
     document.documentElement.scrollTop = 0
   }, [asama])
 
-  const cik = (): void => (aktarim === null && (projeler === null ? durum.cevapVar : projeler.some((p) => p.cevaplandi)) ? setCikisSoruluyor(true) : onKapat())
+  const cik = (sonra: () => void = () => undefined): void => {
+    if (aktarim === null && (projeler === null ? durum.cevapVar : projeler.some((p) => p.cevaplandi))) return setCikisSorusu({ sonra })
+    onKapat()
+    sonra()
+  }
   cikis.current = cik
 
   const ekle = async (kutu: AktarimKutusu, yollar: string[]): Promise<void> => {
@@ -113,7 +117,7 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, aktarim, onProjeA
     <>
       <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
         <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
-          <button type="button" onClick={cik} style={{ padding: 0, border: 'none', background: 'transparent', font: 'inherit', fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.baglanti, cursor: 'pointer' }}>
+          <button type="button" onClick={() => cik()} style={{ padding: 0, border: 'none', background: 'transparent', font: 'inherit', fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.baglanti, cursor: 'pointer' }}>
             ← Projeler
           </button>
           <h1 style={{ margin: 0, fontSize: YAZI_BOYUTU.sayfaBasligi, fontWeight: YAZI_KALINLIGI.kalin }}>Excel'den aktar</h1>
@@ -124,12 +128,12 @@ export function AktarimEkrani({ duzenlemeAcik, cikis, onKapat, aktarim, onProjeA
       {aktarim !== null ? (
         <AktarimSonuclari aktarim={aktarim} onProjeAc={onProjeAc} onProjeler={() => void window.arge.aktarimBitir().finally(onKapat)} />
       ) : projeler === null ? (
-        <AktarimDosyalari durum={durum} okunuyor={okunuyor} hazirlaniyor={hazirlaniyor} okunamadi={okunamadi} onEkle={(kutu, yollar) => void ekle(kutu, yollar)} onDegistir={degistir} onVazgec={cik} onOnizle={() => void onizle()} />
+        <AktarimDosyalari durum={durum} okunuyor={okunuyor} hazirlaniyor={hazirlaniyor} okunamadi={okunamadi} onEkle={(kutu, yollar) => void ekle(kutu, yollar)} onDegistir={degistir} onVazgec={() => cik()} onOnizle={() => void onizle()} />
       ) : (
         <AktarimOnizlemesi key={hazirlanan} projeler={projeler} secili={secili} onSec={setSecili} onCevap={cevapla} duzenlemeAcik={duzenlemeAcik && !baslatiliyor} onGeri={geri} onAktar={(satirlar) => void aktar(satirlar)} />
       )}
-      {cikisSoruluyor && (
-        <OnayPenceresi baslik="Aktarımdan çıkılsın mı?" onayAdi="Çık" onOnay={onKapat} onVazgec={() => setCikisSoruluyor(false)}>
+      {cikisSorusu !== null && (
+        <OnayPenceresi baslik="Aktarımdan çıkılsın mı?" onayAdi="Çık" onOnay={() => (onKapat(), cikisSorusu.sonra())} onVazgec={() => setCikisSorusu(null)}>
           Verdiğiniz yanıtlar silinir. Projelere hiçbir şey yazılmadı.
         </OnayPenceresi>
       )}

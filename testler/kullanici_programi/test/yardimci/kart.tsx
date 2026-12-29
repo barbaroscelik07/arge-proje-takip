@@ -7,6 +7,7 @@ import { CanliDegerler } from '../../../../kullanici_programi/src/main/canliDege
 import type { OtomatikKayit } from '../../../../kullanici_programi/src/main/otomatikKayit'
 import { bilgiDegistir } from '../../../../kullanici_programi/src/main/projeKartiVerisi'
 import type { VeriOrtami } from '../../../../kullanici_programi/src/main/veriIsleyicileri'
+import type { Raporlar } from '../../../../kullanici_programi/src/renderer/src/useRaporlar'
 import { ProjeKarti } from '../../../../kullanici_programi/src/renderer/src/ProjeKarti'
 import { bekle, dosyalar } from './kartSahnesi'
 
@@ -38,8 +39,11 @@ export function kopruKur(ilk: BilgiDosyalari = dosyalar({ dokumanlar: { dokumanl
   }
 }
 
+// F4-11: rapor alınmayan testlerde
+export const RAPORSUZ: Raporlar = { hazirlaniyor: false, al: () => undefined, sonuc: null, pencere: null }
+
 export async function kartiGoster(duzenlemeAcik = true): Promise<void> {
-  render(<ProjeKarti kimlik="P-0001" ad="Ürün A" surum={null} duzenlemeAcik={duzenlemeAcik} onProjeler={() => undefined} onCopeTasi={() => undefined} onGeriYukle={() => undefined} />)
+  render(<ProjeKarti kimlik="P-0001" ad="Ürün A" surum={null} duzenlemeAcik={duzenlemeAcik} onProjeler={() => undefined} onCopeTasi={() => undefined} onGeriYukle={() => undefined} raporlar={RAPORSUZ} />)
   await bekle()
 }
 export const sekmeAc = async (ad: string): Promise<void> => {
