@@ -103,12 +103,17 @@ export function ureticiNotlariniTasi(notlar: AktarimNotu[], eskiAdlar: readonly 
   }
 }
 
-// Etkin maddenin tuz ya da baz adı ("Etken A" iken "Etken A fumarat"): API formunda, var olan yazının yanına.
-export function tuzAdlariniYaz(p: AktarimProjesi): void {
+// Tek satırlık alanda yazı, var olanın yanına eklenir; aynı yazı oradaysa eklenmez.
+export const yaninaEkle = (var_: string | null, yazi: string): string => (var_ === null || var_.trim() === '' ? yazi : adiGeciyor(var_, yazi) ? var_ : `${var_} · ${yazi}`)
+
+// Etkin maddenin tuz ya da baz adı ("Etken A" iken "Etken A fumarat") API formuna yazılır. Cevaplar ve programdaki bilgiler
+// işlendikten sonra çağrılır: ad, geçerli etkin maddenin adını içermelidir; ondan ya da dosyadaki addan uzunsa tuz adıdır.
+export function tuzAdlariniYaz(p: AktarimProjesi, dosyadakiApi: string | null): void {
   const e = p.etkinMadde
+  const uzunluk = (ad: string | null) => (ad === null ? Infinity : sozcukler(ad).length)
   p.notlar = p.notlar.filter(({ etkinMaddeAdi: ad }) => {
-    if (ad === undefined || e.api === null || !adiGeciyor(ad, e.api) || sozcukler(ad).length === sozcukler(e.api).length) return true
-    if (e.formu === null || !adiGeciyor(e.formu, ad)) e.formu = e.formu === null ? ad : `${e.formu} · ${ad}`
+    if (ad === undefined || e.api === null || !adiGeciyor(ad, e.api) || uzunluk(ad) <= Math.min(uzunluk(e.api), uzunluk(dosyadakiApi))) return true
+    e.formu = yaninaEkle(e.formu, ad)
     return false
   })
 }

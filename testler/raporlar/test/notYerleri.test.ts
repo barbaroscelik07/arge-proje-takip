@@ -177,6 +177,71 @@ describe('F4-32 birden çok etkin madde (8. madde)', () => {
   })
 })
 
+describe('F4-32 var olan projede dolu hedef (9. madde)', () => {
+  const FUMARAT = 'Etken A fumarat'
+  const lotlar: HamDeger[][] = [[1, FUMARAT, 'Üretici A', 'L-1', '5 g']]
+  const program = (etkinMadde: Partial<AktarimProjesi['etkinMadde']>, kaynaklar: AktarimProjesi['kaynaklar'] = []): AktarimProjesi =>
+    ({ ...bosAktarimProjesi('Program'), etkinMadde: { api: 'Etken A', formu: null, bcs: null, hedefPsd: null, ...etkinMadde }, etkinMaddeler: [{ kimlik: 'e1', ad: 'Etken A' }], kaynaklar })
+  const sorular = (o: ReturnType<typeof onizle>) => o.sorular.map((s) => s.kod)
+
+  it.each([
+    ['boş', null, FUMARAT], ['dolu', 'Form I', `Form I · ${FUMARAT}`], ['aynı yazı var', `Form I · ${FUMARAT}`, `Form I · ${FUMARAT}`], ['aynı yazı, başka harfle', 'ETKEN A FUMARAT', 'ETKEN A FUMARAT']
+  ])('tuz adı API formunun yanına sorusuz eklenir: %s', (_, formu, sonuc) => {
+    const o = onizle({ lotlar }, program({ formu }))
+    expect([o.proje.etkinMadde.formu, sorular(o), o.proje.notlar]).toEqual([sonuc, [], []])
+    expect(bolum(o, 'Etkin madde')!.alanlar).toContainEqual({ ad: 'API formu', deger: sonuc })
+  })
+
+  it('dosyanın kendi API formu yazısı: programdakinin parçasıysa soru yok; gerçekten farklıysa sorulur, tuz adı seçilenin yanına', () => {
+    const dosyada: Dosya = { lotlar, durum: { 'Etken Adı': 'Etken A', 'Etken Formu (Tuz / Hidrat / Polimorf)': 'Form I' } }
+    for (const formu of ['Form I', `Form I · ${FUMARAT}`, `Benim yazım · Form I · ${FUMARAT}`]) {
+      const o = onizle(dosyada, program({ formu }))
+      expect([o.proje.etkinMadde.formu, sorular(o), o.proje.notlar]).toEqual([formu.includes(FUMARAT) ? formu : `Form I · ${FUMARAT}`, [], []])
+    }
+    const KOD = 'programda-farkli:etkinMadde:formu'
+    const farkli = (secenek: string) => onizle(dosyada, program({ formu: 'Form II' }), { [KOD]: { secenek } })
+    expect(sorular(farkli('program'))).toEqual([KOD])
+    expect([farkli('program').proje.etkinMadde.formu, yersizler(farkli('program').proje)]).toEqual([`Form II · ${FUMARAT}`, ['Dosyadaki: Form I']])
+    expect([farkli('dosya').proje.etkinMadde.formu, yersizler(farkli('dosya').proje)]).toEqual([`Form I · ${FUMARAT}`, ['Programdaki: Form II']])
+  })
+
+  it.each([['boş', null, FUMARAT], ['dolu', 'Form I', `Form I · ${FUMARAT}`], ['aynı yazı var', `Form I · ${FUMARAT}`, `Form I · ${FUMARAT}`]])('etkin madde adı sorusunda seçilmeyen tuz adı API formuna: %s', (_, formu, sonuc) => {
+    const KOD = 'programda-farkli:etkinMadde:api'
+    const sec = (secenek: string) => onizle({ api: FUMARAT }, program({ formu }), { [KOD]: { secenek } })
+    const o = sec('program')
+    expect([o.proje.etkinMadde.api, o.proje.etkinMadde.formu, sorular(o), o.proje.notlar]).toEqual(['Etken A', sonuc, [KOD], []])
+    // Dosyadaki uzun ad seçilirse kısa ad tuz adı değildir, notlarda kalır.
+    const d = sec('dosya').proje
+    expect([d.etkinMadde.api, d.etkinMadde.formu, yersizler(d)]).toEqual([FUMARAT, formu, ['Programdaki: Etken A']])
+  })
+
+  it('etkin madde bambaşkaysa ne adı ne tuz adı programdaki etkin maddenin formuna yazılır', () => {
+    const o = onizle({ api: 'Etken C', lotlar: [[1, 'Etken C fumarat', 'Üretici A', 'L-1', '5 g']] }, program({ formu: 'Form I' }))
+    expect([o.proje.etkinMadde, yersizler(o.proje)]).toEqual([expect.objectContaining({ api: 'Etken A', formu: 'Form I' }), ['Etken C fumarat', 'Dosyadaki: Etken C']])
+  })
+
+  it('"bulunamadı" yazısı GRLS satırının Durum / açıklama\'sına sorusuz eklenir: satır yok, boş, dolu, aynı yazı', () => {
+    const YAZI = 'Sitede bulunamadı'
+    const grls = (durum: string | null) => ({ apiUreticisi: null, mensei: null, ilgiliUrun: null, kaynak: 'GRLS', durum })
+    const dene = (kaynaklar: AktarimProjesi['kaynaklar'], metin = YAZI) => onizle({ durum: { 'GRLS Menşeileri': metin } }, program({}, kaynaklar))
+    for (const [programda, sonuc] of [[null, YAZI], ['Bakılacak', `Bakılacak · ${YAZI}`], [`Bakılacak · ${YAZI}`, `Bakılacak · ${YAZI}`], ['SİTEDE BULUNAMADI', 'SİTEDE BULUNAMADI']] as const) {
+      const o = dene([grls(programda)])
+      expect([o.proje.kaynaklar, sorular(o), o.proje.notlar]).toEqual([[grls(sonuc)], [], []])
+    }
+    expect(dene([]).proje.kaynaklar).toEqual([grls(YAZI)])
+    // Menşei yazısı başkaysa soru eskisi gibi.
+    expect(sorular(dene([{ ...grls('Bakılacak'), mensei: 'Ülke Z' }], 'Ülke T'))).toEqual([expect.stringMatching(/^programda-farkli:kaynaklar.*:mensei$/)])
+  })
+
+  it('aynı dosya ikinci kez eklenince hiçbir şey değişmez, soru çıkmaz', () => {
+    const d: Dosya = { lotlar, durum: { 'Etken Adı': 'Etken A', 'Etken Formu (Tuz / Hidrat / Polimorf)': 'Form I', 'GRLS Menşeileri': 'Sitede bulunamadı' } }
+    const bir = onizle(d, program({})).proje
+    const iki = onizle(d, { ...bir, notlar: [], sorular: [], uyarilar: [] })
+    expect([iki.proje.etkinMadde, iki.proje.kaynaklar, sorular(iki)]).toEqual([bir.etkinMadde, bir.kaynaklar, []])
+    expect(bir.etkinMadde.formu).toBe(`Form I · ${FUMARAT}`)
+  })
+})
+
 describe('F4-32 üretici adı değişince', () => {
   it('birleşen üreticilerin notu tek kartın adına, adı yazılan üreticininki yeni ada bağlanır', () => {
     const o = onizle({ dmf: [['DMF', 'Örnek', 'V-1', null, 'Kısa adlı not', null], ['DMF', 'Örnek Ltd', null, null, 'Uzun adlı not', null]] })

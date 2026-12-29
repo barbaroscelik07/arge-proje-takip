@@ -88,13 +88,14 @@ function degistir(p: AktarimProjesi, yol: Array<string | number>, deger: unknown
 export function onizlemeHazirla(dosyadaki: AktarimProjesi, cevaplar: Cevaplar = {}, mevcut: AktarimProjesi | null = null): AktarimOnizlemesi {
   const ureticiler = ayniUreticiler(cevaplariIsle(dosyadaki, cevaplar), (soru) => gecerliCevap(soru, cevaplar).secenek === 'evet', mevcut)
   let proje = cevaplariIsle(ureticiler.proje, cevaplar)
-  tuzAdlariniYaz(proje)
+  const dosyadakiApi = proje.etkinMadde.api
   let sorular = [...dosyadaki.sorular, ...ureticiler.ciftSorulari, ...ureticiler.proje.sorular]
   if (mevcut) {
     const birlesik = varOlanaEkle(proje, mevcut)
     sorular = [...sorular, ...birlesik.sorular]
     proje = cevaplariIsle(birlesik, cevaplar)
   }
+  tuzAdlariniYaz(proje, dosyadakiApi)
   proje = notlariYerlestir(proje)
   return { proje: { ...proje, sorular: [] }, sorular: sorular.map((s) => ({ ...s, cevap: gecerliCevap(s, cevaplar) })), bolumler: aktarilacakBilgiler(proje) }
 }

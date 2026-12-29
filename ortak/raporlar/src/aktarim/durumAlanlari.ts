@@ -148,10 +148,11 @@ export function formulasyonOku(p: HamDurumProje, iz = new OkumaIzi()): AktarimFo
 // GRLS Menşeileri metni: GRLS ve Alternatif Kaynaklar'da Kaynak'ı "GRLS" olan bir satır (metin bölünmez). Bulunamadığını
 // söyleyen metin menşei değildir, satırın Durum / açıklama'sıdır (F4-32).
 const BULUNAMADI = /bulun(?:a)?ma(?:di|z|mak|mis)|bulunmuyor/ // adAnahtari yazılışıyla
+export const bulunamadiMi = (metin: string | null): boolean => metin !== null && BULUNAMADI.test(adAnahtari(metin))
 export function grlsOku(p: HamDurumProje, iz = new OkumaIzi()): AktarimKaynak[] {
   const mensei = etiketDegeri(p, 'GRLS Menşeileri', iz)
   if (mensei === null) return []
-  const yok = BULUNAMADI.test(adAnahtari(mensei))
+  const yok = bulunamadiMi(mensei)
   return [{ apiUreticisi: null, mensei: yok ? null : mensei, ilgiliUrun: null, kaynak: 'GRLS', durum: yok ? mensei : null }]
 }
 
