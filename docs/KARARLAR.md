@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 19:12 (Mimar, BT-107)
+
+- Rapor yerel kopyadan yazıldıysa sonuç satırında söylenir: F4-44 (ARY, F4-P15) ve F4-45 (KP, F4-P13). 0.4.0'dadır, 0.3.0'ı bekletmez.
+- PR #151 (F4-P14) 0.3.0 yayımlandıktan sonra denetlenir; birleştirilemeyen PR için ayrı oturum açılmaz.
+
 ## 29.12.2026 17:43 (Mimar; Baş tasarımcının önerisi, BT-105)
 
 - 0.3.0, F4-32 ve F4-43'ü beklemez; ikisi 0.4.0'da birlikte çıkar. Yalnızca bundan sonra aktarılacak Excel'lerin notlarını ilgilendirir; o zamana kadar notlar bugünkü gibi "Excel'den aktarılan notlar"da durur. 29.12.2026 17:32 kararının sürüm maddesi geçersiz.

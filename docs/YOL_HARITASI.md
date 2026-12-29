@@ -18,10 +18,10 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 (Denetleme ajanı için; bütün fazların tek sırası. Mimar, 29.12.2026 13:40.)
 
-1. **Kullanıcı programı ajanı:** **F4-P5** (sürüyor) → *sürüm 0.3.0* (F4-P10 birleşti; F4-P5'i birleştiren ajan yayımlar) → **F4-P13** (F4-P14'ü birleştiren ajan verir).
+1. **Kullanıcı programı ajanı:** **F4-P5** (sürüyor) → *sürüm 0.3.0* (F4-P10 birleşti; F4-P5'i birleştiren ajan yayımlar) → **F4-P13** (F4-P14 ve F4-P15'ten sonuncusunu birleştiren ajan verir).
 2. **Raporlama ajanı:** **F4-P14** (DEN-215 ile verildi; kodlanır, ama **0.3.0 yayımlanmadan birleştirilmez**). F4-P11'i yalnızca Mimar verir.
-3. **Arayüz ajanı:** Sırada paketi yok.
-4. **0.3.0'dan sonra F4-P14 ve F4-P13 dışında durulur.** F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
+3. **Arayüz ajanı:** **F4-P15** (0.3.0'ı yayımlayan Denetleme ajanı verir).
+4. **0.3.0'dan sonra F4-P14, F4-P15 ve F4-P13 dışında durulur.** F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
 
 ## Faz 0 – Altyapı testi `[x]`
@@ -174,9 +174,14 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 - [d] **F4-32** · RAP · PR #151 · Excel aktarımı notları yeni yerlerine yazar (Taşıma tablosu; 6–9); yazan yarısı F4-43. — *Bitti:* Tablodaki her türün testi var; yeri belirlenemeyen satır notlarda kalıyor.
 
-**Paket F4-P13** · KP · Kritik · Ret 0 · Aktarılan notların yerine yazılması: F4-43 (RAP-37; F4-P14 birleşince; 0.4.0)
+**Paket F4-P15** · ARY · Basit · Ret 0 · Rapor sonucunda ek yazı: F4-44 (BT-107; 0.4.0)
+
+- [ ] **F4-44** · ARY · PR — · `RaporSonucu`'nda sonuç satırının altında isteğe bağlı gri yazı (TASARIM.md "Raporlar › Ortak kurallar" 7). — *Bitti:* Bileşen testi var; yazı verilmezse görünüm eskisiyle aynı.
+
+**Paket F4-P13** · KP · Kritik · Ret 0 · Aktarılan notların yerine yazılması ve yerel kopya uyarısı: F4-43, F4-45 (RAP-37, BT-107; F4-P14 ve F4-P15 birleşince; 0.4.0)
 
 - [ ] **F4-43** · KP · PR — · Aktarım, Raporlama ajanının yerini bildirdiği notu oraya yazar (Taşıma 1, 6–9); model etkin madde kartlarını da verir. Önizlemede "Programda yeri olmayan bilgiler" yalnızca yeri olmayan notları gösterir. — *Bitti:* Tablodaki her satırın testi var; uydurma dosyayla baştan sona denemede önizlemede yazan yer ile notun yazıldığı yer aynı.
+- [ ] **F4-45** · KP · PR — · Rapor hazırlanırken ağdan okunamayıp bu bilgisayardaki kopyadan yazılan projeler sonuç satırında adıyla söylenir (TASARIM.md "Raporlar › Ortak kurallar" 7). — *Bitti:* Testte ağ yarıda kopunca yalnızca yerel kopyadan yazılan projeler sayılıyor; ağ hiç kopmazsa yazı çıkmıyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
