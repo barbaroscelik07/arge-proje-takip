@@ -93,6 +93,8 @@ function gosterim(dosya: string, yol: Yol, onceki: unknown, yeni: unknown, bagli
   const [a, b] = [kayitDegeri(onceki, yol), kayitDegeri(yeni, yol)]
   const son = yol.at(-1)!
   if (sutunuylaDegisti(onceki, yeni, yol)) return []
+  // F4-29: kaydı ilk yazıda oluşan (ya da geri alınca kalkan) açıklama kutusu: eklenen bir alan değil, yazısı değişen kutudur
+  if (yol.at(-2) === 'alanlar' && (a === undefined) !== (b === undefined) && nesneMi(a ?? b) && ((a ?? b) as Nesne).tur === 'aciklama') return gosterim(dosya, [...yol, 'deger'], onceki, yeni, bagli)
   const siraMi = Object.hasOwn(SIRA_LISTELERI, son)
   if (siraMi && !siraDegisti(a, b)) return []
   if (son === 'gecmis' && yoldakiDeger(yeni ?? onceki, [...yol.slice(0, -1), 'deger']) !== undefined) return []

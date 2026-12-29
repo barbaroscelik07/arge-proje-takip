@@ -113,7 +113,16 @@ export interface Mensei {
   satirlar: Record<string, LotSatiri>
 }
 
-export interface EtkinMadde {
+// F4-30: Etkin madde kartının iki uzun metni (TASARIM.md "Etkin madde kartı: API etiketi ve iki uzun alan"). Boş metnin kaydı yoktur ya da
+// null'dır. "alanlar"da değil, kartın kendisinde dururlar: 0.2.x sürümleri "alanlar"daki tanımadığı alanı tek satırlık kutuda
+// gösterir ve satır sonlarını silebilirdi; buradakini göstermez, ama aynı dosyaya yazarken korur.
+export const ETKIN_MADDE_METINLERI = [
+  { kimlik: 'aciklama', ad: 'Açıklama' },
+  { kimlik: 'farmakope_analitik_metot', ad: 'Farmakope ve analitik metot' }
+] as const
+export type EtkinMaddeMetni = (typeof ETKIN_MADDE_METINLERI)[number]['kimlik']
+
+export interface EtkinMadde extends Partial<Record<EtkinMaddeMetni, string | null>> {
   alanSirasi: string[]
   alanlar: Record<string, EtkinMaddeAlani>
   menseiSirasi: string[]

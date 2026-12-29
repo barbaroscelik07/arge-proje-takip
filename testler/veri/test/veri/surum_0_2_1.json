@@ -1,0 +1,1499 @@
+{
+ "once": {
+  "genel": {
+   "bilgiBolumleri": {
+    "genel": {
+     "ad": "Genel Proje Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [
+      "urun_adi",
+      "proje_kodu",
+      "doz",
+      "farmasotik_form",
+      "baslangic_tarihi",
+      "hedef_bitis_tarihi",
+      "durum",
+      "oncelik",
+      "proje_turu",
+      "ana_proje"
+     ],
+     "alanlar": {
+      "urun_adi": {
+       "ad": "Ürün adı",
+       "tur": "metin",
+       "zorunlu": true,
+       "sablondan": true,
+       "deger": null
+      },
+      "proje_kodu": {
+       "ad": "Proje kodu",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "doz": {
+       "ad": "Doz",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "farmasotik_form": {
+       "ad": "Farmasötik form",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "baslangic_tarihi": {
+       "ad": "Proje başlangıç tarihi",
+       "tur": "tarih",
+       "sablondan": true,
+       "deger": null
+      },
+      "hedef_bitis_tarihi": {
+       "ad": "Hedef bitiş tarihi",
+       "tur": "tarih",
+       "sablondan": true,
+       "deger": null
+      },
+      "durum": {
+       "ad": "Durum",
+       "tur": "proje_durumu",
+       "sablondan": true,
+       "deger": null
+      },
+      "oncelik": {
+       "ad": "Öncelik",
+       "tur": "oncelik",
+       "sablondan": true,
+       "deger": null
+      },
+      "proje_turu": {
+       "ad": "Proje türü",
+       "tur": "proje_turu",
+       "sablondan": true,
+       "deger": null
+      },
+      "ana_proje": {
+       "ad": "Ana proje",
+       "tur": "proje",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "tabloSirasi": [],
+     "tablolar": {}
+    },
+    "sorumlular": {
+     "ad": "Proje Sorumluları",
+     "sablondan": true,
+     "alanSirasi": [
+      "formulasyon_sorumlusu",
+      "analitik_sorumlusu",
+      "analist"
+     ],
+     "alanlar": {
+      "formulasyon_sorumlusu": {
+       "ad": "Formülasyon sorumlusu",
+       "tur": "kisi",
+       "sablondan": true,
+       "deger": null
+      },
+      "analitik_sorumlusu": {
+       "ad": "Analitik sorumlusu",
+       "tur": "kisi",
+       "sablondan": true,
+       "deger": null
+      },
+      "analist": {
+       "ad": "Analist",
+       "tur": "kisi",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "tabloSirasi": [],
+     "tablolar": {}
+    },
+    "durum": {
+     "ad": "Proje Durumu ve Açıklamalar",
+     "sablondan": true,
+     "alanSirasi": [
+      "formulasyon_aciklamasi",
+      "analitik_aciklamasi",
+      "etkin_madde_siparisi_aciklamasi",
+      "patent_aciklamasi"
+     ],
+     "alanlar": {
+      "formulasyon_aciklamasi": {
+       "ad": "Formülasyon",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": null,
+       "gecmis": []
+      },
+      "analitik_aciklamasi": {
+       "ad": "Analitik",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": null,
+       "gecmis": []
+      },
+      "etkin_madde_siparisi_aciklamasi": {
+       "ad": "Etkin madde siparişi",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": {
+        "metin": "Sipariş notu\nikinci satır",
+        "tarih": "2026-12-02T09:00:00.000Z"
+       },
+       "gecmis": []
+      },
+      "patent_aciklamasi": {
+       "ad": "Patent",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": {
+        "metin": "Patent notu",
+        "tarih": "2026-12-03T09:00:00.000Z"
+       },
+       "gecmis": []
+      }
+     },
+     "tabloSirasi": [],
+     "tablolar": {}
+    }
+   },
+   "bolumSirasi": [
+    "genel",
+    "sorumlular",
+    "referans",
+    "patent",
+    "dmf_cep",
+    "grls",
+    "formulasyon",
+    "durum"
+   ]
+  },
+  "referans": {
+   "bilgiBolumleri": {
+    "referans": {
+     "ad": "Referans Ürün Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "referans_urunler"
+     ],
+     "tablolar": {
+      "referans_urunler": {
+       "ad": "Referans ürünler",
+       "sablondan": true,
+       "sutunSirasi": [
+        "referans_urun",
+        "doz_form",
+        "siparis_durumu",
+        "aciklama"
+       ],
+       "sutunlar": {
+        "referans_urun": {
+         "ad": "Referans ürün",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "doz_form": {
+         "ad": "Doz / form",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "siparis_durumu": {
+         "ad": "Sipariş durumu",
+         "tur": "tedarikten",
+         "sablondan": true
+        },
+        "aciklama": {
+         "ad": "Açıklama",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "patent": {
+   "bilgiBolumleri": {
+    "patent": {
+     "ad": "Patent Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "patentler"
+     ],
+     "tablolar": {
+      "patentler": {
+       "ad": "Patentler",
+       "sablondan": true,
+       "sutunSirasi": [
+        "patent_turu",
+        "patent_no",
+        "talep_tarihi",
+        "cevaplanma_tarihi",
+        "inceleme_durumu"
+       ],
+       "sutunlar": {
+        "patent_turu": {
+         "ad": "Patent türü",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "patent_no": {
+         "ad": "Patent no",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "talep_tarihi": {
+         "ad": "Talep tarihi",
+         "tur": "tarih",
+         "sablondan": true
+        },
+        "cevaplanma_tarihi": {
+         "ad": "Cevaplanma tarihi",
+         "tur": "tarih",
+         "sablondan": true
+        },
+        "inceleme_durumu": {
+         "ad": "İnceleme durumu",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "dmf_cep": {
+   "bilgiBolumleri": {
+    "dmf_cep": {
+     "ad": "DMF / CEP Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "ureticiler"
+     ],
+     "tablolar": {
+      "ureticiler": {
+       "ad": "Üreticiler",
+       "sablondan": true,
+       "sutunSirasi": [
+        "uretici",
+        "dmf",
+        "cep",
+        "gelis_tarihi",
+        "degerlendirme"
+       ],
+       "sutunlar": {
+        "uretici": {
+         "ad": "Üretici",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "dmf": {
+         "ad": "DMF",
+         "tur": "var_yok_belge",
+         "sablondan": true
+        },
+        "cep": {
+         "ad": "CEP",
+         "tur": "var_yok_belge",
+         "sablondan": true
+        },
+        "gelis_tarihi": {
+         "ad": "Geliş tarihi",
+         "tur": "tarih",
+         "sablondan": true
+        },
+        "degerlendirme": {
+         "ad": "Değerlendirme",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "grls": {
+   "bilgiBolumleri": {
+    "grls": {
+     "ad": "GRLS ve Alternatif Kaynaklar",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "alternatif_kaynaklar"
+     ],
+     "tablolar": {
+      "alternatif_kaynaklar": {
+       "ad": "Alternatif kaynaklar",
+       "sablondan": true,
+       "sutunSirasi": [
+        "api_ureticisi",
+        "mensei",
+        "ilgili_urun",
+        "kaynak",
+        "durum_aciklama"
+       ],
+       "sutunlar": {
+        "api_ureticisi": {
+         "ad": "API üreticisi",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "mensei": {
+         "ad": "Menşei",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "ilgili_urun": {
+         "ad": "İlgili ürün",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "kaynak": {
+         "ad": "Kaynak",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "durum_aciklama": {
+         "ad": "Durum / açıklama",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "formulasyon": {
+   "bilgiBolumleri": {
+    "formulasyon": {
+     "ad": "Formülasyon ve Üretim",
+     "sablondan": true,
+     "alanSirasi": [
+      "uretim_yontemi",
+      "uretim_formati"
+     ],
+     "alanlar": {
+      "uretim_yontemi": {
+       "ad": "Üretim yöntemi",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "uretim_formati": {
+       "ad": "Üretim formatı",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "tabloSirasi": [
+      "birim_formul"
+     ],
+     "tablolar": {
+      "birim_formul": {
+       "ad": "Birim formül",
+       "sablondan": true,
+       "sutunSirasi": [
+        "madde",
+        "miktar",
+        "islev"
+       ],
+       "sutunlar": {
+        "madde": {
+         "ad": "Madde",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "miktar": {
+         "ad": "Miktar / tablet",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "islev": {
+         "ad": "İşlev",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "etkin_madde": {
+   "etkinMaddeSirasi": [
+    "e0000001"
+   ],
+   "etkinMaddeler": {
+    "e0000001": {
+     "alanSirasi": [
+      "api_adi",
+      "api_formu",
+      "bcs_sinifi",
+      "hedef_psd"
+     ],
+     "alanlar": {
+      "api_adi": {
+       "ad": "API adı",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": "Etken X"
+      },
+      "api_formu": {
+       "ad": "API formu (tuz / hidrat / polimorf)",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "bcs_sinifi": {
+       "ad": "BCS sınıfı",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "hedef_psd": {
+       "ad": "Hedef PSD · D10 / D50 / D90",
+       "tur": "hedef_psd",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "menseiSirasi": [],
+     "menseiler": {},
+     "aciklama": "Uzun\nmetin",
+     "farmakope_analitik_metot": "EP\nUSP"
+    }
+   }
+  }
+ },
+ "yazdi": {
+  "genel": {
+   "bilgiBolumleri": {
+    "genel": {
+     "ad": "Genel Proje Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [
+      "urun_adi",
+      "proje_kodu",
+      "doz",
+      "farmasotik_form",
+      "baslangic_tarihi",
+      "hedef_bitis_tarihi",
+      "durum",
+      "oncelik",
+      "proje_turu",
+      "ana_proje"
+     ],
+     "alanlar": {
+      "urun_adi": {
+       "ad": "Ürün adı",
+       "tur": "metin",
+       "zorunlu": true,
+       "sablondan": true,
+       "deger": null
+      },
+      "proje_kodu": {
+       "ad": "Proje kodu",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "doz": {
+       "ad": "Doz",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": "5 mg"
+      },
+      "farmasotik_form": {
+       "ad": "Farmasötik form",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "baslangic_tarihi": {
+       "ad": "Proje başlangıç tarihi",
+       "tur": "tarih",
+       "sablondan": true,
+       "deger": null
+      },
+      "hedef_bitis_tarihi": {
+       "ad": "Hedef bitiş tarihi",
+       "tur": "tarih",
+       "sablondan": true,
+       "deger": null
+      },
+      "durum": {
+       "ad": "Durum",
+       "tur": "proje_durumu",
+       "sablondan": true,
+       "deger": null
+      },
+      "oncelik": {
+       "ad": "Öncelik",
+       "tur": "oncelik",
+       "sablondan": true,
+       "deger": null
+      },
+      "proje_turu": {
+       "ad": "Proje türü",
+       "tur": "proje_turu",
+       "sablondan": true,
+       "deger": null
+      },
+      "ana_proje": {
+       "ad": "Ana proje",
+       "tur": "proje",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "tabloSirasi": [],
+     "tablolar": {}
+    },
+    "sorumlular": {
+     "ad": "Proje Sorumluları",
+     "sablondan": true,
+     "alanSirasi": [
+      "formulasyon_sorumlusu",
+      "analitik_sorumlusu",
+      "analist"
+     ],
+     "alanlar": {
+      "formulasyon_sorumlusu": {
+       "ad": "Formülasyon sorumlusu",
+       "tur": "kisi",
+       "sablondan": true,
+       "deger": null
+      },
+      "analitik_sorumlusu": {
+       "ad": "Analitik sorumlusu",
+       "tur": "kisi",
+       "sablondan": true,
+       "deger": null
+      },
+      "analist": {
+       "ad": "Analist",
+       "tur": "kisi",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "tabloSirasi": [],
+     "tablolar": {}
+    },
+    "durum": {
+     "ad": "Proje Durumu ve Açıklamalar",
+     "sablondan": true,
+     "alanSirasi": [
+      "analitik_aciklamasi",
+      "formulasyon_aciklamasi",
+      "etkin_madde_siparisi_aciklamasi",
+      "patent_aciklamasi"
+     ],
+     "alanlar": {
+      "formulasyon_aciklamasi": {
+       "ad": "Formülasyon",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": {
+        "metin": "Eski sürümden",
+        "tarih": "2026-12-07T09:00:00.000Z"
+       },
+       "gecmis": []
+      },
+      "analitik_aciklamasi": {
+       "ad": "Analitik",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": null,
+       "gecmis": []
+      },
+      "etkin_madde_siparisi_aciklamasi": {
+       "ad": "Etkin madde siparişi",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": {
+        "metin": "Sipariş notu\nikinci satır",
+        "tarih": "2026-12-02T09:00:00.000Z"
+       },
+       "gecmis": []
+      },
+      "patent_aciklamasi": {
+       "ad": "Patent",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": {
+        "metin": "Patent notu",
+        "tarih": "2026-12-03T09:00:00.000Z"
+       },
+       "gecmis": []
+      }
+     },
+     "tabloSirasi": [],
+     "tablolar": {}
+    }
+   },
+   "bolumSirasi": [
+    "genel",
+    "sorumlular",
+    "referans",
+    "patent",
+    "dmf_cep",
+    "grls",
+    "formulasyon",
+    "durum"
+   ]
+  },
+  "referans": {
+   "bilgiBolumleri": {
+    "referans": {
+     "ad": "Referans Ürün Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "referans_urunler"
+     ],
+     "tablolar": {
+      "referans_urunler": {
+       "ad": "Referans ürünler",
+       "sablondan": true,
+       "sutunSirasi": [
+        "referans_urun",
+        "doz_form",
+        "siparis_durumu",
+        "aciklama"
+       ],
+       "sutunlar": {
+        "referans_urun": {
+         "ad": "Referans ürün",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "doz_form": {
+         "ad": "Doz / form",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "siparis_durumu": {
+         "ad": "Sipariş durumu",
+         "tur": "tedarikten",
+         "sablondan": true
+        },
+        "aciklama": {
+         "ad": "Açıklama",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "patent": {
+   "bilgiBolumleri": {
+    "patent": {
+     "ad": "Patent Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "patentler"
+     ],
+     "tablolar": {
+      "patentler": {
+       "ad": "Patentler",
+       "sablondan": true,
+       "sutunSirasi": [
+        "patent_turu",
+        "patent_no",
+        "talep_tarihi",
+        "cevaplanma_tarihi",
+        "inceleme_durumu"
+       ],
+       "sutunlar": {
+        "patent_turu": {
+         "ad": "Patent türü",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "patent_no": {
+         "ad": "Patent no",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "talep_tarihi": {
+         "ad": "Talep tarihi",
+         "tur": "tarih",
+         "sablondan": true
+        },
+        "cevaplanma_tarihi": {
+         "ad": "Cevaplanma tarihi",
+         "tur": "tarih",
+         "sablondan": true
+        },
+        "inceleme_durumu": {
+         "ad": "İnceleme durumu",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "dmf_cep": {
+   "bilgiBolumleri": {
+    "dmf_cep": {
+     "ad": "DMF / CEP Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "ureticiler"
+     ],
+     "tablolar": {
+      "ureticiler": {
+       "ad": "Üreticiler",
+       "sablondan": true,
+       "sutunSirasi": [
+        "uretici",
+        "dmf",
+        "cep",
+        "gelis_tarihi",
+        "degerlendirme"
+       ],
+       "sutunlar": {
+        "uretici": {
+         "ad": "Üretici",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "dmf": {
+         "ad": "DMF",
+         "tur": "var_yok_belge",
+         "sablondan": true
+        },
+        "cep": {
+         "ad": "CEP",
+         "tur": "var_yok_belge",
+         "sablondan": true
+        },
+        "gelis_tarihi": {
+         "ad": "Geliş tarihi",
+         "tur": "tarih",
+         "sablondan": true
+        },
+        "degerlendirme": {
+         "ad": "Değerlendirme",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "grls": {
+   "bilgiBolumleri": {
+    "grls": {
+     "ad": "GRLS ve Alternatif Kaynaklar",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "alternatif_kaynaklar"
+     ],
+     "tablolar": {
+      "alternatif_kaynaklar": {
+       "ad": "Alternatif kaynaklar",
+       "sablondan": true,
+       "sutunSirasi": [
+        "api_ureticisi",
+        "mensei",
+        "ilgili_urun",
+        "kaynak",
+        "durum_aciklama"
+       ],
+       "sutunlar": {
+        "api_ureticisi": {
+         "ad": "API üreticisi",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "mensei": {
+         "ad": "Menşei",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "ilgili_urun": {
+         "ad": "İlgili ürün",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "kaynak": {
+         "ad": "Kaynak",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "durum_aciklama": {
+         "ad": "Durum / açıklama",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "formulasyon": {
+   "bilgiBolumleri": {
+    "formulasyon": {
+     "ad": "Formülasyon ve Üretim",
+     "sablondan": true,
+     "alanSirasi": [
+      "uretim_yontemi",
+      "uretim_formati"
+     ],
+     "alanlar": {
+      "uretim_yontemi": {
+       "ad": "Üretim yöntemi",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "uretim_formati": {
+       "ad": "Üretim formatı",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "tabloSirasi": [
+      "birim_formul"
+     ],
+     "tablolar": {
+      "birim_formul": {
+       "ad": "Birim formül",
+       "sablondan": true,
+       "sutunSirasi": [
+        "madde",
+        "miktar",
+        "islev"
+       ],
+       "sutunlar": {
+        "madde": {
+         "ad": "Madde",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "miktar": {
+         "ad": "Miktar / tablet",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "islev": {
+         "ad": "İşlev",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "etkin_madde": {
+   "etkinMaddeSirasi": [
+    "e0000001"
+   ],
+   "etkinMaddeler": {
+    "e0000001": {
+     "alanSirasi": [
+      "api_adi",
+      "api_formu",
+      "bcs_sinifi",
+      "hedef_psd"
+     ],
+     "alanlar": {
+      "api_adi": {
+       "ad": "API adı",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": "Etken X"
+      },
+      "api_formu": {
+       "ad": "API formu (tuz / hidrat / polimorf)",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "bcs_sinifi": {
+       "ad": "BCS sınıfı",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": "Sınıf II"
+      },
+      "hedef_psd": {
+       "ad": "Hedef PSD · D10 / D50 / D90",
+       "tur": "hedef_psd",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "menseiSirasi": [
+      "b7de34d7"
+     ],
+     "menseiler": {
+      "b7de34d7": {
+       "uretici": "Üretici A",
+       "ulke": null,
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     },
+     "aciklama": "Uzun\nmetin",
+     "farmakope_analitik_metot": "EP\nUSP"
+    }
+   }
+  }
+ },
+ "birlestirdi": {
+  "genel": {
+   "bilgiBolumleri": {
+    "genel": {
+     "ad": "Genel Proje Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [
+      "urun_adi",
+      "proje_kodu",
+      "doz",
+      "farmasotik_form",
+      "baslangic_tarihi",
+      "hedef_bitis_tarihi",
+      "durum",
+      "oncelik",
+      "proje_turu",
+      "ana_proje"
+     ],
+     "alanlar": {
+      "urun_adi": {
+       "ad": "Ürün adı",
+       "tur": "metin",
+       "zorunlu": true,
+       "sablondan": true,
+       "deger": null
+      },
+      "proje_kodu": {
+       "ad": "Proje kodu",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "doz": {
+       "ad": "Doz",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": "5 mg"
+      },
+      "farmasotik_form": {
+       "ad": "Farmasötik form",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "baslangic_tarihi": {
+       "ad": "Proje başlangıç tarihi",
+       "tur": "tarih",
+       "sablondan": true,
+       "deger": null
+      },
+      "hedef_bitis_tarihi": {
+       "ad": "Hedef bitiş tarihi",
+       "tur": "tarih",
+       "sablondan": true,
+       "deger": null
+      },
+      "durum": {
+       "ad": "Durum",
+       "tur": "proje_durumu",
+       "sablondan": true,
+       "deger": null
+      },
+      "oncelik": {
+       "ad": "Öncelik",
+       "tur": "oncelik",
+       "sablondan": true,
+       "deger": null
+      },
+      "proje_turu": {
+       "ad": "Proje türü",
+       "tur": "proje_turu",
+       "sablondan": true,
+       "deger": null
+      },
+      "ana_proje": {
+       "ad": "Ana proje",
+       "tur": "proje",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "tabloSirasi": [],
+     "tablolar": {}
+    },
+    "sorumlular": {
+     "ad": "Proje Sorumluları",
+     "sablondan": true,
+     "alanSirasi": [
+      "formulasyon_sorumlusu",
+      "analitik_sorumlusu",
+      "analist"
+     ],
+     "alanlar": {
+      "formulasyon_sorumlusu": {
+       "ad": "Formülasyon sorumlusu",
+       "tur": "kisi",
+       "sablondan": true,
+       "deger": null
+      },
+      "analitik_sorumlusu": {
+       "ad": "Analitik sorumlusu",
+       "tur": "kisi",
+       "sablondan": true,
+       "deger": null
+      },
+      "analist": {
+       "ad": "Analist",
+       "tur": "kisi",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "tabloSirasi": [],
+     "tablolar": {}
+    },
+    "durum": {
+     "ad": "Proje Durumu ve Açıklamalar",
+     "sablondan": true,
+     "alanSirasi": [
+      "formulasyon_aciklamasi",
+      "analitik_aciklamasi",
+      "etkin_madde_siparisi_aciklamasi",
+      "patent_aciklamasi"
+     ],
+     "alanlar": {
+      "formulasyon_aciklamasi": {
+       "ad": "Formülasyon",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": null,
+       "gecmis": []
+      },
+      "analitik_aciklamasi": {
+       "ad": "Analitik",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": null,
+       "gecmis": []
+      },
+      "etkin_madde_siparisi_aciklamasi": {
+       "ad": "Etkin madde siparişi",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": {
+        "metin": "Sipariş notu\nikinci satır",
+        "tarih": "2026-12-02T09:00:00.000Z"
+       },
+       "gecmis": []
+      },
+      "patent_aciklamasi": {
+       "ad": "Patent",
+       "tur": "aciklama",
+       "sablondan": true,
+       "deger": {
+        "metin": "Patent notu",
+        "tarih": "2026-12-03T09:00:00.000Z"
+       },
+       "gecmis": []
+      }
+     },
+     "tabloSirasi": [],
+     "tablolar": {}
+    }
+   },
+   "bolumSirasi": [
+    "genel",
+    "sorumlular",
+    "referans",
+    "patent",
+    "dmf_cep",
+    "grls",
+    "formulasyon",
+    "durum"
+   ]
+  },
+  "referans": {
+   "bilgiBolumleri": {
+    "referans": {
+     "ad": "Referans Ürün Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "referans_urunler"
+     ],
+     "tablolar": {
+      "referans_urunler": {
+       "ad": "Referans ürünler",
+       "sablondan": true,
+       "sutunSirasi": [
+        "referans_urun",
+        "doz_form",
+        "siparis_durumu",
+        "aciklama"
+       ],
+       "sutunlar": {
+        "referans_urun": {
+         "ad": "Referans ürün",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "doz_form": {
+         "ad": "Doz / form",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "siparis_durumu": {
+         "ad": "Sipariş durumu",
+         "tur": "tedarikten",
+         "sablondan": true
+        },
+        "aciklama": {
+         "ad": "Açıklama",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "patent": {
+   "bilgiBolumleri": {
+    "patent": {
+     "ad": "Patent Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "patentler"
+     ],
+     "tablolar": {
+      "patentler": {
+       "ad": "Patentler",
+       "sablondan": true,
+       "sutunSirasi": [
+        "patent_turu",
+        "patent_no",
+        "talep_tarihi",
+        "cevaplanma_tarihi",
+        "inceleme_durumu"
+       ],
+       "sutunlar": {
+        "patent_turu": {
+         "ad": "Patent türü",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "patent_no": {
+         "ad": "Patent no",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "talep_tarihi": {
+         "ad": "Talep tarihi",
+         "tur": "tarih",
+         "sablondan": true
+        },
+        "cevaplanma_tarihi": {
+         "ad": "Cevaplanma tarihi",
+         "tur": "tarih",
+         "sablondan": true
+        },
+        "inceleme_durumu": {
+         "ad": "İnceleme durumu",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "dmf_cep": {
+   "bilgiBolumleri": {
+    "dmf_cep": {
+     "ad": "DMF / CEP Bilgileri",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "ureticiler"
+     ],
+     "tablolar": {
+      "ureticiler": {
+       "ad": "Üreticiler",
+       "sablondan": true,
+       "sutunSirasi": [
+        "uretici",
+        "dmf",
+        "cep",
+        "gelis_tarihi",
+        "degerlendirme"
+       ],
+       "sutunlar": {
+        "uretici": {
+         "ad": "Üretici",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "dmf": {
+         "ad": "DMF",
+         "tur": "var_yok_belge",
+         "sablondan": true
+        },
+        "cep": {
+         "ad": "CEP",
+         "tur": "var_yok_belge",
+         "sablondan": true
+        },
+        "gelis_tarihi": {
+         "ad": "Geliş tarihi",
+         "tur": "tarih",
+         "sablondan": true
+        },
+        "degerlendirme": {
+         "ad": "Değerlendirme",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "grls": {
+   "bilgiBolumleri": {
+    "grls": {
+     "ad": "GRLS ve Alternatif Kaynaklar",
+     "sablondan": true,
+     "alanSirasi": [],
+     "alanlar": {},
+     "tabloSirasi": [
+      "alternatif_kaynaklar"
+     ],
+     "tablolar": {
+      "alternatif_kaynaklar": {
+       "ad": "Alternatif kaynaklar",
+       "sablondan": true,
+       "sutunSirasi": [
+        "api_ureticisi",
+        "mensei",
+        "ilgili_urun",
+        "kaynak",
+        "durum_aciklama"
+       ],
+       "sutunlar": {
+        "api_ureticisi": {
+         "ad": "API üreticisi",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "mensei": {
+         "ad": "Menşei",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "ilgili_urun": {
+         "ad": "İlgili ürün",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "kaynak": {
+         "ad": "Kaynak",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "durum_aciklama": {
+         "ad": "Durum / açıklama",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "formulasyon": {
+   "bilgiBolumleri": {
+    "formulasyon": {
+     "ad": "Formülasyon ve Üretim",
+     "sablondan": true,
+     "alanSirasi": [
+      "uretim_yontemi",
+      "uretim_formati"
+     ],
+     "alanlar": {
+      "uretim_yontemi": {
+       "ad": "Üretim yöntemi",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "uretim_formati": {
+       "ad": "Üretim formatı",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "tabloSirasi": [
+      "birim_formul"
+     ],
+     "tablolar": {
+      "birim_formul": {
+       "ad": "Birim formül",
+       "sablondan": true,
+       "sutunSirasi": [
+        "madde",
+        "miktar",
+        "islev"
+       ],
+       "sutunlar": {
+        "madde": {
+         "ad": "Madde",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "miktar": {
+         "ad": "Miktar / tablet",
+         "tur": "metin",
+         "sablondan": true
+        },
+        "islev": {
+         "ad": "İşlev",
+         "tur": "metin",
+         "sablondan": true
+        }
+       },
+       "satirSirasi": [],
+       "satirlar": {}
+      }
+     }
+    }
+   }
+  },
+  "etkin_madde": {
+   "etkinMaddeSirasi": [
+    "e0000001"
+   ],
+   "etkinMaddeler": {
+    "e0000001": {
+     "alanSirasi": [
+      "api_adi",
+      "api_formu",
+      "bcs_sinifi",
+      "hedef_psd"
+     ],
+     "alanlar": {
+      "api_adi": {
+       "ad": "API adı",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": "Etken X"
+      },
+      "api_formu": {
+       "ad": "API formu (tuz / hidrat / polimorf)",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": null
+      },
+      "bcs_sinifi": {
+       "ad": "BCS sınıfı",
+       "tur": "metin",
+       "sablondan": true,
+       "deger": "Sınıf II"
+      },
+      "hedef_psd": {
+       "ad": "Hedef PSD · D10 / D50 / D90",
+       "tur": "hedef_psd",
+       "sablondan": true,
+       "deger": null
+      }
+     },
+     "menseiSirasi": [],
+     "menseiler": {},
+     "aciklama": "Uzun\nmetin",
+     "farmakope_analitik_metot": "EP\nUSP"
+    }
+   }
+  }
+ },
+ "reddetti": {
+  "hata": "GECERSIZ_DEGER"
+ }
+}

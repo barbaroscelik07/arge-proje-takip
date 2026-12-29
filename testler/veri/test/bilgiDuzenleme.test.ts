@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bilgiAlaniDegeri, bilgiBolumleriniOku, bilgiDegeriGecerli, bilgiIslemiUygula, doluMu, EKLENEN_ALAN_TURLERI, farkliAlanlar, kartBolumleri, KORUNAN_BILGILER, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi, type BilgiIslemi } from '../../../ortak/veri/src/index'
+import { bilgiAlaniDegeri, bilgiBolumleriniOku, bilgiDegeriGecerli, bilgiIslemiUygula, bosDurumKutulari, doluMu, EKLENEN_ALAN_TURLERI, farkliAlanlar, kartBolumleri, KORUNAN_BILGILER, VARSAYILAN_BILGI_BOLUMLERI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi, type BilgiIslemi } from '../../../ortak/veri/src/index'
 
 // F2-34: Bilgiler sekmesindeki bir işlemin veriye uygulanması.
 describe('Bilgiler sekmesinde değer değiştirme (F2-34)', () => {
@@ -96,10 +96,10 @@ describe('bölüm işlemleri (F2-35)', () => {
     expect(korunan).toEqual(['genel', 'sorumlular', 'referans', 'dmf_cep', 'durum'])
     for (const bolum of korunan) expect(bilgiIslemiUygula(d, { tur: 'bolumSil', bolum })).toEqual({ hata: 'KORUNAN' })
     for (const bolum of ILK.filter((k) => !korunan.includes(k))) expect(kimlikler(uygula(d, { tur: 'bolumSil', bolum }).d)).not.toContain(bolum)
-    // Korunan listesindeki her kimlik şablonda var
+    // Korunan listesindeki her kimlik şablonda var; iki açıklama kutusunun kaydı ilk yazıda oluşur (F4-29)
     for (const [b, liste] of Object.entries(KORUNAN_BILGILER)) {
       const s = VARSAYILAN_BILGI_BOLUMLERI.find((x) => x.kimlik === b)!
-      expect([...s.alanlar, ...s.tablolar].map((x) => x.kimlik)).toEqual(expect.arrayContaining([...liste]))
+      expect([...s.alanlar, ...s.tablolar, ...(b === 'durum' ? bosDurumKutulari(d.genel) : [])].map((x) => x.kimlik)).toEqual(expect.arrayContaining([...liste]))
     }
   })
 

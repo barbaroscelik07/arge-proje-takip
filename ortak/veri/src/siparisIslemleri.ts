@@ -3,6 +3,7 @@ import type { BilgiDosyasiVerisi } from './bilgiBolumleri'
 import { doluMu, tasi, yeniKimlik, type TasimaYonu } from './bilgiDuzenleme'
 import {
   BCS_SINIFLARI,
+  ETKIN_MADDE_METINLERI,
   etkinMaddeEkle,
   etkinMaddeleriOku,
   etkinMaddeVerisi,
@@ -15,6 +16,7 @@ import {
   tedarikOku,
   tedarikVerisi,
   type EtkinMaddeAlani,
+  type EtkinMaddeMetni,
   type HedefPsd,
   type LotSatiri,
   type Miktar,
@@ -58,6 +60,7 @@ type Dosyalar = Record<string, unknown>
 type Sonuc = { degisen: Dosyalar; eklenen?: string } | { hata: string }
 
 const metin = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
+const metni = (v: unknown): string => (typeof v === 'string' ? v : '')
 const oku = <T>(n: Record<string, T> | undefined, k: string): T | undefined => (n !== undefined && Object.hasOwn(n, k) ? n[k] : undefined)
 
 // Alanın yeni değeri; geçersizse undefined. API adı boş bırakılamaz.
@@ -134,6 +137,13 @@ export function siparisIslemi(dosyalar: Dosyalar, islem: SiparisIslemi): Sonuc {
   const ureticiler = bagSatirlari(dosyalar, 'ureticiler')
   switch (islem.tur) {
     case 'etkinMaddeAlani': {
+      const uzun = ETKIN_MADDE_METINLERI.find((x) => x.kimlik === islem.alan) // F4-30
+      if (uzun !== undefined) {
+        if (islem.deger !== null && typeof islem.deger !== 'string') return { hata: 'GECERSIZ_DEGER' }
+        const yazi = (islem.deger ?? '').trimEnd()
+        if (yazi !== metni(em[uzun.kimlik])) em[uzun.kimlik] = yazi || null
+        return sonuc
+      }
       const a = oku(em.alanlar, islem.alan)
       const deger = a && alanDegeri(islem.alan, a.tur, islem.deger)
       if (a === undefined || deger === undefined) return { hata: 'GECERSIZ_DEGER' }
@@ -226,6 +236,7 @@ export interface KartEtkinMadde {
   kimlik: string
   ad: string
   alanlar: (EtkinMaddeAlani & { kimlik: string; secenekler?: readonly string[] })[]
+  metinler: { kimlik: EtkinMaddeMetni; ad: string; deger: string }[] // F4-30; boş metin ''
   menseiler: KartMensei[]
   lotSayisi: number
 }
@@ -293,6 +304,7 @@ export function etkinMaddeSekmesi(dosyalar: Dosyalar): EtkinMaddeSekmesi {
       kimlik: em.kimlik,
       ad: metin(em.alanListesi.find((a) => a.kimlik === 'api_adi')?.deger),
       alanlar: em.alanListesi.map((a) => (a.kimlik === 'bcs_sinifi' ? { ...a, secenekler: BCS_SINIFLARI } : a)),
+      metinler: ETKIN_MADDE_METINLERI.map((x) => ({ ...x, deger: metni(em[x.kimlik]) })),
       menseiler,
       lotSayisi: menseiler.reduce((t, m) => t + m.lotSayisi, 0)
     }

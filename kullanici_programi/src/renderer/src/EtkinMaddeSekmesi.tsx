@@ -1,11 +1,12 @@
 import { useContext, useEffect, useState } from 'react'
-import { Alan, BelgeEtiketleri, BosHal, Dugme, EtkinMaddeKarti, IslemMenusu, MenseiKarti, OnayPenceresi, RENKLER, SekmeSatiri, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
+import { Alan, BelgeEtiketleri, BosHal, Dugme, EtkinMaddeKarti, IslemMenusu, MenseiKarti, MetinEkleme, OnayPenceresi, RENKLER, SekmeSatiri, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI } from '@arge/arayuz'
 import type { KartEtkinMadde, KartGorunumu, KartMensei } from '../../kopru'
 import { AdPenceresi } from './AdPenceresi'
 import { BelgePenceresi, MenseiEklePenceresi } from './EtkinMaddePencereleri'
 import { GosterilecekSatir, YER_OZELLIGI } from './gosterilecekYer'
 import { KartTablosu, useYeniSatir, type KartIslemiYap } from './KartTablosu'
 import { metin } from './projelerListesi'
+import { useBosMetinler } from './useBosMetinler'
 import { miktarYaz, siparisSutunu } from './siparisSutunlari'
 
 // F2-37: Etkin Madde sekmesi (A4): etkin madde kartı → menşei kartları → sipariş ve lot satırları. DMF / CEP etiketleri
@@ -116,6 +117,8 @@ interface EtkinMaddeOzellikleri {
 }
 
 function EtkinMadde({ em, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere, kapaliGelenler }: EtkinMaddeOzellikleri) {
+  const { dolular, boslar, yazma } = useBosMetinler(em.metinler, (m) => m.deger !== '') // F4-30
+  const metinYaz = (alan: string, yazi: string): Promise<unknown> => yap({ tur: 'etkinMaddeAlani', etkinMadde: em.kimlik, alan, deger: yazi || null })
   const islem = (i: KartMenuIslemi): void => (i === 'sil' ? setPencere({ tur: 'emSil', em: em.kimlik }) : void yap({ tur: 'etkinMaddeTasi', etkinMadde: em.kimlik, yon: YON[i] }))
   return (
     <>
@@ -152,6 +155,20 @@ function EtkinMadde({ em, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere, 
             <Alan key={a.kimlik} {...ortak} tur="liste" serbest secenekler={a.secenekler} deger={metin(a.deger)} onDegis={onDegis} />
           )
         })}
+        {(dolular.length > 0 || (duzenlemeAcik && boslar.length > 0)) && (
+          <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: 18 }}>
+            {dolular.map((m) => (
+              <div key={m.kimlik} {...yazma([m])}>
+                <Alan ad={m.ad} tur="uzunMetin" deger={m.deger} onDegis={duzenlemeAcik ? (yazi: string) => void metinYaz(m.kimlik, yazi) : undefined} />
+              </div>
+            ))}
+            {duzenlemeAcik && boslar.length > 0 && (
+              <div {...yazma(boslar)}>
+                <MetinEkleme alanlar={boslar.map(({ kimlik, ad }) => ({ kimlik, ad }))} onEkle={metinYaz} />
+              </div>
+            )}
+          </div>
+        )}
       </EtkinMaddeKarti>
       {em.menseiler.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
