@@ -168,8 +168,8 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P10** · RAP · Basit · Ret 0 · Yeni alanlar raporlarda ve Excel aktarımında: F4-31, F4-32 (F4-P2a ve F4-P9 birleşince)
 
-- [ ] **F4-31** · RAP · PR — · Proje Raporu ve Durum Raporu'nda dört açıklama kutusu; Proje Raporu'nda etkin maddenin iki uzun alanı. — *Bitti:* Testte dolu olanlar yazılıyor, boşlar yer kaplamıyor.
-- [ ] **F4-32** · RAP · PR — · Excel aktarımı notları yeni yerlerine yazar (Taşıma tablosu; 6). — *Bitti:* Tablodaki her türün testi var; yeri belirlenemeyen satır notlarda kalıyor.
+- [~] **F4-31** · RAP · PR — · Proje Raporu ve Durum Raporu'nda dört açıklama kutusu; Proje Raporu'nda etkin maddenin iki uzun alanı. — *Bitti:* Testte dolu olanlar yazılıyor, boşlar yer kaplamıyor.
+- [~] **F4-32** · RAP · PR — · Excel aktarımı notları yeni yerlerine yazar (Taşıma tablosu; 6). — *Bitti:* Tablodaki her türün testi var; yeri belirlenemeyen satır notlarda kalıyor.
 
 **Paket F4-P11** · RAP · Kritik · Ret 0 · Gerçek projelerdeki notların taşınması: F4-33 (0.3.0 Barbaros'ta kurulunca; paketi Mimar verir; PR yok, sonuç Barbaros'a sohbette)
 
