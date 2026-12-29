@@ -39,8 +39,13 @@ const metin = (v: unknown): string => (typeof v === 'string' ? v : '')
 const alanAdi = (s: GecmisSatiri): string => [s.sekme, s.satir, s.alan].filter(Boolean).join(' › ') || '—'
 const degeri = (s: GecmisSatiri): string => s.yeni || (s.tur === 'silindi' ? '(silindi)' : '(boş)')
 
-export async function ayrilanKayitlar(kok: string, etiket: Etiket): Promise<AyrilanKayit[]> {
-  const hepsi = await birimler(kok, etiket)
+export const ayrilanKayitlar = async (kok: string, etiket: Etiket): Promise<AyrilanKayit[]> => satirlariKur(await birimler(kok, etiket))
+
+// F4-40: Bağlı olunan klasöre henüz yazılamamış değişikliklerin sayısı.
+export const bekleyenSayisi = async (kok: string): Promise<number> =>
+  (await satirlariKur((await bekleyenleriListele(join(kok, 'bekleyen'))).bekleyenler.map((b) => ({ no: `${b.hedef}|${b.ad}`, klasor: kok, b })))).length
+
+async function satirlariKur(hepsi: readonly Birim[]): Promise<AyrilanKayit[]> {
   const satirlar = new Map<string, AyrilanKayit & { hedef: string }>()
   for (const klasor of new Set(hepsi.map((x) => x.klasor))) {
     const adlar = new Map((await yerelOzetler(klasor)).map((s) => [s.kimlik, metin((s.ozet as Partial<ProjeOzeti> | null)?.urun_adi)]))

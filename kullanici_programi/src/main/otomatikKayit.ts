@@ -111,6 +111,11 @@ export class OtomatikKayit {
     await this.calistir(k)
   }
 
+  // F4-40: Bekleyen bütün değişiklikleri süreyi beklemeden kaydeder.
+  async hepsiniKaydet(): Promise<void> {
+    await Promise.all([...new Set([...this.bekleyen.keys(), ...this.calisan.keys()])].map((k) => this.calistir(k)))
+  }
+
   // F3-18: Projeyi okuyup sonra değişiklik veren iş (tabloda düzenleme, geri alma, çakışma yanıtı). Proje salt okunursa iş
   // başlamaz, kilitliyken döner; başladıysa aktarım onu bekler.
   projeIsi<T>(kimlik: string, kilitliyken: () => T, is: () => Promise<T>): Promise<T> {

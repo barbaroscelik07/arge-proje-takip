@@ -7,7 +7,7 @@ export interface KlasorKarari {
   agYolu: string
   kal?: true // yakınında projeler bulunduğu halde kullanıcı bu klasörü seçti: açılışta yeniden sorulmaz
 }
-type Soru = Exclude<KlasorSorusuIcerigi, { tur: 'bakiliyor' }>
+type Soru = Exclude<KlasorSorusuIcerigi, { tur: 'bakiliyor' | 'degistir' }>
 type KlasorSorusuIcerigi = KlasorSorusu extends infer S ? (S extends { no: number } ? Omit<S, 'no'> : never) : never
 
 // Ekranda görünen soru. Ekran sorunun numarasıyla yanıtlar; önceki sorunun geç gelen yanıtı kullanılmaz.
@@ -35,6 +35,7 @@ export class KlasorSoruKutusu {
   yanitla(no: number, yanit: KlasorYaniti): void {
     const { acik } = this
     if (acik?.soru.no !== no) return
+    if (yanit.tur === 'degistir' && acik.soru.tur !== 'degistir') return // F4-40
     if (yanit.tur === 'kullan' && !(acik.soru.tur === 'yakinda' && acik.soru.adaylar.some((a) => a.yol === yanit.yol))) return
     this.birak()
     acik.yanitla(yanit)

@@ -16,6 +16,7 @@ const e = vi.hoisted(() => ({
   secilen: '',
   soru: 0,
   cikis: 0,
+  yenidenAcilis: 0, // F4-40
   ikinciBaslatma: false,
   ilk: true, // program bu bilgisayarda ilk kez mi başlatıldı (F2-63)
   acilan: 0, // açılan pencereler
@@ -32,6 +33,7 @@ vi.mock('electron', () => {
     constructor(yeni: unknown = true) {
       if (yeni !== false) e.acilan++
     }
+    isDestroyed = (): boolean => false
     isMinimized = (): boolean => true
     restore = (): void => void e.one++
     focus = (): void => void e.one++
@@ -42,7 +44,7 @@ vi.mock('electron', () => {
     loadFile = async (): Promise<void> => undefined
   }
   return {
-    app: { isPackaged: false, getAppPath: () => e.program, on: (ad: string, f: () => void) => void e.uygulama.set(ad, f), requestSingleInstanceLock: () => e.ilk, whenReady: async () => void e.menu.push('hazır'), quit: () => void e.cikis++ },
+    app: { isPackaged: false, getAppPath: () => e.program, on: (ad: string, f: () => void) => void e.uygulama.set(ad, f), requestSingleInstanceLock: () => e.ilk, whenReady: async () => void e.menu.push('hazır'), quit: () => (e.uygulama.get('before-quit')?.({ preventDefault: () => void e.cikis-- }), void e.cikis++), relaunch: () => void e.yenidenAcilis++, getPath: () => e.program },
     BrowserWindow,
     dialog: { showOpenDialog: async () => (e.soru++, { canceled: false, filePaths: [e.secilen] }) },
     ipcMain: { handle: (kanal: string, f: () => unknown) => e.kanallar.set(kanal, f), on: (_kanal: string, f: (olay: { returnValue: unknown }) => void) => void (e.sayfa = () => { const o = { returnValue: null as unknown }; f(o); return o.returnValue }) },
@@ -61,7 +63,7 @@ describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I
   let tmp: string
   beforeEach(() => {
     tmp = mkdtempSync(join(tmpdir(), 'arge-ilk-'))
-    Object.assign(e, { yerel: join(tmp, 'yerel'), program: join(tmp, 'program'), secilen: join(tmp, 'Ortak Klasör Ü'), soru: 0, cikis: 0, ilk: true, ikinciBaslatma: false, acilan: 0, one: 0, menu: [] })
+    Object.assign(e, { yerel: join(tmp, 'yerel'), program: join(tmp, 'program'), secilen: join(tmp, 'Ortak Klasör Ü'), soru: 0, cikis: 0, yenidenAcilis: 0, ilk: true, ikinciBaslatma: false, acilan: 0, one: 0, menu: [] })
     for (const k of [e.yerel, e.program, e.secilen]) mkdirSync(k)
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }) // düzenli yenilemeler test bitince sürmesin
   })
@@ -183,6 +185,28 @@ describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I
     expect((await arge.ozetler()).map((s) => s.kimlik)).toEqual(['P-0001'])
     expect(JSON.parse(readFileSync(join(e.program, 'baglanti.json'), 'utf8'))).toEqual({ agYolu: e.secilen })
     await kapat()
+  }, 60_000)
+
+  it('F4-40: klasör değiştiriliyor: program kapanıp yeniden açılıyor, yeni klasöre bağlanıyor; eski klasöre dokunulmuyor', async () => {
+    let arge = await ac()
+    await arge.yeniProje('Eski Ürün')
+    const [eski, yeni] = [e.secilen, join(tmp, 'Yeni Klasör')]
+    mkdirSync(yeni)
+    e.secilen = yeni
+    const degisim = arge.klasorDegistir()
+    await vi.waitFor(async () => expect((await arge.klasorSorusu())?.tur).toBe('bos'))
+    await arge.klasorYanitla((await arge.klasorSorusu())!.no, { tur: 'bos' })
+    await vi.waitFor(async () => expect(await arge.klasorSorusu()).toMatchObject({ tur: 'degistir', yol: yeni, projeSayisi: 0, bekleyen: 0 }), { timeout: 5000 })
+    expect([readdirSync(yeni), await arge.ortakKlasor(), e.cikis]).toEqual([[], eski, 0])
+    await arge.klasorYanitla((await arge.klasorSorusu())!.no, { tur: 'degistir' })
+    expect(await degisim).toBe('değişti')
+    await vi.waitFor(() => expect([e.cikis, e.yenidenAcilis]).toEqual([1, 1]), { timeout: 20_000 })
+    for (const k of [e.program, e.yerel]) expect(JSON.parse(readFileSync(join(k, 'baglanti.json'), 'utf8'))).toEqual({ agYolu: yeni })
+    arge = await ac(false)
+    expect([await arge.baglantiDurumu(), await arge.ortakKlasor(), await arge.ozetler()]).toEqual(['hazır', yeni, []])
+    expect(readdirSync(join(eski, 'projeler'))).toEqual(['P-0001'])
+    await kapat()
+    expect(e.yenidenAcilis).toBe(1) // olağan kapanışta yeniden açılmıyor
   }, 60_000)
 
   // F3-22: Excel'den aktarım, programın kendi başlangıç yolundan, boş ortak klasörde ve yavaş ağda. Excel dosyaları uydurmadır
