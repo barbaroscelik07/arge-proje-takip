@@ -366,7 +366,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 - [~] **F5-43** · RAP · PR — · Proje Raporu'nun tanınması ve okunması (E 9, 13, 16). — *Bitti:* Excel'de kaydedilmiş, adı değişmiş, sıralanmış ve satır eklenmiş dosyalar okunuyor; gizli bilgisi silinmiş dosya reddediliyor.
 - [~] **F5-44** · RAP · PR — · Değişikliklerin bulunması (E 11, 12, 20). Yazmaz, yalnızca değişiklik listesi üretir. — *Bitti:* F5-P9 tablosundaki satırların okuma kısmı test edildi.
-- [ ] **F4-46** · RAP · PR — · Aktarımda içinde ikinci bir etkin madde olabilecek ad API formu'na yazılmaz, notlarda kalır (TASARIM.md taşıma maddesi 9; BT-108). — *Bitti:* Testte "Etken A + Etken B" notlarda, tuz adı API formu'nda; "1 mg/2 mL" gibi yazı etkilenmiyor.
+- [~] **F4-46** · RAP · PR — · Aktarımda içinde ikinci bir etkin madde olabilecek ad API formu'na yazılmaz, notlarda kalır (TASARIM.md taşıma maddesi 9; BT-108). — *Bitti:* Testte "Etken A + Etken B" notlarda, tuz adı API formu'nda; "1 mg/2 mL" gibi yazı etkilenmiyor.
 
 **Paket F5-P9** · KP · Kritik · Ret 0 · Projeye yazılması ve ekran: F5-45, F5-46 (F5-P5, F5-P7, F5-P8 birleşince)
 
