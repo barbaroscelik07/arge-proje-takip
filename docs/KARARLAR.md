@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 22:07 (Mimar; DEN-220, ARY-51)
+
+- F5-P8 (RAP) şimdi başlar: yalnızca dosya okur, hiçbir şey yazmaz ve silmez. Temizlik (F5-P3) ve sonrası yine yedeğin şirkette çalıştığı görülünce başlar.
+- Arada bir kalan test (ARY-51) F4-43'ün ilk işlerine eklendi; örneklerde veri kaybı yok, neden testin erken bakması.
+
 ## 29.12.2026 22:03 (Mimar, RAP-41)
 
 - PR #151 birleşince `testler/veri`'deki bir test F4-43'e kadar `main`'de kırık durur. Programın davranışı doğrudur, eski olan testin verisidir; PR #151 için ret nedeni değildir. F4-43'ün ilk işi düzeltmesidir.

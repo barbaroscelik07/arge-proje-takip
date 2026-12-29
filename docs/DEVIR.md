@@ -307,6 +307,8 @@ Açık nokta (PR #111): Şablonun parola bilgisi taşıyan ilk hali `adim/f4-01-
 - Ortak ağ klasörüne yalnızca WebDAV ile erişiliyor. Yeni yazılan dosya listede 2–4 sn geç görünebiliyor (KP-132).
 - Bekleyen tasarım: genel Tedarik ekranı ve Faz 6'nın öteki ekranları.
 
+- (Mimar; ARY-51) Program testlerinin iki parçasından biri ajanın ortamında 9,7 dakika sürdü; komut sınırı 10 dakika. Sınır aşılırsa Mimar üç parçaya bölme adımı açar.
+
 ## Eklenecek testler
 
 Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi ajan. Test eklenince satır silinir.
