@@ -111,6 +111,10 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [x] **F4-36** · RAP · PR #137 · Kendiliğinden yenilenen takvim, bugün çizgisi ve geciken tarihler (E4). — *Bitti:* Testte tarih değişince boyanan hücreler doğru.
 - [x] **F4-37** · RAP · PR #137 · Açılır listeler, tarih denetimi, "Excel'de eklenen görevler" ve uzayan Tedarik tablosu (E5, E6). — *Bitti:* Testte yeni satırın formülleri çalışıyor; yazdırma alanı değişmiyor; makro, koruma ve parola yok.
 
+**Paket F4-P5a** · ARY · Basit · Ret 0 · "Rapor al" menüsü: F4-11a (BT-103; F4-11 bunu kullanır, sürüm 0.3.0'dan önce birleşir. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
+
+- [~] **F4-11a** · ARY · PR — · "Rapor al" düğmesi ve üç satırlı menüsü; "⋯" menüsündeki "Rapor al" satırı da aynı üç seçeneği gösterir (R Ortak 2). — *Bitti:* Bileşen testi var; klavye ve odak öteki menülerle aynı, rapor hazırlanırken düğme soluk.
+
 **Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14, F4-19, F4-40
 
 - [ ] **F4-11** · KP · PR — · Raporlar menüsü ve ekranı; karttan ve seçim satırından "Rapor al". — *Bitti:* Testte üç yerden de doğru kapsamla açılıyor.
