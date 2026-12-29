@@ -1,6 +1,6 @@
 import { open, rm, stat } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
-import { ozetAlanlari, type MilestoneTanimi, type ProjeGorevleriVerisi, type ProjeOzeti } from '@arge/veri'
+import { klasordekiProjeSayisi, klasorDogrula, ozetAlanlari, type MilestoneTanimi, type ProjeGorevleriVerisi, type ProjeOzeti } from '@arge/veri'
 import type { DurumRaporuCiktisi, ProjeRaporuGirdisi } from '@arge/raporlar'
 import type { RaporDurumu, RaporIstegi } from '../kopru'
 import { durumRaporuKapsami, raporAdi } from '../raporAdi'
@@ -32,6 +32,9 @@ export interface RaporKaynagi {
   agYok: () => boolean // ortak klasöre ulaşılamıyor: bu bilgisayardaki son bilgiler kullanılır
   aktariliyor: (proje: string) => boolean // Excel'den aktarımı yazılıyor
 }
+
+// Ortak klasöre ulaşılıp ulaşılamadığına bakarken en fazla beklenen: bir proje okunamadığında ve ulaşılamazken sonraki her projede.
+const YOKLAMA_MS = { okunamayinca: 10_000, ulasilamazken: 1_000 }
 
 // Kullanıcıya yazılacak neden.
 class RaporHatasi extends Error {}
@@ -218,22 +221,59 @@ export class RaporIsi {
     this.ilerle({ durum: 'bitti', hazir: yazilan.length, ...(yazilan.length === 1 ? { dosyaAdi: yazilan[0] } : {}), alinamayanlar })
   }
 
-  // Projenin programdaki en son hali (kullanıcının henüz kaydedilmemiş değişikliği dahil). Ağa ulaşılamıyorsa yerel kopyadan;
-  // bir proje ağdan okunamadıysa sonrakiler ağ beklenmeden okunur.
+  // Projenin programdaki en son hali (kullanıcının henüz kaydedilmemiş değişikliği dahil). Yerel kopya eski olabilir: yalnızca ortak
+  // klasöre gerçekten ulaşılamıyorsa kullanılır (DEN-216). Ulaşılıyorsa okunamayan proje bir kez daha denenir, yine okunamazsa
+  // raporu alınmaz; öteki projeler etkilenmez. Ulaşılamadığı sürece projeler ağ beklenmeden okunur, her projede yeniden bakılır.
   private okuyucu(k: RaporKaynagi): (p: Proje) => Promise<OkunanProje> {
     let agYok = k.agYok()
+    let yoklama: Promise<void> | null = null
+    const yokla = async (sure: number): Promise<void> => {
+      if (yoklama !== null) return // önceki yoklama hâlâ yanıt alamadı: yeniden beklenmez
+      yoklama = agaUlasiliyor(k.o).then((var_) => void (agYok = !var_)).finally(() => (yoklama = null))
+      let z: ReturnType<typeof setTimeout> | undefined
+      await Promise.race([yoklama, new Promise((r) => (z = setTimeout(r, sure)))])
+      clearTimeout(z)
+    }
+    const agdan = async (kimlik: string): Promise<{ v: Awaited<ReturnType<typeof projeVerileri>>; okundu: 'ağdan' | 'eksik' | 'okunamadı' }> => {
+      let okundu: 'ağdan' | 'eksik' | 'okunamadı' = 'okunamadı'
+      const v = await projeVerileri(k.o, kimlik, k.oto, (p) => {
+        if (!p.yereldenOkundu && p.hata === undefined) okundu = Object.values(p.bolumler).some((b) => b.bozukDosyaVar) ? 'eksik' : 'ağdan'
+      })
+      return { v, okundu }
+    }
+    const oku = async (kimlik: string): Promise<Awaited<ReturnType<typeof projeVerileri>>> => {
+      if (agYok) await yokla(YOKLAMA_MS.ulasilamazken)
+      if (agYok) return projeVerileriniHizliOku(k.o, kimlik, k.oto, sonTanim(k.o))
+      const ilk = await agdan(kimlik)
+      if (ilk.okundu === 'ağdan') return ilk.v
+      if (ilk.okundu === 'okunamadı') {
+        agYok = true
+        await yokla(YOKLAMA_MS.okunamayinca)
+        if (agYok) return ilk.v
+      }
+      const { v, okundu } = await agdan(kimlik)
+      return okundu === 'okunamadı' ? { hata: 'AGDAN_OKUNAMADI' } : v // bozuk dosya: program da önceki geçerli kaydı gösterir (D2)
+    }
     return async ({ kimlik, ad }) => {
       surduruluyorMu(k)
       if (k.aktariliyor(kimlik)) throw new RaporHatasi("Projeye Excel'den aktarılıyor.")
-      const v = agYok
-        ? await projeVerileriniHizliOku(k.o, kimlik, k.oto, sonTanim(k.o))
-        : await projeVerileri(k.o, kimlik, k.oto, (p) => (agYok = p.yereldenOkundu || p.hata !== undefined))
+      const v = await oku(kimlik)
       surduruluyorMu(k)
       if ('hata' in v || v.veriler.genel === undefined) throw new RaporHatasi('Proje okunamadı.')
       if (v.okunamayanVar) throw new RaporHatasi('Projenin bazı bilgileri okunamadı.')
       const tanim = v.tanim ?? (await yerelTanim(k.o, sonTanim(k.o)))
       return { kimlik, ad: metin(ozetAlanlari(v.veriler, tanim).urun_adi) || ad, veriler: v.veriler, tanim }
     }
+  }
+}
+
+async function agaUlasiliyor(o: VeriOrtami): Promise<boolean> {
+  try {
+    await klasorDogrula(o.agYolu)
+    await klasordekiProjeSayisi(o.agYolu) // projeler klasörünü listeler
+    return true
+  } catch {
+    return false
   }
 }
 

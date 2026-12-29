@@ -10,6 +10,8 @@ import { copKutusuIsleyici } from '../../../kullanici_programi/src/main/copKutus
 import { kapanistaKaydet } from '../../../kullanici_programi/src/main/kurulum'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
 import { yeniDosyaYaz } from '../../../kullanici_programi/src/main/raporIsi'
+import { bilgiDegistir, projeKartiniGetir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
+import type { ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { izlenenKayit } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { raporAdi } from '../../../kullanici_programi/src/raporAdi'
 import { webdav } from '../../veri/test/yardimci/webdav'
@@ -225,6 +227,71 @@ describe('kayıt yeri, dosya adı ve sonuç (F4-12)', { timeout: 90_000 }, () =>
     await bitti('1 rapor hazır, 1 rapor alınamadı.Ürün B: Proje okunamadı.Dosyayı açKlasörü aç')
     expect(dosyalar()[0]).toBe(`Durum Raporu - 2 proje - ${GUN}.pdf`)
     renameSync(baska, ag)
+  })
+
+  // DEN-216: Bütün projelerin bu bilgisayarda eski bir kopyası var; başkası sonra P-0002 ve P-0003'ün dozunu değiştirdi.
+  describe('bir proje ağdan okunamıyor, ortak klasöre ulaşılıyor', () => {
+    beforeEach(async () => {
+      for (const kimlik of ['P-0001', 'P-0002', 'P-0003']) await program.arge.projeKarti(kimlik)
+      const o = baskaBilgisayar()
+      for (const kimlik of ['P-0002', 'P-0003']) {
+        const oto = new OtomatikKayit(izlenenKayit(o))
+        const k = (await projeKartiniGetir(o, kimlik, oto)) as ProjeKartiVerisi
+        bilgiDegistir(oto, { kimlik, dosyalar: k.dosyalar, islem: { tur: 'deger', bolum: 'genel', alan: 'doz', deger: 'YENİ DOZ' } })
+        await oto.hemenKaydet(kimlik, 'genel')
+      }
+    })
+    const al = async (): Promise<unknown> => {
+      expect(await program.arge.raporAl({ rapor: 'proje', kapsam: 'butun', projeler: [], icerik: null })).toBe(true)
+      await olunca(async () => expect((await program.arge.raporDurumu())?.durum).toBe('bitti'))
+      return program.arge.raporDurumu()
+    }
+    const yeniDozVar = async (urun: string): Promise<boolean> => yazilari(await kitap(`Proje Raporu - ${urun} - ${GUN}.xlsx`)).includes('YENİ DOZ')
+
+    it.each([
+      ['projenin okuması bir kez takıldı', (i: string, yol: string, kac: number) => i === 'readdir' && /P-0002$/.test(yol) && kac === 0],
+      ['yeni kaydın okuması bir kez takıldı', (i: string, yol: string, kac: number) => i === 'readFile' && /P-0002.genel_r/.test(yol) && kac === 0]
+    ])('(a) %s: yeniden deneniyor, hepsi son bilgiyle', async (_, takildi) => {
+      let kac = 0
+      webdav.kur(program.o.agYolu, { hata: (i, yol) => (takildi(i, yol, kac) ? (kac++, 'ETIMEDOUT') : null) })
+      expect(await al()).toEqual({ durum: 'bitti', hazir: 3, alinamayanlar: [] })
+      expect([kac, await yeniDozVar('Ürün B'), await yeniDozVar('Ürün C')]).toEqual([1, true, true])
+    })
+
+    it('(b) Projenin ağdaki klasörü yok: eski kopyasıyla alınmıyor, nedeni yazıyor; ötekiler son bilgiyle', async () => {
+      const [ag, baska] = [join(program.o.agYolu, 'projeler', 'P-0002'), join(geciciKlasor(), 'gizli')]
+      renameSync(ag, baska)
+      expect(await al()).toEqual({ durum: 'bitti', hazir: 2, alinamayanlar: [{ ad: 'Ürün B', neden: 'Proje okunamadı.' }] })
+      expect(await yeniDozVar('Ürün C')).toBe(true)
+      renameSync(baska, ag)
+    })
+
+    it('Ağ kısa süre koptu: o sıradaki proje bilgisayardaki kopyadan, ağ dönünce sonraki yine ağdan', async () => {
+      // Ürün B okunurken kopar; ulaşılıyor mu diye bakılınca (ortak klasörün listesi) bir kez daha hata verir, sonra düzelir.
+      let kopuk = false
+      let duzeldi = false
+      webdav.kur(program.o.agYolu, {
+        hata: (i, yol) => {
+          if (!duzeldi && /P-0002/.test(yol)) kopuk = true
+          const hata = kopuk ? 'ENETUNREACH' : null
+          if (kopuk && i === 'readdir' && yol === '') [kopuk, duzeldi] = [false, true]
+          return hata
+        }
+      })
+      expect(await al()).toEqual({ durum: 'bitti', hazir: 3, alinamayanlar: [] })
+      expect([await yeniDozVar('Ürün B'), await yeniDozVar('Ürün C')]).toEqual([false, true])
+    })
+
+    it('Ağ geç hata veriyor (3 sn): sonraki projelerde en fazla 1 sn bekleniyor', async () => {
+      webdav.kur(program.o.agYolu, { okumaMs: 3000, hata: () => 'ETIMEDOUT' })
+      let ikinci = 0
+      const izle = setInterval(() => void program.arge.raporDurumu().then((d) => d?.durum === 'hazirlaniyor' && d.sira === 2 && (ikinci ||= performance.now())), 20)
+      expect(await al()).toEqual({ durum: 'bitti', hazir: 3, alinamayanlar: [] })
+      clearInterval(izle)
+      expect(ikinci).toBeGreaterThan(0)
+      expect(performance.now() - ikinci).toBeLessThan(4000)
+      webdav.kur(program.o.agYolu)
+    }, 60_000)
   })
 
   it('Klasöre yazılamıyor ya da klasör bu arada silindi: "Rapor alınamadı", neden; sonuç "×" ile kalkıyor, ekran değişince duruyor', async () => {
