@@ -149,9 +149,9 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [x] **F4-38** · KP · PR #145 · Bağlanılan yol bilgisayardaki yerel klasörde de saklanır (1); `docs/YEDEKTEN_DONUS.md` 50. satırdaki "`baglanti.json` dosyasını silin" adımı buna göre düzeltilir. — *Bitti:* Testte yeni sürüm boş klasöre açılınca soru çıkmıyor; hatırlanan yola ulaşılamıyorsa yeniden sorulmuyor.
 - [x] **F4-39** · KP · PR #145 · Seçilen klasörün denetlenmesi (2–5; 6. madde F4-40'ta). — *Bitti:* Tasarımdaki tablonun her satırının testi var; karar verilene kadar seçilen klasöre ve ayara hiçbir şey yazılmadığı gösterildi; bir üst, iki üst ve bir alt klasör denendi; önceden yanlış kaydedilmiş yol açılışta yakalanıyor.
 
-**Paket F4-P9** · KP · Kritik · Ret 0 · Yeni bilgi alanları: F4-29, F4-30
+**Paket F4-P9** · KP · Kritik · Ret 1 · Yeni bilgi alanları: F4-29, F4-30
 
-- [d] **F4-29** · KP · PR #146 · "Etkin madde siparişi" ve "Patent" açıklama kutuları (tarihi, önceki açıklamaları). — *Bitti:* Tablodaki satırların testi var.
+- [~] **F4-29** · KP · PR #146 · "Etkin madde siparişi" ve "Patent" açıklama kutuları (tarihi, önceki açıklamaları). — *Bitti:* Tablodaki satırların testi var.
 - [d] **F4-30** · KP · PR #146 · Etkin madde kartında "Açıklama" ve "Farmakope ve analitik metot"; "API" etiketi. — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
