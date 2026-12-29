@@ -370,8 +370,8 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P9** · KP · Kritik · Ret 0 · Projeye yazılması ve ekran: F5-45, F5-46 (F5-P5, F5-P7, F5-P8 birleşince)
 
-- [ ] **F5-45** · KP · PR — · Değişikliklerin projeye yazılması (E 11–17). — *Bitti:* Tablodaki her satırın testi var.
-- [ ] **F5-46** · KP · PR — · Ekrana bağlanması; paket ayarlarında sürüm 0.4.0. — *Bitti:* Testte rapor alınıp Excel'de değiştirilip geri aktarılıyor; derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
+- [ ] **F5-45** · KP · PR — · Değişikliklerin projeye yazılması (E 11–17, 23). — *Bitti:* Tablodaki her satırın testi var.
+- [ ] **F5-46** · KP · PR — · Ekrana bağlanması; "Bu satır daha önce aktarılmış olabilir." sorusu ve sonuç kartındaki "yeni rapor alın" yazısı (E 23, BT-110); paket ayarlarında sürüm 0.4.0. — *Bitti:* Testte rapor alınıp Excel'de değiştirilip geri aktarılıyor; derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -386,6 +386,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
   | Aynı projenin iki raporu birlikte seçildi | Excel'de en son kaydedilen seçili gelir |
   | Proje çöp kutusunda | Aktarılmaz, nedeni yazar |
   | Aynı dosya ikinci kez aktarılır | "Yeni bilgi yoktu"; satırlar iki kez eklenmez |
+  | Aynı dosya, aktarmadan sonra Excel'de eklenen satır değiştirilip yeniden aktarılır | Sorulur; "Var olanı güncelle" seçili gelir (E 23) |
   | Aktarma yarıda kesilir | Proje bozulmaz; yeniden aktarınca tamamlanır |
   | Excel'e girmeyenler (dokümanlar, Geçmiş, önceki açıklamalar) | Değişmez |
 

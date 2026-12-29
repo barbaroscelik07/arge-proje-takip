@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 23:03 (Mimar, BT-110)
+
+- F5-P9'a iki ekran eki ve "aynı dosya iki kez aktarılır" denemesi yazıldı (F5-46, tablo).
+
 ## 29.12.2026 22:12 (Mimar, BT-108)
 
 - İki etkin maddeli ad notlarda kalır; F4-46 (RAP) olarak F5-P8 paketine eklendi, ayrı PR açılmaz.
