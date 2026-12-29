@@ -22,7 +22,7 @@ export interface Etiket {
 
 const kod = (e: unknown): string | undefined => (e as NodeJS.ErrnoException).code
 const yok = (e: unknown): boolean => kod(e) === 'ENOENT' || kod(e) === 'ENOTDIR'
-const yolAnahtari = (yol: string): string => yol.trim().replace(/[\\/]+$/, '').toLowerCase()
+export const yolAnahtari = (yol: string): string => yol.trim().replace(/[\\/]+$/, '').toLowerCase()
 export const yoluVar = (e: Etiket, yol: string): boolean => e.yollar.includes(yolAnahtari(yol))
 const metinler = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
 

@@ -47,7 +47,7 @@ Proje numarası örnekte `P-0012`.
 
 Eski günlerin yedekleri eski klasörün `yedekler` klasöründe kalır, yeni klasöre gelmez. İleride eski klasörü silecekseniz önce bu klasörü başka bir yere kopyalayın.
 
-Klasörün adı değiştirilemiyorsa yeni klasörü başka bir adla açın ve 3. ile 4. adımları yapın. Sonra her bilgisayarda program kapalıyken `C:\ARGE_Takip\baglanti.json` dosyasını silin. Program açılınca klasörün yolunu sorar; yeni yolu yazın.
+Klasörün adı değiştirilemiyorsa yeni klasörü başka bir adla açın ve 3. ile 4. adımları yapın. Sonra her bilgisayarda program kapalıyken `baglanti.json` dosyasını iki yerden de silin: `C:\ARGE_Takip` klasöründen ve programın (EXE'nin) bulunduğu klasörden. Yalnızca birini silmek yetmez; program yolu ötekinden alır. Program açılınca klasörü sorar; yeni klasörü seçin.
 
 ## 4. Kontrol
 

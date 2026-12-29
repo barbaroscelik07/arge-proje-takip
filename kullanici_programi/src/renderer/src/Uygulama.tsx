@@ -5,6 +5,7 @@ import { AktarimEkrani } from './AktarimEkrani'
 import { AyrilanKayitlar } from './AyrilanKayitlar'
 import { programNedeni, useKlasorDegisimi } from './kapaliNedeni'
 import { KapanisSorusu } from './KapanisSorusu'
+import { KlasorSorusuPenceresi } from './KlasorSorusu'
 import { Menu } from './Menu'
 import { ProjeKarti } from './ProjeKarti'
 import { ProjelerEkrani } from './ProjelerEkrani'
@@ -112,6 +113,7 @@ export function Uygulama() {
         )}
         {cop.pencere}
         <KapanisSorusu durum={durum} />
+        <KlasorSorusuPenceresi />
         {kapanisSorusu}
       </ProgramCercevesi>
     </KapaliNedeni.Provider>
