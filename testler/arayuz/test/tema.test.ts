@@ -17,8 +17,9 @@ const A4_RENKLERI = `
   E5E8EC E6F6F9 E7C24A E7EBF2 ECF7F9 EEF1F5 F4F5F7 F8FAFC F8FCFD FFF1BF FFFFFF`
   .trim().split(/\s+/).map((r) => `#${r}`)
 
-// Tasarım sayfasında çizili olmayıp TASARIM.md'de yazılı olan renk: "Yarım kaldı" etiketinin zemini (F2-11b).
-const TASARIM_RENKLERI = ['#E2E8F0']
+// O altı ekranda bulunmayıp TASARIM.md'de yazılı olan renkler: "Yarım kaldı" etiketinin zemini (F2-11b) ve Zaman
+// Çizelgesi'ndeki planlanan çubuk (F6-05; "Kartlar ve Zaman Çizelgesi" 6).
+const TASARIM_RENKLERI = ['#E2E8F0', '#BFE7EE']
 
 describe('A4 teması (F2-05)', () => {
   it('ana renkler: grafit #1F2933, camgöbeği #22B8CF (G1)', () => {
