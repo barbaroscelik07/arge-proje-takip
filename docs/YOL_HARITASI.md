@@ -121,12 +121,12 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14, F4-19, F4-40
 
-- [~] **F4-11** · KP · PR — · Raporlar menüsü ve ekranı; karttan ve seçim satırından "Rapor al". — *Bitti:* Testte üç yerden de doğru kapsamla açılıyor.
-- [~] **F4-12** · KP · PR — · Kayıt yeri, dosya adı ve sonuç (R Ortak 3–5); `projeRaporu` işlevine projenin ve ortak klasörün kimliği verilir, ağ yolu verilmez (RAP-32). — *Bitti:* Testte var olan dosyanın üzerine yazılmıyor; son klasör hatırlanıyor; biri alınamazsa ötekiler alınıyor.
-- [~] **F4-13** · KP · PR — · Durum Raporu'nun PDF'e yazdırılması; yazı tipi gömülü. — *Bitti:* Windows testinde PDF oluşuyor, sayfa sayısı doğru.
-- [~] **F4-14** · KP · PR — · Baştan sona test: uydurma projelerle üç rapor, ağ varken ve yokken; arşiv ve çöp kuralları. İlerleme yüzdesinde tam yarımlar yukarı yuvarlanır (23 / 40 → %58; RAP-32). — *Bitti:* Üç dosya açılıyor, ağ yokken uyarı yazısı çıkıyor; 1–200 görevin bütün oranlarında program ile Excel aynı yüzdeyi gösteriyor.
-- [~] **F4-40** · KP · PR — · Kişisel Ayarlar'da "Ortak klasör" bölümü ve "Değiştir" (Ortak klasörün hatırlanması 6; Barbaros onayladı, 28.12.2026 15:31). Ekran menüde yoksa bu bölümle açılır. — *Bitti:* Testte ağ varken ve yokken klasör değişiyor; değiştirme F4-39'daki denetimden geçiyor; bekleyen kayıtlar F4-16'daki kurala uyuyor.
-- [~] **F4-19** · KP · PR — · Paket ayarlarında sürüm 0.3.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
+- [d] **F4-11** · KP · PR #150 · Raporlar menüsü ve ekranı; karttan ve seçim satırından "Rapor al". — *Bitti:* Testte üç yerden de doğru kapsamla açılıyor.
+- [d] **F4-12** · KP · PR #150 · Kayıt yeri, dosya adı ve sonuç (R Ortak 3–5); `projeRaporu` işlevine projenin ve ortak klasörün kimliği verilir, ağ yolu verilmez (RAP-32). — *Bitti:* Testte var olan dosyanın üzerine yazılmıyor; son klasör hatırlanıyor; biri alınamazsa ötekiler alınıyor.
+- [d] **F4-13** · KP · PR #150 · Durum Raporu'nun PDF'e yazdırılması; yazı tipi gömülü. — *Bitti:* Windows testinde PDF oluşuyor, sayfa sayısı doğru.
+- [d] **F4-14** · KP · PR #150 · Baştan sona test: uydurma projelerle üç rapor, ağ varken ve yokken; arşiv ve çöp kuralları. İlerleme yüzdesinde tam yarımlar yukarı yuvarlanır (23 / 40 → %58; RAP-32). — *Bitti:* Üç dosya açılıyor, ağ yokken uyarı yazısı çıkıyor; 1–200 görevin bütün oranlarında program ile Excel aynı yüzdeyi gösteriyor.
+- [d] **F4-40** · KP · PR #150 · Kişisel Ayarlar'da "Ortak klasör" bölümü ve "Değiştir" (Ortak klasörün hatırlanması 6; Barbaros onayladı, 28.12.2026 15:31). Ekran menüde yoksa bu bölümle açılır. — *Bitti:* Testte ağ varken ve yokken klasör değişiyor; değiştirme F4-39'daki denetimden geçiyor; bekleyen kayıtlar F4-16'daki kurala uyuyor.
+- [d] **F4-19** · KP · PR #150 · Paket ayarlarında sürüm 0.3.0. — *Bitti:* Derleme yeşil; zip'te bağlantı ayarı dosyası ve ağ yolu yok.
 
 **Barbaros'un gerçek projelerle ilk istekleri (28.12.2026 12:41 ve 12:54; çizimler onaylı, 13:25; BT-083, BT-085).** Tasarım: TASARIM.md "Projeler listesinde tür ve filtre", "Proje özetinin satırın altında açılması", "Proje Durumu ve Açıklamalar", "Etkin madde kartı: API etiketi ve iki uzun alan", "'Excel'den aktarılan notlar'ın yerlerine taşınması", "Program simgesi".
 
