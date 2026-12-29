@@ -263,10 +263,10 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
   | Kutuda geçerli yazı varken pencere kapatıldı (ağ varken ve yokken) | Yazı kaydedilir ya da bekleyen kayıt olur; açılışta görünür |
   | Kutuda değişmemiş yazı varken kapatıldı | Kayıt oluşmaz |
 
-**Paket F3-P12** · KP · Kritik · Ret 0 · Arada kalan iki test: F3-53, F3-54 (H26: gerçek hata sayılır; F4-P8'den hemen sonra)
+**Paket F3-P12** · KP · Kritik · Ret 0 · Birleşti (PR #144, 29.12.2026) · Arada kalan iki test: F3-53, F3-54 (H26: gerçek hata sayılır; F4-P8'den hemen sonra)
 
-- [d] **F3-53** · KP · PR #144 · Bir kez kalan test (ARY-48): `yarimKalanYazi.test.tsx`, "Geçersiz yazı (aktarım)". Programda gerçek bir hata mı, testin zamanlaması mı bulunur (H26: arada kalan test gerçek hata sayılır). — *Bitti:* Neden PR'da yazıyor; Excel aktarımı ekran salt okunur olmadan başlayıp bitse de kutudaki yazının kaybolmadığını gösteren test var.
-- [d] **F3-54** · KP · PR #144 · Yavaş bilgisayarda çakışma sorusunun 8 saniyede çıkmaması (KP-175): `kutudaGelenDegisiklik.test.tsx`, "Uzun açıklama". — *Bitti:* Neden PR'da yazıyor. Tablodaki satırların testi var; düzeltmeden sonra aynı yük altında en az 50 yinelemede kalmıyor. Testin süresini uzatmak tek başına çözüm sayılmaz.
+- [x] **F3-53** · KP · PR #144 · Bir kez kalan test (ARY-48): `yarimKalanYazi.test.tsx`, "Geçersiz yazı (aktarım)". Programda gerçek bir hata mı, testin zamanlaması mı bulunur (H26: arada kalan test gerçek hata sayılır). — *Bitti:* Neden PR'da yazıyor; Excel aktarımı ekran salt okunur olmadan başlayıp bitse de kutudaki yazının kaybolmadığını gösteren test var.
+- [x] **F3-54** · KP · PR #144 · Yavaş bilgisayarda çakışma sorusunun 8 saniyede çıkmaması (KP-175): `kutudaGelenDegisiklik.test.tsx`, "Uzun açıklama". — *Bitti:* Neden PR'da yazıyor. Tablodaki satırların testi var; düzeltmeden sonra aynı yük altında en az 50 yinelemede kalmıyor. Testin süresini uzatmak tek başına çözüm sayılmaz.
 
   | Durum | Beklenen sonuç |
   | --- | --- |

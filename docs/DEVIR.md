@@ -16,7 +16,15 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi **F3-P12** (Kritik, Ret 0; F3-53, F3-54: arada kalan iki test), DEN-207 ile verildi. Dal: `adim/f3-53-arada-kalan-testler`. Ondan sonra F4-P12; onun iki sorusu yanıtlandı (BT-101, TASARIM.md aynı adlı bölüm 4). Sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi **F4-P12** (Kritik, Ret 0; F4-38, F4-39: ortak klasörün hatırlanması ve seçimin denetlenmesi), DEN-208 ile verildi. Dal: `adim/f4-38-ortak-klasor-hatirlama`. İki sorusu yanıtlandı (BT-101, TASARIM.md aynı adlı bölüm 4). Ondan sonra F4-P9; sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #144 (F3-P12, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 3a41dc5; Denetleme, 29.12.2026 13:01). F3-53, F3-54 `[x]`. F3-53'te neden testin zamanlamasıydı, program değişmedi. F3-54 gerçek hataydı: çakışma sorusu artık kayıt ağa yazılınca hemen çıkıyor. Ayrıca başkasının sorusuz birleşen değeri, kullanıcı görmeden aynı alana yazınca ezilmiyor, soruluyor.
+
+Devir notu (PR #144):
+- `ProgramDurumu.yazilanSayisi`: proje → bu çalışmada ağa yazılan kayıt sayısı. Açık kart bununla yenilenir.
+- Testte aktarımın ekrandaki sonucu `kendiCizerek` ile beklenir; uzun `act` ara halleri çizmez.
+
+Doğrulanmayanlar (PR #144): gerçek Windows penceresi ve şirket ağı; ARY-48'deki kalışın kendisi yeniden yakalanamadı, nedeni zorlanmış üretimden çıkarıldı. 0.3.0 denenirken bakılır.
 
 PR #143 (F4-P8, KP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 3f04417; Denetleme, 29.12.2026 10:20). F4-25, F4-26, F4-27, F4-28, F3-48, F4-42 `[x]`. Tür ürün adının altında, filtre satırı her zaman görünür, özet satırın altında açılıyor, EXE yeni simgeyi taşıyor, sayfanın sonunda tıklayınca birden çok proje seçilmesi düzeldi.
 
@@ -371,4 +379,4 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 
 İhmal sınırı içinde kalan ama veri kaybı ihtimali olan bulgular (DENETIM.md D14). Faz sonunda Mimar bir kez bakar.
 
-- (henüz yok)
+- (Denetleme, 29.12.2026; PR #144) Kullanıcı A alanını doldurdu, kaydedildi; aynı sırada başkası B alanını değiştirdi. Kullanıcı bunu ekranda görmeden B'ye yazar ve aynı 2 saniyelik kayıt içinde A'yı eski haline döndürürse, B için soru çıkar ama A'nın geri dönüşü sessizce kaybolur: A'da az önce kaydedilen değer kalır. Kartın yenilenmesi denemede ağ hızına göre 0,1–3 sn sürdü. Başkasının verisi kaybolmaz. Yer: `veriIsleyicileri.ts` › `kaydetIc` (KP).
