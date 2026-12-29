@@ -72,14 +72,22 @@ describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I
   })
 
   // Program her açılışta sıfırdan yüklenir (bellekte önceki açılıştan bir şey kalmaz).
-  const ac = async (): Promise<ArgeKopru> => {
+  // Boş ortak klasör sorulursa kullanılır (yanitla: false: test kendisi yanıtlar).
+  const bosKlasoruKullan = async (arge: ArgeKopru): Promise<void> => {
+    await vi.waitFor(async () => expect((await arge.klasorSorusu())?.tur).toBe('bos'))
+    expect([readdirSync(e.secilen), readdirSync(e.program)]).toEqual([[], []]) // karar verilene kadar hiçbir şey yazılmadı
+    await arge.klasorYanitla((await arge.klasorSorusu())!.no, { tur: 'bos' })
+  }
+  const ac = async (yanitla = true): Promise<ArgeKopru> => {
     e.kanallar.clear()
     e.pencere.clear()
     vi.resetModules()
     await import('../../../kullanici_programi/src/main/index')
     await vi.waitFor(() => expect(e.kanallar.size).toBe(Object.keys(KOPRU_KANALLARI).length))
     // Köprüden geçen değerler kopyalanır
-    return Object.fromEntries(Object.entries(KOPRU_KANALLARI).map(([ad, kanal]) => [ad, async (...a: unknown[]) => structuredClone(await e.kanallar.get(kanal)!({}, e.sayfa(), ...structuredClone(a)))])) as unknown as ArgeKopru
+    const arge = Object.fromEntries(Object.entries(KOPRU_KANALLARI).map(([ad, kanal]) => [ad, async (...a: unknown[]) => structuredClone(await e.kanallar.get(kanal)!({}, e.sayfa(), ...structuredClone(a)))])) as unknown as ArgeKopru
+    if (yanitla && readdirSync(e.secilen).length === 0) await bosKlasoruKullan(arge)
+    return arge
   }
   const kapat = async (): Promise<void> => {
     const once = e.cikis
@@ -116,9 +124,23 @@ describe('boş ortak klasör ve boş yerel klasörle ilk kullanım (DENETIM.md I
     await kapat()
   })
 
+  it('F4-39: klasör sorusu açıkken program kapatılıyor: beklemeden kapanıyor, hiçbir şey yazılmıyor; sonraki açılışta yeniden soruluyor', async () => {
+    for (let i = 0; i < 2; i++) {
+      const arge = await ac(false)
+      await vi.waitFor(async () => expect((await arge.klasorSorusu())?.tur).toBe('bos'))
+      expect(await arge.ozetler()).toEqual([])
+      const basi = performance.now()
+      await kapat()
+      expect(performance.now() - basi).toBeLessThan(1000)
+      expect([readdirSync(e.secilen), readdirSync(e.program), readdirSync(e.yerel)]).toEqual([[], [], []])
+    }
+    expect(e.soru).toBe(2)
+  })
+
   it('bağlantı kur > ilk projeyi oluştur > alan, görev ve sipariş satırı değiştir > kapat > aç > değişiklikler yerinde', async () => {
-    // 1. Bağlantı: yol bir kez soruluyor
-    let arge = await ac()
+    // 1. Bağlantı: yol bir kez soruluyor; klasör boş olduğu için kullanılıp kullanılmayacağı da (F4-39)
+    let arge = await ac(false)
+    await bosKlasoruKullan(arge)
     expect(e.menu).toEqual(['menü yok', 'hazır']) // F2-54: hazır menü, uygulama hazır olmadan kaldırıldı
     expect(await arge.baglantiDurumu()).toBe('hazır')
     expect(await arge.ozetler()).toEqual([])

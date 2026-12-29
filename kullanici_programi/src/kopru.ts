@@ -58,7 +58,9 @@ export const KOPRU_KANALLARI = {
   yaziSil: 'arge:yazi-sil', // F3-51
   acikYazilar: 'arge:acik-yazilar', // F3-51
   tercihler: 'arge:tercihler', // F4-26
-  tercihYaz: 'arge:tercih-yaz' // F4-26
+  tercihYaz: 'arge:tercih-yaz', // F4-26
+  klasorSorusu: 'arge:klasor-sorusu', // F4-39
+  klasorYanitla: 'arge:klasor-yanitla' // F4-39
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
@@ -69,8 +71,16 @@ export const OLAY_KANALLARI = {
   ozetlerDegisti: 'arge:ozetler-degisti',
   durumDegisti: 'arge:durum-degisti', // F2-23
   yaziIstendi: 'arge:yazi-istendi', // F3-42
-  klasorDegisti: 'arge:klasor-degisti' // F3-43
+  klasorDegisti: 'arge:klasor-degisti', // F3-43
+  klasorSorusuDegisti: 'arge:klasor-sorusu-degisti' // F4-39
 } as const
+
+// F4-39: Ortak klasör seçilirken ya da açılışta sorulan soru (main/klasorSecimi.ts). yol: sorulan klasör. acilista: kayıtlı klasörde proje
+// yok, yakınında var.
+export type KlasorSorusu =
+  | { no: number; tur: 'bakiliyor' | 'bos' | 'okunamadi'; yol: string }
+  | { no: number; tur: 'yakinda'; yol: string; adaylar: { yol: string; projeSayisi: number }[]; acilista?: true }
+export type KlasorYaniti = { tur: 'kullan'; yol: string } | { tur: 'baska' | 'bos' | 'kal' | 'yeniden' | 'kapat' }
 
 // F3-42: Ana süreç, ekranı salt okunur yapmadan önce kutuda yarım kalan yazıyı ister (yarimYaziIstegi.ts). Ekran yazıyı olağan
 // yoldan verir, sonra yaziVerildi ile bildirir. proje: yalnızca bu projenin kartındaki yazı; null: açık olan her kutu.
@@ -451,6 +461,9 @@ export interface ArgeKopru {
   acikYazilar: (liste: SaklananYazi[]) => Promise<void> // F3-51: o an açık kutulardaki ve pencerelerdeki yazılar
   tercihler: () => Promise<Tercihler> // F4-26
   tercihYaz: (t: Tercihler) => Promise<void> // F4-26: yalnızca verilen tercihler değişir
+  klasorSorusu: () => Promise<KlasorSorusu | null> // F4-39
+  klasorYanitla: (no: number, yanit: KlasorYaniti) => Promise<void> // F4-39
+  klasorSorusuDegisti: (dinleyici: () => void) => () => void // F4-39
   // F3-43: Program başka bir ortak klasöre geçti (yazilamiyor: ortak klasöre yazılamıyor). Bu ekranın istekleri artık yanıtlanmaz;
   // ekran, açık pencere kapanınca kendini baştan yükler.
   klasorDegisti: (dinleyici: (yazilamiyor: boolean) => void) => () => void

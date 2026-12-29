@@ -1,12 +1,13 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { bakimDurumu, bellektekileriKlasoreYaz, bosBekleyenDosyalariniSil, kimlikYeniYazildi, klasorKimligiBekle, klasorKimligiYaz, klasorKimlikleri, yeniKlasorKimligi } from '@arge/veri'
-import { KOPRU_KANALLARI, type AyrilanKayit, type KopruIslevi, type SaklananYazi, type Tercihler, type YaziIstegi, type YaziYaniti } from '../kopru'
+import { KOPRU_KANALLARI, type AyrilanKayit, type KlasorYaniti, type KopruIslevi, type SaklananYazi, type Tercihler, type YaziIstegi, type YaziYaniti } from '../kopru'
 import { AktarimIsi } from './aktarimIsi'
 import { GunlukYedek } from './gunlukYedek'
 import { ayrilanKayitlar, ayrilanlariGizle } from './ayrilanKayitlar'
 import type { BaglantiDurumu } from './baglantiAyari'
 import { acilisListesi } from './canliOzet'
+import { KlasorSoruKutusu } from './klasorSecimi'
 import { OzetOkuyucu } from './ozetOkuyucu'
 import { OtomatikKayit } from './otomatikKayit'
 import { ProgramDurumuIzleyici } from './programDurumu'
@@ -211,7 +212,7 @@ export interface KopruBildirimleri {
 // - Her düzenli denetimde ve liste yenilemesinden önce kimliğe yeniden bakılır. Klasör değiştiyse süren işler kapanıştaki
 //   gibi bitirilir, yerel bilgiler ayrılır, program yeni klasörle sürer.
 // ayardakiYol: ayar dosyasındaki yol, ağ denetimi beklenmeden (açılıştaki liste için).
-export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yerelKok: string, bildir: KopruBildirimleri, sistem?: SistemIslevleri, ayardakiYol: Promise<string | null> = baglanti.then((b) => ('agYolu' in b ? b.agYolu : null))): Promise<Kurulum> {
+export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yerelKok: string, bildir: KopruBildirimleri, sistem?: SistemIslevleri, ayardakiYol: Promise<string | null> = baglanti.then((b) => ('agYolu' in b ? b.agYolu : null)), klasorSorusu = new KlasorSoruKutusu()): Promise<Kurulum> {
   type Parcalar = Pick<Kurulum, 'okuyucu' | 'izleyici' | 'otomatik' | 'ortam' | 'aktarim' | 'kapanisSorusu' | 'yedek'> & { isleyiciler: Partial<Record<KopruIslevi, Isleyici>> }
   let isleyiciler: Parcalar['isleyiciler'] = {}
   const yarimYazi = new YarimYaziIstegi(bildir.yaziIstendi) // F3-42
@@ -376,7 +377,13 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     }
 
     etiket = await yoldanEtkinlestir(yerelKok, agYolu).catch(() => null)
-    if (etiket !== null) return ortamiAc(ortamli(b.durum))
+    if (etiket !== null) {
+      await ortamiAc(ortamli(b.durum))
+      // F4-39: Klasör açılırken seçildiyse ekrandaki ilk liste önceki yolundur (boştur); özetler sonradan değişmezse yenilenmezdi.
+      const ilkYol = await ayardakiYol
+      if (ilkYol === null || !yoluVar(etiket, ilkYol)) bildir.ozetlerDegisti()
+      return
+    }
     kullan(ortamsiz('ulaşılamıyor', denetle))
     if (b.durum === 'hazır') await denetle()
   })
@@ -402,6 +409,8 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     acikYazilar: async (liste: SaklananYazi[]) => yarimYazilar.acikYazilar(liste),
     tercihler: () => tercihler.oku(),
     tercihYaz: (t: Tercihler) => tercihler.yaz(t),
+    klasorSorusu: async () => klasorSorusu.soru(), // F4-39: bağlantı hazırlanırken sorulur
+    klasorYanitla: async (no: number, yanit: KlasorYaniti) => klasorSorusu.yanitla(no, yanit),
     ozetler: () => (k.okuyucu === null ? ilkListe() : isleyiciler.ozetler!()), // bağlantı hazır olunca programda değişen değerlerle (F2-61)
     ...Object.fromEntries(BAGLANTIYI_BEKLEYENLER.map((ad) => [ad, bekleyen(ad)]))
   })
