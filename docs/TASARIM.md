@@ -397,6 +397,7 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
    - **"Analitik" kutusuna** aktarım kendiliğinden yazmaz; bu satırlar notlarda kalır.
    - **Var olan projede hedef doluysa** altına eklenir, soru çıkmaz, önizlemede görünür. Aynı yazı hedefte (kutuda önceki açıklamalarda da) varsa yeniden eklenmez.
    - **Excel'in tek hücresinde iki etkin madde ("A + B"):** Program tek kart açtığı için ad ayrılmaz ve ada bakılmaz; notlar o karta yazılır. 8. madde yalnızca projede birden çok etkin madde **kartı** varken uygulanır.
+   - **API formu'na yalnızca tuz ya da baz adı yazılır (29.12.2026 22:09, MIM-145).** Yazıda ikinci bir etkin madde olabilecek ad varsa ("+", "/" ya da " ve " ile ayrılan ve iki yanında da en az 4 harfli sözcük bulunan yazı) API formu'na yazılmaz, notlarda kalır: "Excel'deki etkin madde adı: Etken A + Etken B". İki dosyada ad farklıysa da aynıdır.
 
 ### Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı (24.12.2026 16:48, Barbaros onaylı)
 
