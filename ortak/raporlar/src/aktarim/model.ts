@@ -2,7 +2,7 @@
 // Ham okunuş (sayfa.ts, timeline.ts, durum.ts) yorumlanmadan döner; bu türler yorumlanmış sonucu tutar.
 // F3-06 … F3-09 bu türleri doldurur. Tarihler ISO (yyyy-mm-dd), SKT programdaki gibi ay (yyyy-mm) metni olarak,
 // sayılar sayı olarak tutulur.
-import type { BilgiDosyasi, KisiRolu } from '../../../veri/src/index.js'
+import type { BilgiDosyasi, DurumKutusu, EtkinMaddeMetni, KisiRolu } from '../../../veri/src/index.js'
 
 // Önizlemedeki soru. Başlık, açıklama ve seçenek açıklamaları onaylı "2 Önizleme" çizimindeki gibidir (ortak bileşen
 // SoruListesi'nin istediği bilgiler). Önerilen seçenek ilk sıradadır.
@@ -20,7 +20,7 @@ export interface AktarimSecenegi {
   ad: string
   aciklama: string   // ör. "Durum dosyasından"
   degisiklikler?: AktarimDegisikligi[] // seçilince modele yazılır; yoksa model olduğu gibi kalır
-  not?: { baslik: string; metin: string } // seçilmezse notlara yazılır (hiçbir değer kaybolmaz)
+  not?: { baslik: string; metin: string; etkinMaddeAdi?: string } // seçilmezse notlara yazılır (hiçbir değer kaybolmaz)
   yazi?: AktarimYazisi // seçilince yazı kutusu açılır; boş ya da geçersiz yazıda önerilen seçenek geçerlidir
 }
 
@@ -44,11 +44,21 @@ export interface AktarimUyarisi {
   kaynak: string
 }
 
-// Programda yeri olmayan ya da ayrıştırılamayan bilgi; "Excel'den aktarılan notlar" alanına yazılır.
+// Notun programdaki yeri (F4-32; TASARIM "'Excel'den aktarılan notlar'ın yerlerine taşınması"). yazi: yerine yazılacak metin.
+// Yazı hedefte zaten varsa yeniden eklenmez; hedef doluysa altına eklenir.
+export type AktarimNotYeri = { yazi: string } & (
+  | { tur: 'kutu'; kutu: DurumKutusu } // başına "Excel'den: " yazılır, tarihi aktarımın günüdür
+  | { tur: 'etkinMadde'; alan: EtkinMaddeMetni; etkinMadde: string | null } // projedeki kartın kimliği; null: aktarımın kartı
+  | { tur: 'degerlendirme'; uretici: string } // DMF / CEP'te o üreticinin Değerlendirme'si; ad, modeldeki karttaki gibi
+)
+
+// Programda ayrı alanı olmayan ya da ayrıştırılamayan bilgi. yer yoksa "Excel'den aktarılan notlar" alanına yazılır.
 export interface AktarimNotu {
   baslik: string
   metin: string
   kaynak: string
+  yer?: AktarimNotYeri
+  etkinMaddeAdi?: string // not, etkin maddenin dosyadaki başka bir yazılışıysa o ad
 }
 
 export interface AktarimMiktar {
@@ -184,6 +194,8 @@ export interface AktarimProjesi {
   formulasyon: AktarimFormulasyon
   gorevler: AktarimGorev[]
   notlar: AktarimNotu[]
+  zatenVar?: AktarimNotu[] // programda aynısı kayıtlı olduğu için alınmayan bilgiler; yazılmaz, önizlemede görünür
+  etkinMaddeler?: Array<{ kimlik: string; ad: string }> // yalnızca var olan projede: projedeki bütün etkin madde kartları
   uyarilar: AktarimUyarisi[]
   sorular: AktarimSorusu[]
 }

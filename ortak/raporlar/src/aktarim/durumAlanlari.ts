@@ -1,6 +1,6 @@
 import type { HamDeger } from './sayfa.js'
 import type { HamDurumProje } from './durum.js'
-import type { AktarimEtkinMadde, AktarimFormulasyon, AktarimKaynak, AktarimLot, AktarimNotu, AktarimUyarisi } from './model.js'
+import type { AktarimEtkinMadde, AktarimFormulasyon, AktarimKaynak, AktarimLot, AktarimMiktar, AktarimNotu, AktarimNotYeri, AktarimUyarisi } from './model.js'
 import { OkumaIzi } from './iz.js'
 import { adAnahtari } from './malzeme.js'
 import { metinOku, tarihOku, sktOku, sayiOku, miktarOku, takvimTarihi } from './yardimci.js'
@@ -109,9 +109,10 @@ const LOT_ALANLARI = ['miktar', 'gelisTarihi', 'skt', 'd10', 'd50', 'd90', 'kali
 export type LotAlani = (typeof LOT_ALANLARI)[number]
 // Aynı miktarın iki yazılışı fark sayılmaz: "75g" ile "75 GR".
 const gramMi = (b: string | null) => b !== null && /^gr(am)?$|^g$/i.test(b)
+export const ayniMiktar = (x: AktarimMiktar, y: AktarimMiktar): boolean => x.deger === y.deger && (adAnahtari(x.birim ?? '') === adAnahtari(y.birim ?? '') || (gramMi(x.birim) && gramMi(y.birim)))
 const ayniDeger = (a: unknown, b: unknown): boolean => {
   const [x, y] = [a, b] as Array<AktarimLot['miktar'] | string | number>
-  if (typeof x === 'object' && typeof y === 'object' && x !== null && y !== null) return x.deger === y.deger && (adAnahtari(x.birim ?? '') === adAnahtari(y.birim ?? '') || (gramMi(x.birim) && gramMi(y.birim)))
+  if (typeof x === 'object' && typeof y === 'object' && x !== null && y !== null) return ayniMiktar(x, y)
   return a === b
 }
 const ayniAd = (a: string | null, b: string | null) => (a === null || b === null ? a === b : adAnahtari(a) === adAnahtari(b))
@@ -144,17 +145,26 @@ export function formulasyonOku(p: HamDurumProje, iz = new OkumaIzi()): AktarimFo
   }
 }
 
-// GRLS Menşeileri metni: GRLS ve Alternatif Kaynaklar'da Kaynak'ı "GRLS" olan bir satır (metin bölünmez).
+// GRLS Menşeileri metni: GRLS ve Alternatif Kaynaklar'da Kaynak'ı "GRLS" olan bir satır (metin bölünmez). Bulunamadığını
+// söyleyen metin menşei değildir, satırın Durum / açıklama'sıdır (F4-32).
+const BULUNAMADI = /bulun(?:a)?ma(?:di|z|mak|mis)|bulunmuyor/ // adAnahtari yazılışıyla
 export function grlsOku(p: HamDurumProje, iz = new OkumaIzi()): AktarimKaynak[] {
   const mensei = etiketDegeri(p, 'GRLS Menşeileri', iz)
-  return mensei === null ? [] : [{ apiUreticisi: null, mensei, ilgiliUrun: null, kaynak: 'GRLS', durum: null }]
+  if (mensei === null) return []
+  const yok = BULUNAMADI.test(adAnahtari(mensei))
+  return [{ apiUreticisi: null, mensei: yok ? null : mensei, ilgiliUrun: null, kaynak: 'GRLS', durum: yok ? mensei : null }]
 }
 
-// Programda ayrı alanı olmayan durum bilgileri notlara gider: Etken Sipariş Durumu, Patent Bilgileri, ayrışmayan PSD.
+// Ayrı alanı olmayan durum bilgileri ve programdaki yerleri (F4-32). Hedef PSD'nin ayrışmayan metninden sayı ayıklanmaz.
+const DURUM_YERLERI: Readonly<Record<string, (metin: string) => AktarimNotYeri>> = {
+  'PSD Hedefi': (m) => ({ tur: 'etkinMadde', alan: 'aciklama', etkinMadde: null, yazi: `Hedef PSD: ${m}` }),
+  'Etken Sipariş Durumu': (m) => ({ tur: 'kutu', kutu: 'etkinMaddeSiparisi', yazi: m }),
+  'Patent Bilgileri': (m) => ({ tur: 'kutu', kutu: 'patent', yazi: m })
+}
 export function durumNotlari(p: HamDurumProje, iz = new OkumaIzi()): AktarimNotu[] {
-  return ['PSD Hedefi', 'Etken Sipariş Durumu', 'Patent Bilgileri'].flatMap((baslik) => {
+  return Object.entries(DURUM_YERLERI).flatMap(([baslik, yer]) => {
     const metin = etiketDegeri(p, baslik, iz)
     if (metin === null || (baslik === 'PSD Hedefi' && psdHedefi(metin) !== null)) return []
-    return [{ baslik, metin, kaynak: p.sayfaAdi }]
+    return [{ baslik, metin, kaynak: p.sayfaAdi, yer: yer(metin) }]
   })
 }

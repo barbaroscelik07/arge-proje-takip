@@ -46,10 +46,10 @@ describe('F3-08 PSD, notlar, proje durumu', () => {
   const proje = (ustAlanlar: HamDurumProje['ustAlanlar'], projeDurumu: HamDurumProje['projeDurumu'] = null): HamDurumProje =>
     ({ sayfaAdi: 'Ürün A', ustAlanlar, lotlar: [], projeDurumu })
 
-  it('PSD hedefi üç değer olarak okunur; Etken Sipariş Durumu notlara, Proje Durumu Formülasyon kutusuna gider', () => {
+  it('PSD hedefi üç değer olarak okunur; Etken Sipariş Durumu kendi kutusuna, Proje Durumu Formülasyon kutusuna gider', () => {
     const p = proje([['PSD Hedefi', 'D10 10 / D50 50 / D90 90'], ['Etken Sipariş Durumu', 'Sipariş edildi']], 'Formülasyon metni')
     expect(etkinMaddeOku(p).hedefPsd).toEqual({ d10: '10', d50: '50', d90: '90' })
-    expect(durumNotlari(p)).toEqual([{ baslik: 'Etken Sipariş Durumu', metin: 'Sipariş edildi', kaynak: 'Ürün A' }])
+    expect(durumNotlari(p)).toEqual([{ baslik: 'Etken Sipariş Durumu', metin: 'Sipariş edildi', kaynak: 'Ürün A', yer: { tur: 'kutu', kutu: 'etkinMaddeSiparisi', yazi: 'Sipariş edildi' } }])
     expect(formulasyonOku(p).projeDurumu).toBe('Formülasyon metni')
   })
 })
