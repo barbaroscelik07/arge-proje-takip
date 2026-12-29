@@ -18,8 +18,8 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 (Denetleme ajanı için; bütün fazların tek sırası. Mimar, 29.12.2026 13:40.)
 
-1. **Kullanıcı programı ajanı:** **F4-P5** (sürüyor) → *sürüm 0.3.0* (F4-P10 da birleşmiş olmalı; ikisinden sonuncusunu birleştiren ajan yayımlar) → **F4-P13** (F4-P14'ü birleştiren ajan verir).
-2. **Raporlama ajanı:** **F4-P10** (sürüyor; yalnızca F4-31) → **F4-P14** (F4-P10'u birleştiren ajan verir; kodlanır, ama **0.3.0 yayımlanmadan birleştirilmez**). F4-P11'i yalnızca Mimar verir.
+1. **Kullanıcı programı ajanı:** **F4-P5** (sürüyor) → *sürüm 0.3.0* (F4-P10 birleşti; F4-P5'i birleştiren ajan yayımlar) → **F4-P13** (F4-P14'ü birleştiren ajan verir).
+2. **Raporlama ajanı:** **F4-P14** (DEN-215 ile verildi; kodlanır, ama **0.3.0 yayımlanmadan birleştirilmez**). F4-P11'i yalnızca Mimar verir.
 3. **Arayüz ajanı:** Sırada paketi yok.
 4. **0.3.0'dan sonra F4-P14 ve F4-P13 dışında durulur.** F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
@@ -166,9 +166,9 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
   | İki kişi aynı kutuya yazar | Çakışma sorulur |
   | Kutu boşaltılır | Eski yazı "Önceki açıklamalar"da durur |
 
-**Paket F4-P10** · RAP · Basit · Ret 0 · Yeni alanlar raporlarda: F4-31 (0.3.0)
+**Paket F4-P10** · RAP · Basit · Ret 0 · Birleşti (PR #149, 29.12.2026) · Yeni alanlar raporlarda: F4-31 (0.3.0)
 
-- [d] **F4-31** · RAP · PR #149 · Proje Raporu ve Durum Raporu'nda dört açıklama kutusu; Proje Raporu'nda etkin maddenin iki uzun alanı. — *Bitti:* Testte dolu olanlar yazılıyor, boşlar yer kaplamıyor.
+- [x] **F4-31** · RAP · PR #149 · Proje Raporu ve Durum Raporu'nda dört açıklama kutusu; Proje Raporu'nda etkin maddenin iki uzun alanı. — *Bitti:* Testte dolu olanlar yazılıyor, boşlar yer kaplamıyor.
 
 **Paket F4-P14** · RAP · Basit · Ret 0 · Aktarılan notların yerinin belirlenmesi: F4-32 (0.4.0; F4-P10'dan sonra kodlanır, 0.3.0 yayımlanmadan birleştirilmez: tek başına çıkarsa önizlemede yazan yer ile yazılan yer tutmaz)
 
