@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 29.12.2026 22:05 · Denetleme
+**Son güncelleme:** 29.12.2026 22:11 · Denetleme
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`, `faz3_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -16,7 +16,13 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sürüm **0.3.0** yayımlandı (29.12.2026 21:08; Denetleme): Release `v0.3.0`, zip var, ağır taramalar (130) ve açılış denetimi Windows'ta geçti. Barbaros'un kurması bekleniyor; kurunca Mimar'a yazar (F4-P11'i Mimar verir). RAP paketi F4-P14 birleşti (PR #151); RAP'ın bekleyen paketi yok. Sıradaki ARY paketi **F4-P15** (Basit, Ret 0; F4-44), DEN-218 ile verildi. Dal: `adim/f4-44-rapor-sonucu-yazisi`. **F4-P13'ü (KP, Kritik; F4-43, F4-45) F4-P15'i birleştiren Denetleme ajanı verir**; mesaja aşağıdaki PR #151 devir notunu ve "Eklenecek testler" satırını koyar. Ondan sonrası yol haritası "Güncel sıra".
+Sürüm **0.3.0** yayımlandı (29.12.2026 21:08; Denetleme): Release `v0.3.0`, zip var, ağır taramalar (130) ve açılış denetimi Windows'ta geçti. Barbaros'un kurması bekleniyor; kurunca Mimar'a yazar (F4-P11'i Mimar verir). Sıradaki KP paketi **F4-P13** (Kritik, Ret 0; F4-43, F4-45), DEN-221 ile verildi. Dal: `adim/f4-43-not-yerleri`. RAP **F5-P8**'de (MIM-146). ARY'nin bekleyen paketi yok. Ondan sonrası yol haritası "Güncel sıra": F4-P13 ve F5-P8'den sonra yeni paketi Mimar başlatır.
+
+PR #152 (F4-P15, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 4cb8109; Denetleme, 29.12.2026 22:09). F4-44 `[x]`.
+
+Devir notu (PR #152; F4-45, KP): `RaporSonucu`'na verilen "bitti" sonucuna isteğe bağlı `ekYazi` eklendi; bileşen yazıyı olduğu gibi gösterir. Cümleyi (en çok 5 ad, "ve 4 proje daha", "Bütün projeler…") program kurar. Yerel kopyadan yazılan proje yoksa `ekYazi` verilmez.
+
+Doğrulanmayanlar (PR #152): gerçek programda ve Windows'ta görünüm (F4-45'te bağlanır).
 
 PR #151 (F4-P14, RAP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, bacb24f; Denetleme, 29.12.2026 22:05). F4-32 `[x]`. İlk denetimdeki iki hata giderildi: var olan projede tuz adı ve GRLS "bulunamadı" yazısı dolu alanın yanına sorusuz ekleniyor; ad sorusunda seçilmeyen tuz adı API formu'na gidiyor.
 
