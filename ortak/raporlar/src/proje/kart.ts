@@ -1,5 +1,5 @@
 import type ExcelJS from 'exceljs'
-import { bilgiBolumleriniOku, dokumanlarSekmesi, etkinMaddeSekmesi, type BilgiBolumuGorunumu, type KartEtkinMadde, type KartMensei, type ProjeGorevleriVerisi } from '../../../veri/src/index.js'
+import { bilgiBolumleriniOku, dokumanlarSekmesi, DURUM_BOLUMU, DURUM_KUTULARI, etkinMaddeSekmesi, type BilgiBolumuGorunumu, type KartEtkinMadde, type KartMensei, type ProjeGorevleriVerisi } from '../../../veri/src/index.js'
 import { isoGun, PROJE_DURUM_SIRASI } from '../durum/veri.js'
 import { bilgiHucresi, gorunenYazi, gri, griBag, metinHucresi, sayiHucresi, tarihHucresi, type DuzenlenenHucre, type Hucre } from './deger.js'
 import { ayDegeri, BANT_SATIRI, bolumBasligi, BOS, degerYaz, denetimEkle, etiket, listeDenetimi, metinDegeri, miktarDegeri, RENK, satirYuksekligi, sayfaAc, tabloBasligi, tarihDegeri, tarihDenetimi, yazi, type Deger } from './gorunum.js'
@@ -144,7 +144,7 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
         satir((s, i, c, g) => {
           const hucre = birlestir(c, g)
           if (s.yeni?.tur === 'tarih') denetimEkle(ws, hucre.address, tarihDenetimi())
-          degerYaz(hucre, i === 0 ? { value: 'Kayıt yok' } : BOS, { renk: RENK.soluk, gri: s.gri === true })
+          degerYaz(hucre, i === 0 ? { value: 'Kayıt yok' } : (s.yeni?.deger ?? BOS), { renk: RENK.soluk, gri: s.gri === true })
           return ''
         }, `bos:${onek}${ek}`)
         return
@@ -171,7 +171,7 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
     const d = (a.deger ?? {}) as { metin?: unknown; tarih?: unknown }
     const t = new Date(String(d.tarih))
     const gun = tarihHucresi(Number.isNaN(t.getTime()) ? null : isoGun(t), `${yol}/tarih`)
-    return { ad, genis: true, hucre: metinHucresi(d.metin, `${yol}/metin`), ek: { ...gun, deger: { ...gun.deger, ...(gun.deger.numFmt ? { numFmt: '"("dd.mm.yyyy")"' } : {}) } } }
+    return { ad, genis: true, hucre: metinHucresi(d.metin, `${yol}/metin`), ek: { ...gun, deger: { ...gun.deger, numFmt: '"("dd.mm.yyyy")"' } } }
   }
 
   const tabloYaz = (b: Bolum, t: Tablo): void => {
@@ -189,11 +189,18 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
     if (bagli) ilkler.forEach((h, i) => bagli.set(t.satirlar[i]!.kimlik, tam(h)))
   }
 
+  // Boş açıklama kutusu yer kaplamaz (MIM-131). Kutu adıyla değil kimliğiyle tanınır: kullanıcının aynı adlı alanı olabilir.
+  const kutular: ReadonlySet<string> = new Set(Object.values(DURUM_KUTULARI))
+  const gorunur = (b: Bolum) => (a: Bolum['alanlar'][number]): boolean =>
+    b.kimlik !== DURUM_BOLUMU || !kutular.has(a.kimlik) || doluMu((a.deger as { metin?: unknown } | null)?.metin)
+
   const bolumYaz = (b: Bolum | undefined): void => {
     if (b === undefined) return
+    const gorunenler = b.alanlar.filter(gorunur(b))
+    if (gorunenler.length < b.alanlar.length && gorunenler.length === 0 && b.tablolar.length === 0) return
     const [program, rapor] = BASLIKLAR[b.kimlik] ?? ['', b.ad]
     baslik(b.ad === program ? rapor : b.ad)
-    alanlar(`alan:${b.kimlik}`, b.alanlar.map((a) => alan(b, a)))
+    alanlar(`alan:${b.kimlik}`, gorunenler.map((a) => alan(b, a)))
     for (const t of b.tablolar) tabloYaz(b, t)
   }
 
@@ -263,7 +270,10 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
       }))
       const api = adlar.indexOf('api_adi')
       if (api >= 0) adresler.apiAdi.set(em.kimlik, tam(hucreler[api]!))
-      return lotTablosu(em)
+      const baglar = lotTablosu(em)
+      // Kartın iki uzun metni bölümün sonunda (MIM-131); boş olan yer kaplamaz.
+      alanlar(`em:${em.kimlik}/metin`, em.metinler.filter((m) => doluMu(m.deger)).map((m) => ({ ad: m.ad, genis: true, hucre: metinHucresi(m.deger, `etkin_madde/etkinMaddeler/${em.kimlik}/${m.kimlik}`) })))
+      return baglar
     })
   }
 
@@ -326,6 +336,8 @@ function belgeSutunlari(s: Tablo['sutunlar'][number], t: Tablo, yer: (satir: num
   })
   return [parca(s.ad, 'durum', 3, 0), parca(`${s.ad} belge no`, 'belge_no', 8, 4), ...(s.kimlik === 'cep' ? [] : [parca(`${s.ad} versiyon`, 'versiyon', 5, 1)])]
 }
+
+const doluMu = (v: unknown): boolean => typeof v === 'string' && v.trim() !== ''
 
 // Sütunların genişliği (ızgara sütunu): en az genişlikler, kalan yer ağırlığa göre paylaşılır.
 function yay(sutunlar: readonly Sutun[]): number[] {

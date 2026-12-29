@@ -5,6 +5,7 @@ import { gorevlerSekmesi, projeIlerlemesi, VARSAYILAN_MILESTONE_TANIMI, type Mil
 import { dosyadaki, formulu, Hesap } from './yardimci/hesapla.js'
 import { KAYNAKLAR, KIMLIKLER } from './yardimci/kaynaklar.js'
 import { bosProje, ekliProje, ORNEKLER, uygulanamazliProje } from './yardimci/ornekProjeler.js'
+import { uydurProje } from './yardimci/uydurProje.js'
 
 const SIMDI = new Date(2026, 11, 28, 15, 5)
 beforeAll(() => { vi.useFakeTimers({ now: SIMDI, toFake: ['Date'] }) }) // TODAY()
@@ -42,9 +43,59 @@ const seri = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000 + 25_5
 
 describe('F4-04 Proje Kartı sayfası', () => {
   it('bölümler tasarımdaki sırada; kullanıcının bölümü bütün hazır bölümlerden sonra', async () => {
-    const hazir = ['Genel proje bilgileri', 'Proje durumu ve açıklamalar', 'Etkin madde', 'DMF / CEP', 'Referans ürün', 'Patent', 'GRLS ve alternatif kaynaklar', 'Formülasyon ve üretim']
-    expect(bolumler(await kart(bosProje()))).toEqual([...hazir, 'Dokümanlar'])
-    expect(bolumler(await kart(ekliProje()))).toEqual([...hazir, 'Uydurma bölüm', 'Dokümanlar'])
+    const [ilk, durum, ...sonra] = ['Genel proje bilgileri', 'Proje durumu ve açıklamalar', 'Etkin madde', 'DMF / CEP', 'Referans ürün', 'Patent', 'GRLS ve alternatif kaynaklar', 'Formülasyon ve üretim']
+    expect(bolumler(await kart(bosProje()))).toEqual([ilk, ...sonra, 'Dokümanlar']) // açıklama kutularının hepsi boş
+    expect(bolumler(await kart(ekliProje()))).toEqual([ilk, durum, ...sonra, 'Uydurma bölüm', 'Dokümanlar'])
+  })
+
+  it('F4-31: yalnızca dolu açıklama kutuları yazılır, programdaki sırayla; kullanıcının aynı adlı alanı kutu sayılmaz', async () => {
+    const satirlari = async (v: Record<string, unknown>) => {
+      const ws = await kart(v)
+      return satirlar(ws).filter((r) => String(ws.getCell(r, KIMLIK).value).startsWith('alan:durum:')).map((r) => yazilar(ws, r))
+    }
+    const v = uydurProje({ aciklama: { patent: 'Patent yazısı', etkinMaddeSiparisi: 'Sipariş yazısı', analitik: 'Analitik yazısı', formulasyon: 'Formülasyon yazısı' } }) as Record<string, any>
+    const gun = seri('2026-12-18')
+    const [formulasyon, analitik, siparis, patent] = [['Formülasyon', 'Formülasyon yazısı', gun], ['Analitik', 'Analitik yazısı', gun], ['Etkin madde siparişi', 'Sipariş yazısı', gun], ['Patent', 'Patent yazısı', gun]]
+    expect(await satirlari(v)).toEqual([formulasyon, analitik, siparis, patent])
+    // Boşaltılmış kutu (alanı durur, yazısı boş), hiç yazılmamış kutu ve yalnızca boşluk.
+    const durum = v['genel'].bilgiBolumleri.durum
+    durum.alanlar.formulasyon_aciklamasi.deger.metin = ''
+    durum.alanlar.patent_aciklamasi.deger.metin = ' \n '
+    durum.alanlar.analitik_aciklamasi.deger = null
+    expect(await satirlari(v)).toEqual([siparis])
+    durum.alanlar.kendi = { ad: 'Patent', tur: 'metin', sablondan: false, deger: null }
+    durum.alanSirasi.push('kendi')
+    expect(await satirlari(v)).toEqual([siparis, ['Patent', '']])
+  })
+
+  it('F4-31: etkin maddenin iki uzun metni bölümün sonunda; boş olan yer kaplamaz; geri aktarımdaki yeri kartın kendisi', async () => {
+    const v = uygulanamazliProje()
+    const kitap = await rapor(v)
+    const ws = kitap.getWorksheet('Proje Kartı')!
+    const r = bul(ws, 'em:e1/metin:1')
+    expect([yazilar(ws, r), yazilar(ws, r + 1)]).toEqual([['Açıklama', 'Hedef PSD uydurma bir kaynaktan alındı.\nSeçilen kaynak: Üretici A'], ['Farmakope ve analitik metot', 'Uydurma farmakope monografı var; analitik metot firma içi.']])
+    expect(r).toBeGreaterThan(bul(ws, 'mensei:e1/m3'))
+    expect(r).toBeLessThan(bul(ws, 'baslik:dmf_cep/ureticiler'))
+    expect([dolgu(hucreler(ws, r)[1]!), ws.getRow(r).height > 18]).toEqual([undefined, true])
+    const program = kitap.getWorksheet('Program')!
+    const yerler = Array.from({ length: program.rowCount }, (_, i) => program.getCell(i + 1, 6).value)
+    expect(yerler).toEqual(expect.arrayContaining(['etkin_madde/etkinMaddeler/e1/aciklama', 'etkin_madde/etkinMaddeler/e1/farmakope_analitik_metot']))
+    const em = v['etkin_madde'].etkinMaddeler.e1
+    em.aciklama = ''
+    const yeni = await kart(v)
+    expect(yazilar(yeni, bul(yeni, 'em:e1/metin:1'))[0]).toBe('Farmakope ve analitik metot')
+    delete em.farmakope_analitik_metot
+    const bos = await kart(v)
+    expect(() => bul(bos, 'em:e1/metin:1')).toThrow()
+  })
+
+  it('F4-31: boş tarih ve SKT hücresi de tarih biçiminde; Excel\'de yazılan tarih programdaki gibi görünür', async () => {
+    const kitap = await rapor(bosProje())
+    const ws = kitap.getWorksheet('Proje Kartı')!
+    expect([alan(ws, 'Başlangıç').numFmt, hucreler(ws, bul(ws, 'bos:patent/patentler'))[2]!.numFmt]).toEqual(['dd.mm.yyyy', 'dd.mm.yyyy'])
+    const g = kitap.getWorksheet('Görevler')!
+    const r = Array.from({ length: g.rowCount }, (_, i) => i + 1).find((x) => x > 6 && g.getCell(x, 1).value === 1)!
+    expect([9, 10].map((c) => [g.getCell(r, c).value, g.getCell(r, c).numFmt])).toEqual([[null, 'dd.mm.yyyy'], [null, 'dd.mm.yyyy']])
   })
 
   it('genel bilgiler çizimdeki sırada; ilerlemeler ve geciken görev çizimdeki yazıyla', async () => {

@@ -14,7 +14,7 @@ const g = (durum: string, pb: string | null, sure: number | null, gb: string | n
 export function uygulanamazliProje(): Veri {
   const v = uydurProje({
     ad: 'Uydurma Alfa 10 mg Film Tablet', durum: 'Devam ediyor', oncelik: 1, tur: 'Jenerik', hedef: '2027-09-30', formulasyon: 'Ayşe Örnek', analitik: 'Veli Deneme',
-    aciklama: { formulasyon: 'Deneme üretimleri tamamlandı. '.repeat(6).trim(), analitik: 'Metot validasyonu sürüyor.' },
+    aciklama: { formulasyon: 'Deneme üretimleri tamamlandı. '.repeat(6).trim(), analitik: 'Metot validasyonu sürüyor.', patent: 'Uydurma patentin süresi 2099 yılında doluyor.' },
     gorevler: {
       1: g('Tamamlandı', '2026-05-04', 15, '2026-05-04', '2026-05-20'), 2: g('Tamamlandı', '2026-05-19', 30, '2026-05-21', '2026-06-17'), 3: g('Tamamlandı', '2026-06-01', 20, null, null),
       4: g('Devam ediyor', '2026-11-20', 25, '2026-11-25'), 5: { ...g('Başlamadı', null, 10), oncul: '4' }, 6: g('Beklemede', '2027-01-15', 45), 12: g('Tamamlandı', '2026-05-04', 10, '2026-05-04', '2026-05-13'),
@@ -45,6 +45,7 @@ export function uygulanamazliProje(): Veri {
       e1: {
         alanSirasi: ['api_adi', 'api_formu', 'bcs_sinifi', 'hedef_psd'],
         alanlar: { api_adi: alan('API adı', 'Uydurma alfa fumarat'), api_formu: alan('API formu (tuz / hidrat / polimorf)', 'Fumarat tuzu'), bcs_sinifi: alan('BCS sınıfı', 'Sınıf II'), hedef_psd: alan('Hedef PSD · D10 / D50 / D90', { d10: '≤ 5', d50: '10–20', d90: '≤ 45' }, 'hedef_psd') },
+        aciklama: 'Hedef PSD uydurma bir kaynaktan alındı.\nSeçilen kaynak: Üretici A', farmakope_analitik_metot: 'Uydurma farmakope monografı var; analitik metot firma içi.',
         menseiSirasi: ['m1', 'm2', 'm3'],
         menseiler: {
           m1: { uretici: 'Üretici A', ulke: 'Hindistan', dmf_satiri: 'u1', satirSirasi: ['l1', 'l2'], satirlar: { l1: lot({ lot: 'L001' }), l2: lot({ lot: 'L002', gelis_tarihi: '2026-09-03', d90: 40.1 }) } },
