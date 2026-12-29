@@ -16,9 +16,15 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+PR #154 (F4-P13, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 40b2ab8; Denetleme, 29.12.2026 23:31). F4-43 ve F4-45 `[x]`; 0.4.0'da çıkar. Sıradaki KP paketini (yol haritası "Güncel sıra" 4, F5-P3) Mimar başlatır (DEN-224).
+
+Devir notu (PR #154): `AktarimProjesi.notlar` içinde `yer` taşıyan not yerine yazılır, taşımayan notlara. `aktarimHedefi(…).mevcut.etkinMaddeler` projedeki bütün kartları verir (F5'teki Proje Raporu aktarımı da kullanabilir). `ProjeVerileri.yerelden`: proje bu bilgisayardaki kopyadan mı okundu.
+
+Doğrulanmayanlar (PR #154): gerçek Excel dosyalarıyla aktarım; gerçek şirket ağında kopma.
+
 PR #153 (F5-P8, RAP, Basit) ilk denetimde **RET** aldı (Ret 1; Denetleme, 29.12.2026 23:07). Hatalı adım F5-43: sayfanın son satırı dosyada boş olarak yazılıysa (LibreOffice'te satır silince oluyor) okuma çok yavaşlıyor ya da bellek yetmeyip çöküyor. F5-44 ve F4-46 uygun. Düzeltme DEN-222 ile istendi.
 
-Sürüm **0.3.0** yayımlandı (29.12.2026 21:08; Denetleme): Release `v0.3.0`, zip var, ağır taramalar (130) ve açılış denetimi Windows'ta geçti. Barbaros'un kurması bekleniyor; kurunca Mimar'a yazar (F4-P11'i Mimar verir). Sıradaki KP paketi **F4-P13** (Kritik, Ret 0; F4-43, F4-45), DEN-221 ile verildi. Dal: `adim/f4-43-not-yerleri`. RAP **F5-P8**'de (MIM-146). ARY'nin bekleyen paketi yok. Ondan sonrası yol haritası "Güncel sıra": F4-P13 ve F5-P8'den sonra yeni paketi Mimar başlatır.
+Sürüm **0.3.0** yayımlandı (29.12.2026 21:08; Denetleme): Release `v0.3.0`, zip var, ağır taramalar (130) ve açılış denetimi Windows'ta geçti. Barbaros'un kurması bekleniyor; kurunca Mimar'a yazar (F4-P11'i Mimar verir). RAP **F5-P8**'de (MIM-146), ARY **F4-P16**'da (MIM-149). Ondan sonrası yol haritası "Güncel sıra": yeni paketi Mimar başlatır.
 
 PR #152 (F4-P15, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 4cb8109; Denetleme, 29.12.2026 22:09). F4-44 `[x]`.
 
@@ -303,6 +309,7 @@ Açık nokta (PR #111): Şablonun parola bilgisi taşıyan ilk hali `adim/f4-01-
 
 ## Açık noktalar
 
+- (Denetleme, 29.12.2026 23:31; PR #154) Excel hücresinin kendisi "Excel'den: " sözüyle başlıyorsa (ör. programdaki yazı Excel'e geri kopyalanmışsa) not her yeni aktarımda bir kez daha eklenir. Veri kaybı yok, ekranda görünür; nadir. Mimar'a bildirildi (DEN-224).
 - (Denetleme, 29.12.2026 23:07; PR #153) Tedarik'te var olan siparişin kategorisi Excel'de "Etkin madde" yapılırsa ne olacağı tasarımda yok; F5-45'i etkiler. Mimar'a soruldu (DEN-223).
 - (Denetleme, 29.12.2026 22:05; PR #151) Programda "Etken A", dosyada "Etken A + Etken B" yazıyorsa ve programdaki ad seçilirse iki etkin maddeli ad da tuz adı sayılıp API formu'na yazılıyor. Bilgi kaybolmuyor, önizlemede görünüyor; tasarım yazmıyor. Mimar'a bildirildi (DEN-220).
 - (Baş tasarımcı, 28.12.2026 08:37) Kontrol Paneli kapsamdan çıktı; yerine TASARIM.md "Günlük yedek ve otomatik temizlik" (BT-077). Bekleyen tasarım: genel Tedarik ekranı ve öteki Faz 6 ekranları (Faz 6 öncesi).
@@ -322,7 +329,7 @@ Açık nokta (PR #111): Şablonun parola bilgisi taşıyan ilk hali `adim/f4-01-
 
 Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi ajan. Test eklenince satır silinir.
 
-- F4-32 (PR #151) · KP · F4-P13'te: `testler/veri/test/aktarimVarOlan.test.ts` › "Alan dolu: …" testi `main`'de kırık, program hatası değil (Denetleme doğruladı: 700 testten yalnızca bu). `farkliAktarim` içine: `else if (k === 'api') n[k] = 'Dosyadaki Etken'`. Actions `ortak/raporlar` değişince `testler/veri`'yi çalıştırmadığı için PR'da görünmedi.
+- Bekleyen yok.
 
 ## Zamanlama bulguları
 
