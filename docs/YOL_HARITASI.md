@@ -172,7 +172,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P14** · RAP · Basit · Ret 0 · Aktarılan notların yerinin belirlenmesi: F4-32 (0.4.0; F4-P10'dan sonra kodlanır, 0.3.0 yayımlanmadan birleştirilmez: tek başına çıkarsa önizlemede yazan yer ile yazılan yer tutmaz)
 
-- [~] **F4-32** · RAP · PR — · Excel aktarımı notları yeni yerlerine yazar (Taşıma tablosu; 6–9); yazan yarısı F4-43. — *Bitti:* Tablodaki her türün testi var; yeri belirlenemeyen satır notlarda kalıyor.
+- [d] **F4-32** · RAP · PR #151 · Excel aktarımı notları yeni yerlerine yazar (Taşıma tablosu; 6–9); yazan yarısı F4-43. — *Bitti:* Tablodaki her türün testi var; yeri belirlenemeyen satır notlarda kalıyor.
 
 **Paket F4-P13** · KP · Kritik · Ret 0 · Aktarılan notların yerine yazılması: F4-43 (RAP-37; F4-P14 birleşince; 0.4.0)
 
