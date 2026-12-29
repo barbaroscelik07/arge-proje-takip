@@ -16,7 +16,22 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #141 (F3-P11, KP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 29.12.2026 05:42). Hatalı adım F3-50: proje kartında kutudan fareyle başka yere tıklanarak çıkılınca başkasının değeri sorusuz eziliyor (gerçek Electron penceresinde denendi; Enter ile ve Projeler listesinde doğru). F3-51 uygun. Düzeltme aynı dalda, DEN-205 ile KP'de: `adim/f3-50-kutuda-gelen-degisiklik`. Paket birleşmeden F4-P8 verilmez. Sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi F4-P8 (Basit, Ret 0; F4-25, F4-26, F4-27, F4-28, F3-48, F4-42), DEN-206 ile verildi; **yeni** Kullanıcı programı sohbeti yürütür (KARARLAR.md 28.12.2026 17:11). Dal: `adim/f4-25-projeler-listesi`. Sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #141 (F3-P11, KP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 43c5f05; Denetleme, 29.12.2026 08:27). F3-50, F3-51 `[x]`. Kutuda yazarken başkasının aynı alana yazdığı değer artık sorusuz ezilmiyor (fareyle çıkış dahil, gerçek Electron penceresinde denendi); program kapatılırken yarım yazı kaydediliyor, saklanıyor ya da soruluyor.
+
+Devir notu (PR #141; yeni Kullanıcı programı sohbeti, ayrıntısı PR açıklamasında):
+- **Komutlar:** `testler/veri`, `testler/raporlar`, `testler/arayuz`, `testler/kullanici_programi` içinde `npm test`; son klasörde ayrıca `npm run test:agir`. Hepsi yaklaşık 20 dakika: arka planda çalıştırılır, o sırada dosya değiştirilmez. "Failed to load url" hatasında o klasörde `npm ci`. Tek dosya: `npx vitest run test/<ad>.test.tsx -t "<ad>"`. Tip denetimi: `kullanici_programi` içinde `npm run typecheck`, testlerde `npx tsc --noEmit -p .`.
+- **Gerçek pencere:** `npx electron-vite build --outDir <klasör>`, sonra `xvfb-run -a electron . --no-sandbox --remote-debugging-port=9333` ve Playwright. Sayfadaki `window.close()` kapanış sorularını atlar; pencere ana süreçten kapatılır.
+- **Yeni kutu:** `aria-label` taşır, çıkınca değerini verir, değişikliği `useProjeKarti`'nin `degistir`'inden geçirir; F3-42, F3-50, F3-51 o zaman kendiliğinden kapsar. Listede yeni hücre `AcikHucre` ile sarılır (F4-25'te tür satır içinde düzenlenecekse de).
+- **Kutudan çıkış testi:** Fareyle ya da Tab ile çıkış `kullaniciCikti` (`yardimci/program.tsx`) ile denenir; `kutu.blur()` tarayıcının sırasını taklit etmez ve hatayı gizleyebilir (ilk RET'in nedeni).
+- **Yeni pencere:** `OnayPenceresi` kullanır. Kapanış sorusunun tanımadığı türden giriş `yarimYazi.tsx` › `GIRISLER`'e eklenir.
+- **Testlerde `act`** çizimi sona bırakır; ara halleri sınayan test bunu kapatır (örnek: `yarimKalanYazi.test.tsx`). `fireEvent.change` "input" olayı üretmez.
+- Ana sürece yeni bir dosya yazma yolu eklenirse kapanış onu beklemelidir (`kurulum.ts` › `kapat`).
+- **F4-P9:** Yeni uzun metin kutularının kapanışta ve yenilemede kapsandığı testle doğrulanır.
+- **F4-P12:** Yerel klasörün kökünde artık `yarim_yazilar.json` da vardır; klasör değişince taşınmaz, silinmez.
+
+Doğrulanmayanlar (PR #141): Windows'ta oturum kapanışı (Linux'ta olay elle verilerek denendi; Windows programı erken sonlandırırsa son 2 saniyenin değişikliği kaybolabilir, geçerli yazı "kaydedilmedi" şeridinde görünebilir), gerçek Windows penceresi, şirket ağı. 0.3.0 denenirken bakılır.
 
 PR #142 (F6-P2, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 0e384e1; Denetleme, 29.12.2026 08:30). F6-04, F6-05, F6-06 `[x]`. Yeni paket verilmedi (paket kuralı): Faz 6'da Arayüz ajanının başka paketi yok; F6-P3'ten sonrasını 0.4.0'dan sonra Mimar başlatır.
 
@@ -340,7 +355,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 
 Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi ajan. Test eklenince satır silinir.
 
-- F3-42 · Projeler listesinde geçersiz yazı (Durum'da listede olmayan değer, Hedef bitiş'te "12.1") varken proje çöpe taşınıyor: metni şeritte. `act` içinde yenileme, kutunun hatası çizilmeden bakıldığı için bu testi yanıltabiliyor; `act` dışında doğru çalışıyor. · KP (F3-P11 ile; DEN-202)
+- (henüz yok)
 
 ## Zamanlama bulguları
 
