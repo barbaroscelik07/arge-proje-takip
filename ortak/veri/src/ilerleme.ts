@@ -37,9 +37,8 @@ export function gorevDurumu(gorev: unknown): GorevDurumu {
 // Tamamlanan / uygulanabilir oranı ve yüzdesi (F2-19'da Milestone'lar için de kullanılır).
 export function oranVeYuzde(tamamlanan: number, uygulanabilir: number): { oran: number | null; yuzde: number | null } {
   if (uygulanabilir === 0) return { oran: null, yuzde: null }
-  const oran = tamamlanan / uygulanabilir
-  const yuzde = Math.round(oran * 100)
-  return { oran, yuzde: yuzde === 100 && tamamlanan < uygulanabilir ? 99 : yuzde }
+  const yuzde = Math.round((tamamlanan * 100) / uygulanabilir) // F4-14: önce çarpılır; tam yarım (23 / 40 = %57,5) hep yukarı yuvarlanır
+  return { oran: tamamlanan / uygulanabilir, yuzde: yuzde === 100 && tamamlanan < uygulanabilir ? 99 : yuzde }
 }
 
 function say(gorevler: unknown[]): IlerlemeSayilari {
