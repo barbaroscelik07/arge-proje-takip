@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, createEvent, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { projeGorevleri, VARSAYILAN_SABLON_V1 } from '@arge/veri'
+import { durumAciklamasiniDegistir, projeGorevleri, VARSAYILAN_SABLON_V1 } from '@arge/veri'
 import type { ArgeKopru, KartGorunumu } from '../../../kullanici_programi/src/kopru'
 import { BilgilerSekmesi } from '../../../kullanici_programi/src/renderer/src/BilgilerSekmesi'
 import { GorevlerSekmesi } from '../../../kullanici_programi/src/renderer/src/GorevlerSekmesi'
@@ -19,7 +19,7 @@ afterEach(() => {
   cleanup()
   delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
 })
-const goster = (sekme: (g: KartGorunumu, degistir?: Degistir) => JSX.Element, acik = true) => render(<Sahne ilk={dosyalar({ gorevler: projeGorevleri(VARSAYILAN_SABLON_V1) })} acik={acik}>{sekme}</Sahne>)
+const goster = (sekme: (g: KartGorunumu, degistir?: Degistir) => JSX.Element, acik = true, ilk = dosyalar({ gorevler: projeGorevleri(VARSAYILAN_SABLON_V1) })) => render(<Sahne ilk={ilk} acik={acik}>{sekme}</Sahne>)
 const bilgiler = (g: KartGorunumu, degistir?: Degistir) => <BilgilerSekmesi proje="P-0001" dokumanlar={g.dokumanlar} bolumler={g.bolumler} degistir={degistir} onSekme={() => undefined} />
 const aktarim = { setData: () => {}, effectAllowed: '' }
 const kutu = (i: number): DOMRect => ({ left: 0, right: 100, width: 100, top: i * 40, bottom: i * 40 + 40, height: 40 }) as DOMRect
@@ -78,7 +78,9 @@ describe('sürükle-bırak (F2-41b)', () => {
   })
 
   it('Bitti: bölüm soldaki listeden, alan kendi bölümünde sürükleniyor; açıklama kutusu da taşınıyor', async () => {
-    goster(bilgiler)
+    const ilk = dosyalar()
+    for (const [kutu, metin] of [['formulasyon', 'F'], ['patent', 'P']] as const) ilk.genel.veri = durumAciklamasiniDegistir(ilk.genel.veri, kutu, metin) // aradaki iki boş kutu düğmedir (F4-29)
+    goster(bilgiler, true, ilk)
     await bekle()
     const nav = screen.getByRole('navigation', { name: 'Bölümler' })
     const bolumler = (): (string | null)[] => within(nav).getAllByRole('button').map((x) => x.textContent)
@@ -90,7 +92,7 @@ describe('sürükle-bırak (F2-41b)', () => {
     expect(ilkAlan()).toContain('Ürün adı')
     await ogeSurukle(genel.querySelectorAll('[data-tutamac]')[0], 1)
     expect(ilkAlan()).not.toContain('Ürün adı')
-    const kutular = (): (string | null)[] => screen.getAllByRole('region').map((x) => x.getAttribute('aria-label')).filter((x) => x === 'Formülasyon' || x === 'Analitik')
+    const kutular = (): (string | null)[] => screen.getAllByRole('region').map((x) => x.getAttribute('aria-label')).filter((x) => x === 'Formülasyon' || x === 'Patent')
     const ikisi = kutular()
     await ogeSurukle(screen.getByRole('region', { name: ikisi[0]! }).querySelector('[data-tutamac]')!, 1)
     expect(kutular()).toEqual([...ikisi].reverse())

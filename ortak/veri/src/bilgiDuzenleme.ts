@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { bilgiBolumleriniOku, EKLENEN_ALAN_TURLERI, projeTurunuDegistir, type BilgiBolumuGorunumu, type BilgiDosyasiVerisi, type DosyaBagi, type EklenenAlanTuru, type ProjeBilgiAlani, type ProjeBilgiSutunu } from './bilgiBolumleri'
 import { yerineKoy } from './birlestirme'
+import { bosDurumKutulari, DURUM_BOLUMU, DURUM_KUTULARI } from './durumAciklamasi'
 import { tabloDegeriGecerli } from './tabloAlanlari'
 
 // F2-34: Bilgiler sekmesinde yapılan bir işlemin proje dosyalarının verisine uygulanması. Girdi değişmez; işlemin
@@ -45,7 +46,7 @@ export const KORUNAN_BILGILER: Readonly<Record<string, readonly string[]>> = {
   sorumlular: ['formulasyon_sorumlusu', 'analitik_sorumlusu', 'analist'],
   referans: ['referans_urunler'],
   dmf_cep: ['ureticiler'],
-  durum: ['formulasyon_aciklamasi', 'analitik_aciklamasi']
+  durum: Object.values(DURUM_KUTULARI)
 }
 const korunanMi = (bolum: string, kimlik: string): boolean => Object.hasOwn(KORUNAN_BILGILER, bolum) && KORUNAN_BILGILER[bolum].includes(kimlik)
 
@@ -65,6 +66,7 @@ export function doluMu(deger: unknown): boolean {
 // F2-35: Bilgiler sekmesinin ekranda gösterilen bölümleri: sıralı görünüm ve menülerin bilgisi (ekran hesap yapmaz).
 export interface KartBolumu extends BilgiBolumuGorunumu {
   korunan: boolean // silinemez
+  bosKutular?: { kimlik: string; ad: string }[] // F4-29: Proje Durumu bölümünde düğme olarak görünen boş açıklama kutuları
   doluAlan: number
   doluSatir: number
   alanlar: (BilgiBolumuGorunumu['alanlar'][number] & { korunan: boolean; dolu: boolean })[] // korunan: silinemez ve adlandırılamaz
@@ -77,6 +79,7 @@ const sutunEklenir = (t: { kimlik: string; sablondan: boolean }): boolean => !t.
 export function kartBolumleri(dosyalar: Record<string, unknown>): KartBolumu[] {
   return bilgiBolumleriniOku(dosyalar).map((b) => ({
     ...b,
+    ...(b.kimlik === DURUM_BOLUMU ? { bosKutular: bosDurumKutulari(dosyalar[b.dosya]) } : {}),
     alanlar: b.alanlar.map((a) => ({ ...a, korunan: korunanMi(b.kimlik, a.kimlik), dolu: doluMu(a.deger) })),
     tablolar: b.tablolar.map((t) => ({ ...t, sutunEklenir: sutunEklenir(t), sutunlar: t.sutunlar.map((s) => ({ ...s, doluHucre: t.satirlar.filter((r) => doluMu(r[s.kimlik])).length })) })),
     korunan: [...b.alanlar, ...b.tablolar].some((x) => korunanMi(b.kimlik, x.kimlik)),

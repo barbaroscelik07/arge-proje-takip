@@ -100,7 +100,8 @@ describe('Bilgiler tabloları (F2-36)', () => {
 
 describe('açıklama kutuları (F2-36)', () => {
   const kutuYaz = async (ad: string, metin: string): Promise<void> => {
-    fireEvent.click(within(screen.getByRole('region', { name: ad })).getByRole('button', { name: new RegExp(`^${ad}: (?!alan)`) }))
+    const bos = screen.queryByRole('button', { name: `+ ${ad}` }) // boş kutu düğmedir (F4-29)
+    fireEvent.click(bos ?? within(screen.getByRole('region', { name: ad })).getByRole('button', { name: new RegExp(`^${ad}: (?!alan)`) }))
     const k = screen.getByRole('textbox', { name: ad })
     fireEvent.change(k, { target: { value: metin } })
     fireEvent.keyDown(k, { key: 'Enter', ctrlKey: true })

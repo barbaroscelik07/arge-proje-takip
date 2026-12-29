@@ -17,7 +17,7 @@ import { COPTE } from '../../../kullanici_programi/src/renderer/src/kapaliNedeni
 import type { KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { aktarim, gorev } from '../../veri/test/yardimci/aktarim'
 import { webdav } from '../../veri/test/yardimci/webdav'
-import { alan, alanaYaz, baskaBilgisayar, baslik, bekle, dugmeyeBas, ekraniAc, geciciKlasor, hucre, kartiAc, olunca, P, program, programiAc, programiKaldir, programKur, sekme, soruPenceresi, yazildi, yenile } from './yardimci/program'
+import { alan, alanaYaz, baskaBilgisayar, bosKutuyuAc, baslik, bekle, dugmeyeBas, ekraniAc, geciciKlasor, hucre, kartiAc, olunca, P, program, programiAc, programiKaldir, programKur, sekme, soruPenceresi, yazildi, yenile } from './yardimci/program'
 
 // F3-42: Ekran salt okunur olurken kutuda yarım kalan yazı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı" 1 ve 2;
 // YOL_HARITASI.md F3-P10 tablosu). Çalışan programın tamamı denenir. Veriler uydurmadır.
@@ -160,7 +160,7 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
 
   it.each([
     ['Ürün adı (başlık)', 'Ürün adı', 'Yeni Ad', () => fireEvent.click(baslik().querySelector('button')!)],
-    ['uzun açıklama', 'Formülasyon', 'İki satır\nyazı', () => fireEvent.click(document.querySelector('button[aria-label="Formülasyon: —"]')!)]
+    ['uzun açıklama', 'Formülasyon', 'İki satır\nyazı', () => bosKutuyuAc('Formülasyon')]
   ])('%s kutusundaki yazı da kaydediliyor', async (_, ad, yazi, ac) => {
     await kartta()
     ac()

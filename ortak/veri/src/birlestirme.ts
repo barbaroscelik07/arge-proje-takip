@@ -313,6 +313,8 @@ function kayitlariBirlestir(ortaklar: unknown[], esas: unknown, dal: unknown, za
 
   const aciklamaListesi = (x: Deger): x is DurumAciklamasi[] => Array.isArray(x) && x.every(aciklamaMi)
 
+  const yeniKutuMu = (x: Deger): x is Record<string, unknown> => duzNesne(x) && x.tur === 'aciklama' && Object.hasOwn(x, 'deger') && Array.isArray(x.gecmis)
+
   function birlestir(os: Deger[], e: Deger, d: Deger, yol: string[]): Deger {
     if (esit(e, d)) return e
     const bilinen = os.length > 0 && os.every((o) => esit(o, os[0]))
@@ -324,6 +326,9 @@ function kayitlariBirlestir(ortaklar: unknown[], esas: unknown, dal: unknown, za
       if (e === YOK) return d // alan yalnızca dalda var
       if (d === YOK) return e // alan yalnızca esasta var
     }
+    // F4-29: Kaydı ilk yazıda oluşan açıklama kutusunu iki taraf da oluşturduysa kutu, ortak kayıtta boş varmış gibi birleşir: yalnızca iki
+    // yazı sorulur, seçilmeyen "Önceki açıklamalar"a girer.
+    if (o === YOK && bilinen && yeniKutuMu(e) && yeniKutuMu(d)) return birlestir([{ ...e, deger: null, gecmis: [] }], e, d, yol)
     if (aciklamaMi(e) && aciklamaMi(d) && bilesikDeger(e) && bilesikDeger(d) && e.metin === d.metin) return e.tarih >= d.tarih ? e : d // F2-16c
     if (copBilgisiMi(e) && copBilgisiMi(d)) return copBirlesimi(e, d) // F3-23
     // F2-16d: Görev numarası soru olmaz. İki birleştirme aynı görevi farklı numaralamışsa küçük olan alınır; numara başka

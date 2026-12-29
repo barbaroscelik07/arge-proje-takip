@@ -179,6 +179,11 @@ export const listeden = (ad: string): HTMLElement => document.querySelector<HTML
 // Bilgiler sekmesindeki alanın düğmesi (değeri).
 export const alan = (ad: string): HTMLElement =>
   [...document.querySelectorAll<HTMLElement>('button[aria-labelledby]')].find((x) => document.getElementById(x.getAttribute('aria-labelledby')!.split(' ')[0])?.textContent?.replace(/\s*\*$/, '') === ad)!
+// Boş uzun metin kutusu "+ Ad" düğmesidir (F4-29, F4-30); basınca yazmaya açılır. n: aynı adlı düğmelerin kaçıncısı.
+export function bosKutuyuAc(ad: string, n = 0): HTMLTextAreaElement {
+  fireEvent.click([...document.querySelectorAll('button')].filter((b) => b.textContent === `+ ${ad}`)[n])
+  return document.activeElement as HTMLTextAreaElement
+}
 export async function alanaYaz(ad: string, deger: string): Promise<void> {
   fireEvent.click(alan(ad))
   const kutu = document.activeElement as HTMLInputElement
