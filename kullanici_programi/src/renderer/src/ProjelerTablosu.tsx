@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, type FocusEvent, type ReactNode } from 'react'
+import { useEffect, useReducer, useRef, useSyncExternalStore, type FocusEvent, type ReactNode } from 'react'
 import {
   IlerlemeCubugu,
   ListeGirisi,
@@ -64,12 +64,22 @@ const duzenle =
 
 // F3-42: Düzenlenen hücrenin projesi, kutu açılırken görülen haliyle.
 let duzenlenen: ProjeSatiri | null = null
+const dinleyenler = new Set<() => void>()
+function duzenleniyor(s: ProjeSatiri | null): void {
+  duzenlenen = s
+  dinleyenler.forEach((f) => f())
+}
+const dinle = (f: () => void): (() => void) => {
+  dinleyenler.add(f)
+  return () => void dinleyenler.delete(f)
+}
 export const duzenlenenSatir = (): ProjeSatiri | null => duzenlenen
+export const useDuzenlenenSatir = (): ProjeSatiri | null => useSyncExternalStore(dinle, duzenlenenSatir)
 function AcikHucre({ satir, children }: { satir: ProjeSatiri; children: ReactNode }) {
   useEffect(() => {
-    duzenlenen = satir
+    duzenleniyor(satir)
     return () => {
-      if (duzenlenen === satir) duzenlenen = null
+      if (duzenlenen === satir) duzenleniyor(null)
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return children
@@ -82,7 +92,7 @@ function TurHucresi({ satir, turler, sekmeDisi, onDegis }: { satir: ProjeSatiri;
   const acilirken = useRef<ProjeSatiri | null>(null)
   const [, ciz] = useReducer((n: number) => n + 1, 0)
   const birak = (): void => {
-    if (duzenlenen === acilirken.current) duzenlenen = null
+    if (acilirken.current !== null && duzenlenen === acilirken.current) duzenleniyor(null)
     acilirken.current = null
   }
   useEffect(() => birak, [])
@@ -93,7 +103,7 @@ function TurHucresi({ satir, turler, sekmeDisi, onDegis }: { satir: ProjeSatiri;
       aria-label={DUZENLENEN_SUTUNLAR.proje_turu}
       style={{ alignSelf: 'flex-start', maxWidth: '100%' }} // yanındaki boşluk satırındır: tıklanınca özet açılır
       onFocus={(o: FocusEvent) => {
-        if (menude(o.target) && acilirken.current === null) duzenlenen = acilirken.current = satir
+        if (menude(o.target) && acilirken.current === null) duzenleniyor((acilirken.current = satir))
       }}
       onBlur={(o: FocusEvent) => {
         if (menude(o.relatedTarget) && o.currentTarget.contains(o.relatedTarget)) return

@@ -316,8 +316,7 @@ describe('kopyala ve yapıştır (F2-30)', () => {
   it('Sıralama değişince ekranda seçili görünen hücreye yapıştırılıyor; arama kutusuna yapıştırma tabloyu değiştirmiyor', async () => {
     await ac()
     sec(1, 'Formülasyon')
-    fireEvent.click(screen.getByRole('button', { name: 'Öncelik' }))
-    fireEvent.click(screen.getByRole('button', { name: /Öncelik/ }))
+    for (let i = 0; i < 2; i++) fireEvent.click(within(screen.getByRole('grid', { name: 'Projeler' })).getByRole('button', { name: 'Öncelik' }))
     expect(yazisi(4, 'Proje')).toContain('Ürün 1')
     hucre(4, 'Formülasyon').focus()
     await yapistir('Ad 1')

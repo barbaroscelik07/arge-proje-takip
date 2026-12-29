@@ -22,8 +22,7 @@ afterEach(async () => {
   delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
 })
 
-// Aktarılan projelerin adının altında formu da yazar.
-const adlar = (): string[] => [...document.querySelectorAll('[aria-label="Projeler"] tbody [role="rowheader"]')].map((x) => x.textContent!.replace('film kaplı tablet', ''))
+const adlar = (): string[] => [...document.querySelectorAll('[aria-label="Projeler"] tbody [role="rowheader"]')].map((x) => x.querySelector('span')!.textContent!)
 const satirlar = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[aria-label="Projeler"] tbody tr')]
 const toplam = (): string => [...document.querySelectorAll('*')].find((x) => x.children.length === 2 && x.textContent!.startsWith('Toplam proje') || (x.children.length === 2 && x.textContent!.endsWith('Toplam proje')))!.textContent!.replace('Toplam proje', '')
 // Satırlar Ctrl ile seçilir; seçim satırı çift tıklama süresi geçince açılır.
@@ -49,10 +48,9 @@ const menuden = async (dugme: HTMLElement, islem: string): Promise<void> => {
   fireEvent.click(secenekler[0])
   await bekle(20)
 }
-const copFiltresi = (): HTMLInputElement => screen.getByRole('checkbox', { name: 'Çöp kutusu' }) as HTMLInputElement
-async function copuAc(): Promise<void> {
-  if (screen.queryByRole('checkbox', { name: 'Çöp kutusu' }) === null) await dugmeyeBas('Filtrele')
-  fireEvent.click(copFiltresi())
+const copDugmesi = (): HTMLElement => screen.getByRole('button', { name: /^Çöp kutusu( \(\d+\))?$/ })
+const copuAc = async (): Promise<void> => {
+  fireEvent.click(copDugmesi())
   await bekle(20)
 }
 const agda = async (kimlik: string): Promise<boolean> => copDurumu(await bolumuOku(join(program.o.agYolu, 'projeler', kimlik), COP_BOLUMU))?.copte ?? false
@@ -104,15 +102,17 @@ describe('çöp kutusu · Projeler listesi (F3-24)', { timeout: 60_000 }, () => 
     expect(screen.queryByRole('note')).toBeNull()
   })
 
-  it('"Çöp kutusu" filtresi: yalnızca çöptekiler, tarihiyle ve salt okunur, en yeni üstte; arama çalışıyor, kartlar değişmiyor; "Geri yükle" onaysız', async () => {
+  it('"Çöp kutusu" düğmesi (F4-26): sayısı; yalnızca çöptekiler, tarihiyle ve salt okunur, en yeni üstte; arama çalışıyor, kartlar değişmiyor; "Geri yükle" onaysız', async () => {
     await baskasi(true, 'P-0001')
     await bekle(20)
     await baskasi(true, 'P-0003')
     await ekraniAc()
     await yenile()
     await olunca(() => expect(adlar()).toEqual(['Beta']))
+    expect(copDugmesi().textContent).toBe('Çöp kutusu (2)')
     await copuAc()
     expect(adlar()).toEqual(['Gama', 'Alfa'])
+    expect([screen.getByText('Çöp kutusu · 2 proje') !== null, copDugmesi().style.background]).toEqual([true, 'rgb(31, 41, 51)'])
     expect(toplam()).toBe('1')
     const basliklar = [...document.querySelectorAll('[aria-label="Projeler"] thead th')].map((x) => x.textContent).filter((x) => x !== '')
     expect(basliklar.at(-1)).toContain('Çöpe taşındı')
@@ -134,8 +134,9 @@ describe('çöp kutusu · Projeler listesi (F3-24)', { timeout: 60_000 }, () => 
     fireEvent.click(within(secimSatiri()!).getByRole('button', { name: 'Geri yükle' }))
     await olunca(() => expect(document.body.textContent).toContain('Çöp kutusunda proje yok.'))
     expect(toplam()).toBe('3')
-    await dugmeyeBas('Temizle')
-    expect([copFiltresi().checked, adlar()]).toEqual([false, ['Alfa', 'Beta', 'Gama']])
+    expect(copDugmesi().textContent).toBe('Çöp kutusu')
+    await dugmeyeBas('Projelere dön')
+    expect([screen.queryByText(/^Çöp kutusu ·/), adlar()]).toEqual([null, ['Alfa', 'Beta', 'Gama']])
   })
 
   it('Bitti: yazılamayan proje listede kalıyor ve adıyla, nedeniyle yazıyor; ötekiler taşınıyor', async () => {
@@ -282,7 +283,7 @@ describe('çöp kutusu · işlem sürerken Ctrl+Z (F3-24)', { timeout: 90_000 },
     await copuAc()
     await menuden(within(satirlar()[0]).getByRole('button', { name: /işlemler/ }), 'Geri yükle')
     await isler()
-    fireEvent.click(copFiltresi())
+    fireEvent.click(copDugmesi())
     await bekle()
     let bitir = (): void => undefined
     const is = program.kurulum.otomatik!.saltOkunurken('P-0002', () => new Promise<void>((r) => (bitir = r)))
@@ -410,7 +411,7 @@ describe("çöp kutusu · Excel'den aktarım (F3-24)", { timeout: 60_000 }, () =
     await sec('Delta', 'Epsilon', 'Zeta')
     fireEvent.click(within(secimSatiri()!).getByRole('button', { name: 'Geri yükle' }))
     await olunca(() => expect(document.body.textContent).toContain('Çöp kutusunda proje yok.'))
-    fireEvent.click(copFiltresi())
+    fireEvent.click(copDugmesi())
     await bekle()
     expect(adlar()).toEqual(['Alfa', 'Beta', 'Gama', 'Delta', 'Epsilon', 'Zeta'])
     expect(readdirSync(join(program.o.agYolu, 'projeler'))).toHaveLength(6)
