@@ -651,6 +651,9 @@ Sorun: Yeni sürüm ayrı klasöre açılınca program ortak klasörü yeniden s
 
 3. Kimlik kaydının bulunması tek başına doğru klasör demek değildir: yanlış seçimden kalan boş klasörde de kimlik olabilir. Bu yüzden önce projelere, sonra kimliğe bakılır.
 4. **Kayıtlı yolda hiç proje yoksa** aynı arama açılışta da yapılır; yalnızca yakında proje bulunursa sorulur. Böylece önceden yanlış kaydedilmiş yol da düzelir.
+   - **Kalmak isteyen için (29.12.2026 10:18, KP-176):** Açılıştaki soruda üçüncü düğme "Bu klasörde kal". Basılınca bu yol için bu bilgisayarda bir daha sorulmaz; başka yol seçilirse denetim yeniden çalışır.
+   - **Klasör seçilirken** yakında proje bulunduysa pencerenin altında bağlantı: "Seçtiğim boş klasörü kullan". Basılınca 2. maddenin son sorusu gelir ("Yeni ve boş bir ortak klasör olarak kullanılsın mı?").
+   - **"Klasör okunamadı" halinde** düğmeler: "Yeniden dene" (önerilen), "Başka klasör seç". Pencere kapatılırsa hiçbir şey kaydedilmez; ilk kurulumda sonraki açılışta yeniden sorulur, Kişisel Ayarlar'dan değiştirirken eski klasör kalır.
 5. Yanlış seçimden kalan boş klasörler program tarafından silinmez.
 6. **Klasörü değiştirme (Barbaros onayladı, 28.12.2026 15:31):** Kişisel Ayarlar'da "Ortak klasör" bölümü: kullanılan yol, altında gri "Yalnızca bu bilgisayar için geçerlidir." ve "Değiştir" düğmesi. Ortak klasöre ulaşılamazken de çalışır.
    - Yeni klasör 2. maddedeki denetimden geçer. "Vazgeç" denirse ya da klasör okunamazsa eski klasör kalır.
