@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { IslemMenusu, RaporAlMenusu, Tablo } from '../../../ortak/arayuz'
+import { IslemMenusu, RaporAlMenusu, SecimSatiri, Tablo } from '../../../ortak/arayuz'
 
 afterEach(cleanup)
 const dugme = (name = 'Rapor al') => screen.getByRole<HTMLButtonElement>('button', { name })
@@ -113,5 +113,25 @@ describe('"⋯" menüsündeki "Rapor al" (F4-11a)', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Rapor al' }))
     await userEvent.click(screen.getByRole('menuitem', { name: /Durum/ }))
     expect(onRapor.mock.calls).toEqual([['b', 'durum']])
+  })
+})
+
+describe('Seçim satırında "Rapor al" (F4-11b)', () => {
+  const dugmeler = () => screen.getAllByRole('button').map((d) => d.textContent)
+
+  it('menü düğmelerin solunda; seçilen rapor bildiriliyor', async () => {
+    const onRapor = vi.fn()
+    render(<SecimSatiri ad="Seçilen projeler" metin="2 proje seçili" menu={<RaporAlMenusu onRapor={onRapor} />} eylemler={[{ ad: 'Çöp kutusuna taşı', onSec: () => {} }]} />)
+    expect(dugmeler()).toEqual(['Rapor al', 'Çöp kutusuna taşı'])
+    await userEvent.click(dugme())
+    await userEvent.click(screen.getByRole('menuitem', { name: /Durum/ }))
+    expect(onRapor.mock.calls).toEqual([['durum']])
+  })
+
+  it('düğme olmadan da görünüyor; verilmezse satır eskisi gibi', () => {
+    const { rerender } = render(<SecimSatiri ad="Seçilen projeler" metin="2 proje seçili" menu={<RaporAlMenusu onRapor={() => {}} />} />)
+    expect(dugmeler()).toEqual(['Rapor al'])
+    rerender(<SecimSatiri ad="Seçilen projeler" metin="2 proje seçili" />)
+    expect([screen.queryAllByRole('button'), screen.getByRole('region').children.length]).toEqual([[], 1])
   })
 })

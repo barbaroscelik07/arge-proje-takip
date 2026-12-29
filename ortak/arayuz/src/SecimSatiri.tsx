@@ -8,12 +8,14 @@ export interface SecimSatiriOzellikleri {
   metin: string // ör. "3 proje seçili"
   // Toplu değiştirme alanları (Durum, Öncelik); tek satır seçiliyken verilmez.
   children?: ReactNode
+  // Sağdaki düğmelerin solunda duran menü: RaporAlMenusu (F4-11b).
+  menu?: ReactNode
   // Sağdaki düğmeler, ör. "Çöp kutusuna taşı"; "Çöp kutusu" filtresinde "Geri yükle".
   eylemler?: readonly SeritEylemi[]
 }
 
 // Tabloda satır seçilince üstünde açılan satır (F3-16a; "Projeyi çöp kutusuna taşıma" 1, 5).
-export function SecimSatiri({ ad, metin, children, eylemler = [] }: SecimSatiriOzellikleri) {
+export function SecimSatiri({ ad, metin, children, menu, eylemler = [] }: SecimSatiriOzellikleri) {
   return (
     <section
       aria-label={ad}
@@ -21,8 +23,9 @@ export function SecimSatiri({ ad, metin, children, eylemler = [] }: SecimSatiriO
     >
       <span style={{ fontSize: YAZI_BOYUTU.govde, fontWeight: YAZI_KALINLIGI.yariKalin }}>{metin}</span>
       {children}
-      {eylemler.length > 0 && (
+      {(menu || eylemler.length > 0) && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginLeft: 'auto' }}>
+          {menu}
           {eylemler.map((e) => (
             <Dugme key={e.ad} onTikla={e.onSec}>
               {e.ad}

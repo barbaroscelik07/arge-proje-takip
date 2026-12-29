@@ -5,13 +5,16 @@ import { tarayiciAc, tarayiciVar } from './yardimci/tarayici'
 
 const PROGRAM = `
   import { createRoot } from 'react-dom/client'
-  import { IslemMenusu, RaporAlMenusu } from '../../../ortak/arayuz/src/index'
+  import { IslemMenusu, RaporAlMenusu, SecimSatiri } from '../../../ortak/arayuz/src/index'
   window.kayit = []
   const bildir = (r) => window.kayit.push(r)
   createRoot(document.getElementById('kok')).render(
-    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: 20, fontFamily: "'IBM Plex Sans'" }}>
-      <RaporAlMenusu onRapor={bildir} />
-      <IslemMenusu ad="Proje işlemleri" islemler={['raporAl', 'copeTasi']} onSec={() => {}} onRapor={bildir} />
+    <div style={{ fontFamily: "'IBM Plex Sans'" }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: 20 }}>
+        <RaporAlMenusu onRapor={bildir} />
+        <IslemMenusu ad="Proje işlemleri" islemler={['raporAl', 'copeTasi']} onSec={() => {}} onRapor={bildir} />
+      </div>
+      <SecimSatiri ad="Seçilen projeler" metin="2 proje seçili" menu={<RaporAlMenusu onRapor={bildir} />} eylemler={[{ ad: 'Çöp kutusuna taşı', onSec: () => {} }]} />
     </div>)`
 
 describe.skipIf(!tarayiciVar)('"Rapor al" menüsü gerçek tarayıcıda (F4-11a)', () => {
@@ -29,7 +32,7 @@ describe.skipIf(!tarayiciVar)('"Rapor al" menüsü gerçek tarayıcıda (F4-11a)
     await s.addScriptTag({ content: betik })
     await s.evaluate(() => document.fonts.ready)
     const boylar = () => s.getByRole('menuitem').evaluateAll((l) => l.map((e) => [e.scrollWidth <= e.clientWidth, e.clientHeight < 36]))
-    await s.getByRole('button', { name: 'Rapor al' }).click()
+    await s.getByRole('button', { name: 'Rapor al' }).first().click()
     expect(await boylar()).toEqual([[true, true], [true, true], [true, true]])
     await s.keyboard.press('Escape')
     await s.getByRole('button', { name: 'Proje işlemleri' }).click()
@@ -41,6 +44,11 @@ describe.skipIf(!tarayiciVar)('"Rapor al" menüsü gerçek tarayıcıda (F4-11a)
     await s.keyboard.press('End')
     await s.keyboard.press('Enter')
     expect(await s.evaluate(() => (window as unknown as { kayit: string[] }).kayit)).toEqual(['milestone', 'durum'])
+
+    // Seçim satırı (F4-11b): menünün düğmesi "Çöp kutusuna taşı"nın hemen solunda, aynı hizada ve boyda.
+    const satir = s.getByRole('region', { name: 'Seçilen projeler' })
+    const [m, c] = await Promise.all(['Rapor al', 'Çöp kutusuna taşı'].map((name) => satir.getByRole('button', { name }).boundingBox()))
+    expect([m!.y, m!.height, m!.x + m!.width + 8]).toEqual([c!.y, c!.height, c!.x])
     await s.close()
   })
 })
