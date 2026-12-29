@@ -101,7 +101,6 @@ const SIRALAMA_DEGERI: Record<string, (s: ProjeSatiri) => string | number | null
   proje: (s) => (s.ozetVar ? s.ad : null),
   durum: (s) => (s.durum === null ? null : DURUM_SIRASI.indexOf(s.durum)),
   oncelik: (s) => s.oncelik,
-  proje_turu: (s) => s.tur || null,
   genel: (s) => s.genel?.yuzde ?? null,
   pm: (s) => s.pm?.yuzde ?? null,
   formulasyon_sorumlusu: (s) => s.formulasyon || null,

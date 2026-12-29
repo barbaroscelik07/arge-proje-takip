@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { Alan, SecimSatiri, type SeritEylemi } from '@arge/arayuz'
 import type { TabloAlani, TabloDegeri } from '../../kopru'
 import type { ProjeSatiri } from './projelerListesi'
@@ -60,6 +60,19 @@ export function useFareBekle(istenen: boolean): boolean {
     }
   }, [istenen, acik])
   return acik
+}
+
+// F4-42: Satır açılıp kapanınca sayfa o kadar kaydırılır; tablo ve tıklanan proje ekranda yerinde kalır. Sayfa kaymayacak kadar
+// kısaysa tablo yine iner.
+export function useTabloYerinde(satir: RefObject<HTMLElement>, gorunur: boolean): void {
+  const son = useRef(0)
+  useLayoutEffect(() => {
+    if (!gorunur) return
+    const alti = satir.current?.nextElementSibling
+    const yer = satir.current && alti ? alti.getBoundingClientRect().top - satir.current.getBoundingClientRect().top : 0
+    if (yer !== son.current) document.documentElement.scrollTop += yer - son.current
+    son.current = yer
+  })
 }
 
 // Alanlarda seçilen projelerin ortak değeri görünür; değerler farklıysa alan boştur.

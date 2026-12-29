@@ -84,7 +84,7 @@ async function ac(): Promise<void> {
   render(<Uygulama />)
   await act(async () => undefined)
 }
-const satirlar = (): HTMLElement[] => within(screen.getByRole('grid', { name: 'Projeler' })).getAllByRole('row').slice(1)
+const satirlar = (): HTMLElement[] => within(screen.getByRole('grid', { name: 'Projeler' })).getAllByRole('row').slice(1).filter((r) => !r.hasAttribute('data-ayrinti'))
 const adlar = (): string[] => screen.queryAllByRole('rowheader').map((h) => h.querySelector('span')!.textContent!)
 const kartlar = (): Record<string, number> =>
   Object.fromEntries([...screen.getByRole('region', { name: 'Durum özeti' }).children].map((k) => [k.children[0].textContent!, Number(k.children[1].textContent)]))
@@ -108,10 +108,9 @@ describe('Projeler ekranı (F2-26)', () => {
       const hucreler = [...satir.children].map((h) => h.textContent)
       const pm = o.pm_ilerlemesi!
       expect(hucreler).toEqual([
-        `${o.urun_adi}${o.farmasotik_form}`,
+        `${o.urun_adi}${o.proje_turu ?? 'Tür seçin'}`,
         o.durum,
         o.oncelik === null ? 'Belirlenmedi' : String(o.oncelik),
-        o.proje_turu ?? '—',
         `%${o.genel_ilerleme.yuzde}`,
         `${pm.tamamlanan}/${pm.uygulanabilir}`,
         o.formulasyon_sorumlusu,
@@ -127,7 +126,7 @@ describe('Projeler ekranı (F2-26)', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projeler')
     expect(screen.getByText('Ar-Ge projelerinin güncel durumu')).toBeTruthy()
     expect(within(screen.getByRole('navigation')).getAllByRole('button').map((d) => d.textContent)).toEqual(['Projeler'])
-    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş', ''])
+    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş', ''])
     expect(screen.queryByRole('tab')).toBeNull()
     expect(screen.queryByRole('button', { name: /Satırı|Rapor/ })).toBeNull()
     expect(screen.getByRole('button', { name: "Excel'den aktar" })).toBeTruthy() // F3-19
@@ -154,7 +153,7 @@ describe('Projeler ekranı (F2-26)', () => {
   it('Bitti: sütun başlığına tıklayınca sıralama değişiyor, yeniden tıklayınca ters dönüyor', async () => {
     await ac()
     const artan = adlar()
-    const baslik = (ad: string): void => void fireEvent.click(screen.getByRole('button', { name: ad }))
+    const baslik = (ad: string): void => void fireEvent.click(within(screen.getByRole('grid', { name: 'Projeler' })).getByRole('button', { name: ad }))
     baslik('Proje')
     expect(adlar()).toEqual(artan)
     baslik('Proje')
@@ -175,7 +174,7 @@ describe('Projeler ekranı (F2-26)', () => {
   it('Geçerli özeti olmayan proje numarasıyla, öteki hücreler "—"; yalnızca Toplam\'da sayılıyor', async () => {
     ozetler = [{ kimlik: 'P-0007', ozet: null, cakismaVar: false, bozukDosyaVar: true }]
     await ac()
-    expect([...satirlar()[0].children].map((h) => h.textContent)).toEqual(['P-0007', '—', '—', '—', '—', '—', '—', '—', '—', ''])
+    expect([...satirlar()[0].children].map((h) => h.textContent)).toEqual(['P-0007', '—', '—', '—', '—', '—', '—', '—', ''])
     expect(Object.values(kartlar())).toEqual([1, 0, 0, 0, 0, 0])
   })
 
@@ -184,7 +183,7 @@ describe('Projeler ekranı (F2-26)', () => {
     ozetler = [{ ...ozet(1), ozet: eski }]
     await ac()
     expect(satirlar()[0].children[1].textContent).toBe('Başlamadı')
-    expect(satirlar()[0].children[3].textContent).toBe('—')
+    expect(satirlar()[0].children[0].textContent).toBe('Ürün ATür seçin')
     expect(kartlar()['Başlamadı']).toBe(1)
   })
 
@@ -241,100 +240,226 @@ describe('Projeler ekranı (F2-26)', () => {
   })
 })
 
-describe('filtre (F2-27)', () => {
-  const filtreyiAc = async (): Promise<HTMLElement> => {
-    fireEvent.click(screen.getByRole('button', { name: 'Filtrele' }))
-    await act(async () => undefined)
-    return screen.getByRole('region', { name: 'Filtre' })
+describe('filtre (F4-26)', () => {
+  const satir = (): HTMLElement => screen.getByRole('region', { name: 'Filtre' })
+  const dugme = (menu: string): HTMLElement => within(satir()).getByRole('button', { name: new RegExp(`^${menu}`) })
+  const menuAc = (menu: string): void => void fireEvent.click(dugme(menu))
+  const kapat = (): void => void fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' })
+  // Menüyü açar, satırları işaretler (ya da işareti kaldırır) ve kapatır; satırın adı sayısıyla birlikte yazar.
+  const sec = (menu: string, ...adlar: string[]): void => {
+    menuAc(menu)
+    for (const ad of adlar) fireEvent.click(screen.getAllByRole('option').find((o) => o.children[1].textContent === ad)!)
+    kapat()
   }
-  // Alanın değerine tıklar, seçenekleri işaretler (ya da işareti kaldırır), Enter ile bitirir.
-  const sec = (alan: string, ...degerler: string[]): void => {
-    fireEvent.click(within(screen.getByRole('region', { name: 'Filtre' })).getByRole('button', { name: new RegExp(`^${alan}`) }))
-    const grup = screen.getByRole('group', { name: alan })
-    for (const d of degerler) fireEvent.click(within(grup).getByRole('checkbox', { name: d }))
-    fireEvent.keyDown(grup, { key: 'Enter' })
+  const menudekiler = (menu: string): [string, number][] => {
+    menuAc(menu)
+    const s = screen.getAllByRole('option').map((o): [string, number] => [o.children[1].textContent!, Number(o.children[2].textContent)])
+    kapat()
+    return s
   }
-  const beklenen = (kosul: (o: ProjeOzeti) => boolean): string[] => ozetler.filter((s) => kosul(s.ozet as ProjeOzeti)).map((s) => (s.ozet as ProjeOzeti).urun_adi as string)
+  const uyanlar = (kosul: (o: ProjeOzeti) => boolean): string[] => ozetler.filter((s) => s.ozet !== null && kosul(s.ozet as ProjeOzeti)).map((s) => (s.ozet as ProjeOzeti).urun_adi as string)
+  const sayi = (): string => within(satir()).getByRole('status').textContent!
 
-  it('Bitti: durum, öncelik, tür ve sorumlu (Analist dahil) doğru süzüyor; ölçütler birlikte; Temizle', async () => {
+  it('Bitti: menüler birlikte süzüyor, bir menüdeki seçimlerden biri yetiyor; arama ile birlikte; kartlar değişmiyor; "Temizle"', async () => {
     await ac()
-    expect(screen.queryByRole('region', { name: 'Filtre' })).toBeNull()
-    await filtreyiAc()
-    const temizle = (): void => void fireEvent.click(screen.getByRole('button', { name: 'Temizle' }))
-
+    expect(screen.queryByRole('button', { name: 'Filtrele' })).toBeNull()
+    expect(within(satir()).getAllByRole('button').map((d) => d.textContent)).toEqual(['Tür', 'Durum', 'Öncelik', 'Formülasyon', 'Analitik', 'Çöp kutusu'])
+    expect(sayi()).toBe('20 proje')
     sec('Durum', 'Beklemede', 'Tamamlandı')
-    expect(adlar()).toEqual(beklenen((o) => ['Beklemede', 'Tamamlandı'].includes(o.durum as string)))
-    expect(kartlar()['Toplam proje']).toBe(20) // kartlar süzülmez
-    sec('Sorumlu', 'Kişi N1') // Analist
-    expect(adlar()).toEqual(beklenen((o) => ['Beklemede', 'Tamamlandı'].includes(o.durum as string) && o.analist === 'Kişi N1'))
-    temizle()
-    expect(adlar()).toHaveLength(20)
-
+    const durumu = (o: ProjeOzeti): boolean => ['Beklemede', 'Tamamlandı'].includes(o.durum as string)
+    expect([adlar(), dugme('Durum').textContent]).toEqual([uyanlar(durumu), 'Durum: 2 seçili'])
+    expect(kartlar()['Toplam proje']).toBe(20)
+    sec('Analitik', 'Kişi A2')
+    expect(adlar()).toEqual(uyanlar((o) => durumu(o) && o.analitik_sorumlusu === 'Kişi A2'))
+    expect([dugme('Analitik').textContent, sayi()]).toEqual(['Analitik: Kişi A2', `${adlar().length} proje`])
+    araYaz(adlar()[0])
+    expect(adlar()).toHaveLength(1)
+    araYaz('')
+    fireEvent.click(screen.getByRole('button', { name: 'Temizle' }))
+    expect([adlar().length, screen.queryByRole('button', { name: 'Temizle' })]).toEqual([20, null])
     sec('Öncelik', '1', 'Belirlenmedi')
-    expect(adlar()).toEqual(beklenen((o) => o.oncelik === 1 || o.oncelik === null))
-    temizle()
-    sec('Tür', 'Jenerik')
-    expect(adlar()).toEqual(beklenen((o) => o.proje_turu === 'Jenerik'))
-    temizle()
-    sec('Sorumlu', 'Kişi F1', 'Kişi A2')
-    expect(adlar()).toEqual(beklenen((o) => o.formulasyon_sorumlusu === 'Kişi F1' || o.analitik_sorumlusu === 'Kişi A2'))
-    araYaz('Ürün A') // arama ve filtre birlikte
-    expect(adlar()).toEqual(['Ürün A'])
+    expect(adlar()).toEqual(uyanlar((o) => o.oncelik === 1 || o.oncelik === null))
   })
 
-  it('Seçenekler: altı durum; 1–5 ve Belirlenmedi; listedeki ve yazılmış türler; kişi listesi ve üç rolden adlar', async () => {
-    ozetler = [...YIRMI, ozet(21, { proje_turu: 'Ortak geliştirme' })]
+  it('Bitti: sayılar öteki menülerdeki seçime ve aramaya göre; kendi seçimi sayıları değiştirmiyor; bilgisi boş ve kullanılmayan değerler', async () => {
+    ozetler = [
+      ozet(1, { proje_turu: 'Jenerik', durum: 'Beklemede', formulasyon_sorumlusu: 'Kişi F1' }),
+      ozet(2, { proje_turu: 'Jenerik', durum: 'Tamamlandı', formulasyon_sorumlusu: null, analitik_sorumlusu: '' }),
+      ozet(3, { proje_turu: 'Ortak geliştirme', durum: 'Beklemede', oncelik: null }),
+      ozet(4, { proje_turu: null, durum: 'Beklemede' }),
+      { ...ozet(5), ozet: null } // özeti okunamadı: hiçbir menüde sayılmaz
+    ]
     await ac()
-    await filtreyiAc()
-    const secenekler = (alan: string): string[] => {
-      fireEvent.click(within(screen.getByRole('region', { name: 'Filtre' })).getByRole('button', { name: new RegExp(`^${alan}`) }))
-      const grup = screen.getByRole('group', { name: alan })
-      const s = within(grup).getAllByRole('checkbox').map((k) => k.parentElement!.textContent!)
-      fireEvent.keyDown(grup, { key: 'Escape' })
-      return s
-    }
-    expect(secenekler('Durum')).toEqual(DURUMLAR)
-    expect(secenekler('Öncelik')).toEqual(['1', '2', '3', '4', '5', 'Belirlenmedi'])
-    expect(secenekler('Tür')).toEqual(['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün', 'Ortak geliştirme'])
-    expect(secenekler('Sorumlu')).toEqual(['Işıl Deneme', 'Kişi A0', 'Kişi A1', 'Kişi A2', 'Kişi A3', 'Kişi F0', 'Kişi F1', 'Kişi F2', 'Kişi N0', 'Kişi N1'])
+    const TUR = (...n: number[]): [string, number][] => ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün', 'Ortak geliştirme', 'Türü yok'].map((ad, i) => [ad, n[i]])
+    expect(menudekiler('Tür')).toEqual(TUR(0, 0, 2, 0, 1, 1))
+    sec('Durum', 'Beklemede')
+    expect(menudekiler('Tür')).toEqual(TUR(0, 0, 1, 0, 1, 1))
+    sec('Tür', 'Jenerik')
+    expect(menudekiler('Tür')).toEqual(TUR(0, 0, 1, 0, 1, 1))
+    expect(menudekiler('Durum').filter(([, n]) => n > 0)).toEqual([['Beklemede', 1], ['Tamamlandı', 1]])
+    sec('Durum', 'Beklemede') // işaret kalkıyor
+    sec('Tür', 'Jenerik', 'Türü yok')
+    expect(adlar()).toEqual(['Ürün D'])
+    araYaz('Ürün A')
+    expect(menudekiler('Tür')).toEqual(TUR(0, 0, 1, 0, 0, 0))
+    expect([adlar(), screen.queryByText('Bu seçime uyan proje yok.') !== null]).toEqual([[], true])
+    araYaz('')
+    fireEvent.click(screen.getByRole('button', { name: 'Temizle' }))
+    expect(menudekiler('Öncelik').map(([ad]) => ad)).toEqual(['1', '2', '3', '4', '5', 'Belirlenmedi'])
+    expect(menudekiler('Durum').map(([ad]) => ad)).toEqual(DURUMLAR)
+    expect(menudekiler('Formülasyon')).toEqual([['Işıl Deneme', 0], ['Kişi F0', 1], ['Kişi F1', 2], ['Belirlenmemiş', 1]])
+    sec('Analitik', 'Belirlenmemiş')
+    expect(adlar()).toEqual(['Ürün B'])
+  })
+
+  it('Uyan proje yok: "Bu seçime uyan proje yok." ve "Temizle"; "Türü yok" adını taşıyan tür, türü boş olanla karışmıyor', async () => {
+    ozetler = [ozet(1, { proje_turu: 'Türü yok' }), ozet(2, { proje_turu: null })]
+    await ac()
+    sec('Durum', 'Yarım kaldı')
+    expect([screen.queryByRole('grid', { name: 'Projeler' }), sayi()]).toEqual([null, '0 proje'])
+    fireEvent.click(within(screen.getByText('Bu seçime uyan proje yok.').parentElement!).getByRole('button', { name: 'Temizle' }))
+    expect(adlar()).toEqual(['Ürün A', 'Ürün B'])
+    menuAc('Tür')
+    fireEvent.click(screen.getAllByRole('option').at(-1)!)
+    expect(adlar()).toEqual(['Ürün B'])
   })
 })
 
-describe('seçilen projenin özeti (F2-27)', () => {
-  const satiraTikla = async (ad: string): Promise<void> => {
-    fireEvent.mouseDown(screen.getByText(ad))
+describe('satırın altında açılan özet (F4-27)', () => {
+  const hucre = (ad: string): HTMLElement => screen.getAllByRole('rowheader').find((h) => h.querySelector('span')!.textContent === ad)!
+  const tikla = async (oge: Element): Promise<void> => {
+    fireEvent.mouseDown(oge)
+    fireEvent.mouseUp(oge)
+    fireEvent.click(oge)
     await act(async () => undefined)
   }
-  const panel = (): HTMLElement | null => screen.queryByRole('region', { name: 'Seçilen proje' })
-  const blok = (ad: string): string[] => [...within(panel()!).getByRole('region', { name: ad }).querySelectorAll('dl > div, :scope > div')].map((d) => d.textContent!)
+  const satiraTikla = (ad: string): Promise<void> => tikla(hucre(ad))
+  const ozetleri = (): string[] => screen.queryAllByRole('region').map((r) => r.getAttribute('aria-label')!).filter((ad) => ad.endsWith(' özeti') && ad !== 'Durum özeti')
+  const panel = (ad: string): HTMLElement => screen.getByRole('region', { name: `${ad} özeti` })
+  const blok = (p: HTMLElement, ad: string): string[] => [...within(p).getByRole('region', { name: ad }).querySelectorAll('dl > div, :scope > div')].map((d) => d.textContent!)
+  // Özetin hangi projenin satırının altında olduğu
+  const ustundeki = (ad: string): string => panel(ad).closest('tr')!.previousElementSibling!.querySelector('[role="rowheader"] span')!.textContent!
 
-  it('Bitti: satır seçilince üç blok ana süreçten gelen bilgilerle; kart düğmesi görünür ama kapalı', async () => {
+  it('Bitti: tıklanan satırın hemen altında üç blok; aynı anda tek özet; yeniden tıklamak, ok ve Esc kapatıyor', async () => {
     await ac()
-    expect(panel()).toBeNull()
+    expect(ozetleri()).toEqual([])
     await satiraTikla('Ürün B')
     expect(projeAyrintisi).toHaveBeenLastCalledWith('P-0002')
-    expect(within(panel()!).getByRole('heading', { level: 2 }).textContent).toBe('Ürün B')
-    expect(panel()!.textContent).toContain('Genel %10 · Milestone %13')
-    expect(blok('Genel bilgiler')).toEqual(['Etkin maddeRupatadin fumarat, Montelukast sodyum', 'Doz / form10 mg film tablet', 'Başlangıç10.09.2025', 'Hedef bitiş—', 'Öncelik grubuBelirlenmedi'])
-    expect(blok('Milestone fazları')).toEqual(['1 · Hazırlık / Tedarik✔ 4/4', '4 · Klinik çalışmalar2/3', '5 · Ruhsat—'])
-    expect(blok('Sıradaki adımlar')).toEqual(['CTD hazırlanmasıPlanlanan bitiş 14.12.2026', 'Bakanlık başvurusuPlanlanan bitiş —'])
-    expect(within(panel()!).getByRole('button', { name: /Proje kartını aç/ }).hasAttribute('disabled')).toBe(false)
+    const p = panel('Ürün B')
+    expect(ustundeki('Ürün B')).toBe('Ürün B')
+    expect(blok(p, 'Genel bilgiler')).toEqual(['Etkin maddeRupatadin fumarat, Montelukast sodyum', 'Doz / form10 mg film tablet', 'Başlangıç10.09.2025', 'Hedef bitiş—', 'Öncelik grubuBelirlenmedi'])
+    expect(blok(p, 'Milestone fazları')).toEqual(['1 · Hazırlık / Tedarik✔ 4/4', '4 · Klinik çalışmalar2/3', '5 · Ruhsat—'])
+    expect(blok(p, 'Sıradaki adımlar')).toEqual(['CTD hazırlanmasıPlanlanan bitiş 14.12.2026', 'Bakanlık başvurusuPlanlanan bitiş —'])
+    await satiraTikla('Ürün D')
+    expect(ozetleri()).toEqual(['Ürün D özeti'])
+    await satiraTikla('Ürün D')
+    expect(ozetleri()).toEqual([])
+    await satiraTikla('Ürün D')
+    fireEvent.click(within(panel('Ürün D')).getByRole('button', { name: 'Özeti kapat' }))
+    expect(ozetleri()).toEqual([])
+    await satiraTikla('Ürün D')
+    fireEvent.keyDown(hucre('Ürün D'), { key: 'Escape' })
+    expect(ozetleri()).toEqual([])
   })
 
-  it('Başka proje seçilince geç gelen eski yanıt kullanılmıyor; liste değişince yeniden alınıyor; okunamazsa uyarı', async () => {
-    let eskiYanit: (a: ArayuzProjeAyrintisi) => void = () => undefined
-    projeAyrintisi.mockImplementationOnce(() => new Promise((r) => (eskiYanit = r)))
+  it('Düzenlenen hücreye ve türe tıklamak özeti açmıyor, kapatmıyor', async () => {
+    await ac()
+    const satir = (ad: string): HTMLElement => hucre(ad).closest('tr')!
+    await tikla(satir('Ürün B').children[1])
+    expect(ozetleri()).toEqual([])
+    await tikla(satir('Ürün B').children[3]) // Genel ilerleme
+    expect(ozetleri()).toEqual(['Ürün B özeti'])
+    await tikla(satir('Ürün B').children[1])
+    await tikla(within(satir('Ürün C')).getByRole('button', { name: /Tür/ }))
+    expect(ozetleri()).toEqual(['Ürün B özeti'])
+  })
+
+  it('Bitti: sıralamada kendi projesiyle gidiyor; filtre ya da arama projeyi gizleyince ve proje çöpe taşınınca kapanıyor', async () => {
     await ac()
     await satiraTikla('Ürün B')
-    await satiraTikla('Ürün C')
+    const basliga = (): void => void fireEvent.click(within(screen.getByRole('grid', { name: 'Projeler' })).getByRole('button', { name: 'Proje' }))
+    basliga()
+    basliga() // azalan
+    expect([adlar().at(-2), ustundeki('Ürün B')]).toEqual(['Ürün B', 'Ürün B'])
+    araYaz('Ürün')
+    expect(ozetleri()).toEqual(['Ürün B özeti'])
+    araYaz('Ürün C')
+    expect(ozetleri()).toEqual([])
+    araYaz('')
+    expect(ozetleri()).toEqual([])
+    await satiraTikla('Ürün B')
+    fireEvent.click(within(screen.getByRole('region', { name: 'Filtre' })).getByRole('button', { name: 'Durum' }))
+    fireEvent.click(screen.getAllByRole('option').find((o) => o.children[1].textContent === DURUMLAR[0])!) // Ürün B bu durumda değil
+    expect([adlar().includes('Ürün B'), ozetleri()]).toEqual([false, []])
+    fireEvent.click(screen.getByRole('button', { name: 'Temizle' }))
+    await satiraTikla('Ürün B')
+    ozetler = YIRMI.map((s) => (s.kimlik === 'P-0002' ? ozet(2, { copte: '2026-12-29T06:00:00.000Z' }) : s))
+    await act(async () => ozetlerDegisti())
+    expect([adlar().includes('Ürün B'), ozetleri()]).toEqual([false, []])
+  })
+
+  it('Bitti: başkasının değişikliği gelince özet kapanmıyor, içeriği yenileniyor; geç gelen eski yanıt kullanılmıyor; okunamazsa uyarı', async () => {
+    await ac()
+    await satiraTikla('Ürün B')
+    let eskiYanit: (a: ArayuzProjeAyrintisi) => void = () => undefined
+    projeAyrintisi.mockImplementationOnce(() => new Promise((r) => (eskiYanit = r)))
+    ozetler = [...YIRMI]
+    await act(async () => ozetlerDegisti())
+    expect(blok(panel('Ürün B'), 'Milestone fazları')).toHaveLength(3) // yenisi gelene kadar eldeki
+    projeAyrintisi.mockResolvedValue({ ...(AYRINTI as object), doz: '20 mg' } as ArayuzProjeAyrintisi)
+    ozetler = [...YIRMI]
+    await act(async () => ozetlerDegisti())
+    expect(blok(panel('Ürün B'), 'Genel bilgiler')[1]).toBe('Doz / form20 mg film tablet')
     await act(async () => eskiYanit({ ...(AYRINTI as object), doz: 'ESKİ' } as ArayuzProjeAyrintisi))
-    expect(panel()!.textContent).not.toContain('ESKİ')
+    expect(panel('Ürün B').textContent).not.toContain('ESKİ')
     const once = projeAyrintisi.mock.calls.length
     projeAyrintisi.mockResolvedValue({ hata: 'ENOENT' })
     ozetler = [...YIRMI]
     await act(async () => ozetlerDegisti())
     expect(projeAyrintisi).toHaveBeenCalledTimes(once + 2) // yerelden ve ağdan (F2-61)
-    expect(within(panel()!).getByRole('alert').textContent).toContain('okunamadı')
+    expect(within(panel('Ürün B')).getByRole('alert').textContent).toContain('okunamadı')
+  })
+
+  it('Bitti: "Proje kartını aç" ve ürün adına çift tıklama kartı açıyor; karttan dönünce aynı özet açık', async () => {
+    window.arge.projeKarti = vi.fn(async () => ({ hata: 'ENOENT' }))
+    window.arge.projeAcildi = vi.fn(async () => undefined)
+    window.arge.cakismalar = vi.fn(async () => [])
+    await ac()
+    const don = async (): Promise<void> => {
+      expect(screen.queryByRole('grid', { name: 'Projeler' })).toBeNull()
+      fireEvent.click(within(screen.getByRole('navigation', { name: 'Ana menü' })).getByText('Projeler'))
+      await act(async () => undefined)
+    }
+    await satiraTikla('Ürün B')
+    fireEvent.click(within(panel('Ürün B')).getByRole('button', { name: 'Proje kartını aç' }))
+    await act(async () => undefined)
+    expect(vi.mocked(window.arge.projeKarti).mock.calls.at(-1)![0]).toBe('P-0002')
+    await don()
+    expect(ozetleri()).toEqual(['Ürün B özeti'])
+    fireEvent.click(hucre('Ürün D'), { detail: 1 })
+    fireEvent.click(hucre('Ürün D'), { detail: 2 })
+    fireEvent.doubleClick(hucre('Ürün D'))
+    await act(async () => undefined)
+    expect(vi.mocked(window.arge.projeKarti).mock.calls.at(-1)![0]).toBe('P-0004')
+    await don()
+    expect(ozetleri()).toEqual(['Ürün D özeti'])
+  })
+
+  it('Açık özet kopyalama ve yapıştırmada satır sayılmıyor', async () => {
+    window.arge.hucreleriDegistir = vi.fn(async () => ({ cakisma: [], yazilmayan: [] }))
+    await ac()
+    await satiraTikla('Ürün B')
+    const [bas, son] = [hucre('Ürün B'), hucre('Ürün C')].map((h) => h.closest('tr')!.children[5]) // Formülasyon
+    fireEvent.mouseDown(bas)
+    fireEvent.mouseEnter(son, { buttons: 1 })
+    fireEvent.mouseUp(son)
+    const pano: Record<string, string> = {}
+    const veri = { clipboardData: { getData: () => 'Ad 1\nAd 2', setData: (t: string, m: string) => void (pano[t] = m) } }
+    fireEvent.copy(document.body, veri)
+    expect(pano['text/plain']).toBe('Kişi F2\r\nKişi F0')
+    fireEvent.paste(document.body, veri)
+    await act(async () => undefined)
+    expect(vi.mocked(window.arge.hucreleriDegistir).mock.calls.map(([i]) => [i.kimlik, i.hucreler[0].yeni])).toEqual([['P-0002', 'Ad 1'], ['P-0003', 'Ad 2']])
   })
 })
 
@@ -382,7 +507,11 @@ describe('yeni proje (F2-28)', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(adlar()).toHaveLength(21)
     expect(satirlar().filter((s) => s.getAttribute('aria-selected') === 'true').map((s) => s.querySelector('span')!.textContent)).toEqual(['Yeni Ürün X'])
-    expect(within(screen.getByRole('region', { name: 'Seçilen proje' })).getByRole('heading', { level: 2 }).textContent).toBe('Yeni Ürün X')
+    expect(screen.getByRole('region', { name: 'Yeni Ürün X özeti' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Özeti kapat' })) // kapatılınca kendiliğinden yeniden açılmıyor
+    araYaz('Ürün A')
+    araYaz('')
+    expect(screen.queryByRole('region', { name: 'Yeni Ürün X özeti' })).toBeNull()
   })
 
   it('Bitti: numara verilemezse uyarı çıkıyor, proje oluşmuyor; yazılan ad kaybolmuyor', async () => {

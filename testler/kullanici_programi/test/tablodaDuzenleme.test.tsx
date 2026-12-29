@@ -9,7 +9,7 @@ import { usttekileriSuz, USTTE_KALMA_MS } from '../../../kullanici_programi/src/
 
 // F2-P11: Projeler tablosunda Excel benzeri kullanımın ekran tarafı; köprü taklit edilir, projeler uydurmadır.
 
-const SUTUNLAR = ['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş']
+const SUTUNLAR = ['Proje', 'Durum', 'Öncelik', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş']
 const DURUM: ProgramDurumu = { baglanti: 'hazır', bakim: 'kapalı', yerelDiskHatasi: null, guncellemeGerekiyor: false, bozukDosyaOlanProjeler: [], bekleyenProjeler: [], kaydediliyor: false, sonYenileme: null }
 
 function ozet(i: number, ek: Partial<ProjeOzeti> = {}): OzetSatiri {
@@ -67,7 +67,7 @@ async function ac(): Promise<void> {
   await bosta()
 }
 const hucre = (satir: number, sutun: string): HTMLElement => {
-  const s = within(screen.getByRole('grid', { name: 'Projeler' })).getAllByRole('row')[satir]
+  const s = within(screen.getByRole('grid', { name: 'Projeler' })).getAllByRole('row').filter((r) => !r.hasAttribute('data-ayrinti'))[satir]
   return s.children[SUTUNLAR.indexOf(sutun)] as HTMLElement
 }
 const yazisi = (satir: number, sutun: string): string => hucre(satir, sutun).textContent!
@@ -83,12 +83,11 @@ async function duzenle(satir: number, sutun: string, metin: string): Promise<voi
 const istekler = (): HucreIstegi[] => hucreleriDegistir.mock.calls.map(([i]) => i)
 
 describe('tabloda hücre düzenleme (F2-29)', () => {
-  it('Bitti: altı sütunun her birinde yazılan değer kayda gidiyor ve özet yenilenmeden tabloda görünüyor', async () => {
+  it('Bitti: beş sütunun her birinde yazılan değer kayda gidiyor ve özet yenilenmeden tabloda görünüyor', async () => {
     await ac()
     const beklenen: [string, string, string, unknown, unknown, string][] = [
       ['Durum', 'beklemede', 'durum', 'Devam ediyor', 'Beklemede', 'Beklemede'],
       ['Öncelik', 'Belirlenmedi', 'oncelik', 1, null, 'Belirlenmedi'],
-      ['Tür', 'Ortak geliştirme', 'proje_turu', 'Lansman', 'Ortak geliştirme', 'Ortak geliştirme'],
       ['Formülasyon', 'Yeni Ad', 'formulasyon_sorumlusu', 'Kişi F1', 'Yeni Ad', 'Yeni Ad'],
       ['Analitik', '', 'analitik_sorumlusu', 'Kişi A1', null, '—'],
       ['Hedef bitiş', '15.03.2027', 'hedef_bitis_tarihi', '2099-01-01', '2027-03-15', '15.03.2027']
@@ -98,7 +97,7 @@ describe('tabloda hücre düzenleme (F2-29)', () => {
       expect(istekler().at(-1)).toEqual({ kimlik: 'P-0001', hucreler: [{ alan, gorulen, yeni }] })
       expect(yazisi(1, sutun)).toBe(gorunen)
     }
-    expect(istekler()).toHaveLength(6)
+    expect(istekler()).toHaveLength(5)
     await duzenle(2, 'Öncelik', '5')
     expect(istekler().at(-1)!.hucreler).toEqual([{ alan: 'oncelik', gorulen: 2, yeni: 5 }]) // sayı olarak
   })
@@ -252,8 +251,8 @@ describe('kopyala ve yapıştır (F2-30)', () => {
     await ac()
     sec(1, 'Proje', 2, 'Hedef bitiş')
     expect(panoOku(kopyala())).toEqual([
-      ['Ürün 1', 'Devam ediyor', 'Belirlenmedi', 'Lansman', '%25', '1/16', 'Kişi F1', 'Kişi A1', ''],
-      ['Ürün 2', 'Devam ediyor', '2', 'Lansman', '%25', '1/16', 'Kişi F1', 'Kişi A1', '01.01.2099']
+      ['Ürün 1', 'Devam ediyor', 'Belirlenmedi', '%25', '1/16', 'Kişi F1', 'Kişi A1', ''],
+      ['Ürün 2', 'Devam ediyor', '2', '%25', '1/16', 'Kişi F1', 'Kişi A1', '01.01.2099']
     ])
     sec(1, 'Öncelik', 1, 'Hedef bitiş')
     const metin = kopyala()
@@ -263,19 +262,18 @@ describe('kopyala ve yapıştır (F2-30)', () => {
     expect(listelenen()).toEqual([]) // salt okunur sütunlardaki yazılar aynıydı
   })
 
-  it('Bitti: uygun olmayan değer yazılmıyor ve proje, sütun, değerle listeleniyor; uygun olanlar yazılıyor', async () => {
+  it('Bitti: uygun olmayan değer yazılmıyor ve proje, sütun, değerle listeleniyor', async () => {
     ozetler = [...ozetler.slice(0, 3), { ...ozet(4), ozet: null }]
     await ac()
     sec(3, 'Durum')
-    await yapistir('Bitti\t9\tortak\t%50\nbeklemede\t1\tpasif\nTamamlandı')
-    expect(yazilanlar()).toEqual([['P-0003', 'proje_turu=ortak']])
+    await yapistir('Bitti\t9\t%50\nbeklemede\t1\nTamamlandı')
+    expect(yazilanlar()).toEqual([])
     expect(listelenen()).toEqual([
       'Ürün 3 · Durum · Bitti (uygun değer değil)',
       'Ürün 3 · Öncelik · 9 (uygun değer değil)',
       'Ürün 3 · Genel ilerleme · %50 (salt okunur sütun)',
       'P-0004 · Durum · beklemede (proje okunamadı)',
       'P-0004 · Öncelik · 1 (proje okunamadı)',
-      'P-0004 · Tür · pasif (proje okunamadı)',
       '— · Durum · Tamamlandı (tablonun dışında)'
     ])
   })
@@ -318,15 +316,14 @@ describe('kopyala ve yapıştır (F2-30)', () => {
   it('Sıralama değişince ekranda seçili görünen hücreye yapıştırılıyor; arama kutusuna yapıştırma tabloyu değiştirmiyor', async () => {
     await ac()
     sec(1, 'Formülasyon')
-    fireEvent.click(screen.getByRole('button', { name: 'Öncelik' }))
-    fireEvent.click(screen.getByRole('button', { name: /Öncelik/ }))
-    expect(yazisi(4, 'Proje')).toBe('Ürün 1')
+    for (let i = 0; i < 2; i++) fireEvent.click(within(screen.getByRole('grid', { name: 'Projeler' })).getByRole('button', { name: 'Öncelik' }))
+    expect(yazisi(4, 'Proje')).toContain('Ürün 1')
     hucre(4, 'Formülasyon').focus()
     await yapistir('Ad 1')
     expect(yazilanlar()).toEqual([['P-0001', 'formulasyon_sorumlusu=Ad 1']])
     screen.getByRole('searchbox', { name: 'Ara' }).focus()
     await yapistir('Ad 2')
-    fireEvent.doubleClick(hucre(4, 'Tür'))
+    fireEvent.doubleClick(hucre(4, 'Durum'))
     await yapistir('Ad 3') // düzenleme kutusuna
     expect(hucreleriDegistir).toHaveBeenCalledTimes(1)
   })
@@ -509,7 +506,7 @@ describe('geri alma (F2-32)', () => {
 
   it('Zaten eski değerine dönmüş işlem atlanıyor; giriş kutusunda, bakımda ve Ctrl+Shift+Z ile geri alınmıyor', async () => {
     await ac()
-    await duzenle(2, 'Tür', 'Pasif')
+    await duzenle(2, 'Analitik', 'Yeni Ad')
     await duzenle(1, 'Durum', 'Beklemede')
     ozetler = [ozet(1, { durum: 'Beklemede' }), ...ozetler.slice(1)]
     ozetlerDegisti()
@@ -529,6 +526,6 @@ describe('geri alma (F2-32)', () => {
     durumDegisti()
     await bosta()
     await geriAl()
-    expect(gonderilen()).toEqual([['P-0002', 'proje_turu: Pasif → Lansman']])
+    expect(gonderilen()).toEqual([['P-0002', 'analitik_sorumlusu: Yeni Ad → Kişi A1']])
   })
 })

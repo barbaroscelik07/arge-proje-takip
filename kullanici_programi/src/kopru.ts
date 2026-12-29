@@ -56,7 +56,9 @@ export const KOPRU_KANALLARI = {
   saklananYazilar: 'arge:saklanan-yazilar', // F3-51
   yaziSakla: 'arge:yazi-sakla', // F3-51
   yaziSil: 'arge:yazi-sil', // F3-51
-  acikYazilar: 'arge:acik-yazilar' // F3-51
+  acikYazilar: 'arge:acik-yazilar', // F3-51
+  tercihler: 'arge:tercihler', // F4-26
+  tercihYaz: 'arge:tercih-yaz' // F4-26
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
@@ -187,11 +189,17 @@ export type DokumanHazirlamaSonucu =
 export type DokumanDurumu = 'var' | 'bulunamadı' | 'bilinmiyor' // bilinmiyor: ağa ulaşılamıyor, etiket gösterilmez
 export type DokumanAcSonucu = { durum: 'açıldı' | 'açılamadı' | 'açılamaz' | 'bulunamadı' | 'ağ yok' | 'büyük dosya' } // açılamaz: çalıştırılabilir dosya türü; büyük dosya (F3-31a): 50 MB sınırı nedeniyle açılamamış olabilir
 
+// F4-26: Bu bilgisayarda saklanan kişisel tercihler. Projeler listesinin filtresi: menünün adı → seçilen değerler ('': boş).
+export type ProjeFiltresi = Record<string, readonly string[]>
+export interface Tercihler {
+  projeFiltresi?: ProjeFiltresi
+}
+
 // F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
 // türleri ve adları ekran özetlerden ekler.
 export interface FiltreSecenekleri {
   turler: string[]
-  kisiler: string[] // kişi listesindeki bütün adlar (Sorumlu filtresi, görev sorumlusu)
+  kisiler: string[] // kişi listesindeki bütün adlar (görev sorumlusu)
   roller: Record<'formulasyon_sorumlusu' | 'analitik_sorumlusu' | 'analist', string[]> // F2-51: alanın önerileri
 }
 
@@ -440,6 +448,8 @@ export interface ArgeKopru {
   yaziSakla: (yazi: SaklananYazi) => Promise<void> // F3-51
   yaziSil: (no: string) => Promise<void> // F3-51
   acikYazilar: (liste: SaklananYazi[]) => Promise<void> // F3-51: o an açık kutulardaki ve pencerelerdeki yazılar
+  tercihler: () => Promise<Tercihler> // F4-26
+  tercihYaz: (t: Tercihler) => Promise<void> // F4-26: yalnızca verilen tercihler değişir
   // F3-43: Program başka bir ortak klasöre geçti (yazilamiyor: ortak klasöre yazılamıyor). Bu ekranın istekleri artık yanıtlanmaz;
   // ekran, açık pencere kapanınca kendini baştan yükler.
   klasorDegisti: (dinleyici: (yazilamiyor: boolean) => void) => () => void

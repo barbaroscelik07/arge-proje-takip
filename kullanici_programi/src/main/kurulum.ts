@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { bakimDurumu, bellektekileriKlasoreYaz, bosBekleyenDosyalariniSil, kimlikYeniYazildi, klasorKimligiBekle, klasorKimligiYaz, klasorKimlikleri, yeniKlasorKimligi } from '@arge/veri'
-import { KOPRU_KANALLARI, type AyrilanKayit, type KopruIslevi, type SaklananYazi, type YaziIstegi, type YaziYaniti } from '../kopru'
+import { KOPRU_KANALLARI, type AyrilanKayit, type KopruIslevi, type SaklananYazi, type Tercihler, type YaziIstegi, type YaziYaniti } from '../kopru'
 import { AktarimIsi } from './aktarimIsi'
 import { GunlukYedek } from './gunlukYedek'
 import { ayrilanKayitlar, ayrilanlariGizle } from './ayrilanKayitlar'
@@ -12,6 +12,7 @@ import { OtomatikKayit } from './otomatikKayit'
 import { ProgramDurumuIzleyici } from './programDurumu'
 import { baglantisizIsleyiciler, bekleyenleriTani, izlenenKayit, kanallariKaydet, kapanisBasladi, kapanisiBaslat, kapanistaSurenleriDevral, surenIsleriBekle, veriIsleyicileri, type IpcKaydi, type Isleyici, type SistemIslevleri, type VeriOrtami } from './veriIsleyicileri'
 import { YarimYaziIstegi } from './yarimYaziIstegi'
+import { TercihDeposu } from './tercihler'
 import { YarimYazilar } from './yarimYazilar'
 import { ayniKlasor, etiketOku, GECICI_KLASOR, klasoruEtkinlestir, yoldanEtkinlestir, yoluVar, type Etiket } from './yerelBilgi'
 
@@ -38,6 +39,7 @@ export interface Kurulum {
   gecis?: Promise<void> | null // F4-16: başka bir ortak klasöre geçiliyor
   yarimYazi?: YarimYaziIstegi // F3-42
   yarimYazilar?: YarimYazilar // F3-51
+  tercihler?: TercihDeposu // F4-26
   baslat?: () => void // özet okuyucusunu ve günlük yedeği başlatır; geçişte yenileri de başlar
 }
 
@@ -111,7 +113,7 @@ export async function kapanistaKaydet(kurulum: Promise<Kurulum>, yerelKok: strin
   await kapat(k, yerelKok, sure, yazmaSuresi, aktarimSuresi)
 }
 
-async function kapat({ otomatik, izleyici, ortam, aktarim, yedek, yarimYazilar }: Kurulum, yerelKok: string, sure = KAPANIS_SURESI_MS, yazmaSuresi = KAPANIS_SURESI_MS, aktarimSuresi = AKTARIM_BEKLEME_MS): Promise<void> {
+async function kapat({ otomatik, izleyici, ortam, aktarim, yedek, yarimYazilar, tercihler }: Kurulum, yerelKok: string, sure = KAPANIS_SURESI_MS, yazmaSuresi = KAPANIS_SURESI_MS, aktarimSuresi = AKTARIM_BEKLEME_MS): Promise<void> {
   izleyici.kapanisBasladi()
   yedek?.durdur() // beklenmez; yarım kalan yedek geçersizdir
   if (aktarim?.suruyor) await enFazla(aktarim.durdurVeBekle(), aktarimSuresi, undefined)
@@ -128,6 +130,7 @@ async function kapat({ otomatik, izleyici, ortam, aktarim, yedek, yarimYazilar }
       await otomatik?.kapat()
       await bellektekileriKlasoreYaz(join(yerelKok, 'bekleyen'))
       await yarimYazilar?.bitti()
+      await tercihler?.bitti()
     })(),
     yazmaSuresi,
     undefined
@@ -180,8 +183,8 @@ export function kapanisDenetimi(kapanis: (oturum: boolean) => Promise<void>, cik
 // F4-16: Ortak klasör değişince ekran baştan yüklenir (ekrandaki proje ve geri alma bilgisi önceki klasöründür). Eski sayfanın
 // o arada gönderdiği istekler yeni klasöre uygulanmasın diye her istek, sayfasının numarasını taşır; eskininki yanıtsız kalır.
 // Yarım yazıyla ilgili istekler ortak klasöre bağlı değildir ve hep işlenir (F3-51): pencere açıkken klasör değiştiyse eski sayfa
-// durur; kapanış sorusunun yanıtı ve kaydedilemeyen yazı ondan gelir.
-const SAYFADAN_BAGIMSIZ: readonly string[] = [KOPRU_KANALLARI.yaziVerildi, KOPRU_KANALLARI.yaziSakla, KOPRU_KANALLARI.yaziSil, KOPRU_KANALLARI.acikYazilar]
+// durur; kapanış sorusunun yanıtı ve kaydedilemeyen yazı ondan gelir. Kişisel tercih de klasöre bağlı değildir (F4-26).
+const SAYFADAN_BAGIMSIZ: readonly string[] = [KOPRU_KANALLARI.yaziVerildi, KOPRU_KANALLARI.yaziSakla, KOPRU_KANALLARI.yaziSil, KOPRU_KANALLARI.acikYazilar, KOPRU_KANALLARI.tercihYaz]
 export function sayfaKapisi(): { sayfa: () => number; ilerlet: () => void; ipc: (asil: IpcKaydi) => IpcKaydi } {
   let sayfa = 1
   return {
@@ -213,6 +216,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
   let isleyiciler: Parcalar['isleyiciler'] = {}
   const yarimYazi = new YarimYaziIstegi(bildir.yaziIstendi) // F3-42
   const yarimYazilar = new YarimYazilar(yerelKok) // F3-51
+  const tercihler = new TercihDeposu(yerelKok) // F4-26
   let basladi = false
   const k: Kurulum = {
     okuyucu: null,
@@ -220,6 +224,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     otomatik: null,
     yarimYazi,
     yarimYazilar,
+    tercihler,
     baslat: () => {
       basladi = true
       k.okuyucu?.baslat()
@@ -395,6 +400,8 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
     yaziSakla: (yazi: SaklananYazi) => yarimYazilar.sakla(yazi),
     yaziSil: (no: string) => yarimYazilar.sil(no),
     acikYazilar: async (liste: SaklananYazi[]) => yarimYazilar.acikYazilar(liste),
+    tercihler: () => tercihler.oku(),
+    tercihYaz: (t: Tercihler) => tercihler.yaz(t),
     ozetler: () => (k.okuyucu === null ? ilkListe() : isleyiciler.ozetler!()), // bağlantı hazır olunca programda değişen değerlerle (F2-61)
     ...Object.fromEntries(BAGLANTIYI_BEKLEYENLER.map((ad) => [ad, bekleyen(ad)]))
   })

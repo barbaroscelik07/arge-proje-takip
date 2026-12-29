@@ -69,8 +69,7 @@ async function kartiAc(ad = 'Ürün A'): Promise<void> {
     render(<Uygulama />)
     await bekle()
   }
-  fireEvent.mouseDown(screen.getByRole('rowheader', { name: new RegExp(ad) }))
-  fireEvent.mouseUp(document.body)
+  fireEvent.click(screen.getByRole('rowheader', { name: new RegExp(ad) }))
   await bekle()
   fireEvent.click(screen.getByRole('button', { name: /Proje kartını aç/ }))
   await bekle()
@@ -119,7 +118,7 @@ describe('proje kartı (F2-33)', () => {
     }
   })
 
-  it('"Projeler" bağlantısı ve menü listeye döndürüyor; arama ve seçim korunuyor; kart açıkken tablo gizli', async () => {
+  it('"Projeler" bağlantısı ve menü listeye döndürüyor; arama ve açık özet korunuyor; kart açıkken tablo gizli', async () => {
     render(<Uygulama />)
     await bekle()
     fireEvent.change(screen.getByRole('searchbox', { name: 'Ara' }), { target: { value: 'Ürün B' } })
@@ -129,7 +128,7 @@ describe('proje kartı (F2-33)', () => {
     await bekle()
     expect((screen.getByRole('searchbox', { name: 'Ara' }) as HTMLInputElement).value).toBe('Ürün B')
     expect(screen.queryByRole('tablist')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Proje kartını aç/ })) // seçim duruyor
+    fireEvent.click(screen.getByRole('button', { name: /Proje kartını aç/ })) // özet açık duruyor
     await bekle()
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Ana menü' })).getByText('Projeler'))
     expect(screen.queryByRole('tablist')).toBeNull()

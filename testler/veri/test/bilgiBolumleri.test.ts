@@ -117,7 +117,7 @@ describe('şablon v1: Bilgiler sekmesinin bölümleri (F2-12)', () => {
       const p = await projeOlustur(kok)
       const ilk = (await bolumuOku(p.klasor, 'genel')).esas!.kayit.veri as BilgiDosyasiVerisi
       expect(projeTuru(ilk)).toMatchObject({ ad: 'Proje türü', tur: 'proje_turu', sablondan: true, deger: null })
-      expect(PROJE_TURLERI).toEqual(['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'])
+      expect(PROJE_TURLERI).toEqual(['Jenerik', 'Lansman', 'Yeni Ürün', 'İyileştirme', 'Pasif'])
       const son = await kaydet(p.klasor, projeTurunuDegistir(ilk, ' Ortak geliştirme '))
       expect(projeTuru(son)!.deger).toBe('Ortak geliştirme')
       expect(ilk.bilgiBolumleri.genel.alanlar.proje_turu.deger).toBeNull() // girdi değişmedi
