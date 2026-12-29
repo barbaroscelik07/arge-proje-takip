@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { expect } from 'vitest'
 import { ozetleriOku, type BilgiDosyasiVerisi, type ProjeOzeti } from '@arge/veri'
 import { KOPRU_KANALLARI, type ArgeKopru, type KopruIslevi, type YaziIstegi } from '../../../../kullanici_programi/src/kopru'
-import { kapanistaKaydet, kopruyuKur, type Kurulum } from '../../../../kullanici_programi/src/main/kurulum'
+import { kapanistaKaydet, kopruyuKur, sayfaKapisi, type Kurulum } from '../../../../kullanici_programi/src/main/kurulum'
 import { projeOku, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../../kullanici_programi/src/main/veriIsleyicileri'
 import { oturumdaYazilanlariUnut } from '../../../../kullanici_programi/src/main/yazilanKayitlar'
 import { Uygulama } from '../../../../kullanici_programi/src/renderer/src/Uygulama'
@@ -35,24 +35,34 @@ export async function programKur(urunler: readonly string[] = ['Deneme Ürün'])
 }
 
 // Program yeniden açılır: önceki çalışmanın belleği yoktur.
-// yazisiz: ana süreç, ekrandan yarım yazıyı isteyemiyor (F3-42).
-export async function programiAc(o: VeriOrtami, { yazisiz = false } = {}): Promise<Program> {
+// yazisiz: ana süreç, ekrandan yarım yazıyı isteyemiyor (F3-42). donuk: istiyor, ekran yanıt vermiyor (F3-51).
+export async function programiAc(o: VeriOrtami, { yazisiz = false, donuk = false } = {}): Promise<Program> {
   sonKayitlariUnut()
   oturumdaYazilanlariUnut()
   const isleyiciler = new Map<string, (...a: unknown[]) => Promise<unknown>>()
   const dinleyenler = { ozetler: new Set<() => void>(), durum: new Set<() => void>(), yazi: new Set<(i: YaziIstegi) => void>(), klasor: new Set<(yazilamiyor: boolean) => void>() }
-  const kurulum = await kopruyuKur({ handle: (kanal, f) => void isleyiciler.set(kanal, f as never) }, Promise.resolve({ durum: 'hazır', agYolu: o.agYolu, soruldu: false }), o.yerelKok, {
+  const kapi = sayfaKapisi() // main/index.ts'teki gibi: eski sayfanın istekleri yanıtsız kalır
+  let sayfa = kapi.sayfa()
+  const yukle = (): void => {
+    sayfa = kapi.sayfa()
+    yenidenYukle()
+  }
+  const kurulum = await kopruyuKur(kapi.ipc({ handle: (kanal, f) => void isleyiciler.set(kanal, f as never) }), Promise.resolve({ durum: 'hazır', agYolu: o.agYolu, soruldu: false }), o.yerelKok, {
     ozetlerDegisti: () => dinleyenler.ozetler.forEach((f) => f()),
     durumDegisti: () => dinleyenler.durum.forEach((f) => f()),
-    klasorDegisti: ({ ekranHazir, yazilamiyor }) => (ekranHazir ? dinleyenler.klasor.forEach((f) => f(yazilamiyor)) : yenidenYukle()),
-    ...(yazisiz ? {} : { yaziIstendi: (i: YaziIstegi) => dinleyenler.yazi.forEach((f) => f(i)) })
+    klasorDegisti: ({ ekranHazir, yazilamiyor }) => {
+      kapi.ilerlet()
+      if (ekranHazir) dinleyenler.klasor.forEach((f) => f(yazilamiyor))
+      else yukle()
+    },
+    ...(yazisiz ? {} : { yaziIstendi: (i: YaziIstegi) => donuk || dinleyenler.yazi.forEach((f) => f(i)) })
   }, { dosyaSec: async () => secilecekDosya(), aktarimDosyaSec: async (tur) => secilecekler[tur], ac: async () => '', tarayicidaAc: async (adres) => void tarayicidaAcilanlar.push(adres) })
   const dinle = (k: Set<() => void>) => (f: () => void): (() => void) => {
     k.add(f)
     return () => void k.delete(f)
   }
   // Electron gibi: argümanlar ve sonuçlar kopyalanır, yanıt hemen gelmez.
-  const cagir = (ad: KopruIslevi) => async (...a: unknown[]) => structuredClone(await isleyiciler.get(KOPRU_KANALLARI[ad])!(null, ...structuredClone(a)))
+  const cagir = (ad: KopruIslevi) => async (...a: unknown[]) => structuredClone(await isleyiciler.get(KOPRU_KANALLARI[ad])!(null, sayfa, ...structuredClone(a)))
   const arge = {
     ...Object.fromEntries((Object.keys(KOPRU_KANALLARI) as KopruIslevi[]).map((ad) => [ad, cagir(ad)])),
     ozetlerDegisti: dinle(dinleyenler.ozetler),
@@ -65,7 +75,7 @@ export async function programiAc(o: VeriOrtami, { yazisiz = false } = {}): Promi
       dinleyenler.klasor.add(f)
       return () => void dinleyenler.klasor.delete(f)
     },
-    yenidenYukle: () => void setTimeout(yenidenYukle, 0),
+    yenidenYukle: () => void setTimeout(yukle, 0),
     dosyaYolu: (dosya: File) => (dosya as File & { yol: string }).yol
   } as unknown as ArgeKopru
   ;(window as unknown as { arge: ArgeKopru }).arge = arge
@@ -82,6 +92,26 @@ export async function programiKaldir(): Promise<void> {
   rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
 }
 
+// Kullanıcının fareyle ya da Tab ile çıkışı: odağı tarayıcı değiştirir ve her olay dinleyicisinden sonra bekleyen mikro görevleri
+// çalıştırır; React'in dinleyicisi (onBlur) bunlardan sonra gelir. Koddan çağrılan blur()'da mikro görevler sona kalır.
+export async function kullaniciCikti(kutu: HTMLElement): Promise<void> {
+  const bosalt = (): void => (process as unknown as { _tickCallback: () => void })._tickCallback()
+  await act(
+    () =>
+      new Promise<void>((r) => {
+        setTimeout(() => {
+          let denendi = false
+          queueMicrotask(() => (denendi = true))
+          bosalt()
+          if (!denendi) throw new Error('mikro görevler boşaltılamadı')
+          document.addEventListener('focusout', bosalt, true)
+          kutu.blur()
+          document.removeEventListener('focusout', bosalt, true)
+          r()
+        }, 0)
+      })
+  )
+}
 export const bekle = (ms = 0): Promise<void> => act(() => new Promise<void>((r) => setTimeout(r, ms)))
 // Koşul sağlanana kadar bekler. Ekran, her adımın sonunda çizilir.
 export async function olunca(f: () => unknown, sure = 20_000): Promise<void> {

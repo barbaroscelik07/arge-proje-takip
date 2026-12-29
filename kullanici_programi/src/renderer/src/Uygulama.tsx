@@ -52,7 +52,7 @@ export function Uygulama() {
   const duzenleme = duzenlemeAcik(durum) && klasorDegisti === null
   const cop = useCopKutusu(satirlar, duzenleme, gecmis) // F3-24
   const [acikProje, setAcikProje] = useState<string | null>(null)
-  useYaziIstegi(acikProje)
+  const kapanisSorusu = useYaziIstegi(acikProje) // F3-42, F3-51
   const listeninYeri = useRef(0)
   const kartAc = (kimlik: string): void => {
     listeninYeri.current = document.documentElement.scrollTop
@@ -110,6 +110,7 @@ export function Uygulama() {
         )}
         {cop.pencere}
         <KapanisSorusu durum={durum} />
+        {kapanisSorusu}
       </ProgramCercevesi>
     </KapaliNedeni.Provider>
   )

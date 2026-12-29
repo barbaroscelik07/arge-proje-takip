@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { bakimDurumu, bellektekileriKlasoreYaz, bosBekleyenDosyalariniSil, kimlikYeniYazildi, klasorKimligiBekle, klasorKimligiYaz, klasorKimlikleri, yeniKlasorKimligi } from '@arge/veri'
-import type { AyrilanKayit, KopruIslevi, YaziIstegi } from '../kopru'
+import { KOPRU_KANALLARI, type AyrilanKayit, type KopruIslevi, type SaklananYazi, type YaziIstegi, type YaziYaniti } from '../kopru'
 import { AktarimIsi } from './aktarimIsi'
 import { GunlukYedek } from './gunlukYedek'
 import { ayrilanKayitlar, ayrilanlariGizle } from './ayrilanKayitlar'
@@ -12,6 +12,7 @@ import { OtomatikKayit } from './otomatikKayit'
 import { ProgramDurumuIzleyici } from './programDurumu'
 import { baglantisizIsleyiciler, bekleyenleriTani, izlenenKayit, kanallariKaydet, kapanisBasladi, kapanisiBaslat, kapanistaSurenleriDevral, surenIsleriBekle, veriIsleyicileri, type IpcKaydi, type Isleyici, type SistemIslevleri, type VeriOrtami } from './veriIsleyicileri'
 import { YarimYaziIstegi } from './yarimYaziIstegi'
+import { YarimYazilar } from './yarimYazilar'
 import { ayniKlasor, etiketOku, GECICI_KLASOR, klasoruEtkinlestir, yoldanEtkinlestir, yoluVar, type Etiket } from './yerelBilgi'
 
 // F2-22: Köprü işlevleri program açılırken hemen kaydedilir; bağlantı ayarının hazırlanması (ağ klasörünün denetimi)
@@ -35,6 +36,8 @@ export interface Kurulum {
   kapanisSorusu?: KapanisSorusu | null // F3-21
   yedek?: GunlukYedek | null // F5-30: günlük yedek (salt okunur çalışırken null)
   gecis?: Promise<void> | null // F4-16: başka bir ortak klasöre geçiliyor
+  yarimYazi?: YarimYaziIstegi // F3-42
+  yarimYazilar?: YarimYazilar // F3-51
   baslat?: () => void // özet okuyucusunu ve günlük yedeği başlatır; geçişte yenileri de başlar
 }
 
@@ -60,6 +63,25 @@ export class KapanisSorusu {
     this.yanit = null
     this.goster(false)
   }
+}
+
+// F3-51: Program kapatılmadan önce ekrandan istenenler, sırayla: aktarım sorusu, açık penceredeki bilgilerin sorusu, kutudaki
+// yarım yazı (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı" 4). Dönen değer: program kapatılsın mı. Yazı, kapanış
+// başlamadan verilir; öteki bekleyen değişikliklerle birlikte saklanır.
+export async function kapanistanOnce(k: Kurulum): Promise<boolean> {
+  const aktarimSorusu = k.kapanisSorusu?.sor() ?? null
+  if (aktarimSorusu !== null) {
+    if (!(await aktarimSorusu)) return false
+    k.aktarim?.durdur() // kullanıcı onayladı: sonraki soru beklenirken kalan projeler aktarılmaz
+  }
+  return (await k.yarimYazi?.kapanista())?.kapat ?? true
+}
+// Windows oturumu kapanıyor (bilgisayar kapatılıyor): hiçbir şey sorulmaz. Açık yazılar dönmeden önce saklanmıştır; ekran yazıyı
+// verebilirse geçerli olanlar kaydedilir, yalnızca kaydedilemeyenler saklı kalır.
+export async function oturumKapaniyor(k: Kurulum): Promise<boolean> {
+  k.yarimYazilar?.oturumKapaniyor()
+  if ((await k.yarimYazi?.kapanista(true))?.alindi) await k.yarimYazilar?.alindi()
+  return true
 }
 
 // F2-24 (MIM-55; KARARLAR.md 22.12.2026 16:47): Program kapanırken kapanış üç adımda ve hep bu sırayla yürür:
@@ -89,7 +111,7 @@ export async function kapanistaKaydet(kurulum: Promise<Kurulum>, yerelKok: strin
   await kapat(k, yerelKok, sure, yazmaSuresi, aktarimSuresi)
 }
 
-async function kapat({ otomatik, izleyici, ortam, aktarim, yedek }: Kurulum, yerelKok: string, sure = KAPANIS_SURESI_MS, yazmaSuresi = KAPANIS_SURESI_MS, aktarimSuresi = AKTARIM_BEKLEME_MS): Promise<void> {
+async function kapat({ otomatik, izleyici, ortam, aktarim, yedek, yarimYazilar }: Kurulum, yerelKok: string, sure = KAPANIS_SURESI_MS, yazmaSuresi = KAPANIS_SURESI_MS, aktarimSuresi = AKTARIM_BEKLEME_MS): Promise<void> {
   izleyici.kapanisBasladi()
   yedek?.durdur() // beklenmez; yarım kalan yedek geçersizdir
   if (aktarim?.suruyor) await enFazla(aktarim.durdurVeBekle(), aktarimSuresi, undefined)
@@ -105,6 +127,7 @@ async function kapat({ otomatik, izleyici, ortam, aktarim, yedek }: Kurulum, yer
       if (ortam != null) await kapanistaSurenleriDevral(ortam)
       await otomatik?.kapat()
       await bellektekileriKlasoreYaz(join(yerelKok, 'bekleyen'))
+      await yarimYazilar?.bitti()
     })(),
     yazmaSuresi,
     undefined
@@ -126,41 +149,45 @@ export interface KapanmaOlayi {
   preventDefault: () => void
 }
 
-// F3-21: sor bir soru döndürürse kapanış, kullanıcı onaylarsa başlar; soru açıkken gelen istekler yeni soru açmaz.
-export function kapanisDenetimi(kapanis: () => Promise<void>, cik: () => void, sor: () => Promise<boolean> | null = () => null): (olay: KapanmaOlayi) => void {
+// F3-21: sor bir soru döndürürse kapanış, kullanıcı onaylarsa başlar; soru açıkken gelen istekler yeni soru açmaz. F3-51: oturum
+// kapanıyorsa (oturum) açık soru beklenmez.
+export function kapanisDenetimi(kapanis: (oturum: boolean) => Promise<void>, cik: () => void, sor: (oturum: boolean) => Promise<boolean> | null = () => null): (olay: KapanmaOlayi, oturum?: boolean) => void {
   let bitti = false
   let soruluyor = false
   let suren: Promise<void> | null = null
-  const kapan = (): void => {
-    suren ??= kapanis()
+  const kapan = (oturum: boolean): void => {
+    suren ??= kapanis(oturum)
       .catch(() => undefined)
       .finally(() => {
         bitti = true
         cik()
       })
   }
-  return (olay) => {
+  return (olay, oturum = false) => {
     if (bitti) return
     olay.preventDefault()
-    if (suren !== null || soruluyor) return
-    const soru = sor()
-    if (soru === null) return kapan()
+    if (suren !== null || (soruluyor && !oturum)) return
+    const soru = sor(oturum)
+    if (soru === null) return kapan(oturum)
     soruluyor = true
     void soru.then((kapat) => {
       soruluyor = false
-      if (kapat) kapan()
+      if (kapat) kapan(oturum)
     })
   }
 }
 
 // F4-16: Ortak klasör değişince ekran baştan yüklenir (ekrandaki proje ve geri alma bilgisi önceki klasöründür). Eski sayfanın
 // o arada gönderdiği istekler yeni klasöre uygulanmasın diye her istek, sayfasının numarasını taşır; eskininki yanıtsız kalır.
+// Yarım yazıyla ilgili istekler ortak klasöre bağlı değildir ve hep işlenir (F3-51): pencere açıkken klasör değiştiyse eski sayfa
+// durur; kapanış sorusunun yanıtı ve kaydedilemeyen yazı ondan gelir.
+const SAYFADAN_BAGIMSIZ: readonly string[] = [KOPRU_KANALLARI.yaziVerildi, KOPRU_KANALLARI.yaziSakla, KOPRU_KANALLARI.yaziSil, KOPRU_KANALLARI.acikYazilar]
 export function sayfaKapisi(): { sayfa: () => number; ilerlet: () => void; ipc: (asil: IpcKaydi) => IpcKaydi } {
   let sayfa = 1
   return {
     sayfa: () => sayfa,
     ilerlet: () => void sayfa++,
-    ipc: (asil) => ({ handle: (kanal, f) => asil.handle(kanal, (olay, istekSayfasi: unknown, ...a) => (istekSayfasi === sayfa ? f(olay, ...a) : new Promise(() => undefined))) })
+    ipc: (asil) => ({ handle: (kanal, f) => asil.handle(kanal, (olay, istekSayfasi: unknown, ...a) => (istekSayfasi === sayfa || SAYFADAN_BAGIMSIZ.includes(kanal) ? f(olay, ...a) : new Promise(() => undefined))) })
   }
 }
 
@@ -185,11 +212,14 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
   type Parcalar = Pick<Kurulum, 'okuyucu' | 'izleyici' | 'otomatik' | 'ortam' | 'aktarim' | 'kapanisSorusu' | 'yedek'> & { isleyiciler: Partial<Record<KopruIslevi, Isleyici>> }
   let isleyiciler: Parcalar['isleyiciler'] = {}
   const yarimYazi = new YarimYaziIstegi(bildir.yaziIstendi) // F3-42
+  const yarimYazilar = new YarimYazilar(yerelKok) // F3-51
   let basladi = false
   const k: Kurulum = {
     okuyucu: null,
     izleyici: new ProgramDurumuIzleyici(null, 'hazır'),
     otomatik: null,
+    yarimYazi,
+    yarimYazilar,
     baslat: () => {
       basladi = true
       k.okuyucu?.baslat()
@@ -360,7 +390,11 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
   }
   kanallariKaydet(ipc, {
     baglantiDurumu: async () => (await baglanti).durum,
-    yaziVerildi: async (no: number) => yarimYazi.verildi(no),
+    yaziVerildi: async (no: number, yanit?: YaziYaniti) => yarimYazi.verildi(no, yanit),
+    saklananYazilar: () => yarimYazilar.oku(),
+    yaziSakla: (yazi: SaklananYazi) => yarimYazilar.sakla(yazi),
+    yaziSil: (no: string) => yarimYazilar.sil(no),
+    acikYazilar: async (liste: SaklananYazi[]) => yarimYazilar.acikYazilar(liste),
     ozetler: () => (k.okuyucu === null ? ilkListe() : isleyiciler.ozetler!()), // bağlantı hazır olunca programda değişen değerlerle (F2-61)
     ...Object.fromEntries(BAGLANTIYI_BEKLEYENLER.map((ad) => [ad, bekleyen(ad)]))
   })

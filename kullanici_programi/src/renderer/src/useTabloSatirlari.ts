@@ -28,7 +28,7 @@ export function useTabloSatirlari(ozetler: OzetSatiri[], durum: ProgramDurumu | 
     const ayniHucre = (u: UsttekiDeger): boolean => u.kimlik === kimlik && hucreler.some((h) => h.alan === u.alan)
     setUstteki((u) => [...u.filter((x) => !ayniHucre(x)), ...yeni])
     const yazma = window.arge.hucreleriDegistir({ kimlik, hucreler }).catch(() => hicbiriYazilmadi(hucreler, 'BEKLENMEYEN'))
-    degisiklikVerildi(yazma.then((s) => s.yazilmayan.length === 0)) // F3-42
+    degisiklikVerildi(yazma.then((s) => (s.yazilmayan.length === 0 ? 'alındı' : 'alınmadı'))) // F3-42
     const s = await yazma
     const geriAlinan = yeni.filter((y) => s.cakisma.includes(y.alan) || s.yazilmayan.some((h) => h.alan === y.alan))
     setUstteki((u) => u.filter((x) => !geriAlinan.includes(x))) // yeni dizi: açık özet de yenilenir

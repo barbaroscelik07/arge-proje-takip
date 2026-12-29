@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent } from '@testing-library/react'
+import { act, cleanup, fireEvent } from '@testing-library/react'
 import { mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -47,13 +47,15 @@ const agdaki = async (ag = program.o.agYolu): Promise<{ doz: unknown; form: unkn
 const copte = async (): Promise<unknown> => ((await projeKartiniGetir(baskaBilgisayar(), P)) as ProjeKartiVerisi).copte
 
 // Başka bir bilgisayar
-function baska(): { cop: (copte: boolean) => Promise<void>; yaz: (islem: KartIslemi) => Promise<void>; hucre: (h: { alan: 'durum'; gorulen: string | null; yeni: string }) => Promise<void> } {
+function baska(): { cop: (copte: boolean) => Promise<void>; yaz: (islem: KartIslemi | ((k: ProjeKartiVerisi) => KartIslemi)) => Promise<void>; hucre: (h: { alan: 'durum'; gorulen: string | null; yeni: string }) => Promise<void> } {
   const o: VeriOrtami = baskaBilgisayar()
   const oto = new OtomatikKayit(izlenenKayit(o))
   return {
     cop: async (c) => void expect(await copKutusuIsleyici(o, oto)({ kimlikler: [P], copte: c })).toEqual({ yapilan: [P], yazilmayan: [] }),
-    yaz: async (islem) => {
-      const { dosyalar } = (await projeKartiniGetir(o, P, oto)) as ProjeKartiVerisi
+    yaz: async (verilen) => {
+      const k = (await projeKartiniGetir(o, P, oto)) as ProjeKartiVerisi
+      const { dosyalar } = k
+      const islem = typeof verilen === 'function' ? verilen(k) : verilen
       expect(bilgiDegistir(oto, { kimlik: P, dosyalar, islem }).durum).toBe('alındı')
       await oto.hemenKaydet(P, 'genel')
     },
@@ -128,7 +130,7 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await baska().cop(true)
     await yenilensin()
     await saltOkunur()
-    expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILDI('Doz')]))
     await bekle(300) // sıradaki yenileme beklenmeden de salt okunur kalıyor
     expect([alan('Doz'), document.body.textContent!.includes('Bu proje çöp kutusuna taşındı')]).toEqual([undefined, true])
     await yazildi()
@@ -148,7 +150,7 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await baska().cop(true)
     await yenilensin()
     await saltOkunur()
-    expect(seritler()).toEqual([KAYDEDILDI(ad)])
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILDI(ad)]))
     await yazildi()
     const v = (await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).esas!.kayit.veri
     expect(JSON.stringify(v)).toContain(JSON.stringify(yazi))
@@ -269,7 +271,7 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await b.cop(true)
     await yenilensin()
     await saltOkunur()
-    expect(seritler()).toEqual([KAYDEDILDI('Doz')])
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILDI('Doz')]))
     await yazildi()
     await yenilensin()
     expect(soruPenceresi()).toBeNull() // çöpteki projede soru sorulmaz
@@ -318,7 +320,7 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
       expect([alan('Doz')?.textContent, alan('Farmasötik form')?.textContent]).toEqual(['5 mg', 'Tablet'])
     })
     expect(soruPenceresi()).toBeNull()
-    expect((await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).kayitlar.size).toBe(4) // ilk, iki değişiklik, tek birleşik kayıt
+    expect((await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).kayitlar.size).toBe(3) // ilk ve iki değişiklik (F3-50: ikincisi birincinin üstüne yazılır)
     expect(await agdaki()).toMatchObject({ doz: '5 mg', form: 'Tablet' })
   })
 
@@ -334,6 +336,22 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await saltOkunur()
     await bekle(100)
     expect([seritler(), program.kurulum.otomatik!.bekleyenDegisiklikVar(), (await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).kayitlar.size]).toEqual([[], false, once])
+  })
+
+  it('Yazı değiştirilmemiş, alanı başkası değiştirmiş: onun değeri kalıyor, şerit çıkmıyor', async () => {
+    await kartta()
+    await alanaYaz('Doz', '5 mg')
+    await yazildi()
+    await yenilensin()
+    await kutuAc('Doz', '5 mg')
+    const b = baska()
+    await b.yaz(dozu('8 mg'))
+    await yenilensin()
+    await b.cop(true)
+    await yenilensin()
+    await saltOkunur()
+    await bekle(100)
+    expect([seritler(), await agdaki()]).toMatchObject([[], { doz: '8 mg' }])
   })
 
   it.each(['çöp', 'aktarım', 'klasör'])('Geçersiz yazı (%s): kaydedilmiyor; metni şeritte duruyor, kopyalanıyor, "Tamam" ile kalkıyor', async (neden) => {
@@ -371,7 +389,71 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await baska().cop(true)
     await yenilensin()
     await saltOkunur()
-    expect(seritler()).toEqual([KAYDEDILMEDI('Proje başlangıç tarihi', '12.1')])
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILMEDI('Proje başlangıç tarihi', '12.1')]))
+  })
+
+  // DEN-202
+  it.each([
+    ['Durum', 'Bekl'],
+    ['Hedef bitiş', '12.1']
+  ])('Liste hücresinde geçersiz yazı (%s), proje çöpe taşındı: satır kalkıyor, metni şeritte', async (sutun, yazi) => {
+    await ekraniAc()
+    await hucreAc(sutun, yazi)
+    await baska().cop(true)
+    // Çalışan programdaki gibi: ekran kendi sırasıyla çizilir (act bütün çizimi sona bırakır).
+    const ortam = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+    ortam.IS_REACT_ACT_ENVIRONMENT = false
+    await denetle()
+    await program.kurulum.okuyucu!.yenile()
+    for (let i = 0; i < 100 && seritler().length === 0; i++) await new Promise((r) => setTimeout(r, 20))
+    ortam.IS_REACT_ACT_ENVIRONMENT = true
+    expect(seritler()).toEqual([KAYDEDILMEDI(sutun, yazi)])
+    await olunca(() => expect(document.querySelectorAll('tbody [role="rowheader"]')).toHaveLength(0))
+    await yenilensin()
+    expect(seritler()).toHaveLength(1)
+    expect((await agdaki()).durum).toBeNull()
+  })
+
+  it('Önceki kutudan kalan hal sonrakine uygulanmıyor: başkasının ekranda görünen değeri değiştirilince soru çıkmıyor', async () => {
+    await kartta()
+    const ilk = await kutuAc('Farmasötik form', 'Tablet')
+    const b = baska()
+    await b.yaz(dozu('8 mg'))
+    await yenilensin()
+    fireEvent.keyDown(ilk, { key: 'Enter' })
+    await bekle(50)
+    await kutuAc('Doz', '5 mg') // ekranda 8 mg yazıyordu
+    await b.cop(true)
+    await yenilensin()
+    await saltOkunur()
+    await olunca(() => expect(seritler()).toEqual([KAYDEDILDI('Doz')]))
+    await yazildi()
+    await baska().cop(false)
+    await yenilensin()
+    await olunca(() => expect(alan('Doz')?.textContent).toBe('5 mg'))
+    expect([soruPenceresi(), await agdaki()]).toMatchObject([null, { doz: '5 mg', form: 'Tablet' }])
+  })
+
+  it('Sayı ve birimi olan girişte geçersiz sayı bırakılıp birime dönüldü: tek şerit', async () => {
+    await kartta()
+    await dugmeyeBas('+ Bölüm ekle')
+    fireEvent.change(document.querySelector('dialog input')!, { target: { value: 'Uydurma bölüm' } })
+    await dugmeyeBas('Ekle')
+    await yazildi()
+    await baska().yaz((k) => ({ tur: 'alanEkle', bolum: k.bolumler.find((x) => x.ad === 'Uydurma bölüm')!.kimlik, ad: 'Uydurma miktar', alanTuru: 'sayi_birim', secenekler: ['mg', 'g'] }))
+    await yenilensin()
+    await olunca(() => expect(alan('Uydurma miktar')).toBeDefined())
+    fireEvent.click(alan('Uydurma miktar'))
+    const sayi = document.activeElement as HTMLInputElement
+    fireEvent.change(sayi, { target: { value: '12a' } })
+    act(() => sayi.blur())
+    act(() => sayi.parentElement!.querySelector('select')!.focus())
+    await bekle()
+    await baska().cop(true)
+    await yenilensin()
+    await olunca(() => expect(alan('Doz')).toBeUndefined())
+    expect(seritler()).toHaveLength(1)
+    expect(seritler()[0]).toContain('12a')
   })
 })
 

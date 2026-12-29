@@ -52,7 +52,11 @@ export const KOPRU_KANALLARI = {
   kapanisYanitla: 'arge:kapanis-yanitla', // F3-21
   ayrilanKayitlar: 'arge:ayrilan-kayitlar', // F4-17
   ayrilanlariGizle: 'arge:ayrilanlari-gizle', // F4-17
-  yaziVerildi: 'arge:yazi-verildi' // F3-42
+  yaziVerildi: 'arge:yazi-verildi', // F3-42
+  saklananYazilar: 'arge:saklanan-yazilar', // F3-51
+  yaziSakla: 'arge:yazi-sakla', // F3-51
+  yaziSil: 'arge:yazi-sil', // F3-51
+  acikYazilar: 'arge:acik-yazilar' // F3-51
 } as const
 export type KopruIslevi = keyof typeof KOPRU_KANALLARI
 
@@ -71,6 +75,17 @@ export const OLAY_KANALLARI = {
 export interface YaziIstegi {
   no: number
   proje: string | null
+  kapanis?: 'sor' | 'oturum' // F3-51: program kapatılıyor; 'sor': açık penceredeki bilgiler için sorulur, 'oturum': Windows oturumu kapanıyor
+}
+// false: kullanıcı kapatmaktan vazgeçti. soruluyor: yanıtı beklenir. veriliyor: kullanıcı onayladı, yazı alınıyor; süre yeniden başlar.
+export type YaziYaniti = boolean | 'soruluyor' | 'veriliyor'
+
+// F3-51: Kaydedilemeyen yarım yazı; bu bilgisayarda saklanır (main/yarimYazilar.ts).
+export interface SaklananYazi {
+  no: string
+  proje?: string // projenin ekrandaki adı
+  alan: string
+  metin: string
 }
 
 // F2-23: Uyarıların kaynağı olan durumlar (ana süreçte izlenir; uyarı metinleri arayüzde: renderer/src/uyariKurallari.ts).
@@ -131,10 +146,12 @@ export interface BilgiIstegi {
   kimlik: string
   dosyalar: BilgiDosyalari
   islem: KartIslemi
+  taban?: BilgiDosyalari // F3-50: kutu ya da pencere açılırken görülen hal; o sırada kart yenilendiyse verilir
 }
 // alındı: işlem otomatik kayda (F2-24) verildi; dönen değerler ekranın yeni halidir. eklenen: eklenen
-// bölümün, alanın ya da satırın kimliği (F2-35, F2-35a, F2-36).
-export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; gorunum: KartGorunumu; ust: KartUstBolumu; eklenen?: string } | { durum: 'yazılmadı'; hata: string }
+// bölümün, alanın ya da satırın kimliği (F2-35, F2-35a, F2-36). F3-50: cakisma: aynı alanı başkası da değiştirmiş, çakışma sorulur;
+// degismedi: yazılacak bir şey yoktu.
+export type BilgiSonucu = { durum: 'alındı'; dosyalar: BilgiDosyalari; gorunum: KartGorunumu; ust: KartUstBolumu; eklenen?: string; cakisma?: true; degismedi?: true } | { durum: 'yazılmadı'; hata: string }
 
 // F2-41c: Proje kartında Ctrl+Z. islem: geri alınan işlem (ekran değişen yeri gösterir). cakisma: işlemin değiştirdiği
 // alanı bu arada başkası da değiştirmiş; geri alma dal olarak yazıldı, çakışma sorusu sorulur (F2-25). yok: geri alınacak
@@ -418,7 +435,11 @@ export interface ArgeKopru {
   ayrilanKayitlar: () => Promise<AyrilanKayit[]> // F4-17
   ayrilanlariGizle: () => Promise<void> // F4-17: şu an listede olanlar bir daha gösterilmez; kayıtlar silinmez
   yaziIstendi: (dinleyici: (istek: YaziIstegi) => void) => () => void // F3-42
-  yaziVerildi: (no: number) => Promise<void> // F3-42
+  yaziVerildi: (no: number, yanit?: YaziYaniti) => Promise<void> // F3-42, F3-51
+  saklananYazilar: () => Promise<SaklananYazi[]> // F3-51: "Tamam"a basılmamış olanlar
+  yaziSakla: (yazi: SaklananYazi) => Promise<void> // F3-51
+  yaziSil: (no: string) => Promise<void> // F3-51
+  acikYazilar: (liste: SaklananYazi[]) => Promise<void> // F3-51: o an açık kutulardaki ve pencerelerdeki yazılar
   // F3-43: Program başka bir ortak klasöre geçti (yazilamiyor: ortak klasöre yazılamıyor). Bu ekranın istekleri artık yanıtlanmaz;
   // ekran, açık pencere kapanınca kendini baştan yükler.
   klasorDegisti: (dinleyici: (yazilamiyor: boolean) => void) => () => void

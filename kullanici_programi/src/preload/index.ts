@@ -57,7 +57,11 @@ const kopru: ArgeKopru = {
   yaziIstendi: (dinleyici) => dinle<YaziIstegi>(OLAY_KANALLARI.yaziIstendi, dinleyici),
   klasorDegisti: (dinleyici) => dinle<boolean>(OLAY_KANALLARI.klasorDegisti, dinleyici),
   yenidenYukle: () => window.location.reload(),
-  yaziVerildi: (no) => cagir(K.yaziVerildi, no),
+  yaziVerildi: (no, yanit) => cagir(K.yaziVerildi, no, yanit),
+  saklananYazilar: () => cagir(K.saklananYazilar),
+  yaziSakla: (yazi) => cagir(K.yaziSakla, yazi),
+  yaziSil: (no) => cagir(K.yaziSil, no),
+  acikYazilar: (liste) => cagir(K.acikYazilar, liste),
   dosyaYolu: (dosya) => webUtils.getPathForFile(dosya)
 }
 contextBridge.exposeInMainWorld('arge', kopru)

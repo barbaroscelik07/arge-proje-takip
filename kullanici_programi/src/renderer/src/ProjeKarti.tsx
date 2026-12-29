@@ -90,7 +90,8 @@ export interface ProjeKartiOzellikleri {
 
 export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemesi, aktariliyor = false, onProjeler, satirCopte, onCopeTasi, onGeriYukle }: ProjeKartiOzellikleri) {
   const kutu = useRef<HTMLDivElement>(null)
-  const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum, kutu)
+  const [soruNo, setSoruNo] = useState(0) // artınca çakışmalar yeniden sorulur
+  const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum, kutu, () => setSoruNo((n) => n + 1))
   const [sekme, setSekme] = useState<string>(SEKMELER[0].kimlik)
   useEffect(() => void window.arge.projeAcildi(kimlik), [kimlik])
 
@@ -102,7 +103,6 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
   // F2-34: Kart açıkken başka bilgisayardan gelen kayıt kullanıcınınkiyle birleşmemişse (farklı alanlar sorusuz birleşir)
   // çakışmalar yeniden ele alınır; yoksa kullanıcının değeri proje yeniden açılana kadar ekranda görünmezdi. "Sonra karar
   // ver" denmiş soru çakışma sürdüğü için yeniden sorulmaz.
-  const [soruNo, setSoruNo] = useState(0)
   const cakismaVar = okunan?.ilk ? undefined : okunan?.cakismaVar // ilk gösterim yerel kopyadandır (F2-52); kullanıcı onda değişiklik yaptıysa sonradan çıkan çakışma ele alınır
   const oncekiCakisma = useRef<boolean>()
   useEffect(() => {
@@ -135,7 +135,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
   const programinNedeni = useContext(KapaliNedeni)
   return (
     <KapaliNedeni.Provider value={programinNedeni ?? (aktariliyor ? AKTARILIYOR : copte !== null ? COPTE : null)}>
-      <div ref={kutu} style={{ display: 'contents' }}>
+      <div ref={kutu} data-proje={baslik} style={{ display: 'contents' }}>
         <header style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <nav aria-label="Konum" style={{ fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>
             <button type="button" onClick={onProjeler} style={{ padding: 0, border: 'none', background: 'transparent', font: 'inherit', color: RENKLER.baglanti, cursor: 'pointer' }}>
