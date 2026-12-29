@@ -119,7 +119,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 - [x] **F4-11b** · ARY · PR #148 · Seçim satırının sağında, düğmelerin solunda "Rapor al" menüsüne yer (R Ortak 2). — *Bitti:* Bileşen testi var; menü "Çöp kutusuna taşı"nın solunda ve aynı hizada.
 
-**Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14, F4-19, F4-40
+**Paket F4-P5** · KP · Basit · Ret 1 · Rapor alma: F4-11, F4-12, F4-13, F4-14, F4-19, F4-40
 
 - [d] **F4-11** · KP · PR #150 · Raporlar menüsü ve ekranı; karttan ve seçim satırından "Rapor al". — *Bitti:* Testte üç yerden de doğru kapsamla açılıyor.
 - [d] **F4-12** · KP · PR #150 · Kayıt yeri, dosya adı ve sonuç (R Ortak 3–5); `projeRaporu` işlevine projenin ve ortak klasörün kimliği verilir, ağ yolu verilmez (RAP-32). — *Bitti:* Testte var olan dosyanın üzerine yazılmıyor; son klasör hatırlanıyor; biri alınamazsa ötekiler alınıyor.
