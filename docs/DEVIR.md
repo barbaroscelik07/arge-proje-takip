@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 29.12.2026 21:09 · Denetleme
+**Son güncelleme:** 29.12.2026 21:19 · Denetleme
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`, `faz3_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -16,7 +16,9 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sürüm **0.3.0** yayımlandı (29.12.2026 21:08; Denetleme): Release `v0.3.0`, zip var, ağır taramalar (130) ve açılış denetimi Windows'ta geçti. Barbaros'un kurması bekleniyor; kurunca Mimar'a yazar (F4-P11'i Mimar verir). Sıradaki RAP paketi **F4-P14** (Basit, Ret 0; F4-32) PR #151 ile denetim bekliyor; 0.3.0 yayımlandığı için onay alırsa birleştirilebilir. Sıradaki ARY paketi **F4-P15** (Basit, Ret 0; F4-44), DEN-218 ile verildi. Dal: `adim/f4-44-rapor-sonucu-yazisi`. F4-P13 (F4-43, F4-45), F4-P14 ve F4-P15'ten sonuncusunu birleştiren ajan verir. Ondan sonrası yol haritası "Güncel sıra".
+Sürüm **0.3.0** yayımlandı (29.12.2026 21:08; Denetleme): Release `v0.3.0`, zip var, ağır taramalar (130) ve açılış denetimi Windows'ta geçti. Barbaros'un kurması bekleniyor; kurunca Mimar'a yazar (F4-P11'i Mimar verir). RAP paketi **F4-P14** (Basit, Ret 1; F4-32) PR #151 ile RET aldı, düzeltiliyor (aşağıda); 0.3.0 yayımlandığı için onay alınca birleştirilebilir. Sıradaki ARY paketi **F4-P15** (Basit, Ret 0; F4-44), DEN-218 ile verildi. Dal: `adim/f4-44-rapor-sonucu-yazisi`. F4-P13 (F4-43, F4-45), F4-P14 ve F4-P15'ten sonuncusunu birleştiren ajan verir. Ondan sonrası yol haritası "Güncel sıra".
+
+PR #151 (**F4-P14**, RAP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 29.12.2026 21:19). Hatalı adım F4-32: "Var olan projeye ekle"de API formu ya da GRLS satırının Durum / açıklama'sı doluysa tuz adı ve "bulunamadı" yazısı altına eklenmiyor, soru çıkıyor (taşıma maddesi 9; denendi); etkin madde adı sorusunda seçilmeyen tuz adı da notlarda kalıyor. Veri kaybı yok. Öteki türler uygun. Düzeltme aynı dalda, DEN-219 ile RAP'ta: `adim/f4-32-notlarin-yeri`.
 
 PR #150 (F4-P5, KP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, bed914c; Denetleme, 29.12.2026 20:59). F4-11, F4-12, F4-13, F4-14, F4-40, F4-19 `[x]`. İlk denetimdeki hata giderildi: bir proje ağdan okunamayınca öteki projelerin raporu artık eski kopyadan yazılmıyor.
 
