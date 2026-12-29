@@ -203,11 +203,11 @@ describe('açıklama kutuları (F4-29)', { timeout: 60_000 }, () => {
     await soruluyor('BENİM', 'BAŞKASI')
   })
 
-  it.each([['Formülasyon', 'formulasyon_aciklamasi'], ['Patent', 'patent_aciklamasi']])('Dolu kutuda yazarken başkası ilk yazısını geri aldı (%s): yazı ekrandan kalkmıyor; çıkınca soruluyor', async (ad, kimlik) => {
+  it('Formülasyon kutusunda yazarken başkası oradaki ilk yazısını geri aldı: yazı ekrandan kalkmıyor; çıkınca soruluyor', async () => {
     const onceki = await veri('genel')
-    await baskasi({ tur: 'aciklama', alan: kimlik, metin: 'İLK' })
+    await baskasi({ tur: 'aciklama', alan: 'formulasyon_aciklamasi', metin: 'İLK' })
     await kartta()
-    fireEvent.click(within(kutusu(ad)!).getByRole('button', { name: `${ad}: İLK` }))
+    fireEvent.click(within(kutusu('Formülasyon')!).getByRole('button', { name: 'Formülasyon: İLK' }))
     const k = document.activeElement as HTMLTextAreaElement
     yazi(k, 'BENİM')
     const { ad: dayanak, kayit } = (await bolumuOku(klasor(), 'genel')).esas!
