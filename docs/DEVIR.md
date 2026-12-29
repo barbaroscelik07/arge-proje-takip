@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 29.12.2026 13:40 · Mimar
+**Son güncelleme:** 29.12.2026 14:25 · Denetleme
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`, `faz3_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -16,7 +16,16 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi **F4-P12** (Kritik, Ret 0; F4-38, F4-39: ortak klasörün hatırlanması ve seçimin denetlenmesi), DEN-208 ile verildi. Dal: `adim/f4-38-ortak-klasor-hatirlama`. İki sorusu yanıtlandı (BT-101, TASARIM.md aynı adlı bölüm 4). Ondan sonra F4-P9; sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi **F4-P9** (Kritik, Ret 0; F4-29, F4-30: yeni bilgi alanları), DEN-209 ile verildi. Dal: `adim/f4-29-yeni-bilgi-alanlari`. Ondan sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #145 (F4-P12, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 3e10786; Denetleme, 29.12.2026 14:25). F4-38, F4-39 `[x]`. Ortak klasörün yolu bilgisayarda da hatırlanıyor; seçilen klasörde proje yoksa yakınına bakılıp soruluyor, karar verilene kadar hiçbir yere yazılmıyor. Önceden yanlış kaydedilmiş yol açılışta yakalanıyor.
+
+Devir notu (PR #145):
+- **F4-40:** `klasorSec` hem seçimi hem soruları yürütür; dönen kararı `baglantiAyari.ts` saklar. Sorular `KlasorSoruKutusu` ile ekrana gider, bağlantıyı beklemez. Program çalışırken sorulacaksa sayfa numarası (`sayfaKapisi`) düşünülmelidir.
+- `baglanti.json` içindeki `kal: true`, "bu klasörde proje yokken yakındakileri sorma" demektir; yalnızca o yol için geçerlidir. Eski sürümler bu alanı yok sayar.
+- Testte `baglantiAyariniHazirla` artık yerel klasörü ve `KlasorSecici`yi alır.
+
+Doğrulanmayanlar (PR #145): gerçek Windows penceresi, klasör seçme penceresi, şirket ağı ve gerçek sürüm geçişi. 0.3.0 ayrı bir klasöre açılırsa ortak klasör bu ilk geçişte bir kez daha sorulur (0.2.1 yolu yalnızca kendi klasöründe tutuyor); sonraki sürümlerde sorulmaz. **0.3.0'ı yayımlayan ajan bunu Barbaros'a yazar.**
 
 PR #144 (F3-P12, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 3a41dc5; Denetleme, 29.12.2026 13:01). F3-53, F3-54 `[x]`. F3-53'te neden testin zamanlamasıydı, program değişmedi. F3-54 gerçek hataydı: çakışma sorusu artık kayıt ağa yazılınca hemen çıkıyor. Ayrıca başkasının sorusuz birleşen değeri, kullanıcı görmeden aynı alana yazınca ezilmiyor, soruluyor.
 
