@@ -587,9 +587,9 @@ Genel kurallar: Ekranda "Kanban", "Gantt" yazmaz; Projeler'de Takvim sekmesi yok
 
 **Paket F6-P2** · ARY · Basit · Ret 0 · Kartlar, Zaman Çizelgesi ve doz parçaları: F6-04, F6-05, F6-06
 
-- [ ] **F6-04** · ARY · PR — · Kartlar: sütunlar, kart, sürükleme ve klavye yolu (1–4). — *Bitti:* Bileşen testi var; kartın içinde sarı yok.
-- [ ] **F6-05** · ARY · PR — · Zaman Çizelgesi: açılır satırlar, çubuklar, aralık, küçük pencere (5–8). — *Bitti:* Bileşen testi var; çubuk sürüklenmiyor.
-- [ ] **F6-06** · ARY · PR — · Listede açılır ana proje satırı, "Doz ekle" penceresi, "ortak bilgi" şeridi (Ana ve alt proje 3, 4, 6). — *Bitti:* Bileşen testi var.
+- [~] **F6-04** · ARY · PR — · Kartlar: sütunlar, kart, sürükleme ve klavye yolu (1–4). — *Bitti:* Bileşen testi var; kartın içinde sarı yok.
+- [~] **F6-05** · ARY · PR — · Zaman Çizelgesi: açılır satırlar, çubuklar, aralık, küçük pencere (5–8). — *Bitti:* Bileşen testi var; çubuk sürüklenmiyor.
+- [~] **F6-06** · ARY · PR — · Listede açılır ana proje satırı, "Doz ekle" penceresi, "ortak bilgi" şeridi (Ana ve alt proje 3, 4, 6). — *Bitti:* Bileşen testi var.
 
 **Paket F6-P3** · KP · Kritik · Ret 0 · Özet kaydının genişlemesi: F6-07 (F6-P4 – F6-P8 ve F6-P10 bunu bekler)
 
