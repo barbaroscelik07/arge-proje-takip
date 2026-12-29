@@ -201,6 +201,26 @@ describe('dosya / bağlantı alanı (F3-31)', { timeout: 30_000 }, () => {
     expect([dokumanVazgec.mock.calls.length, screen.queryByRole('dialog'), await dokumanlar()]).toEqual([1, null, ['DOCXRapor.docx']])
   })
 
+  it('Bitti (F3-48): 50 MB notu gri yazıyla ve seçilen saklamaya göre; uyarı şeridinden ayrı', async () => {
+    const not = (): HTMLElement | null => pencere().queryByText("Bu dosya 50 MB'den büyük. Tıklayınca tarayıcıyla indirilir; indirilen dosyada yaptığınız değişiklik projeye yansımaz.")
+    const saklama = (ad: string): void => void fireEvent.click(pencere().getByRole('radio', { name: ad }))
+    const gorunur = async (buyuk: SecilenDosya['buyuk']): Promise<boolean[]> => {
+      secilen = { ...secilen, agda: true, buyuk }
+      await bas(dugme('Dosya seç'))
+      return ['Projeye kopyala', 'Ağdaki dosyaya bağlantı'].map((ad) => (saklama(ad), not() !== null))
+    }
+    await goster()
+    await alandaSec()
+    expect(await gorunur({ kopya: true })).toEqual([true, false])
+    expect(await gorunur({ bağlantı: true })).toEqual([false, true])
+    expect(await gorunur({ kopya: true, bağlantı: true })).toEqual([true, true])
+    expect([not()!.style.color, pencere().queryByRole('alert')]).toEqual(['rgb(91, 101, 118)', null])
+    dokumanHazirla.mockResolvedValueOnce({ durum: 'kopyalanamadı', hata: 'EIO' })
+    await bas(dugme('Ekle'))
+    expect([pencere().getByRole('alert').textContent, not() !== null]).toEqual(['Dosya kopyalanamadı; doküman listeye eklenmedi.', true])
+    expect(await gorunur(undefined)).toEqual([false, false])
+  })
+
   it('(20) Boş satırda dosyanın bağlanması ilk değerdir: üç seçenekte de satır kaydediliyor; vazgeçilirse kaydedilmiyor', async () => {
     await goster()
     const bosSatir = async (): Promise<HTMLElement> => {

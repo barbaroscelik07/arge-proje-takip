@@ -122,8 +122,8 @@ export function DosyaPenceresi({ baslik, deger, kapali, onBagla, onEkle, onKapat
       onDosyaSec={() => void dosyaSec()}
       dokumanlar={dokumanlar}
       hazirlaniyor={hazirlaniyor}
-      // F3-31a: Seçilen saklamayı yalnızca ortak pencere bilir; not, iki saklamadan birinde gerekiyorsa görünür.
-      uyari={uyari ?? (dosya?.buyuk?.kopya || dosya?.buyuk?.bağlantı ? BUYUK_DOSYA_NOTU : null)}
+      uyari={uyari}
+      not={{ ...(dosya?.buyuk?.kopya && { kopya: BUYUK_DOSYA_NOTU }), ...(dosya?.buyuk?.bağlantı && { bağlantı: BUYUK_DOSYA_NOTU }) }} // F3-48
       kapali={kapali}
       onOnay={(s) => void onayla(s)}
       onVazgec={onKapat}
