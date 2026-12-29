@@ -267,9 +267,11 @@ describe('program kapatılırken açık pencere (F3-51)', { timeout: 60_000 }, (
     renameSync(program.o.agYolu, join(geciciKlasor(), 'eski_ag'))
     renameSync(yeni, program.o.agYolu)
     webdav.kur(program.o.agYolu)
+    const saat = Date.now.bind(Date)
+    vi.spyOn(Date, 'now').mockImplementation(() => saat() + 120_000) // klasör kimliğinin görünmesi beklenen süre geçti
     await denetle()
-    await bekle(100)
-    expect(document.querySelector<HTMLInputElement>('dialog input')?.value).toBe('Uydurma bölüm') // ekran yüklenmedi
+    await olunca(() => expect(document.querySelector('dialog')!.textContent).toContain('başka bir ortak klasöre geçti')) // ekran yüklenmedi
+    expect(document.querySelector<HTMLInputElement>('dialog input')?.value).toBe('Uydurma bölüm')
     await carpiyaBas()
     await bekle(2500)
     expect([soru() !== undefined, cikildi]).toEqual([true, false])
