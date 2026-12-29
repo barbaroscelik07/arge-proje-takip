@@ -18,7 +18,18 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 PR #141 (F3-P11, KP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 29.12.2026 05:42). Hatalı adım F3-50: proje kartında kutudan fareyle başka yere tıklanarak çıkılınca başkasının değeri sorusuz eziliyor (gerçek Electron penceresinde denendi; Enter ile ve Projeler listesinde doğru). F3-51 uygun. Düzeltme aynı dalda, DEN-205 ile KP'de: `adim/f3-50-kutuda-gelen-degisiklik`. Paket birleşmeden F4-P8 verilmez. Sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
 
-PR #140 (F6-P1, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 4bf4c15; Denetleme, 29.12.2026). F6-01, F6-02, F6-03 `[x]`. Sıradaki Arayüz paketi F6-P2, DEN-204 ile verildi; F6-06 için Baş tasarımcının ARY-46'ya cevabı bekleniyor.
+PR #142 (F6-P2, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 0e384e1; Denetleme, 29.12.2026 08:30). F6-04, F6-05, F6-06 `[x]`. Yeni paket verilmedi (paket kuralı): Faz 6'da Arayüz ajanının başka paketi yok; F6-P3'ten sonrasını 0.4.0'dan sonra Mimar başlatır.
+
+Devir notu (PR #142; F6-P8, F6-P11, F6-P12, KP):
+- Kullanım örnekleri `testler/arayuz/test/yardimci/` içinde: `projeKartlariOrnegi.tsx`, `zamanCizelgesiOrnegi.tsx`, `dozOrnegi.tsx`.
+- Kartlar: sütunlara ayırmayı ve sıralamayı bileşen yapar. Çöpteki ve salt okunur projede `kilitli` verilir.
+- Zaman Çizelgesi: Proje ve grubun en erken ve en geç tarihlerini program verir; içinde süren iş varsa `gercekBitis` null olur, çubuk bugüne kadar çizilir. Görevleri okunmamış projede `altlar: null` ("Okunuyor…" yazar). Açılış görünümü `bugununGorunumu(bugun, 12)`. `gecikme` yalnızca geciken görevde verilir (0 verilmez).
+- "Doz ekle": `onOnay` gelince program karşılaştırır; farklı değer varsa `farklar` verir, aynı pencerede ikinci adım açılır. Boş dizi verilmez, `onGeri` gelince kaldırılır.
+- Tablo: açık ana proje için `vurguluSatir`, ana projenin düzenlenmeyen hücreleri için `saltOkunurSatir`.
+
+Doğrulanmayanlar (PR #142): Gerçek programda ve Windows'ta görünüm; parçalar henüz programa bağlı değil. Kullanıcı programının testleri bu PR'da Actions'ta çalışmadı.
+
+PR #140 (F6-P1, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 4bf4c15; Denetleme, 29.12.2026). F6-01, F6-02, F6-03 `[x]`.
 
 Devir notu (PR #140; F6-P4, F6-P6, F6-P7, KP):
 - Kullanım örnekleri `testler/arayuz/test/yardimci/` içinde: `genelBakisOrnegi.tsx`, `genelListeOrnegi.tsx`, `takvimOrnegi.tsx`.
