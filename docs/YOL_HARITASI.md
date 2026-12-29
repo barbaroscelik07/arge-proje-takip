@@ -18,10 +18,10 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 (Denetleme ajanı için; bütün fazların tek sırası. Mimar, 29.12.2026 13:40.)
 
-1. **Kullanıcı programı ajanı:** **F4-P5** (sürüyor) → **F4-P13** (F4-P10 da birleşmiş olmalı; ikisinden sonuncusunu birleştiren ajan verir) → *sürüm 0.3.0* (F4-P13'ü birleştiren ajan yayımlar).
-2. **Raporlama ajanı:** **F4-P10** (sürüyor). F4-P11'i yalnızca Mimar verir.
+1. **Kullanıcı programı ajanı:** **F4-P5** (sürüyor) → *sürüm 0.3.0* (F4-P10 da birleşmiş olmalı; ikisinden sonuncusunu birleştiren ajan yayımlar) → **F4-P13** (F4-P14'ü birleştiren ajan verir).
+2. **Raporlama ajanı:** **F4-P10** (sürüyor; yalnızca F4-31) → **F4-P14** (F4-P10'u birleştiren ajan verir; kodlanır, ama **0.3.0 yayımlanmadan birleştirilmez**). F4-P11'i yalnızca Mimar verir.
 3. **Arayüz ajanı:** Sırada paketi yok.
-4. **0.3.0'dan sonra durulur.** F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
+4. **0.3.0'dan sonra F4-P14 ve F4-P13 dışında durulur.** F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
 
 ## Faz 0 – Altyapı testi `[x]`
@@ -166,14 +166,17 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
   | İki kişi aynı kutuya yazar | Çakışma sorulur |
   | Kutu boşaltılır | Eski yazı "Önceki açıklamalar"da durur |
 
-**Paket F4-P10** · RAP · Basit · Ret 0 · Yeni alanlar raporlarda ve Excel aktarımında: F4-31, F4-32 (F4-P2a ve F4-P9 birleşince)
+**Paket F4-P10** · RAP · Basit · Ret 0 · Yeni alanlar raporlarda: F4-31 (0.3.0)
 
 - [~] **F4-31** · RAP · PR — · Proje Raporu ve Durum Raporu'nda dört açıklama kutusu; Proje Raporu'nda etkin maddenin iki uzun alanı. — *Bitti:* Testte dolu olanlar yazılıyor, boşlar yer kaplamıyor.
-- [~] **F4-32** · RAP · PR — · Excel aktarımı notları yeni yerlerine yazar (Taşıma tablosu; 6). — *Bitti:* Tablodaki her türün testi var; yeri belirlenemeyen satır notlarda kalıyor.
 
-**Paket F4-P13** · KP · Kritik · Ret 0 · Aktarılan notların yerine yazılması: F4-43 (RAP-37; F4-P5 ve F4-P10 birleşince; 0.3.0. Birleştiren ajan sürüm 0.3.0'ı yayımlar)
+**Paket F4-P14** · RAP · Basit · Ret 0 · Aktarılan notların yerinin belirlenmesi: F4-32 (0.4.0; F4-P10'dan sonra kodlanır, 0.3.0 yayımlanmadan birleştirilmez: tek başına çıkarsa önizlemede yazan yer ile yazılan yer tutmaz)
 
-- [ ] **F4-43** · KP · PR — · Aktarım, Raporlama ajanının yerini bildirdiği notu oraya yazar (Taşıma 1, 6–8 ve RAP-38'in yanıtı); model etkin madde kartlarını da verir. Önizlemede "Programda yeri olmayan bilgiler" yalnızca yeri olmayan notları gösterir. — *Bitti:* Tablodaki her satırın testi var; uydurma dosyayla baştan sona denemede önizlemede yazan yer ile notun yazıldığı yer aynı.
+- [ ] **F4-32** · RAP · PR — · Excel aktarımı notları yeni yerlerine yazar (Taşıma tablosu; 6–9); yazan yarısı F4-43. — *Bitti:* Tablodaki her türün testi var; yeri belirlenemeyen satır notlarda kalıyor.
+
+**Paket F4-P13** · KP · Kritik · Ret 0 · Aktarılan notların yerine yazılması: F4-43 (RAP-37; F4-P14 birleşince; 0.4.0)
+
+- [ ] **F4-43** · KP · PR — · Aktarım, Raporlama ajanının yerini bildirdiği notu oraya yazar (Taşıma 1, 6–9); model etkin madde kartlarını da verir. Önizlemede "Programda yeri olmayan bilgiler" yalnızca yeri olmayan notları gösterir. — *Bitti:* Tablodaki her satırın testi var; uydurma dosyayla baştan sona denemede önizlemede yazan yer ile notun yazıldığı yer aynı.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -181,6 +184,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
   | Aynı kutuya giden birden çok not | Tek yazı olur, hepsi içindedir |
   | Hedef dolu | Var olan yazı durur, gelen altına eklenir |
   | Aynı yazı hedefte ya da kutunun önceki açıklamalarında var | Yeniden yazılmaz |
+  | Programda zaten olduğu için alınmayan not | Yazılmaz; önizlemede kapalı satırda görünür (Taşıma 9) |
   | Yeri bulunamıyor (kart ya da DMF / CEP bölümü silinmiş) | Not, notlara yazılır; kaybolmaz |
   | Önizlemeden sonra başkası hedefi değiştirdi | Genel birleştirme kuralı; hiçbir yazı sessizce ezilmez |
   | Aktarım yarıda kaldı, yeniden denendi | Yazı iki kez eklenmez |

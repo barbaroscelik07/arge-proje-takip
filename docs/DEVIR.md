@@ -16,7 +16,7 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi **F4-P5** (Basit, Ret 0; F4-11, F4-12, F4-13, F4-14, F4-40, F4-19: rapor alma), DEN-212 ile verildi. Dal: `adim/f4-11-rapor-alma`. Sıradaki RAP paketi **F4-P10** (Basit, Ret 0; F4-31, F4-32), DEN-213 ile verildi. Dal: `adim/f4-31-yeni-alanlar-raporda`. İkisinden sonuncusunu birleştiren Denetleme ajanı **F4-P13**'ü (KP, Kritik; F4-43) verir; sürüm 0.3.0 F4-P13 birleşince yayımlanır (MIM-143, 29.12.2026 17:32). Ondan sonrası yol haritası "Güncel sıra". Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi **F4-P5** (Basit, Ret 0; F4-11, F4-12, F4-13, F4-14, F4-40, F4-19: rapor alma), DEN-212 ile verildi. Dal: `adim/f4-11-rapor-alma`. Sıradaki RAP paketi **F4-P10** (Basit, Ret 0; yalnızca F4-31), DEN-213 ile verildi. Dal: `adim/f4-31-yeni-alanlar-raporda`. İkisinden sonuncusunu birleştiren Denetleme ajanı sürüm 0.3.0'ı yayımlar. F4-32 (F4-P14) ve F4-43 (F4-P13) 0.4.0'dadır; F4-P14, 0.3.0 yayımlanmadan birleştirilmez (MIM-144, 29.12.2026 17:43). Ondan sonrası yol haritası "Güncel sıra". Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
 
 PR #148 (F4-P5b, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 5c81bfe; Denetleme, 29.12.2026 17:12). F4-11b `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-214 ile bildirildi. F4-11'in seçim satırında beklediği yer hazır.
 
