@@ -1,0 +1,104 @@
+import type { Browser, Page } from 'playwright-core'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { betikDerle } from './yardimci/betikDerle'
+import { tarayiciAc, tarayiciVar } from './yardimci/tarayici'
+
+// Faz 6'nın genel ekranları gerçek tarayıcıda: yerleşim ve kaydırma jsdom'da ölçülemez.
+const PROGRAM = `
+  import { createRoot } from 'react-dom/client'
+  import { AnaSayfaIkonu, Dugme, IndirIkonu, KenarMenu, ProgramCercevesi, UstAlan, uzunTarihYaz } from '../../../ortak/arayuz/src/index'
+  import { GenelBakisOrnegi } from './yardimci/genelBakisOrnegi'
+  import { DokumanlarOrnegi, GorevlerOrnegi, TedarikOrnegi } from './yardimci/genelListeOrnegi'
+  import { TakvimOrnegi } from './yardimci/takvimOrnegi'
+  window.kayit = []
+  const bildir = (...o) => window.kayit.push(o)
+  const EKRANLAR = {
+    genel: () => <>
+      <UstAlan baslik="Genel Bakış" aciklama={uzunTarihYaz('2026-12-28')}><Dugme buyuk ikon={<IndirIkonu />} onTikla={() => {}}>PDF al</Dugme></UstAlan>
+      <GenelBakisOrnegi bildir={bildir} />
+    </>,
+    gorevler: () => <GorevlerOrnegi bildir={bildir} />,
+    tedarik: () => <TedarikOrnegi bildir={bildir} />,
+    dokumanlar: () => <DokumanlarOrnegi bildir={bildir} />,
+    takvim: () => <TakvimOrnegi bildir={bildir} />
+  }
+  const Ekran = EKRANLAR[window.ekran]
+  createRoot(document.getElementById('kok')).render(
+    <ProgramCercevesi menu={<KenarMenu secili="genel" onSec={() => {}} girisler={[{ kimlik: 'genel', ad: 'Genel Bakış', ikon: <AnaSayfaIkonu /> }]} />}><Ekran /></ProgramCercevesi>)`
+
+describe.skipIf(!tarayiciVar)('genel ekranlar gerçek tarayıcıda (F6-P1)', () => {
+  let tarayici: Browser
+  let betik: string
+  beforeAll(async () => {
+    betik = await betikDerle(PROGRAM)
+    tarayici = await tarayiciAc()
+  }, 60_000)
+  afterAll(() => tarayici?.close())
+
+  const ac = async (ekran: string, genislik = 1440): Promise<Page> => {
+    const s = await tarayici.newPage({ viewport: { width: genislik, height: 900 } })
+    await s.setContent('<!doctype html><html lang="tr"><body style="margin:0"><div id="kok"></div></body></html>')
+    await s.addScriptTag({ content: `window.ekran = '${ekran}'` })
+    await s.addScriptTag({ content: betik })
+    await s.evaluate(() => document.fonts.ready)
+    return s
+  }
+  const kutu = async (s: Page, ad: string) => (await s.getByRole('region', { name: ad }).boundingBox())!
+  const tasma = (s: Page) => s.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+  it('Genel Bakış: 1440 px\'te altı kart tek satırda, bölümler yan yana; hiçbir tablo kaymıyor', async () => {
+    const s = await ac('genel')
+    const kartlar = await s.getByRole('region', { name: 'Durum özeti' }).getByRole('button').evaluateAll((k) => k.map((e) => Math.round(e.getBoundingClientRect().top)))
+    expect([kartlar.length, new Set(kartlar).size]).toEqual([6, 1])
+    const [geciken, yaklasan] = [await kutu(s, 'Geciken görevler'), await kutu(s, 'Yaklaşan görevler')]
+    expect([geciken.y, geciken.height]).toEqual([yaklasan.y, yaklasan.height])
+    expect((await kutu(s, 'Bekleyen siparişler')).y).toBe((await kutu(s, 'Son açıklamalar')).y)
+    expect(await s.locator('table').evaluateAll((t) => t.filter((e) => e.parentElement!.scrollWidth > e.parentElement!.clientWidth).length)).toBe(0)
+    expect(await tasma(s)).toBe(0)
+  })
+
+  it('Genel Bakış: dar pencerede bölümler alt alta, sayfa yana kaymıyor; açıklama en çok iki satır', async () => {
+    const s = await ac('genel', 900)
+    const [geciken, yaklasan] = [await kutu(s, 'Geciken görevler'), await kutu(s, 'Yaklaşan görevler')]
+    expect(yaklasan.y).toBeGreaterThanOrEqual(geciken.y + geciken.height)
+    expect(await tasma(s)).toBe(0)
+    const satirlar = await s.getByRole('region', { name: 'Son açıklamalar' }).getByRole('listitem').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height))
+    expect(satirlar[0] - satirlar[1]).toBeLessThan(25) // uzun metin yalnızca bir satır daha uzun
+  })
+  it.each(['gorevler', 'tedarik', 'dokumanlar'])('%s: 1440 px\'te bütün sütunlar sığıyor, tarih ve etiketler tek satırda', async (ekran) => {
+    const s = await ac(ekran)
+    expect(await s.locator('table').evaluate((t) => t.parentElement!.scrollWidth - t.parentElement!.clientWidth)).toBe(0)
+    expect(await tasma(s)).toBe(0)
+    const boylar = await s.locator('tbody tr').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height))
+    expect(Math.max(...boylar)).toBeLessThan(85)
+  })
+
+  it('Görevler: sayfaya sığmayan listede kaydırılmış halde tıklama ve düzenleme sayfayı oynatmıyor (H28)', async () => {
+    const s = await ac('gorevler')
+    await s.evaluate(() => window.scrollTo(0, 1800))
+    const kayma = () => s.evaluate(() => window.scrollY)
+    const once = await kayma()
+    expect(once).toBe(1800)
+    const satir = s.getByRole('row').nth(40)
+    await satir.getByRole('button').first().click()
+    const hedef = satir.getByRole('gridcell').nth(2) // Durum
+    await hedef.dblclick()
+    const liste = (await s.getByRole('listbox').boundingBox())!
+    expect([liste.y >= 0, liste.y + liste.height <= 900]).toEqual([true, true])
+    await s.getByRole('option', { name: 'Uygulanamaz' }).click()
+    expect([await hedef.textContent(), await kayma()]).toEqual(['Uygulanamaz', once])
+    const kayit = (await s.evaluate(() => (window as unknown as { kayit: string[][] }).kayit)).map((k) => k[0])
+    expect(kayit).toEqual(['gorev', 'duzenle'])
+    expect(await s.locator('tr[aria-selected="true"]').count()).toBe(0)
+  })
+  it('Takvim: hafta sonu sütunları dar, uzun ad taşmıyor; dar pencerede sayfa değil takvim kayıyor', async () => {
+    const s = await ac('takvim')
+    const genislikler = await s.getByRole('columnheader').evaluateAll((b) => b.map((e) => Math.round(e.getBoundingClientRect().width)))
+    expect(Math.max(...genislikler.slice(0, 5)) - Math.min(...genislikler.slice(0, 5))).toBeLessThanOrEqual(1)
+    expect(genislikler[5] / genislikler[0]).toBeCloseTo(0.62, 1)
+    expect(await s.getByRole('cell').evaluateAll((h) => h.filter((e) => e.scrollWidth > e.clientWidth).length)).toBe(0)
+    expect(await tasma(s)).toBe(0)
+    const dar = await ac('takvim', 820)
+    expect([await tasma(dar), await dar.locator('table').evaluate((t) => t.parentElement!.scrollWidth > t.parentElement!.clientWidth)]).toEqual([0, true])
+  })
+})

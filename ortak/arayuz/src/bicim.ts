@@ -55,3 +55,18 @@ export function zamanYaz(zaman: string): string {
   const iki = (n: number) => String(n).padStart(2, '0')
   return `${iki(t.getDate())}.${iki(t.getMonth() + 1)}.${t.getFullYear()} ${iki(t.getHours())}:${iki(t.getMinutes())}`
 }
+
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']
+
+// "2026-12" → "Aralık 2026"
+export function ayAdiYaz(ay: string): string {
+  const p = /^(\d{4})-(\d{2})$/.exec(ay)
+  return p && AYLAR[Number(p[2]) - 1] ? `${AYLAR[Number(p[2]) - 1]} ${p[1]}` : ay
+}
+
+// "2026-12-28" → "28 Aralık 2026 Pazartesi"
+export function uzunTarihYaz(tarih: string): string {
+  const t = new Date(`${tarih}T00:00:00Z`)
+  return Number.isNaN(t.getTime()) ? tarih : `${t.getUTCDate()} ${ayAdiYaz(tarih.slice(0, 7))} ${GUNLER[t.getUTCDay()]}`
+}
