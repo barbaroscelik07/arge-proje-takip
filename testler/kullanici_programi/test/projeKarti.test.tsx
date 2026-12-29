@@ -248,8 +248,9 @@ describe('Bilgiler sekmesi (F2-34)', () => {
 
   it('A4: Formülasyon ve Üretim bölümündeki tablonun üstünde "Birim formül" yazıyor; yalnızca tablosu olan bölümlerde tablo adı ayrıca yazılmıyor', async () => {
     await kartiAc()
-    // Açıklama kutularının adları da üçüncü düzey başlıktır (F2-36).
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Birim formül', 'Formülasyon', 'Analitik'])
+    // Dolu açıklama kutularının adları da üçüncü düzey başlıktır (F2-36); bu projede hepsi boştur, düğmedir (F4-29).
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Birim formül'])
+    expect(['Formülasyon', 'Analitik', 'Etkin madde siparişi', 'Patent'].map((ad) => screen.queryByRole('button', { name: `+ ${ad}` }) !== null)).toEqual([true, true, true, true])
     const bolum = screen.getByRole('region', { name: 'Formülasyon ve Üretim' })
     const baslik = within(bolum).getByRole('heading', { level: 3 })
     expect(baslik.compareDocumentPosition(within(bolum).getByRole('grid', { name: 'Birim formül' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

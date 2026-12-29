@@ -5,7 +5,7 @@ import type { ProjeBilgiBolumu, ProjeBilgiTablosu } from './bilgiBolumleri'
 import { BILGI_DOSYALARI } from './bilgiBolumleri'
 import { doluMu } from './bilgiDuzenleme'
 import { bagliDosya, KALDIRILMIS_DOKUMAN } from './dokumanlar'
-import { LOT_SUTUNLARI, TEDARIK_SUTUNLARI, tedarikKategorileri } from './siparis'
+import { ETKIN_MADDE_METINLERI, LOT_SUTUNLARI, TEDARIK_SUTUNLARI, tedarikKategorileri } from './siparis'
 
 // F2-25a: Bir alanın kayıttaki yerinden (dosya ve yol) kullanıcının ekranda gördüğü ad ve değer yazısı (TASARIM.md
 // "Çakışma sorusunun etiketleri" 5). Çakışma penceresi ve Geçmiş sekmesi aynı işlevi kullanır. Tanınmayan bir yer için
@@ -225,11 +225,13 @@ function etkinMaddeAlani(yol: readonly string[], bul: Bul, veriler: Nesne, sira:
   const ortak = { sekme, bolum: mensei !== null ? ureticiAdi(mensei) || 'adsız menşei' : kart !== null ? emAdi : null, satir: null }
   if (sira) return { ...ortak, ...sira() }
   if (kart === null) return { ...ortak, ...BILINMEYEN }
-  if (altListe === undefined) return { ...ortak, ...kayitAlani('Etkin madde', (x) => doluParcalar([...alanlar(x), adet(Object.keys(nesne(nesne(x).menseiler)).length, 'Menşei')])) }
+  if (altListe === undefined) return { ...ortak, ...kayitAlani('Etkin madde', (x) => doluParcalar([...alanlar(x), ...ETKIN_MADDE_METINLERI.map(({ kimlik: a, ad }) => ({ ad, yazi: degerYazisi(nesne(x)[a]) })), adet(Object.keys(nesne(nesne(x).menseiler)).length, 'Menşei')])) }
   if (altListe === 'alanlar' && k !== undefined) {
     const ad = metin(nesne(bul(['etkinMaddeler', em, 'alanlar', k])).ad) || BILINMEYEN.alan
     return { ...ortak, alan: kimlik === undefined ? ad : `${ad} · ${kimlik.toUpperCase()}`, yazi: (v) => degerYazisi(alan === undefined ? nesne(v).deger : v) }
   }
+  const uzunMetin = ETKIN_MADDE_METINLERI.find((x) => x.kimlik === altListe) // F4-30
+  if (uzunMetin !== undefined) return { ...ortak, alan: uzunMetin.ad, yazi: degerYazisi }
   if (mensei === null) return { ...ortak, ...BILINMEYEN }
   if (alan === undefined) {
     return { ...ortak, ...kayitAlani('Menşei', (x) => doluParcalar([{ ad: 'Üretici', yazi: ureticiAdi(nesne(x)) }, { ad: 'Ülke', yazi: metin(nesne(x).ulke) }, adet(Object.keys(nesne(nesne(x).satirlar)).length, 'Sipariş / lot')])) }

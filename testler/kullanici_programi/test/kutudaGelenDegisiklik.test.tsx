@@ -13,7 +13,7 @@ import { izlenenKayit } from '../../../kullanici_programi/src/main/veriIsleyicil
 import { CIFT_TIKLAMA_MS } from '../../../kullanici_programi/src/renderer/src/TopluDegistirme'
 import type { KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { webdav } from '../../veri/test/yardimci/webdav'
-import { alan, baskaBilgisayar, baslik, bekle, dugmeyeBas, ekraniAc, hucre, kartiAc, kullaniciCikti, listeYazisi, olunca, P, program, programiAc, programiKaldir, programKur, satir, sekme, soruPenceresi, tabloSatirlari, yazildi, yenile } from './yardimci/program'
+import { alan, baskaBilgisayar, baslik, bosKutuyuAc, bekle, dugmeyeBas, ekraniAc, hucre, kartiAc, kullaniciCikti, listeYazisi, olunca, P, program, programiAc, programiKaldir, programKur, satir, sekme, soruPenceresi, tabloSatirlari, yazildi, yenile } from './yardimci/program'
 
 // F3-50: Kutu ya da pencere açıkken başkasının değişikliği geldi (TASARIM.md "Kayıt kuralları" 4; YOL_HARITASI.md F3-P11 tablosu).
 // Çalışan programın tamamı denenir. Veriler uydurmadır.
@@ -214,7 +214,7 @@ describe('düzenlenen öteki kutular ve pencereler (F3-50)', { timeout: 60_000 }
 
   it('Uzun açıklama', async () => {
     await kartta()
-    fireEvent.click(document.querySelector('button[aria-label="Formülasyon: —"]')!)
+    bosKutuyuAc('Formülasyon')
     const kutu = await yaz('Yazı A')
     await baskasi({ tur: 'aciklama', alan: 'formulasyon_aciklamasi', metin: 'Yazı B' })
     await yenilensin()

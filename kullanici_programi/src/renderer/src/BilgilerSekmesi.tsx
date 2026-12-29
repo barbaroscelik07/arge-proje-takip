@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
-import { BolumBasligi, Dugme, OzelTablo, RENKLER, SatirSutunEkle, TasinabilirListe, YAZI_BOYUTU, YAZI_KALINLIGI, type Islem, type SutunIslemi, type SutunMenusu, UyariSeridi } from '@arge/arayuz'
+import { BolumBasligi, Dugme, MetinEkleme, OzelTablo, RENKLER, SatirSutunEkle, TasinabilirListe, YAZI_BOYUTU, YAZI_KALINLIGI, type Islem, type SutunIslemi, type SutunMenusu, UyariSeridi } from '@arge/arayuz'
 import type { KartIslemi, KartTabloSatiri, FiltreSecenekleri, KartBilgiBolumu, KartDokumani } from '../../kopru'
 import { AciklamaKutusu } from './AciklamaKutusu'
 import { BilgiAlani } from './BilgiAlani'
@@ -12,6 +12,7 @@ import { BOS_SECENEKLER } from './projeFiltresi'
 import { KAYNAK_SEKMELERI, KaynakTablosu } from './KaynakTablosu'
 import { KartTablosu, useYeniSatir, type KartIslemiYap } from './KartTablosu'
 import { panoOku, panoYaz } from './tabloPanosu'
+import { useBosMetinler } from './useBosMetinler'
 import { YazilmayanHucreler, type YazilmayanHucre } from './YazilmayanHucreler'
 
 // F2-34: Proje kartının Bilgiler sekmesi (A4): solda bölüm listesi, sağda bölüm kartları. Listeden seçilen bölüm ekranın
@@ -173,9 +174,15 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
     else setPencere({ tur: islem === 'sil' ? 'bolumSil' : 'bolumAdi', bolum: b.kimlik })
   }
   const alanIslemi = (alan: string, islem: Islem): void => {
-    if (islem === 'yukariTasi' || islem === 'asagiTasi') void yap({ tur: 'alanTasi', bolum: b.kimlik, alan, yon: YON[islem] })
+    if (islem === 'yukariTasi' || islem === 'asagiTasi') void yap({ tur: 'alanTasi', bolum: b.kimlik, alan, yon: yeri(alanlar.findIndex((a) => a.kimlik === alan) + (islem === 'yukariTasi' ? -1 : 1)) })
     else setPencere({ tur: islem === 'sil' ? 'alanSil' : 'alanAdi', bolum: b.kimlik, alan })
   }
+  // F4-29: Boş açıklama kutuları listede yer kaplamaz, altında düğmedir. Taşıma, ekranda görünen alanlara göredir.
+  const bosKutular = b.bosKutular ?? []
+  const kutular = [...b.alanlar.filter((a) => a.tur === 'aciklama'), ...bosKutular.filter((k) => !b.alanlar.some((a) => a.kimlik === k.kimlik))]
+  const { dolular, boslar, yazma } = useBosMetinler<{ kimlik: string; ad: string }>(kutular, (k) => !bosKutular.some((x) => x.kimlik === k.kimlik))
+  const alanlar = b.alanlar.filter((a) => a.tur !== 'aciklama' || dolular.includes(a))
+  const yeri = (i: number): number => b.alanlar.indexOf(alanlar[i])
   return (
     <section
       ref={kutu}
@@ -191,24 +198,24 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
         kapaliIslemler={kapaliIslemler(ilk, son, b.korunan ? ['sil'] : [])}
       />
       {b.alanlar.length === 0 && b.tablolar.length === 0 && <p style={{ ...NOT, padding: '18px 20px' }}>Henüz alan yok.</p>}
-      {b.alanlar.length > 0 && (
+      {alanlar.length > 0 && (
         <TasinabilirListe
-          ogeler={b.alanlar}
+          ogeler={alanlar}
           kimlik={(a) => a.kimlik}
-          onTasi={duzenlemeAcik ? (alan, yeniSira) => void yap({ tur: 'alanTasi', bolum: b.kimlik, alan, yon: yeniSira }) : undefined}
+          onTasi={duzenlemeAcik ? (alan, yeniSira) => void yap({ tur: 'alanTasi', bolum: b.kimlik, alan, yon: yeri(yeniSira) }) : undefined}
           stil={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${b.alanlar.some((a) => a.tur === 'aciklama') ? 300 : 200}px, 1fr))`, gap: '18px 24px', padding: '18px 20px' }}
         >
           {(a, tutamac) => {
-            const i = b.alanlar.indexOf(a)
+            const i = alanlar.indexOf(a)
             const menu = {
               tutamac,
               onIslem: duzenlemeAcik ? (islem: Islem) => alanIslemi(a.kimlik, islem) : undefined,
-              kapaliIslemler: kapaliIslemler(i === 0, i === b.alanlar.length - 1, a.korunan ? ['yenidenAdlandir', 'sil'] : [])
+              kapaliIslemler: kapaliIslemler(i === 0, i === alanlar.length - 1, a.korunan ? ['yenidenAdlandir', 'sil'] : [])
             }
             const yer = { [YER_OZELLIGI]: alanYeri(b.kimlik, a.kimlik) }
             if (a.tur === 'aciklama') {
               return (
-                <div {...yer}>
+                <div {...yer} {...yazma([a])}>
                   <AciklamaKutusu ad={a.ad} deger={a.deger} gecmis={a.gecmis} {...menu} onDegis={duzenlemeAcik ? (m) => void yap({ tur: 'aciklama', alan: a.kimlik, metin: m }) : undefined} />
                 </div>
               )
@@ -229,6 +236,12 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
           }}
         </TasinabilirListe>
       )}
+      {duzenlemeAcik && boslar.length > 0 && (
+        <div {...yazma(boslar)} style={{ padding: alanlar.length > 0 ? '0 20px 18px' : '18px 20px' }}>
+          <MetinEkleme cerceveli alanlar={boslar.map(({ kimlik, ad }) => ({ kimlik, ad }))} onEkle={(alan, yazi) => yap({ tur: 'aciklama', alan, metin: yazi })} />
+        </div>
+      )}
+      {!duzenlemeAcik && b.bosKutular !== undefined && alanlar.length === 0 && <p style={{ ...NOT, padding: '18px 20px' }}>Henüz açıklama yok.</p>}
       {b.tablolar.map((t) =>
         kaynakli && t.sablondan ? (
           <KaynakTablosu key={t.kimlik} bolum={b.kimlik} t={t} yap={yap} duzenlemeAcik={duzenlemeAcik} onSekme={onSekme} />
