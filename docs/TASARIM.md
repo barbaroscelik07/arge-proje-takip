@@ -972,6 +972,17 @@ Amaç: Program çalışmazsa ya da bırakılırsa Barbaros işine Proje Raporu'y
     - **Numara:** 8 boş satırda sıradaki numaralar gri ve hazır durur. Görev adı yazılmayan satır hiçbir hesaba girmez, aktarılmaz. Aktarırken numara programda doluysa yeni numara verilir; Excel'de o numarayı öncül gösteren görevler de yeni numaraya bağlanır. Excel'de aynı numara iki satırdaysa öncül, programdan gelen satıra bağlanır ve "Uyarılar"da yazar.
     - **Hiç tarihi olmayan proje:** Takvim proje başlangıcının ayından, o yoksa raporun alındığı aydan başlar ve 12 ay sürer.
     - **Grup satırı:** Solda grup adı kalın, sağında ayrı gri hücrede sayılar.
+23. **Geri okuma, ayrıntılar (29.12.2026 22:13, RAP-43).** İlke: Excel'e yazılan hiçbir şey sessizce kaybolmaz; alınamayan, "Uyarılar"da yeri **ve yazılan değerle** görünür ("Görev 5 · Planlanan başlangıç: "Mart sonu" okunamadı, programdaki değer kaldı.").
+    - **Okunamayan hücre** (tarihte "Mart sonu", sayıda "yaklaşık 5") alınmaz. Miktarda birim silinmişse eski birim geçerlidir; yeni satırda birim yoksa boş kalır.
+    - **Excel'de değişen satır ya da alan programda bu arada silinmişse** yeniden açılmaz, uyarı yazar.
+    - **Kopyalanmış satır** (12. maddeye ek): İlk değerlerine daha yakın olan asıl satırdır, öteki yeni kayıttır; eşitse üstteki asıldır.
+    - **Aynı dosyanın yeniden aktarılması:** Kimliksiz satır, rapordan sonra programa eklenmiş ve dolu bilgileri aynı olan satırla eşleşirse eklenmez. Bilgileri farklı ama adı aynıysa (görev adı; siparişte malzeme ve üretici) önizlemede sorulur: "Bu satır daha önce aktarılmış olabilir." Seçenekler "Var olanı güncelle" (seçili) ve "Yeni satır olarak ekle". Aktarma bitince sonuç kartında: "Excel'de çalışmaya devam edecekseniz yeni rapor alın."
+    - **Silinen satır:** Sipariş ve lot yalnızca Tedarik'ten silinirse sayılır; Kart'taki lot tablosundan silinmişse uyarı: "Lot silmek için Tedarik sayfasından silin." Siparişi olmayan menşei Kart'tan silinirse sayılır. Alan satırı silinirse alan değişmemiş sayılır. Sayfanın tamamı silinmişse soru çıkmaz, "Tedarik sayfası dosyada yok, okunmadı." yazar.
+    - **Yeni etkin madde siparişi:** Malzeme bir etkin maddenin adıyla aynıysa ona; Malzeme boşsa ve projede tek etkin madde varsa ona yazılır. Üreticisi aynı olan menşeiye, yoksa yeni menşeiye. Etkin madde bulunamazsa satır Tedarik'e **kategorisi boş** olarak yazılır, uyarı çıkar (Kategori "Etkin madde" yalnızca Etkin Madde sekmesinde bulunur).
+    - **Sütunlar:** Görevler ve Tedarik'te başlığıyla bulunur; tanınmayan sütun alınmaz, uyarı yazar. Proje Kartı'nda sütun eklenmiş ya da silinmişse yalnızca o sayfa okunmaz, öteki ikisi aktarılır.
+    - **Programda yeri olmayan yazı** (boş yere yazılan not, Kart'taki lot ya da doküman tablosuna eklenen satır, adı yazılmamış yeni görev) alınmaz, uyarı yazar.
+    - **İkiye bölünmüş tabloda yeni satır:** İki parça ilk sütundaki adla eşleşir; ad yoksa sırayla. Ad yok ve satır sayıları tutmuyorsa eşleştirilmez, uyarı yazar.
+    - Gri hücrelerin ilk değeri de gizli sayfada durur. 0.3.0'dan alınmış raporlar da okunur.
 
 ### Milestone Raporu (Excel)
 
