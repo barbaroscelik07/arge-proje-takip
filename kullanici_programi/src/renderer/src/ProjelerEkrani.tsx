@@ -8,7 +8,7 @@ import type { CopKutusu } from './useCopKutusu'
 import { duzenlenenSatir, ProjelerTablosu, useDuzenlenenSatir } from './ProjelerTablosu'
 import { hucreDegisikligi, sutunAdlari, type ProjeDegisikligi } from './tabloAlanlari'
 import type { YapistirmaPlani } from './tabloPanosu'
-import { TopluDegistirme, useFareBekle } from './TopluDegistirme'
+import { TopluDegistirme, useFareBekle, useTabloYerinde } from './TopluDegistirme'
 import { useProjeFiltresi } from './useProjeFiltresi'
 import { useTabloIslemleri } from './useTabloIslemleri'
 import { useSaltOkunurGecisi } from './yarimYazi'
@@ -64,6 +64,8 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
   const topluAcik = useFareBekle(duzenlemeAcik && secilenler.length > 0)
   const alanlarla = useFareBekle(duzenlemeAcik && !copAcik && secilenler.length > 1) // satırın yüksekliği de fareyi bekler
   const bilinmiyor = listeBilinmiyor && tumu.length === 0 // F3-45
+  const secimSatiri = useRef<HTMLDivElement>(null)
+  useTabloYerinde(secimSatiri, gorunur)
   const copuAc = (acik: boolean): void => {
     setCopAcik(acik)
     setSiralama(null)
@@ -125,12 +127,14 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
       {uyarilar}
       {cop.seritler}
       {topluAcik && duzenlemeAcik && secilenler.length > 0 && (
-        <TopluDegistirme
-          secilen={secilenler}
-          onIslem={baslat}
-          alanlarla={alanlarla && !copAcik}
-          eylem={copAcik ? { ad: 'Geri yükle', onSec: () => cop.geriYukle(secilenler.map((s) => s.kimlik)) } : { ad: 'Çöp kutusuna taşı', onSec: () => cop.tasi(secilenler.map((s) => s.kimlik)) }}
-        />
+        <div ref={secimSatiri}>
+          <TopluDegistirme
+            secilen={secilenler}
+            onIslem={baslat}
+            alanlarla={alanlarla && !copAcik}
+            eylem={copAcik ? { ad: 'Geri yükle', onSec: () => cop.geriYukle(secilenler.map((s) => s.kimlik)) } : { ad: 'Çöp kutusuna taşı', onSec: () => cop.tasi(secilenler.map((s) => s.kimlik)) }}
+          />
+        </div>
       )}
       <FiltreSatiri filtre={filtre} menuler={menuler} onDegis={setFiltre} sayi={bilinmiyor ? null : gorunen.length} copAcik={copAcik} copSayisi={tumu.length - satirlar.length} onCop={copuAc} />
       {copAcik && listedekiler.length === 0 ? (
