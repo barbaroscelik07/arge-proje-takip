@@ -880,6 +880,7 @@ Logodaki kapsül, grafit köşeleri yuvarlak kare üzerinde. EXE, pencere ve gö
 5. Bitince "Rapor hazır." yazısı, "Dosyayı aç" ve "Klasörü aç" görünür; çok dosyada "3 rapor hazır." ve "Klasörü aç". Alınamayan proje adıyla yazılır, ötekiler etkilenmez.
 6. Arşivdeki projeler "Bütün projeler"e girmez, tek tek seçilebilir. Çöpteki projeler hiç girmez.
 7. Raporlar programdaki en son bilgiyi yazar. Ağa ulaşılamıyorsa yerel kopyadan alınır ve pencerede "Ağa ulaşılamıyor, rapor bu bilgisayardaki son bilgilerle hazırlanacak." yazar.
+   - **Sonuç satırında (29.12.2026 19:09, DEN-217):** Raporda bir proje bile yerel kopyadan yazıldıysa sonuç yazısının altında gri: "Ağa ulaşılamadı. Ürün B ve Ürün C bu bilgisayardaki son bilgilerle hazırlandı." En çok 5 ad, sonra "ve 4 proje daha"; bütün projelerse "Bütün projeler bu bilgisayardaki son bilgilerle hazırlandı." Rapor alınmış sayılır, dosya açma düğmeleri durur. Rapordan önceki uyarı görünmüş olsa da yazılır.
 8. **Raporlarda "PM" yazılmaz, "Milestone" yazılır (Barbaros):** "Milestone ilerleme"; dar tablo sütununda "Milestone". Aynı yazı programın ekranlarında da kullanılır (Barbaros, 24.12.2026 16:40). Çizimlerde görülen "PM ilerleme" yazısının yerine geçer.
 9. Boş bilgi "—" yazılır. Geciken tarih kırmızı (#B42318). Sarı kullanılmaz.
 10. Milestone Raporu'nda hücrelere formül değil, raporun alındığı andaki değer yazılır. **Proje Raporu'nda hesaplanan hücreler formüldür** (28.12.2026; "Proje Raporu'nun Excel'de çalışması ve geri aktarılması"). Tarih gerçek tarih (GG.AA.YYYY), sayı gerçek sayıdır.
