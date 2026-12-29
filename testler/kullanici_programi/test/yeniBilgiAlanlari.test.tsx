@@ -62,6 +62,14 @@ async function baskasi(...islemler: (KartIslemi | ((k: ProjeKartiVerisi) => Kart
 }
 const patent = (metin: string): KartIslemi => ({ tur: 'aciklama', alan: 'patent_aciklamasi', metin })
 const emMetni = (a: 'aciklama' | 'farmakope_analitik_metot', deger: string | null) => (k: ProjeKartiVerisi): KartIslemi => ({ tur: 'etkinMaddeAlani', etkinMadde: k.etkinMadde.etkinMaddeler[0].kimlik, alan: a, deger })
+// Kullanıcının Proje Durumu bölümüne eklediği alanlar ("KENDİ" yazılı).
+const durumAlanlari = async (): Promise<ProjeKartiVerisi['bolumler'][number]['alanlar']> =>
+  ((await projeKartiniGetir(program.o, P, program.kurulum.otomatik!)) as ProjeKartiVerisi).bolumler.find((b) => b.kimlik === 'durum')!.alanlar
+async function kendiAlanlari(alanTuru: 'metin' | 'uzun_metin', ...adlar: string[]): Promise<void> {
+  for (const ad of adlar) await baskasi({ tur: 'alanEkle', bolum: 'durum', ad, alanTuru })
+  for (const a of await durumAlanlari()) if (!a.sablondan) await baskasi({ tur: 'deger', bolum: 'durum', alan: a.kimlik, deger: 'KENDİ' })
+}
+const kendiDegerleri = async (): Promise<unknown[]> => (await durumAlanlari()).filter((a) => !a.sablondan).map((a) => [a.ad, a.deger])
 const copeTasi = async (): Promise<void> => {
   const o = baskaBilgisayar()
   await copKutusuIsleyici(o, new OtomatikKayit(izlenenKayit(o)))({ kimlikler: [P], copte: true })
@@ -143,6 +151,71 @@ describe('açıklama kutuları (F4-29)', { timeout: 60_000 }, () => {
     fireEvent.click(screen.getAllByRole('menuitem').find((m) => m.textContent === 'Yukarı taşı')!)
     await bekle(50)
     expect(sira()).toEqual(['Patent', 'Formülasyon'])
+  })
+
+  // DEN-210: Program aynı adlı alan eklemeye izin verir.
+  it.each(['metin', 'uzun_metin'] as const)('Kullanıcının aynı adlı kendi alanı varken (%s) iki yeni kutu da yazılıp değişiyor, kendi alanı değişmiyor', async (alanTuru) => {
+    const adlar = [SIPARIS, 'Patent']
+    await kendiAlanlari(alanTuru, ...adlar)
+    await kartta()
+    for (const ad of adlar) {
+      const k = bosKutuyuAc(ad) as HTMLTextAreaElement
+      yazi(k, `${ad} BENİM`)
+      await bekle(50)
+      expect([k.isConnected, k.value]).toEqual([true, `${ad} BENİM`])
+      await bitir(k)
+      fireEvent.click(within(kutusu(ad)!).getByRole('button', { name: `${ad}: ${ad} BENİM` }))
+      const dolu = document.activeElement as HTMLTextAreaElement
+      yazi(dolu, `${ad} 2`)
+      await bekle(50)
+      expect([dolu.isConnected, dolu.value]).toEqual([true, `${ad} 2`])
+      await bitir(dolu)
+    }
+    await yazildi()
+    expect([(await kutu('etkinMaddeSiparisi')).guncel, (await kutu('patent')).guncel, await kendiDegerleri()]).toEqual([`${SIPARIS} 2`, 'Patent 2', [[SIPARIS, 'KENDİ'], ['Patent', 'KENDİ']]])
+  })
+
+  it('Kullanıcının aynı adlı uzun metin alanına yazarken kart yenileniyor: yazısı ekranda kalıyor ve kendi alanına kaydediliyor', async () => {
+    await kendiAlanlari('uzun_metin', 'Patent')
+    await kartta()
+    fireEvent.click(alan('Patent'))
+    const k = document.activeElement as HTMLTextAreaElement
+    yazi(k, 'KENDİ 2')
+    for (const metin of ['BAŞKASI', '']) {
+      await baskasi(patent(metin))
+      await yenilensin()
+      expect([k.isConnected, k.value, document.activeElement === k, kutusu('Patent') !== null]).toEqual([true, 'KENDİ 2', true, true])
+    }
+    await bitir(k)
+    await yazildi()
+    expect([await kendiDegerleri(), await kutu('patent'), soruPenceresi()]).toEqual([[['Patent', 'KENDİ 2']], { guncel: '', onceki: ['BAŞKASI'] }, null])
+  })
+
+  it('Aynı adlı kendi alanı varken başkası yazılan boş kutuyu doldurdu: kutu ekrandan kalkmıyor, çıkınca soruluyor', async () => {
+    await kendiAlanlari('uzun_metin', 'Patent')
+    await kartta()
+    const k = bosKutuyuAc('Patent')
+    yazi(k, 'BENİM')
+    await baskasi(patent('BAŞKASI'))
+    await yenilensin()
+    expect([k.isConnected, k.value]).toEqual([true, 'BENİM'])
+    await kullaniciCikti(k)
+    await soruluyor('BENİM', 'BAŞKASI')
+  })
+
+  it.each([['Formülasyon', 'formulasyon_aciklamasi'], ['Patent', 'patent_aciklamasi']])('Dolu kutuda yazarken başkası ilk yazısını geri aldı (%s): yazı ekrandan kalkmıyor; çıkınca soruluyor', async (ad, kimlik) => {
+    const onceki = await veri('genel')
+    await baskasi({ tur: 'aciklama', alan: kimlik, metin: 'İLK' })
+    await kartta()
+    fireEvent.click(within(kutusu(ad)!).getByRole('button', { name: `${ad}: İLK` }))
+    const k = document.activeElement as HTMLTextAreaElement
+    yazi(k, 'BENİM')
+    const { ad: dayanak, kayit } = (await bolumuOku(klasor(), 'genel')).esas!
+    await kayitYaz(klasor(), { ...kayit, n: kayit.n + 1, dayanak: [dayanak], tarih: new Date().toISOString(), veri: onceki })
+    await yenilensin()
+    expect([k.isConnected, k.value]).toEqual([true, 'BENİM'])
+    await kullaniciCikti(k)
+    await soruluyor('BENİM')
   })
 
   it('Çöpteki projede boş kutular için düğme yok, dolu kutu salt okunur', async () => {

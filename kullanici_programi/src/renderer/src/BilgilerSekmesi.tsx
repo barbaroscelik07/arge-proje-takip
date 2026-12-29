@@ -178,10 +178,10 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
     else setPencere({ tur: islem === 'sil' ? 'alanSil' : 'alanAdi', bolum: b.kimlik, alan })
   }
   // F4-29: Boş açıklama kutuları listede yer kaplamaz, altında düğmedir. Taşıma, ekranda görünen alanlara göredir.
-  const bosAdlar = new Map((b.bosKutular ?? []).map((k) => [k.kimlik, k.ad]))
-  const bosMu = (a: { kimlik: string }): boolean => bosAdlar.has(a.kimlik)
-  const { dolular, boslar, yazma } = useBosMetinler<{ kimlik: string; ad: string }>([...b.alanlar, ...(b.bosKutular ?? []).filter((k) => !b.alanlar.some((a) => a.kimlik === k.kimlik))], (a) => !bosMu(a))
-  const alanlar = b.alanlar.filter((a) => dolular.some((d) => d.kimlik === a.kimlik))
+  const bosKutular = b.bosKutular ?? []
+  const kutular = [...b.alanlar.filter((a) => a.tur === 'aciklama'), ...bosKutular.filter((k) => !b.alanlar.some((a) => a.kimlik === k.kimlik))]
+  const { dolular, boslar, yazma } = useBosMetinler<{ kimlik: string; ad: string }>(kutular, (k) => !bosKutular.some((x) => x.kimlik === k.kimlik))
+  const alanlar = b.alanlar.filter((a) => a.tur !== 'aciklama' || dolular.includes(a))
   const yeri = (i: number): number => b.alanlar.indexOf(alanlar[i])
   return (
     <section
@@ -189,7 +189,6 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
       {...{ [YER_OZELLIGI]: b.kimlik }}
       aria-labelledby={`bolum-${b.kimlik}`}
       style={KUTU}
-      {...(b.bosKutular === undefined ? {} : yazma)}
     >
       <BolumBasligi
         ad={b.ad}
@@ -216,7 +215,7 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
             const yer = { [YER_OZELLIGI]: alanYeri(b.kimlik, a.kimlik) }
             if (a.tur === 'aciklama') {
               return (
-                <div {...yer}>
+                <div {...yer} {...yazma([a])}>
                   <AciklamaKutusu ad={a.ad} deger={a.deger} gecmis={a.gecmis} {...menu} onDegis={duzenlemeAcik ? (m) => void yap({ tur: 'aciklama', alan: a.kimlik, metin: m }) : undefined} />
                 </div>
               )
@@ -238,7 +237,7 @@ function BolumKarti({ b, ilk, son, secenekler, kutu, yap, setPencere, duzenlemeA
         </TasinabilirListe>
       )}
       {duzenlemeAcik && boslar.length > 0 && (
-        <div style={{ padding: alanlar.length > 0 ? '0 20px 18px' : '18px 20px' }}>
+        <div {...yazma(boslar)} style={{ padding: alanlar.length > 0 ? '0 20px 18px' : '18px 20px' }}>
           <MetinEkleme cerceveli alanlar={boslar.map(({ kimlik, ad }) => ({ kimlik, ad }))} onEkle={(alan, yazi) => yap({ tur: 'aciklama', alan, metin: yazi })} />
         </div>
       )}

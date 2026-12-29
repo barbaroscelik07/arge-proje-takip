@@ -156,11 +156,17 @@ function EtkinMadde({ em, veri, kapaliIslemler, yap, duzenlemeAcik, setPencere, 
           )
         })}
         {(dolular.length > 0 || (duzenlemeAcik && boslar.length > 0)) && (
-          <div {...yazma} style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: 18 }}>
             {dolular.map((m) => (
-              <Alan key={m.kimlik} ad={m.ad} tur="uzunMetin" deger={m.deger} onDegis={duzenlemeAcik ? (yazi: string) => void metinYaz(m.kimlik, yazi) : undefined} />
+              <div key={m.kimlik} {...yazma([m])}>
+                <Alan ad={m.ad} tur="uzunMetin" deger={m.deger} onDegis={duzenlemeAcik ? (yazi: string) => void metinYaz(m.kimlik, yazi) : undefined} />
+              </div>
             ))}
-            {duzenlemeAcik && <MetinEkleme alanlar={boslar.map(({ kimlik, ad }) => ({ kimlik, ad }))} onEkle={metinYaz} />}
+            {duzenlemeAcik && boslar.length > 0 && (
+              <div {...yazma(boslar)}>
+                <MetinEkleme alanlar={boslar.map(({ kimlik, ad }) => ({ kimlik, ad }))} onEkle={metinYaz} />
+              </div>
+            )}
           </div>
         )}
       </EtkinMaddeKarti>
