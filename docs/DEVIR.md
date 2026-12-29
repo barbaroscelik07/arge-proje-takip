@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 29.12.2026 16:08 · Denetleme
+**Son güncelleme:** 29.12.2026 16:46 · Denetleme
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`, `faz3_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -16,7 +16,17 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #146 (**F4-P9**, KP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 29.12.2026 15:46). Hatalı adım F4-29: kullanıcının "Patent" ya da "Etkin madde siparişi" adlı kendi alanı varken yeni kutuya yazmaya başlayınca pencere boşalıyor (gerçek Chrome'da denendi). F4-30 uygun. Düzeltme aynı dalda, DEN-210 ile KP'de: `adim/f4-29-yeni-bilgi-alanlari`. Paket birleşmeden F4-P5 ve F4-P10 verilmez. Ondan sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi **F4-P5** (Basit, Ret 0; F4-11, F4-12, F4-13, F4-14, F4-40, F4-19: rapor alma), DEN-212 ile verildi. Dal: `adim/f4-11-rapor-alma`. Sıradaki RAP paketi **F4-P10** (Basit, Ret 0; F4-31, F4-32), DEN-213 ile verildi. Dal: `adim/f4-31-yeni-alanlar-raporda`. İkisinden sonuncusunu birleştiren Denetleme ajanı sürüm 0.3.0'ı yayımlar. Ondan sonrası yol haritası "Güncel sıra". Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #146 (F4-P9, KP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, cd5cd94; Denetleme, 29.12.2026 16:46). F4-29, F4-30 `[x]`. İlk denetimdeki hata giderildi: kullanıcının aynı adlı kendi alanı varken yeni kutuya yazınca pencere artık boşalmıyor (gerçek Chrome'da denendi).
+
+Devir notu (PR #146):
+- **F4-31, F4-32 (RAP):** Kutular `durumAciklamasiOku(genel, 'patent' | 'etkinMaddeSiparisi')`, etkin maddenin iki metni `KartEtkinMadde.metinler` (`ETKIN_MADDE_METINLERI`) ile okunur. Metinler kartın `alanlar` listesinde değildir; PR #135 notundaki "kendiliğinden yazılır" bunlar için geçerli değildir. Yazılmış yeni kutular `bilgiBolumleriniOku` sonucunda kendiliğinden çıkar.
+- Yeni kutular bilgi bölümü şablonunda yoktur; yazılmamışsa kayıtta da yokturlar.
+- Kullanıcının kutuyla aynı adlı kendi alanı olabilir: kutular adıyla değil kimliğiyle tanınır.
+- Testte boş kutuyu açmak için `bosKutuyuAc(ad)` kullanılır.
+
+Doğrulanmayanlar (PR #146): gerçek Windows penceresi ve şirket ağı; 0.2.1'in yeni kutulara yazmayı reddettiğinde gösterdiği uyarı pencerede denenmedi (koddan okundu). 0.3.0 denenirken bakılır.
 
 PR #147 (F4-P5a, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, a91f93f; Denetleme, 29.12.2026 16:08). F4-11a `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-211 ile bildirildi. F4-11'in beklediği menü hazır.
 
@@ -267,4 +277,5 @@ Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi aja
 
 İhmal sınırı içinde kalan ama veri kaybı ihtimali olan bulgular (DENETIM.md D14). Faz sonunda Mimar bir kez bakar.
 
-- (yok; Faz 3 bulgusuna bakıldı, 29.12.2026: `docs/arsiv/faz3_hedef_kontrolu.md`)
+- (Faz 3 bulgusuna bakıldı, 29.12.2026: `docs/arsiv/faz3_hedef_kontrolu.md`)
+- F4-29 (PR #146): Dolu "Patent" ya da "Etkin madde siparişi" kutusunda yazarken başkası o anda kutunun ilk yazısını Ctrl+Z ile geri alırsa kutu kalkıyor, yarım yazı uyarısız kayboluyor. Kullanıcının kendi alanına yazarken başkası o alanı silince de aynısı oluyor (bu paketten önce de vardı). Kaydedilmiş bilgi etkilenmiyor.
