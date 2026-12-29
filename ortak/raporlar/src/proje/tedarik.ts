@@ -8,9 +8,11 @@ import type { ProjeRaporuVerisi } from './rapor.js'
 // F4-06: Proje Raporu'nun Tedarik sayfası ("RaporTedarik" çizimi). Etkin Madde sekmesindeki siparişler ile Tedarik
 // sekmesindekiler tek tablodadır; önce etkin maddeler, sonra programdaki sırayla ötekiler.
 
-const SUTUNLAR: ReadonlyArray<readonly [ad: string, px: number]> = [
+export const TEDARIK_SUTUNLARI: ReadonlyArray<readonly [ad: string, px: number]> = [
   ['Kategori', 120], ['Malzeme / madde', 220], ['Sipariş miktarı', 92], ['Gelen miktar', 92], ['Sipariş tarihi', 100], ['Tahmini geliş', 100], ['Geliş tarihi', 96], ['Lot', 96], ['SKT', 72], ['Durum', 140], ['Açıklama', 210]
 ]
+
+const SUTUNLAR = TEDARIK_SUTUNLARI
 
 // F4-04: Başka sayfaların başvurduğu sütunlar. Satır, son sütundaki gizli kimliğiyle bulunur (E 21); kimlik süzgecin
 // içindedir, tablo sıralanınca satırıyla birlikte gider.
@@ -95,7 +97,8 @@ export function tedarikSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, ka
     }
     degerler.forEach((h, i) => {
       degerYaz(ws.getCell(r, i + 1), h.deger, { gri: 'gri' in h })
-      if (!('gri' in h)) p.program.ekle('Tedarik', s.kimlik, i + 1, SUTUNLAR[i]![0], h)
+      if ('gri' in h) p.program.gri('Tedarik', s.kimlik, i + 1, SUTUNLAR[i]![0], h.deger)
+      else p.program.ekle('Tedarik', s.kimlik, i + 1, SUTUNLAR[i]![0], h)
     })
     ws.getCell(r, KIMLIK_SUTUNU).value = s.kimlik
     ws.getRow(r).height = satirYuksekligi([0, 1, 7, 9, 10].map((i) => [gorunenYazi(degerler[i]!.deger), SUTUNLAR[i]![1]] as const))

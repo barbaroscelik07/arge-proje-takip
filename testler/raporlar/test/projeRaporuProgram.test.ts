@@ -51,7 +51,7 @@ describe('F4-34 gizli sayfa ve kimlikler', () => {
     for (const [ad, c] of Object.entries(KIMLIK_SUTUNU)) expect(kitap.getWorksheet(ad)!.getColumn(c).hidden, ad).toBe(true)
   })
 
-  it.each(ORNEKLER)('%s: düzenlenebilen her hücrenin ilk değeri var ve hücredekiyle aynı; gri hücrenin yok', async (_, veri) => {
+  it.each(ORNEKLER)('%s: düzenlenebilen her hücrenin ilk değeri var ve hücredekiyle aynı; gri hücre "gri" yazılı', async (_, veri) => {
     const veriler = veri()
     const kitap = await rapor(veriler)
     const { kayitlar } = oku(kitap)
@@ -72,7 +72,9 @@ describe('F4-34 gizli sayfa ve kimlikler', () => {
           if (!beyaz) {
             // Öncülden gelen gri başlangıcın ilk değeri de yazılır: elle tarih yazılırsa alınır (E 13).
             const k = harita.get(`${sayfa}|${kimlik}|${c}`)
-            expect(k === undefined || (k.hesap && k.baslik === 'Planlanan başlangıç'), `${sayfa} ${h.address} gri`).toBe(true)
+            if (k === undefined) { expect([h.address, dolgu(h)]).not.toEqual([h.address, 'F1F4F8']); continue } // etiket
+            expect(k.tur === 'gri' || (k.hesap && k.baslik === 'Planlanan başlangıç'), `${sayfa} ${h.address} gri`).toBe(true)
+            if (k!.tur === 'gri' && typeof k!.ilk === 'string' && !/^\d{4}-\d\d-\d\d$/.test(k!.ilk)) expect([h.address, dosyadaki(h)]).toEqual([h.address, k!.ilk])
             continue
           }
           duzenlenen++
@@ -94,7 +96,7 @@ describe('F4-34 gizli sayfa ve kimlikler', () => {
     const { kayitlar } = oku(await rapor(veriler))
     const gorulen = new Set<string>()
     for (const k of kayitlar) {
-      if (k.satir.startsWith('baslik:') || k.hesap || k.yol.endsWith('/kategori')) continue // kategori adıyla yazılır
+      if (k.tur === 'gri' || k.satir.startsWith('baslik:') || k.hesap || k.yol.endsWith('/kategori')) continue // kategori adıyla yazılır
       const v = yolDegeri(veriler, k.yol)
       gorulen.add(k.tur)
       if (k.yol.endsWith('/tarih')) expect(String(v ?? '').slice(0, 10)).toBe(k.ilk ?? '')
@@ -106,7 +108,7 @@ describe('F4-34 gizli sayfa ve kimlikler', () => {
     }
     expect([...gorulen].sort()).toEqual(['adres', 'ay', 'coklu', 'evet', 'metin', 'miktar', 'sayi', 'tarih'])
     // Öncülden hesaplanan başlangıç işaretlidir.
-    expect(kayitlar.filter((k) => k.satir === 'gorev:5' && k.hesap).map((k) => k.baslik)).toEqual(['Planlanan başlangıç'])
+    expect(kayitlar.filter((k) => k.satir === 'gorev:5' && k.hesap && k.tur !== 'gri').map((k) => k.baslik)).toEqual(['Planlanan başlangıç'])
   })
 
   it('Excel\'de eklenen satır için: her tablonun başlığında sütunun hangi bilgi olduğu yazar, boş tabloda da', async () => {

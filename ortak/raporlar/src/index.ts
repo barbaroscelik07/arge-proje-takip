@@ -37,3 +37,6 @@ export type { DurumRaporuCiktisi, DurumRaporuKaynaklari } from './durum/sayfalar
 export { projeRaporu } from './proje/rapor.js'
 export type { ProjeRaporuGirdisi, ProjeRaporuKaynaklari } from './proje/rapor.js'
 export type { RaporKimligi } from './proje/program.js'
+export { projeRaporuOku } from './proje/oku.js'
+export type { DegisenHucre, OkunanRapor, OnculBagi, RaporOkumasi, RaporUyarisi, SilinenSatir, YeniDeger, YeniSatir } from './proje/oku.js'
+export type { HucreYeri } from './proje/adlar.js'
