@@ -143,7 +143,10 @@ export class ProgramDurumuIzleyici {
         await kendiDosyasiniEkle(this.o, k.hedef, k.agAdi, k.kayit) // F2-61: listede henüz görünmeyebilir
       }
       const projeler = new Set(g.gonderilenler.map((k) => k.hedef.split('/')).filter((p) => p.length === 2 && p[0] === 'projeler').map((p) => p[1]))
-      for (const kimlik of [...projeler].sort()) await ozetiYenile(this.o, kimlik)
+      for (const kimlik of [...projeler].sort()) {
+        await ozetiYenile(this.o, kimlik)
+        this.agaYazildi(kimlik)
+      }
     } catch (e) {
       this.gonderimHatasi = (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
     }
@@ -175,6 +178,13 @@ export class ProgramDurumuIzleyici {
   kayitSaklanamadi(kod: string): void {
     this.kayitHatasi = kod
     this.yerelDiskDurumunuGuncelle()
+  }
+
+  // F3-54: Projenin kaydı ağa yazıldı. Açık kart düzenli yenilemeyi beklemeden yeniden okunur; aynı alanı başkası da
+  // değiştirdiyse çakışma sorusu hemen çıkar.
+  agaYazildi(kimlik: string): void {
+    const once = this.d.yazilanSayisi ?? {}
+    this.guncelle({ yazilanSayisi: { ...once, [kimlik]: (once[kimlik] ?? 0) + 1 } })
   }
 
   // Kayıt ağa ya da bekleyen\ klasörüne yazıldı.

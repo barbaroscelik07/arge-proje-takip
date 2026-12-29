@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent } from '@testing-library/react'
+import { act, cleanup, fireEvent } from '@testing-library/react'
 import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -313,6 +313,170 @@ describe('düzenlenen öteki kutular ve pencereler (F3-50)', { timeout: 60_000 }
     await dugmeyeBas('Sonra karar ver')
     await yazildi()
     expect([soruPenceresi(), tabloAlaniDegeri(await veri('genel', 'P-0002'), 'durum')]).toEqual([null, 'Beklemede'])
+  })
+})
+
+// F3-54: Yavaş bilgisayarda kart, başkasının değişikliğini kutu kapandıktan sonra görür (YOL_HARITASI.md F3-P12 tablosu). Değer
+// otomatik kayıtla dal olarak yazılır; düzenli yenileme bu testlerde kendiliğinden çalışmaz, soru onsuz çıkmalıdır.
+describe('başkasının değişikliği görülmeden kapanan kutu (F3-54)', { timeout: 60_000 }, () => {
+  // Projenin eski halini gören başka bir bilgisayar; dönen işlev değişikliğini yazar.
+  async function eskiyiGoren(islem: KartIslemi): Promise<() => Promise<void>> {
+    const o = baskaBilgisayar()
+    const oto = new OtomatikKayit(izlenenKayit(o))
+    const { dosyalar } = (await projeKartiniGetir(o, P, oto)) as ProjeKartiVerisi
+    return async () => {
+      expect(bilgiDegistir(oto, { kimlik: P, dosyalar, islem }).durum).toBe('alındı')
+      await oto.hemenKaydet(P, 'genel')
+    }
+  }
+  const gorulmeden = async (yazi = '5 mg'): Promise<void> => {
+    const kutu = await kutuAc('Doz', yazi)
+    await baskasi(deger('doz', '8 mg'))
+    await enter(kutu)
+  }
+  const sorudaki = (): string[] => ['5 mg', '8 mg', '9 mg'].filter((d) => soruPenceresi()!.textContent!.includes(d))
+  const sec = async (d: string): Promise<void> => {
+    fireEvent.click([...soruPenceresi()!.querySelectorAll('button')].find((b) => b.textContent!.includes(d))!)
+    await bekle(50)
+  }
+
+  it('İki kişi aynı kutuyu değiştirdi: soru, kart açıkken yenileme beklenmeden çıkıyor', async () => {
+    await kartta()
+    await gorulmeden()
+    await soruluyor('5 mg', '8 mg')
+  })
+
+  it('Yenileme sürerken kutu kapandı: soru yine kendiliğinden çıkıyor', async () => {
+    await kartta()
+    const kutu = await kutuAc('Doz', '5 mg')
+    await baskasi(deger('doz', '8 mg'))
+    webdav.kur(program.o.agYolu, { okumaMs: 150 })
+    const suren = denetle()
+    await bekle(50)
+    await enter(kutu)
+    await act(async () => void (await suren))
+    await soruluyor('5 mg', '8 mg')
+  })
+
+  it('Kayıt ağ yokken bekledi, başkasınınki araya girdi: gönderilince soru çıkıyor', async () => {
+    await kartta()
+    webdav.kur(program.o.agYolu, { hata: (i) => (i === 'writeFile' ? 'EIO' : null) })
+    await enter(await kutuAc('Doz', '5 mg'))
+    await yazildi()
+    webdav.kur(program.o.agYolu)
+    await baskasi(deger('doz', '8 mg'))
+    await denetle() // bekleyenler gönderilir
+    await soruluyor('5 mg', '8 mg')
+  })
+
+  it.each(['kayıttan önce', 'kayıttan hemen sonra'])('Soru çıkmadan kart kapatıldı (%s): yeniden açılınca soruluyor, iki değer de duruyor', async (ne) => {
+    await kartta()
+    await gorulmeden()
+    if (ne === 'kayıttan hemen sonra') await program.kurulum.otomatik!.hemenKaydet(P, 'genel')
+    await dugmeyeBas('Projeler')
+    await kartiAc()
+    await soruluyor('5 mg', '8 mg')
+    expect(await kayitSayisi()).toBe(3)
+  })
+
+  it('Kart yeniden açılırken sorular alındıktan hemen sonra kayıt yazıldı: yine soruluyor', async () => {
+    await kartta()
+    await gorulmeden()
+    await dugmeyeBas('Projeler')
+    const { cakismalar, projeKarti } = program.arge
+    let yazan: Promise<unknown> | undefined
+    program.arge.cakismalar = async (k) => {
+      const s = await cakismalar(k)
+      await (yazan ??= program.kurulum.otomatik!.hemenKaydet(P, 'genel'))
+      return s
+    }
+    program.arge.projeKarti = async (k, ilk) => {
+      if (!ilk) while (yazan === undefined) await new Promise((r) => setTimeout(r, 5))
+      await yazan
+      return projeKarti(k, ilk)
+    }
+    await kartiAc()
+    await soruluyor('5 mg', '8 mg')
+  })
+
+  // Kullanıcının ilk değişikliği başkasınınkiyle sorusuz birleşirken, ekranda henüz görünmeyen değerin üstüne yazılıyor.
+  it.each([
+    ['kart yeniden okunmadan', '5 mg', ['5 mg', '8 mg']],
+    ['başkasıyla aynı değer', '8 mg', []]
+  ])('Başkasının değeri kendi kaydımızla birleşti, kullanıcı görmeden aynı alana yazdı (%s): sessizce ezilmiyor', async (_, yazi, sorulan) => {
+    await kartta()
+    await enter(await kutuAc('Farmasötik form', 'Tablet'))
+    const { projeKarti } = program.arge
+    let gorulsun = false
+    program.arge.projeKarti = async (k, ilk) => {
+      while (!gorulsun) await new Promise((r) => setTimeout(r, 5)) // kart geç okunuyor: ekranda hâlâ boş değer var
+      return projeKarti(k, ilk)
+    }
+    await baskasi(deger('doz', '8 mg'))
+    await program.kurulum.otomatik!.hemenKaydet(P, 'genel')
+    expect(await program.arge.cakismalar(P)).toEqual([])
+    expect((await bolum()).esas!.kayit.dayanak).toHaveLength(2)
+    await enter(await kutuAc('Doz', yazi))
+    await yazildi()
+    gorulsun = true
+    if (sorulan.length > 0) await soruluyor(...sorulan)
+    else {
+      await sorulmuyor()
+      expect(await doz()).toBe('8 mg')
+    }
+    expect(bilgiAlaniDegeri(await veri(), 'genel', 'farmasotik_form')).toBe('Tablet')
+  })
+
+  it('Soru çıkmadan program kapandı: sonraki açılışta soruluyor, iki değer de duruyor', async () => {
+    await kartta()
+    await gorulmeden()
+    await kapanistaKaydet(Promise.resolve(program.kurulum), program.o.yerelKok, 3000)
+    cleanup()
+    await programiAc(program.o)
+    await kartta()
+    await soruluyor('5 mg', '8 mg')
+    expect(await kayitSayisi()).toBe(3)
+  })
+
+  it.each(['soru açıkken', 'soru çıkmadan'])('Üçüncü değişiklik geldi (%s): değer sessizce seçilmiyor, hepsi soruluyor', async (ne) => {
+    await kartta()
+    const ucuncu = await eskiyiGoren(deger('doz', '9 mg'))
+    await gorulmeden()
+    if (ne === 'soru çıkmadan') await ucuncu()
+    await soruluyor()
+    if (ne === 'soru açıkken') {
+      expect(sorudaki()).toEqual(['5 mg', '8 mg'])
+      await ucuncu()
+      await yenilensin()
+    }
+    const sorulan = new Set<string>()
+    for (let i = 0; i < 5 && soruPenceresi() !== null; i++) {
+      sorudaki().forEach((d) => sorulan.add(d))
+      await sec(sorudaki().includes('5 mg') ? '5 mg' : sorudaki()[0])
+      await olunca(async () => expect(soruPenceresi() !== null || (await bolum()).esas!.kayit.dayanak.length === 2).toBe(true))
+      await bekle(300)
+    }
+    expect([[...sorulan].sort(), soruPenceresi()]).toEqual([['5 mg', '8 mg', '9 mg'], null])
+    expect(await doz()).toBe('5 mg')
+    const degerler = [...(await bolum()).kayitlar.values()].map((k) => bilgiAlaniDegeri(k.kayit.veri as never, 'genel', 'doz'))
+    expect(['5 mg', '8 mg', '9 mg'].filter((d) => !degerler.includes(d))).toEqual([])
+    await sorulmuyor()
+  })
+
+  it.each(['kart açıkken çıkan', 'kart açılırken çıkan'])('"Sonra karar ver" denen soru (%s), program başka bir kayıt yazınca yeniden çıkmıyor', async (ne) => {
+    await kartta()
+    await gorulmeden()
+    await soruluyor('5 mg', '8 mg')
+    if (ne === 'kart açılırken çıkan') {
+      await dugmeyeBas('Sonra karar ver')
+      await dugmeyeBas('Projeler')
+      await kartiAc()
+      await soruluyor('5 mg', '8 mg')
+    }
+    await dugmeyeBas('Sonra karar ver')
+    await enter(await kutuAc('Farmasötik form', 'Tablet'))
+    await yazildi()
+    await sorulmuyor()
   })
 })
 

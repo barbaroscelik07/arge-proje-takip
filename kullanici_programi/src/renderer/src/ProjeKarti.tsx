@@ -80,6 +80,7 @@ export interface ProjeKartiOzellikleri {
   kimlik: string
   ad: string // kart okununcaya kadar tablodaki adı
   surum: unknown // değişince kart yeniden okunur
+  yazilan?: number // F3-54: bu programın projeye yazdığı kayıt sayısı
   duzenlemeAcik: boolean
   aktariliyor?: boolean // F3-18: Excel'den aktarımı yazılıyor; kart o sırada salt okunurdur
   onProjeler: () => void
@@ -88,10 +89,16 @@ export interface ProjeKartiOzellikleri {
   onGeriYukle: () => void // F3-24
 }
 
-export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemesi, aktariliyor = false, onProjeler, satirCopte, onCopeTasi, onGeriYukle }: ProjeKartiOzellikleri) {
+export function ProjeKarti({ kimlik, ad, surum, yazilan = 0, duzenlemeAcik: programDuzenlemesi, aktariliyor = false, onProjeler, satirCopte, onCopeTasi, onGeriYukle }: ProjeKartiOzellikleri) {
   const kutu = useRef<HTMLDivElement>(null)
   const [soruNo, setSoruNo] = useState(0) // artınca çakışmalar yeniden sorulur
-  const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum, kutu, () => setSoruNo((n) => n + 1))
+  // aliniyor: sorular isteniyor; soruldu: süren çakışma soruldu; yazilan: yeniden istenirken
+  const soru = useRef<{ aliniyor: boolean; soruldu?: boolean; yazilan?: number }>({ aliniyor: true })
+  const yenidenSor = (): void => {
+    soru.current = { aliniyor: true, yazilan }
+    setSoruNo((n) => n + 1)
+  }
+  const { kart, yenidenOku, degistir, geriAl, yazilmadi } = useProjeKarti(kimlik, surum, kutu, yenidenSor)
   const [sekme, setSekme] = useState<string>(SEKMELER[0].kimlik)
   useEffect(() => void window.arge.projeAcildi(kimlik), [kimlik])
 
@@ -103,12 +110,16 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
   // F2-34: Kart açıkken başka bilgisayardan gelen kayıt kullanıcınınkiyle birleşmemişse (farklı alanlar sorusuz birleşir)
   // çakışmalar yeniden ele alınır; yoksa kullanıcının değeri proje yeniden açılana kadar ekranda görünmezdi. "Sonra karar
   // ver" denmiş soru çakışma sürdüğü için yeniden sorulmaz.
-  const cakismaVar = okunan?.ilk ? undefined : okunan?.cakismaVar // ilk gösterim yerel kopyadandır (F2-52); kullanıcı onda değişiklik yaptıysa sonradan çıkan çakışma ele alınır
-  const oncekiCakisma = useRef<boolean>()
+  // F3-54: Kart açılırken soru gelmediyse (çakışan kayıt hemen sonra yazılmış olabilir) bir kez daha, sonra da yalnızca bu programın
+  // her yeni kaydında (yazilan) yeniden sorulur.
   useEffect(() => {
-    if (cakismaVar && oncekiCakisma.current === false) setSoruNo((n) => n + 1)
-    oncekiCakisma.current = cakismaVar
-  }, [cakismaVar])
+    if (okunan === null || okunan.ilk) return // ilk gösterim yerel kopyadandır (F2-52)
+    if (!okunan.cakismaVar) soru.current = { aliniyor: soru.current.aliniyor }
+    else if (!soru.current.aliniyor && !soru.current.soruldu && soru.current.yazilan !== yazilan) yenidenSor()
+  }, [okunan])
+  const sorularAlindi = (sayi: number): void => {
+    soru.current = { ...soru.current, aliniyor: false, soruldu: sayi > 0 }
+  }
   // F2-41c: Ctrl+Z bu projenin kartında yapılan son işlemi geri alır; değişen yerin sekmesi açılır ve yer gösterilir.
   const [gosterilecek, setGosterilecek] = useState<GosterilecekYer | null>(null)
   useCtrlZ(duzenlemeAcik, () => {
@@ -118,7 +129,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
       const yer = gosterilecekYer(s.islem, s.gorunum)
       setSekme(yer.sekme)
       setGosterilecek(yer)
-      if (s.cakisma) setSoruNo((n) => n + 1)
+      if (s.cakisma) yenidenSor()
     })
   })
   useEffect(() => {
@@ -200,7 +211,7 @@ export function ProjeKarti({ kimlik, ad, surum, duzenlemeAcik: programDuzenlemes
           </>
         )}
         {/* Çöpteki projede soru sorulmaz (kart salt okunur); sorusuz birleşenler birleşir. */}
-        {okunan !== null && <CakismaSorulari key={`${soruNo}|${copte !== null}`} kimlik={kimlik} sorma={copte !== null} onBitti={yenidenOku} />}
+        {okunan !== null && <CakismaSorulari key={`${soruNo}|${copte !== null}`} kimlik={kimlik} sorma={copte !== null} okunan={okunan} onAlindi={sorularAlindi} onBitti={yenidenOku} />}
       </div>
     </KapaliNedeni.Provider>
   )

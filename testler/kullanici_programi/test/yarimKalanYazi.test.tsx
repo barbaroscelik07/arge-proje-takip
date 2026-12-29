@@ -81,9 +81,11 @@ async function kartta(): Promise<void> {
 }
 
 // Var olan projeye Excel'den aktarım; dosyada yalnızca bir görev var.
-async function aktar(): Promise<void> {
+async function aktar(doz: string | null = null): Promise<void> {
   const proje = aktarim((p) => {
     p.genel.urunAdi = 'Deneme Ürün'
+    p.genel.doz = doz
+    p.genel.farmasotikForm = 'Tablet'
     p.gorevler = [gorev({ no: 1, ad: 'Uydurma görev', durum: 'Devam ediyor' })]
   })
   const { ortam, otomatik, aktarim: is } = program.kurulum
@@ -92,6 +94,22 @@ async function aktar(): Promise<void> {
   expect(is!.baslat([{ kimlik: 's', ad: 'Deneme Ürün', proje: onizlemeHazirla(proje, {}, taban.hedef.mevcut).proje, taban, sablon: VARSAYILAN_SABLON_V1, gelen: { gorev: 1, tedarik: 0 } }])).toBe(true)
 }
 const aktarildi = (): Promise<void> => olunca(() => expect(program.kurulum.izleyici.durum().aktarim!.satirlar[0].durum).toBe('aktarildi'))
+
+// Çalışan programdaki gibi: ekran kendi sırasıyla çizilir. act ise bütün çizimi sona bırakır; o sırada başlayıp biten aktarımda
+// kutunun hatası da ekranın salt okunur hali de hiç çizilmemiş olur (F3-53: ARY-48'de şeridin çıkmamasının nedeni).
+async function kendiCizerek(f: () => Promise<void>): Promise<void> {
+  const ortam = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  ortam.IS_REACT_ACT_ENVIRONMENT = false
+  try {
+    await f()
+  } finally {
+    ortam.IS_REACT_ACT_ENVIRONMENT = true
+  }
+}
+const bekleyerek = async (f: () => boolean, sure = 20_000): Promise<void> => {
+  for (const son = Date.now() + sure; !f() && Date.now() < son; ) await new Promise((r) => setTimeout(r, 10))
+}
+const aktarimBitti = (): boolean => program.kurulum.izleyici.durum().aktarim?.satirlar[0].durum === 'aktarildi'
 
 // Saat ilerler: ortak klasörün kimliğinin listede görünmesi beklenen süre geçti.
 const saat = Date.now.bind(Date)
@@ -364,7 +382,10 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
       await baska().cop(true)
       await yenilensin()
     } else if (neden === 'aktarım') {
-      await aktar()
+      await kendiCizerek(async () => {
+        await aktar()
+        await bekleyerek(aktarimBitti)
+      })
       await aktarildi()
     } else {
       await klasoruDegistir()
@@ -379,6 +400,39 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     expect(kopyalanan).toHaveBeenCalledWith('12.1')
     await dugmeyeBas('Tamam')
     expect(seritler()).toEqual([])
+  })
+
+  // F3-53: Aktarım, ekran onu hiç görmeden başlayıp bitiyor (act bütün çizimi sona bırakır); ana süreç yazıyı da alamamış.
+  it.each([
+    ['geçersiz yazı', 'Proje başlangıç tarihi', '12.1', null],
+    ['geçerli yazı', 'Doz', '5 mg', null],
+    ['geçerli yazı, alanı aktarım da değiştirdi', 'Doz', '5 mg', '8 mg']
+  ])('Aktarım, ekran salt okunur olmadan başlayıp bitti (%s): yazı kutuda duruyor, sonra kaydediliyor', async (_, ad, yazi, aktarilan) => {
+    await programiKaldirAc()
+    await kartta()
+    await denetle()
+    const kutu = await kutuAc(ad, yazi)
+    await act(async () => {
+      await aktar(aktarilan)
+      await bekleyerek(aktarimBitti)
+      await bekleyerek(() => (program.kurulum.izleyici.durum().aktarilanProjeler ?? []).length === 0)
+      await new Promise((r) => setTimeout(r, 100))
+    })
+    await yenilensin()
+    await olunca(() => expect(alan('Farmasötik form').textContent).toBe('Tablet')) // aktarılan bilgi ekrana geldi
+    expect([kutu.isConnected, kutu.value, document.activeElement === kutu, seritler()]).toEqual([true, yazi, true, []])
+    if (ad !== 'Doz') await act(async () => void fireEvent.change(kutu, { target: { value: '12.01.2026' } }))
+    fireEvent.keyDown(kutu, { key: 'Enter' })
+    await bekle(50)
+    await yazildi()
+    if (aktarilan === null) {
+      expect(await agdaki()).toMatchObject(ad === 'Doz' ? { doz: '5 mg' } : { tarih: '2026-01-12' })
+      expect(soruPenceresi()).toBeNull()
+    } else {
+      await olunca(() => expect(soruPenceresi()).not.toBeNull())
+      expect([yazi, aktarilan].filter((d) => !soruPenceresi()!.textContent!.includes(d))).toEqual([])
+      await dugmeyeBas('Sonra karar ver')
+    }
   })
 
   it('Kutudan çıkılmış, geçersiz yazısı açık duran kutu da şeride alınıyor', async () => {
@@ -400,13 +454,11 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await ekraniAc()
     await hucreAc(sutun, yazi)
     await baska().cop(true)
-    // Çalışan programdaki gibi: ekran kendi sırasıyla çizilir (act bütün çizimi sona bırakır).
-    const ortam = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-    ortam.IS_REACT_ACT_ENVIRONMENT = false
-    await denetle()
-    await program.kurulum.okuyucu!.yenile()
-    for (let i = 0; i < 100 && seritler().length === 0; i++) await new Promise((r) => setTimeout(r, 20))
-    ortam.IS_REACT_ACT_ENVIRONMENT = true
+    await kendiCizerek(async () => {
+      await denetle()
+      await program.kurulum.okuyucu!.yenile()
+      await bekleyerek(() => seritler().length > 0, 2000)
+    })
     expect(seritler()).toEqual([KAYDEDILMEDI(sutun, yazi)])
     await olunca(() => expect(document.querySelectorAll('tbody [role="rowheader"]')).toHaveLength(0))
     await yenilensin()

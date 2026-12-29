@@ -106,6 +106,7 @@ export interface ProgramDurumu {
   ayrilanSayisi?: number // F4-17: önceki ortak klasöre yazılamamış, bu bilgisayarda saklanan değişiklikler (ayrilanKayitlar)
   kimlikYok?: true // F4-16: ortak klasörün kimliği henüz yazılamadı (bakım ya da yazma hatası); program salt okunur
   yedekUyarisi?: YedekUyarisi | null // F5-31: 3 gün ya da daha uzun süredir geçerli günlük yedek yok
+  yazilanSayisi?: Record<string, number> // F3-54: proje → bu çalışmada ağa yazılan kayıt sayısı; değişince açık kart yeniden okunur
   kapanisSoruluyor?: boolean // F3-21: aktarım sürerken program kapatılmak istendi; ekran sorar (kapanisYanitla)
 }
 

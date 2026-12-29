@@ -43,6 +43,7 @@ import {
   type BolumOkumaSonucu,
   type GecmisGirisi,
   type GecmisVerisi,
+  ucYonluBirlestir,
   ustuneBirlestir,
   type Kayit
 } from '@arge/veri'
@@ -243,32 +244,36 @@ export function sonKayitlariUnut(): void {
 export const kendiSonKaydi = (o: VeriOrtami, kimlik: string, bolum: string): { ad: string; kayit: Kayit } | undefined => sonKayitlar.get(sonKayitAnahtari(o, kimlik, bolum))?.at(-1)
 
 // "ata", programın bu oturumdaki kayıt zinciri üzerinden "uc" kaydının atası mı (ya da kendisi mi). Bekleyen bir kaydın
-// ağdaki adı (eşleşme) da aynı kayıt sayılır. ata null ise zincirin dayanaksız ilk kayda ulaşması aranır.
-function zincirde(o: VeriOrtami, kimlik: string, bolum: string, uc: string, ata: string | null, eslesmeler: Map<string, string>): boolean {
+// ağdaki adı (eşleşme) da aynı kayıt sayılır. ata null ise zincirin dayanaksız ilk kayda ulaşması aranır. Atası değilse null;
+// birlesme: arada iki dayanaklı (başkasının kaydıyla birleşmiş) kayıt var.
+function zincirde(o: VeriOrtami, kimlik: string, bolum: string, uc: string, ata: string | null, eslesmeler: Map<string, string>): { birlesme: boolean } | null {
   const agac = soyAgaci.get(sonKayitAnahtari(o, kimlik, bolum))
   const hedef = `projeler/${kimlik}`
   const ayni = (ad: string): boolean => ata !== null && (ad === ata || eslesmeler.get(bekleyenEslesmeAnahtari(hedef, ad)) === ata)
   const sira = [uc]
   const goruldu = new Set<string>()
+  let birlesme = false
   while (sira.length > 0) {
     const ad = sira.pop()!
     if (goruldu.has(ad)) continue
     goruldu.add(ad)
-    if (ayni(ad)) return true
+    if (ayni(ad)) return { birlesme }
     const d = agac?.get(ad)
     if (d === undefined) continue
-    if (ata === null && d.length === 0) return true
+    if (ata === null && d.length === 0) return { birlesme }
+    if (d.length > 1) birlesme = true
     sira.push(...d)
   }
-  return false
+  return null
 }
 
 // Programın son kaydı, verilen kaydın (ya da yeni bölümde null) devamıysa o son kayıt; değilse undefined.
-export async function devamEdenKendiKaydi(o: VeriOrtami, kimlik: string, bolum: string, dayanak: string | null): Promise<{ ad: string; kayit: Kayit } | undefined> {
+export async function devamEdenKendiKaydi(o: VeriOrtami, kimlik: string, bolum: string, dayanak: string | null): Promise<{ ad: string; kayit: Kayit; birlesme: boolean } | undefined> {
   const son = kendiSonKaydi(o, kimlik, bolum)
   if (son === undefined || son.ad === dayanak) return undefined
   const eslesmeler = await bekleyenEslesmeleri(bekleyenKlasoru(o)).catch(() => new Map<string, string>())
-  return zincirde(o, kimlik, bolum, son.ad, dayanak, eslesmeler) ? son : undefined
+  const z = zincirde(o, kimlik, bolum, son.ad, dayanak, eslesmeler)
+  return z === null ? undefined : { ...son, ...z }
 }
 
 // Dayanak kaydı: ağdaki (yerel kopyadaki) kayıtlarda, yoksa bu oturumda yazılan ya da bekletilen kayıtlarda (F2-24),
@@ -669,7 +674,10 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
   let veri = istek.veri
   const oncekiVar = typeof istek === 'object' && Object.hasOwn(istek, 'onceki')
   const taban = oncekiVar ? istek.onceki : onceki === null ? {} : onceki.veri // yeni bölümde ortak taban boş
-  const son = istek.dalda ? undefined : await devamEdenKendiKaydi(o, istek.kimlik, istek.bolum, istek.dayanak)
+  let son = istek.dalda ? undefined : await devamEdenKendiKaydi(o, istek.kimlik, istek.bolum, istek.dayanak)
+  // F3-54: Kendi son kaydımız, başkasınınkiyle birleşmiş ve kullanıcının görmediği bir değeri getirmiş olabilir. Kullanıcı aynı
+  // alanı değiştirdiyse değeri onun üstüne değil, dal olarak yazılır: hiçbir değer sessizce ezilmez, çakışma sorulur.
+  if (son?.birlesme && ucYonluBirlestir(taban, son.kayit.veri, istek.veri).cakismalar.length > 0) son = undefined
   if (son !== undefined) {
     veri = ustuneBirlestir(taban, son.kayit.veri, istek.veri)
     dayanak = son.ad
@@ -750,7 +758,11 @@ export function izlenenKayit(
     return s
   }
   return {
-    kaydet: async (istek, kancalar) => bildir(await kaydet(o, istek, { kancalar })),
+    kaydet: async (istek, kancalar) => {
+      const s = bildir(await kaydet(o, istek, { kancalar }))
+      if (s.durum === 'yazıldı') izleyici?.agaYazildi(istek.kimlik)
+      return s
+    },
     beklet: async (istek) => bildir(await kaydet(o, istek, { beklet: true })),
     kapanisBasladi: () => kapanisBasladi(o)
   }
