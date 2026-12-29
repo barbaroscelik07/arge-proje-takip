@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { aktarimProjesiKur, bosAktarimProjesi, genelNotYeri, onizlemeHazirla, type AktarimProjesi, type Cevaplar, type HamDeger } from '../../../ortak/raporlar/src/index.js'
+import { aktarimProjesiKur, bosAktarimProjesi, genelNotYeri, ikinciEtkinMaddeOlabilir, onizlemeHazirla, type AktarimProjesi, type Cevaplar, type HamDeger } from '../../../ortak/raporlar/src/index.js'
 import { VARSAYILAN_SABLON_V1 } from '../../../ortak/veri/src/index.js'
 
 // F4-32: Excel aktarımı notları yeni yerlerine yazar (TASARIM "'Excel'den aktarılan notlar'ın yerlerine taşınması" 6–9).
@@ -239,6 +239,31 @@ describe('F4-32 var olan projede dolu hedef (9. madde)', () => {
     const iki = onizle(d, { ...bir, notlar: [], sorular: [], uyarilar: [] })
     expect([iki.proje.etkinMadde, iki.proje.kaynaklar, sorular(iki)]).toEqual([bir.etkinMadde, bir.kaynaklar, []])
     expect(bir.etkinMadde.formu).toBe(`Form I · ${FUMARAT}`)
+  })
+})
+
+describe('F4-46 içinde ikinci etkin madde olabilecek ad', () => {
+  it.each([
+    ['Etken A + Etken B', true], ['Etken A/Etken B', true], ['Etken A ve Etken B', true], ['ETKEN A VE ETKEN B', true],
+    ['Etken A fumarat', false], ['Etken A fumarat 1 mg/2 mL', false], ['1 mg/2 mL', false], ['Etken A + B', false], ['Etken A veren tuz', false]
+  ])('%s → %s', (ad, sonuc) => { expect(ikinciEtkinMaddeOlabilir(ad)).toBe(sonuc) })
+
+  const NOT = "Excel'deki etkin madde adı"
+  const formu = { 'Etken Adı': 'Etken A', 'Etken Formu (Tuz / Hidrat / Polimorf)': 'Form I' }
+  const lot = (etken: string): HamDeger[] => [1, etken, 'Üretici A', 'L-1', '5 g']
+  const sonuc = (p: AktarimProjesi) => [p.etkinMadde.formu, p.notlar.map((n) => `${n.baslik}: ${n.metin}`)]
+  const program = (api: string): AktarimProjesi => ({ ...bosAktarimProjesi('Program'), etkinMadde: { api, formu: 'Form I', bcs: null, hedefPsd: null } })
+
+  it('lot tablosundaki, öteki dosyadaki ve programdakinden farklı ad notlarda kalır; tuz adı yine API formunda', () => {
+    expect(sonuc(onizle({ durum: formu, lotlar: [lot('Etken A + Etken B'), lot('ETKEN A + ETKEN B'), lot('Etken A fumarat')] }).proje)).toEqual(['Form I · Etken A fumarat', [`${NOT}: Etken A + Etken B`]])
+    expect(sonuc(onizle({ api: 'Etken A / Etken B', durum: formu }).proje)).toEqual(['Form I', [`${NOT}: Etken A / Etken B`]])
+    expect(sonuc(onizle({ api: 'Etken A ve Etken B' }, program('Etken A')).proje)).toEqual(['Form I', [`${NOT}: Etken A ve Etken B`]])
+    expect(sonuc(onizle({ durum: formu, lotlar: [lot('Etken A fumarat 1 mg/2 mL')] }).proje)).toEqual(['Form I · Etken A fumarat 1 mg/2 mL', []])
+  })
+
+  it('dosyadaki ad seçilince programdaki iki adlı yazı "Excel\'deki" diye yazılmaz, API formuna da girmez', () => {
+    const o = onizle({ api: 'Etken A' }, program('Etken A + Etken B'), { 'programda-farkli:etkinMadde:api': { secenek: 'dosya' } })
+    expect([o.proje.etkinMadde.api, ...sonuc(o.proje)]).toEqual(['Etken A', 'Form I', ['Etkin madde · API adı: Programdaki: Etken A + Etken B']])
   })
 })
 

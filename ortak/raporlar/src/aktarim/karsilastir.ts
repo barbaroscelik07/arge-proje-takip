@@ -31,7 +31,7 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
       kimlik,
       ad: degerYazisi(deger, alan),
       aciklama: [etiket, ekBilgi].filter((x) => x).join(' · '),
-      not: { baslik, metin: `${etiket}: ${[degerYazisi(deger, alan), ekBilgi].filter((x) => x).join(' · ')}`, ...(kod === 'etkinMadde:api' ? { etkinMaddeAdi: String(deger) } : {}) } // seçilmeyen ad tuz ya da baz adı olabilir
+      not: { baslik, metin: `${etiket}: ${[degerYazisi(deger, alan), ekBilgi].filter((x) => x).join(' · ')}`, ...(kod === 'etkinMadde:api' ? { etkinMaddeAdi: String(deger), programdaki: kimlik === 'program' } : {}) } // seçilmeyen ad tuz ya da baz adı olabilir
     })
     sonuc.sorular.push({
       kod: `programda-farkli:${kod}`,
