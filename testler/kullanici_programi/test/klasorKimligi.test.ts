@@ -330,6 +330,9 @@ describe('ortak klasör program çalışırken değişiyor (F4-16)', { timeout: 
     kapi.ilerlet()
     expect(await Promise.race([kanallar.get('x')!({}, eski, 2), new Promise((r) => setTimeout(() => r('yanıt yok'), 20))])).toBe('yanıt yok')
     expect(await kanallar.get('x')!({}, kapi.sayfa(), 3)).toBe('yanıt 3')
+    // F3-51: yarım yazının istekleri klasöre bağlı değildir
+    kapi.ipc({ handle: (kanal, f) => void kanallar.set(kanal, f as never) }).handle(KOPRU_KANALLARI.yaziVerildi, (_o, no) => `verildi ${no}`)
+    expect(await kanallar.get(KOPRU_KANALLARI.yaziVerildi)!({}, eski, 4)).toBe('verildi 4')
   })
 })
 

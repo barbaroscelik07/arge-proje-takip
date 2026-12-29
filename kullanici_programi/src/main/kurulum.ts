@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { bakimDurumu, bellektekileriKlasoreYaz, bosBekleyenDosyalariniSil, kimlikYeniYazildi, klasorKimligiBekle, klasorKimligiYaz, klasorKimlikleri, yeniKlasorKimligi } from '@arge/veri'
-import type { AyrilanKayit, KopruIslevi, SaklananYazi, YaziIstegi, YaziYaniti } from '../kopru'
+import { KOPRU_KANALLARI, type AyrilanKayit, type KopruIslevi, type SaklananYazi, type YaziIstegi, type YaziYaniti } from '../kopru'
 import { AktarimIsi } from './aktarimIsi'
 import { GunlukYedek } from './gunlukYedek'
 import { ayrilanKayitlar, ayrilanlariGizle } from './ayrilanKayitlar'
@@ -179,12 +179,15 @@ export function kapanisDenetimi(kapanis: (oturum: boolean) => Promise<void>, cik
 
 // F4-16: Ortak klasör değişince ekran baştan yüklenir (ekrandaki proje ve geri alma bilgisi önceki klasöründür). Eski sayfanın
 // o arada gönderdiği istekler yeni klasöre uygulanmasın diye her istek, sayfasının numarasını taşır; eskininki yanıtsız kalır.
+// Yarım yazıyla ilgili istekler ortak klasöre bağlı değildir ve hep işlenir (F3-51): pencere açıkken klasör değiştiyse eski sayfa
+// durur; kapanış sorusunun yanıtı ve kaydedilemeyen yazı ondan gelir.
+const SAYFADAN_BAGIMSIZ: readonly string[] = [KOPRU_KANALLARI.yaziVerildi, KOPRU_KANALLARI.yaziSakla, KOPRU_KANALLARI.yaziSil, KOPRU_KANALLARI.acikYazilar]
 export function sayfaKapisi(): { sayfa: () => number; ilerlet: () => void; ipc: (asil: IpcKaydi) => IpcKaydi } {
   let sayfa = 1
   return {
     sayfa: () => sayfa,
     ilerlet: () => void sayfa++,
-    ipc: (asil) => ({ handle: (kanal, f) => asil.handle(kanal, (olay, istekSayfasi: unknown, ...a) => (istekSayfasi === sayfa ? f(olay, ...a) : new Promise(() => undefined))) })
+    ipc: (asil) => ({ handle: (kanal, f) => asil.handle(kanal, (olay, istekSayfasi: unknown, ...a) => (istekSayfasi === sayfa || SAYFADAN_BAGIMSIZ.includes(kanal) ? f(olay, ...a) : new Promise(() => undefined))) })
   }
 }
 

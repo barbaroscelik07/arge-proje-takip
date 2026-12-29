@@ -55,15 +55,11 @@ function kutuyuOku(kutu: HTMLElement): { alan: string; metin: string; proje?: st
 // ─── Açılırken görülen hal (F3-50) ───
 // Kart yenilenirken açık duran girişler ve pencereler, yenilenmeden önceki halle eşlenir; değişiklik verilirken hangi giriş ya da
 // pencereden geldiğine bakılır. Yenilenmeden sonra açılanın kaydı yoktur: ekrandaki hal geçerlidir.
-let cikilan: HTMLElement | null = null // odağı şu an yitiren kutu: değerini bu olayda verir
-globalThis.document?.addEventListener(
-  'focusout',
-  (e) => {
-    cikilan = e.target as HTMLElement
-    queueMicrotask(() => (cikilan = null))
-  },
-  true
-)
+// Odağı şu an yitiren kutu: değerini bu olayda verir. Olayın ilk dinleyicisinde yazılır, React'inkinden sonra gelen son
+// dinleyicisinde silinir. Mikro görevle silinmez: kullanıcı çıkınca tarayıcı onu React'in onBlur'undan önce çalıştırır.
+let cikilan: HTMLElement | null = null
+globalThis.window?.addEventListener('focusout', (e) => (cikilan = e.target as HTMLElement), true)
+globalThis.window?.addEventListener('focusout', () => (cikilan = null))
 // Ekranda hep duran onay kutusu "açılmaz"; çoklu seçimin kutuları ise giriştir.
 const kalici = (k: HTMLElement): boolean => k.matches('[type="checkbox"]') && giris(k).grup === undefined
 const acikPencereleri = (alan: ParentNode | null): HTMLElement[] => [...(alan?.querySelectorAll<HTMLElement>('dialog') ?? [])]
@@ -296,6 +292,7 @@ export function useYaziIstegi(acikProje: string | null): ReactNode {
   }
   const kapat = (): void => {
     setSoru(null)
+    void window.arge.yaziVerildi(soru.no, 'veriliyor')
     void alVeBildir(soru.no)
   }
   return (

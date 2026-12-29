@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent } from '@testing-library/react'
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
 import { bekleyenleriListele, bilgiAlaniDegeri, bolumuOku, tabloAlaniDegeri } from '@arge/veri'
 import { kapanisDenetimi, kapanistaKaydet, kapanistanOnce, oturumKapaniyor, type KapanisSorusu } from '../../../kullanici_programi/src/main/kurulum'
+import { yeniProje } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { YARIM_YAZILAR_DOSYASI } from '../../../kullanici_programi/src/main/yarimYazilar'
 import { seritleriUnut } from '../../../kullanici_programi/src/renderer/src/yarimYazi'
 import { webdav } from '../../veri/test/yardimci/webdav'
-import { alan, bekle, dugmeyeBas, ekraniAc, hucre, kartiAc, listeyeDon, listeYazisi, olunca, P, program, programiAc, programiKaldir, programKur, sekme } from './yardimci/program'
+import { alan, bekle, dugmeyeBas, ekraniAc, geciciKlasor, hucre, kartiAc, listeyeDon, listeYazisi, olunca, P, program, programiAc, programiKaldir, programKur, sekme } from './yardimci/program'
 
 // F3-51: Program kapatılırken kutudaki yarım yazı ve açık pencere (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı" 4;
 // YOL_HARITASI.md F3-P11 tablosu). Çalışan programın tamamı, ana sürecin kapanış yoluyla (main/index.ts) denenir. Veriler uydurmadır.
@@ -253,6 +254,42 @@ describe('program kapatılırken açık pencere (F3-51)', { timeout: 60_000 }, (
     await carpiyaBas()
     expect(soru()?.textContent).toContain('"Doküman ekle" penceresindeki')
     await dugmeyeBas('Geri dön')
+  })
+
+  it.each(['Geri dön', 'Kapat'])('Pencere açıkken başka ortak klasöre geçilmiş (eski sayfa duruyor): yanıt bekleniyor (%s)', async (yanit) => {
+    await kartta()
+    await denetle()
+    await bolumEkle('Uydurma bölüm')
+    const yeni = join(geciciKlasor(), 'yeni_ag')
+    mkdirSync(yeni)
+    await yeniProje({ agYolu: yeni, yerelKok: join(geciciKlasor(), 'k2') }, 'Öteki Ürün')
+    webdav.kapat()
+    renameSync(program.o.agYolu, join(geciciKlasor(), 'eski_ag'))
+    renameSync(yeni, program.o.agYolu)
+    webdav.kur(program.o.agYolu)
+    await denetle()
+    await bekle(100)
+    expect(document.querySelector<HTMLInputElement>('dialog input')?.value).toBe('Uydurma bölüm') // ekran yüklenmedi
+    await carpiyaBas()
+    await bekle(2500)
+    expect([soru() !== undefined, cikildi]).toEqual([true, false])
+    await dugmeyeBas(yanit)
+    if (yanit === 'Kapat') return kapandi()
+    await bekle(100)
+    expect([soru(), cikildi]).toEqual([undefined, false])
+  })
+
+  it('"Kapat" dendi, yazı alınamıyor: en çok 2 sn sonra kapanıyor', async () => {
+    await kartta()
+    await kutuAc('Doz', '5 mg')
+    await bolumEkle('Uydurma bölüm')
+    await carpiyaBas()
+    const asil = program.arge.yaziVerildi
+    program.arge.yaziVerildi = (no, y) => (y === true ? new Promise(() => undefined) : asil(no, y)) // son yanıt gelmiyor
+    await dugmeyeBas('Kapat')
+    const basi = Date.now()
+    await kapandi()
+    expect(Date.now() - basi).toBeLessThan(3500)
   })
 
   it('Aktarım sürüyorsa önce aktarım sorusu; ikisi birlikte çıkmıyor', async () => {

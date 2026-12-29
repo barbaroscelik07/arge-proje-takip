@@ -77,7 +77,8 @@ export interface YaziIstegi {
   proje: string | null
   kapanis?: 'sor' | 'oturum' // F3-51: program kapatılıyor; 'sor': açık penceredeki bilgiler için sorulur, 'oturum': Windows oturumu kapanıyor
 }
-export type YaziYaniti = boolean | 'soruluyor' // false: kullanıcı kapatmaktan vazgeçti
+// false: kullanıcı kapatmaktan vazgeçti. soruluyor: yanıtı beklenir. veriliyor: kullanıcı onayladı, yazı alınıyor; süre yeniden başlar.
+export type YaziYaniti = boolean | 'soruluyor' | 'veriliyor'
 
 // F3-51: Kaydedilemeyen yarım yazı; bu bilgisayarda saklanır (main/yarimYazilar.ts).
 export interface SaklananYazi {

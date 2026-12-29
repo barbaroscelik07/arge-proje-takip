@@ -13,7 +13,7 @@ import { izlenenKayit } from '../../../kullanici_programi/src/main/veriIsleyicil
 import { CIFT_TIKLAMA_MS } from '../../../kullanici_programi/src/renderer/src/TopluDegistirme'
 import type { KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { webdav } from '../../veri/test/yardimci/webdav'
-import { alan, baskaBilgisayar, baslik, bekle, dugmeyeBas, ekraniAc, hucre, kartiAc, listeYazisi, olunca, P, program, programiAc, programiKaldir, programKur, satir, sekme, soruPenceresi, tabloSatirlari, yazildi, yenile } from './yardimci/program'
+import { alan, baskaBilgisayar, baslik, bekle, dugmeyeBas, ekraniAc, hucre, kartiAc, kullaniciCikti, listeYazisi, olunca, P, program, programiAc, programiKaldir, programKur, satir, sekme, soruPenceresi, tabloSatirlari, yazildi, yenile } from './yardimci/program'
 
 // F3-50: Kutu ya da pencere açıkken başkasının değişikliği geldi (TASARIM.md "Kayıt kuralları" 4; YOL_HARITASI.md F3-P11 tablosu).
 // Çalışan programın tamamı denenir. Veriler uydurmadır.
@@ -111,14 +111,14 @@ describe('kutuda yazarken aynı alana gelen değişiklik (F3-50)', { timeout: 60
   })
 
   it.each([
-    ['Tab ile çıkıldı', (k: HTMLElement) => (fireEvent.keyDown(k, { key: 'Tab' }), k.blur())],
-    ['başka yere tıklandı', (k: HTMLElement) => k.blur()]
+    ['Tab ile çıkıldı', async (k: HTMLElement) => (fireEvent.keyDown(k, { key: 'Tab' }), kullaniciCikti(k))],
+    ['başka yere tıklandı', kullaniciCikti]
   ])('Kart: %s: yine soruluyor', async (_, cik) => {
     await kartta()
     const kutu = await kutuAc('Doz', '5 mg')
     await baskasi(deger('doz', '8 mg'))
     await yenilensin()
-    cik(kutu)
+    await cik(kutu)
     await bekle(50)
     await soruluyor('5 mg', '8 mg')
   })
@@ -218,9 +218,28 @@ describe('düzenlenen öteki kutular ve pencereler (F3-50)', { timeout: 60_000 }
     const kutu = await yaz('Yazı A')
     await baskasi({ tur: 'aciklama', alan: 'formulasyon_aciklamasi', metin: 'Yazı B' })
     await yenilensin()
-    kutu.blur()
+    await kullaniciCikti(kutu)
     await bekle(50)
     await soruluyor('Yazı A', 'Yazı B')
+  })
+
+  it.each(['sayı ve birim', 'çoklu seçim'])('Birden çok kutulu giriş (%s): fareyle ya da Tab ile çıkılınca soruluyor', async (tur) => {
+    await kartta()
+    await baskasi({ tur: 'bolumEkle', ad: 'Uydurma bölüm' })
+    await baskasi((k) => ({ tur: 'alanEkle', bolum: k.bolumler.find((b) => b.ad === 'Uydurma bölüm')!.kimlik, ad: 'Uydurma alan', ...(tur === 'çoklu seçim' ? { alanTuru: 'coklu_secim', secenekler: ['Seçenek A', 'Seçenek B'] } : { alanTuru: 'sayi_birim', secenekler: ['mg', 'g'] }) }) as KartIslemi)
+    await yenilensin()
+    await olunca(() => expect(alan('Uydurma alan')).toBeDefined())
+    fireEvent.click(alan('Uydurma alan'))
+    const kutu = document.activeElement as HTMLElement
+    if (tur === 'çoklu seçim') fireEvent.click(kutu)
+    else await yaz('5')
+    await baskasi((k) => {
+      const b = k.bolumler.find((x) => x.ad === 'Uydurma bölüm')!
+      return { tur: 'deger', bolum: b.kimlik, alan: b.alanlar[0].kimlik, deger: tur === 'çoklu seçim' ? ['Seçenek B'] : { sayi: 8, birim: 'mg' } } as KartIslemi
+    })
+    await yenilensin()
+    await kullaniciCikti(kutu)
+    await soruluyor(...(tur === 'çoklu seçim' ? ['Seçenek A', 'Seçenek B'] : ['5', '8']))
   })
 
   it('Tablo hücresi (tedarik)', async () => {
@@ -241,7 +260,7 @@ describe('düzenlenen öteki kutular ve pencereler (F3-50)', { timeout: 60_000 }
     const kutu = await yaz('Malzeme A')
     await baskasi((k) => ({ tur: 'satirDeger', yer: { tur: 'tedarik' }, satir: Object.keys((k.dosyalar.tedarik.veri as { satirlar: object }).satirlar)[0], sutun: 'malzeme', deger: 'Malzeme B' }), 'tedarik')
     await yenilensin()
-    await enter(kutu)
+    await kullaniciCikti(kutu)
     await soruluyor('Malzeme A', 'Malzeme B')
   })
 

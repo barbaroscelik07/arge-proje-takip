@@ -24,8 +24,13 @@ export class YarimYaziIstegi {
     const no = ++this.sonNo
     let z: ReturnType<typeof setTimeout> | undefined
     const yanit = await new Promise<boolean | null>((r) => {
-      this.bekleyen.set(no, (y) => (y === 'soruluyor' ? clearTimeout(z) : r(y)))
-      z = setTimeout(() => r(null), sure)
+      const sureBaslat = (): void => void (z = setTimeout(() => r(null), sure))
+      this.bekleyen.set(no, (y) => {
+        if (typeof y === 'boolean') return r(y)
+        clearTimeout(z)
+        if (y === 'veriliyor') sureBaslat()
+      })
+      sureBaslat()
       this.iste!({ no, ...istek })
     })
     clearTimeout(z)
