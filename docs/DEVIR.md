@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 29.12.2026 19:05 · Denetleme
+**Son güncelleme:** 29.12.2026 20:59 · Denetleme
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`, `faz3_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -16,7 +16,20 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #150 (**F4-P5**, KP, Basit) ilk denetimde RET aldı (Ret 1; Denetleme, 29.12.2026 19:05). Hatalı adım F4-12: toplu raporda bir proje ağdan okunamazsa sonraki projeler, ağ yerinde olsa da bilgisayardaki eski kopyadan yazılıyor ve uyarı çıkmıyor (denendi). F4-11, F4-13, F4-14, F4-40, F4-19 uygun. Düzeltme aynı dalda, DEN-216 ile KP'de: `adim/f4-11-rapor-alma`. **F4-P5'i birleştiren Denetleme ajanı sürüm 0.3.0'ı yayımlar** ve F4-P15'i (F4-44) Arayüz ajanına verir (F4-P10 birleşti; MIM-144). Sıradaki RAP paketi **F4-P14** (Basit, Ret 0; F4-32), DEN-215 ile verildi. Dal: `adim/f4-32-notlarin-yeri`. F4-P14 ve F4-P13 (F4-43) 0.4.0'dadır; F4-P14 denetlenebilir ama 0.3.0 yayımlanmadan birleştirilmez. Ondan sonrası yol haritası "Güncel sıra". Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sürüm **0.3.0** istendi (29.12.2026 20:59; Denetleme), sonucu bekleniyor. Sıradaki RAP paketi **F4-P14** (Basit, Ret 0; F4-32) PR #151 ile denetim bekliyor; 0.3.0 yayımlanmadan birleştirilmez. F4-P15 (F4-44) 0.3.0 yayımlanınca Arayüz ajanına verilir. F4-P13 (F4-43, F4-45), F4-P14 ve F4-P15'ten sonuncusunu birleştiren ajan verir. Ondan sonrası yol haritası "Güncel sıra".
+
+PR #150 (F4-P5, KP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, bed914c; Denetleme, 29.12.2026 20:59). F4-11, F4-12, F4-13, F4-14, F4-40, F4-19 `[x]`. İlk denetimdeki hata giderildi: bir proje ağdan okunamayınca öteki projelerin raporu artık eski kopyadan yazılmıyor.
+
+Devir notu (PR #150):
+- **F6-20 (KP):** Arşiv işareti gelince `useRaporlar.tsx` arşivdekileri `arsivde` ile vermeli, `raporIsi.ts` "butun" kapsamında çıkarmalı. F4-14'ün arşiv kuralı (arşivdeki proje "Bütün projeler"e girmez, tek tek seçilebilir) orada denenir.
+- **F4-45 (KP):** Hangi projenin bilgisayardaki kopyadan yazıldığı `raporIsi.ts` › `okuyucu` içinde bilinir.
+- **F5-35 (KP, Yedek bölümü):** `KisiselAyarlar.tsx` ekranına eklenir. Kişisel tercih eklenirse `tercihler.ts` → `GECERLI`.
+- Yeni rapor kaynağı eklenirse `RAPOR_KAYNAKLARI` listesine yazılır; derleme ve testler oradan alır.
+- Menüden ekran değişimi `Uygulama.tsx` → `ekranaGec` ile yapılır; yeni ekran `Menu.tsx` → `Ekran` türüne eklenir.
+- **RAP:** Durum Raporu'nda adlar harf sırasıyla dizilir ("Uydurma 1, 10, 11, 2"); programın listesi sayıları sayı olarak sıralar.
+- Testte ana sürecin yanıtı sabit süreyle değil `otursun` ve `yazildi` ile beklenir.
+
+Doğrulanmayanlar (PR #150): Windows'ta ortak klasör değişince programın yeniden açılması (Linux'ta denendi); Windows'un klasör seçme penceresi; raporların gerçek Excel'de açılışı; şirket ağı. 0.3.0 denenirken bakılır.
 
 PR #149 (F4-P10, RAP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 7384433; Denetleme, 29.12.2026 18:20). F4-31 `[x]`. Üç örnek Excel LibreOffice'te yeniden hesaplatıldı (861 formül): hata ve fark yok; süre, durum, öncül, yeni görev ve yeni sipariş denemeleri doğru. PR #137 notundaki iki küçük nokta da giderildi.
 
@@ -270,7 +283,6 @@ Açık nokta (PR #111): Şablonun parola bilgisi taşıyan ilk hali `adim/f4-01-
 
 ## Açık noktalar
 
-- (Denetleme, 29.12.2026 19:05; DEN-217, Baş tasarımcıya soruldu) Rapor hazırlanırken ağ koparsa bilgisayardaki kopyadan yazılan projeler için sonuç satırında bilgi verilsin mi? PR #150'nin düzeltmesi bu cevabı beklemiyor.
 - (Baş tasarımcı, 28.12.2026 08:37) Kontrol Paneli kapsamdan çıktı; yerine TASARIM.md "Günlük yedek ve otomatik temizlik" (BT-077). Bekleyen tasarım: genel Tedarik ekranı ve öteki Faz 6 ekranları (Faz 6 öncesi).
 - (Baş tasarımcı, 28.12.2026 13:25) Barbaros'un ilk izlenimlerinin tasarımı onaylandı ve TASARIM.md'ye yazıldı (BT-083, BT-084, BT-085).
 
