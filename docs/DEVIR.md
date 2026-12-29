@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 29.12.2026 15:46 · Denetleme
+**Son güncelleme:** 29.12.2026 16:08 · Denetleme
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`, `faz3_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -17,6 +17,16 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 ## Sıradaki adım
 
 PR #146 (**F4-P9**, KP, Kritik) ilk denetimde RET aldı (Ret 1; Denetleme, 29.12.2026 15:46). Hatalı adım F4-29: kullanıcının "Patent" ya da "Etkin madde siparişi" adlı kendi alanı varken yeni kutuya yazmaya başlayınca pencere boşalıyor (gerçek Chrome'da denendi). F4-30 uygun. Düzeltme aynı dalda, DEN-210 ile KP'de: `adim/f4-29-yeni-bilgi-alanlari`. Paket birleşmeden F4-P5 ve F4-P10 verilmez. Ondan sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #147 (F4-P5a, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, a91f93f; Denetleme, 29.12.2026 16:08). F4-11a `[x]`. Yeni paket verilmedi (paket kuralı); Kullanıcı programı ajanına DEN-211 ile bildirildi. F4-11'in beklediği menü hazır.
+
+Devir notu (PR #147; F4-11, KP):
+- Kart ve seçim satırı: `<RaporAlMenusu onRapor={(rapor) => …} hazirlaniyor={…} />`. Kartta "⋯"nin soluna konur. `rapor`: 'proje' | 'milestone' | 'durum'.
+- Kartın "⋯" menüsü: `<IslemMenusu islemler={['raporAl', …]} onRapor={(rapor) => …} kapali={hazirlaniyor ? ['raporAl'] : []} … />`.
+- Listenin "⋯" menüsü (Arşiv dahil): `satirMenusu={{ islemler: ['raporAl', …], onRapor: (kimlik, rapor) => …, kapali: … }}`.
+- `raporAl` için `onSec` çağrılmaz, yalnızca `onRapor` çağrılır. Çöpteki projede `raporAl` verilmez.
+
+Doğrulanmayanlar (PR #147): gerçek programda ve Windows penceresinde görünüm (menü F4-11'de bağlanır); kullanıcı programının testleri bu değişiklikle Actions'ta çalışmadı, yalnızca Arayüz ajanının ortamında geçti (F4-P5'in PR'ında çalışacak).
 
 PR #145 (F4-P12, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 3e10786; Denetleme, 29.12.2026 14:25). F4-38, F4-39 `[x]`. Ortak klasörün yolu bilgisayarda da hatırlanıyor; seçilen klasörde proje yoksa yakınına bakılıp soruluyor, karar verilene kadar hiçbir yere yazılmıyor. Önceden yanlış kaydedilmiş yol açılışta yakalanıyor.
 
