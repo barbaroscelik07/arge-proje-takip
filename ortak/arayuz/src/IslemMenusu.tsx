@@ -16,6 +16,9 @@ const ISLEM_ADLARI = {
   listedenKaldir: 'Listeden kaldır',
   // Proje satırının ve kartının menüsü (F3-16a).
   copeTasi: 'Çöp kutusuna taşı',
+  // Aynı ürünün dozları (F6-06); "Ana projeden ayır" yalnızca bağlı dozda verilir.
+  dozEkle: 'Doz ekle',
+  anaProjedenAyir: 'Ana projeden ayır',
   // Çöpteki projenin menüsünde yalnızca bu bulunur (F3-24a).
   geriYukle: 'Geri yükle',
   // Bölümün "+" menüsü (F3-25).

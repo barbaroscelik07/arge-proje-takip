@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { betikDerle } from './yardimci/betikDerle'
 import { tarayiciAc, tarayiciVar } from './yardimci/tarayici'
 
-// Faz 6'nın genel ekranları gerçek tarayıcıda: yerleşim ve kaydırma jsdom'da ölçülemez.
+// Faz 6'nın ekranları gerçek tarayıcıda: yerleşim ve kaydırma jsdom'da ölçülemez.
 const PROGRAM = `
   import { createRoot } from 'react-dom/client'
   import { AnaSayfaIkonu, Dugme, IndirIkonu, KenarMenu, ProgramCercevesi, UstAlan, uzunTarihYaz } from '../../../ortak/arayuz/src/index'
@@ -12,6 +12,7 @@ const PROGRAM = `
   import { TakvimOrnegi } from './yardimci/takvimOrnegi'
   import { ProjeKartlariOrnegi } from './yardimci/projeKartlariOrnegi'
   import { ZamanCizelgesiOrnegi } from './yardimci/zamanCizelgesiOrnegi'
+  import { DozEkleOrnegi, DozListesiOrnegi, FARKLAR } from './yardimci/dozOrnegi'
   window.kayit = []
   const bildir = (...o) => window.kayit.push(o)
   const EKRANLAR = {
@@ -26,13 +27,15 @@ const PROGRAM = `
     kartlar: () => <ProjeKartlariOrnegi bildir={bildir} />,
     cizelge: () => <ZamanCizelgesiOrnegi bildir={bildir} karttan />,
     cizelge24: () => <ZamanCizelgesiOrnegi bildir={bildir} ilkAralik={24} />,
-    cizelgeOcak: () => <ZamanCizelgesiOrnegi bildir={bildir} bugun="2027-01-06" />
+    cizelgeOcak: () => <ZamanCizelgesiOrnegi bildir={bildir} bugun="2027-01-06" />,
+    dozListesi: () => <DozListesiOrnegi bildir={bildir} />,
+    dozEkle: () => <DozEkleOrnegi bildir={bildir} anaProje="Ürün B Film Tablet" farklar={FARKLAR} />
   }
   const Ekran = EKRANLAR[window.ekran]
   createRoot(document.getElementById('kok')).render(
     <ProgramCercevesi menu={<KenarMenu secili="genel" onSec={() => {}} girisler={[{ kimlik: 'genel', ad: 'Genel Bakış', ikon: <AnaSayfaIkonu /> }]} />}><Ekran /></ProgramCercevesi>)`
 
-describe.skipIf(!tarayiciVar)('genel ekranlar gerçek tarayıcıda (F6-P1)', () => {
+describe.skipIf(!tarayiciVar)('Faz 6 ekranları gerçek tarayıcıda (F6-P1, F6-P2)', () => {
   let tarayici: Browser
   let betik: string
   beforeAll(async () => {
@@ -164,5 +167,26 @@ describe.skipIf(!tarayiciVar)('genel ekranlar gerçek tarayıcıda (F6-P1)', () 
     const p = (await s.getByRole('dialog').boundingBox())!
     expect([p.x >= 0, p.x + p.width <= 1440, p.y + p.height <= 900, p.y >= once.y + once.height || p.y + p.height <= once.y]).toEqual([true, true, true, true])
     expect(await s.getByRole('dialog').evaluate((e) => e.scrollHeight - e.clientHeight)).toBe(0)
+  })
+  it('Doz ekle: proje listesi pencerenin önünde açılıyor; uzun değer üç satırda kesiliyor, "Tamamını göster" açıyor', async () => {
+    const s = await ac('dozEkle')
+    await s.getByRole('radio', { name: 'Programdaki bir proje' }).check()
+    await s.getByRole('button', { name: /^Proje:/ }).click()
+    await s.keyboard.type('20')
+    await s.getByRole('option', { name: 'Ürün B 20 mg' }).click()
+    await s.getByRole('button', { name: 'Dozu ekle' }).click()
+    await s.getByRole('dialog', { name: 'Farklı bilgiler' }).waitFor()
+    expect(await s.evaluate(() => document.activeElement?.textContent)).toBe('Geri')
+    const goster = s.getByRole('button', { name: /^Tamamını göster/ })
+    await goster.first().waitFor() // yazı ölçüldükten sonra çıkar
+    expect(await goster.count()).toBe(1)
+    const yazi = s.getByRole('radiogroup', { name: 'Patent · Not' }).locator('label').nth(1)
+    const kesik = await yazi.evaluate((e) => e.parentElement!.clientHeight)
+    expect(kesik).toBeLessThan(70)
+    await goster.click()
+    expect(await yazi.evaluate((e) => e.parentElement!.clientHeight)).toBeGreaterThan(kesik)
+    expect(await goster.count()).toBe(0)
+    const p = (await s.getByRole('dialog').boundingBox())!
+    expect(p.y + p.height).toBeLessThanOrEqual(900)
   })
 })
