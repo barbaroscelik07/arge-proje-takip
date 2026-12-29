@@ -7,7 +7,7 @@ name: Testler
 #   kullanici_programi, testler/kullanici_programi → kullanıcı programı
 #   ortak/arayuz, testler/arayuz                   → ortak arayüz
 #   ortak/raporlar, testler/raporlar               → raporlar ve Excel aktarımı (F3-01; ortak/raporlar değişince kullanıcı
-#                                                    programı da, F3-22a)
+#                                                    programı da, F3-22a, veri katmanı da, F4-43)
 #   bu dosya                                       → üçü de
 # Yalnızca belge ya da başka klasörler değiştiyse iş hiç çalışmaz. PR'da çalışmayanlar:
 # - Faz 0 testleri (testler/faz0, testler/faz0_milestone): Faz 0 test programınınkiler build.yml'deki derlemesinde çalışır.
@@ -57,7 +57,7 @@ jobs:
           cat "$RUNNER_TEMP/dosyalar.txt"
           bak() { if grep -qE "$2" "$RUNNER_TEMP/dosyalar.txt"; then echo "$1=true"; else echo "$1=false"; fi | tee -a "$GITHUB_OUTPUT"; }
           bu='^\.github/workflows/test\.yml'
-          bak veri "^ortak/veri/|^testler/veri/|$bu"
+          bak veri "^ortak/veri/|^ortak/raporlar/|^testler/veri/|$bu"
           bak kullanici_programi "^ortak/veri/|^ortak/raporlar/|^kullanici_programi/|^testler/kullanici_programi/|$bu"
           bak arayuz "^ortak/arayuz/|^testler/arayuz/|$bu"
           bak raporlar "^ortak/raporlar/|^testler/raporlar/|$bu"

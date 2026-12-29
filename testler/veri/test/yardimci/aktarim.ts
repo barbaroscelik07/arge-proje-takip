@@ -1,4 +1,4 @@
-import type { AktarimGorev, AktarimLot, AktarimMenseiKarti, AktarimProjesi, AktarimSiparis } from '../../../../ortak/raporlar/src/aktarim/model'
+import type { AktarimGorev, AktarimLot, AktarimMenseiKarti, AktarimNotu, AktarimProjesi, AktarimSiparis } from '../../../../ortak/raporlar/src/aktarim/model'
 import { bosAktarimProjesi } from '../../../../ortak/raporlar/src/aktarim/model'
 
 // Uydurma aktarım modelleri (yalnızca test). Bütün adlar uydurmadır.
@@ -47,5 +47,12 @@ export const doluAktarim = (): AktarimProjesi =>
       gorev({ no: 3, ad: 'Kolon-reaktif-standart-impürite siparişi', grup: 2, planlananSure: 2.5 }),
       gorev({ ad: 'Şablonda olmayan iş', grup: 2, durum: 'Devam ediyor', gerceklesenBaslangic: '2026-04-01' })
     ]
-    p.notlar = [{ baslik: 'Raf Ömrü', metin: '24 ay', kaynak: 'Uydurma' }, { baslik: 'Etken Sipariş Durumu', metin: 'iki satırlı\nbir metin', kaynak: 'Uydurma' }]
+    const yerli = (yer: NonNullable<AktarimNotu['yer']>): AktarimNotu => ({ baslik: 'Yeri olan not', metin: yer.yazi, kaynak: 'Uydurma', yer }) // F4-43
+    p.notlar = [
+      { baslik: 'Raf Ömrü', metin: '24 ay', kaynak: 'Uydurma' },
+      { baslik: 'Etken Sipariş Durumu', metin: 'iki satırlı\nbir metin', kaynak: 'Uydurma' },
+      yerli({ tur: 'kutu', kutu: 'patent', yazi: 'Uydurma patent bitti' }),
+      yerli({ tur: 'etkinMadde', alan: 'aciklama', etkinMadde: null, yazi: 'Hedef PSD: uydurma kaynak' }),
+      yerli({ tur: 'degerlendirme', uretici: 'Üretici B', yazi: 'Teklif Num Geldi' })
+    ]
   })

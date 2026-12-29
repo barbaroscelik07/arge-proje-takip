@@ -55,6 +55,7 @@ function farkliAktarim(): AktarimProjesi {
     for (const [k, v] of Object.entries(n)) {
       if (typeof v === 'object' && v !== null) gez(v as Record<string, unknown>)
       else if (AD.test(k)) continue
+      else if (k === 'api') n[k] = 'Dosyadaki Etken' // programdaki adı içermez: içerseydi tuz adı sayılırdı (F4-32)
       else if (typeof v === 'number') n[k] = v + 1
       else if (typeof v === 'string') n[k] = /^\d{4}-\d{2}/.test(v) ? v.replace(/^\d{4}/, '2031') : `${v} (dosya)`
     }
@@ -144,7 +145,7 @@ describe('var olan projeye aktarım (F3-18)', () => {
     const g = gorunum(veriler)
     expect(g.etkinMadde.ureticiler.map((u) => [u.kimlik === 'bbbbbbb1', u.ad, u.dmf.belge_no, u.dmf.versiyon, u.cep.belge_no, u.degerlendirme, u.bagli])).toEqual([
       [true, 'ÜRETİCİ A', 'eski', '2', 'CEP 2020-1', 'Uygun', 1],
-      [false, 'Üretici B', '', '', '', '', 1],
+      [false, 'Üretici B', '', '', '', 'Teklif Num Geldi', 1], // F4-43
       [false, 'Üretici C', '', '', '', '', 1]
     ])
     expect(g.tedarik.urunler.map((u) => [u.kimlik === 'bbbbbbb1', u.ad, u.doz_form, u.aciklama, u.bagli])).toEqual([[true, 'Referans R', '10 mg', 'iki kutu', 1], [false, 'Referans S', '', 'aranıyor', 1]])

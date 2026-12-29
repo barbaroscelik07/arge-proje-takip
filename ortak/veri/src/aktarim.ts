@@ -1,15 +1,15 @@
 import { isDeepStrictEqual } from 'node:util'
-import type { AktarimDmfCep, AktarimLot, AktarimMenseiKarti, AktarimMiktar, AktarimProjesi, AktarimSiparis } from '../../raporlar/src/aktarim/model'
+import type { AktarimDmfCep, AktarimLot, AktarimMenseiKarti, AktarimMiktar, AktarimNotu, AktarimProjesi, AktarimSiparis } from '../../raporlar/src/aktarim/model'
 import { aktarimHedefi, ayniAd, BAGSIZ, kartinDmfSatiri, REFERANS_URUN, SORUMLU_ALANLARI, sorumluYazisi, URETICI_BELIRTILMEMIS, type AktarimHedefi } from './aktarimModeli'
 import { bagSatirlari, type BelgeDurumu } from './baglar'
 import { bilgiBolumleriniOku, BILGI_DOSYALARI, yeniProjeBilgiVerileri, type BilgiDosyasiVerisi, type ProjeBilgiBolumu, type ProjeBilgiTablosu } from './bilgiBolumleri'
 import { yeniKimlik } from './bilgiDuzenleme'
-import { DURUM_BOLUMU, DURUM_KUTULARI, durumAciklamasiniDegistir } from './durumAciklamasi'
+import { DURUM_BOLUMU, DURUM_KUTULARI, durumAciklamasiniDegistir, durumAciklamasiOku } from './durumAciklamasi'
 import { gorevTarihHesaplari } from './gorevHesaplari'
 import { gorevEkle } from './gorevNumarasi'
 import { KISI_ROLLERI } from './kisiListesi'
 import type { Sablon } from './sablon'
-import { bosLotSatiri, bosTedarikSatiri, etkinMaddeEkle, etkinMaddeVerisi, menseiEkle, siparisDurumuKurali, tedarikKategorileri, tedarikKategorisiEkle, tedarikVerisi, type EtkinMadde, type EtkinMaddeVerisi, type LotSatiri, type Mensei, type SiparisTarihleri, type TedarikSatiri, type TedarikVerisi } from './siparis'
+import { bosLotSatiri, bosTedarikSatiri, etkinMaddeEkle, etkinMaddeVerisi, menseiEkle, siparisDurumuKurali, tedarikKategorileri, tedarikKategorisiEkle, tedarikVerisi, type EtkinMadde, type EtkinMaddeMetni, type EtkinMaddeVerisi, type LotSatiri, type Mensei, type SiparisTarihleri, type TedarikSatiri, type TedarikVerisi } from './siparis'
 import { projeGorevleri, yeniProjeOlustur, type ProjeBolumu, type ProjeGorevi, type ProjeGorevleriVerisi, type ProjeOlusturmaDenemesi, type YeniProjeAyarlari, type YeniProjeSonucu } from './yeniProje'
 
 // F3-17, F3-18: Excel aktarım modelinin (ortak/raporlar, model.ts; önizlemenin son hali) proje dosyalarına yazılması
@@ -19,6 +19,8 @@ import { projeGorevleri, yeniProjeOlustur, type ProjeBolumu, type ProjeGorevi, t
 //   işleviyle yazar.
 // - Yalnızca modelin programdaki halinden (AktarimHedefi.mevcut) farklı ve dolu olan bilgileri yazılır: kullanıcının
 //   önizlemede seçmediği hiçbir dolu alan değişmez.
+// - Yeri bildirilen not (AktarimNotu.yer, F4-32) oraya yazılır, notlara yazılmaz (F4-43): var olan yazı durur, gelen altına
+//   (Değerlendirme'de yanına) eklenir; hedefte aynısı varsa yinelenmez. Yeri bulunamazsa not, notlara yazılır.
 // - Projede yeri olmayan bilgi (kullanıcının sildiği alan ya da bölüm, kaydedilemeyen süre) notlara yazılır.
 export const AKTARIM_NOTLARI_ALANI = "Excel'den aktarılan notlar"
 
@@ -26,6 +28,11 @@ type Nesne = Record<string, unknown>
 const BELGE_ADLARI: Record<string, string> = { dmf: 'DMF', cep: 'CEP', gelis_tarihi: 'Geliş tarihi' }
 const bos = (v: unknown): boolean => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)
 const degisti = (m: unknown, y: unknown): boolean => !bos(y) && !isDeepStrictEqual(m ?? null, y)
+// Yerine yazılan notlar (F4-43). Excel hücresindeki satır sonları programdaki gibi olur.
+const EXCELDEN = "Excel'den: "
+const satirli = (s: string): string => s.replace(/\r\n?/g, '\n')
+// yazi, metnin satırları arasında olduğu gibi var mı; aktarımın başa yazdığı "Excel'den: " sayılmaz.
+const satirlardaVar = (metin: string, yazi: string): boolean => `\n${satirli(metin).replaceAll(`\n${EXCELDEN}`, '\n').replace(/^Excel'den: /, '')}\n`.includes(`\n${yazi}\n`)
 const doluAlanlar = (n: Nesne): Nesne => Object.fromEntries(Object.entries(n).filter(([, v]) => !bos(v)))
 const degisenAlanlar = (m: Nesne, y: Nesne): Nesne => Object.fromEntries(Object.entries(y).filter(([k, v]) => degisti(m[k], v)))
 const miktar = (m: AktarimMiktar | null) => (m === null ? null : { sayi: m.deger, birim: m.birim ?? '' })
@@ -50,7 +57,8 @@ class Aktarim {
   private etkinMadde: string | null
   private tedarik: TedarikVerisi
   private gorevler: ProjeGorevleriVerisi
-  private readonly notlar: string[]
+  private readonly notlar: string[] = [] // alanı ya da bölümü olmayan bilgiler
+  private readonly yerlesen = new Set<AktarimNotu>() // yerine yazılan ya da orada zaten yazan notlar
   private readonly mevcut: AktarimProjesi
 
   constructor(private readonly hedef: AktarimHedefi, private readonly proje: AktarimProjesi, private readonly simdi: Date) {
@@ -61,7 +69,6 @@ class Aktarim {
     this.tedarik = tedarikVerisi(v.tedarik)
     this.gorevler = v.gorevler as ProjeGorevleriVerisi
     this.mevcut = hedef.mevcut
-    this.notlar = proje.notlar.map((n) => `${n.baslik}: ${n.metin}`)
   }
 
   uygula(): Record<string, unknown> {
@@ -72,6 +79,8 @@ class Aktarim {
     for (const k of this.proje.menseiKartlari) this.menseiKarti(k)
     for (const s of this.proje.siparisler) this.siparis(s, this.mevcut.siparisler, ayniAd(s.kategori, 'Referans ürün'))
     for (const s of this.proje.referansUrunler) this.siparis(s, this.mevcut.referansUrunler, true)
+    this.kutuNotlari()
+    this.etkinMaddeNotlari()
     this.gorevleriYaz()
     this.notlariYaz()
     const { veriler } = this.hedef
@@ -172,9 +181,10 @@ class Aktarim {
     const belgeler = (x: AktarimMenseiKarti | undefined): Nesne => ({ dmf: x?.dmf, cep: x?.cep, gelis_tarihi: x?.gelisTarihi })
     const belge = degisenAlanlar(belgeler(m), belgeler(k))
     const lotlar = k.lotlar.map((l) => ({ l, m: m?.lotlar.find((x) => l.kimlik !== undefined && x.kimlik === l.kimlik) })).filter(({ l, m }) => m === undefined || !isDeepStrictEqual(l, m))
-    if (m !== undefined && Object.keys(belge).length === 0 && lotlar.length === 0) return
-
     let satir = m?.kimlik?.startsWith(BAGSIZ) ? m.kimlik.slice(BAGSIZ.length) : null
+    const notlar = this.degerlendirmeNotlari(uretici, m, satir)
+    if (m !== undefined && Object.keys(belge).length === 0 && lotlar.length === 0 && notlar.length === 0) return
+
     const em = this.kart()
     let mensei: Mensei
     if (m === undefined || satir !== null) {
@@ -185,16 +195,35 @@ class Aktarim {
       mensei = em.menseiler[m.kimlik!]
       satir = kartinDmfSatiri(this.hedef.veriler, mensei)
     }
-    if (m === undefined || satir !== null || Object.keys(belge).length > 0) {
+    if (m === undefined || satir !== null || Object.keys(belge).length > 0 || notlar.length > 0) {
       satir ??= this.satirEkle('dmf_cep', 'ureticiler', { uretici })
       const kayit = satir === null ? undefined : this.tablo('dmf_cep', 'ureticiler')?.satirlar[satir]
       if (kayit === undefined) for (const [ad, v] of Object.entries(belge)) this.notEt(`DMF / CEP · ${uretici} · ${BELGE_ADLARI[ad]}`, ad === 'gelis_tarihi' ? v : belgeYazisi(v as AktarimDmfCep))
       else {
         for (const [ad, v] of Object.entries(belge)) kayit[ad] = ad === 'gelis_tarihi' ? v : belgeDurumu(kayit[ad], v as AktarimDmfCep)
-        if (Object.keys(belge).length > 0 || m === undefined || m.kimlik!.startsWith(BAGSIZ)) mensei.dmf_satiri = satir
+        for (const n of notlar) {
+          kayit.degerlendirme = bos(kayit.degerlendirme) ? n.yer!.yazi : `${String(kayit.degerlendirme).trim()} · ${n.yer!.yazi}`
+          this.yerlesen.add(n)
+        }
+        if (Object.keys(belge).length > 0 || notlar.length > 0 || m === undefined || m.kimlik!.startsWith(BAGSIZ)) mensei.dmf_satiri = satir
       }
     }
     for (const { l, m: eski } of lotlar) this.lot(mensei, l, eski)
+  }
+
+  // Üreticinin Değerlendirme'sine eklenecek notlar; orada zaten yazan eklenmez.
+  private degerlendirmeNotlari(uretici: string, m: AktarimMenseiKarti | undefined, bagsiz: string | null): AktarimNotu[] {
+    const notlar = this.proje.notlar.filter((n) => n.yer?.tur === 'degerlendirme' && n.yer.uretici === uretici)
+    if (notlar.length === 0) return []
+    const mensei = m === undefined || bagsiz !== null ? undefined : this.etkinMaddeler.etkinMaddeler[this.etkinMadde!].menseiler[m.kimlik!]
+    const satir = bagsiz ?? (mensei === undefined ? null : kartinDmfSatiri(this.hedef.veriler, mensei))
+    let metin = ` · ${String((satir === null ? undefined : this.tablo('dmf_cep', 'ureticiler')?.satirlar[satir]?.degerlendirme) ?? '').trim()} · `
+    return notlar.filter((n) => {
+      const yeni = !metin.includes(` · ${n.yer!.yazi} · `)
+      if (yeni) metin += `${n.yer!.yazi} · `
+      else this.yerlesen.add(n)
+      return yeni
+    })
   }
 
   private lot(mensei: Mensei, l: AktarimLot, m: AktarimLot | undefined): void {
@@ -306,6 +335,53 @@ class Aktarim {
     }
   }
 
+  // ---- Yeri olan notlar (F4-43) ----
+
+  // "Etkin madde siparişi" ve "Patent" kutuları: yazı "Excel'den: " ile başlar, tarihi aktarımın günüdür. Kullanıcının değiştirdiği ya
+  // da sildiği yazı "Önceki açıklamalar"dadır; yeniden eklenmez.
+  private kutuNotlari(): void {
+    const genel = this.bilgiler.genel
+    if (genel?.bilgiBolumleri[DURUM_BOLUMU]?.alanlar === undefined) return
+    for (const kutu of ['formulasyon', 'analitik', 'etkinMaddeSiparisi', 'patent'] as const) {
+      const notlar = this.proje.notlar.filter((n) => n.yer?.tur === 'kutu' && n.yer.kutu === kutu)
+      if (notlar.length === 0 || ((kutu === 'formulasyon' || kutu === 'analitik') && genel.bilgiBolumleri[DURUM_BOLUMU].alanlar[DURUM_KUTULARI[kutu]] === undefined)) continue
+      const { guncel, gecmis } = durumAciklamasiOku(this.bilgiler.genel, kutu)
+      const metin = this.altinaEkle(guncel?.metin ?? '', notlar, EXCELDEN, gecmis.map((g) => g.metin))
+      if (metin !== null) this.bilgiler.genel = durumAciklamasiniDegistir(this.bilgiler.genel, kutu, metin, this.simdi) as unknown as BilgiDosyasiVerisi
+    }
+  }
+
+  // Etkin madde kartının uzun metinleri. etkinMadde null ise not aktarımın kartınadır; kartı silinmişse notlara yazılır.
+  private etkinMaddeNotlari(): void {
+    const hedefler = new Map<string, { kart: string | null; alan: EtkinMaddeMetni; notlar: AktarimNotu[] }>()
+    for (const n of this.proje.notlar) {
+      if (n.yer?.tur !== 'etkinMadde') continue
+      const { alan, etkinMadde: kart } = n.yer
+      const anahtar = `${alan}|${kart ?? ''}`
+      if (!hedefler.has(anahtar)) hedefler.set(anahtar, { kart, alan, notlar: [] })
+      hedefler.get(anahtar)!.notlar.push(n)
+    }
+    for (const { kart, alan, notlar } of hedefler.values()) {
+      const em = kart === null ? this.kart() : this.etkinMaddeler.etkinMaddeler[kart]
+      if (em === undefined) continue
+      const metin = this.altinaEkle(em[alan] ?? '', notlar)
+      if (metin !== null) em[alan] = metin
+    }
+  }
+
+  // Aynı yere giden notlar, sırasıyla ve ayrı satırlarda, var olan yazının altına eklenir. Eklenecek yoksa null.
+  private altinaEkle(eski: string, notlar: readonly AktarimNotu[], onEk = '', onceki: readonly string[] = []): string | null {
+    const yeni: string[] = []
+    for (const n of notlar) {
+      const yazi = satirli(n.yer!.yazi).trimEnd()
+      if (yazi !== '' && ![eski, ...onceki, yeni.join('\n')].some((m) => satirlardaVar(m, yazi))) yeni.push(yazi)
+      this.yerlesen.add(n)
+    }
+    if (yeni.length === 0) return null
+    const eklenen = onEk + yeni.join('\n')
+    return eski.trim() === '' ? eklenen : `${eski.trimEnd()}\n${eklenen}`
+  }
+
   // ---- Notlar ----
 
   // Genel Proje Bilgileri'ndeki "Excel'den aktarılan notlar" alanı ("Bu projeye özel"). Yazılacak not yoksa alan
@@ -314,7 +390,8 @@ class Aktarim {
     const { alanlar, alanSirasi } = this.bilgiler.genel!.bilgiBolumleri.genel
     let alan = Object.values(alanlar).find((a) => !a.sablondan && a.tur === 'uzun_metin' && a.ad === AKTARIM_NOTLARI_ALANI)
     let metin = typeof alan?.deger === 'string' ? alan.deger.trimEnd() : ''
-    for (const n of this.notlar) if (!`\n${metin}\n`.includes(`\n${n}\n`)) metin = metin === '' ? n : `${metin}\n${n}`
+    const yersiz = this.proje.notlar.filter((n) => !this.yerlesen.has(n)).map((n) => `${n.baslik}: ${n.metin}`)
+    for (const n of [...yersiz, ...this.notlar]) if (!`\n${metin}\n`.includes(`\n${n}\n`)) metin = metin === '' ? n : `${metin}\n${n}`
     if (metin === '' || metin === alan?.deger) return
     if (alan === undefined) {
       const kimlik = yeniKimlik([...Object.keys(alanlar), ...alanSirasi])

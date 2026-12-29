@@ -4,11 +4,12 @@ import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
-import type { AktarimOnizlemeProjesi } from '../../../kullanici_programi/src/kopru'
+import { AKTARIM_NOTLARI_ALANI, bolumuOku } from '@arge/veri'
+import type { AktarimOnizlemeProjesi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { AktarimEkrani } from '../../../kullanici_programi/src/renderer/src/AktarimEkrani'
 import { webdav } from '../../veri/test/yardimci/webdav'
 import { bekle, dugmeyeBas, ekraniAc, geciciKlasor, kartiAc, listedeYaz, olunca, P, program, programiKaldir, programKur, secilecekler, sekme } from './yardimci/program'
-import { baskaDosya, durumDosyasi, timelineDosyasi } from './yardimci/excel'
+import { baskaDosya, durumDosyasi, duzenle, timelineDosyasi } from './yardimci/excel'
 
 // F3-19, F3-20: "Excel'den aktar" ekranının ilk iki aşaması, çalışan programda (yardimci/program.tsx) ve uydurma Excel
 // dosyalarıyla.
@@ -388,6 +389,60 @@ describe("Excel'den aktar › Aktarım (F3-21)", { timeout: 60_000 }, () => {
   }
   const sonuc = (): string | null => screen.queryByRole('region', { name: 'Aktarım sonucu' })?.textContent ?? null
   const acik = (ad: string): boolean => [...document.querySelectorAll('h1')].at(-1)!.textContent === ad
+
+  // F4-43: Dosyadaki notlar: önizlemede hangi yerde görünüyorsa oraya yazılır (iki dosya, ekrandan, baştan sona).
+  it('Bitti (F4-43): önizlemede gösterilen yer ile yazılan yer aynı; ikinci kez aktarılınca hiçbir şey yazılmıyor', async () => {
+    const T = await timelineDosyasi(yol('Takip Alfa.xlsx'), 'Alfa', { fazlalik: true })
+    await duzenle(T, (k) => {
+      const s = k.worksheets[0]
+      const ilk = s.rowCount + 1
+      ;['GENEL NOTLAR / AÇIKLAMALAR', 'EP monografı uygulanacak.', 'MSDS geldi.', 'Yeri belli olmayan satır.', 'BCS Class 2'].forEach((x, i) => (s.getCell(`A${ilk + i}`).value = x))
+    })
+    const D = await durumDosyasi(yol('Alfa durum.xlsx'), ['Alfa'], { fazlalik: true })
+    const aktar = async (): Promise<AktarimOnizlemeProjesi> => {
+      await aktarimiAc()
+      await birak('Timeline dosyaları', T)
+      await birak('Durum dosyaları', D)
+      const s = satirlar()[0]
+      if (s.textContent!.includes('Atla')) await listedenSec(within(s).getByRole('combobox', { name: /: Atla$/ }), 'Var olan projeye ekle')
+      await dugmeyeBas('Önizle')
+      await olunca(() => expect(screen.queryByRole('navigation', { name: 'Aktarılacak projeler' })).not.toBeNull())
+      await bekle(50)
+      const [onizlenen] = ((await window.arge.aktarimOnizle()) as { projeler: AktarimOnizlemeProjesi[] }).projeler
+      for (const x of onizlenen.yeriOlmayan) expect(document.body.textContent).toContain(x.deger.split('\n')[0])
+      await dugmeyeBas('1 projeyi aktar')
+      if (document.querySelector('dialog') !== null) await dugmeyeBas('Aktar')
+      await olunca(() => expect(sonuc()).toContain('1 proje aktarıldı'))
+      return onizlenen
+    }
+    await ekraniAc()
+    const o = await aktar()
+    const kimlik = 'P-0003'
+    const kart = (await window.arge.projeKarti(kimlik)) as ProjeKartiVerisi
+    const bolum = (ad: string) => o.bolumler.find((b) => b.ad === ad)!
+    const alani = (ad: string, alan: string): string | undefined => bolum(ad).alanlar.find((a) => a.ad === alan)?.deger
+
+    const metinler = kart.etkinMadde.etkinMaddeler[0].metinler.map((m) => [m.ad, m.deger])
+    expect(metinler).toEqual(['Açıklama', 'Farmakope ve analitik metot'].map((ad) => [ad, alani('Etkin madde', ad)]))
+    expect(metinler.map(([, x]) => x)).toEqual([expect.stringContaining('MSDS geldi.'), 'EP monografı uygulanacak.'])
+    const kutular = kart.bolumler.find((b) => b.kimlik === 'durum')!.alanlar.map((a) => [a.ad, (a.deger as { metin: string } | null)?.metin]).filter(([, x]) => x !== undefined)
+    expect(kutular).toEqual(bolum('Durum açıklaması').alanlar.map((a) => [a.ad, a.deger]))
+    expect(kutular.filter(([, x]) => x!.startsWith("Excel'den: ")).map(([ad]) => ad)).toEqual(['Etkin madde siparişi', 'Patent'])
+    const dmf = bolum('DMF / CEP')
+    const degerlendirmeler = dmf.satirlar.map((s) => [s[0], s[dmf.sutunlar.indexOf('Değerlendirme')]])
+    expect(kart.etkinMadde.ureticiler.map((u) => [u.ad, u.degerlendirme])).toEqual(degerlendirmeler)
+    expect(degerlendirmeler.filter(([, x]) => x !== '').length).toBeGreaterThan(1)
+    const notlar = kart.bolumler.find((b) => b.kimlik === 'genel')!.alanlar.find((a) => a.ad === AKTARIM_NOTLARI_ALANI)!.deger as string
+    expect(notlar.split('\n').slice(0, o.yeriOlmayan.length)).toEqual(o.yeriOlmayan.map((x) => `${x.ad}: ${x.deger}`))
+    expect(notlar).toContain('Yeri belli olmayan satır.')
+    expect(JSON.stringify(kart)).not.toContain('Class 2') // programda zaten var
+
+    await dugmeyeBas('Projelere dön')
+    const kayitlar = async (): Promise<number[]> => Promise.all(['genel', 'etkin_madde', 'dmf_cep'].map(async (b) => (await bolumuOku(join(program.o.agYolu, 'projeler', kimlik), b)).kayitlar.size))
+    const once = await kayitlar()
+    await aktar()
+    expect(await kayitlar()).toEqual(once)
+  })
 
   it('Bitti: ilerleme görünüyor; başka ekrana geçilince aktarım sürüyor, ekran kaldığı yerden açılıyor; "Projelere dön" sonucu kapatıyor', async () => {
     webdav.kur(program.o.agYolu, { yazmaMs: 120 })
