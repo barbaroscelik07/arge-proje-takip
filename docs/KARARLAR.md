@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 10:20 (Denetleme; PR #143 birleşti)
+
+- Yeni geliştirme araçları: `playwright-core` (kullanıcı programı testleri) ve `resedit` (EXE simgesinin denetimi). İkisi de programın içine girmez.
+
 ## 29.12.2026 10:19 (Mimar, KP-175)
 
 - F3-P12 eklendi (F3-53, F3-54): arada kalan iki testin nedeni 0.3.0'dan önce bulunur. İkincisinde veri kaybolmuyor, çakışma sorusu yavaş bilgisayarda çıkmayabiliyor.

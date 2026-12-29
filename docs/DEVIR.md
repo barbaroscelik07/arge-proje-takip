@@ -16,7 +16,17 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sıradaki KP paketi F4-P8 (Basit, Ret 0; F4-25, F4-26, F4-27, F4-28, F3-48, F4-42), DEN-206 ile verildi; **yeni** Kullanıcı programı sohbeti yürütür (KARARLAR.md 28.12.2026 17:11). Dal: `adim/f4-25-projeler-listesi`. Sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+Sıradaki KP paketi **F3-P12** (Kritik, Ret 0; F3-53, F3-54: arada kalan iki test), DEN-207 ile verildi. Dal: `adim/f3-53-arada-kalan-testler`. Ondan sonra F4-P12; onun iki sorusu yanıtlandı (BT-101, TASARIM.md aynı adlı bölüm 4). Sonrası yol haritası "Güncel sıra". RAP'ta süren paket yok: sıradaki F4-P10 (F4-31, F4-32) F4-P9'u (KP) bekliyor, F4-P9'u birleştiren Denetleme ajanı verir. Sürüm 0.2.1 yayımlandı (28.12.2026; Denetleme): Release `v0.2.1`, zip var, ağır taramalar Windows'ta geçti. Günlük otomatik yedek bu sürümle gelir.
+
+PR #143 (F4-P8, KP, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 3f04417; Denetleme, 29.12.2026 10:20). F4-25, F4-26, F4-27, F4-28, F3-48, F4-42 `[x]`. Tür ürün adının altında, filtre satırı her zaman görünür, özet satırın altında açılıyor, EXE yeni simgeyi taşıyor, sayfanın sonunda tıklayınca birden çok proje seçilmesi düzeldi.
+
+Devir notu (PR #143):
+- **F4-40, F4-P12:** Yerel klasörün kökünde `tercihler.json` da vardır; klasör değişince taşınmaz, silinmez. Yeni kişisel tercihler `Tercihler` türüne ve `TercihDeposu`'na eklenir.
+- **Listede yeni bir düzenleme parçası:** `AcikHucre` ile sarılır ya da `TurHucresi` gibi `duzenleniyor` çağırır; düzenlenen satır filtreden çıksa da kalkmaz.
+- **Testlerde** özet satırı da `tbody tr`'dir: `:not([data-ayrinti])` kullanılır. Yerleşime bağlı davranış `yardimci/tarayici.ts` ile gerçek tarayıcıda denenir.
+- Sayfa kaydırılamayacak kadar kısaysa (çok az proje) "1 proje seçili" satırı tabloyu biraz aşağı iter; yanlış seçim yapmaz.
+
+Doğrulanmayanlar (PR #143): simgenin gerçek pencerede ve görev çubuğunda görünüşü; tıklama davranışı gerçek Windows program penceresinde. 0.3.0 denenirken bakılır.
 
 PR #141 (F3-P11, KP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 43c5f05; Denetleme, 29.12.2026 08:27). F3-50, F3-51 `[x]`. Kutuda yazarken başkasının aynı alana yazdığı değer artık sorusuz ezilmiyor (fareyle çıkış dahil, gerçek Electron penceresinde denendi); program kapatılırken yarım yazı kaydediliyor, saklanıyor ya da soruluyor.
 
@@ -349,7 +359,7 @@ Doğrulanamayanlar (PR #104): Dokuman.tsx (SecenekKartlari) ve ParcaliGirisler.t
 
 - (Denetleme; PR #131) Program ağ yokken açılırsa günlük yedek için bir sonraki bakış bir saat sonradır; ağ hemen gelse de beklenir. Veri kaybı yok, sonraki açılış ya da başka bilgisayar alır. Ağ gelince hemen bakılması istenirse adım gerekir (Mimar, faz sonunda).
 
-- (Denetleme; PR #133) "Dosya / bağlantı" penceresinde 50 MB notu gri yazı yerine sarı şeritte görünüyor ve seçilen saklamaya göre değişmiyor. Not yeri Arayüz ajanından istendi (KP-167); adımları F3-47 (ARY) ve F3-48 (KP).
+- (Denetleme; PR #143) `FiltreDugmesi` (ortak/arayuz) artık hiçbir ekranda kullanılmıyor; kaldırılması için adım gerekir (Mimar, faz sonunda).
 
 ## Eklenecek testler
 
