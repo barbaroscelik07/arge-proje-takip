@@ -657,7 +657,8 @@ Genel kurallar: Ekranda "Kanban", "Gantt" yazmaz; Projeler'de Takvim sekmesi yok
   | İşlem yarıda kesildi (program ya da ağ gitti) | Proje ya eski ya yeni halindedir; hiçbir bilgi kaybolmaz; yeniden açılınca tamamlanır ya da geri döner |
   | İki kişi aynı projeye aynı anda doz ekledi | Tek ana proje kalır, iki doz da durur |
   | Biri dozu bağlarken öteki ortak bilgiyi değiştirdi | Değişiklik kaybolmaz; değer farklıysa sorulur |
-  | Aynı alanda farklı değer var | Sorulur; seçilmeyen değer dozun eski kaydında kalır; sorular bitmeden hiçbir şey yazılmaz |
+  | Aynı alanda farklı değer var | Sorulur; seçilmeyen değer dozun eski kaydında kalır ve ait olduğu projenin Geçmiş'ine yazılır; sorular bitmeden hiçbir şey yazılmaz |
+  | Bir yanda boş, öteki yanda dolu değer var | Sorulmaz; dolu olan alınır (BT-100) |
   | Ağ yokken doz eklendi | Ağ gelince yazılır, iki kez oluşmaz |
   | Ayırma | Doz, ortak bilgilerin o anki haliyle bağımsız olur; öteki dozlar değişmez |
   | Ekleme ya da ayırma Ctrl+Z ile geri alındı | Önceki hal eksiksiz döner; arada başkasının yazdığı ezilmez |
