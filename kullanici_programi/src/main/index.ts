@@ -1,12 +1,15 @@
 import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { OLAY_KANALLARI, SAYFA_KANALI, type YaziIstegi } from '../kopru'
-import { baglantiAyariniHazirla, kayitliAgYolu, YEREL_KOK } from './baglantiAyari'
+import { ayariDegistir, baglantiAyariniHazirla, kayitliAgYolu, YEREL_KOK } from './baglantiAyari'
 import { kapanisDenetimi, kapanistaKaydet, kapanistanOnce, kopruyuKur, oturumKapaniyor, sayfaKapisi, type KopruBildirimleri, type Kurulum } from './kurulum'
-import { KlasorSoruKutusu } from './klasorSecimi'
+import { klasoruDegistir } from './klasorDegistirme'
+import { KlasorSoruKutusu, type KlasorSecici } from './klasorSecimi'
 import { menuyuKaldir } from './menu'
 import { OZET_YENILEME_ARALIGI_MS } from './ozetOkuyucu'
 import { pencereAyarlari } from './pencereAyarlari'
+import { pdfYap } from './raporPdf'
+import type { SistemIslevleri } from './veriIsleyicileri'
 import { yazimDenetiminiKapat } from './yazimDenetimi'
 
 // F2-02: Kullanıcı programının ana süreci. Tek pencere açar.
@@ -24,16 +27,20 @@ async function yoluSor(pencere: BrowserWindow): Promise<string | null> {
   return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
 }
 
+// F4-12: Raporun kaydedileceği klasör.
+async function raporKlasoruSec(pencere: BrowserWindow, baslangic: string): Promise<string | null> {
+  const secim = await dialog.showOpenDialog(pencere, { title: 'Raporun kaydedileceği klasörü seçin', defaultPath: baslangic, properties: ['openDirectory', 'createDirectory', 'dontAddToRecent'] })
+  return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
+}
+
 // F2-42: Doküman için dosya seçme penceresi; program penceresine bağlı açılır.
-async function dosyaSec(): Promise<string | null> {
-  const pencere = BrowserWindow.getAllWindows()[0]
+async function dosyaSec(pencere: BrowserWindow): Promise<string | null> {
   const secim = await dialog.showOpenDialog(pencere, { title: 'Dosya seçin', properties: ['openFile', 'dontAddToRecent'] })
   return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
 }
 
 // F3-19: "Excel'den aktar" ekranının "Dosya seç" ve "Klasör seç" pencereleri.
-async function aktarimDosyaSec(tur: 'dosya' | 'klasor'): Promise<string[]> {
-  const pencere = BrowserWindow.getAllWindows()[0]
+async function aktarimDosyaSec(pencere: BrowserWindow, tur: 'dosya' | 'klasor'): Promise<string[]> {
   const secim = await dialog.showOpenDialog(
     pencere,
     tur === 'klasor'
@@ -46,8 +53,11 @@ async function aktarimDosyaSec(tur: 'dosya' | 'klasor'): Promise<string[]> {
 // F2-24 (MIM-54): Kapanma istekleri (pencerenin çarpısı ve programın kapatılması) kapanış kaydından geçer.
 let kapanmaIstegi: (olay: { preventDefault: () => void }, oturum?: boolean) => void = () => undefined
 
+// Program penceresi. F4-13: Rapor basılırken ayrıca gizli bir pencere vardır; bildirimler ve sorular yalnızca buraya gider.
+let programPenceresi: BrowserWindow | null = null
+
 function pencereAc(): BrowserWindow {
-  const pencere = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js')))
+  const pencere = (programPenceresi = new BrowserWindow(pencereAyarlari(join(__dirname, '../preload/index.js'))))
   pencere.on('close', (olay) => kapanmaIstegi(olay)) // pencere kayıt bitene kadar açık kalır ("Kaydediliyor…")
   pencere.on('session-end', () => kapanmaIstegi({ preventDefault: () => undefined }, true)) // F3-51: Windows oturumu kapanıyor
   pencere.once('ready-to-show', () => pencere.show())
@@ -62,9 +72,9 @@ function pencereAc(): BrowserWindow {
 const tekProgram = app.requestSingleInstanceLock()
 if (!tekProgram) app.quit()
 app.on('second-instance', () => {
-  const pencere = BrowserWindow.getAllWindows()[0]
-  if (pencere?.isMinimized()) pencere.restore()
-  pencere?.focus()
+  if (programPenceresi?.isDestroyed()) return
+  if (programPenceresi?.isMinimized()) programPenceresi.restore()
+  programPenceresi?.focus()
 })
 
 if (tekProgram) void app.whenReady().then(() => {
@@ -72,26 +82,58 @@ if (tekProgram) void app.whenReady().then(() => {
   // hazırlanması (ağ klasörünün denetimi) beklenmez. Yerel özet listesi hemen gelir; ozetler\ klasörü düzenli
   // yenilenir; açılış denetimi arkada ve sırayla.
   const pencere = pencereAc()
-  const bildir = (kanal: string) => () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(kanal))
+  const pencereler = (): BrowserWindow[] => BrowserWindow.getAllWindows().filter((w) => w.id === pencere.id)
+  const bildir = (kanal: string) => () => pencereler().forEach((w) => w.webContents.send(kanal))
   const klasorSorusu = new KlasorSoruKutusu(bildir(OLAY_KANALLARI.klasorSorusuDegisti)) // F4-39
   const ayardakiYol = kayitliAgYolu(programKlasoru(), YEREL_KOK) // F4-16: açılıştaki liste ağ denetimini beklemez
-  const baglanti = baglantiAyariniHazirla(programKlasoru(), YEREL_KOK, { yoluSor: () => yoluSor(pencere), kutu: klasorSorusu })
+  const secici: KlasorSecici = { yoluSor: () => yoluSor(pencere), kutu: klasorSorusu }
+  const baglanti = baglantiAyariniHazirla(programKlasoru(), YEREL_KOK, secici)
+  // F4-40: Kullanılan yol; bağlantı hazırlanana kadar ayardaki.
+  let agYolu: string | null = null
+  void ayardakiYol.then((yol) => (agYolu ??= yol))
+  void baglanti.then((b) => 'agYolu' in b && (agYolu = b.agYolu))
+  let yenidenAc = false
   // F4-16: Başka bir ortak klasöre geçilince ekran baştan yüklenir; eski sayfanın istekleri yanıtsız kalır.
   const kapi = sayfaKapisi()
   ipcMain.on(SAYFA_KANALI, (olay) => void (olay.returnValue = kapi.sayfa()))
   // F3-43: Ekran yanıt veriyorsa yüklemeyi kendisi yapar: açık pencere varsa kapanmasını bekler.
   const klasorDegisti: KopruBildirimleri['klasorDegisti'] = ({ ekranHazir, yazilamiyor }) => {
     kapi.ilerlet()
-    BrowserWindow.getAllWindows().forEach((w) => (ekranHazir ? w.webContents.send(OLAY_KANALLARI.klasorDegisti, yazilamiyor) : w.webContents.reload()))
+    pencereler().forEach((w) => (ekranHazir ? w.webContents.send(OLAY_KANALLARI.klasorDegisti, yazilamiyor) : w.webContents.reload()))
   }
-  const yaziIstendi = (istek: YaziIstegi): void => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send(OLAY_KANALLARI.yaziIstendi, istek)) // F3-42
-  const kurulum = kopruyuKur(kapi.ipc(ipcMain), baglanti, YEREL_KOK, { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti), klasorDegisti, yaziIstendi }, { dosyaSec, aktarimDosyaSec, ac: (yol) => shell.openPath(yol), tarayicidaAc: (adres) => shell.openExternal(adres) }, ayardakiYol, klasorSorusu)
+  const yaziIstendi = (istek: YaziIstegi): void => pencereler().forEach((w) => w.webContents.send(OLAY_KANALLARI.yaziIstendi, istek)) // F3-42
+  const bildirimler: KopruBildirimleri = { ozetlerDegisti: bildir(OLAY_KANALLARI.ozetlerDegisti), durumDegisti: bildir(OLAY_KANALLARI.durumDegisti), klasorDegisti, yaziIstendi, raporDegisti: bildir(OLAY_KANALLARI.raporDegisti) }
+  const sistem: SistemIslevleri = {
+    dosyaSec: () => dosyaSec(pencere),
+    aktarimDosyaSec: (tur) => aktarimDosyaSec(pencere, tur),
+    ac: (yol) => shell.openPath(yol),
+    tarayicidaAc: (adres) => shell.openExternal(adres),
+    rapor: { belgeler: () => app.getPath('documents'), klasorSec: (baslangic) => raporKlasoruSec(pencere, baslangic), pdfYap, kaynakKlasoru: join(__dirname, 'kaynaklar') }, // F4-12
+    ortakKlasor: {
+      yol: async () => (await ayardakiYol, agYolu),
+      degistir: (bekleyenSayisi) =>
+        klasoruDegistir({
+          simdiki: agYolu,
+          secici,
+          bekleyenSayisi,
+          sakla: (karar) => ayariDegistir(programKlasoru(), YEREL_KOK, karar),
+          yenidenAc: () => {
+            yenidenAc = true
+            app.quit()
+          }
+        })
+    }
+  }
+  const kurulum = kopruyuKur(kapi.ipc(ipcMain), baglanti, YEREL_KOK, bildirimler, sistem, ayardakiYol, klasorSorusu)
   // F2-24: Kapanırken bekleyen değişiklikler kaybolmaz (bekleyen\ klasörüne yazılır); sonra program kapanır. MIM-54:
   // pencere çarpıyla kapatılınca da kayıt bitene kadar açık kalır ve "Kaydediliyor…" gösterir.
   let acik: Kurulum | null = null
   kapanmaIstegi = kapanisDenetimi(
     (oturum) => (oturum ? kapanistaKaydet(kurulum, YEREL_KOK, 0, undefined, 0) : kapanistaKaydet(kurulum, YEREL_KOK)), // F3-51: oturum kapanırken ağ beklenmez, hepsi bu bilgisayara yazılır
-    () => app.quit(),
+    () => {
+      if (yenidenAc) app.relaunch() // F4-40: program kapanınca yeni klasörle açılır
+      app.quit()
+    },
     (oturum) => (acik === null ? null : oturum ? oturumKapaniyor(acik) : kapanistanOnce(acik)) // F3-21, F3-51
   )
   app.on('before-quit', (olay) => kapanmaIstegi(olay))

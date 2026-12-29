@@ -67,6 +67,13 @@ async function ayarYaz(klasor: string, ayar: BaglantiAyari): Promise<void> {
   await jsonYaz(klasor, BAGLANTI_DOSYASI, ayar)
 }
 
+// F4-40: Kişisel Ayarlar'dan değiştirilen klasör iki yere de yazılır. Program klasörüne yazılamazsa hata fırlatılır ve eski klasör kalır:
+// açılışta oradaki yol önce gelir.
+export async function ayariDegistir(programKlasoru: string, yerelKok: string, ayar: BaglantiAyari): Promise<void> {
+  await ayarYaz(programKlasoru, ayar)
+  await ayarYaz(yerelKok, ayar).catch(() => undefined)
+}
+
 // F4-39 (TASARIM.md 4): Kayıtlı yolda hiç proje yoksa ve yakınında varsa yakındakiler; yoksa ya da bakılamadıysa boş. Klasörde proje
 // varsa (olağan hal) yalnızca projeler\ klasörü listelenir.
 async function yanlisYol({ agYolu, kal }: BaglantiAyari): Promise<BulunanKlasor[]> {

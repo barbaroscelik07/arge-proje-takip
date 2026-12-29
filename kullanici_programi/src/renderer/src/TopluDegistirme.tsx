@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Alan, SecimSatiri, type SeritEylemi } from '@arge/arayuz'
 import type { TabloAlani, TabloDegeri } from '../../kopru'
 import type { ProjeSatiri } from './projelerListesi'
@@ -76,7 +76,7 @@ export function useTabloYerinde(satir: RefObject<HTMLElement>, gorunur: boolean)
 }
 
 // Alanlarda seçilen projelerin ortak değeri görünür; değerler farklıysa alan boştur.
-export function TopluDegistirme({ secilen, onIslem, alanlarla, eylem }: { secilen: readonly ProjeSatiri[]; onIslem: (i: Islem) => void; alanlarla: boolean; eylem: SeritEylemi }) {
+export function TopluDegistirme({ secilen, onIslem, alanlarla, menu, eylem }: { secilen: readonly ProjeSatiri[]; onIslem: (i: Islem) => void; alanlarla: boolean; menu?: ReactNode; eylem: SeritEylemi }) {
   // F3-50: Açılır liste açıkken liste yenilendiyse değişiklik, açılırken görülen değerlere göre verilir.
   const acilirken = useRef<{ kutu: Element; secilen: readonly ProjeSatiri[] } | null>(null)
   const gorulen = (): readonly ProjeSatiri[] => (acilirken.current?.kutu.isConnected ? acilirken.current.secilen : secilen)
@@ -87,7 +87,7 @@ export function TopluDegistirme({ secilen, onIslem, alanlarla, eylem }: { secile
     </div>
   )
   return (
-    <SecimSatiri ad="Toplu değiştirme" metin={`${secilen.length} proje seçili`} eylemler={[eylem]}>
+    <SecimSatiri ad="Toplu değiştirme" metin={`${secilen.length} proje seçili`} menu={menu} eylemler={[eylem]}>
       {alanlarla && (
         <>
           {alan('durum', ortak((s) => s.durum ?? ''), DURUM_SECENEKLERI, (m) => m)}

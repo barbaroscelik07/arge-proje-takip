@@ -44,8 +44,8 @@ const menuden = async (dugme: HTMLElement, islem: string): Promise<void> => {
   fireEvent.click(dugme)
   await bekle()
   const secenekler = screen.getAllByRole('menuitem')
-  expect(secenekler.map((x) => x.textContent)).toEqual([islem]) // menüde yalnızca bu vardır
-  fireEvent.click(secenekler[0])
+  expect(secenekler.map((x) => x.textContent)).toEqual(islem === 'Geri yükle' ? [islem] : ['Rapor al', islem]) // F4-11
+  fireEvent.click(secenekler.at(-1)!)
   await bekle(20)
 }
 const copDugmesi = (): HTMLElement => screen.getByRole('button', { name: /^Çöp kutusu( \(\d+\))?$/ })
@@ -61,7 +61,7 @@ describe('çöp kutusu · Projeler listesi (F3-24)', { timeout: 60_000 }, () => 
     await ekraniAc()
     expect(toplam()).toBe('3')
     await sec('Alfa')
-    expect(secimSatiri()!.textContent).toBe('1 proje seçiliÇöp kutusuna taşı') // Durum ve Öncelik yok
+    expect(secimSatiri()!.textContent).toBe('1 proje seçiliRapor alÇöp kutusuna taşı') // Durum ve Öncelik yok
     await sec('Alfa', 'Gama')
     expect(secimSatiri()!.textContent).toMatch(/^2 proje seçiliDurum.*Öncelik.*Çöp kutusuna taşı$/)
     fireEvent.click(within(secimSatiri()!).getByRole('button', { name: 'Çöp kutusuna taşı' }))
@@ -164,7 +164,9 @@ describe('çöp kutusu · Projeler listesi (F3-24)', { timeout: 60_000 }, () => 
     await yenile()
     await sec('Beta')
     expect(secimSatiri()).toBeNull()
-    expect(within(satirlar()[0]).queryByRole('button', { name: /işlemler/ })).toBeNull()
+    fireEvent.click(within(satirlar()[0]).getByRole('button', { name: /işlemler/ }))
+    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Rapor al']) // F4-11: bakımda da alınır
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
     await copuAc()
     expect(adlar()).toEqual(['Alfa'])
     expect(within(satirlar()[0]).queryByRole('button', { name: /işlemler/ })).toBeNull()

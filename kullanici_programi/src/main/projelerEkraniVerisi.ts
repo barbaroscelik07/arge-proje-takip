@@ -31,7 +31,7 @@ export async function projeVerileriniHizliOku(o: VeriOrtami, kimlik: string, oto
   const p = (await projeyiYereldenOku(o, kimlik)) ?? (await projeOku(o, kimlik, (bolum) => !GECMIS_BOLUMU.test(bolum)))
   return verileriKur(o, p, p.yereldenOkundu ? yerelTanim(o, bilinenTanim) : agdanTanim(o), oto)
 }
-const yerelTanim = async (o: VeriOrtami, bilinen: MilestoneTanimi | null): Promise<MilestoneTanimi | null> => bilinen ?? (await milestoneTanimKaydiniOku(yerelKopyaKlasoru(o)))?.tanim ?? null
+export const yerelTanim = async (o: VeriOrtami, bilinen: MilestoneTanimi | null): Promise<MilestoneTanimi | null> => bilinen ?? (await milestoneTanimKaydiniOku(yerelKopyaKlasoru(o)))?.tanim ?? null
 
 async function verileriKur(o: VeriOrtami, p: ArayuzProje, tanimOkumasi: Promise<MilestoneTanimi | null>, oto?: OtomatikKayit): Promise<ProjeVerileri | { hata: string }> {
   if (p.hata !== undefined) return { hata: p.hata }

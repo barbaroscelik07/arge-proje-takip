@@ -67,6 +67,15 @@ const kopru: ArgeKopru = {
   klasorSorusu: () => cagir(K.klasorSorusu),
   klasorYanitla: (no, yanit) => cagir(K.klasorYanitla, no, yanit),
   klasorSorusuDegisti: (dinleyici) => dinle(OLAY_KANALLARI.klasorSorusuDegisti, dinleyici),
+  ortakKlasor: () => cagir(K.ortakKlasor),
+  klasorDegistir: () => cagir(K.klasorDegistir),
+  raporKlasoru: () => cagir(K.raporKlasoru),
+  raporKlasoruSec: () => cagir(K.raporKlasoruSec),
+  raporAl: (istek) => cagir(K.raporAl, istek),
+  raporDurumu: () => cagir(K.raporDurumu),
+  raporAc: (ne) => cagir(K.raporAc, ne),
+  raporKapat: () => cagir(K.raporKapat),
+  raporDegisti: (dinleyici) => dinle(OLAY_KANALLARI.raporDegisti, dinleyici),
   dosyaYolu: (dosya) => webUtils.getPathForFile(dosya)
 }
 contextBridge.exposeInMainWorld('arge', kopru)

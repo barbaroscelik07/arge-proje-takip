@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { IlerlemeCubugu, IslemMenusu, KapaliNedeni, OncelikIsareti, ProjeDurumuEtiketi, RENKLER, Sekmeler, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI, YerindeBaslik, zamanYaz } from '@arge/arayuz'
-import type { ProjeKartiVerisi } from '../../kopru'
+import { IlerlemeCubugu, IslemMenusu, KapaliNedeni, OncelikIsareti, ProjeDurumuEtiketi, RaporAlMenusu, RENKLER, Sekmeler, tarihYaz, UyariSeridi, YAZI_BOYUTU, YAZI_KALINLIGI, YerindeBaslik, zamanYaz } from '@arge/arayuz'
+import type { ProjeKartiVerisi, RaporTuru } from '../../kopru'
 import { BilgilerSekmesi } from './BilgilerSekmesi'
 import { CakismaSorulari } from './CakismaSorulari'
 import { DokumanlarSekmesi } from './DokumanlarSekmesi'
@@ -14,6 +14,7 @@ import { durumOku, metin, oncelikOku } from './projelerListesi'
 import { TedarikSekmesi } from './TedarikSekmesi'
 import { useCtrlZ } from './useCtrlZ'
 import { useProjeKarti } from './useProjeKarti'
+import type { Raporlar } from './useRaporlar'
 import { useSaltOkunurGecisi } from './yarimYazi'
 
 // F2-33: Proje kartı (A4): üst bölüm ve sekmeler. Değerler ana süreçte hazırlanır (projeKarti); ekran hesap yapmaz.
@@ -87,9 +88,10 @@ export interface ProjeKartiOzellikleri {
   satirCopte?: string | null // F3-24: listedeki çöp kutusu bilgisi
   onCopeTasi: () => void // F3-24
   onGeriYukle: () => void // F3-24
+  raporlar: Raporlar // F4-11
 }
 
-export function ProjeKarti({ kimlik, ad, surum, yazilan = 0, duzenlemeAcik: programDuzenlemesi, aktariliyor = false, onProjeler, satirCopte, onCopeTasi, onGeriYukle }: ProjeKartiOzellikleri) {
+export function ProjeKarti({ kimlik, ad, surum, yazilan = 0, duzenlemeAcik: programDuzenlemesi, aktariliyor = false, onProjeler, satirCopte, onCopeTasi, onGeriYukle, raporlar }: ProjeKartiOzellikleri) {
   const kutu = useRef<HTMLDivElement>(null)
   const [soruNo, setSoruNo] = useState(0) // artınca çakışmalar yeniden sorulur
   // aliniyor: sorular isteniyor; soruldu: süren çakışma soruldu; yazilan: yeniden istenirken
@@ -144,6 +146,7 @@ export function ProjeKarti({ kimlik, ad, surum, yazilan = 0, duzenlemeAcik: prog
   const baslik = metin(ust?.urunAdi) || ad
   const durum = ust === null ? null : durumOku(ust.durum)
   const programinNedeni = useContext(KapaliNedeni)
+  const raporAl = (rapor: RaporTuru): void => raporlar.al(rapor, [kimlik])
   return (
     <KapaliNedeni.Provider value={programinNedeni ?? (aktariliyor ? AKTARILIYOR : copte !== null ? COPTE : null)}>
       <div ref={kutu} data-proje={baslik} style={{ display: 'contents' }}>
@@ -161,12 +164,15 @@ export function ProjeKarti({ kimlik, ad, surum, yazilan = 0, duzenlemeAcik: prog
             </h1>
             {durum !== null && <ProjeDurumuEtiketi durum={durum} />}
             {ust !== null && <OncelikIsareti uzun oncelik={oncelikOku(ust.oncelik)} soluk={durum === 'İptal edildi'} />}
-            {okunan !== null && programDuzenlemesi && !aktariliyor && (
-              <span style={{ marginLeft: 'auto' }}>
+            {okunan !== null && !aktariliyor && (
+              <span style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
                 {copte === null ? (
-                  <IslemMenusu ad="Proje işlemleri" islemler={['copeTasi']} onSec={onCopeTasi} />
+                  <>
+                    <RaporAlMenusu onRapor={raporAl} hazirlaniyor={raporlar.hazirlaniyor} />
+                    <IslemMenusu ad="Proje işlemleri" islemler={['raporAl', ...(programDuzenlemesi ? ['copeTasi' as const] : [])]} kapali={raporlar.hazirlaniyor ? ['raporAl'] : []} onSec={onCopeTasi} onRapor={raporAl} />
+                  </>
                 ) : (
-                  <IslemMenusu ad="Proje işlemleri" islemler={['geriYukle']} onSec={onGeriYukle} />
+                  programDuzenlemesi && <IslemMenusu ad="Proje işlemleri" islemler={['geriYukle']} onSec={onGeriYukle} />
                 )}
               </span>
             )}

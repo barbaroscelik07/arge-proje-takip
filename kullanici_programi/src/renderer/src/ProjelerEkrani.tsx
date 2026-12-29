@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
-import { AramaKutusu, ArtiIkonu, BosHal, Dugme, DurumOzeti, DurumOzetKarti, UstAlan, type TabloSirasi } from '@arge/arayuz'
+import { AramaKutusu, ArtiIkonu, BosHal, Dugme, DurumOzeti, DurumOzetKarti, RaporAlMenusu, UstAlan, type TabloSirasi } from '@arge/arayuz'
 import type { FiltreSecenekleri, HucreSonucu, ProgramDurumu } from '../../kopru'
 import { FiltreSatiri } from './FiltreSatiri'
 import { BOS_FILTRE, BOS_SECENEKLER, filtrele, filtreMenuleri, secimVar, turListesi } from './projeFiltresi'
 import type { GeriAlinabilir } from './geriAlma'
 import type { CopKutusu } from './useCopKutusu'
+import type { Raporlar } from './useRaporlar'
 import { duzenlenenSatir, ProjelerTablosu, useDuzenlenenSatir } from './ProjelerTablosu'
 import { hucreDegisikligi, sutunAdlari, type ProjeDegisikligi } from './tabloAlanlari'
 import type { YapistirmaPlani } from './tabloPanosu'
@@ -35,12 +36,13 @@ export interface ProjelerEkraniOzellikleri {
   listeBilinmiyor: boolean // F3-45
   baglanti: ProgramDurumu['baglanti'] | null // F2-53; null: ortak klasör henüz bilinmiyor (yolu soruluyor olabilir)
   cop: CopKutusu
+  raporlar: Raporlar // F4-11: seçim satırında ve satırın "⋯" menüsünde "Rapor al"
   gorunur: boolean // F2-33: proje kartı açıkken ekran gizlidir; arama, filtre ve seçim korunur
 }
 
 const COP_SIRASI: TabloSirasi = { sutun: 'copte', yon: 'azalan' }
 
-export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis, onKartAc, onAktar, gorunur, baglanti, listeBilinmiyor }: ProjelerEkraniOzellikleri) {
+export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis, onKartAc, onAktar, gorunur, baglanti, listeBilinmiyor, raporlar }: ProjelerEkraniOzellikleri) {
   const [aranan, setAranan] = useState('')
   const [siralama, setSiralama] = useState<TabloSirasi | null>(null)
   const [secili, setSecili] = useState<string[]>([])
@@ -132,6 +134,7 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
             secilen={secilenler}
             onIslem={baslat}
             alanlarla={alanlarla && !copAcik}
+            menu={copAcik ? undefined : <RaporAlMenusu onRapor={(rapor) => raporlar.al(rapor, secilenler.map((s) => s.kimlik))} hazirlaniyor={raporlar.hazirlaniyor} />}
             eylem={copAcik ? { ad: 'Geri yükle', onSec: () => cop.geriYukle(secilenler.map((s) => s.kimlik)) } : { ad: 'Çöp kutusuna taşı', onSec: () => cop.tasi(secilenler.map((s) => s.kimlik)) }}
           />
         </div>
@@ -161,7 +164,18 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
             ozetSurumu={tumu}
             acilacakOzet={yeniProje}
             onOzetAcildi={() => setYeniProje(undefined)}
-            satirMenusu={duzenlemeAcik ? { islemler: [copAcik ? 'geriYukle' : 'copeTasi'], onSec: (kimlik) => (copAcik ? cop.geriYukle([kimlik]) : cop.tasi([kimlik])) } : undefined}
+            satirMenusu={
+              copAcik
+                ? duzenlemeAcik
+                  ? { islemler: ['geriYukle'], onSec: (kimlik) => cop.geriYukle([kimlik]) }
+                  : undefined
+                : {
+                    islemler: ['raporAl', ...(duzenlemeAcik ? ['copeTasi' as const] : [])],
+                    onSec: (kimlik) => cop.tasi([kimlik]),
+                    onRapor: (kimlik, rapor) => raporlar.al(rapor, [kimlik]),
+                    kapali: () => (raporlar.hazirlaniyor ? ['raporAl'] : [])
+                  }
+            }
           />
         </div>
       )}

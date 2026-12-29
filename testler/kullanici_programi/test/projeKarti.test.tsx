@@ -241,7 +241,7 @@ describe('Bilgiler sekmesi (F2-34)', () => {
       expect(screen.queryByText(YAZI)).toBeNull()
     }
     // Üst bantta yalnızca ürün adı düzenlenir; sağında projenin işlem menüsü (F3-24)
-    expect(within(screen.getByRole('heading', { level: 1 }).closest('header')!).getAllByRole('button').map((d) => d.getAttribute('aria-label') ?? d.textContent)).toEqual(['Projeler', 'Ürün adı: Ürün A', 'Ürün adı: düzenle', 'Proje işlemleri'])
+    expect(within(screen.getByRole('heading', { level: 1 }).closest('header')!).getAllByRole('button').map((d) => d.getAttribute('aria-label') ?? d.textContent)).toEqual(['Projeler', 'Ürün adı: Ürün A', 'Ürün adı: düzenle', 'Rapor al', 'Proje işlemleri'])
     await yaz('Analist', 'Kişi B')
     expect(alan('Analist').textContent).toBe('Kişi B')
   })

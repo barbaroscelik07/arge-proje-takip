@@ -1,11 +1,15 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect } from 'vitest'
 import { ozetleriOku, type BilgiDosyasiVerisi, type ProjeOzeti } from '@arge/veri'
 import { KOPRU_KANALLARI, type ArgeKopru, type KopruIslevi, type YaziIstegi } from '../../../../kullanici_programi/src/kopru'
 import { kapanistaKaydet, kopruyuKur, sayfaKapisi, type Kurulum } from '../../../../kullanici_programi/src/main/kurulum'
+import { ayariDegistir } from '../../../../kullanici_programi/src/main/baglantiAyari'
+import { klasoruDegistir } from '../../../../kullanici_programi/src/main/klasorDegistirme'
+import { KlasorSoruKutusu } from '../../../../kullanici_programi/src/main/klasorSecimi'
+import { RAPOR_KAYNAKLARI } from '../../../../kullanici_programi/src/main/raporKaynaklari'
 import { projeOku, sonKayitlariUnut, yeniProje, type VeriOrtami } from '../../../../kullanici_programi/src/main/veriIsleyicileri'
 import { oturumdaYazilanlariUnut } from '../../../../kullanici_programi/src/main/yazilanKayitlar'
 import { Uygulama } from '../../../../kullanici_programi/src/renderer/src/Uygulama'
@@ -20,6 +24,19 @@ export interface Program {
 }
 export const secilecekDosya = (): string => join(tmp, 'Not.pdf') // "Dosya seç" bunu verir
 export const secilecekler: Record<'dosya' | 'klasor', string[]> = { dosya: [], klasor: [] } // F3-19: "Dosya seç" ve "Klasör seç" bunları verir
+// F4-12: Rapor. klasor: klasör seçme penceresinin vereceği (null: vazgeçildi); acilanlar: Windows'ta açılan dosya ve klasörler.
+export const rapor = { klasor: null as string | null, acilanlar: [] as string[] }
+export const belgeler = (): string => join(tmp, 'Belgeler')
+function kaynaklar(): string {
+  const klasor = join(tmp, 'kaynaklar')
+  mkdirSync(klasor, { recursive: true })
+  for (const [ad, yer] of Object.entries(RAPOR_KAYNAKLARI)) copyFileSync(join(process.cwd(), '..', '..', yer, ad), join(klasor, ad)) // testler/kullanici_programi klasöründen
+  return klasor
+}
+// F4-40: Ortak klasörü değiştirme. secilen: klasör seçme penceresinin vereceği; yenidenAcilis: program kaç kez yeniden açılmak istedi
+// (kapanıp açılmayı test yapar).
+export const klasorDegisimi = { secilen: null as string | null, yenidenAcilis: 0 }
+export const programKlasoru = (): string => join(tmp, 'program')
 export const tarayicidaAcilanlar: string[] = [] // F3-31
 let tmp = ''
 export const geciciKlasor = (): string => tmp
@@ -27,6 +44,9 @@ export let program: Program
 
 export async function programKur(urunler: readonly string[] = ['Deneme Ürün']): Promise<Program> {
   tmp = mkdtempSync(join(tmpdir(), 'arge-program-'))
+  Object.assign(rapor, { klasor: null, acilanlar: [] })
+  Object.assign(klasorDegisimi, { secilen: null, yenidenAcilis: 0 })
+  mkdirSync(programKlasoru())
   const o: VeriOrtami = { agYolu: join(tmp, 'ag'), yerelKok: join(tmp, 'yerel') }
   mkdirSync(o.agYolu)
   writeFileSync(secilecekDosya(), 'deneme')
@@ -36,37 +56,66 @@ export async function programKur(urunler: readonly string[] = ['Deneme Ürün'])
 
 // Program yeniden açılır: önceki çalışmanın belleği yoktur.
 // yazisiz: ana süreç, ekrandan yarım yazıyı isteyemiyor (F3-42). donuk: istiyor, ekran yanıt vermiyor (F3-51).
-export async function programiAc(o: VeriOrtami, { yazisiz = false, donuk = false } = {}): Promise<Program> {
+export async function programiAc(o: VeriOrtami, { yazisiz = false, donuk = false, agYok = false } = {}): Promise<Program> {
   sonKayitlariUnut()
   oturumdaYazilanlariUnut()
   const isleyiciler = new Map<string, (...a: unknown[]) => Promise<unknown>>()
-  const dinleyenler = { ozetler: new Set<() => void>(), durum: new Set<() => void>(), yazi: new Set<(i: YaziIstegi) => void>(), klasor: new Set<(yazilamiyor: boolean) => void>() }
+  mkdirSync(belgeler(), { recursive: true })
+  const klasorSorusu = new KlasorSoruKutusu(() => dinleyenler.soru.forEach((f) => f()))
+  const dinleyenler = { soru: new Set<() => void>(), rapor: new Set<() => void>(), ozetler: new Set<() => void>(), durum: new Set<() => void>(), yazi: new Set<(i: YaziIstegi) => void>(), klasor: new Set<(yazilamiyor: boolean) => void>() }
   const kapi = sayfaKapisi() // main/index.ts'teki gibi: eski sayfanın istekleri yanıtsız kalır
   let sayfa = kapi.sayfa()
   const yukle = (): void => {
     sayfa = kapi.sayfa()
+    yoldaki.clear()
     yenidenYukle()
   }
-  const kurulum = await kopruyuKur(kapi.ipc({ handle: (kanal, f) => void isleyiciler.set(kanal, f as never) }), Promise.resolve({ durum: 'hazır', agYolu: o.agYolu, soruldu: false }), o.yerelKok, {
+  const kurulum = await kopruyuKur(kapi.ipc({ handle: (kanal, f) => void isleyiciler.set(kanal, f as never) }), Promise.resolve(agYok ? { durum: 'ulaşılamıyor' as const, agYolu: o.agYolu, soruldu: false, hata: 'ENOENT' } : { durum: 'hazır' as const, agYolu: o.agYolu, soruldu: false }), o.yerelKok, {
     ozetlerDegisti: () => dinleyenler.ozetler.forEach((f) => f()),
     durumDegisti: () => dinleyenler.durum.forEach((f) => f()),
+    raporDegisti: () => dinleyenler.rapor.forEach((f) => f()),
     klasorDegisti: ({ ekranHazir, yazilamiyor }) => {
       kapi.ilerlet()
       if (ekranHazir) dinleyenler.klasor.forEach((f) => f(yazilamiyor))
       else yukle()
     },
     ...(yazisiz ? {} : { yaziIstendi: (i: YaziIstegi) => donuk || dinleyenler.yazi.forEach((f) => f(i)) })
-  }, { dosyaSec: async () => secilecekDosya(), aktarimDosyaSec: async (tur) => secilecekler[tur], ac: async () => '', tarayicidaAc: async (adres) => void tarayicidaAcilanlar.push(adres) })
+  }, {
+    dosyaSec: async () => secilecekDosya(),
+    aktarimDosyaSec: async (tur) => secilecekler[tur],
+    ac: async (yol) => (rapor.acilanlar.push(yol), ''),
+    tarayicidaAc: async (adres) => void tarayicidaAcilanlar.push(adres),
+    // PDF'in kendisi raporPdf.test.ts'te gerçek Electron'la basılır; burada dosyaya belgenin HTML'i yazılır.
+    rapor: { belgeler, klasorSec: async () => rapor.klasor, pdfYap: async (r) => Buffer.from(r.html), kaynakKlasoru: kaynaklar() },
+    ortakKlasor: {
+      yol: async () => o.agYolu,
+      degistir: (bekleyenSayisi) =>
+        klasoruDegistir({
+          simdiki: o.agYolu,
+          secici: { yoluSor: async () => klasorDegisimi.secilen, kutu: klasorSorusu },
+          bekleyenSayisi,
+          sakla: (karar) => ayariDegistir(programKlasoru(), o.yerelKok, karar),
+          yenidenAc: () => void klasorDegisimi.yenidenAcilis++
+        })
+    }
+  }, undefined, klasorSorusu)
   const dinle = (k: Set<() => void>) => (f: () => void): (() => void) => {
     k.add(f)
     return () => void k.delete(f)
   }
   // Electron gibi: argümanlar ve sonuçlar kopyalanır, yanıt hemen gelmez.
-  const cagir = (ad: KopruIslevi) => async (...a: unknown[]) => structuredClone(await isleyiciler.get(KOPRU_KANALLARI[ad])!(null, sayfa, ...structuredClone(a)))
+  yoldaki.clear()
+  const cagir = (ad: KopruIslevi) => async (...a: unknown[]) => {
+    const istek = isleyiciler.get(KOPRU_KANALLARI[ad])!(null, sayfa, ...structuredClone(a))
+    yoldaki.set(istek, ad)
+    return structuredClone(await istek.finally(() => yoldaki.delete(istek)))
+  }
   const arge = {
     ...Object.fromEntries((Object.keys(KOPRU_KANALLARI) as KopruIslevi[]).map((ad) => [ad, cagir(ad)])),
     ozetlerDegisti: dinle(dinleyenler.ozetler),
     durumDegisti: dinle(dinleyenler.durum),
+    raporDegisti: dinle(dinleyenler.rapor),
+    klasorSorusuDegisti: dinle(dinleyenler.soru),
     yaziIstendi: (f: (i: YaziIstegi) => void) => {
       dinleyenler.yazi.add(f)
       return () => void dinleyenler.yazi.delete(f)
@@ -79,7 +128,7 @@ export async function programiAc(o: VeriOrtami, { yazisiz = false, donuk = false
     dosyaYolu: (dosya: File) => (dosya as File & { yol: string }).yol
   } as unknown as ArgeKopru
   ;(window as unknown as { arge: ArgeKopru }).arge = arge
-  await kurulum.okuyucu!.yenile()
+  await kurulum.okuyucu?.yenile()
   await kurulum.izleyici.denetle()
   return (program = { o, kurulum, arge })
 }
@@ -124,7 +173,16 @@ export async function olunca(f: () => unknown, sure = 20_000): Promise<void> {
     await bekle(20)
   }
 }
-export const yazildi = (): Promise<void> => olunca(() => expect(program.kurulum.otomatik!.bekleyenDegisiklikVar()).toBe(false))
+// Yavaş makinede değişiklik, ekrandan çıkmış ama ana süreçte henüz alınmamış olabilir; o da beklenir.
+const YAZANLAR: readonly KopruIslevi[] = ['bilgiDegistir', 'hucreleriDegistir', 'kartiGeriAl', 'copKutusu']
+const yoldaki = new Map<Promise<unknown>, KopruIslevi>() // yanıtı beklenen istekler
+export const yazildi = (): Promise<void> => olunca(() => expect([[...yoldaki.values()].filter((ad) => YAZANLAR.includes(ad)), program.kurulum.otomatik!.bekleyenDegisiklikVar()]).toEqual([[], false]))
+// Ekran oturana kadar: ana sürecin yanıtları gelip çizilmiş. Sabit süre beklemek yavaş makinede yetmez.
+export async function otursun(): Promise<void> {
+  await bekle(50)
+  await olunca(() => expect([...yoldaki.values()]).toEqual([]), 5_000)
+  await bekle()
+}
 // Düzenli yenileme (15 sn'de bir)
 export const yenile = async (): Promise<void> => void (await act(async () => void (await program.kurulum.okuyucu!.yenile())))
 

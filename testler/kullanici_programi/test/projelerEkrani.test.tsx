@@ -125,10 +125,10 @@ describe('Projeler ekranı (F2-26)', () => {
     await ac()
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projeler')
     expect(screen.getByText('Ar-Ge projelerinin güncel durumu')).toBeTruthy()
-    expect(within(screen.getByRole('navigation')).getAllByRole('button').map((d) => d.textContent)).toEqual(['Projeler'])
+    expect(within(screen.getByRole('navigation')).getAllByRole('button').map((d) => d.textContent)).toEqual(['Projeler', 'Raporlar', 'Kişisel Ayarlar']) // F4-11, F4-40
     expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş', ''])
     expect(screen.queryByRole('tab')).toBeNull()
-    expect(screen.queryByRole('button', { name: /Satırı|Rapor/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Satırı|Rapor al/ })).toBeNull()
     expect(screen.getByRole('button', { name: "Excel'den aktar" })).toBeTruthy() // F3-19
     expect(document.body.textContent).toContain('Design by Barbaros ÇELİK')
   })

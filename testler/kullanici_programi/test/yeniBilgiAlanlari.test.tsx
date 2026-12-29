@@ -12,7 +12,7 @@ import { bilgiDegistir, projeKartiniGetir } from '../../../kullanici_programi/sr
 import { izlenenKayit } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import type { KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
 import { webdav } from '../../veri/test/yardimci/webdav'
-import { alan, baskaBilgisayar, bekle, bosKutuyuAc, dugmeyeBas, ekraniAc, kartiAc, kullaniciCikti, olunca, P, program, programiAc, programiKaldir, programKur, sekme, soruPenceresi, yazildi, yenile } from './yardimci/program'
+import { alan, baskaBilgisayar, bekle, bosKutuyuAc, dugmeyeBas, ekraniAc, kartiAc, kullaniciCikti, olunca, P, program, programiAc, programiKaldir, programKur, sekme, soruPenceresi, yazildi, yenile, otursun } from './yardimci/program'
 
 // F4-29, F4-30: Yeni açıklama kutuları ve etkin madde kartının iki uzun metni (YOL_HARITASI.md F4-P9 tablosu; DENETIM.md D13).
 // Çalışan programın tamamı denenir. Veriler uydurmadır.
@@ -28,7 +28,7 @@ const emMetinleri = async (): Promise<string[]> => etkinMaddeSekmesi({ etkin_mad
 const yazi = (k: HTMLElement, metin: string): boolean => fireEvent.change(k, { target: { value: metin } })
 const bitir = async (k: HTMLElement): Promise<void> => {
   fireEvent.keyDown(k, { key: 'Enter', ctrlKey: true })
-  await bekle(50)
+  await otursun()
 }
 const kutuyaYaz = async (ad: string, metin: string): Promise<void> => {
   const k = bosKutuyuAc(ad)
@@ -39,7 +39,7 @@ const denetle = (): Promise<unknown> => program.kurulum.izleyici.denetle()
 const yenilensin = async (): Promise<void> => {
   await denetle()
   await yenile()
-  await bekle(50)
+  await otursun()
 }
 const seritler = (): string[] => [...document.querySelectorAll('[role="note"], [role="alert"]')].map((s) => s.textContent!).filter((m) => /Yazmakta olduğunuz|alanına yazdığınız/.test(m))
 const bosDugmeler = (): string[] => [...document.querySelectorAll('button')].map((b) => b.textContent!).filter((m) => ['Formülasyon', 'Analitik', SIPARIS, 'Patent', 'Açıklama', FARMAKOPE].some((ad) => m === `+ ${ad}`))
@@ -81,7 +81,7 @@ const soruluyor = async (...degerler: string[]): Promise<void> => {
 }
 const ctrlZ = async (): Promise<void> => {
   fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true })
-  await bekle(50)
+  await otursun()
 }
 
 beforeEach(async () => {
@@ -149,7 +149,7 @@ describe('açıklama kutuları (F4-29)', { timeout: 60_000 }, () => {
     fireEvent.click(within(kutusu('Patent')!).getByRole('button', { name: 'Patent: alan işlemleri' }))
     await bekle()
     fireEvent.click(screen.getAllByRole('menuitem').find((m) => m.textContent === 'Yukarı taşı')!)
-    await bekle(50)
+    await otursun()
     expect(sira()).toEqual(['Patent', 'Formülasyon'])
   })
 
@@ -161,13 +161,13 @@ describe('açıklama kutuları (F4-29)', { timeout: 60_000 }, () => {
     for (const ad of adlar) {
       const k = bosKutuyuAc(ad) as HTMLTextAreaElement
       yazi(k, `${ad} BENİM`)
-      await bekle(50)
+      await otursun()
       expect([k.isConnected, k.value]).toEqual([true, `${ad} BENİM`])
       await bitir(k)
       fireEvent.click(within(kutusu(ad)!).getByRole('button', { name: `${ad}: ${ad} BENİM` }))
       const dolu = document.activeElement as HTMLTextAreaElement
       yazi(dolu, `${ad} 2`)
-      await bekle(50)
+      await otursun()
       expect([dolu.isConnected, dolu.value]).toEqual([true, `${ad} 2`])
       await bitir(dolu)
     }

@@ -369,7 +369,7 @@ async function pencerede(dugme: string): Promise<void> {
 }
 
 describe('toplu değiştirme (F2-31)', () => {
-  it('Durum ve Öncelik en az iki proje seçilince görünüyor, tek projede yalnızca "Çöp kutusuna taşı" kalıyor (F3-24); fare basılıyken ve hemen ardından kaymıyor', async () => {
+  it('Durum ve Öncelik en az iki proje seçilince görünüyor, tek projede yalnızca "Rapor al" (F4-11) ve "Çöp kutusuna taşı" (F3-24) kalıyor; fare basılıyken ve hemen ardından kaymıyor', async () => {
     await ac()
     sec(1, 'Proje')
     expect(topluSatir()).toBeNull()
@@ -385,7 +385,7 @@ describe('toplu değiştirme (F2-31)', () => {
     expect(topluSatir()!.textContent).toContain('Durum')
     sec(2, 'Proje')
     expect(topluSatir()!.textContent).toContain('Durum') // çift tıklama sürüyor olabilir
-    await waitFor(() => expect(topluSatir()!.textContent).toBe('1 proje seçiliÇöp kutusuna taşı'), { timeout: 2000 })
+    await waitFor(() => expect(topluSatir()!.textContent).toBe('1 proje seçiliRapor alÇöp kutusuna taşı'), { timeout: 2000 })
   })
 
   it('Bitti: onaydan önce ve Vazgeç denince değişmiyor; onaydan sonra seçilenlerin hepsi değişiyor; zaten o değerde olan sayılmıyor', async () => {
@@ -426,7 +426,7 @@ describe('toplu değiştirme (F2-31)', () => {
     sec(1, 'Proje', 3, 'Proje')
     await topluAcilsin()
     fireEvent.change(screen.getByRole('searchbox', { name: 'Ara' }), { target: { value: 'Ürün 2' } })
-    await waitFor(() => expect(topluSatir()!.textContent).toBe('1 proje seçiliÇöp kutusuna taşı'), { timeout: 2000 }) // yalnızca görünen
+    await waitFor(() => expect(topluSatir()!.textContent).toBe('1 proje seçiliRapor alÇöp kutusuna taşı'), { timeout: 2000 }) // yalnızca görünen
     fireEvent.change(screen.getByRole('searchbox', { name: 'Ara' }), { target: { value: 'yok böyle' } })
     await waitFor(() => expect(topluSatir()).toBeNull(), { timeout: 2000 })
     fireEvent.change(screen.getByRole('searchbox', { name: 'Ara' }), { target: { value: '' } })

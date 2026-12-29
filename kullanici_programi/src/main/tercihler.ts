@@ -9,6 +9,10 @@ export const TERCIHLER_DOSYASI = 'tercihler.json'
 
 const filtreMi = (v: unknown): v is ProjeFiltresi => typeof v === 'object' && v !== null && !Array.isArray(v) && Object.values(v).every((d) => Array.isArray(d) && d.every((x) => typeof x === 'string'))
 
+// Her tercihin geçerli olup olmadığı. Geçersiz değer okunmaz, yazılmaz.
+const GECERLI: { [K in keyof Required<Tercihler>]: (v: unknown) => boolean } = { projeFiltresi: filtreMi, raporKlasoru: (v) => typeof v === 'string' && v !== '' }
+const gecerliler = (t: Record<string, unknown>): Tercihler => Object.fromEntries(Object.entries(GECERLI).flatMap(([ad, gecerli]) => (gecerli(t[ad]) ? [[ad, t[ad]]] : [])))
+
 export class TercihDeposu {
   private sira: Promise<unknown> = Promise.resolve()
   constructor(private readonly yerelKok: string) {}
@@ -25,15 +29,14 @@ export class TercihDeposu {
 
   async oku(): Promise<Tercihler> {
     await this.sira
-    const { projeFiltresi } = await this.dosyadan().catch((): Record<string, unknown> => ({}))
-    return filtreMi(projeFiltresi) ? { projeFiltresi } : {}
+    return gecerliler(await this.dosyadan().catch(() => ({})))
   }
 
   // Yalnızca verilen tercihler değişir; dosyadaki ötekiler (daha yeni sürümün yazdığı da) kalır.
   yaz(t: Tercihler): Promise<void> {
-    if (!filtreMi(t?.projeFiltresi)) return Promise.resolve()
-    const { projeFiltresi } = t
-    const bu = this.sira.then(async () => jsonYaz(this.yerelKok, TERCIHLER_DOSYASI, { ...(await this.dosyadan()), projeFiltresi }))
+    const yeni = gecerliler({ ...t })
+    if (Object.keys(yeni).length === 0) return Promise.resolve()
+    const bu = this.sira.then(async () => jsonYaz(this.yerelKok, TERCIHLER_DOSYASI, { ...(await this.dosyadan()), ...yeni }))
     this.sira = bu.catch(() => undefined)
     return bu
   }

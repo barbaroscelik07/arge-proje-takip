@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArgeKopru, DokumanHazirlamaSonucu } from '../../../kullanici_programi/src/kopru'
 import { AKTARILIYOR } from '../../../kullanici_programi/src/renderer/src/kapaliNedeni'
 import { ProjeKarti } from '../../../kullanici_programi/src/renderer/src/ProjeKarti'
-import { kart, kopruKur, sekmeAc } from './yardimci/kart'
+import { kart, kopruKur, RAPORSUZ, sekmeAc } from './yardimci/kart'
 import { bas, bekle, dosyalar, menuden } from './yardimci/kartSahnesi'
 
 // F3-43: Pencere açıkken ekran salt okunur oluyor (TASARIM.md "Ekran salt okunur olurken yarım kalan yazı" 3): pencere kapanmaz,
@@ -15,7 +15,7 @@ beforeEach(async () => {
   HTMLElement.prototype.scrollIntoView = vi.fn()
   GECIKMELI.mockReset().mockResolvedValue({ durum: 'hazır', dosya: { ad: 'Not.pdf', saklama: 'kopya', yol: 'Not.pdf' } })
   kopruKur(dosyalar({ dokumanlar: { dokumanlar: {} } }), { dosyaSec: async () => ({ yol: 'C:\\Belgeler\\Not.pdf', ad: 'Not.pdf', agda: true, eklenemez: false }), dokumanHazirla: GECIKMELI, dokumanVazgec: async () => undefined })
-  const oge = (aktariliyor: boolean): JSX.Element => <ProjeKarti kimlik="P-0001" ad="Ürün A" surum={null} duzenlemeAcik aktariliyor={aktariliyor} onProjeler={() => undefined} onCopeTasi={() => undefined} onGeriYukle={() => undefined} />
+  const oge = (aktariliyor: boolean): JSX.Element => <ProjeKarti kimlik="P-0001" ad="Ürün A" surum={null} duzenlemeAcik aktariliyor={aktariliyor} onProjeler={() => undefined} onCopeTasi={() => undefined} onGeriYukle={() => undefined} raporlar={RAPORSUZ} />
   const { rerender } = render(oge(false))
   await bekle()
   yenile = async ({ aktariliyor }) => {

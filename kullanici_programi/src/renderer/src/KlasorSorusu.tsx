@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BilgiPenceresi, Dugme, RENKLER, SecenekKartlari, YAZI_BOYUTU } from '@arge/arayuz'
+import { BilgiPenceresi, Dugme, OnayPenceresi, RENKLER, SecenekKartlari, YAZI_BOYUTU } from '@arge/arayuz'
 import type { KlasorSorusu, KlasorYaniti } from '../../kopru'
 
 // F4-39: Ortak klasörün seçilmesiyle ilgili pencereler (TASARIM.md "Ortak klasörün hatırlanması ve seçimin denetlenmesi" 2 ve 4). Önerilen
@@ -8,9 +8,17 @@ const BASLIKLAR: Record<KlasorSorusu['tur'], string> = {
   bakiliyor: 'Klasöre bakılıyor…',
   yakinda: 'Projeleriniz şu klasörde bulundu:',
   bos: 'Bu klasörde proje bulunamadı.',
-  okunamadi: 'Klasör okunamadı.'
+  okunamadi: 'Klasör okunamadı.',
+  degistir: 'Program bundan sonra bu klasörü kullanacak:'
 }
 const Yol = ({ yol }: { yol: string }) => <p style={{ margin: 0, overflowWrap: 'anywhere', color: RENKLER.yaziIkincil }}>{yol}</p>
+
+const Bulunan = ({ yol, projeSayisi }: { yol: string; projeSayisi: number }) => (
+  <div>
+    <p style={{ margin: 0, overflowWrap: 'anywhere' }}>{yol}</p>
+    <p style={{ margin: '2px 0 0', color: RENKLER.yaziIkincil }}>{projeSayisi} proje</p>
+  </div>
+)
 
 export function KlasorSorusuPenceresi() {
   const [soru, setSoru] = useState<KlasorSorusu | null>(null)
@@ -25,6 +33,15 @@ export function KlasorSorusuPenceresi() {
 function Pencere({ soru }: { soru: KlasorSorusu }) {
   const [secili, setSecili] = useState('') // birden çok klasör bulunduysa seçilen
   const yanitla = (yanit: KlasorYaniti) => (): void => void window.arge.klasorYanitla(soru.no, yanit)
+  if (soru.tur === 'degistir') {
+    // F4-40
+    return (
+      <OnayPenceresi baslik={BASLIKLAR.degistir} onayAdi="Değiştir" onOnay={yanitla({ tur: 'degistir' })} onVazgec={yanitla({ tur: 'kapat' })}>
+        <Bulunan yol={soru.yol} projeSayisi={soru.projeSayisi} />
+        {soru.bekleyen > 0 && <p style={{ margin: '14px 0 0' }}>Eski klasöre yazılamamış {soru.bekleyen} değişiklik bu bilgisayarda saklanır.</p>}
+      </OnayPenceresi>
+    )
+  }
   const adaylar = soru.tur === 'yakinda' ? soru.adaylar : []
   const kullanilacak = adaylar.length === 1 ? adaylar[0].yol : secili
   const baska = (onerilen: boolean) => (
@@ -36,12 +53,7 @@ function Pencere({ soru }: { soru: KlasorSorusu }) {
     <BilgiPenceresi baslik={BASLIKLAR[soru.tur]} onKapat={yanitla({ tur: 'kapat' })}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 2 }}>
         {soru.tur !== 'yakinda' && <Yol yol={soru.yol} />}
-        {adaylar.length === 1 && (
-          <div>
-            <p style={{ margin: 0, overflowWrap: 'anywhere' }}>{adaylar[0].yol}</p>
-            <p style={{ margin: '2px 0 0', color: RENKLER.yaziIkincil }}>{adaylar[0].projeSayisi} proje</p>
-          </div>
-        )}
+        {adaylar.length === 1 && <Bulunan {...adaylar[0]} />}
         {adaylar.length > 1 && <SecenekKartlari ad="Bulunan klasörler" adGizli secenekler={adaylar.map((a) => ({ kimlik: a.yol, ad: a.yol, aciklama: `${a.projeSayisi} proje` }))} secili={secili} onSec={setSecili} />}
         {soru.tur === 'bos' && <p style={{ margin: 0 }}>Yeni ve boş bir ortak klasör olarak kullanılsın mı?</p>}
         {soru.tur === 'okunamadi' && <p style={{ margin: 0 }}>Yolu ve ağ bağlantısını kontrol edin.</p>}
