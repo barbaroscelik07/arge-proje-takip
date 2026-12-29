@@ -108,10 +108,9 @@ describe('Projeler ekranı (F2-26)', () => {
       const hucreler = [...satir.children].map((h) => h.textContent)
       const pm = o.pm_ilerlemesi!
       expect(hucreler).toEqual([
-        `${o.urun_adi}${o.farmasotik_form}`,
+        `${o.urun_adi}${o.proje_turu ?? 'Tür seçin'}`,
         o.durum,
         o.oncelik === null ? 'Belirlenmedi' : String(o.oncelik),
-        o.proje_turu ?? '—',
         `%${o.genel_ilerleme.yuzde}`,
         `${pm.tamamlanan}/${pm.uygulanabilir}`,
         o.formulasyon_sorumlusu,
@@ -127,7 +126,7 @@ describe('Projeler ekranı (F2-26)', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projeler')
     expect(screen.getByText('Ar-Ge projelerinin güncel durumu')).toBeTruthy()
     expect(within(screen.getByRole('navigation')).getAllByRole('button').map((d) => d.textContent)).toEqual(['Projeler'])
-    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Tür', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş', ''])
+    expect(screen.getAllByRole('columnheader').map((b) => b.textContent)).toEqual(['Proje', 'Durum', 'Öncelik', 'Genel ilerleme', 'Milestone ilerleme', 'Formülasyon', 'Analitik', 'Hedef bitiş', ''])
     expect(screen.queryByRole('tab')).toBeNull()
     expect(screen.queryByRole('button', { name: /Satırı|Rapor/ })).toBeNull()
     expect(screen.getByRole('button', { name: "Excel'den aktar" })).toBeTruthy() // F3-19
@@ -175,7 +174,7 @@ describe('Projeler ekranı (F2-26)', () => {
   it('Geçerli özeti olmayan proje numarasıyla, öteki hücreler "—"; yalnızca Toplam\'da sayılıyor', async () => {
     ozetler = [{ kimlik: 'P-0007', ozet: null, cakismaVar: false, bozukDosyaVar: true }]
     await ac()
-    expect([...satirlar()[0].children].map((h) => h.textContent)).toEqual(['P-0007', '—', '—', '—', '—', '—', '—', '—', '—', ''])
+    expect([...satirlar()[0].children].map((h) => h.textContent)).toEqual(['P-0007', '—', '—', '—', '—', '—', '—', '—', ''])
     expect(Object.values(kartlar())).toEqual([1, 0, 0, 0, 0, 0])
   })
 
@@ -184,7 +183,7 @@ describe('Projeler ekranı (F2-26)', () => {
     ozetler = [{ ...ozet(1), ozet: eski }]
     await ac()
     expect(satirlar()[0].children[1].textContent).toBe('Başlamadı')
-    expect(satirlar()[0].children[3].textContent).toBe('—')
+    expect(satirlar()[0].children[0].textContent).toBe('Ürün ATür seçin')
     expect(kartlar()['Başlamadı']).toBe(1)
   })
 

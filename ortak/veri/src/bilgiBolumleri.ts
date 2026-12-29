@@ -19,8 +19,8 @@ export type EklenenAlanTuru = (typeof EKLENEN_ALAN_TURLERI)[number]
 export type DosyaBagi = { dokuman: string } | { adres: string; ad: string }
 export type BilgiAlanTuru = EklenenAlanTuru | 'kisi' | 'proje' | 'proje_durumu' | 'oncelik' | 'proje_turu' | 'aciklama'
 
-// F2-12a: "Proje türü" listesinin seçenekleri (TASARIM.md "Bilgiler sekmesi" → Proje türü; BT-031).
-export const PROJE_TURLERI = ['Pasif', 'Lansman', 'Jenerik', 'Yeni Ürün'] as const
+// F2-12a, F4-25: "Proje türü" listesinin seçenekleri, gösterilecek sırayla (TASARIM.md "Projeler listesinde tür ve filtre" 2).
+export const PROJE_TURLERI = ['Jenerik', 'Lansman', 'Yeni Ürün', 'İyileştirme', 'Pasif'] as const
 // Sütun türleri: metin; tarih; var_yok_belge (DMF ve CEP: Var/Yok ve belge/versiyon no); tedarikten (Tedarik
 // sekmesinden okunarak gösterilir, girilmez: referans ürünün sipariş durumu).
 // F3-28: Kullanıcının eklediği sütunlarda alan türleri kullanılır (TASARIM.md "Kullanıcının kendi tablosu, sütunu ve dosya /

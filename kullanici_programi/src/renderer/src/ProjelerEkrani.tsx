@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import { AramaKutusu, ArtiIkonu, BosHal, Dugme, DurumOzeti, DurumOzetKarti, FiltreDugmesi, UstAlan, type TabloSirasi } from '@arge/arayuz'
 import type { FiltreSecenekleri, HucreSonucu, ProgramDurumu } from '../../kopru'
 import { FiltreSatiri } from './FiltreSatiri'
-import { BOS_FILTRE, BOS_SECENEKLER, filtrele, filtreListeleri } from './projeFiltresi'
+import { BOS_FILTRE, BOS_SECENEKLER, filtrele, filtreListeleri, turListesi } from './projeFiltresi'
 import type { GeriAlinabilir } from './geriAlma'
 import type { CopKutusu } from './useCopKutusu'
 import { duzenlenenSatir, ProjelerTablosu } from './ProjelerTablosu'
@@ -53,6 +53,7 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
   const listedekiler = useMemo(() => (copAcik ? tumu.filter((s) => s.copte !== null) : satirlar), [tumu, satirlar, copAcik])
   const etkinSiralama = siralama ?? (copAcik ? COP_SIRASI : null)
   const gorunen = useMemo(() => sirala(filtrele(ara(listedekiler, aranan), filtre), etkinSiralama), [listedekiler, aranan, filtre, etkinSiralama])
+  const turler = useMemo(() => turListesi(satirlar, secenekler), [satirlar, secenekler])
   const secilen = secili.length === 1 ? gorunen.find((s) => s.kimlik === secili[0]) : undefined
   const secilenler = gorunen.filter((s) => secili.includes(s.kimlik)) // arama ve filtrenin gizlediği proje toplu değiştirilmez
   const topluAcik = useFareBekle(duzenlemeAcik && secilenler.length > 0)
@@ -140,6 +141,7 @@ export function ProjelerEkrani({ satirlar: tumu, cop, duzenlemeAcik, yaz, gecmis
             onSirala={setSiralama}
             secili={secili}
             onSec={setSecili}
+            turler={turler}
             secenekler={secenekler}
             onDuzenle={tabloAcik && !copAcik ? hucreDuzenlendi : undefined}
             onYapistir={duzenlemeAcik && !copAcik ? yapistirildi : undefined}

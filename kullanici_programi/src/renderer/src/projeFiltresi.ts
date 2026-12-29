@@ -26,12 +26,15 @@ export function filtrele(satirlar: readonly ProjeSatiri[], filtre: Filtre): Proj
 const tekil = (d: string[]): string[] => [...new Set(d)]
 const alfabetik = (d: string[]): string[] => tekil(d).sort((a, b) => a.localeCompare(b, 'tr-TR'))
 
+// F4-25: Listedeki türler, ardından projelerde kullanılan ötekiler.
+export const turListesi = (satirlar: readonly ProjeSatiri[], s: FiltreSecenekleri): string[] => tekil([...s.turler, ...alfabetik(satirlar.flatMap(DEGERLER.Tür))])
+
 // Seçenekler: Tür'de önce listedekiler, sonra projelerde yazılmış ötekiler; Sorumlu'da kişi listesi ve özetlerdeki adlar.
 export function filtreListeleri(satirlar: readonly ProjeSatiri[], s: FiltreSecenekleri): Record<Olcut, string[]> {
   return {
     Durum: Object.keys(PROJE_DURUMLARI),
     Öncelik: [...ONCELIKLER.map(String), BELIRLENMEDI],
-    Tür: tekil([...s.turler, ...alfabetik(satirlar.flatMap(DEGERLER.Tür))]),
+    Tür: turListesi(satirlar, s),
     Sorumlu: alfabetik([...s.kisiler, ...satirlar.flatMap(sorumlular)])
   }
 }
