@@ -231,6 +231,10 @@ jobs:
       - name: Zip'teki programda ağ adresi yok
         run: node araclar/agAdresiDenetimi.mjs C:\ARGE_Takip\resources\app.asar
 
+      # F4-28
+      - name: EXE'nin simgesi yeni dosyadan geliyor
+        run: node araclar/simgeDenetimi.mjs C:\ARGE_Takip\arge-proje-takip.exe ../ortak/arayuz/logo/arge_simge.ico
+
       # Ortak klasör yerine çalıştırıcının geçici klasörü kullanılır.
       - name: Programı zip'ten açılan klasörden çalıştır
         shell: pwsh

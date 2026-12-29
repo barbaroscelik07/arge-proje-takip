@@ -8,6 +8,8 @@ directories:
 files:
   - out/**/*
   - package.json
+# F4-28: EXE'nin simgesi. Pencere ve görev çubuğu da Windows'ta EXE'nin simgesini kullanır (BrowserWindow'a ayrıca verilmez).
 win:
+  icon: ../ortak/arayuz/logo/arge_simge.ico
   target:
     - dir
