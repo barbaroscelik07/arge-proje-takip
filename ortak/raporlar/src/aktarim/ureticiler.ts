@@ -3,6 +3,7 @@ import { lotlariBirlestir, sktOnerisi } from './durumAlanlari.js'
 import { URETICI_BELIRTILMEMIS } from './genel.js'
 import type { AktarimMenseiKarti, AktarimProjesi, AktarimSorusu } from './model.js'
 import { degerYazisi } from './yardimci.js'
+import { ureticiNotlariniTasi } from './yerler.js'
 
 // F3-37: "Aynı üretici mi?" (TASARIM "Excel alanlarının yeri", 25.12.2026 eki). Dosyalarda aynı üretici kısa ve uzun
 // adıyla yazılmış olabilir. Benzer her çift için bir soru çıkar; "Evet"te kartlar tek kartta birleşir. Birleştirme
@@ -83,6 +84,7 @@ export function ayniUreticiler(kaynak: AktarimProjesi, evetMi: (soru: AktarimSor
   for (const grup of gruplar(evetler)) {
     const [hedef, ...otekiler] = p.menseiKartlari.filter((k) => grup.has(k)) as [AktarimMenseiKarti, ...AktarimMenseiKarti[]]
     const uretici = uzunAd([hedef, ...otekiler].map((k) => k.uretici!))
+    ureticiNotlariniTasi(p.notlar, [hedef, ...otekiler].map((k) => k.uretici!), uretici)
     for (const k of [hedef, ...otekiler]) {
       k.uretici = uretici
       k.lotlar.forEach((l) => (l.uretici = uretici))
