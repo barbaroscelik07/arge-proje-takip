@@ -62,7 +62,7 @@ Tasarım: TASARIM.md "Excel'den aktarma ekranları" (aşağıda E) ve "Excel ala
 
 **Güncel sıra (Denetleme ajanı için; üç fazın tek sırası, Mimar 28.12.2026 13:28):**
 
-1. **Kullanıcı programı ajanı:** F3-P8c → *sürüm 0.2.1* → F3-P10 → **F3-P11** → F4-P8 (F4-P7 de birleşmiş olmalı) → F4-P12 → F4-P9 → F4-P5 → *sürüm 0.3.0* (F4-P2a, F4-P2b ve F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
+1. **Kullanıcı programı ajanı:** F3-P8c → *sürüm 0.2.1* → F3-P10 → **F3-P11** → F4-P8 (F4-P7 de birleşmiş olmalı) → **F3-P12** → F4-P12 → F4-P9 → F4-P5 → *sürüm 0.3.0* (F4-P2a, F4-P2b ve F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
 2. **F3-P8c'yi birleştiren ajan:** Sürüm 0.2.1'i yayımlar; F3-P10'u (KP) verir. F4-P2a'yı Mimar verdi (MIM-136).
 3. **Raporlama ajanı:** F4-P2a → F4-P2b → F4-P10 (F4-P9 da birleşmiş olmalı; ikincisini birleştiren ajan verir). F4-P11'i yalnızca Mimar verir.
 4. **Arayüz ajanı:** F4-P7 paralel (MIM-135); birleştiren ajan yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar. F5-P7 de paralel (MIM-137).
@@ -263,6 +263,17 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
   | Kutuda geçerli yazı varken pencere kapatıldı (ağ varken ve yokken) | Yazı kaydedilir ya da bekleyen kayıt olur; açılışta görünür |
   | Kutuda değişmemiş yazı varken kapatıldı | Kayıt oluşmaz |
 
+**Paket F3-P12** · KP · Kritik · Ret 0 · Arada kalan iki test: F3-53, F3-54 (H26: gerçek hata sayılır; F4-P8'den hemen sonra)
+
+- [ ] **F3-53** · KP · PR — · Bir kez kalan test (ARY-48): `yarimKalanYazi.test.tsx`, "Geçersiz yazı (aktarım)". Programda gerçek bir hata mı, testin zamanlaması mı bulunur (H26: arada kalan test gerçek hata sayılır). — *Bitti:* Neden PR'da yazıyor; Excel aktarımı ekran salt okunur olmadan başlayıp bitse de kutudaki yazının kaybolmadığını gösteren test var.
+- [ ] **F3-54** · KP · PR — · Yavaş bilgisayarda çakışma sorusunun 8 saniyede çıkmaması (KP-175): `kutudaGelenDegisiklik.test.tsx`, "Uzun açıklama". — *Bitti:* Neden PR'da yazıyor. Tablodaki satırların testi var; düzeltmeden sonra aynı yük altında en az 50 yinelemede kalmıyor. Testin süresini uzatmak tek başına çözüm sayılmaz.
+
+  | Durum | Beklenen sonuç |
+  | --- | --- |
+  | Yavaş bilgisayarda iki kişi aynı kutuyu değiştirdi | Soru, kart açıkken kendiliğinden çıkar |
+  | Soru çıkmadan kart kapatıldı ya da program kapandı | Kart yeniden açılınca sorulur; iki değer de durur |
+  | Soru beklerken üçüncü bir değişiklik geldi | Değer sessizce seçilmez; hepsi sorulur |
+
 **Sürüm ve deneme:** 0.2.0, F4-P6 birleşince yayımlanır (DEN); Excel aktarımı, çöp kutusu ve klasör kimliği onda gelir. Barbaros şirkette denedi: çöp kutusundan geri yükleme ve Excel'den aktarma çalıştı (28.12.2026 08:55). Sonra bütün bilgisayarlar 0.2.0'a geçer ve hazır klasör kopyalanır (F4-15). **0.2.1** yayımlandı (28.12.2026 14:55), F3-P8c ile: Barbaros gerçek projelerle çalışmaya başladı ve 0.2.0'da otomatik yedek yok; günlük yedek 0.2.1 ile gelir. F3-P10 0.3.0'da çıkar. En sonda faz sonu hedef kontrolü ve arşiv (MIM).
 
 ## Faz 4 – Raporlar `[~]`
@@ -351,11 +362,10 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 - [-] **F4-41** · Sürüm 0.2.2 iptal (Barbaros, 28.12.2026 15:54: 0.3.0 beklenebilir).
 - [d] **F4-42** · KP · PR #143 · Hata (Barbaros, 28.12.2026 15:54, 0.2.1): Sayfa en alttayken bir projeye tıklanınca sayfa yukarı kayıyor ve aradaki bir dizi proje birlikte seçiliyor. Olası neden (doğrulanmadı): özet değişirken sayfanın boyu kısalıyor, fare basılıyken satırlar imlecin altından kayıyor ve sürükleyerek seçme sanılıyor. — *Bitti:* Hata önce 0.2.1'deki düzende testle üretildi; F4-27'den sonra sayfanın başında, ortasında ve en altında tıklanan tek satır seçiliyor, sayfa kaymıyor; bilerek sürükleyerek seçme çalışıyor. Neden ortak tablodaysa Arayüz ajanına yazılır.
 
-**Paket F4-P12** · KP · Kritik · Ret 0 · Ortak klasörün hatırlanması ve seçimin denetlenmesi: F4-38, F4-39, F3-53 (0.3.0; MIM-138, BT-093; TASARIM.md aynı adlı bölüm)
+**Paket F4-P12** · KP · Kritik · Ret 0 · Ortak klasörün hatırlanması ve seçimin denetlenmesi: F4-38, F4-39 (0.3.0; MIM-138, BT-093; TASARIM.md aynı adlı bölüm)
 
 - [ ] **F4-38** · KP · PR — · Bağlanılan yol bilgisayardaki yerel klasörde de saklanır (1); `docs/YEDEKTEN_DONUS.md` 50. satırdaki "`baglanti.json` dosyasını silin" adımı buna göre düzeltilir. — *Bitti:* Testte yeni sürüm boş klasöre açılınca soru çıkmıyor; hatırlanan yola ulaşılamıyorsa yeniden sorulmuyor.
 - [ ] **F4-39** · KP · PR — · Seçilen klasörün denetlenmesi (2–5; 6. madde F4-40'ta). — *Bitti:* Tasarımdaki tablonun her satırının testi var; karar verilene kadar seçilen klasöre ve ayara hiçbir şey yazılmadığı gösterildi; bir üst, iki üst ve bir alt klasör denendi; önceden yanlış kaydedilmiş yol açılışta yakalanıyor.
-- [ ] **F3-53** · KP · PR — · Bir kez kalan test (ARY-48): `yarimKalanYazi.test.tsx`, "Geçersiz yazı (aktarım)". Programda gerçek bir hata mı, testin zamanlaması mı bulunur (H26: arada kalan test gerçek hata sayılır). — *Bitti:* Neden PR'da yazıyor; Excel aktarımı ekran salt okunur olmadan başlayıp bitse de kutudaki yazının kaybolmadığını gösteren test var.
 
 **Paket F4-P9** · KP · Kritik · Ret 0 · Yeni bilgi alanları: F4-29, F4-30
 

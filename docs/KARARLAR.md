@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 10:19 (Mimar, KP-175)
+
+- F3-P12 eklendi (F3-53, F3-54): arada kalan iki testin nedeni 0.3.0'dan önce bulunur. İkincisinde veri kaybolmuyor, çakışma sorusu yavaş bilgisayarda çıkmayabiliyor.
+
 ## 29.12.2026 08:44 (Mimar, ARY-48)
 
 - Bir kez kalan "Geçersiz yazı (aktarım)" testi F3-53 olarak F4-P12'de incelenir; 0.3.0'dan önce biter.
