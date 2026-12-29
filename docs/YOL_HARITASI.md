@@ -581,9 +581,9 @@ Genel kurallar: Ekranda "Kanban", "Gantt" yazmaz; Projeler'de Takvim sekmesi yok
 
 **Paket F6-P1** · ARY · Basit · Ret 0 · Genel ekranların ortak parçaları: F6-01, F6-02, F6-03
 
-- [d] **F6-01** · ARY · PR #140 · Genel Bakış'ın bölümleri ve kenar menünün yeni satırları (Genel Bakış 1–3, 6, 8). — *Bitti:* Bileşen testi var; sarı etiket ile kırmızı tarih yan yana gelmiyor.
-- [d] **F6-02** · ARY · PR #140 · Görevler, Tedarik ve Dokümanlar'ın ortak düzeni: sayılı görünüm düğmeleri, süzgeç satırı, sıralanan tablo. — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
-- [d] **F6-03** · ARY · PR #140 · Takvim'in ay görünümü (Takvim 8–11). — *Bitti:* Testte ay geçişi, artık yıl, 4'ten çok satır ve türlerin ayrımı doğru.
+- [x] **F6-01** · ARY · PR #140 · Genel Bakış'ın bölümleri ve kenar menünün yeni satırları (Genel Bakış 1–3, 6, 8). — *Bitti:* Bileşen testi var; sarı etiket ile kırmızı tarih yan yana gelmiyor.
+- [x] **F6-02** · ARY · PR #140 · Görevler, Tedarik ve Dokümanlar'ın ortak düzeni: sayılı görünüm düğmeleri, süzgeç satırı, sıralanan tablo. — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
+- [x] **F6-03** · ARY · PR #140 · Takvim'in ay görünümü (Takvim 8–11). — *Bitti:* Testte ay geçişi, artık yıl, 4'ten çok satır ve türlerin ayrımı doğru.
 
 **Paket F6-P2** · ARY · Basit · Ret 0 · Kartlar, Zaman Çizelgesi ve doz parçaları: F6-04, F6-05, F6-06
 
