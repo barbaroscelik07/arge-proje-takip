@@ -50,11 +50,20 @@ interface Proje {
   kimlik: string
   ad: string
 }
-type OkunanProje = Proje & { veriler: Record<string, unknown>; tanim: MilestoneTanimi | null }
+type OkunanProje = Proje & { veriler: Record<string, unknown>; tanim: MilestoneTanimi | null; yerelden: boolean } // yerelden: bu bilgisayardaki kopyadan
 
 const metin = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
 const iki = (n: number): string => String(n).padStart(2, '0')
 const gunu = (t: Date): string => `${t.getFullYear()}-${iki(t.getMonth() + 1)}-${iki(t.getDate())}`
+
+// F4-45: Raporu bu bilgisayardaki kopyadan yazılan projeler, sonuç satırında ("Raporlar › Ortak kurallar" 7). hepsi: raporu istenen
+// bütün projeler böyle yazıldı. Tek projede adı yazar.
+export function yerelKopyaYazisi(adlar: readonly string[], hepsi: boolean): string | undefined {
+  if (adlar.length === 0) return undefined
+  const [ilk, son] = adlar.length > 5 ? [adlar.slice(0, 5), `${adlar.length - 5} proje daha`] : [adlar.slice(0, -1), adlar.at(-1)!]
+  const kim = hepsi && adlar.length > 1 ? 'Bütün projeler' : ilk.length === 0 ? son : `${ilk.join(', ')} ve ${son}`
+  return `Ağa ulaşılamadı. ${kim} bu bilgisayardaki son bilgilerle hazırlandı.`
+}
 
 // Var olan dosyanın üzerine yazılmaz: aynı ad varsa sona "(2)" eklenir. Yazılamayan dosya yarım bırakılmaz. Dosyanın adı döner.
 export async function yeniDosyaYaz(klasor: string, ad: string, uzanti: string, icerik: Uint8Array): Promise<string> {
@@ -162,6 +171,7 @@ export class RaporIsi {
   private async hazirla(k: RaporKaynagi, istek: RaporIstegi, projeler: readonly Proje[], klasor: string): Promise<void> {
     const alinamayanlar: { ad: string; neden: string }[] = []
     const yazilan: string[] = []
+    const yereldenYazilan: string[] = []
     const oku = this.okuyucu(k)
     const simdi = k.o.simdi?.() ?? new Date()
     const dene = async <T>(ad: string, is: () => Promise<T>): Promise<T | undefined> => {
@@ -173,13 +183,14 @@ export class RaporIsi {
         return undefined
       }
     }
-    const yaz = async (neyin: string, icerik: Uint8Array): Promise<void> => {
+    const yaz = async (neyin: string, icerik: Uint8Array, icindekiler: readonly OkunanProje[]): Promise<void> => {
       surduruluyorMu(k)
       const { ad, uzanti } = raporAdi(istek.rapor, neyin, gunu(simdi))
       const is = yeniDosyaYaz(klasor, ad, uzanti, icerik)
       this.yazma = is.catch(() => undefined)
       try {
         yazilan.push(await is)
+        yereldenYazilan.push(...icindekiler.filter((p) => p.yerelden).map((p) => p.ad))
       } catch (e) {
         throw new RaporHatasi(YAZMA_NEDENLERI[(e as NodeJS.ErrnoException).code ?? ''] ?? 'Dosya yazılamadı.')
       }
@@ -201,7 +212,7 @@ export class RaporIsi {
             { projeler: okunanlar.map((p) => p.veriler), tanim: okunanlar.find((p) => p.tanim !== null)?.tanim ?? null, simdi, kapsam: istek.kapsam, icerik: istek.icerik === 'ozet' ? 'yalnizca-ozet' : 'ozet-ve-projeler' },
             await durumKaynaklari(kaynak)
           )
-          await yaz(kapsami, await this.sistem.pdfYap(rapor))
+          await yaz(kapsami, await this.sistem.pdfYap(rapor), okunanlar)
         })
     } else if (uretici !== undefined) {
       for (const [i, p] of projeler.entries()) {
@@ -210,15 +221,16 @@ export class RaporIsi {
           const s = await oku(p)
           if (istek.rapor === 'milestone') {
             if (s.tanim === null) throw new RaporHatasi('Milestone tanımı okunamadı.')
-            return yaz(s.ad, uretici.milestoneRaporu(await kaynak('MILESTONE.xlsx'), { urunAdi: s.ad, tanim: s.tanim, gorevler: s.veriler.gorevler as Partial<ProjeGorevleriVerisi> | undefined, bugun: gunu(simdi) }))
+            return yaz(s.ad, uretici.milestoneRaporu(await kaynak('MILESTONE.xlsx'), { urunAdi: s.ad, tanim: s.tanim, gorevler: s.veriler.gorevler as Partial<ProjeGorevleriVerisi> | undefined, bugun: gunu(simdi) }), [s])
           }
           const girdi: ProjeRaporuGirdisi = { veriler: s.veriler, tanim: s.tanim, simdi, kimlik: { proje: s.kimlik, klasorler: k.kimlikler() } }
-          return yaz(s.ad, await uretici.projeRaporu(girdi, { logoPng: await kaynak('arge_logo_1200.png') }))
+          return yaz(s.ad, await uretici.projeRaporu(girdi, { logoPng: await kaynak('arge_logo_1200.png') }), [s])
         })
       }
     }
     this.son = { klasor, dosya: yazilan.length === 1 ? yazilan[0] : null }
-    this.ilerle({ durum: 'bitti', hazir: yazilan.length, ...(yazilan.length === 1 ? { dosyaAdi: yazilan[0] } : {}), alinamayanlar })
+    const ekYazi = yerelKopyaYazisi(yereldenYazilan, yereldenYazilan.length === projeler.length)
+    this.ilerle({ durum: 'bitti', hazir: yazilan.length, ...(yazilan.length === 1 ? { dosyaAdi: yazilan[0] } : {}), alinamayanlar, ...(ekYazi === undefined ? {} : { ekYazi }) })
   }
 
   // Projenin programdaki en son hali (kullanıcının henüz kaydedilmemiş değişikliği dahil). Yerel kopya eski olabilir: yalnızca ortak
@@ -262,7 +274,7 @@ export class RaporIsi {
       if ('hata' in v || v.veriler.genel === undefined) throw new RaporHatasi('Proje okunamadı.')
       if (v.okunamayanVar) throw new RaporHatasi('Projenin bazı bilgileri okunamadı.')
       const tanim = v.tanim ?? (await yerelTanim(k.o, sonTanim(k.o)))
-      return { kimlik, ad: metin(ozetAlanlari(v.veriler, tanim).urun_adi) || ad, veriler: v.veriler, tanim }
+      return { kimlik, ad: metin(ozetAlanlari(v.veriler, tanim).urun_adi) || ad, veriler: v.veriler, tanim, yerelden: v.yerelden }
     }
   }
 }

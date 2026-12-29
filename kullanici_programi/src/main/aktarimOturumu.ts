@@ -381,7 +381,7 @@ export class AktarimOturumu {
       bolumler,
       tedarik: proje.siparisler.map((y, i) => ({ anahtar: anahtarlar[i], kategori: y.kategori })),
       kategoriler: tedarikKategorileri(x.taban?.hedef.veriler.tedarik).map((k) => k.ad),
-      yeriOlmayan: proje.notlar.map((n) => ({ ad: n.baslik, deger: n.metin }))
+      yeriOlmayan: proje.notlar.filter((n) => n.yer === undefined).map((n) => ({ ad: n.baslik, deger: n.metin }))
     }
   }
 

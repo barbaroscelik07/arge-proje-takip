@@ -228,7 +228,7 @@ export interface RaporIstegi {
 }
 export type RaporDurumu =
   | { durum: 'hazirlaniyor'; sira: number; toplam: number }
-  | { durum: 'bitti'; hazir: number; dosyaAdi?: string; alinamayanlar: { ad: string; neden: string }[] } // dosyaAdi: yalnızca tek dosya hazırsa
+  | { durum: 'bitti'; hazir: number; dosyaAdi?: string; alinamayanlar: { ad: string; neden: string }[]; ekYazi?: string } // dosyaAdi: yalnızca tek dosya hazırsa; ekYazi: bu bilgisayardaki kopyadan yazılan projeler (F4-45)
 
 // F2-27: Filtrenin listeden gelen seçenekleri: Proje türü listesi ve kişi listesindeki adlar. Projelerde yazılmış
 // türleri ve adları ekran özetlerden ekler.

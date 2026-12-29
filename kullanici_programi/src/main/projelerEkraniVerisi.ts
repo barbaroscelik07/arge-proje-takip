@@ -15,6 +15,7 @@ export interface ProjeVerileri {
   veriler: Record<string, unknown>
   okunamayanVar: boolean
   cakismaVar: boolean
+  yerelden: boolean // bu bilgisayardaki kopyadan okundu (F4-45)
   tanim: MilestoneTanimi | null
   bugun: string
 }
@@ -44,7 +45,7 @@ async function verileriKur(o: VeriOrtami, p: ArayuzProje, tanimOkumasi: Promise<
   }
   const tanim = await tanimOkumasi
   const veriler = Object.fromEntries(Object.entries(bolumler).map(([bolum, b]) => [bolum, b.veri]))
-  return { bolumler, veriler, okunamayanVar: p.okunamayanBolumler.length > 0, cakismaVar: Object.values(p.bolumler).some((b) => b.cakismaVar), tanim, bugun: yerelGun(o.simdi?.() ?? new Date()) }
+  return { bolumler, veriler, okunamayanVar: p.okunamayanBolumler.length > 0, cakismaVar: Object.values(p.bolumler).some((b) => b.cakismaVar), yerelden: p.yereldenOkundu, tanim, bugun: yerelGun(o.simdi?.() ?? new Date()) }
 }
 
 // Ağdaki Milestone tanımı; okunan kaydın yerel kopyası da saklanır (kart sonraki açılışta ağı beklemesin; F2-52).

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
-import { BAKIM_BOLUMU, bekleyenleriListele, bilgiAlaniDegeri, bolumuOku, cakismalariBul, farkliAlanlar, gecmisiOku, kayitYaz, klasorYapisiniKur, projeleriOku, VERI_SEMA_SURUMU } from '@arge/veri'
+import { BAKIM_BOLUMU, bekleyenleriListele, bilgiAlaniDegeri, bolumuOku, cakismalariBul, durumAciklamasiOku, farkliAlanlar, gecmisiOku, kayitYaz, klasorYapisiniKur, projeleriOku, VERI_SEMA_SURUMU } from '@arge/veri'
 import type { AktarimProjesi } from '../../../ortak/raporlar/src/aktarim/model'
 import { onizlemeHazirla } from '../../../ortak/raporlar/src/aktarim/onizleme'
 import type { BilgiDosyalari, HucreSonucu, KartIslemi, ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
@@ -391,6 +391,26 @@ describe('aktarımın yazılması', { timeout: 60_000 }, () => {
         const kayitlar = [...(await bolumuOku(proje(), 'genel')).kayitlar.values()].map((x) => bilgiAlaniDegeri(x.kayit.veri, 'genel', 'doz'))
         expect(kayitlar).toEqual(expect.arrayContaining(['10 mg', '77 mg']))
         expect((await veri('tedarik')).satirSirasi).toHaveLength(6)
+      })
+
+      // F4-43: yeri olan notlar
+      it('notun yazılacağı kutu ve etkin madde metni: iki yazı da duruyor, soru çıkıyor; notlara ikinci kez yazılmıyor', async () => {
+        await A.yap({ tur: 'etkinMaddeEkle', ad: 'Etken X' })
+        const em = Object.keys((await veri('etkin_madde')).etkinMaddeler)[0]
+        const { s, sorular } = await ikisi(doluAktarim(), { tur: 'aciklama', alan: 'patent_aciklamasi', metin: 'B patent yazısı' }, { tur: 'etkinMaddeAlani', etkinMadde: em, alan: 'aciklama', deger: 'B açıklaması' })
+        expect(s).toMatchObject({ durum: 'aktarıldı', cakisma: !gec })
+        expect(sorular.map((x) => [x.bolum, x.alanlar.map((a) => [a.gorunen.esas, a.gorunen.dal].map((y) => String(y).split('\nSon güncelleme')[0]).sort())]).sort()).toEqual([['etkin_madde', [['B açıklaması', 'Hedef PSD: uydurma kaynak']]], ['genel', [['B patent yazısı', "Excel'den: Uydurma patent bitti"]]]])
+        expect(JSON.stringify((await veri('genel')).bilgiBolumleri.genel)).not.toContain('Yeri olan not')
+      })
+
+      it('notun yazılacağı kutunun yanındaki kutu, metin ve üretici satırı: hepsi kalıyor, soru yok', async () => {
+        const { sorular } = await ikisi(doluAktarim(), { tur: 'aciklama', alan: 'etkin_madde_siparisi_aciklamasi', metin: 'B sipariş yazısı' }, { tur: 'satirEkle', yer: { tur: 'bilgi', bolum: 'dmf_cep', tablo: 'ureticiler' }, satir: 'bbbbbbb1', sutun: 'uretici', deger: 'B üreticisi' })
+        expect(sorular).toEqual([])
+        await dalYok()
+        const genel = await veri('genel')
+        expect([durumAciklamasiOku(genel, 'patent').guncel?.metin, durumAciklamasiOku(genel, 'etkinMaddeSiparisi').guncel?.metin]).toEqual(["Excel'den: Uydurma patent bitti", 'B sipariş yazısı'])
+        const { satirlar } = (await veri('dmf_cep')).bilgiBolumleri.dmf_cep.tablolar.ureticiler
+        expect(Object.values(satirlar as Record<string, any>).map((x) => [x.uretici, x.degerlendirme ?? null]).sort()).toEqual([['B üreticisi', null], ['Üretici A', null], ['Üretici B', 'Teklif Num Geldi'], ['Üretici C', null]])
       })
 
       it('aynı alana aynı değer: soru yok', async () => {

@@ -118,10 +118,10 @@ describe('aktarım modelinden yeni projenin verileri (F3-17)', () => {
     const degerler: string[] = []
     const gez = (v: unknown, yol: string): void => {
       if (typeof v === 'object' && v !== null) for (const [k, x] of Object.entries(v)) gez(x, `${yol}.${k}`)
-      else if ((typeof v === 'string' || typeof v === 'number') && !/^\.(kaynakSayfa|notlar.*kaynak)$|\.(rol|yuzde|no|grup)$|^\.(siparisler|referansUrunler)\.\d+\.kategori$/.test(yol)) degerler.push(typeof v === 'string' ? JSON.stringify(v).slice(1, -1) : String(v))
+      else if ((typeof v === 'string' || typeof v === 'number') && !/^\.(kaynakSayfa|notlar.*kaynak|notlar\.[234]\.baslik)$|\.(rol|yuzde|no|grup)$|^\.(siparisler|referansUrunler)\.\d+\.kategori$/.test(yol)) degerler.push(typeof v === 'string' ? JSON.stringify(v).slice(1, -1) : String(v))
     }
     gez(p, '')
-    expect(degerler.length).toBeGreaterThan(100)
+    expect(degerler.length).toBeGreaterThan(100) // yeri olan notun (2–4) başlığı yazılmaz (F4-43)
     // 14.01 hesaplanan bitiştir (05.01 + 10 gün); başlamamış görevin durumu kayda yazılmaz
     expect(degerler.filter((d) => !metin.includes(d))).toEqual(['2026-01-14', 'Başlamadı'])
   })

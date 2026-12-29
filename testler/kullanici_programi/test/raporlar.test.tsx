@@ -9,10 +9,10 @@ import { klasorKimlikleri, oranVeYuzde } from '@arge/veri'
 import { copKutusuIsleyici } from '../../../kullanici_programi/src/main/copKutusu'
 import { kapanistaKaydet } from '../../../kullanici_programi/src/main/kurulum'
 import { OtomatikKayit } from '../../../kullanici_programi/src/main/otomatikKayit'
-import { yeniDosyaYaz } from '../../../kullanici_programi/src/main/raporIsi'
+import { yeniDosyaYaz, yerelKopyaYazisi } from '../../../kullanici_programi/src/main/raporIsi'
 import { bilgiDegistir, projeKartiniGetir } from '../../../kullanici_programi/src/main/projeKartiVerisi'
 import type { ProjeKartiVerisi } from '../../../kullanici_programi/src/kopru'
-import { izlenenKayit } from '../../../kullanici_programi/src/main/veriIsleyicileri'
+import { izlenenKayit, sonKayitlariUnut } from '../../../kullanici_programi/src/main/veriIsleyicileri'
 import { raporAdi } from '../../../kullanici_programi/src/raporAdi'
 import { webdav } from '../../veri/test/yardimci/webdav'
 import { alan, alanaYaz, baskaBilgisayar, bekle, belgeler, dugmeyeBas, ekraniAc, geciciKlasor, hucre, kartiAc, listeyeDon, olunca, otursun, program, programiAc, programiKaldir, programKur, rapor, satir, yenile } from './yardimci/program'
@@ -245,8 +245,8 @@ describe('kayıt yeri, dosya adı ve sonuç (F4-12)', { timeout: 90_000 }, () =>
         await oto.hemenKaydet(kimlik, 'genel')
       }
     })
-    const al = async (): Promise<unknown> => {
-      expect(await program.arge.raporAl({ rapor: 'proje', kapsam: 'butun', projeler: [], icerik: null })).toBe(true)
+    const al = async (tur: 'proje' | 'milestone' | 'durum' = 'proje'): Promise<unknown> => {
+      expect(await program.arge.raporAl({ rapor: tur, kapsam: 'butun', projeler: [], icerik: tur === 'durum' ? 'sayfalar' : null })).toBe(true)
       await olunca(async () => expect((await program.arge.raporDurumu())?.durum).toBe('bitti'))
       return program.arge.raporDurumu()
     }
@@ -282,15 +282,36 @@ describe('kayıt yeri, dosya adı ve sonuç (F4-12)', { timeout: 90_000 }, () =>
           return hata
         }
       })
-      expect(await al()).toEqual({ durum: 'bitti', hazir: 3, alinamayanlar: [] })
+      expect(await al()).toEqual({ durum: 'bitti', hazir: 3, alinamayanlar: [], ekYazi: 'Ağa ulaşılamadı. Ürün B bu bilgisayardaki son bilgilerle hazırlandı.' })
       expect([await yeniDozVar('Ürün B'), await yeniDozVar('Ürün C')]).toEqual([false, true])
+      await bitti('3 rapor hazır.Ağa ulaşılamadı. Ürün B bu bilgisayardaki son bilgilerle hazırlandı.Klasörü aç') // F4-45: ekranda
+    })
+
+    it.each([
+      ['proje', 'P-0002', 'Ürün B ve Ürün C'],
+      ['milestone', 'P-0003', 'Ürün C'],
+      ['durum', 'P-0002', 'Ürün B ve Ürün C']
+    ] as const)('Bitti (F4-45): %s raporunda ağ %s okunurken koptu ve gelmedi: yalnızca bu bilgisayardaki kopyadan yazılanlar sayılıyor', async (tur, kopan, kim) => {
+      let kopuk = false
+      webdav.kur(program.o.agYolu, { hata: (_, yol) => ((kopuk ||= yol.includes(kopan)) ? 'ENETUNREACH' : null) })
+      expect(await al(tur)).toMatchObject({ durum: 'bitti', alinamayanlar: [], ekYazi: `Ağa ulaşılamadı. ${kim} bu bilgisayardaki son bilgilerle hazırlandı.` })
+      webdav.kur(program.o.agYolu)
+    })
+
+    it('F4-45: raporu yazılamayan proje sayılmıyor; "Bütün projeler" yazmıyor', async () => {
+      // Ürün B'nin bu bilgisayardaki kopyası yok: ağ yokken raporu alınamaz.
+      rmSync(join(program.o.yerelKok, 'yerel_kopya', 'projeler', 'P-0002'), { recursive: true })
+      sonKayitlariUnut()
+      webdav.kur(program.o.agYolu, { hata: () => 'ENETUNREACH' })
+      expect(await al()).toEqual({ durum: 'bitti', hazir: 2, alinamayanlar: [{ ad: 'Ürün B', neden: 'Proje okunamadı.' }], ekYazi: 'Ağa ulaşılamadı. Ürün A ve Ürün C bu bilgisayardaki son bilgilerle hazırlandı.' })
+      webdav.kur(program.o.agYolu)
     })
 
     it('Ağ geç hata veriyor (3 sn): sonraki projelerde en fazla 1 sn bekleniyor', async () => {
       webdav.kur(program.o.agYolu, { okumaMs: 3000, hata: () => 'ETIMEDOUT' })
       let ikinci = 0
       const izle = setInterval(() => void program.arge.raporDurumu().then((d) => d?.durum === 'hazirlaniyor' && d.sira === 2 && (ikinci ||= performance.now())), 20)
-      expect(await al()).toEqual({ durum: 'bitti', hazir: 3, alinamayanlar: [] })
+      expect(await al()).toEqual({ durum: 'bitti', hazir: 3, alinamayanlar: [], ekYazi: 'Ağa ulaşılamadı. Bütün projeler bu bilgisayardaki son bilgilerle hazırlandı.' })
       clearInterval(izle)
       expect(ikinci).toBeGreaterThan(0)
       expect(performance.now() - ikinci).toBeLessThan(4000)
@@ -348,6 +369,13 @@ describe('kayıt yeri, dosya adı ve sonuç (F4-12)', { timeout: 90_000 }, () =>
     for (const ad of kalan) expect((await kitap(ad)).worksheets.length).toBeGreaterThan(2)
   })
 
+  it('F4-45: bu bilgisayardaki kopyadan yazılanlar: en çok 5 ad, sonra "ve 4 proje daha"; hepsiyse "Bütün projeler"', () => {
+    const adlar = Array.from({ length: 9 }, (_, i) => `Ürün ${i + 1}`)
+    const kim = (n: number, hepsi = false): string | undefined => yerelKopyaYazisi(adlar.slice(0, n), hepsi)?.replace(/^Ağa ulaşılamadı\. | bu bilgisayardaki son bilgilerle hazırlandı\.$/g, '')
+    expect([0, 1, 2, 3, 5, 6, 9].map((n) => kim(n))).toEqual([undefined, 'Ürün 1', 'Ürün 1 ve Ürün 2', 'Ürün 1, Ürün 2 ve Ürün 3', 'Ürün 1, Ürün 2, Ürün 3, Ürün 4 ve Ürün 5', 'Ürün 1, Ürün 2, Ürün 3, Ürün 4, Ürün 5 ve 1 proje daha', 'Ürün 1, Ürün 2, Ürün 3, Ürün 4, Ürün 5 ve 4 proje daha'])
+    expect([kim(0, true), kim(1, true), kim(2, true), kim(9, true)]).toEqual([undefined, 'Ürün 1', 'Bütün projeler', 'Bütün projeler'])
+  })
+
   it('Dosya adı: Windows\'un kabul etmediği karakterler "-", çok uzun ad kısalıyor', () => {
     expect(raporAdi('proje', ' A/B: "10 mg" <x>|?*\\ ', '2026-12-29')).toEqual({ ad: 'Proje Raporu - A-B- -10 mg- -x----- - 2026-12-29', uzanti: '.xlsx' })
     expect(raporAdi('durum', 'x'.repeat(300), '2026-12-29').ad).toHaveLength('Durum Raporu -  - 2026-12-29'.length + 100)
@@ -355,12 +383,14 @@ describe('kayıt yeri, dosya adı ve sonuç (F4-12)', { timeout: 90_000 }, () =>
 })
 
 describe('üç rapor baştan sona (F4-14)', { timeout: 120_000 }, () => {
+  const BUTUN = 'Ağa ulaşılamadı. Bütün projeler bu bilgisayardaki son bilgilerle hazırlandı.' // F4-45
   const ucu = async (uyari: boolean): Promise<void> => {
     for (const ad of ['Proje Raporu', 'Milestone Raporu', 'Durum Raporu']) {
       await raporEkranindan(ad, 'butun')
       expect(pencere()!.textContent!.includes('Ağa ulaşılamıyor, rapor bu bilgisayardaki son bilgilerle hazırlanacak.')).toBe(uyari)
       await raporuAl()
-      await bitti(ad === 'Durum Raporu' ? /^Rapor hazır\./ : '3 rapor hazır.Klasörü aç')
+      const ek = uyari ? BUTUN : ''
+      await bitti(ad === 'Durum Raporu' ? `Rapor hazır. Durum Raporu - 3 proje - ${GUN}.pdf${ek}Dosyayı açKlasörü aç` : `3 rapor hazır.${ek}Klasörü aç`)
     }
     expect(dosyalar()).toEqual([`Durum Raporu - 3 proje - ${GUN}.pdf`, ...['Milestone Raporu', 'Proje Raporu'].flatMap((r) => URUNLER.map((u) => `${r} - ${u} - ${GUN}.xlsx`))])
     const proje = await kitap(`Proje Raporu - Ürün A - ${GUN}.xlsx`)

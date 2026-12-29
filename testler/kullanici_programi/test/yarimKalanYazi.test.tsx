@@ -338,8 +338,12 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
       expect([alan('Doz')?.textContent, alan('Farmasötik form')?.textContent]).toEqual(['5 mg', 'Tablet'])
     })
     expect(soruPenceresi()).toBeNull()
-    expect((await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).kayitlar.size).toBe(3) // ilk ve iki değişiklik (F3-50: ikincisi birincinin üstüne yazılır)
-    expect(await agdaki()).toMatchObject({ doz: '5 mg', form: 'Tablet' })
+    // Değerler ekranda, kaydı ağa yazılmadan önce de görünür; bu yüzden beklenir (ARY-51).
+    await olunca(async () => {
+      expect((await bolumuOku(join(program.o.agYolu, 'projeler', P), 'genel')).kayitlar.size).toBe(3) // ilk ve iki değişiklik (F3-50: ikincisi birincinin üstüne yazılır)
+      expect(await agdaki()).toMatchObject({ doz: '5 mg', form: 'Tablet' })
+    })
+    expect(soruPenceresi()).toBeNull()
   })
 
   it('Yazı eski değerle aynı: kayıt oluşmuyor, şerit çıkmıyor', async () => {

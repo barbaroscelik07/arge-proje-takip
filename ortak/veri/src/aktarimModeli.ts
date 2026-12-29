@@ -175,6 +175,7 @@ export function aktarimHedefi(veriler: Dosyalar, dosyadaki: Pick<AktarimProjesi,
       aciklama: metin(g.aciklama)
     })),
     notlar: [], // projede yazılı notlar yinelenmez; aktarimiUygula bakar
+    etkinMaddeler: etkinMaddeleriOku(veriler.etkin_madde).map((k) => ({ kimlik: k.kimlik, ad: metin(k.alanListesi.find((a) => a.kimlik === 'api_adi')?.deger) ?? '' })), // F4-43: not, adı geçen karta yazılır
     uyarilar: [],
     sorular: []
   }
