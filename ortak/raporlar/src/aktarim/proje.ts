@@ -66,7 +66,7 @@ export function aktarimProjesiKur(girdi: ProjeGirdisi): AktarimProjesi {
     const timelineApi = p.etkinMadde.api
     p.etkinMadde = { ...em, api: em.api ?? timelineApi }
     if (timelineApi !== null && em.api !== null && !ayni(timelineApi, em.api)) {
-      const secenek = (kimlik: string, deger: string, aciklama: string) => ({ kimlik, ad: deger, aciklama, degisiklikler: [{ yol: ['etkinMadde', 'api'], deger }], not: { baslik: 'Etkin madde adı', metin: `${deger} (${aciklama.toLocaleLowerCase('tr-TR')})` } })
+      const secenek = (kimlik: string, deger: string, aciklama: string) => ({ kimlik, ad: deger, aciklama, degisiklikler: [{ yol: ['etkinMadde', 'api'], deger }], not: { baslik: 'Etkin madde adı', metin: `${deger} (${aciklama.toLocaleLowerCase('tr-TR')})`, etkinMaddeAdi: deger } })
       p.sorular.push({
         kod: 'api-adi-farkli',
         baslik: 'Etkin madde adı',
@@ -98,7 +98,9 @@ export function aktarimProjesiKur(girdi: ProjeGirdisi): AktarimProjesi {
 
   if (durum) {
     const kaynak = `Durum · ${durum.sayfaAdi}`
-    p.notlar.push(...satirKalanlari(durum.ustAlanlar, 'Durum dosyası', kaynak, iz), ...tabloKalanlari(durum.lotlar, durum.lotBasliklari ?? [], 'Lot tablosu', kaynak, iz), ...satirKalanlari(durum.digerSatirlar ?? [], 'Durum dosyası', kaynak, iz))
+    // Etken sütunundaki başka yazılış tuz ya da baz adı olabilir (tuzAdlariniYaz).
+    const lotKalanlari = tabloKalanlari(durum.lotlar, durum.lotBasliklari ?? [], 'Lot tablosu', kaynak, iz).map((n) => (n.baslik === 'Lot tablosu · Etken' ? { ...n, etkinMaddeAdi: n.metin } : n))
+    p.notlar.push(...satirKalanlari(durum.ustAlanlar, 'Durum dosyası', kaynak, iz), ...lotKalanlari, ...satirKalanlari(durum.digerSatirlar ?? [], 'Durum dosyası', kaynak, iz))
   }
   ozetUyarilari(p, girdi.kisiListesi)
   return p

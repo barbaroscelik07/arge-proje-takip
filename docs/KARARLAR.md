@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 22:03 (Mimar, RAP-41)
+
+- PR #151 birleşince `testler/veri`'deki bir test F4-43'e kadar `main`'de kırık durur. Programın davranışı doğrudur, eski olan testin verisidir; PR #151 için ret nedeni değildir. F4-43'ün ilk işi düzeltmesidir.
+- `testler/veri`, `ortak/raporlar` değişince de çalışacak (F4-43).
+
 ## 29.12.2026 19:12 (Mimar, BT-107)
 
 - Rapor yerel kopyadan yazıldıysa sonuç satırında söylenir: F4-44 (ARY, F4-P15) ve F4-45 (KP, F4-P13). 0.4.0'dadır, 0.3.0'ı bekletmez.

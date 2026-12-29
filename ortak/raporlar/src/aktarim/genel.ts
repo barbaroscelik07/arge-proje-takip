@@ -2,6 +2,7 @@ import type { HamBolum } from './timeline.js'
 import type { AktarimGenel, AktarimMenseiKarti, AktarimNotu, AktarimPatent, AktarimKaynak, AktarimUyarisi, AktarimDmfCep, AktarimSorusu } from './model.js'
 import { OkumaIzi, hucreYazisi } from './iz.js'
 import { uyMu } from './bos.js'
+import { degerlendirmeYazisi } from './yerler.js'
 import { adAnahtari } from './malzeme.js'
 import { metinOku, tarihOku, bolumBul, tabloBasligi, tabloVeriSatirlari, degerYazisi } from './yardimci.js'
 
@@ -169,7 +170,7 @@ export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · D
     }
     const aciklamadaki = cepOku(aciklama)
     const uretici = ureticiHam ?? URETICI_BELIRTILMEMIS
-    const notEt = (ad: string, metin: string) => sonuc.notlar.push({ baslik: `DMF · ${uretici} · ${ad}`, metin, kaynak: kaynakAdi })
+    const notEt = (ad: string, metin: string) => sonuc.notlar.push({ baslik: `DMF · ${uretici} · ${ad}`, metin, kaynak: kaynakAdi, yer: { tur: 'degerlendirme', uretici, yazi: degerlendirmeYazisi(ad, metin) } })
     // İki hücre de CEP'i anlatıyorsa belge no'su olan yazılır; ikisinde de varsa açıklamadaki (sertifika numarası oradadır).
     const cep = aciklamadaki !== null && (cepVersiyonu === null || aciklamadaki.belgeNo !== null) ? aciklamadaki : cepVersiyonu
     // Hücrenin söylediği yazılan CEP'ten farklıysa ya da "CEP YOK"un yanında başka yazı varsa hücre nota gider.
@@ -201,7 +202,11 @@ export function dmfCepOku(bolumler: HamBolum[], kaynakAdi = 'Ürün Bilgisi · D
 export function kartaKat(hedef: AktarimMenseiKarti, ek: AktarimMenseiKarti, kaynak: string): AktarimNotu[] {
   const notlar: AktarimNotu[] = []
   const belge = (d: AktarimDmfCep) => (d.var ? (d.belgeNo ?? 'Var') : 'Yok')
-  const notEt = (ad: string, metin: string) => notlar.push({ baslik: `DMF · ${hedef.uretici} · ${ad}`, metin, kaynak })
+  // Belge sürümü üreticinin Değerlendirme'sine gider (F4-32); ikinci bir geliş tarihi notlarda kalır.
+  const notEt = (ad: string, metin: string) => {
+    const uretici = hedef.uretici ?? URETICI_BELIRTILMEMIS
+    notlar.push({ baslik: `DMF · ${hedef.uretici} · ${ad}`, metin, kaynak, ...(ad === 'Geliş tarihi' ? {} : { yer: { tur: 'degerlendirme' as const, uretici, yazi: degerlendirmeYazisi(ad, metin) } }) })
+  }
   for (const alan of ['dmf', 'cep'] as const) {
     const e = ek[alan]
     if (e === null) continue

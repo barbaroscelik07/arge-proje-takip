@@ -147,13 +147,13 @@ describe('F3-11 sorular ve cevaplar', () => {
     expect(bolumler.map((b) => [b.ad, b.ozet])).toEqual([
       ['Genel proje bilgileri', '6 alan'], ['Proje sorumluları', '2 kişi'], ['Referans ürün', '1 ürün, 1 sipariş'], ['Patent', '2 satır'], ['DMF / CEP', '5 üretici'],
       ['GRLS ve alternatif kaynaklar', '2 satır'], ['Formülasyon ve üretim', '1 alan'], ['Etkin madde', '1 etkin madde · 5 menşei · 3 lot'], ['Tedarik', '4 satır'],
-      ['Görevler', '30 görev · 1 tamamlandı · 5 devam ediyor']
+      ['Görevler', '30 görev · 1 tamamlandı · 5 devam ediyor'], ['Durum açıklaması', 'Etkin madde siparişi, Patent kutularına']
     ])
     expect(bolumler[0]!.alanlar).toContainEqual({ ad: 'Proje başlangıç tarihi', deger: '05.01.2026' })
     const tedarik = bolumler.find((b) => b.ad === 'Tedarik')!
     expect(tedarik.sutunlar).toEqual(['Kategori', 'Malzeme / madde', 'Miktar', 'Sipariş tarihi', 'Geliş tarihi', 'Açıklama'])
     expect(tedarik.satirlar[0]).toEqual(['İmpürite', 'Uydurma Impurity A', '25 mg', '21.09.2025', '10.12.2025', ''])
-    expect(onizlemeHazirla(await kur({ fazlalik: true })).bolumler.at(-1)).toMatchObject({ ad: 'Durum açıklaması', ozet: 'Formülasyon kutusuna' })
+    expect(onizlemeHazirla(await kur({ fazlalik: true })).bolumler.at(-1)).toMatchObject({ ad: 'Durum açıklaması', ozet: 'Formülasyon, Etkin madde siparişi, Patent kutularına' })
   })
 
   it('onay yalnızca açılıp bakılmamış projelerin sorularını sayar', () => {

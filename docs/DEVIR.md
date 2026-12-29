@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 29.12.2026 21:09 · Denetleme
+**Son güncelleme:** 29.12.2026 22:05 · Denetleme
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`, `faz3_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -16,7 +16,19 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-Sürüm **0.3.0** yayımlandı (29.12.2026 21:08; Denetleme): Release `v0.3.0`, zip var, ağır taramalar (130) ve açılış denetimi Windows'ta geçti. Barbaros'un kurması bekleniyor; kurunca Mimar'a yazar (F4-P11'i Mimar verir). Sıradaki RAP paketi **F4-P14** (Basit, Ret 0; F4-32) PR #151 ile denetim bekliyor; 0.3.0 yayımlandığı için onay alırsa birleştirilebilir. Sıradaki ARY paketi **F4-P15** (Basit, Ret 0; F4-44), DEN-218 ile verildi. Dal: `adim/f4-44-rapor-sonucu-yazisi`. F4-P13 (F4-43, F4-45), F4-P14 ve F4-P15'ten sonuncusunu birleştiren ajan verir. Ondan sonrası yol haritası "Güncel sıra".
+Sürüm **0.3.0** yayımlandı (29.12.2026 21:08; Denetleme): Release `v0.3.0`, zip var, ağır taramalar (130) ve açılış denetimi Windows'ta geçti. Barbaros'un kurması bekleniyor; kurunca Mimar'a yazar (F4-P11'i Mimar verir). RAP paketi F4-P14 birleşti (PR #151); RAP'ın bekleyen paketi yok. Sıradaki ARY paketi **F4-P15** (Basit, Ret 0; F4-44), DEN-218 ile verildi. Dal: `adim/f4-44-rapor-sonucu-yazisi`. **F4-P13'ü (KP, Kritik; F4-43, F4-45) F4-P15'i birleştiren Denetleme ajanı verir**; mesaja aşağıdaki PR #151 devir notunu ve "Eklenecek testler" satırını koyar. Ondan sonrası yol haritası "Güncel sıra".
+
+PR #151 (F4-P14, RAP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, bacb24f; Denetleme, 29.12.2026 22:05). F4-32 `[x]`. İlk denetimdeki iki hata giderildi: var olan projede tuz adı ve GRLS "bulunamadı" yazısı dolu alanın yanına sorusuz ekleniyor; ad sorusunda seçilmeyen tuz adı API formu'na gidiyor.
+
+Devir notu (PR #151; F4-43, KP). Uydurma örnekler PR #151 açıklamasında, türler `ortak/raporlar/src/aktarim/model.ts`:
+- `AktarimNotu.yer` yoksa not bugünkü gibi notlara yazılır; varsa `metin` değil **`yer.yazi`** yazılır. Yeri bulunamazsa (ör. bölüm silinmiş) notlara `baslik: metin`.
+- `yer.tur`: `kutu` (patent, etkinMaddeSiparisi), `etkinMadde` (Açıklama ya da Farmakope ve analitik metot; `etkinMadde` projedeki kartın kimliği, null ise aktarımın kartı), `degerlendirme` (DMF / CEP'te üreticinin adı).
+- Aynı yere giden notlar `notlar`daki sırayla birleşir: kutuda ve uzun metinde yeni satır, Değerlendirme'de " · ". Kutuda "Excel'den: " bir kez, en başa. Hedefte aynı yazı varsa (kutuda önceki açıklamalarda da) yeniden eklenmez.
+- `mevcut.etkinMaddeler` projedeki bütün kartlardır (kimlik, ad). Verilmezse proje tek kartlı sayılır.
+- API formu ve GRLS › Durum / açıklama `proje`de son halleriyle gelir, ek iş istemez.
+- `proje.zatenVar` yazılmaz; önizlemedeki bölümü hazır. "Programda yeri olmayan bilgiler"e yalnızca `yer`i olmayan notlar girer.
+
+Doğrulanmayanlar (PR #151): Önizleme ekranına gözle bakılmadı. F4-43 birleşene kadar `main`'de önizleme yeni yeri gösterir ama not eski yerine yazılır; ikisi 0.4.0'da birlikte çıkar.
 
 PR #150 (F4-P5, KP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, bed914c; Denetleme, 29.12.2026 20:59). F4-11, F4-12, F4-13, F4-14, F4-40, F4-19 `[x]`. İlk denetimdeki hata giderildi: bir proje ağdan okunamayınca öteki projelerin raporu artık eski kopyadan yazılmıyor.
 
@@ -283,6 +295,7 @@ Açık nokta (PR #111): Şablonun parola bilgisi taşıyan ilk hali `adim/f4-01-
 
 ## Açık noktalar
 
+- (Denetleme, 29.12.2026 22:05; PR #151) Programda "Etken A", dosyada "Etken A + Etken B" yazıyorsa ve programdaki ad seçilirse iki etkin maddeli ad da tuz adı sayılıp API formu'na yazılıyor. Bilgi kaybolmuyor, önizlemede görünüyor; tasarım yazmıyor. Mimar'a bildirildi (DEN-220).
 - (Baş tasarımcı, 28.12.2026 08:37) Kontrol Paneli kapsamdan çıktı; yerine TASARIM.md "Günlük yedek ve otomatik temizlik" (BT-077). Bekleyen tasarım: genel Tedarik ekranı ve öteki Faz 6 ekranları (Faz 6 öncesi).
 - (Baş tasarımcı, 28.12.2026 13:25) Barbaros'un ilk izlenimlerinin tasarımı onaylandı ve TASARIM.md'ye yazıldı (BT-083, BT-084, BT-085).
 
@@ -298,7 +311,7 @@ Açık nokta (PR #111): Şablonun parola bilgisi taşıyan ilk hali `adim/f4-01-
 
 Denetleme ajanı yazar (DENETIM.md C2). Her satır: adım, eksik test, hangi ajan. Test eklenince satır silinir.
 
-- (henüz yok)
+- F4-32 (PR #151) · KP · F4-P13'te: `testler/veri/test/aktarimVarOlan.test.ts` › "Alan dolu: …" testi `main`'de kırık, program hatası değil (Denetleme doğruladı: 700 testten yalnızca bu). `farkliAktarim` içine: `else if (k === 'api') n[k] = 'Dosyadaki Etken'`. Actions `ortak/raporlar` değişince `testler/veri`'yi çalıştırmadığı için PR'da görünmedi.
 
 ## Zamanlama bulguları
 

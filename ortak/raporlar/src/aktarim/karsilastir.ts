@@ -1,8 +1,10 @@
 import { KISI_ROLLERI } from '../../../veri/src/index.js'
-import type { AktarimDegisikligi, AktarimGorev, AktarimProjesi, AktarimSiparis, AktarimSorumlu } from './model.js'
+import type { AktarimDegisikligi, AktarimGorev, AktarimKaynak, AktarimProjesi, AktarimSiparis, AktarimSorumlu } from './model.js'
+import { bulunamadiMi } from './durumAlanlari.js'
 import { LISTEDEKI_INCELEME } from './genel.js'
 import { adAnahtari, siparisDurumu } from './malzeme.js'
 import { degerYazisi } from './yardimci.js'
+import { yaninaEkle } from './yerler.js'
 
 // F3-13: Var olan projeyle karşılaştırma (TASARIM "Var olan projeye ekle"). Sonuç, projenin aktarımdan sonraki halidir:
 // boş alanlar dolmuş, olmayan satırlar eklenmiştir. Dolu ve farklı alan değişmez; soru olur, programdaki değer seçilidir.
@@ -29,7 +31,7 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
       kimlik,
       ad: degerYazisi(deger, alan),
       aciklama: [etiket, ekBilgi].filter((x) => x).join(' · '),
-      not: { baslik, metin: `${etiket}: ${[degerYazisi(deger, alan), ekBilgi].filter((x) => x).join(' · ')}` }
+      not: { baslik, metin: `${etiket}: ${[degerYazisi(deger, alan), ekBilgi].filter((x) => x).join(' · ')}`, ...(kod === 'etkinMadde:api' ? { etkinMaddeAdi: String(deger) } : {}) } // seçilmeyen ad tuz ya da baz adı olabilir
     })
     sonuc.sorular.push({
       kod: `programda-farkli:${kod}`,
@@ -75,11 +77,20 @@ export function varOlanaEkle(yeni: AktarimProjesi, mevcut: AktarimProjesi): Akta
   if (ad(sonuc.genel.urunAdi) !== ad(yeni.genel.urunAdi)) alanlariKarsilastir(sonuc.genel as unknown as Satir, yeni.genel as unknown as Satir, [['urunAdi', 'Ürün adı']], ['genel'], 'Genel proje bilgileri', 'genel')
   alanlariKarsilastir(sonuc.genel as unknown as Satir, yeni.genel as unknown as Satir, [['projeKodu', 'Proje kodu'], ['doz', 'Doz'], ['farmasotikForm', 'Farmasötik form'], ['baslangicTarihi', 'Proje başlangıç tarihi'], ['hedefBitisTarihi', 'Hedef bitiş tarihi']], ['genel'], 'Genel proje bilgileri', 'genel')
   sorumlulariKarsilastir(sonuc.genel.projeSorumlulari, yeni.genel.projeSorumlulari, ['genel', 'projeSorumlulari'], 'Proje sorumluları', 'genel')
-  alanlariKarsilastir(sonuc.etkinMadde as unknown as Satir, yeni.etkinMadde as unknown as Satir, [['api', 'API adı'], ['formu', 'API formu'], ['bcs', 'BCS sınıfı'], ['hedefPsd', 'Hedef PSD']], ['etkinMadde'], 'Etkin madde', 'etkinMadde')
+  // API formunun yanına önceki aktarımda tuz adı yazılmış olabilir ("Form I · Etken A fumarat"): dosyadaki "Form I" fark değildir.
+  const parcasi = (m: string | null, y: string | null) => m !== null && y !== null && ` · ${m.trim()} · `.includes(` · ${y.trim()} · `)
+  const formu: Alanlar = parcasi(sonuc.etkinMadde.formu, yeni.etkinMadde.formu) ? [] : [['formu', 'API formu']]
+  alanlariKarsilastir(sonuc.etkinMadde as unknown as Satir, yeni.etkinMadde as unknown as Satir, [['api', 'API adı'], ...formu, ['bcs', 'BCS sınıfı'], ['hedefPsd', 'Hedef PSD']], ['etkinMadde'], 'Etkin madde', 'etkinMadde')
   alanlariKarsilastir(sonuc.formulasyon as unknown as Satir, yeni.formulasyon as unknown as Satir, [['uretimYontemi', 'Üretim yöntemi'], ['uretimFormati', 'Üretim formatı'], ['projeDurumu', 'Durum açıklaması (Formülasyon)']], ['formulasyon'], 'Formülasyon', 'formulasyon')
 
   satirlariKarsilastir(sonuc.patentler, yeni.patentler, [(s) => `${s.tur}|${ad(s.ad)}`], [['talepTarihi', 'Talep tarihi'], ['cevapTarihi', 'Cevaplanma tarihi'], ['incelemeDurumu', 'İnceleme durumu']], ['patentler'], (s) => `Patent · ${s.ad ?? s.tur}`)
-  satirlariKarsilastir(sonuc.kaynaklar, yeni.kaynaklar, [(s) => `${ad(s.apiUreticisi)}|${ad(s.ilgiliUrun)}|${ad(s.kaynak)}`], [['mensei', 'Menşei'], ['durum', 'Durum / açıklama']], ['kaynaklar'], (s) => `Kaynak · ${s.apiUreticisi ?? s.ilgiliUrun ?? s.kaynak ?? ''}`)
+  // GRLS'de bulunamadığını söyleyen yazı, dolu Durum / açıklama'nın yanına sorusuz eklenir (F4-32).
+  const kaynakBasligi = (s: AktarimKaynak) => `Kaynak · ${s.apiUreticisi ?? s.ilgiliUrun ?? s.kaynak ?? ''}`
+  satirlariKarsilastir(sonuc.kaynaklar, yeni.kaynaklar, [(s) => `${ad(s.apiUreticisi)}|${ad(s.ilgiliUrun)}|${ad(s.kaynak)}`], [], ['kaynaklar'], kaynakBasligi, (h, k, yol, kod) => {
+    const eklenir = ad(k.kaynak) === 'grls' && bulunamadiMi(k.durum)
+    alanlariKarsilastir(h as unknown as Satir, k as unknown as Satir, [['mensei', 'Menşei'], ...(eklenir ? [] : [['durum', 'Durum / açıklama'] as const])], yol, kaynakBasligi(k), kod)
+    if (eklenir) h.durum = yaninaEkle(h.durum, k.durum!)
+  })
   // Dosyada geldiği yazıp tarihi yazmayan sipariş ("+", "GELDİ"): programdaki durum tarihlerden geliyorsa yenilenir;
   // elle seçilmişse (tarihlerden çıkan durumdan farklıysa) sorulur.
   const geldiyseYaz = (baslik: string) => (h: AktarimSiparis, k: AktarimSiparis, yol: Yol, kod: string) => {
