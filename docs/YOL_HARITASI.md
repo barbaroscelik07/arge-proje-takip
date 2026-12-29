@@ -343,13 +343,13 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P8** · KP · Basit · Ret 0 · Projeler listesi ve simge: F4-25, F4-26, F4-27, F4-28, F3-48, F4-42 (F4-P7 birleşince)
 
-- [~] **F4-25** · KP · PR — · Tür, proje adının altında; ayrı sütun kalkar; "İyileştirme" eklenir (Tür 1–5). — *Bitti:* Testte listeden seçme, serbest yazma ve boşaltma çalışıyor; kayıtlı türler değişmiyor.
-- [~] **F4-26** · KP · PR — · Filtre satırı ve "Çöp kutusu" düğmesi (Filtre 6–8). — *Bitti:* Testte sayılar doğru, menüler birlikte süzüyor, seçim yeniden açılınca duruyor; geri yükleme çalışıyor.
-- [~] **F4-27** · KP · PR — · Özetin satırın altında açılması. — *Bitti:* Testte sıralama, filtre, çöpe taşıma, yenileme ve karttan dönüş halleri doğru.
-- [~] **F4-28** · KP · PR — · EXE, pencere ve görev çubuğu simgesi. — *Bitti:* Windows derlemesinde EXE'nin simgesi yeni dosyadan geliyor.
-- [~] **F3-48** · KP · PR — · "Dosya / bağlantı" penceresinde 50 MB notu gri yazıyla ve seçilen saklamaya göre (KP-167; F3-47'yi kullanır, F5-P7 birleşmemişse sonraki pakete kalır). — *Bitti:* Testte iki saklama için not doğru.
+- [d] **F4-25** · KP · PR #143 · Tür, proje adının altında; ayrı sütun kalkar; "İyileştirme" eklenir (Tür 1–5). — *Bitti:* Testte listeden seçme, serbest yazma ve boşaltma çalışıyor; kayıtlı türler değişmiyor.
+- [d] **F4-26** · KP · PR #143 · Filtre satırı ve "Çöp kutusu" düğmesi (Filtre 6–8). — *Bitti:* Testte sayılar doğru, menüler birlikte süzüyor, seçim yeniden açılınca duruyor; geri yükleme çalışıyor.
+- [d] **F4-27** · KP · PR #143 · Özetin satırın altında açılması. — *Bitti:* Testte sıralama, filtre, çöpe taşıma, yenileme ve karttan dönüş halleri doğru.
+- [d] **F4-28** · KP · PR #143 · EXE, pencere ve görev çubuğu simgesi. — *Bitti:* Windows derlemesinde EXE'nin simgesi yeni dosyadan geliyor.
+- [d] **F3-48** · KP · PR #143 · "Dosya / bağlantı" penceresinde 50 MB notu gri yazıyla ve seçilen saklamaya göre (KP-167; F3-47'yi kullanır, F5-P7 birleşmemişse sonraki pakete kalır). — *Bitti:* Testte iki saklama için not doğru.
 - [-] **F4-41** · Sürüm 0.2.2 iptal (Barbaros, 28.12.2026 15:54: 0.3.0 beklenebilir).
-- [~] **F4-42** · KP · PR — · Hata (Barbaros, 28.12.2026 15:54, 0.2.1): Sayfa en alttayken bir projeye tıklanınca sayfa yukarı kayıyor ve aradaki bir dizi proje birlikte seçiliyor. Olası neden (doğrulanmadı): özet değişirken sayfanın boyu kısalıyor, fare basılıyken satırlar imlecin altından kayıyor ve sürükleyerek seçme sanılıyor. — *Bitti:* Hata önce 0.2.1'deki düzende testle üretildi; F4-27'den sonra sayfanın başında, ortasında ve en altında tıklanan tek satır seçiliyor, sayfa kaymıyor; bilerek sürükleyerek seçme çalışıyor. Neden ortak tablodaysa Arayüz ajanına yazılır.
+- [d] **F4-42** · KP · PR #143 · Hata (Barbaros, 28.12.2026 15:54, 0.2.1): Sayfa en alttayken bir projeye tıklanınca sayfa yukarı kayıyor ve aradaki bir dizi proje birlikte seçiliyor. Olası neden (doğrulanmadı): özet değişirken sayfanın boyu kısalıyor, fare basılıyken satırlar imlecin altından kayıyor ve sürükleyerek seçme sanılıyor. — *Bitti:* Hata önce 0.2.1'deki düzende testle üretildi; F4-27'den sonra sayfanın başında, ortasında ve en altında tıklanan tek satır seçiliyor, sayfa kaymıyor; bilerek sürükleyerek seçme çalışıyor. Neden ortak tablodaysa Arayüz ajanına yazılır.
 
 **Paket F4-P12** · KP · Kritik · Ret 0 · Ortak klasörün hatırlanması ve seçimin denetlenmesi: F4-38, F4-39, F3-53 (0.3.0; MIM-138, BT-093; TASARIM.md aynı adlı bölüm)
 
