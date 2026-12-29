@@ -251,7 +251,7 @@ Tasarım: TASARIM.md "Projeyi çöp kutusuna taşıma". Kişi bilgisi hiçbir ye
 
 **Paket F3-P11** · KP · Kritik · Ret 1 · Kutuda yazarken gelen değişiklik ve kapanış: F3-50, F3-51 (KP-170; F3-P10'dan hemen sonra. 0.3.0'dan önce öteki bilgisayarlara kurulmaz)
 
-- [d] **F3-50** · KP · PR #141 · Başkasının değeri sorusuz ezilmez: değişiklik, kutu açılırken görülen değere göre verilir. Kart, Projeler listesi ve bütün düzenlenen kutular. — *Bitti:* Tablodaki satırların testi var; düzeltmeden önce testin kaldığı PR'da yazıyor; düzenlenen kutuların listesi PR'da.
+- [~] **F3-50** · KP · PR #141 · Başkasının değeri sorusuz ezilmez: değişiklik, kutu açılırken görülen değere göre verilir. Kart, Projeler listesi ve bütün düzenlenen kutular. — *Bitti:* Tablodaki satırların testi var; düzeltmeden önce testin kaldığı PR'da yazıyor; düzenlenen kutuların listesi PR'da.
 - [d] **F3-51** · KP · PR #141 · Program kapatılırken kutudaki yarım yazı kaybolmaz (geçersiz yazı için Baş tasarımcının yanıtı: MIM-139). — *Bitti:* Tablodaki satırların testi var; kapanış süresi uzamıyor.
 
   | Durum | Beklenen sonuç |
