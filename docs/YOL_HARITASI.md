@@ -18,8 +18,8 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 (Denetleme ajanı için; bütün fazların tek sırası. Mimar, 29.12.2026 13:40.)
 
-1. **Kullanıcı programı ajanı:** **F4-P9** (sürüyor) → F4-P5 → *sürüm 0.3.0* (F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
-2. **Raporlama ajanı:** F4-P10, F4-P9 birleşince verilir (F4-P9'u birleştiren ajan verir). F4-P11'i yalnızca Mimar verir.
+1. **Kullanıcı programı ajanı:** **F4-P5** (sürüyor) → *sürüm 0.3.0* (F4-P10 da birleşmiş olmalı; sonuncuyu birleştiren ajan yayımlar).
+2. **Raporlama ajanı:** **F4-P10** (sürüyor). F4-P11'i yalnızca Mimar verir.
 3. **Arayüz ajanı:** Sırada paketi yok.
 4. **0.3.0'dan sonra durulur.** F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır. F5-P8 (RAP), F4-P10'dan sonra verilir.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
