@@ -390,6 +390,13 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
    - İkisi birden geçen ve hiçbiri geçmeyen satır notlarda kalır.
    - Türkçe büyük / küçük harf farkı gözetilmez (kısaltmalar dışında). Satır değiştirilmeden, bölünmeden taşınır; önizlemede gideceği yer yazar.
 8. **Birden çok etkin madde:** Not, içinde yalnızca bir etkin maddenin adı geçiyorsa ona yazılır. Hiçbirinin ya da birden çoğunun adı geçiyorsa notlarda kalır; ilk etkin maddeye yazılmaz. Projede tek etkin madde varsa ada bakılmaz.
+9. **"Excel'den aktar" için ayrıntılar (29.12.2026 17:29, RAP-38):**
+   - **Hedef PSD:** Yalnızca metin Açıklama'ya yazılır, sayı ayıklanmaz. "Sınır değeri de yazılır" yalnızca elle yapılan taşımada geçerlidir.
+   - **Yinelenen bilgi yalnızca kesin aynıysa alınmaz:** "Gecikti" (görevin planlanan bitişi varsa); yalnızca BCS sınıfını söyleyen ve alandakiyle aynı olan satır; bütün lot numaraları, miktarları ve tarihleri o üreticinin kaydında bulunan yazı. "Teklif numunesi geldi" atılmaz, üreticinin Değerlendirme'sine yazılır: gelen lot başka bir numune olabilir. Tam uymayan üretici satırı Değerlendirme'ye, ötekiler notlara gider.
+   - Alınmayan satırlar önizlemede kapalı bir satırda gösterilir: "Programda zaten olduğu için alınmayacak (3)", açınca metinleri.
+   - **"Analitik" kutusuna** aktarım kendiliğinden yazmaz; bu satırlar notlarda kalır.
+   - **Var olan projede hedef doluysa** altına eklenir, soru çıkmaz, önizlemede görünür. Aynı yazı hedefte (kutuda önceki açıklamalarda da) varsa yeniden eklenmez.
+   - **Excel'in tek hücresinde iki etkin madde ("A + B"):** Program tek kart açtığı için ad ayrılmaz ve ada bakılmaz; notlar o karta yazılır. 8. madde yalnızca projede birden çok etkin madde **kartı** varken uygulanır.
 
 ### Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı (24.12.2026 16:48, Barbaros onaylı)
 
