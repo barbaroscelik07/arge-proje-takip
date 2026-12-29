@@ -112,7 +112,9 @@ function tabloAnahtari(satir: string): { tablo: string; parca: number } | null {
   return tur === 'dok' ? { tablo: 'dokumanlar', parca } : null
 }
 
-interface Sayfa { ad: string; ws: ExcelJS.Worksheet; kimlikSutunu: number; satirlar: Map<string, number[]> }
+// dolular: dosyada bilgi bulunan satırlar. Satır silinince sayfanın son satırı (1.048.576) boş olarak yazılabilir; aradaki
+// satırlar tek tek dolaşılmaz.
+interface Sayfa { ad: string; ws: ExcelJS.Worksheet; kimlikSutunu: number; satirlar: Map<string, number[]>; dolular: number[] }
 interface ParcaSatiri { r: number; ad: string; degerler: YeniDeger[] }
 
 class Okuyucu {
@@ -198,11 +200,13 @@ class Okuyucu {
       return null
     }
     const satirlar = new Map<string, number[]>()
-    for (let r = 1; r <= en.ws.rowCount; r++) {
+    const dolular: number[] = []
+    en.ws.eachRow((_, r) => dolular.push(r))
+    for (const r of dolular) {
       const { v } = hamHucre(en.ws.getCell(r, en.c))
       if (typeof v === 'string' && v !== '') satirlar.set(v, [...(satirlar.get(v) ?? []), r])
     }
-    return { ad, ws: en.ws, kimlikSutunu: en.c, satirlar }
+    return { ad, ws: en.ws, kimlikSutunu: en.c, satirlar, dolular }
   }
 
   // Proje Kartı dar sütunlardan kuruludur: sütun eklenmiş ya da silinmişse hücrelerin yeri bilinemez (E 23).
@@ -238,7 +242,7 @@ class Okuyucu {
     for (let c = 1; c < s.kimlikSutunu; c++) {
       if (dolu.has(c)) continue
       const yazilar: string[] = []
-      for (let i = ilkSatir; i <= s.ws.rowCount; i++) { const h = hamHucre(s.ws.getCell(i, c)); if (!bosHucre(h)) yazilar.push(TIRNAK(hucreYazisi(h))) }
+      for (const i of s.dolular) { if (i < ilkSatir) continue; const h = hamHucre(s.ws.getCell(i, c)); if (!bosHucre(h)) yazilar.push(TIRNAK(hucreYazisi(h))) }
       if (yazilar.length > 0) this.uyar('yeriYok', `${s.ws.name} · ${TIRNAK(hucreYazisi(hamHucre(s.ws.getCell(r, c))) || 'başlıksız')} sütunu programda yok, alınmadı: ${yazilar.join(', ')}`)
     }
     return { yeri: (c) => yer.get(c) ?? null, ilkSatir }
@@ -410,7 +414,8 @@ class Okuyucu {
     const kimlikler = new Map([...s.satirlar].flatMap(([k, l]) => l.map((r) => [r, k] as const)))
     const gruplar = this.gruplar()
     let grup: { kimlik: string | null; ad: string } = gruplar[0] ?? { kimlik: null, ad: 'Excel\'de eklenen görevler' }
-    for (let r = ilkSatir; r <= s.ws.rowCount; r++) {
+    for (const r of s.dolular) {
+      if (r < ilkSatir) continue
       const kimlik = kimlikler.get(r)
       if (kimlik?.startsWith('grup:')) grup = gruplar.find((g) => g.kimlik === kimlik.slice(5)) ?? grup
       if (kimlik === 'eklenen') grup = gruplar.at(-1) ?? grup
@@ -437,7 +442,8 @@ class Okuyucu {
   private yeniSiparisler(s: Sayfa, { yeri, ilkSatir }: Sutunlar, kopyalar: ReadonlySet<number>): void {
     const bilinen = new Set([...s.satirlar.values()].flat())
     const etkinMaddeler = etkinMaddeSekmesi(this.gizli.veriler).etkinMaddeler.map((em) => ({ kimlik: em.kimlik, adlar: [em.ad, this.degisenler.find((d) => d.yol === `etkin_madde/etkinMaddeler/${em.kimlik}/alanlar/api_adi/deger`)?.deger].filter((x): x is string => typeof x === 'string' && x !== '').map(adAnahtari) }))
-    for (let r = ilkSatir; r <= s.ws.rowCount; r++) {
+    for (const r of s.dolular) {
+      if (r < ilkSatir) continue
       if (bilinen.has(r) && !kopyalar.has(r)) continue
       const hucre = (c: number): HamHucre | null => { const y = yeri(c); return y === null ? null : hamHucre(s.ws.getCell(r, y)) }
       const malzemeHucresi = hucre(2)
@@ -471,7 +477,8 @@ class Okuyucu {
     for (const [k, l] of s.satirlar) if (l.length > 1) { const asil = this.asilSatir(s, k, l); l.forEach((r) => kimlikler.set(r, { k, kopya: r !== asil })) }
     const parcalar = new Map<string, Map<number, ParcaSatiri[]>>()
     let yer: { tablo: string; parca: number } | null = null
-    for (let r = 4; r <= s.ws.rowCount; r++) {
+    for (const r of s.dolular) {
+      if (r < 4) continue // bant
       const x = kimlikler.get(r)
       if (x !== undefined) yer = tabloAnahtari(x.k)
       const bos = x?.k.startsWith('bos:') === true

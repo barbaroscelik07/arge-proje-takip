@@ -29,9 +29,10 @@ export const okunan = async (veriler: Veri, degistir?: (d: Duzenleme) => void): 
 export class Duzenleme {
   constructor(readonly kitap: ExcelJS.Workbook) {}
   sayfa(ad: string): ExcelJS.Worksheet { return this.kitap.getWorksheet(ad)! }
-  satir(sayfa: string, kimlik: string): number {
+  satir(sayfa: string, kimlik: string): number { return this.satirSutunda(sayfa, kimlik, KIMLIK[sayfa]!) }
+  satirSutunda(sayfa: string, kimlik: string, sutun: number): number {
     const ws = this.sayfa(sayfa)
-    for (let r = 1; r <= ws.rowCount; r++) { const h = ws.getCell(r, KIMLIK[sayfa]!); if (!(h.isMerged && h.master !== h) && h.value === kimlik) return r }
+    for (let r = 1; r <= ws.rowCount; r++) { const h = ws.getCell(r, sutun); if (!(h.isMerged && h.master !== h) && h.value === kimlik) return r }
     throw new Error(`${sayfa} ${kimlik} yok`)
   }
   sutun(sayfa: string, baslik: string, basligi = sayfa === GOREVLER ? 'baslik:gorevler' : 'baslik:tedarik'): number {

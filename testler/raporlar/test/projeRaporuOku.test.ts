@@ -84,6 +84,42 @@ describe('F5-43 LibreOffice\'te düzenlenip kaydedilmiş rapor', () => {
   })
 })
 
+describe('F5-43 son satırı boş olarak yazılmış dosya (DEN-222)', () => {
+  // Bir milyon boş satır dolaşılırsa okuma 10 saniyeyi ve birkaç GB belleği geçer; doğrusu saniyenin altındadır.
+  const hizli = async <T>(is: () => Promise<T>): Promise<T> => {
+    const bas = performance.now()
+    const sonuc = await is()
+    expect(performance.now() - bas).toBeLessThan(5_000)
+    return sonuc
+  }
+
+  it('üç sayfasından da satır silinip LibreOffice\'te kaydedilmiş dosya hızlı okunur; yalnızca silinen satırlar bulunur', async () => {
+    const icerik = await readFile(`${DOSYALAR}libreoffice-satir-silinmis.xlsx`)
+    const kitap = new ExcelJS.Workbook()
+    await kitap.xlsx.load(icerik as unknown as ArrayBuffer)
+    for (const ad of [KART, GOREVLER, TEDARIK]) expect([ad, kitap.getWorksheet(ad)!.rowCount]).toEqual([ad, 1_048_576])
+    const r = await hizli(() => oku(new Uint8Array(icerik)))
+    expect([r.degisenler, r.yeniSatirlar, r.uyarilar]).toEqual([[], [], []])
+    expect(r.silinenler.map((s) => s.satir)).toEqual(['bilgi:referans/referans_urunler/r2', 'gorev:6', 'ted:s1'])
+  })
+
+  it.each([KART, GOREVLER, TEDARIK])('%s: son satırında yalnızca boş, biçimli hücre olan dosya hızlı okunur, değişiklik çıkmaz', async (ad) => {
+    const d = await dosya(uygulanamazliProje(), (x) => { x.sayfa(ad).getCell(1_048_576, 1).numFmt = '@' })
+    expect(await hizli(() => oku(d))).toMatchObject(BOS)
+  })
+
+  it('tanınmayan sütunla birlikte de hızlıdır; son satıra gerçekten yazılan not kaybolmaz', async () => {
+    const d = await dosya(uygulanamazliProje(), (x) => {
+      const ws = x.sayfa(GOREVLER)
+      for (let r = 1; r <= 60; r++) { const h = ws.getCell(r, 13); if (!h.isMerged && h.value !== null) { ws.getCell(r, 14).value = h.value; h.value = null } }
+      ws.getCell(x.satirSutunda(GOREVLER, 'baslik:gorevler', 14), 13).value = 'Ek sütun'
+      x.sayfa(KART).getCell(1_048_576, 3).value = 'En alttaki not'
+    })
+    const r = await hizli(() => oku(d))
+    expect(metinler(r)).toEqual(['Proje Kartı · 1048576. satır: "En alttaki not" yazısının programda yeri yok, alınmadı.'])
+  })
+})
+
 describe('F5-43 hücreler', () => {
   it('her türden değer Excel\'de yazıldığı gibi okunur', async () => {
     const r = await okunan(ekliProje(), (d) => {
