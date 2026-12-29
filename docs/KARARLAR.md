@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 29.12.2026 17:32 (Mimar, RAP-37)
+
+- F4-32 ikiye bölündü: notu okuyup yerini belirlemek Raporlama ajanında (F4-32), projeye yazmak Kullanıcı programı ajanında (F4-43, Paket F4-P13). Kapsam aynı; tasarım TASARIM.md taşıma maddesi 6.
+- Sürüm 0.3.0, F4-P13 birleşince yayımlanır; yoksa önizlemede yazan yer ile yazılan yer tutmaz.
+
 ## 29.12.2026 13:40 (Mimar; Faz 3 kapandı)
 
 - Faz 3 tamamlandı; yol haritası, devir notları ve hedef kontrolü `docs/arsiv/` klasöründe.
