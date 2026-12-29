@@ -176,7 +176,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P15** · ARY · Basit · Ret 0 · Rapor sonucunda ek yazı: F4-44 (BT-107; 0.4.0)
 
-- [ ] **F4-44** · ARY · PR — · `RaporSonucu`'nda sonuç satırının altında isteğe bağlı gri yazı (TASARIM.md "Raporlar › Ortak kurallar" 7). — *Bitti:* Bileşen testi var; yazı verilmezse görünüm eskisiyle aynı.
+- [~] **F4-44** · ARY · PR — · `RaporSonucu`'nda sonuç satırının altında isteğe bağlı gri yazı (TASARIM.md "Raporlar › Ortak kurallar" 7). — *Bitti:* Bileşen testi var; yazı verilmezse görünüm eskisiyle aynı.
 
 **Paket F4-P13** · KP · Kritik · Ret 0 · Aktarılan notların yerine yazılması ve yerel kopya uyarısı: F4-43, F4-45 (RAP-37, BT-107; F4-P14 ve F4-P15 birleşince; 0.4.0)
 
