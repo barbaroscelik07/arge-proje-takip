@@ -187,6 +187,25 @@ describe('RaporSonucu (F4-10)', () => {
     expect(within(s).queryAllByRole('button').map((d) => d.textContent || '×')).toEqual(dugmeler)
   })
 
+  it('ek yazı sonucun altında gri; düğmeler duruyor (F4-44)', () => {
+    const EK = 'Ağa ulaşılamadı. Ürün 2 ve Ürün 3 bu bilgisayardaki son bilgilerle hazırlandı.'
+    const { rerender } = render(satir({ durum: 'bitti', hazir: 1, dosyaAdi: 'a.pdf', alinamayanlar: [], ekYazi: EK }))
+    const s = screen.getByRole('status')
+    expect(s.firstElementChild!.textContent).toBe(`Rapor hazır. a.pdf${EK}`)
+    expect([screen.getByText(EK).tagName, screen.getByText(EK).style.color]).toEqual(['DIV', 'rgb(91, 101, 118)'])
+    expect(within(s).getAllByRole('button').map((d) => d.textContent || '×')).toEqual(['Dosyayı aç', 'Klasörü aç', '×'])
+    rerender(satir({ durum: 'bitti', hazir: 3, alinamayanlar: hata(2), ekYazi: EK })) // alınamayanların da altında
+    expect(s.firstElementChild!.lastElementChild!.textContent).toBe(EK)
+  })
+
+  it('ek yazı verilmezse görünüm eskisiyle aynı (F4-44)', () => {
+    const sonuc: RaporDurumu = { durum: 'bitti', hazir: 1, dosyaAdi: 'a.pdf', alinamayanlar: [] }
+    const cizim = renderToStaticMarkup(satir(sonuc))
+    expect(renderToStaticMarkup(satir({ ...sonuc, ekYazi: '' }))).toBe(cizim)
+    render(satir(sonuc))
+    expect(screen.getByRole('status').firstElementChild!.children.length).toBe(1) // yalnızca kalın başlık
+  })
+
   it('düğmeler kendi işini bildiriyor', async () => {
     const o = { onDosyaAc: vi.fn(), onKlasorAc: vi.fn(), onKapat: vi.fn() }
     render(satir({ durum: 'bitti', hazir: 1, dosyaAdi: 'a.pdf', alinamayanlar: [] }, o))
@@ -198,7 +217,7 @@ describe('RaporSonucu (F4-10)', () => {
   })
 
   it('sonuç satırında sarı ve kırmızı yok', () => {
-    const siniflar = renkSiniflari(DURUMLAR.map((d) => renderToStaticMarkup(satir(d[1]))).join(''))
+    const siniflar = renkSiniflari(DURUMLAR.map((d) => renderToStaticMarkup(satir(d[1].durum === 'bitti' ? { ...d[1], ekYazi: 'Ek yazı' } : d[1]))).join(''))
     expect([siniflar.has('sarı'), siniflar.has('kırmızı')]).toEqual([false, false])
   })
 })

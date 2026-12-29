@@ -242,7 +242,8 @@ export type RaporDurumu =
   // toplam: çıkacak dosya sayısı; sira: hazırlanmakta olan dosyanın sırası.
   | { durum: 'hazirlaniyor'; sira: number; toplam: number }
   // hazir: hazır dosya sayısı. dosyaAdi: yalnızca tek dosya hazırsa. neden: programın yazdığı kısa cümle.
-  | { durum: 'bitti'; hazir: number; dosyaAdi?: string; alinamayanlar: readonly { ad: string; neden: string }[] }
+  // ekYazi: altında gri yazı (F4-44), ör. hangi projelerin bu bilgisayardaki son bilgilerle hazırlandığı.
+  | { durum: 'bitti'; hazir: number; dosyaAdi?: string; alinamayanlar: readonly { ad: string; neden: string }[]; ekYazi?: string }
 
 export interface RaporSonucuOzellikleri {
   sonuc: RaporDurumu
@@ -267,7 +268,7 @@ export function RaporSonucu({ sonuc, onDosyaAc, onKlasorAc, onKapat }: RaporSonu
       </div>
     )
   }
-  const { hazir, dosyaAdi, alinamayanlar } = sonuc
+  const { hazir, dosyaAdi, alinamayanlar, ekYazi } = sonuc
   const nedenler = alinamayanlar.map((a) => `${a.ad}: ${a.neden}`)
   const tekSatir = hazir === 0 && nedenler.length === 1 // "Rapor alınamadı. Ürün A: …"
   const yazi = tekSatir ? nedenler[0] : nedenler.length === 0 && hazir === 1 ? dosyaAdi : undefined
@@ -277,6 +278,7 @@ export function RaporSonucu({ sonuc, onDosyaAc, onKlasorAc, onKapat }: RaporSonu
         <b style={{ fontWeight: YAZI_KALINLIGI.yariKalin }}>{sonucBasligi(hazir, nedenler.length)}</b>
         {yazi !== undefined && ` ${yazi}`}
         {nedenler.length > 0 && !tekSatir && <AdListesi adlar={nedenler} nesne="proje" enCok={5} />}
+        {ekYazi && <div style={{ marginTop: 4, fontSize: YAZI_BOYUTU.yardimci, color: RENKLER.yaziIkincil }}>{ekYazi}</div>}
       </div>
       {hazir === 1 && <Dugme onTikla={onDosyaAc}>Dosyayı aç</Dugme>}
       {hazir > 0 && <Dugme onTikla={onKlasorAc}>Klasörü aç</Dugme>}
