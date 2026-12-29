@@ -117,7 +117,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P5b** · ARY · Basit · Ret 0 · Seçim satırında menü yeri: F4-11b (KP-182; F4-11 bunu kullanır, sürüm 0.3.0'dan önce birleşir. Birleştiren Denetleme ajanı yeni paket vermez, Kullanıcı programı ajanına birleştiğini yazar)
 
-- [~] **F4-11b** · ARY · PR — · Seçim satırının sağında, düğmelerin solunda "Rapor al" menüsüne yer (R Ortak 2). — *Bitti:* Bileşen testi var; menü "Çöp kutusuna taşı"nın solunda ve aynı hizada.
+- [d] **F4-11b** · ARY · PR #148 · Seçim satırının sağında, düğmelerin solunda "Rapor al" menüsüne yer (R Ortak 2). — *Bitti:* Bileşen testi var; menü "Çöp kutusuna taşı"nın solunda ve aynı hizada.
 
 **Paket F4-P5** · KP · Basit · Ret 0 · Rapor alma: F4-11, F4-12, F4-13, F4-14, F4-19, F4-40
 
