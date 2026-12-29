@@ -128,9 +128,12 @@ describe('ürün adının altındaki tür (F4-25)', { timeout: 60_000 }, () => {
   })
 
   it('Menü açıkken başkası aynı türü yazdı: onu seçmek türü boşaltmıyor, soru çıkmıyor', async () => {
+    await baskasiYazdi('Lansman', null)
     await ekraniAc()
+    await yenile()
+    await olunca(() => expect(tur().textContent).toBe('Lansman'))
     await menuAc()
-    await baskasiYazdi('Jenerik', null)
+    await baskasiYazdi('Jenerik', 'Lansman')
     await yenile()
     await bekle(50)
     await sec('Jenerik')
