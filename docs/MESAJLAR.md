@@ -8,6 +8,6 @@ Bu numaralar yalnızca ajanların birbirine yazdığı mesajlar içindir. Her ro
 | Mimar | MIM | 142 | 29.12.2026 13:40 |
 | Koordinatör | KOR | 12 | 14.12.2026 01:41 (rol 14.12.2026'da kaldırıldı) |
 | Kullanıcı programı ajanı | KP | 180 | 29.12.2026 15:18 |
-| Arayüz ajanı | ARY | 48 | 29.12.2026 08:05 |
+| Arayüz ajanı | ARY | 49 | 29.12.2026 16:02 |
 | Raporlama ajanı | RAP | 36 | 28.12.2026 15:53 |
 | Denetleme ajanı | DEN | 210 | 29.12.2026 15:46 |
