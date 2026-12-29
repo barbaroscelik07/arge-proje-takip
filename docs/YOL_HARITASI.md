@@ -151,7 +151,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P9** · KP · Kritik · Ret 1 · Yeni bilgi alanları: F4-29, F4-30
 
-- [d] **F4-29** · KP · PR #146 · "Etkin madde siparişi" ve "Patent" açıklama kutuları (tarihi, önceki açıklamaları). — *Bitti:* Tablodaki satırların testi var.
+- [~] **F4-29** · KP · PR #146 · "Etkin madde siparişi" ve "Patent" açıklama kutuları (tarihi, önceki açıklamaları). — *Bitti:* Tablodaki satırların testi var.
 - [d] **F4-30** · KP · PR #146 · Etkin madde kartında "Açıklama" ve "Farmakope ve analitik metot"; "API" etiketi. — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
