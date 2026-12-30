@@ -2,7 +2,7 @@ import type ExcelJS from 'exceljs'
 import { BILGI_DOSYALARI } from '../../../veri/src/index.js'
 import type { DuzenlenenHucre, HucreTuru } from './deger.js'
 import { basiniAl } from './genisKarakter.js'
-import { yazi } from './gorunum.js'
+import { yazi, type Deger } from './gorunum.js'
 
 // F4-34: Proje Raporu'nun programa geri aktarılabilmesi için gizli "Program" sayfası (E 9, 21): dosya biçimi sürümü,
 // ortak klasörün ve projenin kimliği, projenin alan yapısı ve düzenlenebilen her hücrenin raporun alındığı andaki değeri.
@@ -13,6 +13,7 @@ import { yazi } from './gorunum.js'
 //   1–5. satır: A = ad, B… = değer. "Alan yapısı", bölüm adı → bölümün verisi JSON'udur; uzunsa C, D… ile sürer.
 //   7. satır: tablo başlığı. 8. satırdan sonra hücre başına bir satır: sayfa, satır kimliği, sütun no, başlığı (ya da
 //   etiketi), türü, programdaki yeri, "evet" (değeri program hesaplıyor), ilk değer (JSON; uzunsa I, J… ile sürer).
+//   Türü "gri" olan satır düzenlenmeyen hücredir (0.4.0'dan beri): ilk değeri hücrede görünen değerdir, "evet" formül demektir.
 //   Öncül görev kimliğiyle değil numarasıyla, tedarik kategorisi adıyla yazılır (hücrede görünen de budur).
 //   Yerinde "*" olan "baslik:" satırları sütunun hangi bilgi olduğunu söyler: kimliksiz (Excel'de eklenen) satırlar için.
 
@@ -26,13 +27,21 @@ export interface RaporKimligi {
   klasorler: readonly string[] // ortak klasörün kimlikleri (klasorKimlikleri); ağ yolu değildir
 }
 
-interface Kayit { sayfa: string; satir: string; sutun: number; baslik: string; tur: HucreTuru; yol: string; hesap: boolean; ilk: unknown }
+// Gizli sayfadaki bir satır: hücrenin yeri, türü ve raporun alındığı andaki değeri. Okuyan: oku.ts.
+export interface HucreKaydi { sayfa: string; satir: string; sutun: number; baslik: string; tur: HucreTuru | 'gri'; yol: string; hesap: boolean; ilk: unknown }
 
 export class ProgramBilgisi {
-  private readonly kayitlar: Kayit[] = []
+  readonly kayitlar: HucreKaydi[] = []
 
   ekle(sayfa: string, satir: string, sutun: number, baslik: string, { tur, yol, ilk }: Pick<DuzenlenenHucre, 'tur' | 'yol' | 'ilk'>, hesap = false): void {
     this.kayitlar.push({ sayfa, satir, sutun, baslik, tur, yol, hesap, ilk })
+  }
+
+  // Gri hücre: elle değiştirilirse alınmaz, uyarısı yazılır (E 13, 23).
+  gri(sayfa: string, satir: string, sutun: number, baslik: string, { value }: Deger): void {
+    const formul = typeof value === 'object' && value !== null && 'formula' in value
+    const v = formul ? value.result : value
+    this.kayitlar.push({ sayfa, satir, sutun, baslik, tur: 'gri', yol: '', hesap: formul, ilk: v instanceof Date ? v.toISOString().slice(0, 10) : typeof v === 'object' ? null : (v ?? null) })
   }
 
   yaz(kitap: ExcelJS.Workbook, kimlik: RaporKimligi, veriler: Record<string, unknown>, simdi: Date): void {

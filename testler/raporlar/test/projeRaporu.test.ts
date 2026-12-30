@@ -106,13 +106,46 @@ describe('F4-06 tedarik sayfası', () => {
     expect(sayilar()).toBe('6 kayıt · 3 temin edildi · 1 bekliyor')
   })
 
-  it('F4-37: durumda açılır liste (başka durum da yazılabilir), tarihlerde denetim; eklenecek satırlarda da', async () => {
-    const ws = (await rapor(p)).getWorksheet('Tedarik')!
-    for (const r of [6, 10, 11, 200]) {
-      expect(ws.getCell(r, 10).dataValidation).toMatchObject({ type: 'list', formulae: ['"Sipariş edilecek,Sipariş edildi,Temin edildi,İptal"'] })
-      expect(ws.getCell(r, 10).dataValidation.showErrorMessage).toBeFalsy()
+  it('F4-50: Durum ve Kategori listeden seçilir, liste dışı yazıda Excel uyarır; tarihlerde denetim; eklenecek satırlarda da', async () => {
+    const liste = [{ malzeme: 'Kolon K', durum: 'temin edildi ' }, { malzeme: 'Şişe', durum: 'Gümrükte, bekliyor' }, { malzeme: 'Kapak', durum: 'Gümrükte, bekliyor' }]
+    const kitap = await rapor({ ...p, tedarik: liste }, (v) => Object.assign(v['tedarik'], { kategoriSirasi: ['k1', 'k2'], kategoriler: { k1: { ad: 'Ambalaj, birincil' }, k2: { ad: 'kolon' } } }))
+    const ws = kitap.getWorksheet('Tedarik')!
+    const secenekler = (formul: string) => {
+      const m = /^Hesap!\$([A-Z])\$(\d+):\$\1\$(\d+)$/.exec(formul)!
+      return Array.from({ length: Number(m[3]) - Number(m[2]) + 1 }, (_, i) => kitap.getWorksheet('Hesap')!.getCell(`${m[1]}${Number(m[2]) + i}`).value)
+    }
+    for (const r of [6, 9, 10, 200]) {
+      const [kategori, durum] = [ws.getCell(r, 1).dataValidation, ws.getCell(r, 10).dataValidation]
+      expect(kategori).toMatchObject({ type: 'list', allowBlank: true, showErrorMessage: true, errorStyle: 'warning', error: 'Bu kategori listede yok, yeni kategori olarak yazılır.' })
+      expect(secenekler(kategori.formulae[0] as string)).toEqual(['Yardımcı madde', 'Referans ürün', 'Referans standart', 'Kolon', 'Reaktif', 'İmpürite', 'Diğer', 'Ambalaj, birincil', 'Etkin madde'])
+      expect(durum).toMatchObject({ type: 'list', allowBlank: true, showErrorMessage: true, errorStyle: 'warning', error: 'Bu durum listede yok, sipariş bekleyen sayılır. Malzeme geldiyse "Temin edildi" seçin.' })
+      expect(secenekler(durum.formulae[0] as string)).toEqual(['Sipariş edilecek', 'Sipariş edildi', 'Temin edildi', 'İptal', 'Gümrükte, bekliyor'])
       for (const c of [5, 6, 7, 9]) expect(ws.getCell(r, c).dataValidation).toMatchObject({ type: 'date', showErrorMessage: true })
     }
+    for (const s of kitap.worksheets) for (const d of Object.values((s as unknown as { dataValidations: { model: Record<string, ExcelJS.DataValidation> } }).dataValidations.model)) expect(d.showInputMessage ?? false).toBe(false) // ipucu kutusu yok
+    expect(ws.getCell('E4').value).toBe('Durum ve Kategori listeden seçilir: hücreye tıklayın, sağındaki oka basın.')
+    expect(kitap.getWorksheet('Hesap')!.state).toBe('hidden')
+  })
+
+  it('F4-50: sayılarda büyük / küçük harf ve boşluk fark etmez; liste dışı durum bekleyen sayılır', async () => {
+    const h = new Hesap(await rapor(p, lot))
+    for (const [durum, sonuc] of [['temin edildi', '3 temin edildi · 1'], [' TEMİN  EDİLDİ ', '3 temin edildi · 1'], ['temın edıldı', '3 temin edildi · 1'], ['iptal', '2 temin edildi · 1'], ['IPTAL ', '2 temin edildi · 1'], ['tamamlandı', '2 temin edildi · 2'], ['  ', '2 temin edildi · 1']] as const) {
+      h.yaz('Tedarik', 'J7', durum)
+      expect([durum, h.deger('Tedarik', 'A4')]).toEqual([durum, `5 kayıt · ${sonuc} bekliyor`])
+    }
+    const yazili = await rapor({ tedarik: [{ malzeme: 'A', durum: 'temin edildi ' }, { malzeme: 'B', durum: 'tamamlandı' }] })
+    expect([dosyadaki(yazili.getWorksheet('Tedarik')!.getCell('A4')), new Hesap(yazili).deger('Tedarik', 'A4')]).toEqual(Array(2).fill('2 kayıt · 1 temin edildi · 1 bekliyor'))
+  })
+
+  it('F4-49: tarih başlıkları süzme düğmesiyle birlikte tek satıra sığar; sayfanın genişliği değişmez', async () => {
+    const ws = (await rapor(p)).getWorksheet('Tedarik')!
+    const px = Array.from({ length: 11 }, (_, i) => Math.round(ws.getColumn(i + 1).width! * 7))
+    // Arial 10 kalın yazının genişliği (px) + girinti ve kenar 14 + düğme 19
+    for (const [c, yaziGenisligi] of [[5, 81], [6, 85], [7, 69]] as const) expect([c, px[c - 1]! >= yaziGenisligi + 33]).toEqual([c, true])
+    // İki sözcüğü tek satıra sığmayan sütunlar: ikinci satır düğmeye değmez.
+    for (const [c, hepsi, ikinci] of [[3, 92, 45], [4, 81, 42]] as const) expect([c, px[c - 1]! < hepsi + 9, px[c - 1]! >= ikinci + 33]).toEqual([c, true, true])
+    expect(ws.getRow(5).height).toBe(32)
+    expect(px.reduce((a, b) => a + b)).toBe(1338)
   })
 
   it('uzun metin sığacağı satır yüksekliğini alır; Excel sınırını aşan metin kısaltılır', async () => {

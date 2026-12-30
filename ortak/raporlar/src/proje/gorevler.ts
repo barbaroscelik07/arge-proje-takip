@@ -13,10 +13,11 @@ import { AYLAR, takvimAylari, type TakvimAyi } from './takvim.js'
 // için hazır satırlar vardır. Hesaplar programdakiyle aynıdır (gorevHesaplari.ts, ilerleme.ts).
 
 export const GOREVLER_SAYFASI = 'Görevler'
-const SUTUNLAR: ReadonlyArray<readonly [ad: string, px: number]> = [
+export const GOREV_SUTUNLARI: ReadonlyArray<readonly [ad: string, px: number]> = [
   ['No', 36], ['Görev', 310], ['Durum', 100], ['Sorumlu', 100], ['Öncül görev no', 66], ['Planlanan başlangıç', 86], ['Süre (gün)', 50], ['Planlanan bitiş', 86],
   ['Gerçekleşen başlangıç', 94], ['Gerçekleşen bitiş', 94], ['Sapma (gün)', 60], ['Açıklama', 200]
 ]
+const SUTUNLAR = GOREV_SUTUNLARI
 const KIMLIK_SUTUNU = SUTUNLAR.length + 1 // gizli
 const ILK_AY = KIMLIK_SUTUNU + 1
 const [OZET_SATIRI, AYAR_SATIRI, YIL_SATIRI, AY_SATIRI] = [BANT_SATIRI + 1, BANT_SATIRI + 2, BANT_SATIRI + 3, BANT_SATIRI + 4]
@@ -72,7 +73,9 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, k
     const hucreler = gorevHucreleri(r, son, g, no, g?.oncul == null ? null : (noKimlik.get(g.oncul) ?? null), g !== null && dongude.has(g.kimlik))
     hucreler.forEach((h, i) => {
       degerYaz(ws.getCell(r, i + 1), h.deger, { orta: i !== 1 && i !== 11, gri: 'gri' in h })
-      if (g !== null && !('gri' in h)) p.program.ekle(GOREVLER_SAYFASI, `gorev:${g.kimlik}`, i + 1, SUTUNLAR[i]![0], h)
+      if (g === null) return
+      if (!('gri' in h)) p.program.ekle(GOREVLER_SAYFASI, `gorev:${g.kimlik}`, i + 1, SUTUNLAR[i]![0], h)
+      else if (i !== 5) p.program.gri(GOREVLER_SAYFASI, `gorev:${g.kimlik}`, i + 1, SUTUNLAR[i]![0], h.deger)
     })
     // Öncülden gelen başlangıç gridir ama elle tarih yazılırsa alınır (E 13): ilk değeri o yüzden yazılır.
     if (g?.planlananBaslangic.hesaplandi) p.program.ekle(GOREVLER_SAYFASI, `gorev:${g.kimlik}`, 6, SUTUNLAR[5]![0], tarihHucresi(g.planlananBaslangic.tarih, `gorevler/gorevler/${g.kimlik}/planlanan_baslangic`), true)
@@ -99,7 +102,10 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, k
     // Sayılan aralık sonraki grubun satırında biter: grubun sonuna eklenen satır da sayılır. "Excel'de eklenen görevler"
     // geri aktarılınca son gruba gireceği için onun sayısındadır (E 22).
     const sonu = i === gruplar.length - 1 ? son : r + 1 + g.gorevler.length
-    grupSatiri(r, `${g.no} · ${g.ad}`, `grup:${g.kimlik}`, grupSayilari(r, sonu, g))
+    const [ad, sayilar] = [`${g.no} · ${g.ad}`, grupSayilari(r, sonu, g)]
+    grupSatiri(r, ad, `grup:${g.kimlik}`, sayilar)
+    p.program.gri(GOREVLER_SAYFASI, `grup:${g.kimlik}`, 1, 'Grup adı', { value: ad })
+    p.program.gri(GOREVLER_SAYFASI, `grup:${g.kimlik}`, GRUP_ADI_SUTUNU + 1, 'Grup sayıları', sayilar)
     r++
     for (const gorev of g.gorevler) satirYaz(r++, gorev, gorev.no)
   })
@@ -107,7 +113,7 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, k
   for (let i = 0; i < BOS_GOREV; i++) satirYaz(r++, null, siradaki + i)
 
   kosulluBicimler(ws, son, sonSutun)
-  denetimEkle(ws, `C${ILK_SATIR}:C${son}`, listeDenetimi(GOREV_DURUMLARI, true))
+  denetimEkle(ws, `C${ILK_SATIR}:C${son}`, listeDenetimi('Durum', GOREV_DURUMLARI))
   for (const c of ['F', 'I', 'J']) denetimEkle(ws, `${c}${ILK_SATIR}:${c}${son}`, tarihDenetimi())
 }
 

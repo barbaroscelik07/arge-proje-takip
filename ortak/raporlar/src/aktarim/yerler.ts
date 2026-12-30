@@ -106,15 +106,29 @@ export function ureticiNotlariniTasi(notlar: AktarimNotu[], eskiAdlar: readonly 
 // Tek satırlık alanda yazı, var olanın yanına eklenir; aynı yazı oradaysa eklenmez.
 export const yaninaEkle = (var_: string | null, yazi: string): string => (var_ === null || var_.trim() === '' ? yazi : adiGeciyor(var_, yazi) ? var_ : `${var_} · ${yazi}`)
 
+// Yazıda ikinci bir etkin madde olabilir mi: "+", "/" ya da " ve "nin iki yanında da en az 4 harfli sözcük ("1 mg/2 mL" değil).
+export function ikinciEtkinMaddeOlabilir(ad: string): boolean {
+  const parcalar = ad.split(/[+/]| ve /iu)
+  return parcalar.filter((x) => /\p{L}{4,}/u.test(x)).length > 1
+}
+
 // Etkin maddenin tuz ya da baz adı ("Etken A" iken "Etken A fumarat") API formuna yazılır. Cevaplar ve programdaki bilgiler
 // işlendikten sonra çağrılır: ad, geçerli etkin maddenin adını içermelidir; ondan ya da dosyadaki addan uzunsa tuz adıdır.
 export function tuzAdlariniYaz(p: AktarimProjesi, dosyadakiApi: string | null): void {
   const e = p.etkinMadde
   const uzunluk = (ad: string | null) => (ad === null ? Infinity : sozcukler(ad).length)
-  p.notlar = p.notlar.filter(({ etkinMaddeAdi: ad }) => {
-    if (ad === undefined || e.api === null || !adiGeciyor(ad, e.api) || uzunluk(ad) <= Math.min(uzunluk(e.api), uzunluk(dosyadakiApi))) return true
+  const cift = new Set<string>()
+  p.notlar = p.notlar.flatMap((n) => {
+    const ad = n.etkinMaddeAdi
+    if (ad === undefined || e.api === null || !adiGeciyor(ad, e.api) || uzunluk(ad) <= Math.min(uzunluk(e.api), uzunluk(dosyadakiApi))) return [n]
+    if (ikinciEtkinMaddeOlabilir(ad)) {
+      if (n.programdaki) return [n]
+      if (cift.has(adAnahtari(ad))) return []
+      cift.add(adAnahtari(ad))
+      return [{ baslik: "Excel'deki etkin madde adı", metin: ad, kaynak: n.kaynak }]
+    }
     e.formu = yaninaEkle(e.formu, ad)
-    return false
+    return []
   })
 }
 

@@ -20,7 +20,7 @@ export interface AktarimSecenegi {
   ad: string
   aciklama: string   // ör. "Durum dosyasından"
   degisiklikler?: AktarimDegisikligi[] // seçilince modele yazılır; yoksa model olduğu gibi kalır
-  not?: { baslik: string; metin: string; etkinMaddeAdi?: string } // seçilmezse notlara yazılır (hiçbir değer kaybolmaz)
+  not?: { baslik: string; metin: string; etkinMaddeAdi?: string; programdaki?: boolean } // seçilmezse notlara yazılır (hiçbir değer kaybolmaz)
   yazi?: AktarimYazisi // seçilince yazı kutusu açılır; boş ya da geçersiz yazıda önerilen seçenek geçerlidir
 }
 
@@ -58,7 +58,8 @@ export interface AktarimNotu {
   metin: string
   kaynak: string
   yer?: AktarimNotYeri
-  etkinMaddeAdi?: string // not, etkin maddenin dosyadaki başka bir yazılışıysa o ad
+  etkinMaddeAdi?: string // not, etkin maddenin başka bir yazılışıysa o ad
+  programdaki?: boolean // o ad dosyadan değil programdansa
 }
 
 export interface AktarimMiktar {

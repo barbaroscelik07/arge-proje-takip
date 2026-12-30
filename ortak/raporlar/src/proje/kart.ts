@@ -12,12 +12,13 @@ import { TEDARIK_KIMLIGI, TEDARIK_SUTUNU } from './tedarik.js'
 // genişliğine sığmazsa sütunları iki tabloya bölünür.
 
 export const KART_SAYFASI = 'Proje Kartı'
-const IZGARA = 50 // sütun
+export const IZGARA = 50 // sütun
 const BIRIM = 20 // px
 export const KART_KIMLIK_SUTUNU = IZGARA + 1
 const ETIKET = 7 // ızgara sütunu
 const ALAN_SAYISI = 3 // bir satırdaki alan
 const ALAN_GENISLIKLERI = [10, 10, 9]
+const ONCELIKLER = [1, 2, 3, 4, 5]
 
 type Bolum = BilgiBolumuGorunumu
 type Tablo = Bolum['tablolar'][number]
@@ -34,6 +35,11 @@ const GENISLIK: Readonly<Record<string, readonly [number, number]>> = {
 const BASLIKLAR: Readonly<Record<string, readonly [program: string, rapor: string]>> = {
   genel: ['Genel Proje Bilgileri', 'Genel proje bilgileri'], durum: ['Proje Durumu ve Açıklamalar', 'Proje durumu ve açıklamalar'], dmf_cep: ['DMF / CEP Bilgileri', 'DMF / CEP'],
   referans: ['Referans Ürün Bilgileri', 'Referans ürün'], patent: ['Patent Bilgileri', 'Patent'], grls: ['GRLS ve Alternatif Kaynaklar', 'GRLS ve alternatif kaynaklar'], formulasyon: ['Formülasyon ve Üretim', 'Formülasyon ve üretim']
+}
+// Bölümün rapordaki adı.
+export function bolumAdi(b: Pick<BilgiBolumuGorunumu, 'kimlik' | 'ad'>): string {
+  const [program, rapor] = BASLIKLAR[b.kimlik] ?? ['', b.ad]
+  return b.ad === program ? rapor : b.ad
 }
 const GENEL_ALANLAR: ReadonlyArray<readonly [bolum: string, alan: string, ad: string]> = [
   ['genel', 'durum', 'Durum'], ['genel', 'oncelik', 'Öncelik'], ['genel', 'proje_turu', 'Tür'], ['genel', 'proje_kodu', 'Proje kodu'], ['genel', 'doz', 'Doz'], ['genel', 'farmasotik_form', 'Farmasötik form'],
@@ -70,7 +76,8 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
     return ws.getCell(r, c)
   }
   const hucreYaz = (c: number, genislik: number, h: Hucre, ad: string): ExcelJS.Cell => {
-    if (!('gri' in h)) p.program.ekle(KART_SAYFASI, satirKimligi, c, ad, h)
+    if ('gri' in h) p.program.gri(KART_SAYFASI, satirKimligi, c, ad, h.deger)
+    else p.program.ekle(KART_SAYFASI, satirKimligi, c, ad, h)
     const hucre = birlestir(c, genislik)
     if (!('gri' in h) && h.tur === 'tarih') denetimEkle(ws, hucre.address, tarihDenetimi()) // E 5
     const internet = !('gri' in h) && h.tur === 'adres' && h.ilk !== null
@@ -198,8 +205,7 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
     if (b === undefined) return
     const gorunenler = b.alanlar.filter(gorunur(b))
     if (gorunenler.length < b.alanlar.length && gorunenler.length === 0 && b.tablolar.length === 0) return
-    const [program, rapor] = BASLIKLAR[b.kimlik] ?? ['', b.ad]
-    baslik(b.ad === program ? rapor : b.ad)
+    baslik(bolumAdi(b))
     alanlar(`alan:${b.kimlik}`, gorunenler.map((a) => alan(b, a)))
     for (const t of b.tablolar) tabloYaz(b, t)
   }
@@ -209,7 +215,7 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
   // Genel bilgiler: Genel Proje Bilgileri ve Proje Sorumluları birlikte; kullanıcının ekledikleri sonda.
   {
     const genel = bolum('genel')
-    baslik(genel === undefined || genel.ad === BASLIKLAR['genel']![0] ? BASLIKLAR['genel']![1] : genel.ad)
+    baslik(genel === undefined ? BASLIKLAR['genel']![1] : bolumAdi(genel))
     const hazir = GENEL_ALANLAR.flatMap(([b, k, ad]) => {
       const x = bolum(b)
       const a = x?.alanlar.find((y) => y.kimlik === k)
@@ -219,8 +225,10 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
     const durum = hazir.findIndex((a) => a.kimlik === 'durum')
     if (durum >= 0) {
       adresler.durum = tam(hucreler[durum]!)
-      denetimEkle(ws, hucreler[durum]!.address, listeDenetimi(PROJE_DURUM_SIRASI, true))
+      denetimEkle(ws, hucreler[durum]!.address, listeDenetimi('Durum', PROJE_DURUM_SIRASI))
     }
+    const oncelik = hazir.findIndex((a) => a.kimlik === 'oncelik')
+    if (oncelik >= 0) denetimEkle(ws, hucreler[oncelik]!.address, listeDenetimi('Öncelik', ONCELIKLER))
     const bilinen = new Set(['urun_adi', ...GENEL_ALANLAR.map(([, k]) => k)])
     for (const b of [genel, bolum('sorumlular')]) {
       if (b === undefined) continue
