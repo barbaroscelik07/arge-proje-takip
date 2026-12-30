@@ -196,7 +196,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P16** · ARY · Basit · Ret 0 · Arada bir kalan arayüz testi: F4-47 (KP-186; H26)
 
-- [~] **F4-47** · ARY · PR — · `genelEkranlarTarayici.test.ts` › "Genel Bakış: 1440 px'te altı kart tek satırda…" testinin Windows'ta 5 saniyelik süreyi aşmasının nedeni bulunur ve giderilir; süre yalnızca neden tarayıcının ilk açılışıysa uzatılır ya da açılış `beforeAll`'a alınır. — *Bitti:* Neden PR'da kanıtıyla yazılı; Windows'ta ve yük altında yinelemelerde kalmıyor.
+- [d] **F4-47** · ARY · PR #155 · `genelEkranlarTarayici.test.ts` › "Genel Bakış: 1440 px'te altı kart tek satırda…" testinin Windows'ta 5 saniyelik süreyi aşmasının nedeni bulunur ve giderilir; süre yalnızca neden tarayıcının ilk açılışıysa uzatılır ya da açılış `beforeAll`'a alınır. — *Bitti:* Neden PR'da kanıtıyla yazılı; Windows'ta ve yük altında yinelemelerde kalmıyor.
 
 **Paket F4-P11** · RAP · Kritik · Ret 0 · Gerçek projelerdeki notların taşınması: F4-33 (0.3.0 Barbaros'ta kurulunca; paketi Mimar verir; PR yok, sonuç Barbaros'a sohbette)
 
