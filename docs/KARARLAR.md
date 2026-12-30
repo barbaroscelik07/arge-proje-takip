@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 30.12.2026 15:45 (Barbaros; MIM-161, MIM-162, MIM-163)
+
+- Raporlar menüden kalkar, "Rapor al" Projeler ekranının başlığına gelir. "Kişisel Ayarlar"ın adı "Ayarlar" olur. Ağ durumu yalnızca nokta ve "Ağa bağlı" gösterir, ayrıntı tıklayınca açılır. Proje numarası listede ve kartta görünür.
+- Ortak klasörü değiştirmek için parola konmaz; başka bir klasör seçilirse uyarılır. Klasör bilerek taşınınca bütün bilgisayarlar kendiliğinden yeni yere geçer. Ayrıntı: TASARIM.md "Ortak klasörün başka yere taşınması", "Menü, ağ durumu ve proje numarası".
+
 ## 30.12.2026 15:00 (Barbaros'un denemesi)
 
 - Yedek zip'i açıldı ve iki bilgisayarda aynı anda kullanım denendi; ikisi de sorunsuz. Temizliğin (0.4.0) önünde engel kalmadı.

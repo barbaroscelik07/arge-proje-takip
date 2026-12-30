@@ -95,7 +95,7 @@ Program, IT'nin bu izni vermeyeceği varsayılarak tasarlanır: kuralı yalnızc
 
 ## Kullanıcı programı (ARGE Proje Takip)
 
-Ana pencerenin solunda bir menü bulunur: Genel Bakış, Projeler, Görevler, Takvim, Dokümanlar, Raporlar, Tedarik, Arşiv, Bildirimler ve Kişisel Ayarlar. Görevler, Takvim, Dokümanlar ve Raporlar bütün projeleri kapsayan modüllerdir (14.12.2026). Menü açılıp kapanabilir. Bir proje açıldığında proje kartı sekmeler halinde gösterilir. Her iki programda "Design by Barbaros ÇELİK" ibaresi yer alır.
+Ana pencerenin solunda bir menü bulunur: Genel Bakış, Projeler, Görevler, Takvim, Dokümanlar, Tedarik, Arşiv ve Bildirimler; en altta Ayarlar ve ağ durumu (30.12.2026: Raporlar menüden kalktı, "Menü, ağ durumu ve proje numarası"). Görevler, Takvim, Dokümanlar ve Tedarik bütün projeleri kapsar. Menü açılıp kapanabilir. Bir proje açıldığında proje kartı sekmeler halinde gösterilir. Her iki programda "Design by Barbaros ÇELİK" ibaresi yer alır.
 
 ### Arayüz
 
@@ -686,13 +686,50 @@ Sorun: Yeni sürüm ayrı klasöre açılınca program ortak klasörü yeniden s
 4. **Kayıtlı yolda hiç proje yoksa** aynı arama açılışta da yapılır; yalnızca yakında proje bulunursa sorulur. Böylece önceden yanlış kaydedilmiş yol da düzelir.
    - **Kalmak isteyen için (29.12.2026 10:18, KP-176):** Açılıştaki soruda üçüncü düğme "Bu klasörde kal". Basılınca bu yol için bu bilgisayarda bir daha sorulmaz; başka yol seçilirse denetim yeniden çalışır.
    - **Klasör seçilirken** yakında proje bulunduysa pencerenin altında bağlantı: "Seçtiğim boş klasörü kullan". Basılınca 2. maddenin son sorusu gelir ("Yeni ve boş bir ortak klasör olarak kullanılsın mı?").
-   - **"Klasör okunamadı" halinde** düğmeler: "Yeniden dene" (önerilen), "Başka klasör seç". Pencere kapatılırsa hiçbir şey kaydedilmez; ilk kurulumda sonraki açılışta yeniden sorulur, Kişisel Ayarlar'dan değiştirirken eski klasör kalır.
+   - **"Klasör okunamadı" halinde** düğmeler: "Yeniden dene" (önerilen), "Başka klasör seç". Pencere kapatılırsa hiçbir şey kaydedilmez; ilk kurulumda sonraki açılışta yeniden sorulur, Ayarlar'dan değiştirirken eski klasör kalır.
 5. Yanlış seçimden kalan boş klasörler program tarafından silinmez.
-6. **Klasörü değiştirme (Barbaros onayladı, 28.12.2026 15:31):** Kişisel Ayarlar'da "Ortak klasör" bölümü: kullanılan yol, altında gri "Yalnızca bu bilgisayar için geçerlidir." ve "Değiştir" düğmesi. Ortak klasöre ulaşılamazken de çalışır.
+6. **Klasörü değiştirme (Barbaros onayladı, 28.12.2026 15:31):** Ayarlar'da "Ortak klasör" bölümü: kullanılan yol, altında gri "Yalnızca bu bilgisayar için geçerlidir." ve "Değiştir" düğmesi. Ortak klasöre ulaşılamazken de çalışır.
    - Yeni klasör 2. maddedeki denetimden geçer. "Vazgeç" denirse ya da klasör okunamazsa eski klasör kalır.
    - Geçmeden önce onay: "Program bundan sonra bu klasörü kullanacak:" yol ve proje sayısı. Düğmeler "Değiştir" ve "Vazgeç". Gönderilmemiş değişiklik varsa altında "Eski klasöre yazılamamış 3 değişiklik bu bilgisayarda saklanır." yazar; sonrası "Ortak klasörün kimliği ve yerel bilgiler" 5. maddedeki gibidir.
    - Onaylanınca yol iki yere de yazılır, program yeni klasörün projeleriyle yeniden açılır. Aynı klasör seçilirse bir şey değişmez.
    - Klasörün içindekiler taşınmaz ve kopyalanmaz; program yalnızca gösterilen yere bağlanır.
+   - **Kimlik karşılaştırılır (30.12.2026 15:45, MIM-163; Barbaros onayladı):** Seçilen klasörün kimliği bugünkünden farklıysa ya da klasör boşsa onay penceresinde: "Bu başka bir ortak klasör. Öteki bilgisayarlarda yapılan değişiklikleri görmezsiniz." Düğmeler "Vazgeç" (önerilen) ve "Yine de değiştir". Kimlik aynıysa aşağıdaki "Ortak klasörün başka yere taşınması" geçerlidir. **Parola konmaz.**
+
+### Ortak klasörün başka yere taşınması (30.12.2026 15:45, Barbaros onaylı; MIM-163; **kritik**, tek başına paket)
+
+Kullanıcı klasörü Dosya Gezgini'yle kopyalar, bir kişi Ayarlar › Ortak klasör › "Değiştir"den kopyayı seçer. Kimlik aynı olduğu için program bunun kopya olduğunu anlar.
+
+1. **Aynı klasörün başka yazılışı mı?** Program önce bakar (bugünkü klasöre yazılan geçici bir dosya seçilen yerde de görünüyorsa aynı klasördür). Öyleyse sorusuz yalnızca yol değişir.
+2. **Kopya denetimi,** geçmeden önce; "Kopya denetleniyor…" yazar:
+   - Eski klasördeki her kayıt dosyası (`.dat`) yenide aynı ad ve boyutla aranır. **Eksik olanları program kendisi kopyalar.** Boyutu farklı kayıt varsa geçilmez: "Kopya tamamlanmamış. Klasörü yeniden kopyalayın."
+   - Eksik ya da boyutu farklı **doküman** varsa adları listelenir: "2 doküman kopyalanmamış." Düğmeler "Vazgeç" (önerilen), "Yine de geç".
+3. **Soru:** "Bu klasör, kullandığınız klasörün kopyası. Bütün bilgisayarlar buraya geçsin mi?" Altında: "Eski klasör silinmez, ama artık kullanılmaz. Öteki bilgisayarlar kendiliğinden geçer." Düğmeler "Vazgeç" (önerilen), "Geçsin". **"Yalnızca bu bilgisayar geçsin" seçeneği yoktur:** aynı kimlikli iki klasörün ayrı ayrı kullanılması kayıtları karıştırır.
+4. **Taşındı kaydı:** "Geçsin" denince eski ve yeni klasörün `sistem\` bölümüne yeni yerin tam ağ adresini ve bir **sıra numarasını** taşıyan kayıt yazılır. Bir klasörde en büyük sıra numaralı kayıt geçerlidir; böylece klasör sonradan eski yerine de taşınabilir. Eski klasöre, eski sürümlerin yazmasını durduran bakım kaydı da yazılır (0.3.0'ın buna uyduğu denenecek).
+5. **İki kişi aynı anda iki ayrı yere taşırsa:** Aynı sıra numaralı kayıtlardan adı alfabetik olarak önce gelen geçerlidir. Program kendi kaydını yazdıktan sonra listeyi yeniden okur ve **kendi kaydının geçerli olduğunu görmeden yeni klasöre hiçbir şey yazmaz.** Kaybeden bilgisayar geçerli yere geçer ve söyler: "Ortak klasör aynı anda başka bir yere taşındı. Program orayı kullanıyor."
+6. **Öteki bilgisayarlar** taşındı kaydını görünce eski klasöre yazmayı hemen bırakır. Yeni yerde kimlik aynı ve kayıt oradaki sırayla uyuşuyorsa oraya geçer; şerit: "Ortak klasör taşındı. Program yeni klasörü kullanıyor." (Tamam). Bekleyen değişiklikler yeni klasöre gönderilir. Uzun süre kapalı kalan bilgisayar da açılınca aynı yolu izler; art arda taşımalarda sondaki yere kadar gider.
+7. **Yeni yere ulaşamayan bilgisayar** salt okunur çalışır, değişikliklerini kaybetmez: "Ortak klasör taşındı, yeni yere ulaşılamıyor. Program salt okunur." Düğme: "Klasörü göster" (aynı kimlikli klasör seçilmelidir).
+8. **Geç kalan kayıtlar:** Taşındı kaydı görülmeden önce eski klasöre yazılmış olabilir. Taşımadan sonraki **30 gün** boyunca, eski klasöre ulaşabilen bilgisayarlar günde bir kez yalnızca eskide bulunan kayıtları aynı adla yeni klasöre kopyalar; çakışma varsa var olan birleştirme kuralı işler. Bu 30 gün **otomatik temizlik çalışmaz**, çünkü silinmiş kayıt ile geç kalmış kayıt ayırt edilemez.
+9. **Eski klasöre ulaşılamıyorsa** (sunucu bozuldu) kopya denetlenemez: "Eski klasöre ulaşılamıyor, eksik kayıt olup olmadığı denetlenemedi." Düğmeler "Vazgeç" (önerilen), "Yeni klasörü kullan". Kendiliğinden geçiş olmaz, her bilgisayarda bir kez seçilir. Eski klasör 30 gün içinde geri gelirse taşındı kaydı yazılır ve 8. madde işler.
+10. Eski klasördeki hiçbir şey silinmez ve değiştirilmez; yalnızca `sistem\` bölümüne kayıt eklenir. Günlük yedek ve haftalık Excel kopyası yeni klasörde sürer; ikinci yedek yeri kaydı onunla gelir.
+11. **Denemelerde bulunmalı:** kopyalama sürerken kayıt yazılması; ağsız bilgisayarda bekleyen değişiklik; iki kişinin iki yere taşıması; yarım kopya; geri taşıma; 0.3.0 kullanan bilgisayar; aynı klasörün sürücü harfi ve ağ adresiyle gösterilmesi.
+
+### Menü, ağ durumu ve proje numarası (30.12.2026 15:45; Barbaros onaylı, MIM-161, MIM-162)
+
+1. **Raporlar menüden kalkar.** Yerine Projeler ekranının başlığında, "Excel'den aktar"ın yanında "Rapor al" düğmesi: kartta ve seçim satırındaki üç satırlık menünün aynısı. Kapsam: "Raporlar › Ortak kurallar" 3. Başlıktaki onay kutusu listede görünenlerin hepsini seçer.
+2. **Ayarlar:** "Kişisel Ayarlar"ın yeni adı; menünün en altında, ağ durumunun üstünde. Bölümler: Ortak klasör, Yedek (0.4.0), sonra kişiselleştirme (Faz 7). İçeriği olmayan bölüm gösterilmez.
+3. **Ağ durumu,** menünün en altında:
+
+   | Hal | Görünen |
+   | --- | --- |
+   | Bağlı, bekleyen yok | Yeşil nokta, "Ağa bağlı". Süre yazmaz, yazı kımıldamaz |
+   | Bağlı, 30 saniyeden uzun bekleyen değişiklik var | Sarı nokta, "3 değişiklik bekliyor" |
+   | Ağ yok | Kırmızı nokta, "Ağ yok"; bekleyen varsa "Ağ yok · 3 değişiklik bekliyor" |
+
+   Tıklayınca (ya da Enter) üstünde küçük pencere: "Son yenileme: 12 sn önce" (açıkken ilerler), "Bekleyen değişiklik: Yok", "Son yedek: 30.12.2026 08:12", "Şimdi yenile" (sürerken "Yenileniyor…"). Dışına basınca ya da Esc ile kapanır. Menü daraltılmışsa yalnızca nokta görünür, ipucunda yazısı çıkar.
+4. **Proje numarası** (ortak klasördeki klasör adı; "Proje kodu" alanıyla ilgisi yoktur):
+   - Projeler, Arşiv ve çöp kutusu listelerinde adın altında, türün yanında: "Yeni ürün · P-0001"; tür boşsa yalnızca "P-0001".
+   - Proje kartının başlığında ürün adının yanında küçük gri "P-0001"; tıklayınca kopyalanır, kısa süre "Kopyalandı" yazar. İpucu: "Ortak klasördeki klasör adı".
+   - Arama "P-0001", "p0001" ve "0001" yazılınca projeyi bulur; dört haneden kısa sayı numarada aranmaz.
 
 ### Ekran salt okunur olurken yarım kalan yazı (28.12.2026 04:49, MIM-124)
 
@@ -899,9 +936,9 @@ Logodaki kapsül, grafit köşeleri yuvarlak kare üzerinde. EXE, pencere ve gö
 ### Ortak kurallar
 
 1. Her rapor tek başına alınır. Hiçbiri internet ya da yapay zekâ kullanmaz.
-2. **Nereden alınır:** Proje kartında (o proje), Projeler listesinin seçim satırında (seçili projeler) ve Raporlar ekranında "Rapor al". Raporlar ekranında üç rapor kartı bulunur: ad, biçim, tek cümle açıklama ve "Rapor al".
+2. **Nereden alınır:** Proje kartında (o proje), Projeler listesinin seçim satırında (seçili projeler) ve Projeler ekranının başlığında (bütün projeler) "Rapor al". Ayrı Raporlar ekranı yoktur (Barbaros, 30.12.2026).
    - **Karttan ve seçim satırından (29.12.2026 15:38, KP-180; eski çizimlerdeki üç ayrı düğmenin yerine geçer):** Tek "Rapor al" düğmesi; basılınca menü açılır: "Proje Raporu", "Milestone Raporu", "Durum Raporu", her birinin sağında gri biçimi (Excel, Excel, PDF). Seçilen raporun penceresi, kapsam o proje ya da seçili projeler olarak açılır. Kartta düğme "⋯"nin solundadır. "⋯" menüsündeki "Rapor al" satırı da aynı üç seçeneği gösterir. Çöpteki projede yoktur, arşivdekinde vardır.
-3. **Rapor al penceresi:** Kapsam (Seçili projeler / Bütün projeler), yalnızca Durum Raporu'nda İçerik, Kayıt yeri. Raporlar ekranından açılınca "Seçili projeler" altında aranabilir proje listesi vardır. Son kullanılan klasör hatırlanır; ilk seferde Belgeler klasörü gelir.
+3. **Rapor al penceresi:** Kapsam (Seçili projeler / Bütün projeler), yalnızca Durum Raporu'nda İçerik, Kayıt yeri. Projeler'in başlığından açılınca kapsam: seçim varsa "Seçili projeler", yoksa ve süzgeç ya da arama açıksa "Listede görünenler (14)", o da yoksa "Bütün projeler (28)" seçili gelir; öteki seçenekler de görünür. Son kullanılan klasör hatırlanır; ilk seferde Belgeler klasörü gelir.
 4. **Dosya adı:** `<Rapor adı> - <proje adı> - YYYY-AA-GG`. Durum Raporu'nda birden çok proje varsa ad yerine "3 proje", yalnızca genel özet alınırsa "Genel özet - 28 proje" yazılır. Windows'un kabul etmediği karakterler "-" olur. Aynı ad varsa sona "(2)" eklenir, üzerine yazılmaz.
 5. Bitince "Rapor hazır." yazısı, "Dosyayı aç" ve "Klasörü aç" görünür; çok dosyada "3 rapor hazır." ve "Klasörü aç". Alınamayan proje adıyla yazılır, ötekiler etkilenmez.
 6. Arşivdeki projeler "Bütün projeler"e girmez, tek tek seçilebilir. Çöpteki projeler hiç girmez.
@@ -912,7 +949,7 @@ Logodaki kapsül, grafit köşeleri yuvarlak kare üzerinde. EXE, pencere ve gö
 10. Milestone Raporu'nda hücrelere formül değil, raporun alındığı andaki değer yazılır. **Proje Raporu'nda hesaplanan hücreler formüldür** (28.12.2026; "Proje Raporu'nun Excel'de çalışması ve geri aktarılması"). Tarih gerçek tarih (GG.AA.YYYY), sayı gerçek sayıdır.
 
 11. **Ekran ayrıntıları (24.12.2026 19:05, ARY-26):**
-    - **Raporlar ekranı:** Yan yana üç beyaz kart (dar pencerede alt alta): ad ve gri biçim etiketi, cümle, "Rapor al". Proje Raporu · Excel: "Projenin bütün bilgileri, görevleri ve siparişleri; üç sayfa." Milestone Raporu · Excel: "5 faz ve 16 adım, şirketin MILESTONE şablonunda." Durum Raporu · PDF: "Projelerin genel özeti ve her proje için bir sayfa."
+    - **Raporlar ekranı** 30.12.2026'da kaldırıldı.
     - **Proje listesi:** "Proje ara" kutusu ve kaydırılan, onay kutulu liste; hiçbiri seçili gelmez. Başlıkta sayı: "Seçili projeler (3)". Arşivdekiler sonda, gri "Arşiv" etiketiyle. Arama seçimi bozmaz. "Aramaya uyan proje yok." / "Programda proje yok." Seçim yokken "Raporu al" soluktur.
     - **Seçili projelerin adları:** En çok 3 ad, sonra "ve 12 proje daha"; liste açıkken "Listeden seçin."
     - **Çok dosyada** Kayıt yeri altında: "3 dosya, her proje için ayrı: Proje Raporu - <proje adı> - 2026-12-24.xlsx".
@@ -1068,7 +1105,7 @@ Ayrı yönetici programı (Kontrol Paneli) **yapılmayacak** (Barbaros, 28.12.20
 
 ### İkinci yedek yeri: dokümanlar ve günlük yedeğin kopyası (28.12.2026 08:43, Barbaros onaylı)
 
-1. **Yer:** Ortak klasörden ayrı bir ağ klasörü. Kişisel Ayarlar ekranındaki "Yedek" bölümünden bir kez seçilir; altında gri "Bütün bilgisayarlar için geçerlidir." yazar. Yol `sistem\yedek_yeri` kaydında tutulur (repoya yazılmaz). Harfli sürücüden seçilirse tam ağ adresi saklanır. Ortak klasörün kendisi ya da içi ve bilgisayarın kendi diski seçilemez. Seçerken deneme dosyası yazılıp silinir; yazılamazsa "Bu klasöre yazılamıyor." Yer değiştirme onay ister; eski yerdeki dosyalara dokunulmaz. Seçilmemişse bu bölümdeki işler yapılmaz.
+1. **Yer:** Ortak klasörden ayrı bir ağ klasörü. Ayarlar ekranındaki "Yedek" bölümünden bir kez seçilir; altında gri "Bütün bilgisayarlar için geçerlidir." yazar. Yol `sistem\yedek_yeri` kaydında tutulur (repoya yazılmaz). Harfli sürücüden seçilirse tam ağ adresi saklanır. Ortak klasörün kendisi ya da içi ve bilgisayarın kendi diski seçilemez. Seçerken deneme dosyası yazılıp silinir; yazılamazsa "Bu klasöre yazılamıyor." Yer değiştirme onay ister; eski yerdeki dosyalara dokunulmaz. Seçilmemişse bu bölümdeki işler yapılmaz.
 2. **Düzen:** Seçilen klasörde `ARGE_Takip_Yedek\<ortak klasör kimliği>\` altında `gunluk\` ve `dokumanlar\P-0012\`.
 3. **Doküman eklenince:** "Projeye kopyala" bittikten sonra aynı kaynak dosyadan ikinci kopya arkada yazılır. Böylece ağdan okunamayan büyük dosya da yedeklenir (50 MB sınırına takılmadığı şirkette denenecek). İkinci kopyanın yazılamaması eklemeyi bozmaz; program açık kaldıkça ve sonraki açılışlarda, kaynak dosya aynı kaldıysa yeniden denenir.
 4. **Günde bir kez:** Günlük yedeği alan bilgisayar, projelerin `dokumanlar\` klasörlerini yedekteki listeyle karşılaştırır; eksik ya da değişmiş (boyutu ya da tarihi farklı) dosyaları kopyalar. O bilgisayar ikinci yere yazamıyorsa atlar; o gün başka bir bilgisayar tamamlar. "Tamamlandı" kaydı en son yazılır.
@@ -1094,7 +1131,7 @@ Amaç: Program açılmazsa Barbaros'un elinde Excel'de çalışan güncel Proje 
 4. **Yavaşlatmaz:** Projeler teker teker ve aralıklarla, ekrandan ayrı bir işlemde hazırlanır. Kullanıcı rapor alıyor ya da Excel aktarıyorsa bekler. Kapanışı geciktirmez. 0.3.0 ya da özelliğin geldiği sürümün denemesinde 14 projeyle toplam süre ve ekranın takılıp takılmadığı ölçülür.
 5. **Yer:** Ortak klasörde `yedekler\excel\`, dosya adı `Proje Raporu - <proje adı> - <proje no> - YYYY-AA-GG.xlsx`. İkinci yedek yeri seçiliyse oraya da kopyalanır (`excel\`). İkinci yere ulaşılamaması ilk kopyayı bozmaz.
 6. **Saklama:** Proje başına en yeni 4 dosya. En yeni dosya hiçbir zaman silinmez. Program yalnızca kendi yazdığı ve **o günden beri değişmemiş** (boyutu ve tarihi aynı) dosyayı siler; birinin içinde çalıştığı dosyaya dokunmaz.
-7. **Görünen:** Kişisel Ayarlar › Yedek bölümünde "Son Excel kopyası: 28.12.2026"; hiç alınmadıysa "Henüz alınmadı". Ayrı uyarı şeridi yoktur.
+7. **Görünen:** Ayarlar › Yedek bölümünde "Son Excel kopyası: 28.12.2026"; hiç alınmadıysa "Henüz alınmadı". Ayrı uyarı şeridi yoktur.
 
 ### Otomatik temizlik (kritik)
 
