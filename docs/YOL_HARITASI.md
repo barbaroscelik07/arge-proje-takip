@@ -18,9 +18,9 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 (Denetleme ajanı için; bütün fazların tek sırası. Mimar, 29.12.2026 13:40.)
 
-1. **Kullanıcı programı ajanı:** F5-P3 birleşti (PR #156, 30.12.2026) → **F5-P5** (DEN-225 ile verildi) → F5-P11 → F5-P10 → F5-P9 (F5-P8 de birleşmiş olmalı) → *sürüm 0.4.0*. Her paketi, öncekini birleştiren Denetleme ajanı verir.
+1. **Kullanıcı programı ajanı:** F5-P3 birleşti (PR #156, 30.12.2026) → **F5-P5** (DEN-225 ile verildi) → F5-P11 → F5-P10 → F5-P9 (F5-P8 de birleşmiş olmalı) → F5-P13 (F5-P12 de birleşmiş olmalı) → *sürüm 0.4.0*. F5-P14 0.4.0'dan sonra, Mimar verir. Her paketi, öncekini birleştiren Denetleme ajanı verir.
 2. **Raporlama ajanı:** Bekleyen paketi yok (F4-P11 tamamlandı, 30.12.2026). Sıradaki F6-P5, F6-P3'ten sonra.
-3. **Arayüz ajanı:** Bekleyen paketi yok. Sıradaki F6-P2a, Faz 6 yeniden başlayınca.
+3. **Arayüz ajanı:** **F5-P12** (MIM-165 ile verildi; birleştiren ajan yeni paket vermez). Sonra F6-P2a, Faz 6 yeniden başlayınca.
 4. **0.4.0'ın önündeki yedek denetimi tamam:** Barbaros günlük yedek zip'ini açtı, kayıtlar içinde (30.12.2026 15:00). 0.4.0'dan sonra durulur.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
 
@@ -218,6 +218,23 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
   | Excel'e girmeyenler (dokümanlar, Geçmiş, önceki açıklamalar) | Değişmez |
 
 **0.3.0 denemesinde ölçülecekler:** günlük yedeğin süresi ve boyutu; özet klasörünün az ve çok dosyayla listelenme süresi (Y Temizlik 9). **0.4.0 denemesinde:** 50 MB'tan büyük dosyanın ikinci yere yazılması; her kullanıcının ikinci klasöre yazabilmesi.
+
+**Menü, ağ durumu ve proje numarası (Barbaros onayladı, 30.12.2026 15:35 ve 15:43; BT-114).** Tasarım: TASARIM.md aynı adlı bölüm (aşağıda M) ve "Ortak klasörün hatırlanması" 6. **Projeler başlığına yeni "Rapor al" düğmesi eklenmez** (Barbaros, 30.12.2026 15:48: düğme zaten var); seçim satırındaki ve karttaki düğme yeterlidir.
+
+**Paket F5-P12** · ARY · Basit · Ret 0 · Menü, ağ durumu ve numara parçaları: F5-51, F5-52, F5-53 (0.4.0; birleştiren Denetleme ajanı yeni paket vermez)
+
+- [ ] **F5-51** · ARY · PR — · Menü: Raporlar yok, "Ayarlar" en altta, ağ durumunun üstünde (M 1, 2). — *Bitti:* Bileşen testi var; daraltılmış menüde de sıra aynı.
+- [ ] **F5-52** · ARY · PR — · Ağ durumu ve tıklayınca açılan küçük pencere (M 3). — *Bitti:* Tablodaki üç halin testi var; pencere kapalıyken yazı kımıldamıyor, klavyeyle açılıp kapanıyor.
+- [ ] **F5-53** · ARY · PR — · Proje numarasının listede ve kart başlığında yeri; tıklayınca kopyalama (M 4). — *Bitti:* Bileşen testi var; uzun adda numara görünür kalıyor.
+
+**Paket F5-P13** · KP · Basit · Ret 0 · Menü, ağ durumu, numara ve klasör uyarısının bağlanması: F5-54, F5-55, F5-56, F5-57 (0.4.0; F5-P9 ve F5-P12 birleşince)
+
+- [ ] **F5-54** · KP · PR — · Raporlar ekranının kaldırılması, "Ayarlar" (M 1, 2). — *Bitti:* Testte üç rapor karttan ve seçim satırından alınıyor; başlıktaki onay kutusu listede görünenlerin hepsini seçiyor.
+- [ ] **F5-55** · KP · PR — · Ağ durumunun bağlanması (M 3). — *Bitti:* Bekleyen değişiklik, ağ yok ve "Şimdi yenile" halleri test edildi.
+- [ ] **F5-56** · KP · PR — · Numaranın listelerde, kartta ve aramada görünmesi (M 4). — *Bitti:* "P-0001", "p0001" ve "0001" projeyi buluyor.
+- [ ] **F5-57** · KP · PR — · Başka kimlikli ya da boş klasör seçilince uyarı; kimliği aynı kopya seçilince geçilmez (BT-114, 3; "Ortak klasörün hatırlanması" 6). — *Bitti:* Aynı klasörün başka yazılışı (sürücü harfi, ağ adresi) sorusuz geçiyor; ötekilerde eski klasör kalıyor.
+
+**Paket F5-P14** · KP · Kritik · Ret 0 · Ortak klasörün başka yere taşınması (TASARIM.md aynı adlı bölüm; Barbaros onayladı, BT-114). 0.4.0'ı bekletmez, program öteki bilgisayarlara kurulmadan önce çıkar. Adımları ve durum tablosunu Mimar 0.4.0'dan sonra yazar; önce 0.3.0'ın bakım kaydına uyup yazmayı bıraktığına bakılır. Taşımadan sonra 30 gün otomatik temizlik çalışmaz (F5-34'ün koşullarına eklenir).
 
 ## Faz 6 – Genel ekranlar, arşiv, ana ve alt proje `[~]`
 Bu fazda Genel Bakış, bütün projelerin Görevler, Tedarik, Takvim ve Dokümanlar ekranları, Kartlar, Zaman Çizelgesi, Arşiv ile ana ve alt proje (dozlar) yapılır.

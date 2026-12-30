@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 30.12.2026 15:49 (Barbaros; Mimar)
+
+- Raporlar ekranı kalkar; Projeler başlığına ayrı bir "Rapor al" düğmesi eklenmez, var olan düğmeler yeterlidir (Barbaros, 15:48).
+- Menü, ağ durumu, proje numarası ve klasör uyarısı 0.4.0'da: F5-P12 (ARY), F5-P13 (KP). Ortak klasörün taşınması F5-P14, 0.4.0'dan sonra ve öteki bilgisayarlara kurulumdan önce (Mimar, BT-114).
+
 ## 30.12.2026 15:45 (Barbaros; MIM-161, MIM-162, MIM-163)
 
 - Raporlar menüden kalkar, "Rapor al" Projeler ekranının başlığına gelir. "Kişisel Ayarlar"ın adı "Ayarlar" olur. Ağ durumu yalnızca nokta ve "Ağa bağlı" gösterir, ayrıntı tıklayınca açılır. Proje numarası listede ve kartta görünür.
