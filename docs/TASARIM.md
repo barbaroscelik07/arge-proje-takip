@@ -170,7 +170,7 @@ Amaç: Program açılınca "bugün neye bakmalıyım?" sorusunu yanıtlamak. Ken
 
 **Zaman Çizelgesi**
 5. **Satırlar:** Proje → 9 görev grubu → görev; ok ile açılıp kapanır. Sağda projede genel ilerleme, grupta tamamlanan / uygulanabilir, görevde sorumlu yazar. Uygulanamaz görev gösterilmez; görevi kalmayan grup gösterilmez.
-6. **Çubuklar:** Planlanan #BFE7EE, gerçekleşen #0E7490 (süren görevde bugüne kadar). Proje ve grup çubuğu, altındaki görevlerin en erken başlangıcından en geç bitişine kadardır. Hedef bitiş grafit baklava, bugün grafit dikey çizgi. Geciken görevin yanında kırmızı "20 gün gecikti". Tarihi olmayan satırda "Tarih girilmemiş".
+6. **Çubuklar:** Planlanan #BFE7EE, gerçekleşen #0E7490 (süren görevde bugüne kadar). Proje ve grup çubuğu, altındaki görevlerin en erken başlangıcından en geç bitişine kadardır. Hedef bitiş grafit baklava, bugün grafit dikey çizgi. Geciken görevin yanında kırmızı "20 gün gecikti". Tarihi olmayan satırda "Tarih girilmemiş". Yalnızca bitişi olan görev, bitiş gününde bir günlük kısa çubuktur; başlangıç uydurulmaz (30.12.2026 13:56).
 7. **Aralık:** 6, 12 (ilk hal) ya da 24 ay; geri, Bugün, ileri. Açılışta bugün, aralığın ilk dörtte biri dolayındadır. 24 ayda ay adı yerine üç ayda bir yazılır.
 8. **Çubuk sürüklenmez, bu ekranda tarih değiştirilmez:** bir görevin kayması öncül bağıyla ötekileri de kaydırır. Çubuğa tıklayınca küçük pencere açılır (Durum, Sorumlu, Planlanan, Gerçekleşen, "Görevi aç"); "Görevi aç" kartın Görevler sekmesinde o görevi gösterir.
 9. **Okuma:** Kapalı satırlar yalnızca özetten çizilir; projenin ilk ve son planlanan / gerçekleşen tarihleri özette yoksa eklenir. Görevler, proje açılınca okunur.
@@ -398,6 +398,31 @@ Pencereler "Yeni Proje" penceresinin görünüşündedir. Satır, alan, bölüm 
    - **Var olan projede hedef doluysa** altına eklenir, soru çıkmaz, önizlemede görünür. Aynı yazı hedefte (kutuda önceki açıklamalarda da) varsa yeniden eklenmez.
    - **Excel'in tek hücresinde iki etkin madde ("A + B"):** Program tek kart açtığı için ad ayrılmaz ve ada bakılmaz; notlar o karta yazılır. 8. madde yalnızca projede birden çok etkin madde **kartı** varken uygulanır.
    - **API formu'na yalnızca tuz ya da baz adı yazılır (29.12.2026 22:09, MIM-145).** Yazıda ikinci bir etkin madde olabilecek ad varsa ("+", "/" ya da " ve " ile ayrılan ve iki yanında da en az 4 harfli sözcük bulunan yazı) API formu'na yazılmaz, notlarda kalır: "Excel'deki etkin madde adı: Etken A + Etken B". İki dosyada ad farklıysa da aynıdır.
+
+### Milestone tablolarındaki tarihlerin bir kez taşınması (30.12.2026 13:56, MIM-157; Barbaros: 30.12.2026 11:34 ve 11:37)
+
+Programa özellik eklenmez; Raporlama ajanı bir kez yapar (F4-51). Milestone'daki tarih programdakinden farklıysa Milestone'daki geçerlidir. Boş tarih programdakini silmez. **Bilinmeyen başlangıç ve süre uydurulmaz.** Barbaros'un projelere özel yanıtları Claude projesindeki kararlar dosyasındadır (repoya yazılmaz); bu kuralla çelişirse o dosya geçerlidir.
+
+| Milestone'daki adım | Yazılan |
+| --- | --- |
+| ✔ yok, tarih var | Bağlı görevlerden **tamamlanmamış ve uygulanabilir olanların sonuncusunun** planlanan bitişi (tablodaki sıra; ör. adım 9'da görev 9). Adımın öteki görevlerine dokunulmaz |
+| ✔ ve tarih var, tek uygulanabilir görev | Durum "Tamamlandı", gerçekleşen bitiş = tarih. Planlanan tarihler değişmez |
+| ✔ ve tarih var, birden çok uygulanabilir görev | Hepsi "Tamamlandı", hepsine aynı tarih (Barbaros, 30.12.2026 13:55). Programda daha erken bir gerçekleşen bitişi olan görevin tarihi korunur |
+| ✔ var, tarih yok | Bağlı uygulanabilir görevler "Tamamlandı"; tarih boş kalır, programda tarih varsa durur |
+
+1. **Planlanan bitiş yazılırken başlangıç ve süre:**
+   - Başlangıç boşsa boş kalır. Süre de boşsa boş kalır; doluysa değişmez.
+   - Başlangıç doluysa (elle ya da öncülden) süre, programda bitişin elle değişmesindeki kuralla hesaplanır. Başlangıç öncülden geliyorsa ve süre boşsa süre yazılmaz.
+   - Başlangıç Milestone'daki tarihten sonraysa yazılmaz, sorulur.
+2. **Sıra:** Önce öncül olan görevler yazılır, sonra onlara bağlı olanlar; kaymadan sonra her adım yeniden karşılaştırılır.
+3. **Kararlar dosyasında karşılığı yoksa Barbaros'a sorulanlar,** hepsi tek listede ve öneriyle:
+   - Tarih yazısı gün içermiyor ya da okunamıyor ("Mart 2027").
+   - Milestone'da ✔ yok, programda görev "Tamamlandı". Öneri: Tamamlandı kalsın.
+   - Milestone'da "U.Y.", programda görev uygulanabilir (ya da tersi). Öneri: Milestone'daki.
+   - Adımın öteki görevinin programdaki planlanan bitişi Milestone'daki tarihten sonra; gerçekleşen başlangıç, gerçekleşen bitişten sonra.
+   - Dosyanın hangi projeye (doza) ait olduğu addan kesin anlaşılmıyor.
+4. **Son denetim:** Kopyada tarihi taşınan her projenin Milestone sekmesi, Barbaros'un tablosuyla 16 adımda tek tek karşılaştırılır. Kalan farklar nedeniyle birlikte Barbaros'a listelenir.
+5. Yazma "Excel'den aktarılan notlar"ın taşınması 5'teki gibidir: yalnızca yeni revizyon dosyaları, özet ve Geçmiş ile.
 
 ### Kullanıcının kendi tablosu, sütunu ve dosya / bağlantı alanı (24.12.2026 16:48, Barbaros onaylı)
 
