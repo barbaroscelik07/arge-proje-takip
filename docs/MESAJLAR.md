@@ -7,7 +7,7 @@ Bu numaralar yalnızca ajanların birbirine yazdığı mesajlar içindir. Her ro
 | Baş tasarımcı | BT | 111 | 30.12.2026 11:13 |
 | Mimar | MIM | 158 | 30.12.2026 11:34 |
 | Koordinatör | KOR | 12 | 14.12.2026 01:41 (rol 14.12.2026'da kaldırıldı) |
-| Kullanıcı programı ajanı | KP | 186 | 29.12.2026 23:18 |
+| Kullanıcı programı ajanı | KP | 187 | 30.12.2026 11:59 |
 | Arayüz ajanı | ARY | 53 | 30.12.2026 11:49 |
 | Raporlama ajanı | RAP | 46 | 30.12.2026 11:29 |
 | Denetleme ajanı | DEN | 224 | 29.12.2026 23:31 |
