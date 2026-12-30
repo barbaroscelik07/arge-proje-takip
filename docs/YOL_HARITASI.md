@@ -201,7 +201,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 **Paket F4-P11** · RAP · Kritik · Ret 0 · Gerçek projelerdeki notların taşınması: F4-33 (0.3.0 Barbaros'ta kurulunca; paketi Mimar verir; PR yok, sonuç Barbaros'a sohbette)
 
 - [~] **F4-33** · RAP · PR — · Barbaros'un verdiği güncel klasör kopyasından yalnızca yeni revizyon dosyaları üretilir (Taşıma 1–5). — *Bitti:* Tablodaki satırlar önce kopyada denendi; var olan hiçbir dosya değişmedi; Barbaros sonucu programda gördü. Hiçbir gerçek bilgi repoya yazılmaz.
-- [ ] **F4-51** · RAP · PR — · Güncel Milestone Excel'lerindeki tarihler, bağlı görevlere bir kez taşınır (Barbaros, 30.12.2026 11:34; kural: MIM-157'nin yanıtı). Tarihler farklıysa Milestone'daki geçerlidir; boş tarih programdakini silmez. — *Bitti:* Yalnızca belirsiz tarihler Barbaros'a soruldu; Milestone sekmesi dosyadaki tarihleri gösteriyor; tablodaki koşullar burada da sağlanıyor.
+- [~] **F4-51** · RAP · PR — · Güncel Milestone Excel'lerindeki tarihler, bağlı görevlere bir kez taşınır (Barbaros, 30.12.2026 11:34; kural: MIM-157'nin yanıtı). Tarihler farklıysa Milestone'daki geçerlidir; boş tarih programdakini silmez. — *Bitti:* Yalnızca belirsiz tarihler Barbaros'a soruldu; Milestone sekmesi dosyadaki tarihleri gösteriyor; tablodaki koşullar burada da sağlanıyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
