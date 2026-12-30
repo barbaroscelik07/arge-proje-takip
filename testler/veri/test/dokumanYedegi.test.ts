@@ -174,6 +174,41 @@ describe('günlük karşılaştırma (F5-38)', () => {
     expect([Object.keys(kopyada(P1)), await son()]).toEqual([['A.pdf', 'B.pdf'], expect.objectContaining({ alinamayanlar: [] })])
   })
 
+  // RET 1 (DEN-226): ikinci yerden gelen "bulunamadı", dokümanın projeden silindiği anlamına gelmez.
+  it.each(['EACCES', 'EIO', 'EPERM', 'ENOENT'])('İkinci yerde projenin klasörü açılamıyor (%s): doküman sessizce geçilmiyor, adı alınamayanlarda; düzelince kopyalanıyor', async (kod) => {
+    koy(P1, 'A.pdf')
+    koy(P2, 'B.pdf')
+    webdav.kur(tmp, { hata: (i, yol) => (i === 'mkdir' && yol.endsWith('/dokumanlar/P-0001') ? kod : null) })
+    await tamamla()
+    expect([await son(), kopyada(P1), Object.keys(kopyada(P2))]).toEqual([expect.objectContaining({ alinamayanlar: ['A.pdf'] }), {}, ['B.pdf']])
+    webdav.kapat()
+    await tamamla()
+    expect([await son(), Object.keys(kopyada(P1))]).toEqual([expect.objectContaining({ alinamayanlar: [] }), ['A.pdf']])
+  })
+
+  it('İkinci yer bir dosyayı ENOENT ile reddediyor: adı alınamayanlarda', async () => {
+    for (const ad of ['A.pdf', 'B.pdf']) koy(P1, ad)
+    webdav.kur(tmp, { hata: (i, yol) => (i === 'open' && yol.startsWith('yedek/') && yol.endsWith('A.pdf') ? 'ENOENT' : null) })
+    await tamamla()
+    expect([await son(), Object.keys(kopyada(P1))]).toEqual([expect.objectContaining({ alinamayanlar: ['A.pdf'] }), ['B.pdf']])
+  })
+
+  it('Son projede ikinci yer ENOENT ile kopuyor ya da klasörü yok oluyor: "tamamlandı" yazılmıyor; yer dönünce tamamlanıyor', async () => {
+    koy(P1, 'A.pdf')
+    koy(P2, 'B.pdf')
+    let koptu = false
+    webdav.kur(tmp, { hata: (i, yol) => ((koptu ||= i === 'open' && yol.startsWith('yedek/') && yol.endsWith('B.pdf')) && yol.startsWith('yedek/') ? 'ENOENT' : null) })
+    await expect(tamamla()).rejects.toMatchObject({ code: 'ENOENT' })
+    let silindi = false
+    webdav.kur(tmp, { hata: (i, yol) => (i === 'open' && yol.startsWith('yedek/') && yol.endsWith('B.pdf') && (rmSync(klasor, { recursive: true }), (silindi = true)), null) })
+    await expect(tamamla()).rejects.toMatchObject({ code: 'ENOENT' })
+    webdav.kapat()
+    expect([koptu, silindi, existsSync(klasor), await son()]).toEqual([true, true, false, null])
+    await ikinciYerKlasoru(kok, join(tmp, 'yedek'))
+    await tamamla()
+    expect([await son(), Object.keys(kopyada(P1)), Object.keys(kopyada(P2))]).toEqual([expect.objectContaining({ alinamayanlar: [] }), ['A.pdf'], ['B.pdf']])
+  })
+
   it('Ortak klasör okunamazsa ya da bakım başlarsa iş bitiyor, dosyalar "alınamadı" sayılmıyor', async () => {
     koy(P1, 'A.pdf')
     koy(P2, 'B.pdf')

@@ -139,8 +139,9 @@ export class DokumanYedegi {
           await this.kopyala(proje, ad, yol, d).catch((e) => {
             if (!(buyukDosya(d.boyut) && kopyalar.get(ad)?.some((k: DokumanKopyasi) => k.boyut === d.boyut))) throw e
           })
-        } catch (e) {
-          if (hataKodu(e) !== 'ENOENT') alinamayanlar.push(ad) // ENOENT: bu arada silindi
+        } catch {
+          // Yalnızca projedeki dosyanın kendisi yoksa bu arada silinmiştir. İkinci yer de "yok" (ENOENT) diyebilir; o doküman alınamamıştır.
+          if ((await dosyaHali(yol).catch(hataKodu)) !== 'ENOENT') alinamayanlar.push(ad)
         }
       }
     }

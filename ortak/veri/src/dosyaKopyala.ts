@@ -1,8 +1,8 @@
-import { mkdir, open, rm, stat, type FileHandle } from 'node:fs/promises'
+import { open, rm, stat, type FileHandle } from 'node:fs/promises'
 import { join } from 'node:path'
-import { hataKodu } from './agIslemi'
+import { hataKodu, klasorAcVeyaVar } from './agIslemi'
 
-// F2-42, F5-38: Dosyayı parça parça, yeni bir adla kopyalar: "wx" ile yalnızca yoksa oluşturulur, var olan dosyaya dokunulmaz. ad(no):
+// F2-42, F5-38: Dosyayı parça parça, yeni bir adla kopyalar (klasör yoksa açılır, üst klasörü açılmaz): "wx" ile yalnızca yoksa oluşturulur, var olan dosyaya dokunulmaz. ad(no):
 // ad doluysa sırayla denenecek adlar. Kopyalama yarıda kalırsa ya da kopyanın boyutu kaynakla aynı değilse oluşan dosya silinmeye
 // çalışılır ve hata fırlatılır (kendi kodları: DOSYA_DEGIL, DURDU, BOYUT_FARKLI).
 const PARCA = 1024 * 1024
@@ -28,7 +28,7 @@ export async function dosyaKopyala(kaynak: string, klasor: string, ad: (no: numb
   let hedef: { ad: string; dosya: FileHandle } | undefined
   try {
     if (!(await kaynakDosya.stat()).isFile()) throw hata('DOSYA_DEGIL')
-    await mkdir(klasor).catch(() => undefined)
+    await klasorAcVeyaVar(klasor)
     if (!devam()) throw hata('DURDU')
     hedef = await yeniDosya(klasor, ad)
     const parca = Buffer.allocUnsafe(PARCA)
