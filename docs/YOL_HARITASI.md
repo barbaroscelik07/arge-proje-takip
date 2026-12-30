@@ -200,7 +200,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P11** · RAP · Kritik · Ret 0 · Gerçek projelerdeki notların taşınması: F4-33 (0.3.0 Barbaros'ta kurulunca; paketi Mimar verir; PR yok, sonuç Barbaros'a sohbette)
 
-- [ ] **F4-33** · RAP · PR — · Barbaros'un verdiği güncel klasör kopyasından yalnızca yeni revizyon dosyaları üretilir (Taşıma 1–5). — *Bitti:* Tablodaki satırlar önce kopyada denendi; var olan hiçbir dosya değişmedi; Barbaros sonucu programda gördü. Hiçbir gerçek bilgi repoya yazılmaz.
+- [~] **F4-33** · RAP · PR — · Barbaros'un verdiği güncel klasör kopyasından yalnızca yeni revizyon dosyaları üretilir (Taşıma 1–5). — *Bitti:* Tablodaki satırlar önce kopyada denendi; var olan hiçbir dosya değişmedi; Barbaros sonucu programda gördü. Hiçbir gerçek bilgi repoya yazılmaz.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
