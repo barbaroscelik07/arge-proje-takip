@@ -20,7 +20,7 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 1. **Kullanıcı programı ajanı:** **F5-P3** (MIM-151 ile verildi) → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P8 de birleşmiş olmalı) → *sürüm 0.4.0*. Her paketi, öncekini birleştiren Denetleme ajanı verir.
 2. **Raporlama ajanı:** F5-P8 birleşti (PR #153, 30.12.2026) → **F4-P11** (MIM-152 ile verildi; PR yok).
-3. **Arayüz ajanı:** **F4-P16** (MIM-149 ile verildi; birleştiren ajan yeni paket vermez).
+3. **Arayüz ajanı:** F4-P16 birleşti (PR #155, 30.12.2026); yeni paket verilmedi (MIM-149).
 4. **0.4.0 yayımlanmadan önce** Mimar, Barbaros'tan bir yedek zip'inin açıldığını doğrular (temizlik dosya siler). 0.4.0'dan sonra durulur.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
 
@@ -196,7 +196,7 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P16** · ARY · Basit · Ret 0 · Arada bir kalan arayüz testi: F4-47 (KP-186; H26)
 
-- [d] **F4-47** · ARY · PR #155 · `genelEkranlarTarayici.test.ts` › "Genel Bakış: 1440 px'te altı kart tek satırda…" testinin Windows'ta 5 saniyelik süreyi aşmasının nedeni bulunur ve giderilir; süre yalnızca neden tarayıcının ilk açılışıysa uzatılır ya da açılış `beforeAll`'a alınır. — *Bitti:* Neden PR'da kanıtıyla yazılı; Windows'ta ve yük altında yinelemelerde kalmıyor.
+- [x] **F4-47** · ARY · PR #155 · `genelEkranlarTarayici.test.ts` › "Genel Bakış: 1440 px'te altı kart tek satırda…" testinin Windows'ta 5 saniyelik süreyi aşmasının nedeni bulunur ve giderilir; süre yalnızca neden tarayıcının ilk açılışıysa uzatılır ya da açılış `beforeAll`'a alınır. — *Bitti:* Neden PR'da kanıtıyla yazılı; Windows'ta ve yük altında yinelemelerde kalmıyor.
 
 **Paket F4-P11** · RAP · Kritik · Ret 0 · Gerçek projelerdeki notların taşınması: F4-33 (0.3.0 Barbaros'ta kurulunca; paketi Mimar verir; PR yok, sonuç Barbaros'a sohbette)
 

@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 29.12.2026 22:11 · Denetleme
+**Son güncelleme:** 30.12.2026 14:00 · Denetleme
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`, `faz3_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -16,6 +16,12 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 - Birleşen dallar silinmez (ajanların dal silme yetkisi yok).
 
 ## Sıradaki adım
+
+PR #155 (F4-P16, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, a7d3032; Denetleme, 30.12.2026 13:57). F4-47 `[x]`. Yeni paket verilmedi (MIM-149). Neden: yeni bir Windows makinesinde tarayıcının ilk sayfası ve ilk yazısı bir kereliğine yavaş; gerçek tarayıcı açan arayüz testlerinin süresi 5 yerine 30 saniye. Programın davranışı değişmedi.
+
+Devir notu (PR #155): Kullanıcı programının gerçek tarayıcı testi zaten 60 saniye sınırla çalışıyor; orada iş yok.
+
+Doğrulanmayanlar (PR #155): PR #154'ün kalan çalışmasında adım süreleri ölçülmemişti; neden, PR #155'teki ölçümden çıkarıldı.
 
 PR #153 (F5-P8, RAP, Basit, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, eec886f; Denetleme, 30.12.2026 11:38). F5-43, F5-44, F4-46, F4-48, F4-49, F4-50 `[x]`; 0.4.0'da çıkar. İlk denetimdeki hata giderildi: son satırı boş yazılmış dosya artık bir saniyenin altında okunuyor. F5-P9 için F5-P8 ve F5-P7 hazır, F5-P5 bekleniyor. Sıradaki RAP işi **F4-P11** (MIM-152, MIM-158).
 
