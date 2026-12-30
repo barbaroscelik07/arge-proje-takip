@@ -200,7 +200,8 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 **Paket F4-P11** · RAP · Kritik · Ret 0 · Gerçek projelerdeki notların taşınması: F4-33 (0.3.0 Barbaros'ta kurulunca; paketi Mimar verir; PR yok, sonuç Barbaros'a sohbette)
 
-- [ ] **F4-33** · RAP · PR — · Barbaros'un verdiği güncel klasör kopyasından yalnızca yeni revizyon dosyaları üretilir (Taşıma 1–5). — *Bitti:* Tablodaki satırlar önce kopyada denendi; var olan hiçbir dosya değişmedi; Barbaros sonucu programda gördü. Hiçbir gerçek bilgi repoya yazılmaz.
+- [~] **F4-33** · RAP · PR — · Barbaros'un verdiği güncel klasör kopyasından yalnızca yeni revizyon dosyaları üretilir (Taşıma 1–5). — *Bitti:* Tablodaki satırlar önce kopyada denendi; var olan hiçbir dosya değişmedi; Barbaros sonucu programda gördü. Hiçbir gerçek bilgi repoya yazılmaz.
+- [ ] **F4-51** · RAP · PR — · Güncel Milestone Excel'lerindeki tarihler, bağlı görevlere bir kez taşınır (Barbaros, 30.12.2026 11:34; kural: MIM-157'nin yanıtı). — *Bitti:* Farklı ya da belirsiz tarihler Barbaros'a soruldu; Milestone sekmesi dosyadaki tarihleri gösteriyor; tablodaki koşullar burada da sağlanıyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -282,7 +283,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P3** · KP · Kritik · Ret 0 · Otomatik temizlik: F5-34 (0.4.0; F5-P1 şirkette çalıştığı görülmeden verilmez)
 
-- [ ] **F5-34** · KP · PR — · Eski kayıtların silinmesi (Y Otomatik temizlik 1–7). — *Bitti:* Tablodaki satırların testi var; silinecek dosyaları seçen kural tek işlevde ve silmeden ayrı.
+- [~] **F5-34** · KP · PR — · Eski kayıtların silinmesi (Y Otomatik temizlik 1–7). — *Bitti:* Tablodaki satırların testi var; silinecek dosyaları seçen kural tek işlevde ve silmeden ayrı.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
@@ -368,12 +369,12 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P8** · RAP · Basit · Ret 1 · Dosyanın okunması ve karşılaştırılması: F5-43, F5-44, F4-46, F4-48 – F4-50
 
-- [~] **F5-43** · RAP · PR #153 · Proje Raporu'nun tanınması ve okunması (E 9, 13, 16). — *Bitti:* Excel'de kaydedilmiş, adı değişmiş, sıralanmış ve satır eklenmiş dosyalar okunuyor; gizli bilgisi silinmiş dosya reddediliyor.
+- [d] **F5-43** · RAP · PR #153 · Proje Raporu'nun tanınması ve okunması (E 9, 13, 16). — *Bitti:* Excel'de kaydedilmiş, adı değişmiş, sıralanmış ve satır eklenmiş dosyalar okunuyor; gizli bilgisi silinmiş dosya reddediliyor.
 - [d] **F5-44** · RAP · PR #153 · Değişikliklerin bulunması (E 11, 12, 20). Yazmaz, yalnızca değişiklik listesi üretir. — *Bitti:* F5-P9 tablosundaki satırların okuma kısmı test edildi.
 - [d] **F4-46** · RAP · PR #153 · Aktarımda içinde ikinci bir etkin madde olabilecek ad API formu'na yazılmaz, notlarda kalır (TASARIM.md taşıma maddesi 9; BT-108). — *Bitti:* Testte "Etken A + Etken B" notlarda, tuz adı API formu'nda; "1 mg/2 mL" gibi yazı etkilenmiyor.
-- [ ] **F4-48** · RAP · PR #153 · Timeline ve durum dosyası okunurken yalnızca bilgi olan satırlarda ilerlenir (RAP-45; DEN-222'deki hatanın aynısı, `aktarim/xlsx.ts`). — *Bitti:* Son satırı boş olarak yazılmış uydurma dosya hızlı okunuyor; öteki dosyaların sonucu değişmiyor.
-- [ ] **F4-49** · RAP · PR #153 · Proje Raporu › Tedarik: sütun başlıkları süzme düğmesinin altında kalmaz ("Sipariş tarihi", "Tahmini geliş"; Barbaros'un gerçek Excel görüntüsü, 30.12.2026). — *Bitti:* Başlıkların hepsi düğmeyle birlikte tam okunuyor; sayfa genişliği ve yazdırma alanı taşmıyor.
-- [ ] **F4-50** · RAP · PR #153 · Proje Raporu › Tedarik: Kategori ve Durum listeden seçilir (Barbaros, 30.12.2026; MIM-154, Baş tasarımcının yanıtına göre). — *Bitti:* Testte listeler dosyada; liste dışı yazının davranışı tasarımdaki gibi.
+- [d] **F4-48** · RAP · PR #153 · Timeline ve durum dosyası okunurken yalnızca bilgi olan satırlarda ilerlenir (RAP-45; DEN-222'deki hatanın aynısı, `aktarim/xlsx.ts`). — *Bitti:* Son satırı boş olarak yazılmış uydurma dosya hızlı okunuyor; öteki dosyaların sonucu değişmiyor.
+- [d] **F4-49** · RAP · PR #153 · Proje Raporu › Tedarik: sütun başlıkları süzme düğmesinin altında kalmaz ("Sipariş tarihi", "Tahmini geliş"; Barbaros'un gerçek Excel görüntüsü, 30.12.2026). — *Bitti:* Başlıkların hepsi düğmeyle birlikte tam okunuyor; sayfa genişliği ve yazdırma alanı taşmıyor.
+- [d] **F4-50** · RAP · PR #153 · Proje Raporu › Tedarik: Kategori ve Durum listeden seçilir (Barbaros, 30.12.2026; MIM-154, Baş tasarımcının yanıtına göre). — *Bitti:* Testte listeler dosyada; liste dışı yazının davranışı tasarımdaki gibi.
 
 **Paket F5-P9** · KP · Kritik · Ret 0 · Projeye yazılması ve ekran: F5-45, F5-46 (F5-P5, F5-P7, F5-P8 birleşince)
 
