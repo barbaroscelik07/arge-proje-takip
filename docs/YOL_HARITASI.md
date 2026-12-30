@@ -18,7 +18,7 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 (Denetleme ajanı için; bütün fazların tek sırası. Mimar, 29.12.2026 13:40.)
 
-1. **Kullanıcı programı ajanı:** F5-P3 birleşti (PR #156, 30.12.2026) → **F5-P5** (DEN-225 ile verildi) → F5-P11 → F5-P10 → F5-P9 (F5-P8 de birleşmiş olmalı) → F5-P13 (F5-P12 de birleşmiş olmalı) → *sürüm 0.4.0*. F5-P14 0.4.0'dan sonra, Mimar verir. Her paketi, öncekini birleştiren Denetleme ajanı verir.
+1. **Kullanıcı programı ajanı:** F5-P5 birleşti (PR #157, 30.12.2026) → **F5-P11** (DEN-227 ile verildi) → F5-P10 → F5-P9 (F5-P8 de birleşmiş olmalı) → F5-P13 (F5-P12 de birleşmiş olmalı) → *sürüm 0.4.0*. F5-P14 0.4.0'dan sonra, Mimar verir. Her paketi, öncekini birleştiren Denetleme ajanı verir.
 2. **Raporlama ajanı:** Bekleyen paketi yok (F4-P11 tamamlandı, 30.12.2026). Sıradaki F6-P5, F6-P3'ten sonra.
 3. **Arayüz ajanı:** **F5-P12** (MIM-165 ile verildi; birleştiren ajan yeni paket vermez). Sonra F6-P2a, Faz 6 yeniden başlayınca.
 4. **0.4.0'ın önündeki yedek denetimi tamam:** Barbaros günlük yedek zip'ini açtı, kayıtlar içinde (30.12.2026 15:00). 0.4.0'dan sonra durulur.
@@ -124,9 +124,9 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P5** · KP · Kritik · Ret 1 · İkinci yedek yeri: F5-37, F5-38 (0.4.0; F5-P4 birleşince)
 
-- [d] **F5-37** · KP · PR #157 · Yerin seçilmesi ve kaydı; günlük yedeğin ikinci kopyası (1, 2, 7). — *Bitti:* Ortak klasör, onun içi ve bilgisayar diski seçilemiyor; yer repoda yok; değiştirince eski yerdekilere dokunulmuyor.
+- [x] **F5-37** · KP · PR #157 · Yerin seçilmesi ve kaydı; günlük yedeğin ikinci kopyası (1, 2, 7). — *Bitti:* Ortak klasör, onun içi ve bilgisayar diski seçilemiyor; yer repoda yok; değiştirince eski yerdekilere dokunulmuyor.
 
-- [d] **F5-38** · KP · PR #157 · Dokümanların yedeği: eklerken ve günde bir kez; durum ve uyarı (3–6, 8, 9). — *Bitti:* Tablodaki satırların testi var.
+- [x] **F5-38** · KP · PR #157 · Dokümanların yedeği: eklerken ve günde bir kez; durum ve uyarı (3–6, 8, 9). — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
   | --- | --- |

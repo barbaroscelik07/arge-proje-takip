@@ -1,6 +1,6 @@
 # Devir notu
 
-**Son güncelleme:** 30.12.2026 14:29 · Mimar
+**Son güncelleme:** 30.12.2026 16:40 · Denetleme
 
 Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz1_devir.md`, `faz2_devir.md`, `faz3_devir.md`, `faz4_devir.md`). Gerekirse arama yapılır, tamamı okunmaz.
 
@@ -17,9 +17,16 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
-PR #157 (F5-P5, KP, Kritik) ilk denetimde **RET** aldı (Ret 1; Denetleme, 30.12.2026 15:46). F5-37 uygun. F5-38: ikinci yerden gelen "bulunamadı" hatası "doküman silindi" sayılıyor, kopyalanmayan doküman bildirilmeden gün "tamamlandı" oluyor. Ayrıca Windows'ta `yarimKalanYazi.test.tsx` arada bir kalıyor; nedeni aranacak (H26). Düzeltme KP'de (DEN-226); sıradaki paket bu PR birleşince verilir.
+PR #157 (F5-P5, KP, Kritik, Ret 1) yeniden denetimde ONAY aldı ve birleşti (squash, 631ec2a; Denetleme, 30.12.2026 16:40). F5-37, F5-38 `[x]`; 0.4.0'da çıkar. Günlük yedek ve dokümanlar, Yedek bölümünden seçilen ikinci yere de kopyalanır. İlk denetimdeki hata giderildi: ikinci yerden gelen "bulunamadı" hatası artık dokümanı silinmiş saydırmıyor, adı "alınamadı" listesinde görünüyor. Arada bir kalan `yarimKalanYazi` ve `otomatikTemizlik` testlerinin zamanlaması düzeltildi. Sıradaki KP paketi **F5-P11** (DEN-227).
 
-PR #156 (F5-P3, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 7f04410; Denetleme, 30.12.2026 13:59). F5-34 `[x]`; 0.4.0'da çıkar. Program, günlük yedek tamamlanınca eski kayıtları siler. Sıradaki KP paketi **F5-P5** (DEN-225).
+Devir notu (PR #157; F5-P11, F5-P10, KP):
+- **F5-P11:** Projedeki dosya adının ikinci yerdeki bütün kopyaları `DokumanYedegi.kopyalar(proje)` ile bulunur. Kopya silinince listeden de çıkarılmalıdır. Listeler uçlarının birleşimidir: çıkarma kaydını görmeden yazan bir bilgisayar adı geri getirebilir; silinmiş kopyayı var saymamak için bu durum ele alınmalıdır.
+- **F5-P10:** İkinci yerin klasörünü `ikinciYerKlasoru(kok, yer)` verir; `excel\` onun altında açılır.
+- **`docs/YEDEKTEN_DONUS.md` (Mimar, DEN-228):** "Dokümanlar yedekte yoktur" cümlesi, ikinci yer seçiliyse eksiktir.
+
+Doğrulanmayanlar (PR #157): Gerçek Windows'ta harfli sürücünün adresinin bulunması ve klasör seçme penceresi; ikinci yerin şirketteki izinleri ve kopunca verdiği hata kodu; 50 MB'tan büyük dosyanın ikinci yere yazılması; ağın yeni dosyanın tarihini sonradan değiştirip değiştirmediği (değiştirirse küçük dosya bir kez daha kopyalanır); ilk günkü kopyalama süresi. 0.4.0 şirkette denenirken bakılır.
+
+PR #156 (F5-P3, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 7f04410; Denetleme, 30.12.2026 13:59). F5-34 `[x]`; 0.4.0'da çıkar. Program, günlük yedek tamamlanınca eski kayıtları siler.
 
 Devir notu (PR #156; F5-P5 ve F5-P11, KP):
 - Silinecek kayıtları seçen kural `ortak/veri/src/temizlik.ts` › `silinecekKayitlar`; silme `otomatikTemizlik.ts`. "O günün yedeği tamam, saat güvenilir" koşulları `calis` içindedir (`YEDEK_YOK`, `SAAT`); F5-P11'deki doküman silme aynı koşullara bağlanır.
