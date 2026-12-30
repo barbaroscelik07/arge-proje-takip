@@ -19,7 +19,7 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 (Denetleme ajanı için; bütün fazların tek sırası. Mimar, 29.12.2026 13:40.)
 
 1. **Kullanıcı programı ajanı:** **F5-P3** (MIM-151 ile verildi) → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P8 de birleşmiş olmalı) → *sürüm 0.4.0*. Her paketi, öncekini birleştiren Denetleme ajanı verir.
-2. **Raporlama ajanı:** **F5-P8** (PR #153) → **F4-P11** (MIM-152 ile verildi; PR yok). F5-P8'i birleştiren ajan yeni paket vermez.
+2. **Raporlama ajanı:** F5-P8 birleşti (PR #153, 30.12.2026) → **F4-P11** (MIM-152 ile verildi; PR yok).
 3. **Arayüz ajanı:** **F4-P16** (MIM-149 ile verildi; birleştiren ajan yeni paket vermez).
 4. **0.4.0 yayımlanmadan önce** Mimar, Barbaros'tan bir yedek zip'inin açıldığını doğrular (temizlik dosya siler). 0.4.0'dan sonra durulur.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
@@ -369,12 +369,12 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P8** · RAP · Basit · Ret 1 · Dosyanın okunması ve karşılaştırılması: F5-43, F5-44, F4-46, F4-48 – F4-50
 
-- [d] **F5-43** · RAP · PR #153 · Proje Raporu'nun tanınması ve okunması (E 9, 13, 16). — *Bitti:* Excel'de kaydedilmiş, adı değişmiş, sıralanmış ve satır eklenmiş dosyalar okunuyor; gizli bilgisi silinmiş dosya reddediliyor.
-- [d] **F5-44** · RAP · PR #153 · Değişikliklerin bulunması (E 11, 12, 20). Yazmaz, yalnızca değişiklik listesi üretir. — *Bitti:* F5-P9 tablosundaki satırların okuma kısmı test edildi.
-- [d] **F4-46** · RAP · PR #153 · Aktarımda içinde ikinci bir etkin madde olabilecek ad API formu'na yazılmaz, notlarda kalır (TASARIM.md taşıma maddesi 9; BT-108). — *Bitti:* Testte "Etken A + Etken B" notlarda, tuz adı API formu'nda; "1 mg/2 mL" gibi yazı etkilenmiyor.
-- [d] **F4-48** · RAP · PR #153 · Timeline ve durum dosyası okunurken yalnızca bilgi olan satırlarda ilerlenir (RAP-45; DEN-222'deki hatanın aynısı, `aktarim/xlsx.ts`). — *Bitti:* Son satırı boş olarak yazılmış uydurma dosya hızlı okunuyor; öteki dosyaların sonucu değişmiyor.
-- [d] **F4-49** · RAP · PR #153 · Proje Raporu › Tedarik: sütun başlıkları süzme düğmesinin altında kalmaz ("Sipariş tarihi", "Tahmini geliş"; Barbaros'un gerçek Excel görüntüsü, 30.12.2026). — *Bitti:* Başlıkların hepsi düğmeyle birlikte tam okunuyor; sayfa genişliği ve yazdırma alanı taşmıyor.
-- [d] **F4-50** · RAP · PR #153 · Proje Raporu › Tedarik: Kategori ve Durum listeden seçilir (Barbaros, 30.12.2026; MIM-154, Baş tasarımcının yanıtına göre). — *Bitti:* Testte listeler dosyada; liste dışı yazının davranışı tasarımdaki gibi.
+- [x] **F5-43** · RAP · PR #153 · Proje Raporu'nun tanınması ve okunması (E 9, 13, 16). — *Bitti:* Excel'de kaydedilmiş, adı değişmiş, sıralanmış ve satır eklenmiş dosyalar okunuyor; gizli bilgisi silinmiş dosya reddediliyor.
+- [x] **F5-44** · RAP · PR #153 · Değişikliklerin bulunması (E 11, 12, 20). Yazmaz, yalnızca değişiklik listesi üretir. — *Bitti:* F5-P9 tablosundaki satırların okuma kısmı test edildi.
+- [x] **F4-46** · RAP · PR #153 · Aktarımda içinde ikinci bir etkin madde olabilecek ad API formu'na yazılmaz, notlarda kalır (TASARIM.md taşıma maddesi 9; BT-108). — *Bitti:* Testte "Etken A + Etken B" notlarda, tuz adı API formu'nda; "1 mg/2 mL" gibi yazı etkilenmiyor.
+- [x] **F4-48** · RAP · PR #153 · Timeline ve durum dosyası okunurken yalnızca bilgi olan satırlarda ilerlenir (RAP-45; DEN-222'deki hatanın aynısı, `aktarim/xlsx.ts`). — *Bitti:* Son satırı boş olarak yazılmış uydurma dosya hızlı okunuyor; öteki dosyaların sonucu değişmiyor.
+- [x] **F4-49** · RAP · PR #153 · Proje Raporu › Tedarik: sütun başlıkları süzme düğmesinin altında kalmaz ("Sipariş tarihi", "Tahmini geliş"; Barbaros'un gerçek Excel görüntüsü, 30.12.2026). — *Bitti:* Başlıkların hepsi düğmeyle birlikte tam okunuyor; sayfa genişliği ve yazdırma alanı taşmıyor.
+- [x] **F4-50** · RAP · PR #153 · Proje Raporu › Tedarik: Kategori ve Durum listeden seçilir (Barbaros, 30.12.2026; MIM-154, Baş tasarımcının yanıtına göre). — *Bitti:* Testte listeler dosyada; liste dışı yazının davranışı tasarımdaki gibi.
 
 **Paket F5-P9** · KP · Kritik · Ret 0 · Projeye yazılması ve ekran: F5-45, F5-46 (F5-P5, F5-P7, F5-P8 birleşince)
 
