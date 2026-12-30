@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { hataKodu } from './agIslemi'
+import { hataKodu, silinirkenBekle } from './agIslemi'
 import { bolumuOku, SILINMIS_DENEMESI, type BolumOkumaSonucu } from './bolumOkuma'
 import { kayitAdiCoz, kayitIceriginiCoz, kayitMetni, type Kayit } from './kayitDosyasi'
 import { bolumAdlari } from './projeOkuma'
@@ -127,7 +127,7 @@ async function esitle(agKlasoru: string, yerelKlasor: string, ayar: EsitlemeAyar
       }
       okunacaklar.push(ad)
     }
-    const metinler = await Promise.all(okunacaklar.map((ad) => readFile(join(agKlasoru, ad), 'utf8').catch((e: unknown) => ({ hata: hataKodu(e) }))))
+    const metinler = await Promise.all(okunacaklar.map((ad) => silinirkenBekle(() => readFile(join(agKlasoru, ad), 'utf8')).catch((e: unknown) => ({ hata: hataKodu(e) }))))
     const okunamayanlar: { ad: string; hata: string }[] = []
     for (const [i, ad] of okunacaklar.entries()) {
       const yerelYol = join(yerelKlasor, ad)

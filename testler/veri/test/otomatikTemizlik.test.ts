@@ -340,6 +340,16 @@ describe('temizlik sürerken olanlar (F5-34)', { timeout: 60_000 }, () => {
     expect(nler(proje(), 'genel')).toEqual(aralik(16, 25))
   })
 
+  it('Windows, başka biri okurken silinen dosya için kısa süre "erişim yok" diyor: bölüm bırakılmıyor, temizlik tamamlanıyor', async () => {
+    await ortakKlasor()
+    const y = await yedek()
+    const denenen = new Set<string>()
+    webdav.kur(kok, { hata: (islem, yol) => (islem === 'unlink' && !denenen.has(yol) && denenen.add(yol).size % 9 === 1 ? 'EPERM' : null) })
+    const s = await temizle({}, y)
+    expect([s.atlananlar, nler(proje(), 'genel')]).toEqual([[], aralik(16, 25)])
+    await saglam()
+  })
+
   it('Ağ kısa süre koptu ve duran dosya için "yok" dedi: bölüm bırakılıyor, sahte çakışma yok', async () => {
     await ortakKlasor()
     const y = await yedek()

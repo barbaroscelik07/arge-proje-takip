@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { unlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -64,14 +64,20 @@ async function kur(): Promise<Map<string, string[]>> {
   await ozetiGuncelle(ozetler(), proje(), KIMLIK, uretici)
   return new Map([[proje(), [...genel, ...gecmis]], [ozetler(), ozet]])
 }
-type Zaman = 'liste yeni' | 'liste eski'
+type Zaman = 'liste yeni' | 'liste eski' | 'siliniyor'
 // Eski kayıtlar, klasörün ilk dosyası okunurken silinir. "liste eski": ağ listesi silinenleri göstermeyi sürdürür.
+// "siliniyor" (F5-34): Windows, silinmekte olan dosyayı kısa süre açtırmaz (EPERM); dosya o sırada listede de görünür.
 function okunurkenSil(silinecek: Map<string, string[]>, zaman: Zaman): void {
   webdav.kur(kok, {
     hata: (islem, yol) => {
       if (islem !== 'readFile') return null
       for (const [klasor, adlar] of silinecek) {
         if (!join(kok, yol).startsWith(klasor)) continue
+        if (zaman === 'siliniyor') {
+          if (!adlar.includes(yol.split('/').at(-1)!) || !existsSync(join(kok, yol))) return null
+          setTimeout(() => rmSync(join(kok, yol), { force: true }), 60)
+          return 'EPERM'
+        }
         for (const ad of adlar) rmSync(join(klasor, ad), { force: true })
         if (zaman === 'liste eski') webdav.hayaletler.set(klasor, adlar)
       }
@@ -104,7 +110,7 @@ const YOLLAR: [string, () => Promise<unknown>][] = [
 ]
 
 describe('listede görünen dosya okunurken silinmiş (F5-33)', { timeout: 60_000 }, () => {
-  for (const zaman of ['liste yeni', 'liste eski'] as const) {
+  for (const zaman of ['liste yeni', 'liste eski', 'siliniyor'] as const) {
     it.each(YOLLAR.filter(([ad]) => !(zaman === 'liste eski' && ad === 'yedekAl')))(`Bitti (${zaman}): %s: hata yok, bozuk dosya yok, son geçerli kayıt`, async (_ad, oku) => {
       const silinecek = await kur()
       okunurkenSil(silinecek, zaman)
@@ -112,7 +118,7 @@ describe('listede görünen dosya okunurken silinmiş (F5-33)', { timeout: 60_00
       webdav.kapat()
       rmSync(yerel, { recursive: true, force: true })
       expect(sonuc).toEqual(await oku()) // silme bittikten sonraki okumayla aynı
-      expect(JSON.stringify(sonuc)).not.toMatch(/"bozukDosyaVar":true|ENOENT/)
+      expect(JSON.stringify(sonuc)).not.toMatch(/"bozukDosyaVar":true|ENOENT|EPERM/)
     })
   }
 

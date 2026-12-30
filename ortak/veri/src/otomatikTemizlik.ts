@@ -1,6 +1,6 @@
 import { unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { hataKodu, klasorListesi, listele, metinOku } from './agIslemi'
+import { hataKodu, klasorListesi, listele, metinOku, silinirkenBekle } from './agIslemi'
 import { bolumuOku, type BolumOkumaSonucu } from './bolumOkuma'
 import { yazmaIzni, yerelGun, type YedekAyari, type YedekSonucu } from './gunlukYedek'
 import { kayitAdiCoz, kayitIceriginiCoz, type Kayit } from './kayitDosyasi'
@@ -202,7 +202,7 @@ class Temizlik {
       if (yokDenen !== null && liste.includes(yokDenen)) return 'ENOENT' // silinmiş değil, ağ o an "yok" demiş
       yokDenen = null
       try {
-        await unlink(join(klasor, ad))
+        await silinirkenBekle(() => unlink(join(klasor, ad)))
         this.sonuc.silinenler.push([...yol, ad].join('/'))
       } catch (e) {
         if (hataKodu(e) !== 'ENOENT') return hataKodu(e)
