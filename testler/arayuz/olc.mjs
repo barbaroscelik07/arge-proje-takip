@@ -1,7 +1,7 @@
 // Geçici ölçüm (F4-47); PR denetime gitmeden kaldırılır.
 import { spawnSync } from 'node:child_process'
-for (let i = 0; i < 14; i++) {
-  const isit = i % 2 === 1
+for (let i = 0; i < 1; i++) {
+  const isit = true
   const env = { ...process.env, NO_COLOR: '1' }
   if (isit) env.OLCUM_ISIT = '1'
   const r = spawnSync('npx vitest run --disable-console-intercept --reporter=verbose', { shell: true, encoding: 'utf8', env, maxBuffer: 1e9 })
