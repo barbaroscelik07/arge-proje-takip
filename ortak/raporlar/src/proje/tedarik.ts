@@ -8,8 +8,11 @@ import type { ProjeRaporuVerisi } from './rapor.js'
 // F4-06: Proje Raporu'nun Tedarik sayfası ("RaporTedarik" çizimi). Etkin Madde sekmesindeki siparişler ile Tedarik
 // sekmesindekiler tek tablodadır; önce etkin maddeler, sonra programdaki sırayla ötekiler.
 
+// F4-49: Süzme düğmesi (Excel'de yaklaşık 18 px) başlığın sağ alt köşesini kapatır. Tarih başlıkları düğmeyle birlikte tek
+// satıra sığar; "Sipariş miktarı" ve "Gelen miktar" ikiye bölünür, kısa ikinci satırları düğmeye değmez. Genişlikler Arial'e
+// göredir; toplamları (sayfanın genişliği) 1338 px'tir.
 export const TEDARIK_SUTUNLARI: ReadonlyArray<readonly [ad: string, px: number]> = [
-  ['Kategori', 120], ['Malzeme / madde', 220], ['Sipariş miktarı', 92], ['Gelen miktar', 92], ['Sipariş tarihi', 100], ['Tahmini geliş', 100], ['Geliş tarihi', 96], ['Lot', 96], ['SKT', 72], ['Durum', 140], ['Açıklama', 210]
+  ['Kategori', 120], ['Malzeme / madde', 200], ['Sipariş miktarı', 92], ['Gelen miktar', 84], ['Sipariş tarihi', 120], ['Tahmini geliş', 124], ['Geliş tarihi', 108], ['Lot', 88], ['SKT', 72], ['Durum', 140], ['Açıklama', 190]
 ]
 
 const SUTUNLAR = TEDARIK_SUTUNLARI

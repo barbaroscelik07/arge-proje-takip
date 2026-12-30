@@ -115,6 +115,17 @@ describe('F4-06 tedarik sayfası', () => {
     }
   })
 
+  it('F4-49: tarih başlıkları süzme düğmesiyle birlikte tek satıra sığar; sayfanın genişliği değişmez', async () => {
+    const ws = (await rapor(p)).getWorksheet('Tedarik')!
+    const px = Array.from({ length: 11 }, (_, i) => Math.round(ws.getColumn(i + 1).width! * 7))
+    // Arial 10 kalın yazının genişliği (px) + girinti ve kenar 14 + düğme 19
+    for (const [c, yaziGenisligi] of [[5, 81], [6, 85], [7, 69]] as const) expect([c, px[c - 1]! >= yaziGenisligi + 33]).toEqual([c, true])
+    // İki sözcüğü tek satıra sığmayan sütunlar: ikinci satır düğmeye değmez.
+    for (const [c, hepsi, ikinci] of [[3, 92, 45], [4, 81, 42]] as const) expect([c, px[c - 1]! < hepsi + 9, px[c - 1]! >= ikinci + 33]).toEqual([c, true, true])
+    expect(ws.getRow(5).height).toBe(32)
+    expect(px.reduce((a, b) => a + b)).toBe(1338)
+  })
+
   it('uzun metin sığacağı satır yüksekliğini alır; Excel sınırını aşan metin kısaltılır', async () => {
     const ws = (await rapor({ tedarik: [{ malzeme: 'Kısa', durum: 'İptal' }, { malzeme: 'Uzun uydurma malzeme adı '.repeat(8), durum: 'İptal' }, { malzeme: 'a '.repeat(20_000), durum: 'İptal' }] })).getWorksheet('Tedarik')!
     expect(ws.getRow(6).height).toBe(18)
