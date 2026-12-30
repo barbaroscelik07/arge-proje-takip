@@ -17,6 +17,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+PR #157 (F5-P5, KP, Kritik) ilk denetimde **RET** aldı (Ret 1; Denetleme, 30.12.2026 15:46). F5-37 uygun. F5-38: ikinci yerden gelen "bulunamadı" hatası "doküman silindi" sayılıyor, kopyalanmayan doküman bildirilmeden gün "tamamlandı" oluyor. Ayrıca Windows'ta `yarimKalanYazi.test.tsx` arada bir kalıyor; nedeni aranacak (H26). Düzeltme KP'de (DEN-226); sıradaki paket bu PR birleşince verilir.
+
 PR #156 (F5-P3, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 7f04410; Denetleme, 30.12.2026 13:59). F5-34 `[x]`; 0.4.0'da çıkar. Program, günlük yedek tamamlanınca eski kayıtları siler. Sıradaki KP paketi **F5-P5** (DEN-225).
 
 Devir notu (PR #156; F5-P5 ve F5-P11, KP):

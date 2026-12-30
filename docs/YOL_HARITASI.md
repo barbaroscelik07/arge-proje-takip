@@ -122,7 +122,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 - [x] **F5-35** · ARY · PR #130 · Kişisel Ayarlar'ın "Yedek" bölümü (Y İkinci yedek yeri 1, 8). — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
 - [-] **F5-36** · ARY · PR #130 · "Kişileri düzenle" penceresi (Y Kişileri düzenle 1, 2). — *Bitti:* Bileşen testi var. (İptal: Barbaros, 28.12.2026 09:20.)
 
-**Paket F5-P5** · KP · Kritik · Ret 0 · İkinci yedek yeri: F5-37, F5-38 (0.4.0; F5-P4 birleşince)
+**Paket F5-P5** · KP · Kritik · Ret 1 · İkinci yedek yeri: F5-37, F5-38 (0.4.0; F5-P4 birleşince)
 
 - [d] **F5-37** · KP · PR #157 · Yerin seçilmesi ve kaydı; günlük yedeğin ikinci kopyası (1, 2, 7). — *Bitti:* Ortak klasör, onun içi ve bilgisayar diski seçilemiyor; yer repoda yok; değiştirince eski yerdekilere dokunulmuyor.
 
