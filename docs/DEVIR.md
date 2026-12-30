@@ -17,6 +17,16 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Sıradaki adım
 
+PR #156 (F5-P3, KP, Kritik, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, 7f04410; Denetleme, 30.12.2026 13:59). F5-34 `[x]`; 0.4.0'da çıkar. Program, günlük yedek tamamlanınca eski kayıtları siler. Sıradaki KP paketi **F5-P5** (DEN-225).
+
+Devir notu (PR #156; F5-P5 ve F5-P11, KP):
+- Silinecek kayıtları seçen kural `ortak/veri/src/temizlik.ts` › `silinecekKayitlar`; silme `otomatikTemizlik.ts`. "O günün yedeği tamam, saat güvenilir" koşulları `calis` içindedir (`YEDEK_YOK`, `SAAT`); F5-P11'deki doküman silme aynı koşullara bağlanır.
+- Yeni bir proje bölümü eklenirse `temizlik.ts` › `PROJE_BOLUMU` listesine de yazılır; yazılmazsa o bölüm hiç temizlenmez.
+- Windows'ta silinmekte olan dosya kısa süre "erişim yok" verir; okuma ve silme `agIslemi.ts` › `silinirkenBekle` ile en çok 3 kez denenir.
+- Dayandığı kayıt silinmiş açık karttaki değişiklik artık kaydediliyor, değer farklıysa soruluyor (`kaydetIc`).
+
+Doğrulanmayanlar (PR #156): Şirket ağında silme süresi, silinmiş dosyanın listede ne kadar göründüğü ve ağın verdiği hata kodu; gerçek Electron penceresi. 0.4.0 şirkette denenirken bakılır. 0.3.0'da kalan bir bilgisayar, 0.4.0'lı bilgisayar temizlerken kısa süre "bozuk dosya" uyarısı gösterebilir; bilgi kaybı yok.
+
 PR #155 (F4-P16, ARY, Basit, Ret 0) ilk denetimde ONAY aldı ve birleşti (squash, a7d3032; Denetleme, 30.12.2026 13:57). F4-47 `[x]`. Yeni paket verilmedi (MIM-149). Neden: yeni bir Windows makinesinde tarayıcının ilk sayfası ve ilk yazısı bir kereliğine yavaş; gerçek tarayıcı açan arayüz testlerinin süresi 5 yerine 30 saniye. Programın davranışı değişmedi.
 
 Devir notu (PR #155): Kullanıcı programının gerçek tarayıcı testi zaten 60 saniye sınırla çalışıyor; orada iş yok.

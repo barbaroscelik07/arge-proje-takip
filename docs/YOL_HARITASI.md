@@ -18,7 +18,7 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 (Denetleme ajanı için; bütün fazların tek sırası. Mimar, 29.12.2026 13:40.)
 
-1. **Kullanıcı programı ajanı:** **F5-P3** (MIM-151 ile verildi) → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P8 de birleşmiş olmalı) → *sürüm 0.4.0*. Her paketi, öncekini birleştiren Denetleme ajanı verir.
+1. **Kullanıcı programı ajanı:** F5-P3 birleşti (PR #156, 30.12.2026) → **F5-P5** (DEN-225 ile verildi) → F5-P11 → F5-P10 → F5-P9 (F5-P8 de birleşmiş olmalı) → *sürüm 0.4.0*. Her paketi, öncekini birleştiren Denetleme ajanı verir.
 2. **Raporlama ajanı:** F5-P8 birleşti (PR #153, 30.12.2026) → **F4-P11** (MIM-152 ile verildi; PR yok).
 3. **Arayüz ajanı:** F4-P16 birleşti (PR #155, 30.12.2026); yeni paket verilmedi (MIM-149).
 4. **0.4.0 yayımlanmadan önce** Mimar, Barbaros'tan bir yedek zip'inin açıldığını doğrular (temizlik dosya siler). 0.4.0'dan sonra durulur.
@@ -283,7 +283,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P3** · KP · Kritik · Ret 0 · Otomatik temizlik: F5-34 (0.4.0; F5-P1 şirkette çalıştığı görülmeden verilmez)
 
-- [d] **F5-34** · KP · PR #156 · Eski kayıtların silinmesi (Y Otomatik temizlik 1–7). — *Bitti:* Tablodaki satırların testi var; silinecek dosyaları seçen kural tek işlevde ve silmeden ayrı.
+- [x] **F5-34** · KP · PR #156 · Eski kayıtların silinmesi (Y Otomatik temizlik 1–7). — *Bitti:* Tablodaki satırların testi var; silinecek dosyaları seçen kural tek işlevde ve silmeden ayrı.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
