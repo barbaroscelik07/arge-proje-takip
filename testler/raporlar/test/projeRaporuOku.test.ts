@@ -290,6 +290,19 @@ describe('F5-43 satırlar ve sütunlar', () => {
     expect(await okunan(v)).toMatchObject(BOS)
   })
 
+  it('var olan siparişin kategorisi "Etkin madde" yapılırsa alınmaz, uyarılır; satırın öteki değişiklikleri alınır (E 23)', async () => {
+    const r = await okunan(uygulanamazliProje(), (d) => {
+      d.siparis('ted:s1', 'Kategori').value = 'etkin madde'
+      d.siparis('ted:s1', 'Lot').value = 'L-9'
+    })
+    expect(r.degisenler.map((x) => [x.yol, x.deger])).toEqual([['tedarik/satirlar/s1/lot', 'L-9']])
+    expect(metinler(r)).toEqual(['Reaktif R · Kategori: Etkin madde siparişi programda Etkin Madde sekmesinden eklenir.'])
+  })
+
+  it('proje türü listeden seçilebilir ya da başka bir tür yazılabilir', async () => {
+    for (const tur of ['Lansman', 'Kullanıcının türü']) expect(kisa(await okunan(ekliProje(), (d) => { d.alan('Tür').value = tur }))).toEqual([['Tür', tur]])
+  })
+
   it('yeni etkin madde siparişi: malzeme boşsa ve tek etkin madde varsa ona; adı Excel\'de değiştirilen etkin maddeye yeni adıyla da', async () => {
     const r = await okunan(uygulanamazliProje(), (d) => {
       d.alan('API adı').value = 'Uydurma alfa'

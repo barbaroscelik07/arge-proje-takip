@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import ExcelJS from 'exceljs'
-import { bilgiAlaniDegeri, bilgiBolumleriniOku, bilgiDegeriGecerli, etkinMaddeSekmesi, GOREV_DURUMLARI, PROJE_TURLERI, siraliGorevler, type ProjeBilgiAlani } from '../../../veri/src/index.js'
+import { bilgiAlaniDegeri, bilgiBolumleriniOku, bilgiDegeriGecerli, etkinMaddeSekmesi, GOREV_DURUMLARI, siraliGorevler, type ProjeBilgiAlani } from '../../../veri/src/index.js'
 import { adAnahtari } from '../aktarim/malzeme.js'
 import { PROJE_DURUM_SIRASI } from '../durum/veri.js'
 import { tabloBolumu, yerler, yerYazisi, type HucreYeri } from './adlar.js'
@@ -338,6 +338,8 @@ class Okuyucu {
     const d = this.degisti(k, h)
     if (d === null) return
     const yer = this.yer(k)
+    // E 23: Var olan siparişin kategorisi "Etkin madde" yapılamaz.
+    if (etkinMaddeKategorisi(d.deger) && k.yol.startsWith('tedarik/') && k.yol.endsWith('/kategori')) { this.uyar('bilgi', `${yerYazisi(yer)}: Etkin madde siparişi programda Etkin Madde sekmesinden eklenir.`); return }
     if (d.deger === undefined) this.uyar('okunamadi', bosHucre(h) ? `${yerYazisi(yer)} boş bırakılamaz, programdaki değer kaldı.` : `${yerYazisi(yer)}: ${TIRNAK(hucreYazisi(h))} okunamadı, programdaki değer kaldı.`)
     else this.degisenler.push({ yer, yol: k.yol, tur: k.tur, ilk: elleDeger(k), deger: d.deger })
   }
@@ -380,7 +382,6 @@ class Okuyucu {
     const m = /^(.+\/bilgiBolumleri\/[^/]+)\/(?:(alanlar\/[^/]+)\/deger|(tablolar\/[^/]+)\/satirlar\/[^/]+\/([^/]+))$/.exec(yol)
     const tanim = m === null ? undefined : this.alanTanimlari.get(`${m[1]!}/${m[2] ?? `${m[3]!}/${m[4]!}`}`)
     if (tanim === undefined) return true
-    if (deger !== null && (tanim.tur as string) === 'proje_turu') return (PROJE_TURLERI as readonly unknown[]).includes(deger)
     const secenekler = tanim.secenekler === undefined ? {} : { secenekler: [...tanim.secenekler, ...(Array.isArray(ilk) ? ilk : [ilk]).filter((x): x is string => typeof x === 'string')] }
     const birim = (deger as { birim?: unknown } | null)?.birim
     const birimler = tanim.birimler === undefined ? {} : { birimler: [...tanim.birimler, ...(birim === '' || birim === (ilk as { birim?: unknown } | null)?.birim ? [String(birim)] : [])] }
