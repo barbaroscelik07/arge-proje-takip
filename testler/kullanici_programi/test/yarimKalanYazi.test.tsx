@@ -478,7 +478,8 @@ describe('ekran salt okunur olurken yarım kalan yazı (F3-42)', { timeout: 60_0
     await yenilensin()
     fireEvent.keyDown(ilk, { key: 'Enter' })
     await bekle(50)
-    await kutuAc('Doz', '5 mg') // ekranda 8 mg yazıyordu
+    await olunca(() => expect(alan('Doz').textContent).toBe('8 mg')) // görülmeden değiştirilirse soru çıkması doğrudur
+    await kutuAc('Doz', '5 mg')
     await b.cop(true)
     await yenilensin()
     await saltOkunur()
