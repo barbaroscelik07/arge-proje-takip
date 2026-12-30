@@ -49,4 +49,7 @@ export { AKTARIM_NOTLARI_ALANI, aktarilanProjeVerileri, aktarilanProjeyiOlustur,
 export * from './klasorKimligi'
 export * from './klasorSecimi'
 export * from './gunlukYedek'
+export * from './ikinciYedek'
+export * from './dosyaKopyala'
+export * from './dokumanYedegi'
 export * from './otomatikTemizlik'

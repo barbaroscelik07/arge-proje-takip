@@ -33,6 +33,12 @@ async function raporKlasoruSec(pencere: BrowserWindow, baslangic: string): Promi
   return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
 }
 
+// F5-37: İkinci yedek yeri.
+async function yedekYeriSor(pencere: BrowserWindow): Promise<string | null> {
+  const secim = await dialog.showOpenDialog(pencere, { title: 'İkinci yedek yerini seçin', properties: ['openDirectory', 'createDirectory', 'dontAddToRecent'] })
+  return secim.canceled || secim.filePaths.length === 0 ? null : secim.filePaths[0]
+}
+
 // F2-42: Doküman için dosya seçme penceresi; program penceresine bağlı açılır.
 async function dosyaSec(pencere: BrowserWindow): Promise<string | null> {
   const secim = await dialog.showOpenDialog(pencere, { title: 'Dosya seçin', properties: ['openFile', 'dontAddToRecent'] })
@@ -109,6 +115,7 @@ if (tekProgram) void app.whenReady().then(() => {
     ac: (yol) => shell.openPath(yol),
     tarayicidaAc: (adres) => shell.openExternal(adres),
     rapor: { belgeler: () => app.getPath('documents'), klasorSec: (baslangic) => raporKlasoruSec(pencere, baslangic), pdfYap, kaynakKlasoru: join(__dirname, 'kaynaklar') }, // F4-12
+    yedekYeri: { yoluSor: () => yedekYeriSor(pencere) },
     ortakKlasor: {
       yol: async () => (await ayardakiYol, agYolu),
       degistir: (bekleyenSayisi) =>

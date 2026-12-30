@@ -101,7 +101,7 @@ export function Uygulama() {
           <ProjelerEkrani satirlar={satirlar} duzenlemeAcik={duzenleme} yaz={yaz} gecmis={gecmis} onKartAc={kartAc} onAktar={aktarimiAc} cop={cop} gorunur={listeGorunur} baglanti={durum?.baglanti ?? null} listeBilinmiyor={listeBilinmiyor(durum)} raporlar={raporlar} />
         </div>
         {ekran === 'raporlar' && <RaporlarEkrani raporlar={raporlar} />}
-        {ekran === 'ayarlar' && <KisiselAyarlar degistirilemez={durum === null || durum.kaydediliyor || durum.aktarim?.suruyor === true || raporlar.hazirlaniyor} />}
+        {ekran === 'ayarlar' && <KisiselAyarlar degistirilemez={durum === null || durum.kaydediliyor || durum.aktarim?.suruyor === true || raporlar.hazirlaniyor} yedekYeriSecilebilir={duzenleme && durum?.baglanti === 'hazır'} yedekSurumu={durum?.yedekSurumu} />}
         {acikProje !== null && (
           <ProjeKarti
             key={acikProje}

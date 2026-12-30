@@ -374,6 +374,7 @@ describe('temizlik sürerken olanlar (F5-34)', { timeout: 60_000 }, () => {
   it.each([0, 3])('Bitti: iki bilgisayar aynı anda temizliyor (ağ gecikmesi %d ms): hata yok, kalması gereken hiçbir kayıt silinmiyor', async (ms) => {
     await ortakKlasor()
     const [a, b] = [await yedek(), await yedek()]
+    const once = [...dosyalar().keys()]
     webdav.kur(kok, { okumaMs: ms, yazmaMs: ms })
     let bitti = false
     const okuyan = (async () => {
@@ -388,9 +389,12 @@ describe('temizlik sürerken olanlar (F5-34)', { timeout: 60_000 }, () => {
     bitti = true
     await okuyan
     webdav.kapat()
-    expect([x.durdu, z.durdu, x.atlananlar, z.atlananlar]).toEqual([undefined, undefined, [], []])
+    // Bölümü öteki tam silerken okuyan bilgisayar zinciri kopuk görüp o bölümü ona bırakabilir; silmeye başlayan bitirir.
+    expect([x.durdu, z.durdu, [...x.atlananlar, ...z.atlananlar].filter((y) => y.neden !== 'KOPUK_DAL')]).toEqual([undefined, undefined, []])
     expect([nler(proje(), 'genel'), nler(proje('P-0002'), GECMIS), nler(yolu('ozetler'), 'P-0001')]).toEqual([aralik(16, 25), aralik(8, 12), aralik(5, 9)])
-    expect(new Set([...x.silinenler, ...z.silinenler]).size).toBe(x.silinenler.length + z.silinenler.length)
+    // Windows'ta iki bilgisayar aynı dosyayı aynı anda silerse ikisi de "silindi" yanıtı alabilir; dosya iki sonuçta da görünür.
+    const kalan = dosyalar()
+    expect([...new Set([...x.silinenler, ...z.silinenler])].sort()).toEqual(once.filter((y) => !kalan.has(y)))
     await saglam()
   })
 

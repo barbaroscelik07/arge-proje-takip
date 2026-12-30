@@ -37,12 +37,13 @@ export interface Yedek {
   kayit: string | null // "tamamlandı" kaydının adı
   parcalar: string[] // listedeki parçalar
   gecerli: boolean
+  tarih?: string // geçerli yedeğin alındığı an, ISO 8601
 }
 
 // yedekler\ klasöründeki yedekler, yeniden eskiye. Klasör henüz yoksa boş. Liste ya da bir "tamamlandı" kaydı okunamazsa hata
-// fırlatılır: hangi yedeğin geçerli olduğu bilinmez.
-export async function yedekleriListele(kok: string): Promise<Yedek[]> {
-  const adlar = (await klasorListesi(kok, ['yedekler'], { kesin: true })) ?? []
+// fırlatılır: hangi yedeğin geçerli olduğu bilinmez. alt (F5-37): ikinci yedek yerinde başka bir klasördür.
+export async function yedekleriListele(kok: string, alt = 'yedekler'): Promise<Yedek[]> {
+  const adlar = (await klasorListesi(kok, [alt], { kesin: true })) ?? []
   const yedekler = new Map<string, Yedek>()
   const yedek = (gun: string, ek: string): Yedek => {
     const anahtar = `${gun}_${ek}`
@@ -61,13 +62,15 @@ export async function yedekleriListele(kok: string): Promise<Yedek[]> {
       if (y.kayit === null || Number.isNaN(gunFarki(y.gun, y.gun))) return
       let metin: string
       try {
-        metin = await metinOku(join(kok, 'yedekler', y.kayit))
+        metin = await metinOku(join(kok, alt, y.kayit))
       } catch (e) {
         if (hataKodu(e) === 'ENOENT') return // bu arada başka bir bilgisayar sildi
         throw e
       }
-      const parcalar = (kayitIceriginiCoz(y.kayit, metin)?.veri as { parcalar?: unknown } | null | undefined)?.parcalar
+      const kayit = kayitIceriginiCoz(y.kayit, metin)
+      const parcalar = (kayit?.veri as { parcalar?: unknown } | null | undefined)?.parcalar
       y.gecerli = Array.isArray(parcalar) && parcalar.length > 0 && parcalar.every((p) => y.parcalar.includes(p as string))
+      if (y.gecerli) y.tarih = kayit!.tarih
     })
   )
   return [...yedekler.values()].sort((a, b) => (a.gun !== b.gun ? (a.gun < b.gun ? 1 : -1) : a.ek < b.ek ? 1 : -1))
@@ -251,20 +254,29 @@ export function parcalaraAyir(gruplar: readonly ZipGirdisi[][], sinir: number): 
   return parcalar
 }
 
-// Yedeği alır: okur, parçaları yazar, her parçayı geri okuyup yazdığıyla karşılaştırır, en son "tamamlandı" kaydını yazar.
-// Hata fırlatmaz. Alınamazsa bu denemenin yazdığı parçalar silinmeye çalışılır (geçersizdir); silinemeyen yarım yedek sonra
-// silinir (eskiYedekleriSil).
+// Yedeği alır: okur, sonra yazar. Hata fırlatmaz.
 export async function yedekAl(kok: string, ayar: YedekAyari): Promise<YedekSonucu> {
+  try {
+    const parcalar = parcalaraAyir(await topla(kok, ayar), ayar.parcaSiniri ?? YEDEK_PARCA_SINIRI)
+    const yazilan = await yedegiYaz(kok, join(kok, 'yedekler'), parcalar.map((girdiler) => () => zipBirlestir(girdiler, ayar.simdi)), ayar)
+    return { durum: 'tamamlandı', ...yazilan, dosyaSayisi: parcalar.reduce((t, p) => t + p.length, 0) }
+  } catch (e) {
+    return { durum: 'alınamadı', hata: hataKodu(e) }
+  }
+}
+
+// Parçaları yazar, her parçayı geri okuyup yazdığıyla karşılaştırır, en son "tamamlandı" kaydını yazar. Yazılamazsa hata fırlatır; bu
+// denemenin yazdığı parçalar silinmeye çalışılır (geçersizdir), silinemeyen yarım yedek sonra silinir (eskiYedekleriSil). kok:
+// ortak klasör (yazma izni); klasor (F5-37): ikinci yedek yerinde de olabilir.
+export async function yedegiYaz(kok: string, klasor: string, parcalar: readonly (() => Buffer | Promise<Buffer>)[], ayar: Pick<YedekAyari, 'simdi' | 'devam'>): Promise<{ kayit: string; parcalar: string[]; boyut: number }> {
   const gun = yerelGun(ayar.simdi)
   const ek = yeniRastgeleEk()
-  const klasor = join(kok, 'yedekler')
   const yazilanlar: string[] = []
   let kayitYaziliyor = false
   try {
-    const parcalar = parcalaraAyir(await topla(kok, ayar), ayar.parcaSiniri ?? YEDEK_PARCA_SINIRI)
     let boyut = 0
-    for (const [i, girdiler] of parcalar.entries()) {
-      const zip = zipBirlestir(girdiler, ayar.simdi)
+    for (const [i, parca] of parcalar.entries()) {
+      const zip = await parca()
       const ad = `yedek_${gun}_${ek}_${i + 1}.zip`
       await yazmaIzni(kok, ayar)
       if (i === 0) await klasorAcVeyaVar(klasor)
@@ -277,7 +289,7 @@ export async function yedekAl(kok: string, ayar: YedekAyari): Promise<YedekSonuc
     await yazmaIzni(kok, ayar)
     kayitYaziliyor = true
     await yeniDosyaYaz(join(klasor, kayit), kayitMetni({ sema: VERI_SEMA_SURUMU, bolum: `yedek_${gun}`, n: 1, dayanak: [], tarih: ayar.simdi.toISOString(), veri: { parcalar: yazilanlar }, degisenAlanlar: [] }))
-    return { durum: 'tamamlandı', kayit, parcalar: yazilanlar, dosyaSayisi: parcalar.reduce((t, p) => t + p.length, 0), boyut }
+    return { kayit, parcalar: yazilanlar, boyut }
   } catch (e) {
     // "Tamamlandı" kaydının yanıtı gelmediyse yazılmış olabilir: parçalara dokunulmaz.
     if (!kayitYaziliyor) {
@@ -290,7 +302,7 @@ export async function yedekAl(kok: string, ayar: YedekAyari): Promise<YedekSonuc
         }
       }
     }
-    return { durum: 'alınamadı', hata: hataKodu(e) }
+    throw e
   }
 }
 
@@ -305,17 +317,18 @@ export function silinecekYedekler(yedekler: readonly Yedek[], bugun: string): Ye
 
 // Yeni yedek tamamlanınca çağrılır. Liste iki kez alınır; yalnızca ikisinde de silinecek olan silinir (eksik gelen bir liste
 // geçerli yedeği yarım göstermesin). Önce "tamamlandı" kaydı silinir: yarıda kesilirse kalan parçalar yarım yedek sayılır.
-// Silinen dosyaların adları döner.
-export async function eskiYedekleriSil(kok: string, bugun: string, ayar: Pick<YedekAyari, 'devam'> = {}): Promise<string[]> {
+// Silinen dosyaların adları döner. yer (F5-37): yedeklerin klasörü; verilmezse ortak klasördeki yedekler\ klasörü.
+export async function eskiYedekleriSil(kok: string, bugun: string, ayar: Pick<YedekAyari, 'devam'> & { yer?: { kok: string; alt: string } } = {}): Promise<string[]> {
+  const { kok: yerKoku, alt } = ayar.yer ?? { kok, alt: 'yedekler' }
   const silinenler: string[] = []
-  const ilk = new Set(silinecekYedekler(await yedekleriListele(kok), bugun).map((y) => `${y.gun}_${y.ek}`))
+  const ilk = new Set(silinecekYedekler(await yedekleriListele(yerKoku, alt), bugun).map((y) => `${y.gun}_${y.ek}`))
   if (ilk.size === 0) return silinenler
-  for (const y of silinecekYedekler(await yedekleriListele(kok), bugun)) {
+  for (const y of silinecekYedekler(await yedekleriListele(yerKoku, alt), bugun)) {
     if (!ilk.has(`${y.gun}_${y.ek}`)) continue
     for (const ad of [...(y.kayit === null ? [] : [y.kayit]), ...y.parcalar]) {
       await yazmaIzni(kok, ayar)
       try {
-        await unlink(join(kok, 'yedekler', ad))
+        await unlink(join(yerKoku, alt, ad))
         silinenler.push(ad)
       } catch (e) {
         if (hataKodu(e) !== 'ENOENT') break // kayıt silinemediyse parçalar da kalır; ertesi gün yeniden denenir
