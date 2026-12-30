@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 30.12.2026 11:34 (Barbaros)
+
+- Milestone Excel'i programa aktarılmaz, programa bunun için özellik eklenmez. Güncel Milestone dosyalarındaki tarihleri Raporlama ajanı bir kez projelere taşır (F4-51, F4-P11).
+
 ## 30.12.2026 11:13 (Barbaros; ayrıntı Baş tasarımcı, MIM-154)
 
 - Proje Raporu Excel'inde Tedarik'in Durum ve Kategori hücreleri listeden seçilir; liste dışı yazıda Excel uyarır. Ayrıntı: TASARIM.md "Proje Raporu'nun Excel'de çalışması ve geri aktarılması" 5.
