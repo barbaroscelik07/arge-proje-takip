@@ -2,6 +2,12 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 30.12.2026 08:28 (Mimar; RAP-45, DEN-224)
+
+- Barbaros 0.3.0'ı kurdu; projeler geldi (30.12.2026 08:27). Deneme sürüyor.
+- F4-48 (RAP) F5-P8 paketine eklendi, PR #153'te düzeltilir; davranış değişmez.
+- "Excel'den: " sözünün yinelenmesi F5-46'da düzeltilir.
+
 ## 29.12.2026 23:25 (Mimar, KP-186)
 
 - F4-47 (ARY, F4-P16) eklendi: arada bir kalan arayüz testinin nedeni bulunur (H26). Programın davranışı değişmez.
