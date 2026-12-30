@@ -198,10 +198,10 @@ Rapor içeriğini `ortak/raporlar` üretir; ekran, kayıt yeri ve PDF yazdırma 
 
 - [x] **F4-47** · ARY · PR #155 · `genelEkranlarTarayici.test.ts` › "Genel Bakış: 1440 px'te altı kart tek satırda…" testinin Windows'ta 5 saniyelik süreyi aşmasının nedeni bulunur ve giderilir; süre yalnızca neden tarayıcının ilk açılışıysa uzatılır ya da açılış `beforeAll`'a alınır. — *Bitti:* Neden PR'da kanıtıyla yazılı; Windows'ta ve yük altında yinelemelerde kalmıyor.
 
-**Paket F4-P11** · RAP · Kritik · Ret 0 · Gerçek projelerdeki notların taşınması: F4-33 (0.3.0 Barbaros'ta kurulunca; paketi Mimar verir; PR yok, sonuç Barbaros'a sohbette)
+**Paket F4-P11** · RAP · Kritik · Ret 0 · Tamamlandı (30.12.2026, PR yok) · Gerçek projelerdeki notların taşınması: F4-33 (0.3.0 Barbaros'ta kurulunca; paketi Mimar verir; PR yok, sonuç Barbaros'a sohbette)
 
-- [~] **F4-33** · RAP · PR — · Barbaros'un verdiği güncel klasör kopyasından yalnızca yeni revizyon dosyaları üretilir (Taşıma 1–5). — *Bitti:* Tablodaki satırlar önce kopyada denendi; var olan hiçbir dosya değişmedi; Barbaros sonucu programda gördü. Hiçbir gerçek bilgi repoya yazılmaz.
-- [~] **F4-51** · RAP · PR — · Güncel Milestone Excel'lerindeki tarihler, bağlı görevlere bir kez taşınır (Barbaros, 30.12.2026 11:34; kural: MIM-157'nin yanıtı). Tarihler farklıysa Milestone'daki geçerlidir; boş tarih programdakini silmez. — *Bitti:* Yalnızca belirsiz tarihler Barbaros'a soruldu; Milestone sekmesi dosyadaki tarihleri gösteriyor; tablodaki koşullar burada da sağlanıyor.
+- [x] **F4-33** · RAP · PR — · Barbaros'un verdiği güncel klasör kopyasından yalnızca yeni revizyon dosyaları üretilir (Taşıma 1–5). — *Bitti:* Tablodaki satırlar önce kopyada denendi; var olan hiçbir dosya değişmedi; Barbaros sonucu programda gördü. Hiçbir gerçek bilgi repoya yazılmaz.
+- [x] **F4-51** · RAP · PR — · Güncel Milestone Excel'lerindeki tarihler, bağlı görevlere bir kez taşınır (Barbaros, 30.12.2026 11:34; kural: MIM-157'nin yanıtı). Tarihler farklıysa Milestone'daki geçerlidir; boş tarih programdakini silmez. — *Bitti:* Yalnızca belirsiz tarihler Barbaros'a soruldu; Milestone sekmesi dosyadaki tarihleri gösteriyor; tablodaki koşullar burada da sağlanıyor.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
