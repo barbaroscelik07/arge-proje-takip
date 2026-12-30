@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 30.12.2026 11:13 (Barbaros; ayrıntı Baş tasarımcı, MIM-154)
+
+- Proje Raporu Excel'inde Tedarik'in Durum ve Kategori hücreleri listeden seçilir; liste dışı yazıda Excel uyarır. Ayrıntı: TASARIM.md "Proje Raporu'nun Excel'de çalışması ve geri aktarılması" 5.
+
 ## 30.12.2026 11:03 (Mimar)
 
 - 0.3.0 denemesi sorunsuz, yedek çalışıyor (Barbaros, 30.12.2026 11:02). 0.4.0 sırası başladı: F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9.
