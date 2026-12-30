@@ -366,12 +366,13 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 - [x] **F3-49** · ARY · PR #136 · `OnayPenceresi`'nde kaydetme düğmesi kapalıyken nedeni (KP-168; TASARIM "Ekran salt okunur olurken yarım kalan yazı" 3; F3-43 bunu bekliyor). — *Bitti:* Bileşen testi var; neden yokken pencereler değişmiyor.
 - [x] **F5-42** · ARY · PR #136 · Aktarma ekranında üçüncü kutu ve yalnızca değişenleri gösteren önizleme: yer, programdaki değer, Excel'deki değer (E 10, 14). Çizimi yoksa önce Baş tasarımcıya sorulur. — *Bitti:* Bileşen testi var; var olan bileşen yetiyorsa yenisi yapılmaz.
 
-**Paket F5-P8** · RAP · Basit · Ret 1 · Dosyanın okunması ve karşılaştırılması: F5-43, F5-44, F4-46, F4-48
+**Paket F5-P8** · RAP · Basit · Ret 1 · Dosyanın okunması ve karşılaştırılması: F5-43, F5-44, F4-46, F4-48, F4-49
 
 - [~] **F5-43** · RAP · PR #153 · Proje Raporu'nun tanınması ve okunması (E 9, 13, 16). — *Bitti:* Excel'de kaydedilmiş, adı değişmiş, sıralanmış ve satır eklenmiş dosyalar okunuyor; gizli bilgisi silinmiş dosya reddediliyor.
 - [d] **F5-44** · RAP · PR #153 · Değişikliklerin bulunması (E 11, 12, 20). Yazmaz, yalnızca değişiklik listesi üretir. — *Bitti:* F5-P9 tablosundaki satırların okuma kısmı test edildi.
 - [d] **F4-46** · RAP · PR #153 · Aktarımda içinde ikinci bir etkin madde olabilecek ad API formu'na yazılmaz, notlarda kalır (TASARIM.md taşıma maddesi 9; BT-108). — *Bitti:* Testte "Etken A + Etken B" notlarda, tuz adı API formu'nda; "1 mg/2 mL" gibi yazı etkilenmiyor.
 - [ ] **F4-48** · RAP · PR #153 · Timeline ve durum dosyası okunurken yalnızca bilgi olan satırlarda ilerlenir (RAP-45; DEN-222'deki hatanın aynısı, `aktarim/xlsx.ts`). — *Bitti:* Son satırı boş olarak yazılmış uydurma dosya hızlı okunuyor; öteki dosyaların sonucu değişmiyor.
+- [ ] **F4-49** · RAP · PR #153 · Proje Raporu › Tedarik: sütun başlıkları süzme düğmesinin altında kalmaz ("Sipariş tarihi", "Tahmini geliş"; Barbaros'un gerçek Excel görüntüsü, 30.12.2026). — *Bitti:* Başlıkların hepsi düğmeyle birlikte tam okunuyor; sayfa genişliği ve yazdırma alanı taşmıyor.
 
 **Paket F5-P9** · KP · Kritik · Ret 0 · Projeye yazılması ve ekran: F5-45, F5-46 (F5-P5, F5-P7, F5-P8 birleşince)
 
