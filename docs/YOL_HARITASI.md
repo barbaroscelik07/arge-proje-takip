@@ -124,9 +124,9 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P5** · KP · Kritik · Ret 0 · İkinci yedek yeri: F5-37, F5-38 (0.4.0; F5-P4 birleşince)
 
-- [~] **F5-37** · KP · PR — · Yerin seçilmesi ve kaydı; günlük yedeğin ikinci kopyası (1, 2, 7). — *Bitti:* Ortak klasör, onun içi ve bilgisayar diski seçilemiyor; yer repoda yok; değiştirince eski yerdekilere dokunulmuyor.
+- [d] **F5-37** · KP · PR #157 · Yerin seçilmesi ve kaydı; günlük yedeğin ikinci kopyası (1, 2, 7). — *Bitti:* Ortak klasör, onun içi ve bilgisayar diski seçilemiyor; yer repoda yok; değiştirince eski yerdekilere dokunulmuyor.
 
-- [~] **F5-38** · KP · PR — · Dokümanların yedeği: eklerken ve günde bir kez; durum ve uyarı (3–6, 8, 9). — *Bitti:* Tablodaki satırların testi var.
+- [d] **F5-38** · KP · PR #157 · Dokümanların yedeği: eklerken ve günde bir kez; durum ve uyarı (3–6, 8, 9). — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
