@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 30.12.2026 15:00 (Barbaros'un denemesi)
+
+- Yedek zip'i açıldı ve iki bilgisayarda aynı anda kullanım denendi; ikisi de sorunsuz. Temizliğin (0.4.0) önünde engel kalmadı.
+
 ## 30.12.2026 14:29 (Mimar; Faz 4 kapandı)
 
 - Faz 4 tamamlandı; belgeler `docs/arsiv/` klasöründe. Gerçek projelerin notları ve Milestone tarihleri taşındı (Barbaros, 14:26).

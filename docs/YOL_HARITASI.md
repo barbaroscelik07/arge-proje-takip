@@ -21,7 +21,7 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 1. **Kullanıcı programı ajanı:** F5-P3 birleşti (PR #156, 30.12.2026) → **F5-P5** (DEN-225 ile verildi) → F5-P11 → F5-P10 → F5-P9 (F5-P8 de birleşmiş olmalı) → *sürüm 0.4.0*. Her paketi, öncekini birleştiren Denetleme ajanı verir.
 2. **Raporlama ajanı:** Bekleyen paketi yok (F4-P11 tamamlandı, 30.12.2026). Sıradaki F6-P5, F6-P3'ten sonra.
 3. **Arayüz ajanı:** Bekleyen paketi yok. Sıradaki F6-P2a, Faz 6 yeniden başlayınca.
-4. **0.4.0 yayımlanmadan önce** Mimar, Barbaros'tan bir yedek zip'inin açıldığını doğrular (temizlik dosya siler). 0.4.0'dan sonra durulur.
+4. **0.4.0'ın önündeki yedek denetimi tamam:** Barbaros günlük yedek zip'ini açtı, kayıtlar içinde (30.12.2026 15:00). 0.4.0'dan sonra durulur.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
 
 ## Faz 0 – Altyapı testi `[x]`

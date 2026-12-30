@@ -6,8 +6,8 @@ Biten fazların devir notları `docs/arsiv/` klasöründe (`faz0_devir.md`, `faz
 
 ## Durum
 
-- Günlük yedek şirkette çalışıyor: zip 28.12 ve 30.12.2026'da oluştu (Barbaros; 29.12'de şirkette değildi). Zip'in açılması henüz denenmedi; 0.4.0'dan önce Mimar sorar.
-- Sürüm 0.3.0 şirkette denendi, sorun yok (Barbaros, 30.12.2026 11:02): liste, tür, filtre, yeni kutular, üç rapor, kapatırken yarım yazı. İki kişinin aynı anda çalışması denenmedi; program hâlâ yalnızca Barbaros'ta.
+- Günlük yedek şirkette çalışıyor: zip 28.12 ve 30.12.2026'da oluştu (Barbaros; 29.12'de şirkette değildi). Zip Windows'ta açıldı, kayıtlar içinde (Barbaros, 30.12.2026 15:00).
+- Sürüm 0.3.0 şirkette denendi, sorun yok (Barbaros, 30.12.2026 11:02): liste, tür, filtre, yeni kutular, üç rapor, kapatırken yarım yazı. İki bilgisayarda aynı anda kullanım denendi: aynı alana yazılınca program soruyor (Barbaros, 30.12.2026 15:00). Geniş kurulum 0.4.0 ile.
 - Faz 0, 1, 2, 3 ve 4 (raporlar) tamamlandı. Hedef kontrolleri `docs/arsiv/` klasöründe. Faz 5 (0.4.0) sürüyor; Faz 6'nın kalanı 0.4.0'dan sonra. Excel aktarımının yazma kuralları (F5-P9'a gerekirse): `docs/arsiv/faz3_devir.md`, PR #115 ve #122 notları.
 - Veri katmanı `ortak/veri/` klasöründe: kilitsiz kayıt (`.dat`, revizyon dosyaları, dayanak zinciri, birleştirme), geçmiş, şema, özetler, yerel kopya, bekleyen kayıtlar, bakım modu, şablon v1 ve Milestone tanımı (TASARIM.md "Kilitsiz kayıt yöntemi", "Faz 1 öncesi kararlar").
 - Tasarım: TASARIM.md ve KARARLAR.md. Arayüz tasarımları: https://claude.ai/artifact/BFJDefhqC8Q4P5xAVXc3eB (seçilen A4).
