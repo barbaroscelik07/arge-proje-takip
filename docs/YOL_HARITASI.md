@@ -18,10 +18,10 @@ Mimar her fazı, başlamadan önce 2–5 dakikalık adımlara böler ve bu adım
 
 (Denetleme ajanı için; bütün fazların tek sırası. Mimar, 29.12.2026 13:40.)
 
-1. **Kullanıcı programı ajanı:** F4-P13 birleşti (PR #154, 29.12.2026); bekleyen paketi yok, sıradakini (madde 4) Mimar başlatır.
-2. **Raporlama ajanı:** F4-P14 birleşti (PR #151, 29.12.2026) → **F5-P8** (MIM-146 ile verildi; birleştiren ajan yeni paket vermez). F4-P11'i yalnızca Mimar verir.
+1. **Kullanıcı programı ajanı:** **F5-P3** (MIM-151 ile verildi) → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P8 de birleşmiş olmalı) → *sürüm 0.4.0*. Her paketi, öncekini birleştiren Denetleme ajanı verir.
+2. **Raporlama ajanı:** **F5-P8** (PR #153) → **F4-P11** (MIM-152 ile verildi; PR yok). F5-P8'i birleştiren ajan yeni paket vermez.
 3. **Arayüz ajanı:** **F4-P16** (MIM-149 ile verildi; birleştiren ajan yeni paket vermez).
-4. **0.3.0'dan sonra F4-P14, F4-P15, F4-P13 ve F5-P8 dışında durulur.** F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9 (F5-P7 ve F5-P8 de birleşmiş olmalı) → sürüm 0.4.0 sırasını, yedeğin şirkette çalıştığı görülünce Mimar başlatır.
+4. **0.4.0 yayımlanmadan önce** Mimar, Barbaros'tan bir yedek zip'inin açıldığını doğrular (temizlik dosya siler). 0.4.0'dan sonra durulur.
 5. **Faz 6:** F6-P3 ve sonrasını 0.4.0'dan sonra Mimar başlatır.
 
 ## Faz 0 – Altyapı testi `[x]`

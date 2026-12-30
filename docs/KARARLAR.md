@@ -2,6 +2,11 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 30.12.2026 11:03 (Mimar)
+
+- 0.3.0 denemesi sorunsuz, yedek çalışıyor (Barbaros, 30.12.2026 11:02). 0.4.0 sırası başladı: F5-P3 → F5-P5 → F5-P11 → F5-P10 → F5-P9.
+- F4-P11 (notların taşınması) verildi. Klasör kopyası olarak günün yedek zip'i kullanılır; yetmezse Raporlama ajanı Barbaros'tan ister.
+
 ## 30.12.2026 08:28 (Mimar; RAP-45, DEN-224)
 
 - Barbaros 0.3.0'ı kurdu; projeler geldi (30.12.2026 08:27). Deneme sürüyor.
