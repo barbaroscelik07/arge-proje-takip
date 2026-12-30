@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bolumuOku, kayitYaz, projeleriOku, projeyiOku, eskiKayitlariTemizle, VERI_SEMA_SURUMU, type Kayit } from '../../../ortak/veri/src/index'
+import { bolumuOku, kayitYaz, projeleriOku, projeyiOku, VERI_SEMA_SURUMU, type Kayit } from '../../../ortak/veri/src/index'
+import { temizle } from './yardimci/temizle'
 
 const kayit = (bolum: string, n: number, dayanak: string[], veri: unknown = { n }): Kayit => ({
   sema: VERI_SEMA_SURUMU,
@@ -78,8 +79,7 @@ describe('hata yalıtımı (F1-16; yerel geçici klasör)', () => {
     const bozuk = 'genel_r1_00000000.dat'
     writeFileSync(join(p1, bozuk), 'bozuk')
     await zincirYaz(p1, 'genel', 15)
-    const t = await eskiKayitlariTemizle(p1, await bolumuOku(p1, 'genel'))
-    expect(t.silinenler.length).toBe(4) // r1–r4 geçerli kayıtları
+    expect(temizle(p1, await bolumuOku(p1, 'genel')).silinecekler.length).toBe(5) // r1–r5 geçerli kayıtları
     expect(readdirSync(p1)).toContain(bozuk)
     expect((await bolumuOku(p1, 'genel')).bozukDosyaVar).toBe(true)
   })

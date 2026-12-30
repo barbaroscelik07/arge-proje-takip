@@ -1,4 +1,5 @@
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { unlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,7 +9,6 @@ import {
   bolumuOku,
   bolumuYereldenOku,
   cakismalariBul,
-  eskiKayitlariTemizle,
   gecmisiOku,
   gecmiseYaz,
   guncelOzetiOku,
@@ -20,6 +20,7 @@ import {
   ozetleriOku,
   projeleriOku,
   projeyiOku,
+  silinecekKayitlar,
   VERI_SEMA_SURUMU,
   yedekAl,
   yerelKopyayiEsitle,
@@ -244,7 +245,8 @@ describe('listede görünen dosya okunurken silinmiş (F5-33)', { timeout: 60_00
     await kur()
     const oku = () => bolumuOku(proje(), 'genel')
     const [a, b] = await Promise.all([oku(), oku()])
-    const temizlik = Promise.all([eskiKayitlariTemizle(proje(), a), eskiKayitlariTemizle(proje(), b)])
+    const sil = async (s: typeof a) => Promise.all(silinecekKayitlar(s, { revizyon: 10, gun: 0 }, new Date('2030-01-01')).silinecekler.map((ad) => unlink(join(proje(), ad)).catch(() => undefined)))
+    const temizlik = Promise.all([sil(a), sil(b)])
     const okunan = await Promise.all(Array.from({ length: 10 }, oku))
     await temizlik
     for (const s of [...okunan, await oku()]) expect([s.esas?.kayit.n, s.bozukDosyaVar]).toEqual([15, false])

@@ -6,7 +6,6 @@ import {
   bolumSemasi,
   bolumuOku,
   cakismalariBul,
-  eskiKayitlariTemizle,
   gecmiseYaz,
   gecmisiOku,
   kayitYaz,
@@ -17,6 +16,7 @@ import {
   type GecmisGirisi,
   type Kayit
 } from '../../../ortak/veri/src/index'
+import { temizle } from './yardimci/temizle'
 
 const YENI_SEMA = VERI_SEMA_SURUMU + 1 // daha yeni bir programın yazdığı şema
 
@@ -72,9 +72,7 @@ describe('şema sürümü (F1-13; yerel geçici klasör)', () => {
     let son = a2
     for (let n = 3; n <= 16; n++) son = await yaz(n, [son], { n })
     const once2 = readdirSync(klasor).sort()
-    const t = await eskiKayitlariTemizle(klasor, await oku())
-    expect(t.silinenler).toEqual([])
-    expect(t.atlandi).toBe(`Güncelleme gerekiyor: bölüm şeması ${YENI_SEMA}, program şeması ${VERI_SEMA_SURUMU}`)
+    expect(temizle(klasor, await oku())).toEqual({ silinecekler: [], atlandi: 'YENI_SEMA' })
     expect(readdirSync(klasor).sort()).toEqual(once2)
   })
 
