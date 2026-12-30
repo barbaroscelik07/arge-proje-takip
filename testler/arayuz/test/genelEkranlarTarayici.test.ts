@@ -45,11 +45,20 @@ describe.skipIf(!tarayiciVar)('Faz 6 ekranları gerçek tarayıcıda (F6-P1, F6-
   afterAll(() => tarayici?.close())
 
   const ac = async (ekran: string, genislik = 1440): Promise<Page> => {
-    const s = await tarayici.newPage({ viewport: { width: genislik, height: 900 } })
+    const z = [performance.now()]
+    const c = await tarayici.newContext({ viewport: { width: genislik, height: 900 } })
+    z.push(performance.now())
+    const s = await c.newPage()
+    z.push(performance.now())
     await s.setContent('<!doctype html><html lang="tr"><body style="margin:0"><div id="kok"></div></body></html>')
+    z.push(performance.now())
     await s.addScriptTag({ content: `window.ekran = '${ekran}'` })
+    z.push(performance.now())
     await s.addScriptTag({ content: betik })
+    z.push(performance.now())
     await s.evaluate(() => document.fonts.ready)
+    z.push(performance.now())
+    process.stdout.write(`OLCUM sayfa ${ekran} ${genislik} baglam/sayfa/icerik/betik1/betik2/yazi ${z.slice(1).map((t, i) => Math.round(t - z[i])).join(' ')}\n`)
     return s
   }
   const kutu = async (s: Page, ad: string) => (await s.getByRole('region', { name: ad }).boundingBox())!

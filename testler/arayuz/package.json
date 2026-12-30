@@ -5,7 +5,7 @@
   "description": "ARGE Proje Takip - ortak/arayuz testleri (React bileşenleri)",
   "type": "module",
   "scripts": {
-    "test": "vitest run",
+    "test": "node olc.mjs",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
