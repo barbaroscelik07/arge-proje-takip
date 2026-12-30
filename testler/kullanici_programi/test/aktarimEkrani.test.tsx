@@ -80,8 +80,7 @@ describe("Excel'den aktar › Dosyalar (F3-19)", { timeout: 60_000 }, () => {
     const ad = satirlar()[2].querySelector('input')!
     fireEvent.change(ad, { target: { value: 'Gama 20 mg' } })
     fireEvent.keyDown(ad, { key: 'Enter' })
-    await bekle(50)
-    expect(yazilar()[2].slice(0, 4)).toEqual(['Gama 20 mg', 'Takip Gama.xlsx', 'Dosya seç', 'Yalnızca Timeline'])
+    await olunca(() => expect(yazilar()[2].slice(0, 4)).toEqual(['Gama 20 mg', 'Takip Gama.xlsx', 'Dosya seç', 'Yalnızca Timeline']))
     // Satırın kendi dosyası listede bir kez (KP-141)
     const liste = within(satirlar()[3]).getByRole('combobox', { name: /Durum dosyası/ })
     fireEvent.click(liste)
@@ -90,13 +89,13 @@ describe("Excel'den aktar › Dosyalar (F3-19)", { timeout: 60_000 }, () => {
     await bekle()
     // Eşleştirme
     await listedenSec(within(satirlar()[2]).getByRole('combobox', { name: /Durum dosyası/ }), 'Delta durum.xlsx')
-    expect(yazilar().map((s) => s.slice(0, 4))).toContainEqual(['Gama 20 mg', 'Takip Gama.xlsx', 'Delta durum.xlsx', 'Hazır'])
+    await olunca(() => expect(yazilar().map((s) => s.slice(0, 4))).toContainEqual(['Gama 20 mg', 'Takip Gama.xlsx', 'Delta durum.xlsx', 'Hazır']))
     expect(satirlar()).toHaveLength(3)
     // İşlem ve proje seçimi
     await listedenSec(within(satirlar()[0]).getByRole('combobox', { name: /Yapılacak işlem/ }), 'Var olan projeye ekle')
-    expect((screen.getByRole('button', { name: 'Önizle' }) as HTMLButtonElement).disabled).toBe(true)
+    await olunca(() => expect((screen.getByRole('button', { name: 'Önizle' }) as HTMLButtonElement).disabled).toBe(true))
     await listedenSec(within(satirlar()[0]).getByRole('button', { name: /Var olan proje/ }), 'Omega · P-0002')
-    expect((screen.getByRole('button', { name: 'Önizle' }) as HTMLButtonElement).disabled).toBe(false)
+    await olunca(() => expect((screen.getByRole('button', { name: 'Önizle' }) as HTMLButtonElement).disabled).toBe(false))
   })
 
   it('DEN-172 (B1): dosyalar okunurken yapılan değişiklik, yeni dosyaların görünmesini engellemiyor', async () => {
