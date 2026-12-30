@@ -282,7 +282,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P3** · KP · Kritik · Ret 0 · Otomatik temizlik: F5-34 (0.4.0; F5-P1 şirkette çalıştığı görülmeden verilmez)
 
-- [ ] **F5-34** · KP · PR — · Eski kayıtların silinmesi (Y Otomatik temizlik 1–7). — *Bitti:* Tablodaki satırların testi var; silinecek dosyaları seçen kural tek işlevde ve silmeden ayrı.
+- [~] **F5-34** · KP · PR — · Eski kayıtların silinmesi (Y Otomatik temizlik 1–7). — *Bitti:* Tablodaki satırların testi var; silinecek dosyaları seçen kural tek işlevde ve silmeden ayrı.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
