@@ -99,6 +99,8 @@ export type KlasorDegistirmeSonucu = 'değişti' | 'değişmedi' | 'yazılamadı
 export interface YedekBilgisi {
   yer: string | null // null: seçilmemiş
   sonGunluk: string | null
+  sonDokuman: string | null // F5-38
+  alinamayanlar: string[] // F5-38: son doküman yedeğinde alınamayan dokümanların adları
 }
 // kaydedilemedi: klasör uygun ama yer ortak klasöre yazılamadı. Öteki adlar YedekBolumu'nun nedenleridir; hepsinde eski yer kalır.
 export type YedekYeriSonucu = 'seçildi' | 'vazgeçildi' | 'kaydedilemedi' | 'yazilamiyor' | 'ortakKlasor' | 'kendiDiski'
@@ -137,6 +139,7 @@ export interface ProgramDurumu {
   ayrilanSayisi?: number // F4-17: önceki ortak klasöre yazılamamış, bu bilgisayarda saklanan değişiklikler (ayrilanKayitlar)
   kimlikYok?: true // F4-16: ortak klasörün kimliği henüz yazılamadı (bakım ya da yazma hatası); program salt okunur
   yedekUyarisi?: YedekUyarisi | null // F5-31: 3 gün ya da daha uzun süredir geçerli günlük yedek yok
+  dokumanYedegiUyarisi?: number | null // F5-38: ikinci yedek yeri seçili ve bu kadar gündür (en az 7) doküman yedeği tamamlanmadı
   yedekSurumu?: number // F5-37: Yedek bölümünde görünen bilgi değiştikçe artar; ekran açıksa yeniden okur
   yazilanSayisi?: Record<string, number> // F3-54: proje → bu çalışmada ağa yazılan kayıt sayısı; değişince açık kart yeniden okunur
   kapanisSoruluyor?: boolean // F3-21: aktarım sürerken program kapatılmak istendi; ekran sorar (kapanisYanitla)

@@ -74,9 +74,9 @@ export class ProgramDurumuIzleyici {
     this.guncelle({ yedekUyarisi })
   }
 
-  // F5-37
-  yedekBilgisiDegisti(): void {
-    this.guncelle({ yedekSurumu: (this.d.yedekSurumu ?? 0) + 1 })
+  // F5-37, F5-38. dokumanUyarisi verilmezse uyarı değişmez.
+  yedekBilgisiDegisti(dokumanUyarisi: number | null | undefined): void {
+    this.guncelle({ yedekSurumu: (this.d.yedekSurumu ?? 0) + 1, ...(dokumanUyarisi === undefined ? {} : { dokumanYedegiUyarisi: dokumanUyarisi }) })
   }
 
   kapanisSoruluyor(soruluyor: boolean): void {

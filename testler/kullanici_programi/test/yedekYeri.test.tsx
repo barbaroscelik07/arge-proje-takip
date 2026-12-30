@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 import { act, screen } from '@testing-library/react'
-import { existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('node:fs/promises', async (asil) => (await import('../../veri/test/yardimci/webdav')).webdavTaklidi(await asil()))
-import { BAKIM_BOLUMU, kayitYaz, VERI_SEMA_SURUMU, yedekAl, yedekleriListele, yedekYeriniOku } from '@arge/veri'
+import { BAKIM_BOLUMU, kayitYaz, klasorKimlikleri, sonDokumanYedegi, VERI_SEMA_SURUMU, yedekAl, yedekleriListele, yedekYeriniKaydet, yedekYeriniOku } from '@arge/veri'
 import { agKlasoru } from '../../../kullanici_programi/src/main/ikinciYedek'
 import { webdav } from '../../veri/test/yardimci/webdav'
 
-import { dugmeyeBas, ekraniAc, geciciKlasor, olunca, program, programiKaldir, programKur, yedekYeri } from './yardimci/program'
+import { dugmeyeBas, ekraniAc, geciciKlasor, olunca, program, programiKaldir, programKur, secilecekDosya, yedekYeri } from './yardimci/program'
 
-// F5-37: Kişisel Ayarlar › Yedek (TASARIM.md "İkinci yedek yeri" 1, 7, 8, 11), çalışan programın tamamıyla. Veriler uydurmadır. Dosya
+// F5-37, F5-38: Kişisel Ayarlar › Yedek (TASARIM.md "İkinci yedek yeri" 1, 7, 8, 11), çalışan programın tamamıyla. Veriler uydurmadır. Dosya
 // düzeyi: testler/veri/test/ikinciYedek.test.ts.
 const yer = (ad = 'Yedek A'): string => join(geciciKlasor(), ad)
 const bolum = (): string | undefined => screen.queryByRole('region', { name: 'Yedek' })?.textContent ?? undefined
@@ -76,11 +76,13 @@ describe('ikinci yedek yerinin seçilmesi (F5-37)', { timeout: 60_000 }, () => {
     await yedekAl(program.o.agYolu, { simdi: new Date() })
     await ayarlar()
     await sec(yer())
-    await olunca(async () => expect(await kopyalar()).toEqual([true]))
+    await olunca(async () => expect(await sonDokumanYedegi(program.o.agYolu, yer())).not.toBeNull())
     const eski = altindakiler(yer())
     yedekYeri.secilen = yer('Yok')
     const degistir = async (): Promise<void> => {
-      act(() => [...screen.getByRole('region', { name: 'Yedek' }).querySelectorAll('button')].find((b) => b.textContent === 'Değiştir')!.click())
+      const dugme = (): HTMLElement | undefined => [...screen.getByRole('region', { name: 'Yedek' }).querySelectorAll('button')].find((b) => b.textContent === 'Değiştir')
+      await olunca(() => expect(dugme()).toBeDefined())
+      act(() => dugme()!.click())
       await olunca(() => expect(document.querySelector('dialog')?.textContent).toBe('Yedek yeri değiştirilsin mi?Bundan sonraki yedekler yeni yere alınır. Eski yerdeki dosyalara dokunulmaz.VazgeçDeğiştir'))
       await dugmeyeBas('Değiştir')
     }
@@ -118,6 +120,34 @@ describe('ikinci yedek yerinin seçilmesi (F5-37)', { timeout: 60_000 }, () => {
     webdav.kapat()
     await act(async () => void (await program.kurulum.izleyici.denetle()))
     await olunca(() => expect(bosluksuz()).toBe(BOS))
+  })
+})
+
+describe('dokümanların yedeği ekranda (F5-38)', { timeout: 60_000 }, () => {
+  const dokumanlar = (): string => join(program.o.agYolu, 'projeler', 'P-0001', 'dokumanlar')
+  const kopyalari = async (): Promise<string[]> => {
+    const k = join(yer(), 'ARGE_Takip_Yedek', (await klasorKimlikleri(program.o.agYolu))[0].replace('.dat', ''), 'dokumanlar', 'P-0001')
+    return existsSync(k) ? readdirSync(k).sort() : []
+  }
+
+  it('Bitti: yer seçilince dokümanlar yedekleniyor; açık ekranda son doküman yedeği ve alınamayanların adları beliriyor. Eklenen doküman da kopyalanıyor', async () => {
+    for (const ad of ['Rapor.docx', 'Kilitli.docx']) writeFileSync(join(dokumanlar(), ad), ad)
+    await ayarlar()
+    webdav.kur(program.o.agYolu, { hata: (i, yol) => (i === 'open' && yol.endsWith('Kilitli.docx') ? 'EIO' : null) })
+    await sec(yer())
+    await olunca(() => expect(bolum()).toMatch(/Son doküman yedeği: \d\d\.\d\d\.\d{4} \d\d:\d\d1 dokümanın yedeği alınamadıKilitli\.docx$/))
+    expect(await kopyalari()).toEqual(['Rapor.docx'])
+    const s = await program.arge.dokumanHazirla({ kimlik: 'P-0001', kaynak: secilecekDosya(), saklama: 'kopya' })
+    expect(s.durum).toBe('hazır')
+    await olunca(async () => expect(await kopyalari()).toEqual(['Not.pdf', 'Rapor.docx']))
+  })
+
+  it('Bitti: 7 günden uzun süredir tamamlanmadıysa uyarı şeridi çıkıyor', async () => {
+    await yedekYeriniKaydet(program.o.agYolu, yer('Yok'), new Map(), { simdi: new Date(Date.now() - 9 * 86_400_000), devam: () => true })
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    act(() => program.kurulum.baslat!())
+    await olunca(() => expect(document.body.textContent).toContain('9 gündür doküman yedeği alınamadı.'))
+    vi.restoreAllMocks()
   })
 })
 

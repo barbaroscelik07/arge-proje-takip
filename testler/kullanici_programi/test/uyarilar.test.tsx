@@ -41,6 +41,11 @@ describe('uyarılar (F2-23)', () => {
     expect(uyarilar({ ...SORUNSUZ, yedekUyarisi: { gun: 3, son: null } })).toEqual([{ kimlik: 'yedek', metin: '3 gündür yedek alınamadı.' }])
     expect(uyarilar({ ...SORUNSUZ, yedekUyarisi: null })).toEqual([])
     expect(kimlikler({ ...yedek, baglanti: 'ulaşılamıyor' })).toEqual(['baglanti'])
+    // F5-38: doküman yedeği; ikisi birden varsa tek şerit
+    expect(uyarilar({ ...SORUNSUZ, dokumanYedegiUyarisi: 7 })).toEqual([{ kimlik: 'yedek', metin: '7 gündür doküman yedeği alınamadı.' }])
+    expect(uyarilar({ ...yedek, dokumanYedegiUyarisi: 8 })).toEqual([{ kimlik: 'yedek', metin: '5 gündür yedek alınamadı. Son yedek: 23.12.2026. 8 gündür doküman yedeği alınamadı.' }])
+    expect(uyarilar({ ...SORUNSUZ, dokumanYedegiUyarisi: null })).toEqual([])
+    expect(kimlikler({ ...SORUNSUZ, dokumanYedegiUyarisi: 7, baglanti: 'ulaşılamıyor' })).toEqual(['baglanti'])
     // Ağa ulaşılamıyorsa sistem\ uyarısı ayrıca gösterilmiyor (aynı nedenden)
     expect(kimlikler({ ...SORUNSUZ, baglanti: 'ulaşılamıyor', bakim: 'bilinmiyor' })).toEqual(['baglanti'])
     // Birden çok durum birlikte

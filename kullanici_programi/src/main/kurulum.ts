@@ -285,7 +285,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
         ozetEklendi: (ozet) => okuyucu.ozetEklendi(ozet),
         yaziyiAl: (kimlik) => yarimYazi.al(kimlik)
       })
-      const ikinci = new IkinciYedek(ortam, () => izleyici.yedekBilgisiDegisti()) // F5-37
+      const ikinci = new IkinciYedek(ortam, { kimlikler: () => etiket?.kimlikler ?? [], degisti: (u) => izleyici.yedekBilgisiDegisti(u) }) // F5-37
       const kapanisSorusu = new KapanisSorusu(aktarim, (s) => izleyici.kapanisSoruluyor(s))
       return {
         okuyucu,
@@ -294,9 +294,9 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
         ortam,
         aktarim,
         kapanisSorusu,
-        yedek: etiket === null ? null : new GunlukYedek(ortam, { uyari: (u) => izleyici.yedekUyarisiDegisti(u), ikinci: () => void ikinci.bak() }),
+        yedek: etiket === null ? null : new GunlukYedek(ortam, { uyari: (u) => izleyici.yedekUyarisiDegisti(u), ikinci: (alindi) => void ikinci.bak(alindi) }),
         isleyiciler: {
-          ...veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem, aktarim),
+          ...veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem, aktarim, ikinci),
           yedekBilgisi: () => ikinci.bilgi(), // F5-37
           yedekYeriSec: async () => (sistem?.yedekYeri === undefined ? 'vazgeçildi' : ikinci.sec(sistem.yedekYeri)),
           kapanisYanitla: async (kapat: boolean) => kapanisSorusu.yanitla(kapat === true),

@@ -1,6 +1,6 @@
-import { mkdir, open, realpath, rm, stat, type FileHandle } from 'node:fs/promises'
+import { realpath, rm, stat } from 'node:fs/promises'
 import { join, win32 } from 'node:path'
-import { agAdresiMi, bakimDenetimi, calistirilabilirMi, dosyaAdiGecerli, internetAdresiGecerli, numaraliAd, projeNumarasi } from '@arge/veri'
+import { agAdresiMi, bakimDenetimi, calistirilabilirMi, dosyaAdiGecerli, dosyaKopyala, internetAdresiGecerli, numaraliAd, projeNumarasi, type DosyaKopyalamaAyari } from '@arge/veri'
 import type { DokumanAcSonucu, DokumanDosyasi, DokumanDurumu, DokumanHazirlamaIstegi, DokumanHazirlamaSonucu, SecilenDosya } from '../kopru'
 import { kapanisBasladi, yazmaIsi, type SistemIslevleri, type VeriOrtami } from './veriIsleyicileri'
 
@@ -12,17 +12,17 @@ import { kapanisBasladi, yazmaIsi, type SistemIslevleri, type VeriOrtami } from 
 // - Kopyalama yarıda kalırsa (hata, vazgeçme, programın kapanması) ya da kopyanın boyutu kaynakla aynı değilse oluşan
 //   dosya silinmeye çalışılır; silinemese de listeye girmez.
 // - Kopyalama yazmaIsi kapısından geçer: kapanış başlayınca durur, kapanış onun bitmesini bekler.
+// - F5-38: Kopyalanan doküman, kullanıcıya yanıt dönmeden ikinci yedek yerine kopyalanacaklara yazılır (kopyalandi; ikinciYedek.ts).
 
-const PARCA = 1024 * 1024
 const kod = (e: unknown): string => (e as NodeJS.ErrnoException).code ?? 'bilinmeyen hata'
 const projeKlasoru = (o: VeriOrtami, kimlik: string): string => join(o.agYolu, 'projeler', kimlik)
 
 // Testte değiştirilebilen dosya işlemleri. gercekYol: Windows harfli ağ sürücüsündeki yolu tam ağ adresine çevirir.
-export interface DokumanAyari {
+export interface DokumanAyari extends Pick<DosyaKopyalamaAyari, 'parcaYaz'> {
   gercekYol?: (yol: string) => Promise<string>
   dosyaMi?: (yol: string) => Promise<boolean>
   boyut?: (yol: string) => Promise<number>
-  parcaYaz?: (hedef: FileHandle, parca: Uint8Array) => Promise<unknown>
+  kopyalandi?: (d: { proje: string; ad: string; kaynak: string }) => Promise<void> // F5-38; hata fırlatmaz
 }
 const dosyaMi = async (yol: string): Promise<boolean> => (await stat(yol)).isFile()
 
@@ -110,52 +110,20 @@ export async function dokumanHazirla(o: VeriOrtami, istek: DokumanHazirlamaIsteg
   }
 }
 
-// Adı boş olan ilk numarayla yeni dosya açar.
-async function yeniDosya(klasor: string, ad: string): Promise<{ ad: string; dosya: FileHandle }> {
-  for (let no = 1; ; no++) {
-    const aday = numaraliAd(ad, no)
-    try {
-      return { ad: aday, dosya: await open(join(klasor, aday), 'wx') }
-    } catch (e) {
-      if (kod(e) !== 'EEXIST') throw e
-    }
-  }
-}
-
-async function kopyala(o: VeriOrtami, kimlik: string, kaynak: string, ad: string, ayar: DokumanAyari, durdu: () => boolean): Promise<DokumanHazirlamaSonucu> {
+async function kopyala(o: VeriOrtami, kimlik: string, kaynak: string, ad: string, { parcaYaz, kopyalandi }: DokumanAyari, durdu: () => boolean): Promise<DokumanHazirlamaSonucu> {
   const klasor = join(projeKlasoru(o, kimlik), 'dokumanlar')
-  let kaynakDosya: FileHandle | undefined
-  let hedef: { ad: string; dosya: FileHandle } | undefined
   let sonuc: DokumanHazirlamaSonucu
+  let yazilan: string | null = null
   try {
-    kaynakDosya = await open(kaynak, 'r')
-    if (!(await kaynakDosya.stat()).isFile()) return { durum: 'eklenemez', neden: 'GECERSIZ_ISTEK' }
-    await mkdir(klasor).catch(() => undefined) // klasör projeyle oluşur; elle silinmişse yeniden
-    if (durdu()) return { durum: 'vazgeçildi' }
-    hedef = await yeniDosya(klasor, ad)
-    const parca = Buffer.allocUnsafe(PARCA)
-    let boyut = 0
-    while (!durdu()) {
-      const { bytesRead } = await kaynakDosya.read(parca, 0, PARCA, boyut)
-      if (bytesRead === 0) break
-      await (ayar.parcaYaz ?? ((d, p) => d.writeFile(p)))(hedef.dosya, parca.subarray(0, bytesRead))
-      boyut += bytesRead
-    }
-    await hedef.dosya.close() // WebDAV'da dosya kapanırken gönderilir; hata burada da çıkabilir
-    const yol = join(klasor, hedef.ad)
-    if ((await stat(yol)).size !== boyut || (await kaynakDosya.stat()).size !== boyut) sonuc = { durum: 'kopyalanamadı', hata: 'BOYUT_FARKLI' }
-    else sonuc = { durum: 'hazır', dosya: { ad: hedef.ad, saklama: 'kopya', yol: hedef.ad } }
+    yazilan = (await dosyaKopyala(kaynak, klasor, (no) => numaraliAd(ad, no), { devam: () => !durdu(), parcaYaz })).ad
+    await kopyalandi?.({ proje: kimlik, ad: yazilan, kaynak })
+    sonuc = { durum: 'hazır', dosya: { ad: yazilan, saklama: 'kopya', yol: yazilan } }
   } catch (e) {
-    sonuc = { durum: 'kopyalanamadı', hata: kod(e) }
-  } finally {
-    await kaynakDosya?.close().catch(() => undefined)
+    sonuc = kod(e) === 'DOSYA_DEGIL' ? { durum: 'eklenemez', neden: 'GECERSIZ_ISTEK' } : { durum: 'kopyalanamadı', hata: kod(e) }
   }
-  if (durdu()) sonuc = { durum: 'vazgeçildi' } // son denetimler sırasında basılan "Vazgeç" de geçerlidir
-  if (sonuc.durum !== 'hazır' && hedef !== undefined) {
-    await hedef.dosya.close().catch(() => undefined)
-    await rm(join(klasor, hedef.ad), { force: true }).catch(() => undefined)
-  }
-  return sonuc
+  if (!durdu()) return sonuc
+  if (yazilan !== null) await rm(join(klasor, yazilan), { force: true }).catch(() => undefined) // son denetimler sırasında basılan "Vazgeç" de geçerlidir
+  return { durum: 'vazgeçildi' }
 }
 
 // Listedeki dokümanın dosyasının yeri; kayıt geçersizse null (ör. klasör dışına çıkan ad).

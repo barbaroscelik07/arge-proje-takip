@@ -31,8 +31,12 @@ export function uyarilar(d: ProgramDurumu): Uyari[] {
   if (d.kimlikYok === true && d.bakim !== 'açık') liste.push({ kimlik: 'kimlik-yazilamiyor', metin: UYARI_METINLERI['kimlik-yazilamiyor'] }) // F4-16
   if (d.guncellemeGerekiyor) liste.push({ kimlik: 'guncelleme-gerekiyor', metin: UYARI_METINLERI['guncelleme-gerekiyor'] })
   if (d.bozukDosyaOlanProjeler.length > 0) liste.push({ kimlik: 'bozuk-dosya', metin: `${UYARI_METINLERI['bozuk-dosya']} (${d.bozukDosyaOlanProjeler.join(', ')})` })
-  // F5-31: ağ yokken yedek listesi bilinmez
-  if (d.yedekUyarisi && d.baglanti === 'hazır') liste.push({ kimlik: 'yedek', metin: `${d.yedekUyarisi.gun} gündür yedek alınamadı.${d.yedekUyarisi.son === null ? '' : ` Son yedek: ${tarihYaz(d.yedekUyarisi.son)}.`}` })
+  // F5-31: ağ yokken yedek listesi bilinmez. F5-38: doküman yedeğinin uyarısı aynı şerittedir.
+  const yedek = [
+    d.yedekUyarisi ? `${d.yedekUyarisi.gun} gündür yedek alınamadı.${d.yedekUyarisi.son === null ? '' : ` Son yedek: ${tarihYaz(d.yedekUyarisi.son)}.`}` : '',
+    d.dokumanYedegiUyarisi ? `${d.dokumanYedegiUyarisi} gündür doküman yedeği alınamadı.` : ''
+  ].filter(Boolean)
+  if (yedek.length > 0 && d.baglanti === 'hazır') liste.push({ kimlik: 'yedek', metin: yedek.join(' ') })
   return liste
 }
 

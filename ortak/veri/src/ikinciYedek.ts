@@ -25,12 +25,14 @@ export interface YedekYeri {
 export const uclar = (s: BolumOkumaSonucu): string[] => [...s.kayitlar.keys()].filter((ad) => !s.cocuklar.has(ad)).sort()
 
 // Bölümün yeni kaydını, bilinen bütün uçlarına dayandırarak yazar. n, okunamayan kayıtlarınkinden de büyüktür. yazilanlar: programın
-// yazdığı, listede henüz görünmeyebilen kayıtlar; yenisi eklenir.
+// yazdığı, listede henüz görünmeyebilen son kayıt; yenisi onun yerine geçer (yeni kayıt ona dayanır).
 export async function ucuneYaz(klasor: string, bolum: string, veri: (s: BolumOkumaSonucu) => unknown, simdi: Date, yazilanlar: Map<string, Kayit>): Promise<BolumOkumaSonucu> {
   const s = await bolumuOku(klasor, bolum, undefined, yazilanlar)
   const n = Math.max(0, ...[...s.kayitlar.keys(), ...s.bozuklar].map((ad) => kayitAdiCoz(ad)!.n)) + 1
   const kayit: Kayit = { sema: VERI_SEMA_SURUMU, bolum, n, dayanak: uclar(s), tarih: simdi.toISOString(), veri: veri(s), degisenAlanlar: [] }
-  yazilanlar.set(await kayitYaz(klasor, kayit), kayit)
+  const ad = await kayitYaz(klasor, kayit)
+  yazilanlar.clear()
+  yazilanlar.set(ad, kayit)
   return s
 }
 

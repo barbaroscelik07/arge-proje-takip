@@ -54,7 +54,8 @@ export function KisiselAyarlar({ degistirilemez, yedekYeriSecilebilir, yedekSuru
           deneniyor={deneniyor}
           neden={secim === 'yazilamiyor' || secim === 'ortakKlasor' || secim === 'kendiDiski' ? secim : null}
           sonGunluk={yedek.sonGunluk}
-          sonDokuman={null}
+          sonDokuman={yedek.sonDokuman}
+          alinamayanlar={yedek.alinamayanlar}
           onSec={yedekYeriSecilebilir ? () => void yerSec() : undefined}
         />
       )}

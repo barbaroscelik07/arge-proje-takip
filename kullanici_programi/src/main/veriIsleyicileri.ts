@@ -65,7 +65,7 @@ import { AktarimIsi } from './aktarimIsi'
 import type { AktarimOturumu } from './aktarimOturumu'
 import { copKutusuIsleyici } from './copKutusu'
 import type { RaporSistemi } from './raporIsi'
-import type { YerSecici } from './ikinciYedek'
+import type { IkinciYedek, YerSecici } from './ikinciYedek'
 import type { OzetOkuyucu } from './ozetOkuyucu'
 import type { ProgramDurumuIzleyici } from './programDurumu'
 import { hicbiriYazilmadi, KOPRU_KANALLARI, type AktarimCevabi, type AktarimDegisikligi, type AktarimDurumu, type AktarimKutusu, type AktarimOnizlemeSonucu, type OzetSatiri, type ArayuzBolumu, type ArayuzProje, type ArayuzYeniProjeSonucu, type BilgiIstegi, type BilgiSonucu, type CakismaSorusu, type CakismaYaniti, type CakismaYanitSonucu, type CopIstegi, type CopSonucu, type DegisiklikIstegi, type DegisiklikSonucu, type DokumanAcSonucu, type DokumanDosyasi, type DokumanHazirlamaIstegi, type DokumanHazirlamaSonucu, type GeriAlmaSonucu, type HucreIstegi, type HucreSonucu, type KaydetIstegi, type KaydetSonucu, type KlasorDegistirmeSonucu, type KopruIslevi } from '../kopru'
@@ -786,7 +786,7 @@ export interface SistemIslevleri {
   yedekYeri?: YerSecici // F5-37
 }
 
-export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici, otomatik?: OtomatikKayit, sistem?: SistemIslevleri, aktarimIsi?: AktarimIsi): Partial<Record<KopruIslevi, Isleyici>> {
+export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?: ProgramDurumuIzleyici, otomatik?: OtomatikKayit, sistem?: SistemIslevleri, aktarimIsi?: AktarimIsi, ikinciYedek?: IkinciYedek): Partial<Record<KopruIslevi, Isleyici>> {
   const kayit = izlenenKayit(o, izleyici)
   const oto = otomatik ?? new OtomatikKayit(kayit)
   if (okuyucu !== undefined) oto.canli.dinleyici = () => okuyucu.listeDegisti() // F2-61
@@ -819,7 +819,7 @@ export function veriIsleyicileri(o: VeriOrtami, okuyucu?: OzetOkuyucu, izleyici?
           dokumanAc: (kimlik: string, d: DokumanDosyasi) => dokumanAc(o, kimlik, d, sistem),
           adresAc: (adres: string) => adresAc(adres, sistem.tarayicidaAc)
         }),
-    dokumanHazirla: (istek: DokumanHazirlamaIstegi) => dokumanHazirla(o, istek),
+    dokumanHazirla: (istek: DokumanHazirlamaIstegi) => dokumanHazirla(o, istek, { kopyalandi: (d) => ikinciYedek?.dokumanEklendi(d) ?? Promise.resolve() }),
     dokumanVazgec: async () => dokumanVazgec(o),
     dokumanDurumlari: (kimlik: string, d: (DokumanDosyasi & { kimlik: string })[]) => dokumanDurumlari(o, kimlik, d),
     filtreSecenekleri: () => filtreSecenekleri(o),
