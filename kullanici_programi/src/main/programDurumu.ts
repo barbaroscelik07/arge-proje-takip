@@ -74,6 +74,11 @@ export class ProgramDurumuIzleyici {
     this.guncelle({ yedekUyarisi })
   }
 
+  // F5-37
+  yedekBilgisiDegisti(): void {
+    this.guncelle({ yedekSurumu: (this.d.yedekSurumu ?? 0) + 1 })
+  }
+
   kapanisSoruluyor(soruluyor: boolean): void {
     this.guncelle({ kapanisSoruluyor: soruluyor })
   }

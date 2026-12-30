@@ -4,6 +4,7 @@ import { bakimDurumu, bellektekileriKlasoreYaz, bosBekleyenDosyalariniSil, kimli
 import { KOPRU_KANALLARI, type AyrilanKayit, type KlasorDegistirmeSonucu, type KlasorYaniti, type KopruIslevi, type RaporIstegi, type SaklananYazi, type Tercihler, type YaziIstegi, type YaziYaniti } from '../kopru'
 import { AktarimIsi } from './aktarimIsi'
 import { GunlukYedek } from './gunlukYedek'
+import { IkinciYedek } from './ikinciYedek'
 import { ayrilanKayitlar, ayrilanlariGizle, bekleyenSayisi } from './ayrilanKayitlar'
 import type { BaglantiDurumu } from './baglantiAyari'
 import { acilisListesi } from './canliOzet'
@@ -26,7 +27,7 @@ import { ayniKlasor, etiketOku, GECICI_KLASOR, klasoruEtkinlestir, yoldanEtkinle
 // F2-63: Bunlardan biri bağlantıyı beklerken program kapatılırsa kaydedilecek bir şey vardır; kapanış bağlantıyı bekler.
 const YAZANLAR: KopruIslevi[] = ['yeniProje', 'bilgiDegistir', 'kartiGeriAl', 'degisiklik', 'hucreleriDegistir', 'cakismaYanitla', 'dokumanHazirla', 'copKutusu']
 const yazmaBekliyorMu = new WeakMap<Promise<Kurulum>, () => boolean>()
-const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'adresAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla', 'aktarimAc', 'aktarimDosyaSec', 'aktarimDosyaEkle', 'aktarimDegistir', 'aktarimOnizle', 'aktarimCevapla', 'aktarimKapat', 'aktarimBaslat', 'aktarimDurdur', 'aktarimYenidenDene', 'aktarimBitir', 'kapanisYanitla', 'copKutusu', 'ayrilanKayitlar', 'ayrilanlariGizle', 'raporAl']
+const BAGLANTIYI_BEKLEYENLER: KopruIslevi[] = ['projeOku', 'yeniProje', 'projeAcildi', 'projeAyrintisi', 'projeKarti', 'bilgiDegistir', 'kartiGeriAl', 'gecmis', 'dosyaSec', 'dokumanHazirla', 'dokumanVazgec', 'dokumanDurumlari', 'dokumanAc', 'adresAc', 'filtreSecenekleri', 'programDurumu', 'degisiklik', 'hucreleriDegistir', 'cakismalar', 'cakismaYanitla', 'aktarimAc', 'aktarimDosyaSec', 'aktarimDosyaEkle', 'aktarimDegistir', 'aktarimOnizle', 'aktarimCevapla', 'aktarimKapat', 'aktarimBaslat', 'aktarimDurdur', 'aktarimYenidenDene', 'aktarimBitir', 'kapanisYanitla', 'copKutusu', 'ayrilanKayitlar', 'ayrilanlariGizle', 'raporAl', 'yedekBilgisi', 'yedekYeriSec']
 
 // F4-16: Program çalışırken başka bir ortak klasöre geçilirse bu nesnenin alanları yenilenir; alanlar saklanmaz, her seferinde
 // buradan okunur.
@@ -284,6 +285,7 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
         ozetEklendi: (ozet) => okuyucu.ozetEklendi(ozet),
         yaziyiAl: (kimlik) => yarimYazi.al(kimlik)
       })
+      const ikinci = new IkinciYedek(ortam, () => izleyici.yedekBilgisiDegisti()) // F5-37
       const kapanisSorusu = new KapanisSorusu(aktarim, (s) => izleyici.kapanisSoruluyor(s))
       return {
         okuyucu,
@@ -292,9 +294,11 @@ export function kopruyuKur(ipc: IpcKaydi, baglanti: Promise<BaglantiDurumu>, yer
         ortam,
         aktarim,
         kapanisSorusu,
-        yedek: etiket === null ? null : new GunlukYedek(ortam, { uyari: (u) => izleyici.yedekUyarisiDegisti(u) }),
+        yedek: etiket === null ? null : new GunlukYedek(ortam, { uyari: (u) => izleyici.yedekUyarisiDegisti(u), ikinci: () => void ikinci.bak() }),
         isleyiciler: {
           ...veriIsleyicileri(ortam, okuyucu, izleyici, otomatik, sistem, aktarim),
+          yedekBilgisi: () => ikinci.bilgi(), // F5-37
+          yedekYeriSec: async () => (sistem?.yedekYeri === undefined ? 'vazgeçildi' : ikinci.sec(sistem.yedekYeri)),
           kapanisYanitla: async (kapat: boolean) => kapanisSorusu.yanitla(kapat === true),
           ayrilanKayitlar: ayrilanlar, // F4-17
           raporAl: async (istek: RaporIstegi) => {

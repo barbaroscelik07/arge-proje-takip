@@ -36,6 +36,8 @@ function kaynaklar(): string {
 // F4-40: Ortak klasörü değiştirme. secilen: klasör seçme penceresinin vereceği; yenidenAcilis: program kaç kez yeniden açılmak istedi
 // (kapanıp açılmayı test yapar).
 export const klasorDegisimi = { secilen: null as string | null, yenidenAcilis: 0 }
+// F5-37: İkinci yedek yeri. secilen: klasör seçme penceresinin vereceği (null: vazgeçildi); kendiDiski: seçilen bu bilgisayarın diskinde.
+export const yedekYeri = { secilen: null as string | null, kendiDiski: false }
 export const programKlasoru = (): string => join(tmp, 'program')
 export const tarayicidaAcilanlar: string[] = [] // F3-31
 let tmp = ''
@@ -46,6 +48,7 @@ export async function programKur(urunler: readonly string[] = ['Deneme Ürün'])
   tmp = mkdtempSync(join(tmpdir(), 'arge-program-'))
   Object.assign(rapor, { klasor: null, acilanlar: [] })
   Object.assign(klasorDegisimi, { secilen: null, yenidenAcilis: 0 })
+  Object.assign(yedekYeri, { secilen: null, kendiDiski: false })
   mkdirSync(programKlasoru())
   const o: VeriOrtami = { agYolu: join(tmp, 'ag'), yerelKok: join(tmp, 'yerel') }
   mkdirSync(o.agYolu)
@@ -87,6 +90,7 @@ export async function programiAc(o: VeriOrtami, { yazisiz = false, donuk = false
     tarayicidaAc: async (adres) => void tarayicidaAcilanlar.push(adres),
     // PDF'in kendisi raporPdf.test.ts'te gerçek Electron'la basılır; burada dosyaya belgenin HTML'i yazılır.
     rapor: { belgeler, klasorSec: async () => rapor.klasor, pdfYap: async (r) => Buffer.from(r.html), kaynakKlasoru: kaynaklar() },
+    yedekYeri: { yoluSor: async () => yedekYeri.secilen, agKlasoru: async (yol) => (yedekYeri.kendiDiski ? null : yol) },
     ortakKlasor: {
       yol: async () => o.agYolu,
       degistir: (bekleyenSayisi) =>

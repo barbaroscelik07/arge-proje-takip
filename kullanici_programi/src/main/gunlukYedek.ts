@@ -17,6 +17,7 @@ export interface GunlukYedekAyarlari {
   bekleme?: () => number // rastgele bekleme, ms (testte değiştirilebilir)
   bitti?: (s: YedekSonucu) => void // testte kullanılır
   temizlendi?: (s: OtomatikTemizlikSonucu) => void // testte kullanılır
+  ikinci?: (alindi: boolean) => void // F5-37: ortak klasördeki yedek ve temizlik bitti; alindi: yedeği bu program şimdi aldı
 }
 
 export class GunlukYedek {
@@ -74,7 +75,7 @@ export class GunlukYedek {
     } catch {
       if (this.devam()) this.ayar.uyari(null) // yedek listesi okunamadı
     }
-    if (alinan === null || !this.devam()) return
-    this.ayar.temizlendi?.(await otomatikTemizlik(kok, alinan, { simdi: simdi(), devam: this.devam, yereldenOku: this.yereldenOku }))
+    if (alinan !== null && this.devam()) this.ayar.temizlendi?.(await otomatikTemizlik(kok, alinan, { simdi: simdi(), devam: this.devam, yereldenOku: this.yereldenOku }))
+    if (this.devam()) this.ayar.ikinci?.(alinan?.durum === 'tamamlandı')
   }
 }
