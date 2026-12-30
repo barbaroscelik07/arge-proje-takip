@@ -715,7 +715,7 @@ Kullanıcı klasörü Dosya Gezgini'yle kopyalar, bir kişi Ayarlar › Ortak kl
 
 ### Menü, ağ durumu ve proje numarası (30.12.2026 15:45; Barbaros onaylı, MIM-161, MIM-162)
 
-1. **Raporlar menüden kalkar.** Yerine Projeler ekranının başlığında, "Excel'den aktar"ın yanında "Rapor al" düğmesi: kartta ve seçim satırındaki üç satırlık menünün aynısı. Kapsam: "Raporlar › Ortak kurallar" 3. Başlıktaki onay kutusu listede görünenlerin hepsini seçer.
+1. **Raporlar menüden kalkar;** yerine yeni düğme konmaz (Barbaros, 30.12.2026 15:48). Rapor, kartta ve seçim satırındaki "Rapor al"dan alınır; tablo başlığındaki onay kutusu listede görünenlerin hepsini seçer.
 2. **Ayarlar:** "Kişisel Ayarlar"ın yeni adı; menünün en altında, ağ durumunun üstünde. Bölümler: Ortak klasör, Yedek (0.4.0), sonra kişiselleştirme (Faz 7). İçeriği olmayan bölüm gösterilmez.
 3. **Ağ durumu,** menünün en altında:
 
@@ -936,9 +936,9 @@ Logodaki kapsül, grafit köşeleri yuvarlak kare üzerinde. EXE, pencere ve gö
 ### Ortak kurallar
 
 1. Her rapor tek başına alınır. Hiçbiri internet ya da yapay zekâ kullanmaz.
-2. **Nereden alınır:** Proje kartında (o proje), Projeler listesinin seçim satırında (seçili projeler) ve Projeler ekranının başlığında (bütün projeler) "Rapor al". Ayrı Raporlar ekranı yoktur (Barbaros, 30.12.2026).
+2. **Nereden alınır:** Proje kartında (o proje), Projeler listesinin seçim satırında (seçili projeler) "Rapor al". Bütün projeler için tablonun başlığındaki onay kutusu kullanılır. Ayrı Raporlar ekranı yoktur (Barbaros, 30.12.2026).
    - **Karttan ve seçim satırından (29.12.2026 15:38, KP-180; eski çizimlerdeki üç ayrı düğmenin yerine geçer):** Tek "Rapor al" düğmesi; basılınca menü açılır: "Proje Raporu", "Milestone Raporu", "Durum Raporu", her birinin sağında gri biçimi (Excel, Excel, PDF). Seçilen raporun penceresi, kapsam o proje ya da seçili projeler olarak açılır. Kartta düğme "⋯"nin solundadır. "⋯" menüsündeki "Rapor al" satırı da aynı üç seçeneği gösterir. Çöpteki projede yoktur, arşivdekinde vardır.
-3. **Rapor al penceresi:** Kapsam (Seçili projeler / Bütün projeler), yalnızca Durum Raporu'nda İçerik, Kayıt yeri. Projeler'in başlığından açılınca kapsam: seçim varsa "Seçili projeler", yoksa ve süzgeç ya da arama açıksa "Listede görünenler (14)", o da yoksa "Bütün projeler (28)" seçili gelir; öteki seçenekler de görünür. Son kullanılan klasör hatırlanır; ilk seferde Belgeler klasörü gelir.
+3. **Rapor al penceresi:** Kapsam (Seçili projeler / Bütün projeler), yalnızca Durum Raporu'nda İçerik, Kayıt yeri. Son kullanılan klasör hatırlanır; ilk seferde Belgeler klasörü gelir.
 4. **Dosya adı:** `<Rapor adı> - <proje adı> - YYYY-AA-GG`. Durum Raporu'nda birden çok proje varsa ad yerine "3 proje", yalnızca genel özet alınırsa "Genel özet - 28 proje" yazılır. Windows'un kabul etmediği karakterler "-" olur. Aynı ad varsa sona "(2)" eklenir, üzerine yazılmaz.
 5. Bitince "Rapor hazır." yazısı, "Dosyayı aç" ve "Klasörü aç" görünür; çok dosyada "3 rapor hazır." ve "Klasörü aç". Alınamayan proje adıyla yazılır, ötekiler etkilenmez.
 6. Arşivdeki projeler "Bütün projeler"e girmez, tek tek seçilebilir. Çöpteki projeler hiç girmez.
