@@ -126,7 +126,7 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 - [d] **F5-37** · KP · PR #157 · Yerin seçilmesi ve kaydı; günlük yedeğin ikinci kopyası (1, 2, 7). — *Bitti:* Ortak klasör, onun içi ve bilgisayar diski seçilemiyor; yer repoda yok; değiştirince eski yerdekilere dokunulmuyor.
 
-- [~] **F5-38** · KP · PR #157 · Dokümanların yedeği: eklerken ve günde bir kez; durum ve uyarı (3–6, 8, 9). — *Bitti:* Tablodaki satırların testi var.
+- [d] **F5-38** · KP · PR #157 · Dokümanların yedeği: eklerken ve günde bir kez; durum ve uyarı (3–6, 8, 9). — *Bitti:* Tablodaki satırların testi var.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
