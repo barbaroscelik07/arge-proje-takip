@@ -421,6 +421,10 @@ Genel kurallar: Ekranda "Kanban", "Gantt" yazmaz; Projeler'de Takvim sekmesi yok
 - [x] **F6-05** · ARY · PR #142 · Zaman Çizelgesi: açılır satırlar, çubuklar, aralık, küçük pencere (5–8). — *Bitti:* Bileşen testi var; çubuk sürüklenmiyor.
 - [x] **F6-06** · ARY · PR #142 · Listede açılır ana proje satırı, "Doz ekle" penceresi, "ortak bilgi" şeridi (Ana ve alt proje 3, 4, 6). — *Bitti:* Bileşen testi var.
 
+**Paket F6-P2a** · ARY · Basit · Ret 0 · Yalnızca bitişi olan görev: F6-05a (BT-113; Faz 6 yeniden başlayınca verilir, F6-P8'den önce biter)
+
+- [ ] **F6-05a** · ARY · PR — · Zaman Çizelgesi'nde yalnızca bitişi olan görev, bitiş gününde kısa çubukla gösterilir (TASARIM.md "Projeler: Kartlar ve Zaman Çizelgesi" 6). — *Bitti:* Bileşen testi var; başlangıcı ya da süresi uydurulmuyor.
+
 **Paket F6-P3** · KP · Kritik · Ret 0 · Özet kaydının genişlemesi: F6-07 (F6-P4 – F6-P8 ve F6-P10 bunu bekler)
 
 - [ ] **F6-07** · KP · PR — · Genel Bakış, Kartlar, Zaman Çizelgesi, Arşiv ve dozlar için gereken bütün bilgiler özete tek seferde eklenir (sürüm bir kez artar). — *Bitti:* Tablodaki satırların testi var; özetin boyutu ve 14 projede listeleme süresi önce / sonra PR'da.
