@@ -22,6 +22,7 @@ import {
   gecmisBolumAdi,
   gecmisGirisleriUret,
   kaydiBeklet,
+  kayitAdiCoz,
   kayitAdiUret,
   kayitYazVeyaBeklet,
   milestoneTanimKaydiniOku,
@@ -667,9 +668,12 @@ async function kaydetIc(o: VeriOrtami, istek: KaydetIstegi, ayar: { beklet?: tru
   let onceki: Kayit | null = null
   if (istek.dayanak !== null) {
     const d = await dayanakKaydi(o, istek.kimlik, istek.bolum, istek.dayanak, s, ayar.beklet)
-    if (d === null) return { durum: 'geçersiz istek', hata: 'DAYANAK_BULUNAMADI' }
-    if ('hata' in d) return { durum: 'kaydedilemedi', hata: d.hata } // F2-24: değişiklik otomatik kayıtta bekler
-    onceki = d
+    if (d !== null && 'hata' in d) return { durum: 'kaydedilemedi', hata: d.hata } // F2-24: değişiklik otomatik kayıtta bekler
+    // F5-34: Ekranın gösterdiği kayıt temizlenmiş olabilir (kart günlerce açık kaldı). Değişiklik yine o kayda dayanan bir dal olarak yazılır;
+    // ortak değer bilinmediği için farklı alanlar kullanıcıya sorulur, bilgi kaybolmaz.
+    const c = d === null && istek.onceki !== undefined ? kayitAdiCoz(istek.dayanak) : null
+    if (d === null && c?.bolum !== istek.bolum) return { durum: 'geçersiz istek', hata: 'DAYANAK_BULUNAMADI' }
+    onceki = d ?? { sema: VERI_SEMA_SURUMU, bolum: istek.bolum, n: c!.n, dayanak: [], tarih: '', veri: istek.onceki, degisenAlanlar: [] }
   }
   let dayanak = istek.dayanak
   let veri = istek.veri

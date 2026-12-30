@@ -6,12 +6,12 @@ import {
   bolumuOku,
   cakismalariBul,
   donusumYedekleri,
-  eskiKayitlariTemizle,
   kayitYaz,
   semaDonustur,
   type Donusturucu,
   type Kayit
 } from '../../../ortak/veri/src/index'
+import { temizle } from './yardimci/temizle'
 
 const d1: Donusturucu = { kaynak: 1, donustur: (v) => ({ ...(v as object), s2: true }) }
 const d2: Donusturucu = { kaynak: 2, donustur: (v) => ({ ...(v as object), s3: true }) }
@@ -65,10 +65,9 @@ describe('dönüşüm yedeği (F1-15; yerel geçici klasör)', () => {
     expect(donusumYedekleri(await oku())).toEqual([r3])
 
     await ekle(15, 2) // r5–r19: dönüşüm kaydından (r4) sonra 15 yeni kayıt
-    const t = await eskiKayitlariTemizle(klasor, await oku(), { programSemasi: 2 }) // uydurma program şeması 2
+    const t = temizle(klasor, await oku(), { programSemasi: 2 }) // uydurma program şeması 2
     expect(t.atlandi).toBeUndefined()
-    expect(t.silinenler.length).toBeGreaterThan(0)
-    expect(t.korunanlar).toContain(r3)
+    expect(t.silinecekler.length).toBeGreaterThan(0)
     expect(readdirSync(klasor)).toContain(r3)
     expect(readFileSync(join(klasor, r3), 'utf8')).toBe(icerik)
 
@@ -81,7 +80,7 @@ describe('dönüşüm yedeği (F1-15; yerel geçici klasör)', () => {
 
     // Daha sonraki temizliklerde de durur.
     await ekle(12, 2)
-    expect((await eskiKayitlariTemizle(klasor, await oku(), { programSemasi: 2 })).silinenler.length).toBeGreaterThan(0)
+    expect(temizle(klasor, await oku(), { programSemasi: 2 }).silinecekler.length).toBeGreaterThan(0)
     expect(readdirSync(klasor)).toContain(r3)
     expect(cakismalariBul(await oku())).toMatchObject({ cakisanlar: [], yedekler: [r3] })
   })
@@ -92,8 +91,8 @@ describe('dönüşüm yedeği (F1-15; yerel geçici klasör)', () => {
     const y2 = await ekle(3, 2)
     await donustur(3)
     await ekle(14, 3)
-    const t = await eskiKayitlariTemizle(klasor, await oku(), { programSemasi: 3 })
-    expect(t.silinenler.length).toBeGreaterThan(0)
+    const t = temizle(klasor, await oku(), { programSemasi: 3 })
+    expect(t.silinecekler.length).toBeGreaterThan(0)
     const kalan = readdirSync(klasor)
     expect(kalan).toContain(y1)
     expect(kalan).toContain(y2)
@@ -105,9 +104,8 @@ describe('dönüşüm yedeği (F1-15; yerel geçici klasör)', () => {
   it('dönüşüm yoksa yedek yoktur; temizlik eskisi gibi çalışır', async () => {
     await ekle(20, 1)
     expect(donusumYedekleri(await oku())).toEqual([])
-    const t = await eskiKayitlariTemizle(klasor, await oku())
-    expect(t.korunanlar).toEqual([])
-    expect(readdirSync(klasor)).toHaveLength(11)
+    temizle(klasor, await oku())
+    expect(readdirSync(klasor)).toHaveLength(10)
   })
 
   it('zincire bağlı eski şemalı gerçek bir dal (dönüşüm sırasında eski programın yazdığı kayıt) çakışma sayılır', async () => {

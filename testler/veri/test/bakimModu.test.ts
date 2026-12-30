@@ -39,7 +39,6 @@ import {
   bekleyenleriGonder,
   bolumuOku,
   cakismalariBul,
-  eskiKayitlariTemizle,
   gecmisBolumunuBirlestir,
   gecmiseYaz,
   guncelOzetiOku,
@@ -155,8 +154,6 @@ describe('bakım modu (F1-22; yerel geçici klasör)', () => {
     expect(await secimleBirlestir(p.klasor, s, esasAd, dalAd, { ad: 'esas', sorumlu: 'dal' }, b)).toEqual(bakim)
     const patent = await bolumuOku(p.klasor, 'patent')
     expect(await semaDonustur(p.klasor, patent, [{ kaynak: VERI_SEMA_SURUMU, donustur: (v) => v }], { ...b, programSemasi: VERI_SEMA_SURUMU + 1 })).toEqual(bakim) // dönüşüm adayı: uydurma yeni program şeması
-    const tedarik = await bolumuOku(p.klasor, 'tedarik')
-    expect(await eskiKayitlariTemizle(p.klasor, tedarik, b)).toMatchObject({ silinenler: [], atlandi: 'Bakım modu' })
 
     expect(goruntu(kok)).toEqual(once.ag) // ağda hiçbir dosya yazılmadı, silinmedi
     expect(goruntu(join(tmp, 'yerel'))).toEqual(once.yerel) // bekleyen\ klasörüne de yazılmadı

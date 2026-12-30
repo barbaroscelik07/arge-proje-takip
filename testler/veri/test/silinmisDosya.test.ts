@@ -1,4 +1,5 @@
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { unlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,7 +9,6 @@ import {
   bolumuOku,
   bolumuYereldenOku,
   cakismalariBul,
-  eskiKayitlariTemizle,
   gecmisiOku,
   gecmiseYaz,
   guncelOzetiOku,
@@ -20,6 +20,7 @@ import {
   ozetleriOku,
   projeleriOku,
   projeyiOku,
+  silinecekKayitlar,
   VERI_SEMA_SURUMU,
   yedekAl,
   yerelKopyayiEsitle,
@@ -63,14 +64,20 @@ async function kur(): Promise<Map<string, string[]>> {
   await ozetiGuncelle(ozetler(), proje(), KIMLIK, uretici)
   return new Map([[proje(), [...genel, ...gecmis]], [ozetler(), ozet]])
 }
-type Zaman = 'liste yeni' | 'liste eski'
+type Zaman = 'liste yeni' | 'liste eski' | 'siliniyor'
 // Eski kayıtlar, klasörün ilk dosyası okunurken silinir. "liste eski": ağ listesi silinenleri göstermeyi sürdürür.
+// "siliniyor" (F5-34): Windows, silinmekte olan dosyayı kısa süre açtırmaz (EPERM); dosya o sırada listede de görünür.
 function okunurkenSil(silinecek: Map<string, string[]>, zaman: Zaman): void {
   webdav.kur(kok, {
     hata: (islem, yol) => {
       if (islem !== 'readFile') return null
       for (const [klasor, adlar] of silinecek) {
         if (!join(kok, yol).startsWith(klasor)) continue
+        if (zaman === 'siliniyor') {
+          if (!adlar.includes(yol.split('/').at(-1)!) || !existsSync(join(kok, yol))) return null
+          setTimeout(() => rmSync(join(kok, yol), { force: true }), 60)
+          return 'EPERM'
+        }
         for (const ad of adlar) rmSync(join(klasor, ad), { force: true })
         if (zaman === 'liste eski') webdav.hayaletler.set(klasor, adlar)
       }
@@ -103,7 +110,7 @@ const YOLLAR: [string, () => Promise<unknown>][] = [
 ]
 
 describe('listede görünen dosya okunurken silinmiş (F5-33)', { timeout: 60_000 }, () => {
-  for (const zaman of ['liste yeni', 'liste eski'] as const) {
+  for (const zaman of ['liste yeni', 'liste eski', 'siliniyor'] as const) {
     it.each(YOLLAR.filter(([ad]) => !(zaman === 'liste eski' && ad === 'yedekAl')))(`Bitti (${zaman}): %s: hata yok, bozuk dosya yok, son geçerli kayıt`, async (_ad, oku) => {
       const silinecek = await kur()
       okunurkenSil(silinecek, zaman)
@@ -111,7 +118,7 @@ describe('listede görünen dosya okunurken silinmiş (F5-33)', { timeout: 60_00
       webdav.kapat()
       rmSync(yerel, { recursive: true, force: true })
       expect(sonuc).toEqual(await oku()) // silme bittikten sonraki okumayla aynı
-      expect(JSON.stringify(sonuc)).not.toMatch(/"bozukDosyaVar":true|ENOENT/)
+      expect(JSON.stringify(sonuc)).not.toMatch(/"bozukDosyaVar":true|ENOENT|EPERM/)
     })
   }
 
@@ -244,7 +251,8 @@ describe('listede görünen dosya okunurken silinmiş (F5-33)', { timeout: 60_00
     await kur()
     const oku = () => bolumuOku(proje(), 'genel')
     const [a, b] = await Promise.all([oku(), oku()])
-    const temizlik = Promise.all([eskiKayitlariTemizle(proje(), a), eskiKayitlariTemizle(proje(), b)])
+    const sil = async (s: typeof a) => Promise.all(silinecekKayitlar(s, { revizyon: 10, gun: 0 }, new Date('2030-01-01')).silinecekler.map((ad) => unlink(join(proje(), ad)).catch(() => undefined)))
+    const temizlik = Promise.all([sil(a), sil(b)])
     const okunan = await Promise.all(Array.from({ length: 10 }, oku))
     await temizlik
     for (const s of [...okunan, await oku()]) expect([s.esas?.kayit.n, s.bozukDosyaVar]).toEqual([15, false])

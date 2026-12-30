@@ -109,7 +109,7 @@ export type YedekSonucu = { durum: 'tamamlandı'; kayit: string; parcalar: strin
 const hata = (kod: string): Error => Object.assign(new Error(kod), { code: kod })
 
 // Yazmadan ve silmeden hemen önce: program kapanmıyor, bakım kapalı ve yol hâlâ aynı ortak klasör.
-async function yazmaIzni(kok: string, ayar: Pick<YedekAyari, 'devam'>): Promise<void> {
+export async function yazmaIzni(kok: string, ayar: Pick<YedekAyari, 'devam'>): Promise<void> {
   if ((await bakimDenetimi({ bakimKoku: kok })) !== null) throw hata('BAKIM')
   if (ayar.devam?.() === false) throw hata('KAPANIS')
 }

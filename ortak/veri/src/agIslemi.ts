@@ -55,11 +55,27 @@ async function izle<T>(islem: string, yol: string, is: () => Promise<T>): Promis
   }
 }
 
+// F5-34: Windows, bir bilgisayar (ya da program) bir dosyayı silerken öteki onu okuyorsa ikisine de kısa süre bu kodları verebilir; dosya o
+// sırada listede de görünür. Bozuk ya da silinemeyen dosya sanılmasın diye kısa beklenip yeniden denenir; dosya silindiyse ENOENT gelir.
+const SILINIYOR_KODLARI = new Set(['EPERM', 'EACCES', 'EBUSY'])
+const SILINME_DENEMESI = 3
+const SILINME_BEKLEMESI_MS = 100
+export async function silinirkenBekle<T>(is: () => Promise<T>): Promise<T> {
+  for (let deneme = 1; ; deneme++) {
+    try {
+      return await is()
+    } catch (e) {
+      if (deneme === SILINME_DENEMESI || !SILINIYOR_KODLARI.has(hataKodu(e))) throw e
+      await new Promise((r) => setTimeout(r, SILINME_BEKLEMESI_MS))
+    }
+  }
+}
+
 export const listele = (klasor: string): Promise<string[]> => izle('liste', klasor, () => fs.readdir(klasor))
-export const metinOku = (dosya: string): Promise<string> => izle('okuma', dosya, () => fs.readFile(dosya, 'utf8'))
+export const metinOku = (dosya: string): Promise<string> => izle('okuma', dosya, () => silinirkenBekle(() => fs.readFile(dosya, 'utf8')))
 export const yeniDosyaYaz = (dosya: string, icerik: string | Buffer): Promise<void> => izle('yazma', dosya, () => fs.writeFile(dosya, icerik, { encoding: 'utf8', flag: 'wx' }))
 // F5-30: günlük yedek
-export const baytOku = (dosya: string): Promise<Buffer> => izle('okuma', dosya, () => fs.readFile(dosya))
+export const baytOku = (dosya: string): Promise<Buffer> => izle('okuma', dosya, () => silinirkenBekle(() => fs.readFile(dosya)))
 export const turluListele = (klasor: string): Promise<{ ad: string; klasorMu: boolean }[]> => izle('liste', klasor, async () => (await fs.readdir(klasor, { withFileTypes: true })).map((g) => ({ ad: g.name, klasorMu: g.isDirectory() })))
 export const klasorAc = (klasor: string): Promise<void> => izle('klasör açma', klasor, async () => void (await fs.mkdir(klasor))) // recursive değil: üst klasör oluşturulmaz
 export const klasorMu = (yol: string): Promise<boolean> => izle('klasör denetimi', yol, async () => (await fs.stat(yol)).isDirectory())

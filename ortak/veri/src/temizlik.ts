@@ -1,36 +1,26 @@
-import { bakimDenetimi, type BakimAyari } from './bakimModu'
-import { unlink } from 'node:fs/promises'
-import { join } from 'node:path'
 import type { BolumOkumaSonucu } from './bolumOkuma'
+import { BILGI_DOSYALARI } from './bilgiBolumleri'
 import { cakismalariBul } from './cakismaBulma'
+import { COP_BOLUMU } from './copKutusu'
 import { ortakDayanak } from './ortakDayanak'
+import { projeNumarasi } from './projeNumarasi'
 import { donusumYedekleri, semaDenetimi } from './semaSurumu'
 
-// F1-10: Eski kayıt temizliği (TASARIM.md "Kilitsiz kayıt yöntemi" 6, "Faz 1 öncesi kararlar" 3, 4 ve 6; DENETIM D4).
-// Esas kayıttan (en yüksek n'li geçerli kayıt) 10 revizyondan fazla geride kalan geçerli kayıtlar silinir: esas r25 ise
-// r1–r14 silinir, r15–r25 kalır. Şunlar silinmez:
-// - Birleştirilmemiş dalların (F1-06 çakışanlar) bütün kayıtları ve dalın çıktığı ortak dayanak (F1-07). Birden fazla en
-//   yakın ortak dayanak varsa (çapraz birleştirme) adayların hepsi korunur. Ortak dayanaklara esastan ulaşılabilsin diye
-//   esasın zincirinde en alttaki adayın n'inden aşağı inilmez; bunun altındaki eski kayıtlar silinir.
-// - Bir dalın hiç ortak dayanak adayı yoksa (iki ayrı başlangıç ya da kopuk zincir) o turda hiçbir şey silinmez.
-// - Dönüşüm yedekleri (F1-15): eski her şema sürümünün son kaydı (donusumYedekleri). Ayrıca dışarıdan verilen korunacak
-//   kayıtlar.
-// - Bozuk (okunamayan ya da biçimi geçersiz) dosyalar: bozuk kayıt otomatik olarak silinmez ("Faz 1 öncesi kararlar" 6).
-// Silme yalnızca unlink'tir; hiçbir dosyanın üzerine yazılmaz, adı değiştirilmez. Başka bir bilgisayar aynı dosyayı
-// önce sildiyse (ENOENT) bu hata sayılmaz.
-export const ESKI_KAYIT_SINIRI = 10
-
-export interface TemizlikAyarlari extends BakimAyari {
-  korunacaklar?: string[] // ör. dönüşüm yedeği (F1-15)
-  sinir?: number // esastan en fazla kaç revizyon geride kalan kayıt tutulur (varsayılan 10)
-  programSemasi?: number // testte değiştirilebilir (varsayılan VERI_SEMA_SURUMU); özet bölümlerinde OZET_SEMA_SURUMU verilir (F2-20a)
+// F1-10, F5-34: Hangi eski kayıtlar silinir (TASARIM.md "Otomatik temizlik" 2–4; "Kilitsiz kayıt yöntemi" 6; DENETIM D4). Burada
+// hiçbir dosya silinmez; silme otomatikTemizlik.ts'tedir.
+export interface TemizlikKurali {
+  revizyon: number // bölümün son bu kadar revizyonu kalır (esas dahil)
+  gun: number // son bu kadar günün kayıtları kalır (kaydın içindeki tarihe göre)
 }
+const SIK_YAZILAN: TemizlikKurali = { revizyon: 5, gun: 2 } // özetler ve geçmiş
+const OTEKI: TemizlikKurali = { revizyon: 10, gun: 30 }
+const PROJE_BOLUMU = new Set<string>([...BILGI_DOSYALARI, 'etkin_madde', 'tedarik', 'gorevler', 'dokumanlar', COP_BOLUMU])
 
-export interface TemizlikSonucu {
-  silinenler: string[]
-  korunanlar: string[] // yaşı yüzünden silinecekken kurallar yüzünden tutulanlar
-  silinemeyenler: { ad: string; hata: string }[]
-  atlandi?: string // temizlik hiç yapılmadıysa nedeni
+// Bölümün kuralı; programın tanımadığı bölümde null (hiçbir dosyasına dokunulmaz).
+export function temizlikKurali(klasor: 'ozetler' | 'projeler', bolum: string): TemizlikKurali | null {
+  if (klasor === 'ozetler') return projeNumarasi(bolum) === null ? null : SIK_YAZILAN
+  if (/^gecmis_\d{4}$/.test(bolum)) return SIK_YAZILAN
+  return PROJE_BOLUMU.has(bolum) ? OTEKI : null
 }
 
 // Birleştirilmemiş dallar yüzünden korunacak kayıtlar: dalların bütün kayıtları, ortak dayanak adayları ve en alttaki adayın
@@ -52,43 +42,26 @@ export function dalKorumasi(sonuc: BolumOkumaSonucu): { korunan: Set<string>; al
   return { korunan, altSinirN }
 }
 
-export async function eskiKayitlariTemizle(klasor: string, sonuc: BolumOkumaSonucu, ayar: TemizlikAyarlari = {}): Promise<TemizlikSonucu> {
-  const bos: TemizlikSonucu = { silinenler: [], korunanlar: [], silinemeyenler: [] }
-  if ((await bakimDenetimi(ayar)) !== null) return { ...bos, atlandi: 'Bakım modu' } // F1-22: hiçbir dosya silinmez
-  if (sonuc.esas === null) return bos
-  const sinir = ayar.sinir ?? ESKI_KAYIT_SINIRI
-  const esasN = sonuc.esas.kayit.n
-  const n = (ad: string): number => sonuc.kayitlar.get(ad)!.kayit.n
-  const sira = (x: string, y: string): number => n(x) - n(y) || (x < y ? -1 : x > y ? 1 : 0)
-
-  // Yaşı yüzünden silinebilecek kayıtlar.
-  const adaylar = [...sonuc.kayitlar.keys()].filter((ad) => esasN - n(ad) > sinir).sort(sira)
-  if (adaylar.length === 0) return bos
-  // F1-13: Programdan yeni şemalı bölümde temizlik yapılmaz.
-  const guncelleme = semaDenetimi(sonuc, ayar.programSemasi)
-  if (guncelleme !== null) {
-    return { ...bos, korunanlar: adaylar, atlandi: `Güncelleme gerekiyor: bölüm şeması ${guncelleme.bolumSemasi}, program şeması ${guncelleme.programSemasi}` }
+// Silinecek kayıtlar, silinme sırasıyla (en eskiden yeniye). İki koşul birlikte aranır: kayıt son "revizyon" revizyondan değildir ve
+// "gun" günden eskidir. Kalan en eski kaydın altındakiler silinir; ondan yeni olanlar koşulları dolsa da kalır. Böylece kalan her kaydın
+// esasa giden zinciri tamdır ve hiçbir kayıt kopup çakışma gibi görünmez. Şunlar silinmez:
+// - esas; birleştirilmemiş dallar, ortak dayanak adayları (F1-07) ve bunlardan esasa kadar her kayıt (dalKorumasi),
+// - dönüşüm yedekleri (F1-15); bunların altında ve üstünde kalanlar silinebilir (kopuk kalan yedek çakışma sayılmaz),
+// - bozuk kayıtlar: geçerli kayıt sayılmadıkları için listeye hiç girmezler.
+// Bölüm programdan yeni şemalıysa (F1-13) ya da bir dalın ortak dayanağı bulunamıyorsa hiçbir şey silinmez (atlandi: nedeni).
+export function silinecekKayitlar(s: BolumOkumaSonucu, kural: TemizlikKurali, simdi: Date, programSemasi?: number): { silinecekler: string[]; atlandi?: string } {
+  if (s.esas === null) return { silinecekler: [] }
+  if (semaDenetimi(s, programSemasi) !== null) return { silinecekler: [], atlandi: 'YENI_SEMA' }
+  const dallar = dalKorumasi(s)
+  if ('kopukDal' in dallar) return { silinecekler: [], atlandi: 'KOPUK_DAL' }
+  const enYeniN = s.esas.kayit.n
+  const enEski = simdi.getTime() - kural.gun * 86_400_000
+  const yedekler = new Set(donusumYedekleri(s))
+  let kalanN = enYeniN
+  for (const { ad, kayit } of s.kayitlar.values()) {
+    const kalir = enYeniN - kayit.n < kural.revizyon || !(Date.parse(kayit.tarih) < enEski) || dallar.korunan.has(ad)
+    if (kalir && !yedekler.has(ad)) kalanN = Math.min(kalanN, kayit.n)
   }
-
-  const dallar = dalKorumasi(sonuc)
-  if ('kopukDal' in dallar) return { ...bos, korunanlar: adaylar, atlandi: `Ortak dayanağı bulunamayan birleştirilmemiş dal var: ${dallar.kopukDal}` }
-  const { altSinirN } = dallar
-  const korunan = new Set([...(ayar.korunacaklar ?? []), ...donusumYedekleri(sonuc), ...dallar.korunan])
-
-  const sonucu: TemizlikSonucu = { silinenler: [], korunanlar: [], silinemeyenler: [] }
-  for (const ad of adaylar) {
-    if (korunan.has(ad) || (altSinirN > 0 && n(ad) >= altSinirN)) {
-      sonucu.korunanlar.push(ad)
-      continue
-    }
-    try {
-      await unlink(join(klasor, ad))
-      sonucu.silinenler.push(ad)
-    } catch (e) {
-      const kod = (e as NodeJS.ErrnoException).code
-      if (kod === 'ENOENT') continue // başka bir bilgisayar önce sildi
-      sonucu.silinemeyenler.push({ ad, hata: kod ? `${kod}: ${(e as Error).message}` : String(e) })
-    }
-  }
-  return sonucu
+  const silinecekler = [...s.kayitlar.values()].filter(({ ad, kayit }) => kayit.n < kalanN && !yedekler.has(ad))
+  return { silinecekler: silinecekler.sort((a, b) => a.kayit.n - b.kayit.n || (a.ad < b.ad ? -1 : 1)).map((x) => x.ad) }
 }
