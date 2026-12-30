@@ -260,6 +260,36 @@ describe('F5-43 satırlar ve sütunlar', () => {
     expect(metinler(r)).toEqual(['Excel\'de 5 numarası birden çok görevde var; öncül programdan gelen göreve bağlandı.'])
   })
 
+  it('F4-50: listeden seçilen bilgide harf ve boşluk farkı listedeki yazılışa çevrilir; liste dışı yazı yazıldığı gibi alınır', async () => {
+    const r = await okunan(uygulanamazliProje(), (d) => {
+      d.siparis('ted:s0', 'Durum').value = 'temin edildi '
+      d.siparis('ted:s1', 'Durum').value = 'tamamlandı'
+      d.siparis('ted:s1', 'Kategori').value = 'REAKTİF' // yalnızca yazılışı değişmiş
+      d.siparis('ted:s2', 'Kategori').value = 'Referan'
+      d.siparis('lot:e1/m1/l1', 'Durum').value = 'TEMİN EDİLDİ'
+      d.gorev('4', 'Durum').value = 'tamamlandı'
+      d.alan('Durum').value = 'beklemede'
+      const [a, b] = [d.yeniSiparisSatiri(0), d.yeniSiparisSatiri(1)]
+      a('Kategori').value = 'Referan'
+      a('Malzeme / madde').value = 'Durumu boş malzeme'
+      b('Kategori').value = ' yardımcı  madde'
+      b('Durum').value = 'iptal'
+    })
+    expect(metinler(r)).toEqual([])
+    const degerler = Object.fromEntries(r.degisenler.map((x) => [x.yol, x.deger]))
+    expect(degerler).toEqual({
+      'tedarik/satirlar/s0/durum/metin': 'Temin edildi', 'tedarik/satirlar/s1/durum/metin': 'tamamlandı', 'tedarik/satirlar/s2/kategori': 'Referan',
+      'gorevler/gorevler/4/durum': 'Tamamlandı', 'genel/bilgiBolumleri/genel/alanlar/durum/deger': 'Beklemede'
+    })
+    expect(r.yeniSatirlar.map(degerleri)).toEqual([{ kategori: 'Referan', malzeme: 'Durumu boş malzeme' }, { kategori: 'Yardımcı madde', 'durum/metin': 'İptal' }])
+  })
+
+  it('F4-50: programda listedekinden farklı yazılmış durum, dokunulmadıysa değişiklik değildir', async () => {
+    const v = uygulanamazliProje()
+    v['tedarik'].satirlar.s1.durum.metin = 'temin edildi'
+    expect(await okunan(v)).toMatchObject(BOS)
+  })
+
   it('yeni etkin madde siparişi: malzeme boşsa ve tek etkin madde varsa ona; adı Excel\'de değiştirilen etkin maddeye yeni adıyla da', async () => {
     const r = await okunan(uygulanamazliProje(), (d) => {
       d.alan('API adı').value = 'Uydurma alfa'

@@ -18,6 +18,7 @@ export const KART_KIMLIK_SUTUNU = IZGARA + 1
 const ETIKET = 7 // ızgara sütunu
 const ALAN_SAYISI = 3 // bir satırdaki alan
 const ALAN_GENISLIKLERI = [10, 10, 9]
+const ONCELIKLER = [1, 2, 3, 4, 5]
 
 type Bolum = BilgiBolumuGorunumu
 type Tablo = Bolum['tablolar'][number]
@@ -224,8 +225,10 @@ export function kartSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, hesap
     const durum = hazir.findIndex((a) => a.kimlik === 'durum')
     if (durum >= 0) {
       adresler.durum = tam(hucreler[durum]!)
-      denetimEkle(ws, hucreler[durum]!.address, listeDenetimi(PROJE_DURUM_SIRASI, true))
+      denetimEkle(ws, hucreler[durum]!.address, listeDenetimi('Durum', PROJE_DURUM_SIRASI))
     }
+    const oncelik = hazir.findIndex((a) => a.kimlik === 'oncelik')
+    if (oncelik >= 0) denetimEkle(ws, hucreler[oncelik]!.address, listeDenetimi('Öncelik', ONCELIKLER))
     const bilinen = new Set(['urun_adi', ...GENEL_ALANLAR.map(([, k]) => k)])
     for (const b of [genel, bolum('sorumlular')]) {
       if (b === undefined) continue

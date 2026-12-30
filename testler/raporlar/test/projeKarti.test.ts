@@ -188,7 +188,8 @@ describe('F4-04 Proje Kartı sayfası', () => {
 
   it('F4-37: proje durumunda açılır liste, bütün tarih hücrelerinde denetim; boş tablonun satırında da', async () => {
     const ws = await kart(ekliProje())
-    expect(alan(ws, 'Durum').dataValidation).toMatchObject({ type: 'list', showErrorMessage: true, formulae: ['"Devam ediyor,Tamamlandı,Başlamadı,Beklemede,Yarım kaldı,İptal edildi"'] })
+    expect(alan(ws, 'Öncelik').dataValidation).toMatchObject({ type: 'list', showErrorMessage: true, errorStyle: 'stop', error: 'Lütfen listeden seçin.', formulae: ['"1,2,3,4,5"'] })
+    expect(alan(ws, 'Durum').dataValidation).toMatchObject({ type: 'list', showErrorMessage: true, errorStyle: 'stop', error: 'Lütfen listeden seçin.', formulae: ['"Devam ediyor,Tamamlandı,Başlamadı,Beklemede,Yarım kaldı,İptal edildi"'] })
     const denetimli = (h: ExcelJS.Cell) => h.dataValidation?.type === 'date'
     expect(['Başlangıç', 'Hedef bitiş', 'Proje kodu'].map((e) => denetimli(alan(ws, e)))).toEqual([true, true, false])
     expect(hucreler(ws, bul(ws, 'bilgi:patent/patentler/a1')).map(denetimli)).toEqual([false, false, true, true, false, false])

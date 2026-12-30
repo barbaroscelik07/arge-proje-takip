@@ -91,9 +91,13 @@ export function satirYuksekligi(hucreler: ReadonlyArray<readonly [metin: string,
 
 // ---------------------------------------------------------------- açılır liste ve tarih denetimi (E 5)
 
-// zorunlu değilse listede olmayan değer de yazılabilir (programdaki gibi, ör. sipariş durumu).
-export const listeDenetimi = (secenekler: readonly string[], zorunlu: boolean): ExcelJS.DataValidation => ({
-  type: 'list', allowBlank: true, formulae: [`"${secenekler.join(',')}"`], showErrorMessage: zorunlu, errorStyle: 'stop', errorTitle: 'Durum', error: 'Listedeki durumlardan birini seçin.'
+// Seçenekleri değişmeyen hücre: listede olmayan yazı kabul edilmez.
+export const listeDenetimi = (ad: string, secenekler: ReadonlyArray<string | number>): ExcelJS.DataValidation => ({
+  type: 'list', allowBlank: true, formulae: [`"${secenekler.join(',')}"`], showErrorMessage: true, errorStyle: 'stop', errorTitle: ad, error: 'Lütfen listeden seçin.'
+})
+// F4-50: Listede olmayan da yazılabilir; Excel önce uyarır. Seçenekler çok ya da virgüllü olabildiği için bir aralıktan gelir.
+export const onerilenListe = (ad: string, aralik: string, uyari: string): ExcelJS.DataValidation => ({
+  type: 'list', allowBlank: true, formulae: [aralik], showErrorMessage: true, errorStyle: 'warning', errorTitle: ad, error: uyari
 })
 export const tarihDenetimi = (): ExcelJS.DataValidation => ({
   type: 'date', operator: 'between', allowBlank: true, formulae: [new Date(Date.UTC(1990, 0, 1)), new Date(Date.UTC(2199, 11, 31))], showErrorMessage: true, errorStyle: 'stop', errorTitle: 'Tarih', error: 'Bir tarih yazın (ör. 15.03.2027).'

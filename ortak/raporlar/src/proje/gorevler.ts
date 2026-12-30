@@ -113,7 +113,7 @@ export function gorevlerSayfasi(kitap: ExcelJS.Workbook, p: ProjeRaporuVerisi, k
   for (let i = 0; i < BOS_GOREV; i++) satirYaz(r++, null, siradaki + i)
 
   kosulluBicimler(ws, son, sonSutun)
-  denetimEkle(ws, `C${ILK_SATIR}:C${son}`, listeDenetimi(GOREV_DURUMLARI, true))
+  denetimEkle(ws, `C${ILK_SATIR}:C${son}`, listeDenetimi('Durum', GOREV_DURUMLARI))
   for (const c of ['F', 'I', 'J']) denetimEkle(ws, `${c}${ILK_SATIR}:${c}${son}`, tarihDenetimi())
 }
 

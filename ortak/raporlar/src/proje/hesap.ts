@@ -4,7 +4,7 @@ import { KAPANMIS } from '../durum/veri.js'
 import { gorevAraligi } from './gorevler.js'
 import { formul, yazi, type Deger } from './gorunum.js'
 import type { ProjeRaporuVerisi } from './rapor.js'
-import { TEDARIK_KIMLIGI, TEDARIK_SUTUNU } from './tedarik.js'
+import { LISTE_SUTUNLARI, siparisListeleri, TEDARIK_KIMLIGI, TEDARIK_SUTUNU } from './tedarik.js'
 
 // F4-04: Gizli "Hesap" sayfası (E 7): Proje Kartı'ndaki gri kutuların ara hesapları. Kurallar programdakiyle aynıdır
 // (ilerleme.ts, milestoneHesabi.ts); Excel'de görev ya da sipariş değişince kendiliğinden yenilenir. Yalnızca Excel 2010
@@ -133,6 +133,10 @@ export function hesapPlani(p: ProjeRaporuVerisi): HesapPlani {
         tablo(11, ['Adım', 'Görev no', 'Projede var', 'Uygulanamaz', 'Tamamlandı'], bagSatirlari)
       }
       if (siparisler.length > 0) tablo(17, ['Sipariş', 'Durum', 'Geliş tarihi', 'Tahmini geliş', 'Yazı'], siparisSatirlari)
+      // F4-50: Tedarik'teki açılır listelerin seçenekleri
+      const { kategoriler, durumlar } = siparisListeleri(p.veriler)
+      tablo(LISTE_SUTUNLARI.kategori.no, ['Kategoriler'], kategoriler.map((x) => [x]))
+      tablo(LISTE_SUTUNLARI.durum.no, ['Sipariş durumları'], durumlar.map((x) => [x]))
     }
   }
 }

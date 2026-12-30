@@ -279,7 +279,7 @@ describe('F4-37 eklenen görevler, listeler ve denetimler', () => {
   it('durumda yalnızca programdaki durumlar, tarihlerde yalnızca tarih; hesaplanan sütunlarda denetim yok', async () => {
     const { ws, kitap } = await ac(uydurProje({}))
     for (const r of [ILK + 1, eklenenler(ws).ilk]) {
-      expect(ws.getCell(r, C).dataValidation).toMatchObject({ type: 'list', showErrorMessage: true, formulae: ['"Başlamadı,Devam ediyor,Beklemede,Tamamlandı,Uygulanamaz"'] })
+      expect(ws.getCell(r, C).dataValidation).toMatchObject({ type: 'list', showErrorMessage: true, errorStyle: 'stop', error: 'Lütfen listeden seçin.', formulae: ['"Başlamadı,Devam ediyor,Beklemede,Tamamlandı,Uygulanamaz"'] })
       for (const c of [F, I, J]) expect(ws.getCell(r, c).dataValidation).toMatchObject({ type: 'date', operator: 'between', showErrorMessage: true })
       for (const c of [A, D, H, K]) expect(ws.getCell(r, c).dataValidation).toBeUndefined()
     }

@@ -2,13 +2,14 @@ import { readFile } from 'node:fs/promises'
 import ExcelJS from 'exceljs'
 import { bilgiAlaniDegeri, bilgiBolumleriniOku, bilgiDegeriGecerli, etkinMaddeSekmesi, GOREV_DURUMLARI, PROJE_TURLERI, siraliGorevler, type ProjeBilgiAlani } from '../../../veri/src/index.js'
 import { adAnahtari } from '../aktarim/malzeme.js'
+import { PROJE_DURUM_SIRASI } from '../durum/veri.js'
 import { tabloBolumu, yerler, yerYazisi, type HucreYeri } from './adlar.js'
 import type { HucreTuru } from './deger.js'
 import { GOREV_SUTUNLARI, GOREVLER_SAYFASI } from './gorevler.js'
 import { IZGARA, KART_KIMLIK_SUTUNU, KART_SAYFASI } from './kart.js'
 import { ayniDeger, bosHucre, hamHucre, hucreDegeri, hucreYazisi, type HamHucre } from './okumaDegerleri.js'
 import { BICIM_SURUMU, PROGRAM_SAYFASI, type HucreKaydi } from './program.js'
-import { TEDARIK_SUTUNLARI } from './tedarik.js'
+import { etkinMaddeKategorisi, siparisListeleri, TEDARIK_SUTUNLARI } from './tedarik.js'
 
 // F5-43: Programdan alınıp Excel'de değiştirilmiş Proje Raporu'nun okunması (E 9, 11–13, 16, 21–23). Dosya değiştirilmez.
 // Sonuç, raporun alındığı andaki değerlerden farklı olan her şeydir: değişen hücreler, yeni ve silinen satırlar. Alınamayan
@@ -126,6 +127,7 @@ class Okuyucu {
   private readonly satirKayitlari = new Map<string, HucreKaydi[]>() // "sayfa|satır" → hücreleri
   private readonly yer: (k: Pick<HucreKaydi, 'satir' | 'yol' | 'baslik'>) => HucreYeri
   private readonly eskiRapor: boolean // 0.3.0: gri hücrelerin ilk değeri yazılmamış
+  private readonly listeler: ReturnType<typeof siparisListeleri>
   private readonly alanTanimlari = new Map<string, Pick<ProjeBilgiAlani, 'tur' | 'zorunlu' | 'secenekler' | 'birimler'>>()
 
   constructor(private readonly kitap: ExcelJS.Workbook, private readonly gizli: GizliBilgi) {
@@ -134,6 +136,7 @@ class Okuyucu {
       this.satirKayitlari.set(a, [...(this.satirKayitlari.get(a) ?? []), k])
     }
     this.yer = yerler(gizli.veriler)
+    this.listeler = siparisListeleri(gizli.veriler)
     this.eskiRapor = !gizli.kayitlar.some((k) => k.tur === 'gri')
     for (const b of bilgiBolumleriniOku(gizli.veriler)) {
       const yol = `${b.dosya}/bilgiBolumleri/${b.kimlik}`
@@ -312,11 +315,22 @@ class Okuyucu {
     // Başlangıçtaki program formülü "elle yazılmamış" demektir (E 13); sonucu öncülden gelir.
     const baslangic = k.yol.endsWith('/planlanan_baslangic')
     if (baslangic && programFormulu(h)) return elleDeger(k) === null ? null : { deger: null }
-    const deger = hucreDegeri(k.tur, h, k.ilk)
-    if (deger === undefined) return { deger }
+    const okunan = hucreDegeri(k.tur, h, k.ilk)
+    if (okunan === undefined) return { deger: undefined }
+    const deger = ayniDeger(okunan, k.ilk ?? null) ? okunan : this.listedeki(k.yol, okunan)
     if (k.hesap && (deger === null || ayniDeger(deger, k.ilk))) return null // silinmiş ya da değere çevrilmiş formül
     if (ayniDeger(deger, k.ilk ?? null) || (k.tur === 'evet' && deger === (k.ilk === true))) return null
     return { deger: this.gecerli(k.yol, deger, k.ilk) ? deger : undefined }
+  }
+
+  // F4-50: Listeden seçilen bilgide harf ve boşluk farkı listedeki yazılışa çevrilir ("temin edildi" → "Temin edildi").
+  private listedeki(yol: string, deger: unknown): unknown {
+    if (typeof deger !== 'string') return deger
+    const liste: readonly string[] = /^tedarik\/satirlar\/[^/]+\/kategori$/.test(yol) ? this.listeler.kategoriler
+      : /^(?:tedarik|etkin_madde)\/.+\/durum\/metin$/.test(yol) ? this.listeler.durumlar
+        : /^gorevler\/gorevler\/[^/]+\/durum$/.test(yol) ? GOREV_DURUMLARI
+          : yol === 'genel/bilgiBolumleri/genel/alanlar/durum/deger' ? PROJE_DURUM_SIRASI : []
+    return liste.find((x) => adAnahtari(x) === adAnahtari(deger)) ?? deger
   }
 
   private hucre(k: HucreKaydi & { tur: HucreTuru }, h: HamHucre): void {
@@ -400,7 +414,7 @@ class Okuyucu {
     return (this.satirKayitlari.get(`${sayfaAdi}|${baslik}`) ?? []).filter(duzenlenen).flatMap((k) => {
       const h = hucre(k.sutun)
       if (h === null || bosHucre(h) || (k.yol.endsWith('/planlanan_baslangic') && programFormulu(h))) return []
-      const deger = hucreDegeri(k.tur, h)
+      const deger = this.listedeki(k.yol, hucreDegeri(k.tur, h))
       if (deger === null || deger === false) return []
       if (deger === undefined || !this.gecerli(k.yol, deger, null)) {
         this.uyar('okunamadi', `${yer(k.baslik)}: ${TIRNAK(hucreYazisi(h))} okunamadı, alınmadı.`)
@@ -452,7 +466,7 @@ class Okuyucu {
       if (degerler.length === 0) continue
       const al = (alan: string): string => String(degerler.find((d) => d.alan === alan)?.deger ?? '')
       const temel = { kod: `tedarik:${r}`, ad }
-      if (adAnahtari(al('kategori')) !== 'etkin madde') { this.yeniler.push({ ...temel, tablo: 'tedarik', bolum: 'Tedarik', degerler }); continue }
+      if (!etkinMaddeKategorisi(al('kategori'))) { this.yeniler.push({ ...temel, tablo: 'tedarik', bolum: 'Tedarik', degerler }); continue }
       // E 23: yeni etkin madde siparişi, adı aynı olan etkin maddenin lotudur.
       const malzeme = adAnahtari(al('malzeme'))
       const em = malzeme === '' ? (etkinMaddeler.length === 1 ? etkinMaddeler[0] : undefined) : etkinMaddeler.find((x) => x.adlar.includes(malzeme))
