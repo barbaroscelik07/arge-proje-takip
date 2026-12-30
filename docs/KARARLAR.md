@@ -5,6 +5,7 @@ Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiğ
 ## 30.12.2026 11:34 (Barbaros)
 
 - Milestone Excel'i programa aktarılmaz, programa bunun için özellik eklenmez. Güncel Milestone dosyalarındaki tarihleri Raporlama ajanı bir kez projelere taşır (F4-51, F4-P11).
+- Programdaki tarih farklıysa Milestone'daki geçerlidir, sorulmaz (11:37).
 
 ## 30.12.2026 11:13 (Barbaros; ayrıntı Baş tasarımcı, MIM-154)
 
