@@ -6,6 +6,8 @@ import { Sayfa } from './sayfa.js'
 
 const HATA = /^#(REF!|N\/A|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!)$/
 
+const BOS_SATIR: never[] = []
+
 // exceljs hücre değerini ham değere çevirir. Formül hücrelerinde önbellekteki sonuç kullanılır;
 // hata sonuçları (#REF! gibi) null olur.
 function cevir(v: unknown): HamDeger {
@@ -39,13 +41,18 @@ export async function xlsxOku(yol: string): Promise<SayfaTipi[]> {
   await kitap.xlsx.load(dosya as unknown as ArrayBuffer)
   const sayfalar: SayfaTipi[] = []
   for (const ws of kitap.worksheets) {
-    const satirSayisi = ws.rowCount
+    // F4-48: Satır silinip kaydedilince sayfanın son satırı (1.048.576) boş olarak yazılabilir; yalnızca bilgi olan son satıra
+    // kadar okunur, aradaki boş satırların hücresi oluşturulmaz.
+    const dolular = new Set<number>()
+    let satirSayisi = 0
+    ws.eachRow((_, r) => { dolular.add(r); satirSayisi = r })
     const sutunSayisi = ws.columnCount
     const izgara: HamDeger[][] = [[]]
     const bicimler: Array<Array<string | undefined>> = [[]]
     const formuller = new Set<string>()
     let sayfaXml: string | null = null
     for (let r = 1; r <= satirSayisi; r++) {
+      if (!dolular.has(r)) { izgara.push(BOS_SATIR); bicimler.push(BOS_SATIR); continue }
       const satir: HamDeger[] = [null]
       const bicimSatiri: Array<string | undefined> = [undefined]
       for (let c = 1; c <= sutunSayisi; c++) {
