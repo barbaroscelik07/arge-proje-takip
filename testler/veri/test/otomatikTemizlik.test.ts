@@ -388,7 +388,8 @@ describe('temizlik sürerken olanlar (F5-34)', { timeout: 60_000 }, () => {
     bitti = true
     await okuyan
     webdav.kapat()
-    expect([x.durdu, z.durdu, x.atlananlar, z.atlananlar]).toEqual([undefined, undefined, [], []])
+    // Bölümü öteki tam silerken okuyan bilgisayar zinciri kopuk görüp o bölümü ona bırakabilir; silmeye başlayan bitirir.
+    expect([x.durdu, z.durdu, [...x.atlananlar, ...z.atlananlar].filter((y) => y.neden !== 'KOPUK_DAL')]).toEqual([undefined, undefined, []])
     expect([nler(proje(), 'genel'), nler(proje('P-0002'), GECMIS), nler(yolu('ozetler'), 'P-0001')]).toEqual([aralik(16, 25), aralik(8, 12), aralik(5, 9)])
     expect(new Set([...x.silinenler, ...z.silinenler]).size).toBe(x.silinenler.length + z.silinenler.length)
     await saglam()
