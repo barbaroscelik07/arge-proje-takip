@@ -161,8 +161,8 @@ Bu fazda kullanıcı programına günlük yedek, dokümanların ikinci yere yede
 
 **Paket F5-P11** · KP · Kritik · Ret 0 · Kaldırılan dokümanın kopyasının silinmesi: F5-49, F5-50 (0.4.0; F5-P5 birleşince; Barbaros onayladı, BT-097; TASARIM.md "Dokümanlar ve Geçmiş sekmeleri" 5)
 
-- [ ] **F5-49** · KP · PR — · Kaldırma tarihinin saklanması, yeni onay yazısı, "Kaldırılan dokümanlar" listesi ve "Geri al". — *Bitti:* Testte doküman, görev ve alan bağıyla geri geliyor; bağlantıda eski davranış sürüyor.
-- [ ] **F5-50** · KP · PR — · 30 gün sonra silme; projedeki ve ikinci yedekteki kopya. — *Bitti:* Tablodaki her satırın ayrı testi var; silinecek dosyayı seçen kural silmeden ayrı işlevde.
+- [~] **F5-49** · KP · PR — · Kaldırma tarihinin saklanması, yeni onay yazısı, "Kaldırılan dokümanlar" listesi ve "Geri al". — *Bitti:* Testte doküman, görev ve alan bağıyla geri geliyor; bağlantıda eski davranış sürüyor.
+- [~] **F5-50** · KP · PR — · 30 gün sonra silme; projedeki ve ikinci yedekteki kopya. — *Bitti:* Tablodaki her satırın ayrı testi var; silinecek dosyayı seçen kural silmeden ayrı işlevde.
 
   | Durum | Beklenen sonuç |
   | --- | --- |
