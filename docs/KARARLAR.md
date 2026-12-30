@@ -2,6 +2,10 @@
 
 Yeni kararlar en üste eklenir. Her satırda tarih, karar ve kimin karar verdiği yazılır.
 
+## 30.12.2026 14:29 (Mimar; Faz 4 kapandı)
+
+- Faz 4 tamamlandı; belgeler `docs/arsiv/` klasöründe. Gerçek projelerin notları ve Milestone tarihleri taşındı (Barbaros, 14:26).
+
 ## 30.12.2026 11:34 (Barbaros)
 
 - Milestone Excel'i programa aktarılmaz, programa bunun için özellik eklenmez. Güncel Milestone dosyalarındaki tarihleri Raporlama ajanı bir kez projelere taşır (F4-51, F4-P11).
